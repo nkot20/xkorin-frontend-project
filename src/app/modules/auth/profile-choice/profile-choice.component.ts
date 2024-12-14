@@ -22,6 +22,10 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { fuseAnimations } from '@fuse/animations';
 import { FuseAlertType } from '@fuse/components/alert';
 import { AuthService } from 'app/core/auth/auth.service';
+import { categoryReducer } from 'app/state/category/category.reducer';
+import { StoreModule } from '@ngrx/store';
+import { CategoryEffects } from 'app/state/category/category.effects';
+import { EffectsModule } from '@ngrx/effects';
 
 @Component({
     selector: 'app-profile-choice',
@@ -43,6 +47,8 @@ import { AuthService } from 'app/core/auth/auth.service';
         MatButtonModule,
         MatCheckboxModule,
         MatRadioModule,
+        // StoreModule.forFeature('category', categoryReducer),
+        // EffectsModule.forFeature([CategoryEffects]),
     ],
 })
 export class ProfileChoiceComponent implements OnInit {
