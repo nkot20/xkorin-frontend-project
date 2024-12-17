@@ -4,7 +4,7 @@ stages:
     - deploy
 
 variables:
-    NODE_VERSION: "20" # Version de Node.js
+    NODE_VERSION: "20" #  Node.js Version
     DEPLOY_ENVIRONMENT: "production"
 
 before_script:
@@ -19,11 +19,13 @@ build:
     script:
         - echo "Checkout repository"
         - npm install --legacy-peer-deps
-        # - npx nx build xkorin-front-office --prod --no-nx-cloud
+        - echo "Building Angular app"
+        #- npx nx build xkorin-front-office --prod --no-nx-cloud
+        - echo "Listing dist directory"
+        - ls -la dist
         - echo "Packaging artifacts"
-        - tar -czf app-build.tar.gz -C dist .
-        - ls -la
-    artifacts:
+        - tar -czf app-build.tar.gz -C dist
+        - ls -la  
         paths:
             - app-build.tar.gz
         expire_in: 1 week
