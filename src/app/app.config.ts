@@ -1,11 +1,12 @@
 import { provideHttpClient } from '@angular/common/http';
-import { ApplicationConfig } from '@angular/core';
+import { ApplicationConfig, importProvidersFrom } from '@angular/core';
 import { LuxonDateAdapter } from '@angular/material-luxon-adapter';
 import { DateAdapter, MAT_DATE_FORMATS } from '@angular/material/core';
 import { provideAnimations } from '@angular/platform-browser/animations';
 import {
     PreloadAllModules,
     provideRouter,
+    RouterModule,
     withInMemoryScrolling,
     withPreloading,
 } from '@angular/router';
@@ -20,9 +21,22 @@ import { provideToastr } from 'ngx-toastr';
 import { CategoryEffects } from './state/category/category.effects';
 import { categoryReducer } from './state/category/category.reducer';
 import { EffectsModule } from '@ngrx/effects';
+import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 
 export const appConfig: ApplicationConfig = {
     providers: [
+        // NgRx config
+        importProvidersFrom(
+            RouterModule.forRoot(appRoutes),
+
+            // configure NgRx modules
+            StoreModule.forRoot({
+                category: categoryReducer,
+            }),
+
+            StoreDevtoolsModule.instrument(),
+            EffectsModule.forRoot([CategoryEffects])
+        ),
         provideAnimations(),
         provideHttpClient(),
         provideRouter(

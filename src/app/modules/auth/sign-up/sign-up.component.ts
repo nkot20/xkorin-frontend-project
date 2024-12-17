@@ -27,6 +27,7 @@ import { Observable } from 'rxjs';
 import { SubCategoryService } from '../../../core/subCategory/sub-category.service';
 import { Profil } from '../../../core/profil/profil.types';
 import { ProfilService } from '../../../core/profil/profil.service';
+import { CategoryService } from 'app/core/category/category.service';
 
 @Component({
     selector: 'auth-sign-up',
@@ -64,6 +65,32 @@ export class AuthSignUpComponent implements OnInit {
     profils$: Observable<Profil[]>;
     categoryType: string;
 
+    // without api
+    selectedCategory: string;
+    subcategories: string[] = []; // Liste dynamique des sous-catégories
+
+    // Liste des catégories et sous-catégories (préparée en attendant les API)
+    categorySubcategories = {
+        Owner: [
+            'Business Owner',
+            'Startup Owner',
+            'Franchise Owner',
+            'E-commerce Owner',
+        ],
+        Partner: [
+            'Strategic Partner',
+            'Business Partner',
+            'Technology Partner',
+            'Affiliate Partner',
+        ],
+        MPE: [
+            'Management Professional',
+            'Project Manager',
+            'Operations Manager',
+            'Team Lead',
+        ],
+    };
+
     /**
      * Constructor
      */
@@ -72,7 +99,8 @@ export class AuthSignUpComponent implements OnInit {
         private _subCategoryService: SubCategoryService,
         private _profilService: ProfilService,
         private _formBuilder: UntypedFormBuilder,
-        private _router: Router
+        private _router: Router,
+        private categoryService: CategoryService
     ) {}
 
     // -----------------------------------------------------------------------------------------------------
@@ -83,6 +111,10 @@ export class AuthSignUpComponent implements OnInit {
      * On init
      */
     ngOnInit(): void {
+        // Get selected category from the service
+        this.selectedCategory = this.categoryService.getCategory();
+
+        // Initialize the sign-up form
         this.signUpForm = this._formBuilder.group({
             name: ['', Validators.required],
             email: ['', [Validators.required, Validators.email]],
@@ -96,6 +128,10 @@ export class AuthSignUpComponent implements OnInit {
             agreements: ['', Validators.requiredTrue],
             type: [this.categoryType],
         });
+
+        // Mettre à jour les sous-catégories en fonction de la catégorie choisie
+        this.setSubcategoryOptions();
+
         // this.subCategories$ = this._subCategoryService.subCategories$;
         // this.profils$ = this._profilService.profils$;
         // this.categoryType = localStorage.getItem('categoryType');
@@ -214,5 +250,24 @@ export class AuthSignUpComponent implements OnInit {
                 this.showAlert = true;
             }
         );
+    }
+
+    // Ajoutez cette méthode pour gérer le changement de catégorie dans le formulaire
+    onCategoryChange(event: any): void {
+        this.selectedCategory = event.value; // Mettez à jour la catégorie sélectionnée
+        this.setSubcategoryOptions(); // Mettre à jour les sous-catégories en fonction de la catégorie choisie
+    }
+
+    setSubcategoryOptions(): void {
+        // Vérifiez si la catégorie existe dans les sous-catégories définies
+        if (
+            this.selectedCategory &&
+            this.categorySubcategories[this.selectedCategory]
+        ) {
+            this.subcategories =
+                this.categorySubcategories[this.selectedCategory];
+        } else {
+            this.subcategories = []; // Aucun sous-catégorie disponible si la catégorie est invalide
+        }
     }
 }

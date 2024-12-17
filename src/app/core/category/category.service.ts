@@ -44,4 +44,15 @@ export class CategoryService {
                 })
             );
     }
+
+    // without api
+    private selectedCategory: string = '';
+
+    setCategory(category: string): void {
+        this.selectedCategory = category;
+    }
+
+    getCategory(): string {
+        return this.selectedCategory;
+    }
 }
