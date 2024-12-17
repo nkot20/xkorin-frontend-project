@@ -1,70 +1,56 @@
 stages:
     - build
-    - test
     - deploy
 
 variables:
-    NODE_VERSION: "20" #  Node.js Version
-    DEPLOY_ENVIRONMENT: "production"
+    NODE_VERSION: "20"  # Node.js version
+    DEPLOY_ENVIRONMENT: "production"  # Deployment environment
 
 before_script:
-    - echo "Using Node.js $NODE_VERSION"
-    - apt-get update -y
-    - apt-get install -y tar
-    - node --version || true
+    - echo "Using Node.js $NODE_VERSION"  # Display Node.js version
+    - apt-get update -y  # Update packages
+    - apt-get install -y tar  # Install tar for creating archives
+    - node --version || true  # Display Node.js version
 
 build:
-    stage: build
-    image: node:$NODE_VERSION
+    stage: build  # Build stage
+    image: node:$NODE_VERSION  # Use Node.js image
     script:
-        - echo "Checkout repository"
+        - echo "Checkout repository"  # Checkout the code repository
         - npm install --legacy-peer-deps  # Install dependencies
-        - echo "Building Angular app"
-        - npm run build -- --prod  # Run Angular build
-        - echo "Listing dist directory"
-        - ls -la dist  # List all files in the dist directory
-        - echo "Listing fuse directory"
-        - ls -la dist/fuse  # List all files in dist/fuse
-        - echo "Packaging artifacts"
-        - tar -czf app-build.tar.gz -C dist/fuse .  # Create a tarball of the build output
+        - echo "Building Angular app"  # Message for building the Angular app
+        - npm run build -- --prod  # Build the Angular app in production mode
+        - echo "Listing dist directory"  # List the contents of the dist directory
+        - ls -la dist  # List files in dist
+        - echo "Listing fuse directory"  # List the contents of the dist/fuse directory
+        - ls -la dist/fuse  # List files in dist/fuse
+        - echo "Creating deployment artifact"  # Create deployment artifact
+        - tar -czf app-build.tar.gz -C dist/fuse .  # Create a tar archive of dist/fuse
         - ls -la  # List all files in the current directory
-    artifacts:  
-         paths:
-            - app-build.tar.gz
-         expire_in: 1 week
-
-# Optional test stage (commented out)
-#test:
-#  stage: test
-#  image: node:$NODE_VERSION
-#  script:
-#    - echo "Running unit tests for the Angular app"
-#    - npm install
-#    - npx nx test xkorin-front-office --watch=false
-#  artifacts:
-#    paths:
-#      - coverage/
-#    expire_in: 1 week
+    artifacts:
+        paths:
+            - app-build.tar.gz  # Save the artifact for deployment
+        expire_in: 1 week  # Artifact expires in 1 week
 
 deploy:
-    stage: deploy
+    stage: deploy  # Deploy stage
     only:
-        - main # Déploiement uniquement depuis la branche main
-    image: appleboy/scp
+        - main  # Deploy only from the main branch
+    image: appleboy/scp  # Use SCP image for file transfer
     script:
-        - echo "Downloading artifacts"
-        - cp app-build.tar.gz ./app-build.tar.gz
-        - echo "Extracting artifacts"
-        - mkdir dist
-        - tar -xzf app-build.tar.gz -C dist
-        - rm -r app-build.tar.gz
-        - echo "Copying files to server"
-        - /usr/bin/scp -P $DEPLOY_PORT -r dist/ $DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH
+        - echo "Downloading artifacts"  # Download the artifacts
+        - cp app-build.tar.gz ./app-build.tar.gz  # Copy the artifact locally
+        - echo "Extracting artifacts"  # Extract the artifacts
+        - mkdir dist  # Create dist directory
+        - tar -xzf app-build.tar.gz -C dist  # Extract the artifact into dist
+        - rm -r app-build.tar.gz  # Remove the archive after extraction
+        - echo "Copying files to server"  # Copy files to the server
+        - /usr/bin/scp -P $DEPLOY_PORT -r dist/ $DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH  # SCP files to the server
     environment:
-        name: production
+        name: production  # Set environment name as production
     variables:
-        DEPLOY_HOST: $DEPLOY_HOST
-        DEPLOY_USER: $DEPLOY_USER
-        DEPLOY_PASSWORD: $DEPLOY_PASSWORD
-        DEPLOY_PORT: $DEPLOY_PORT
-        DEPLOY_PATH: $DEPLOY_PATH
+        DEPLOY_HOST: $DEPLOY_HOST  # Deployment host
+        DEPLOY_USER: $DEPLOY_USER  # Deployment user
+        DEPLOY_PASSWORD: $DEPLOY_PASSWORD  # Deployment password (if needed)
+        DEPLOY_PORT: $DEPLOY_PORT  # Deployment port
+        DEPLOY_PATH: $DEPLOY_PATH  # Deployment path
