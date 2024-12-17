@@ -26,9 +26,10 @@ build:
         - echo "Packaging artifacts"
         - tar -czf app-build.tar.gz -C dist
         - ls -la  
-        paths:
+    artifacts:  
+         paths:
             - app-build.tar.gz
-        expire_in: 1 week
+         expire_in: 1 week
 
 # Optional test stage (commented out)
 #test:
