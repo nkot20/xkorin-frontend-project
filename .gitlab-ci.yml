@@ -19,7 +19,7 @@ build:
         - echo "Checkout repository"  # Checkout the code repository
         - npm install --legacy-peer-deps  # Install dependencies
         - echo "Building Angular app"  # Message for building the Angular app
-        - npm run build -- --prod  # Build the Angular app in production mode
+        - npm run build -- --configuration production  # Build the Angular app in production mode
         - echo "Listing dist directory"  # List the contents of the dist directory
         - ls -la dist  # List files in dist
         - echo "Listing fuse directory"  # List the contents of the dist/fuse directory
