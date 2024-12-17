@@ -18,14 +18,14 @@ build:
     image: node:$NODE_VERSION
     script:
         - echo "Checkout repository"
-        - npm install --legacy-peer-deps
+        - npm install --legacy-peer-deps  # Install dependencies
         - echo "Building Angular app"
-        #- npx nx build xkorin-front-office --prod --no-nx-cloud
-        - echo "Listing dist directory"
-        - ls -la dist
+        # - npx nx build xkorin-front-office --prod --no-nx-cloud  # If using Nx, uncomment this line
+        - echo "Listing dist/fuse directory"
+        - ls -la dist/fuse  # Check if the build output exists in the 'dist/fuse' directory
         - echo "Packaging artifacts"
-        - tar -czf app-build.tar.gz -C dist
-        - ls -la  
+        - tar -czf app-build.tar.gz -C dist/fuse .  # Create a tarball of the build output
+        - ls -la  # List files in the current directory to confirm the tarball
     artifacts:  
          paths:
             - app-build.tar.gz
