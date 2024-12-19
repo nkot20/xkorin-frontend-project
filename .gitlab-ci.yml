@@ -11,7 +11,7 @@ variables:
 
 cache:
     paths:
-        - node_modules/                    # Cache des dépendances Node.js
+        - node_modules/ # Cache pour les dépendances Node.js
 
 ## Étape 1 : Analyse de qualité de code avec SonarQube
 code_quality:
@@ -21,23 +21,23 @@ code_quality:
         entrypoint: [""]
     script:
         - echo "Running SonarQube analysis..."
-        - sonar-scanner -Dsonar.projectKey=$SONAR_PROJECT_KEY \
-            -Dsonar.host.url=$SONAR_HOST_URL \
-            -Dsonar.login=$SONAR_TOKEN
+        - sonar-scanner -Dsonar.projectKey=$SONAR_PROJECT_KEY -Dsonar.host.url=$SONAR_HOST_URL -Dsonar.login=$SONAR_TOKEN
     allow_failure: false
+    #rules:
+        #- if: '$CI_COMMIT_BRANCH == "develop" || $CI_COMMIT_BRANCH == "master"'
 
-## Étape 2 : Rapport de vulnérabilités avec SonarQube
+# Étape 2 : Rapport de vulnérabilités SonarQube
 sonarqube_vulnerability_report:
     stage: code_quality
     image: curlimages/curl:latest
     script:
         - echo "Fetching SonarQube vulnerability report..."
-        - curl -u "${SONAR_TOKEN}:" \
-            "${SONAR_HOST_URL}/api/issues/gitlab_sast_export?projectKey=$SONAR_PROJECT_KEY&branch=$CI_COMMIT_BRANCH" \
-            -o gl-sast-sonar-report.json
+        - curl -u "${SONAR_TOKEN}:" "${SONAR_HOST_URL}/api/issues/gitlab_sast_export?projectKey=$SONAR_PROJECT_KEY&branch=$CI_COMMIT_BRANCH" -o gl-sast-sonar-report.json
     allow_failure: true
     #rules:
         #- if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+        #- if: $CI_COMMIT_BRANCH == 'master'
+        #- if: $CI_COMMIT_BRANCH == 'develop'
     artifacts:
         expire_in: 1 day
         reports:
@@ -75,8 +75,8 @@ deploy:
         - /usr/bin/scp -P $DEPLOY_PORT -r dist/ $DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH
     environment:
         name: $DEPLOY_ENVIRONMENT
-    rules:
-        - if: $CI_COMMIT_BRANCH == 'main'
+    #rules:
+        #- if: $CI_COMMIT_BRANCH == 'main'
     variables:
         DEPLOY_HOST: $DEPLOY_HOST
         DEPLOY_USER: $DEPLOY_USER
