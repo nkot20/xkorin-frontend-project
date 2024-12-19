@@ -4,18 +4,14 @@ stages:
     - deploy
 
 variables:
-    NODE_VERSION: "20"  # Node.js version
-    DEPLOY_ENVIRONMENT: "production"  # Deployment environment
-
-before_script:
-    - echo "Using Node.js $NODE_VERSION"  # Display Node.js version
-    - apt-get update -y  # Update packages
-    - apt-get install -y tar  # Install tar for creating archives
-    - node --version || true  # Display Node.js version
+    NODE_VERSION: "20"                     # Version de Node.js
+    DEPLOY_ENVIRONMENT: "production"       # Environnement de déploiement
+    ARTIFACT_NAME: "app-build.tar.gz"      # Nom de l'archive de build
+    DIST_PATH: "dist/fuse"                 # Chemin de sortie de l'application Angular
 
 cache:
     paths:
-        - node_modules/ # Cache pour les dépendances Node.js
+        - node_modules/                    # Cache des dépendances Node.js
 
 ## Étape 1 : Analyse de qualité de code avec SonarQube
 code_quality:
@@ -25,67 +21,64 @@ code_quality:
         entrypoint: [""]
     script:
         - echo "Running SonarQube analysis..."
-        - sonar-scanner -Dsonar.projectKey=$SONAR_PROJECT_KEY -Dsonar.host.url=$SONAR_HOST_URL -Dsonar.login=$SONAR_TOKEN
+        - sonar-scanner -Dsonar.projectKey=$SONAR_PROJECT_KEY \
+            -Dsonar.host.url=$SONAR_HOST_URL \
+            -Dsonar.login=$SONAR_TOKEN
     allow_failure: false
-    #rules:
-        #- if: '$CI_COMMIT_BRANCH == "develop" || $CI_COMMIT_BRANCH == "master"'
 
-# Étape 2 : Rapport de vulnérabilités SonarQube
+## Étape 2 : Rapport de vulnérabilités avec SonarQube
 sonarqube_vulnerability_report:
     stage: code_quality
     image: curlimages/curl:latest
     script:
         - echo "Fetching SonarQube vulnerability report..."
-        - curl -u "${SONAR_TOKEN}:" "${SONAR_HOST_URL}/api/issues/gitlab_sast_export?projectKey=$SONAR_PROJECT_KEY&branch=$CI_COMMIT_BRANCH" -o gl-sast-sonar-report.json
+        - curl -u "${SONAR_TOKEN}:" \
+            "${SONAR_HOST_URL}/api/issues/gitlab_sast_export?projectKey=$SONAR_PROJECT_KEY&branch=$CI_COMMIT_BRANCH" \
+            -o gl-sast-sonar-report.json
     allow_failure: true
-    rules:
-        - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
-        #- if: $CI_COMMIT_BRANCH == 'master'
-        #- if: $CI_COMMIT_BRANCH == 'develop'
+    #rules:
+        #- if: $CI_PIPELINE_SOURCE == 'merge_request_event'
     artifacts:
         expire_in: 1 day
         reports:
             sast: gl-sast-sonar-report.json
 
+## Étape 3 : Build de l'application Angular
 build:
-    stage: build  # Build stage
-    image: node:$NODE_VERSION  # Use Node.js image
+    stage: build
+    image: node:$NODE_VERSION
     script:
-        - echo "Checkout repository"  # Checkout the code repository
-        - npm install --legacy-peer-deps  # Install dependencies
-        - echo "Building Angular app"  # Message for building the Angular app
-        - npm run build -- --configuration production  # Build the Angular app in production mode
-        - echo "Listing dist directory"  # List the contents of the dist directory
-        - ls -la dist  # List files in dist
-        - echo "Listing fuse directory"  # List the contents of the dist/fuse directory
-        - ls -la dist/fuse  # List files in dist/fuse
-        - echo "Creating deployment artifact"  # Create deployment artifact
-        - tar -czf app-build.tar.gz -C dist/fuse .  # Create a tar archive of dist/fuse
-        - ls -la  # List all files in the current directory
+        - echo "Installing dependencies and building application"
+        - npm install --legacy-peer-deps
+        - npm run build -- --configuration $DEPLOY_ENVIRONMENT
+        - echo "Creating artifact"
+        - tar -czf $ARTIFACT_NAME -C $DIST_PATH .
+        - echo "Build artifact created:"
+        - ls -la $ARTIFACT_NAME
     artifacts:
         paths:
-            - app-build.tar.gz  # Save the artifact for deployment
-        expire_in: 1 week  # Artifact expires in 1 week
+            - $ARTIFACT_NAME
+        expire_in: 1 week
+    #rules:
+        #- if: $CI_COMMIT_BRANCH == 'main' || $CI_COMMIT_BRANCH == 'develop'
 
+## Étape 4 : Déploiement
 deploy:
-    stage: deploy  # Deploy stage
-    only:
-        - main  # Deploy only from the main branch
-    image: appleboy/scp  # Use SCP image for file transfer
+    stage: deploy
+    image: appleboy/scp
     script:
-        - echo "Downloading artifacts"  # Download the artifacts
-        - cp app-build.tar.gz ./app-build.tar.gz  # Copy the artifact locally
-        - echo "Extracting artifacts"  # Extract the artifacts
-        - mkdir dist  # Create dist directory
-        - tar -xzf app-build.tar.gz -C dist  # Extract the artifact into dist
-        - rm -r app-build.tar.gz  # Remove the archive after extraction
-        - echo "Copying files to server"  # Copy files to the server
-        - /usr/bin/scp -P $DEPLOY_PORT -r dist/ $DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH  # SCP files to the server
+        - echo "Preparing for deployment"
+        - cp $ARTIFACT_NAME ./  # Vérification de l'artefact
+        - mkdir -p dist         # Création du dossier dist si absent
+        - tar -xzf $ARTIFACT_NAME -C dist
+        - echo "Deploying application"
+        - /usr/bin/scp -P $DEPLOY_PORT -r dist/ $DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH
     environment:
-        name: production  # Set environment name as production
+        name: $DEPLOY_ENVIRONMENT
+    rules:
+        - if: $CI_COMMIT_BRANCH == 'main'
     variables:
-        DEPLOY_HOST: $DEPLOY_HOST  # Deployment host
-        DEPLOY_USER: $DEPLOY_USER  # Deployment user
-        DEPLOY_PASSWORD: $DEPLOY_PASSWORD  # Deployment password (if needed)
-        DEPLOY_PORT: $DEPLOY_PORT  # Deployment port
-        DEPLOY_PATH: $DEPLOY_PATH  # Deployment path
+        DEPLOY_HOST: $DEPLOY_HOST
+        DEPLOY_USER: $DEPLOY_USER
+        DEPLOY_PORT: $DEPLOY_PORT
+        DEPLOY_PATH: $DEPLOY_PATH
