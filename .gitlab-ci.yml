@@ -71,8 +71,9 @@ deploy:
         - apk add --no-cache openssh tar
     script:
         - echo "Preparing for deployment"
-        # Vérification de l'artefact à déployer
-        - cp "$ARTIFACT_NAME" ./
+        # Vérification de l'existence de l'artefact
+        - if [ ! -f "$ARTIFACT_NAME" ]; then echo "Artefact $ARTIFACT_NAME not found"; exit 1; fi
+        # Extraction des fichiers directement depuis l'artefact
         - mkdir -p dist         # Création du dossier dist si absent
         - tar -xzf "$ARTIFACT_NAME" -C dist
         - echo "Deploying application"
@@ -85,3 +86,4 @@ deploy:
         DEPLOY_USER: $DEPLOY_USER
         DEPLOY_PORT: $DEPLOY_PORT
         DEPLOY_PATH: $DEPLOY_PATH
+
