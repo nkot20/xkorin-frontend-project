@@ -23,8 +23,8 @@ code_quality:
         - echo "Running SonarQube analysis..."
         - sonar-scanner -Dsonar.projectKey=$SONAR_PROJECT_KEY -Dsonar.host.url=$SONAR_HOST_URL -Dsonar.login=$SONAR_TOKEN
     allow_failure: true
-    #rules:
-        #- if: '$CI_COMMIT_BRANCH == "develop" || $CI_COMMIT_BRANCH == "master"'
+    rules:
+        - if: '$CI_COMMIT_BRANCH == "develop" || $CI_COMMIT_BRANCH == "master"'
 
 # Étape 2 : Rapport de vulnérabilités SonarQube
 sonarqube_vulnerability_report:
@@ -34,10 +34,10 @@ sonarqube_vulnerability_report:
         - echo "Fetching SonarQube vulnerability report..."
         - curl -u "${SONAR_TOKEN}:" "${SONAR_HOST_URL}/api/issues/gitlab_sast_export?projectKey=xkorin-frontoffice&branch=${CI_COMMIT_BRANCH}&pullRequest=${CI_MERGE_REQUEST_IID}" -o gl-sast-sonar-report.json
     allow_failure: true
-    #rules:
-        #- if: $CI_PIPELINE_SOURCE == 'merge_request_event'
-        #- if: $CI_COMMIT_BRANCH == 'master'
-        #- if: $CI_COMMIT_BRANCH == 'develop'
+    rules:
+        - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+        - if: $CI_COMMIT_BRANCH == 'master'
+        - if: $CI_COMMIT_BRANCH == 'develop'
     artifacts:
         expire_in: 1 day
         reports:
@@ -59,8 +59,8 @@ build:
         paths:
             - $ARTIFACT_NAME
         expire_in: 1 week
-    #rules:
-        #- if: $CI_COMMIT_BRANCH == 'main' || $CI_COMMIT_BRANCH == 'develop'
+    rules:
+        - if: $CI_COMMIT_BRANCH == 'main' || $CI_COMMIT_BRANCH == 'develop'
 
 deploy:
     stage: deploy
@@ -78,6 +78,8 @@ deploy:
         - sshpass -p "$DEPLOY_PASSWORD" ssh -o StrictHostKeyChecking=no -p "$DEPLOY_PORT" "$DEPLOY_USER@$DEPLOY_HOST" "echo 'SSH connection successful'"
         # Copie des fichiers
         - sshpass -p "$DEPLOY_PASSWORD" scp -P "$DEPLOY_PORT" -r dist/ "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH"
+    rules:
+        -   if: $CI_COMMIT_BRANCH == 'develop'
     environment:
         name: $DEPLOY_ENVIRONMENT
 
