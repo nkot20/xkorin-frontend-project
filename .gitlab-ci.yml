@@ -62,30 +62,25 @@ build:
     #rules:
         #- if: $CI_COMMIT_BRANCH == 'main' || $CI_COMMIT_BRANCH == 'develop'
 
-## Étape 4 : Déploiement
 deploy:
     stage: deploy
     image: alpine:latest
     before_script:
-        # Installer les outils nécessaires dans l'image Alpine
+        # Installer les outils nécessaires
         - apk add --no-cache sshpass tar openssh
     script:
         - echo "Preparing for deployment"
-        # Vérification de l'existence de l'artefact
         - if [ ! -f "$ARTIFACT_NAME" ]; then echo "Artefact $ARTIFACT_NAME not found"; exit 1; fi
-        # Extraction des fichiers directement depuis l'artefact
-        - mkdir -p dist         # Création du dossier dist si absent
+        - mkdir -p dist
         - tar -xzf "$ARTIFACT_NAME" -C dist
         - echo "Deploying application"
-        # Copie des fichiers via scp avec sshpass
+        # Test de connexion SSH (debug)
+        - sshpass -p "$DEPLOY_PASSWORD" ssh -o StrictHostKeyChecking=no -p "$DEPLOY_PORT" "$DEPLOY_USER@$DEPLOY_HOST" "echo 'SSH connection successful'"
+        # Copie des fichiers
         - sshpass -p "$DEPLOY_PASSWORD" scp -P "$DEPLOY_PORT" -r dist/ "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH"
     environment:
         name: $DEPLOY_ENVIRONMENT
-    variables:
-        DEPLOY_HOST: $DEPLOY_HOST
-        DEPLOY_USER: $DEPLOY_USER
-        DEPLOY_PORT: $DEPLOY_PORT
-        DEPLOY_PASSWORD: $DEPLOY_PASSWORD
-        DEPLOY_PATH: $DEPLOY_PATH
+
+
 
 
