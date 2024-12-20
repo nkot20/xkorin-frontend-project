@@ -33,11 +33,26 @@ export class CategoryService {
         return this._categories.asObservable();
     }
 
-    // getCategoriesByLanguage(isoCode): Observable<Category[]> {
-    //     return this._httpClient.get<Category[]>(environment.api + this.pathCategory + '/' + isoCode).pipe(
-    //         tap((response: any) => {
-    //             this._categories.next(response);
-    //         }),
-    //     );
-    // }
+    getCategoriesByLanguage(isoCode): Observable<Category[]> {
+        return this._httpClient
+            .get<Category[]>(
+                environment.api + this.pathCategory + '/' + isoCode
+            )
+            .pipe(
+                tap((response: any) => {
+                    this._categories.next(response);
+                })
+            );
+    }
+
+    // without api
+    private selectedCategory: string = '';
+
+    setCategory(category: string): void {
+        this.selectedCategory = category;
+    }
+
+    getCategory(): string {
+        return this.selectedCategory;
+    }
 }

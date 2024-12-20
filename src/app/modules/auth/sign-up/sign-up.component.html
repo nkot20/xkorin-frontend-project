@@ -259,12 +259,16 @@
 
                 <!-- Subcategory field -->
                 <mat-form-field class="w-full">
-                    <!-- <mat-label>Company status</mat-label> -->
                     <mat-select
                         [placeholder]="'Company status'"
                         [formControlName]="'subcategory'"
                     >
-                        <mat-option>subcat 1</mat-option>
+                        <mat-option
+                            *ngFor="let subcategory of subcategories"
+                            [value]="subcategory"
+                        >
+                            {{ subcategory }}
+                        </mat-option>
                     </mat-select>
                     <mat-error
                         *ngIf="

@@ -22,6 +22,18 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { fuseAnimations } from '@fuse/animations';
 import { FuseAlertType } from '@fuse/components/alert';
 import { AuthService } from 'app/core/auth/auth.service';
+import { categoryReducer } from 'app/state/category/category.reducer';
+import { Store, StoreModule } from '@ngrx/store';
+import { CategoryEffects } from 'app/state/category/category.effects';
+import { EffectsModule } from '@ngrx/effects';
+import { Observable } from 'rxjs';
+import { Category } from 'app/core/category/category.types';
+import {
+    selectCategories,
+    selectCategoryError,
+    selectCategoryLoading,
+} from 'app/state/category/category.selector';
+import { CategoryService } from 'app/core/category/category.service';
 
 @Component({
     selector: 'app-profile-choice',
@@ -43,17 +55,28 @@ import { AuthService } from 'app/core/auth/auth.service';
         MatButtonModule,
         MatCheckboxModule,
         MatRadioModule,
+        // StoreModule.forFeature('category', categoryReducer),
+        // EffectsModule.forFeature([CategoryEffects]),
     ],
 })
 export class ProfileChoiceComponent implements OnInit {
+    // form
     @ViewChild('signInNgForm') profileChoiceNgForm: NgForm;
+    profileChoiceForm: UntypedFormGroup;
 
     alert: { type: FuseAlertType; message: string } = {
         type: 'success',
         message: '',
     };
-    profileChoiceForm: UntypedFormGroup;
     showAlert: boolean = false;
+
+    // Category state
+    loading$: Observable<any>;
+    categories$: Observable<Category[]>;
+    error$: Observable<String>;
+
+    // without api
+    categories = ['Owner', 'Partner', 'MPE'];
 
     /**
      * Constructor
@@ -62,8 +85,14 @@ export class ProfileChoiceComponent implements OnInit {
         private _activatedRoute: ActivatedRoute,
         private _authService: AuthService,
         private _formBuilder: UntypedFormBuilder,
-        private _router: Router
-    ) {}
+        private _router: Router,
+        private store: Store,
+        private categoryService: CategoryService
+    ) {
+        this.loading$ = this.store.select(selectCategoryLoading);
+        this.categories$ = this.store.select(selectCategories);
+        this.error$ = this.store.select(selectCategoryError);
+    }
 
     // -----------------------------------------------------------------------------------------------------
     // @ Lifecycle hooks
@@ -77,6 +106,8 @@ export class ProfileChoiceComponent implements OnInit {
         this.profileChoiceForm = this._formBuilder.group({
             profile: ['', Validators.required],
         });
+
+        // dispach category
     }
 
     // -----------------------------------------------------------------------------------------------------
@@ -86,13 +117,14 @@ export class ProfileChoiceComponent implements OnInit {
     /**
      * Sign in
      */
-    profileChoice(): void {
+    profileChoice(category: string): void {
         this.showAlert = false;
         if (this.profileChoiceForm.invalid) {
             return;
         }
         // Assurez-vous que le formulaire n'est pas désactivé avant de naviguer
         if (!this.profileChoiceForm.disabled) {
+            this.categoryService.setCategory(category);
             this._router.navigate(['/sign-up']);
         }
     }
