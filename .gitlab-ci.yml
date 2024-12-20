@@ -68,7 +68,7 @@ deploy:
     image: alpine:latest
     before_script:
         # Installer les outils nécessaires dans l'image Alpine
-        - apk add --no-cache openssh tar
+        - apk add --no-cache sshpass tar openssh
     script:
         - echo "Preparing for deployment"
         # Vérification de l'existence de l'artefact
@@ -77,13 +77,15 @@ deploy:
         - mkdir -p dist         # Création du dossier dist si absent
         - tar -xzf "$ARTIFACT_NAME" -C dist
         - echo "Deploying application"
-        # Copie des fichiers via scp
-        - scp -P "$DEPLOY_PORT" -r dist/ "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH"
+        # Copie des fichiers via scp avec sshpass
+        - sshpass -p "$DEPLOY_PASSWORD" scp -P "$DEPLOY_PORT" -r dist/ "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH"
     environment:
         name: $DEPLOY_ENVIRONMENT
     variables:
         DEPLOY_HOST: $DEPLOY_HOST
         DEPLOY_USER: $DEPLOY_USER
         DEPLOY_PORT: $DEPLOY_PORT
+        DEPLOY_PASSWORD: $DEPLOY_PASSWORD
         DEPLOY_PATH: $DEPLOY_PATH
+
 
