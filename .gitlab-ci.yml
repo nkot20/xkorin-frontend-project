@@ -24,7 +24,7 @@ code_quality:
         - sonar-scanner -Dsonar.projectKey=$SONAR_PROJECT_KEY -Dsonar.host.url=$SONAR_HOST_URL -Dsonar.login=$SONAR_TOKEN
     allow_failure: true
     rules:
-        - if: '$CI_COMMIT_BRANCH == "develop" || $CI_COMMIT_BRANCH == "master"'
+        - if: '$CI_COMMIT_BRANCH == "Develop" || $CI_COMMIT_BRANCH == "master"'
 
 # Étape 2 : Rapport de vulnérabilités SonarQube
 sonarqube_vulnerability_report:
@@ -37,7 +37,7 @@ sonarqube_vulnerability_report:
     rules:
         - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
         - if: $CI_COMMIT_BRANCH == 'master'
-        - if: $CI_COMMIT_BRANCH == 'develop'
+        - if: $CI_COMMIT_BRANCH == 'Develop'
     artifacts:
         expire_in: 1 day
         reports:
@@ -60,7 +60,7 @@ build:
             - $ARTIFACT_NAME
         expire_in: 1 week
     rules:
-        - if: $CI_COMMIT_BRANCH == 'main' || $CI_COMMIT_BRANCH == 'develop'
+        - if: $CI_COMMIT_BRANCH == 'main' || $CI_COMMIT_BRANCH == 'Develop'
 
 deploy:
     stage: deploy
@@ -79,7 +79,7 @@ deploy:
         # Copie des fichiers
         - sshpass -p "$DEPLOY_PASSWORD" scp -P "$DEPLOY_PORT" -r dist/ "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH"
     rules:
-        -   if: $CI_COMMIT_BRANCH == 'develop'
+        -   if: $CI_COMMIT_BRANCH == 'Develop'
     environment:
         name: $DEPLOY_ENVIRONMENT
 
