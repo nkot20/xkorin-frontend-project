@@ -4,7 +4,7 @@ export const environment = {
     production: true,
     apiDomain: domain,
     api: `http://${domain}/xkorin/api/v1/front-office`,
-    apiAuth: `http://${domain}/xkorin/api/v1/`,
+    apiAuth: `http://${domain}/xkorin/backend/api/v2/`,
     apiFile: `http://${domain}`,
     hostname: `http://${hostname}/`,
 };

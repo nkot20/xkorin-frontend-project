@@ -72,26 +72,27 @@ export class AuthService {
         }
 
         return this._httpClient
-            .post(environment.apiAuth + 'auth/sign-in', credentials)
+            .post(environment.apiAuth + 'auth/signin', credentials)
             .pipe(
                 switchMap((response: any) => {
                     // Store the access token in the local storage
-                    this.accessToken = response.accessToken;
+                    // this.accessToken = response.accessToken;
 
                     // Set the authenticated flag to true
-                    this._authenticated = true;
+                    // this._authenticated = true;
 
                     // Store the user on the user service
-                    this._userService.user = response.user;
+                    // this._userService.user = response.user;
 
-                    if (this.hasRole(response.user.role, 5))
-                        localStorage.setItem(
-                            '%institution%',
-                            response.user.institution._id
-                        );
+                    // if (this.hasRole(response.user.role, 5))
+                    //     localStorage.setItem(
+                    //         '%institution%',
+                    //         response.user.institution._id
+                    //     );
 
                     // Return a new observable with the response
                     return of(response);
+                    console.log(response);
                 })
             );
     }

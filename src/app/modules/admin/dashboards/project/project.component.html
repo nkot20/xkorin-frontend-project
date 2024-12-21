@@ -1,26 +1,32 @@
 <div class="flex flex-col flex-auto min-w-0">
-
     <!-- Header -->
     <div class="bg-card">
         <div class="flex flex-col w-full max-w-screen-xl mx-auto px-6 sm:px-8">
-            <div class="flex flex-col sm:flex-row flex-auto sm:items-center min-w-0 my-8 sm:my-12">
-
+            <div
+                class="flex flex-col sm:flex-row flex-auto sm:items-center min-w-0 my-8 sm:my-12"
+            >
                 <!-- Avatar and name -->
-                <div class="flex flex-auto items-center min-w-0" *ngIf="(user$ | async) as user">
+                <div class="flex flex-auto items-center min-w-0">
                     <div class="flex-0 w-16 h-16 rounded-full overflow-hidden">
-                        <img class="w-full h-full object-cover" src="{{user.avatar || 'assets/images/avatars/img.png'}}">
+                        <!-- <img
+                            class="w-full h-full object-cover"
+                            src="{{
+                                user.avatar || 'assets/images/avatars/img.png'
+                            }}"
+                        /> -->
                     </div>
                     <div class="flex flex-col min-w-0 ml-4">
                         <ng-container *transloco="let t">
-                            <div class="text-2xl md:text-5xl font-semibold tracking-tight leading-7 md:leading-snug truncate">
-                                {{t('welcome-back')}}, {{user.name}}!
+                            <div
+                                class="text-2xl md:text-5xl font-semibold tracking-tight leading-7 md:leading-snug truncate"
+                            >
+                                <!-- {{ t("welcome-back") }}, {{ user.name }}! -->
                             </div>
                         </ng-container>
                     </div>
                 </div>
 
                 <!-- Actions -->
-
             </div>
         </div>
     </div>
@@ -28,54 +34,71 @@
     <!-- Main -->
     <div class="flex-auto border-t -mt-px pt-4 sm:pt-6">
         <div class="w-full max-w-screen-xl mx-auto">
-            <div class="p-4 grid grid-cols-4 gap-4" *ngIf="!isLoading && !isLoadingInfosDetails; else loadingExams">
-
+            <div class="p-4 grid grid-cols-4 gap-4">
                 <!-- Card 1: Total Assessments -->
-                <mat-card class="p-4 rounded-lg shadow-sm flex flex-col items-center">
-                    <div class="flex items-center justify-center w-10 h-10 rounded-full bg-blue-50 mb-3">
+                <mat-card
+                    class="p-4 rounded-lg shadow-sm flex flex-col items-center"
+                >
+                    <div
+                        class="flex items-center justify-center w-10 h-10 rounded-full bg-blue-50 mb-3"
+                    >
                         <mat-icon class="text-blue-500">arrow_upward</mat-icon>
                     </div>
-                    <div class="text-2xl font-bold text-gray-800">{{exams.length}}</div>
+                    <div class="text-2xl font-bold text-gray-800">2</div>
                     <div class="text-md text-gray-600 mt-1">Total</div>
                     <div class="text-sm text-gray-400">Assessments</div>
                 </mat-card>
 
                 <!-- Card 2: Total FCFA -->
-                <mat-card class="p-4 rounded-lg shadow-sm flex flex-col items-center">
-                    <div class="flex items-center justify-center w-10 h-10 rounded-full bg-red-50 mb-3">
+                <mat-card
+                    class="p-4 rounded-lg shadow-sm flex flex-col items-center"
+                >
+                    <div
+                        class="flex items-center justify-center w-10 h-10 rounded-full bg-red-50 mb-3"
+                    >
                         <mat-icon class="text-red-500">arrow_downward</mat-icon>
                     </div>
-                    <div class="text-2xl font-bold text-gray-800">{{totalAmount}} M</div>
+                    <div class="text-2xl font-bold text-gray-800">2 M</div>
                     <div class="text-md text-gray-600 mt-1">Total</div>
                     <div class="text-sm text-gray-400">FCFA</div>
                 </mat-card>
 
                 <!-- Card 3: Points Last -->
-                <mat-card class="p-4 rounded-lg shadow-sm flex flex-col items-center">
-                    <div class="flex items-center justify-center w-10 h-10 rounded-full bg-blue-50 mb-3">
+                <mat-card
+                    class="p-4 rounded-lg shadow-sm flex flex-col items-center"
+                >
+                    <div
+                        class="flex items-center justify-center w-10 h-10 rounded-full bg-blue-50 mb-3"
+                    >
                         <mat-icon class="text-blue-500">arrow_upward</mat-icon>
                     </div>
-                    <div class="text-2xl font-bold text-gray-800">{{lastIndex}}</div>
+                    <div class="text-2xl font-bold text-gray-800">1</div>
                     <div class="text-md text-gray-600 mt-1">Pts</div>
                     <div class="text-sm text-gray-400">Last</div>
                 </mat-card>
 
                 <!-- Card 4: Points Average -->
-                <mat-card class="p-4 rounded-lg shadow-sm flex flex-col items-center">
+                <mat-card
+                    class="p-4 rounded-lg shadow-sm flex flex-col items-center"
+                >
                     <div class="flex items-center mb-3">
-                        <div class="flex items-center justify-center w-10 h-10 rounded-full bg-blue-50">
-                            <mat-icon class="text-blue-500">arrow_upward</mat-icon>
+                        <div
+                            class="flex items-center justify-center w-10 h-10 rounded-full bg-blue-50"
+                        >
+                            <mat-icon class="text-blue-500"
+                                >arrow_upward</mat-icon
+                            >
                         </div>
                         <!--<span class="text-green-500 text-sm ml-1">+1.65%</span>-->
                     </div>
-                    <div class="text-2xl font-bold text-gray-800">{{averageIndex}}</div>
+                    <div class="text-2xl font-bold text-gray-800">1</div>
                     <div class="text-md text-gray-600 mt-1">Pts</div>
                     <div class="text-sm text-gray-400">Average</div>
                 </mat-card>
 
                 <!-- Chart 1: Total Evolution -->
                 <!-- Chart 1: Total Evolution -->
-                <div class="col-span-2">
+                <!-- <div class="col-span-2">
                     <mat-card class="p-4">
                         <div class="font-semibold text-lg">Total Evolution</div>
                         <apx-chart
@@ -88,7 +111,7 @@
                             [dataLabels]="examChartOptions.dataLabels">
                         </apx-chart>
                     </mat-card>
-                </div>
+                </div> -->
 
                 <!-- Chart 2: Index Evolution -->
                 <div class="col-span-2">
@@ -96,15 +119,15 @@
                         <div class="font-semibold text-lg">Index Evolution</div>
 
                         <!-- Options to select which lines to show -->
-                        <mat-form-field appearance="fill" class="w-full mt-2">
+                        <!-- <mat-form-field appearance="fill" class="w-full mt-2">
                             <mat-label>Select a curve(s)</mat-label>
                             <mat-select [(value)]="selectedSeries" multiple (selectionChange)="updateDisplayedSeries()">
                                 <mat-option *ngFor="let serie of indexSeries" [value]="serie.name">{{ serie.name }}</mat-option>
                             </mat-select>
-                        </mat-form-field>
+                        </mat-form-field> -->
 
                         <!-- Graph -->
-                        <apx-chart
+                        <!-- <apx-chart
                             [series]="displayedSeries"
                             [chart]="indexChartOptions.chart"
                             [xaxis]="indexChartOptions.xaxis"
@@ -112,44 +135,58 @@
                             [stroke]="indexChartOptions.stroke"
                             [colors]="indexChartOptions.colors"
                             [dataLabels]="indexChartOptions.dataLabels">
-                        </apx-chart>
+                        </apx-chart> -->
                     </mat-card>
                 </div>
-
-
             </div>
 
             <!-- Loading Skeleton -->
             <ng-template #loadingExams>
                 <div class="p-4 grid grid-cols-4 gap-4">
                     <!-- Skeleton Card 1 -->
-                    <div class="p-4 rounded-lg shadow-sm flex flex-col items-center bg-white animate-pulse">
-                        <div class="flex items-center justify-center w-10 h-10 rounded-full bg-gray-200 mb-3"></div>
+                    <div
+                        class="p-4 rounded-lg shadow-sm flex flex-col items-center bg-white animate-pulse"
+                    >
+                        <div
+                            class="flex items-center justify-center w-10 h-10 rounded-full bg-gray-200 mb-3"
+                        ></div>
                         <div class="h-6 w-20 bg-gray-200 mt-1"></div>
                         <div class="h-4 w-16 bg-gray-200 mt-1"></div>
                         <div class="h-4 w-24 bg-gray-200 mt-1"></div>
                     </div>
 
                     <!-- Skeleton Card 2 -->
-                    <div class="p-4 rounded-lg shadow-sm flex flex-col items-center bg-white animate-pulse">
-                        <div class="flex items-center justify-center w-10 h-10 rounded-full bg-gray-200 mb-3"></div>
+                    <div
+                        class="p-4 rounded-lg shadow-sm flex flex-col items-center bg-white animate-pulse"
+                    >
+                        <div
+                            class="flex items-center justify-center w-10 h-10 rounded-full bg-gray-200 mb-3"
+                        ></div>
                         <div class="h-6 w-20 bg-gray-200 mt-1"></div>
                         <div class="h-4 w-16 bg-gray-200 mt-1"></div>
                         <div class="h-4 w-24 bg-gray-200 mt-1"></div>
                     </div>
 
                     <!-- Skeleton Card 3 -->
-                    <div class="p-4 rounded-lg shadow-sm flex flex-col items-center bg-white animate-pulse">
-                        <div class="flex items-center justify-center w-10 h-10 rounded-full bg-gray-200 mb-3"></div>
+                    <div
+                        class="p-4 rounded-lg shadow-sm flex flex-col items-center bg-white animate-pulse"
+                    >
+                        <div
+                            class="flex items-center justify-center w-10 h-10 rounded-full bg-gray-200 mb-3"
+                        ></div>
                         <div class="h-6 w-20 bg-gray-200 mt-1"></div>
                         <div class="h-4 w-16 bg-gray-200 mt-1"></div>
                         <div class="h-4 w-24 bg-gray-200 mt-1"></div>
                     </div>
 
                     <!-- Skeleton Card 4 -->
-                    <div class="p-4 rounded-lg shadow-sm flex flex-col items-center bg-white animate-pulse">
+                    <div
+                        class="p-4 rounded-lg shadow-sm flex flex-col items-center bg-white animate-pulse"
+                    >
                         <div class="flex items-center mb-3">
-                            <div class="flex items-center justify-center w-10 h-10 rounded-full bg-gray-200"></div>
+                            <div
+                                class="flex items-center justify-center w-10 h-10 rounded-full bg-gray-200"
+                            ></div>
                             <div class="h-4 w-12 bg-gray-200 ml-1"></div>
                         </div>
                         <div class="h-6 w-20 bg-gray-200 mt-1"></div>
@@ -158,19 +195,20 @@
                     </div>
 
                     <!-- Skeleton Chart 1 -->
-                    <div class="col-span-2 p-4 rounded-lg shadow-sm bg-white animate-pulse">
+                    <div
+                        class="col-span-2 p-4 rounded-lg shadow-sm bg-white animate-pulse"
+                    >
                         <div class="h-80 w-full bg-gray-200"></div>
                     </div>
 
                     <!-- Skeleton Chart 2 -->
-                    <div class="col-span-2 p-4 rounded-lg shadow-sm bg-white animate-pulse">
+                    <div
+                        class="col-span-2 p-4 rounded-lg shadow-sm bg-white animate-pulse"
+                    >
                         <div class="h-80 w-full bg-gray-200"></div>
                     </div>
                 </div>
             </ng-template>
-
-
         </div>
     </div>
-
 </div>

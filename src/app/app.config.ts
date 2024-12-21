@@ -22,6 +22,8 @@ import { CategoryEffects } from './state/category/category.effects';
 import { categoryReducer } from './state/category/category.reducer';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
+import { SignInEffects } from './state/sign-in/sign-in.effects';
+import { signInReducer } from './state/sign-in/sign-in.reducer';
 
 export const appConfig: ApplicationConfig = {
     providers: [
@@ -32,10 +34,11 @@ export const appConfig: ApplicationConfig = {
             // configure NgRx modules
             StoreModule.forRoot({
                 category: categoryReducer,
+                signIn: signInReducer,
             }),
 
             StoreDevtoolsModule.instrument(),
-            EffectsModule.forRoot([CategoryEffects])
+            EffectsModule.forRoot([CategoryEffects, SignInEffects])
         ),
         provideAnimations(),
         provideHttpClient(),
