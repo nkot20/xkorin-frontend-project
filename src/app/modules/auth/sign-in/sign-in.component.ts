@@ -61,7 +61,7 @@ export class AuthSignInComponent implements OnInit {
     showSuccessAlert = false;
     successMessage = 'You have successfully logged in!';
 
-    // user: User;
+    user: User;
 
     // Sign in state
     loading$: Observable<any>;
@@ -116,54 +116,54 @@ export class AuthSignInComponent implements OnInit {
             return;
         }
 
-        // Send conexion action by NgRx
+        // Send credentials directly to the AuthService
         const credentials = this.signInForm.value;
-        this.store.dispatch(signIn({ credentials }));
-
-        // Gestion of states
-        this.user$.subscribe((user) => {
-            if (user) {
-                console.log(user);
-                this.showSuccessAlert = true;
-                this.alert = {
-                    type: 'success',
-                    message: this.successMessage,
-                };
-                // this._router.navigate(['/dashboards/sme']);
-                // if (this.hasRole(user.role, 5) && !user.alreadyLogin) {
-                //     this._router.navigate(['/more-infos']);
-                // } else if (
-                //     this.hasRole(user.role, 3) ||
-                //     this.hasRole(user.role, 4)
-                // ) {
-                //     this._router.navigate(['/dashboards/sme']);
-                // } else if (
-                //     this.hasRole(user.role, 5) ||
-                //     this.hasRole(user.role, 6)
-                // ) {
-                //     this._router.navigate(['/dashboards/institution']);
-                // }
-            }
-        });
-
-        this.error$.subscribe((error) => {
-            if (error) {
-                // Réinitialiser le formulaire en cas d'erreur
-                this.signInForm.enable();
-                this.signInNgForm.resetForm();
-                this.alert = { type: 'error', message: error };
-                this.showAlert = true;
-            }
+        this._authService.signIn(credentials).subscribe({
+            next: (user) => {
+                if (user) {
+                    console.log(user);
+                    this.showSuccessAlert = true;
+                    this.alert = {
+                        type: 'success',
+                        message: this.successMessage,
+                    };
+                    this._router.navigate(['/dashboards/sme']);
+                    // if (this.hasRole(user.role, 5) && !user.alreadyLogin) {
+                    //     this._router.navigate(['/more-infos']);
+                    // } else if (
+                    //     this.hasRole(user.role, 3) ||
+                    //     this.hasRole(user.role, 4)
+                    // ) {
+                    //     this._router.navigate(['/dashboards/sme']);
+                    // } else if (
+                    //     this.hasRole(user.role, 5) ||
+                    //     this.hasRole(user.role, 6)
+                    // ) {
+                    //     this._router.navigate(['/dashboards/institution']);
+                    // }
+                }
+            },
+            error: (error) => {
+                if (error) {
+                    // Réinitialiser le formulaire en cas d'erreur
+                    this.signInForm.enable();
+                    this.signInNgForm.resetForm();
+                    this.alert = {
+                        type: 'error',
+                        message: error.message || 'An error occurred',
+                    };
+                    this.showAlert = true;
+                }
+            },
         });
     }
 
-    hasRole(roles, role) {
-        // Vérifier si roles est un tableau
-        if (!Array.isArray(roles)) {
-            throw new Error('Le premier argument doit être un tableau.');
-        }
+    // hasRole(roles, role) {
 
-        // Utiliser la méthode includes() pour vérifier si le rôle est présent dans le tableau
-        return roles.includes(role);
-    }
+    //     if (!Array.isArray(roles)) {
+    //         throw new Error('Le premier argument doit être un tableau.');
+    //     }
+
+    //     return roles.includes(role);
+    // }
 }

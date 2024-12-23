@@ -76,13 +76,13 @@ export class AuthService {
             .pipe(
                 switchMap((response: any) => {
                     // Store the access token in the local storage
-                    // this.accessToken = response.accessToken;
+                    this.accessToken = response.access_token;
 
                     // Set the authenticated flag to true
-                    // this._authenticated = true;
+                    this._authenticated = true;
 
                     // Store the user on the user service
-                    // this._userService.user = response.user;
+                    this._userService.user = response.user;
 
                     // if (this.hasRole(response.user.role, 5))
                     //     localStorage.setItem(
@@ -92,7 +92,7 @@ export class AuthService {
 
                     // Return a new observable with the response
                     return of(response);
-                    console.log(response);
+                    // console.log(response);
                 })
             );
     }
@@ -119,15 +119,15 @@ export class AuthService {
                     // in using the token, you should generate a new one on the server
                     // side and attach it to the response object. Then the following
                     // piece of code can replace the token with the refreshed one.
-                    if (response.accessToken) {
-                        this.accessToken = response.accessToken;
+                    if (response.access_token) {
+                        this.accessToken = response.access_token;
                     }
 
-                    if (this.hasRole(response.user.role, 5))
-                        localStorage.setItem(
-                            '%institution%',
-                            response.user.institution._id
-                        );
+                    // if (this.hasRole(response.user.role, 5))
+                    //     localStorage.setItem(
+                    //         '%institution%',
+                    //         response.user.institution._id
+                    //     );
 
                     // Set the authenticated flag to true
                     this._authenticated = true;
@@ -226,13 +226,12 @@ export class AuthService {
         return this.signInUsingToken();
     }
 
-    hasRole(roles, role) {
-        // Vérifier si roles est un tableau
-        if (!Array.isArray(roles)) {
-            throw new Error('Le premier argument doit être un tableau.');
-        }
+    // hasRole(roles, role) {
 
-        // Utiliser la méthode includes() pour vérifier si le rôle est présent dans le tableau
-        return roles.includes(role);
-    }
+    //     if (!Array.isArray(roles)) {
+    //         throw new Error('Le premier argument doit être un tableau.');
+    //     }
+
+    //     return roles.includes(role);
+    // }
 }
