@@ -18,3 +18,9 @@ export const loadCategoriesFailure = createAction(
     '[Category] Load Categories Failure',
     props<{ error: any }>()
 );
+
+// Action to select category
+export const setSelectedCategory = createAction(
+    '[Category] Set Selected Category',
+    props<{ category: Category }>()
+);

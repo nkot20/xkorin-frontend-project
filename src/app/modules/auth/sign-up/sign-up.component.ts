@@ -28,6 +28,9 @@ import { SubCategoryService } from '../../../core/subCategory/sub-category.servi
 import { Profil } from '../../../core/profil/profil.types';
 import { ProfilService } from '../../../core/profil/profil.service';
 import { CategoryService } from 'app/core/category/category.service';
+import { Store } from '@ngrx/store';
+import { selectSelectedCategory } from 'app/state/category/category.selector';
+import { Category } from 'app/core/category/category.types';
 
 @Component({
     selector: 'auth-sign-up',
@@ -65,31 +68,8 @@ export class AuthSignUpComponent implements OnInit {
     profils$: Observable<Profil[]>;
     categoryType: string;
 
-    // without api
-    selectedCategory: string;
-    subcategories: string[] = []; // Liste dynamique des sous-catégories
-
-    // Liste des catégories et sous-catégories (préparée en attendant les API)
-    categorySubcategories = {
-        Owner: [
-            'Business Owner',
-            'Startup Owner',
-            'Franchise Owner',
-            'E-commerce Owner',
-        ],
-        Partner: [
-            'Strategic Partner',
-            'Business Partner',
-            'Technology Partner',
-            'Affiliate Partner',
-        ],
-        MPE: [
-            'Management Professional',
-            'Project Manager',
-            'Operations Manager',
-            'Team Lead',
-        ],
-    };
+    selectedCategory$: Observable<Category>; // Observable for the selected category
+    subcategories: any[] = []; // List of loaded subcategories
 
     /**
      * Constructor
@@ -100,7 +80,8 @@ export class AuthSignUpComponent implements OnInit {
         private _profilService: ProfilService,
         private _formBuilder: UntypedFormBuilder,
         private _router: Router,
-        private categoryService: CategoryService
+        private categoryService: CategoryService,
+        private _store: Store
     ) {}
 
     // -----------------------------------------------------------------------------------------------------
@@ -111,8 +92,19 @@ export class AuthSignUpComponent implements OnInit {
      * On init
      */
     ngOnInit(): void {
-        // Get selected category from the service
-        this.selectedCategory = this.categoryService.getCategory();
+        // Example of defining the ISO code for the current language
+        const isoCode = 'en';
+
+        // Retrieve the selected category from the store
+        this.selectedCategory$ = this._store.select(selectSelectedCategory);
+
+        // Load subcategories whenever the selected category changes
+        this.selectedCategory$.subscribe((category) => {
+            this.loadSubCategories(category._id, isoCode);
+            this.categoryType = category.type;
+        });
+
+        this.profils$ = this._profilService.getProfils();
 
         // Initialize the sign-up form
         this.signUpForm = this._formBuilder.group({
@@ -128,39 +120,6 @@ export class AuthSignUpComponent implements OnInit {
             agreements: ['', Validators.requiredTrue],
             type: [this.categoryType],
         });
-
-        // Mettre à jour les sous-catégories en fonction de la catégorie choisie
-        this.setSubcategoryOptions();
-
-        // this.subCategories$ = this._subCategoryService.subCategories$;
-        // this.profils$ = this._profilService.profils$;
-        // this.categoryType = localStorage.getItem('categoryType');
-        // if (this.categoryType === "company") {
-
-        //     this.signUpForm = this._formBuilder.group({
-        //             name        : ['', Validators.required],
-        //             email       : ['', [Validators.required, Validators.email]],
-        //             password    : ['', [Validators.required, this.strongPasswordValidator()]],
-        //             company     : ['', Validators.required],
-        //             subcategory : ['', Validators.required],
-        //             profil      : ['', Validators.required],
-        //             agreements  : ['', Validators.requiredTrue],
-        //             type  : [this.categoryType],
-        //         },
-        //     );
-        // } else {
-
-        //     this.signUpForm = this._formBuilder.group({
-        //             name        : ['', Validators.required],
-        //             email       : ['', [Validators.required, Validators.email, this.institutionalEmailValidator()]],
-        //             password    : ['', [Validators.required, this.strongPasswordValidator()], ],
-        //             company     : ['', Validators.required],
-        //             subcategory : ['', Validators.required],
-        //             agreements  : ['', Validators.requiredTrue],
-        //             type  : [this.categoryType],
-        //         },
-        //     );
-        // }
     }
 
     institutionalEmailValidator(): ValidatorFn {
@@ -213,6 +172,23 @@ export class AuthSignUpComponent implements OnInit {
     // -----------------------------------------------------------------------------------------------------
 
     /**
+     * Load subcategories based on the selected category and language
+     */
+    loadSubCategories(categoryId: string, isoCode: string): void {
+        this._subCategoryService
+            .getSubCategoriesByCategoryAndLanguage(isoCode, categoryId)
+            .subscribe(
+                (subCategories) => {
+                    // Assign the retrieved subcategories to the local property
+                    this.subcategories = subCategories;
+                },
+                (error) => {
+                    console.error('Error while fetching subcategories', error);
+                }
+            );
+    }
+
+    /**
      * Sign up
      */
     signUp(): void {
@@ -250,24 +226,5 @@ export class AuthSignUpComponent implements OnInit {
                 this.showAlert = true;
             }
         );
-    }
-
-    // Ajoutez cette méthode pour gérer le changement de catégorie dans le formulaire
-    onCategoryChange(event: any): void {
-        this.selectedCategory = event.value; // Mettez à jour la catégorie sélectionnée
-        this.setSubcategoryOptions(); // Mettre à jour les sous-catégories en fonction de la catégorie choisie
-    }
-
-    setSubcategoryOptions(): void {
-        // Vérifiez si la catégorie existe dans les sous-catégories définies
-        if (
-            this.selectedCategory &&
-            this.categorySubcategories[this.selectedCategory]
-        ) {
-            this.subcategories =
-                this.categorySubcategories[this.selectedCategory];
-        } else {
-            this.subcategories = []; // Aucun sous-catégorie disponible si la catégorie est invalide
-        }
     }
 }
