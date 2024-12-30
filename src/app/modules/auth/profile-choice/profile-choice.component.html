@@ -154,7 +154,7 @@
                             *ngFor="let category of categories$ | async"
                         >
                             <mat-radio-button class="w-full" [value]="category">
-                                {{ category.en }}
+                                {{ category.label }}
                             </mat-radio-button>
                         </div>
                     </mat-radio-group>

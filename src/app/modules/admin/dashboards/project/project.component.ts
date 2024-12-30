@@ -99,9 +99,9 @@ export class ProjectComponent implements OnInit, OnDestroy {
 
     ngOnInit(): void {
         // Charger les données des examens et empreintes
-        // this.user$ = this._userService.user$;
-        // this.user = this._userService.userValue;
-        // const personId = this._userService.userValue.person._id;
+        this.user$ = this._userService.user$;
+        this.user = this._userService.userValue;
+        const personId = this._userService.userValue.person._id;
         // Récupérer les examens
         // this._examService.getPersonExam(personId)
         //     .pipe(takeUntil(this._unsubscribeAll))
@@ -129,88 +129,103 @@ export class ProjectComponent implements OnInit, OnDestroy {
     }
 
     // Méthode pour afficher l'évolution de l'index
-    // renderChartEvolution(index: any[], imprintsData: any[]) {
-    //     const labels = index.map(data => data.date);
-    //     const indexValues = index.map(data => data.value);
+    renderChartEvolution(index: any[], imprintsData: any[]) {
+        const labels = index.map((data) => data.date);
+        const indexValues = index.map((data) => data.value);
 
-    //     this.indexSeries = [
-    //         {
-    //             name: 'Index',
-    //             data: indexValues
-    //         },
-    //         ...imprintsData.map((imprintData, idx) => ({
-    //             name: this.imprintsNames[idx],
-    //             data: imprintData.map(data => data.value)
-    //         }))
-    //     ];
+        this.indexSeries = [
+            {
+                name: 'Index',
+                data: indexValues,
+            },
+            ...imprintsData.map((imprintData, idx) => ({
+                name: this.imprintsNames[idx],
+                data: imprintData.map((data) => data.value),
+            })),
+        ];
 
-    //     this.selectedSeries = this.indexSeries.map(serie => serie.name);
-    //     this.updateDisplayedSeries();
+        this.selectedSeries = this.indexSeries.map((serie) => serie.name);
+        this.updateDisplayedSeries();
 
-    //     this.indexChartOptions = {
-    //         chart: {
-    //             type: 'line',
-    //             height: 480
-    //         },
-    //         xaxis: {
-    //             categories: labels
-    //         },
-    //         yaxis: {
-    //             min: 0
-    //         },
-    //         stroke: {
-    //             curve: 'smooth'
-    //         },
-    //         colors: ['#0000ff', '#ff0000', '#00ff00', '#ffa500', '#800080'],
-    //         dataLabels: {
-    //             enabled: true
-    //         }
-    //     };
-    // }
+        this.indexChartOptions = {
+            chart: {
+                type: 'line',
+                height: 480,
+            },
+            xaxis: {
+                categories: labels,
+            },
+            yaxis: {
+                min: 0,
+            },
+            stroke: {
+                curve: 'smooth',
+            },
+            colors: ['#0000ff', '#ff0000', '#00ff00', '#ffa500', '#800080'],
+            dataLabels: {
+                enabled: true,
+            },
+        };
+    }
 
     // Méthode pour afficher les examens
-    // renderChartAssessmentEvolution(exams: any[]) {
-    //     const examCountsByMonth = Array(12).fill(0);
-    //     const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    renderChartAssessmentEvolution(exams: any[]) {
+        const examCountsByMonth = Array(12).fill(0);
+        const monthNames = [
+            'January',
+            'February',
+            'March',
+            'April',
+            'May',
+            'June',
+            'July',
+            'August',
+            'September',
+            'October',
+            'November',
+            'December',
+        ];
 
-    //     exams.forEach(item => {
-    //         const date = new Date(item.exam.createdAt);
-    //         const month = date.getMonth();
-    //         examCountsByMonth[month]++;
-    //     });
+        exams.forEach((item) => {
+            const date = new Date(item.exam.createdAt);
+            const month = date.getMonth();
+            examCountsByMonth[month]++;
+        });
 
-    //     this.examSeries = [
-    //         {
-    //             name: 'Number of Exams',
-    //             data: examCountsByMonth
-    //         }
-    //     ];
+        this.examSeries = [
+            {
+                name: 'Number of Exams',
+                data: examCountsByMonth,
+            },
+        ];
 
-    //     this.examChartOptions = {
-    //         chart: {
-    //             type: 'line',
-    //             height: 480
-    //         },
-    //         xaxis: {
-    //             categories: monthNames
-    //         },
-    //         yaxis: {
-    //             min: 0
-    //         },
-    //         stroke: {
-    //             curve: 'smooth'
-    //         },
-    //         colors: ['#4bc0c0'],
-    //         dataLabels: {
-    //             enabled: true
-    //         }
-    //     };
-    // }
+        this.examChartOptions = {
+            chart: {
+                type: 'line',
+                height: 480,
+            },
+            xaxis: {
+                categories: monthNames,
+            },
+            yaxis: {
+                min: 0,
+            },
+            stroke: {
+                curve: 'smooth',
+            },
+            colors: ['#4bc0c0'],
+            dataLabels: {
+                enabled: true,
+            },
+        };
+    }
 
     // Méthode pour mettre à jour les séries affichées
-    // updateDisplayedSeries() {
-    //     this.displayedSeries = this.indexSeries.filter(serie => this.selectedSeries.includes(serie.name));
-    // }
+    updateDisplayedSeries() {
+        this.displayedSeries = this.indexSeries.filter((serie) =>
+            this.selectedSeries.includes(serie.name)
+        );
+    }
 
     ngOnDestroy(): void {
         // this._unsubscribeAll.next(null);
