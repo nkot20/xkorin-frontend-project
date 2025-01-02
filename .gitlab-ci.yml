@@ -70,7 +70,7 @@ build-test:
 
 ## Étape 2 : Build
 build-prod:
-    stage: build-deploy
+    stage: build-prod
     image: node:$NODE_VERSION
     script:
         - echo "Installing dependencies"
