@@ -49,10 +49,7 @@ sonarqube_vulnerability_report:
 ## Étape 2 : Build
 build-test:
     stage: build-test
-    image:
-        # Utilisation de l'image Docker appropriée en fonction de la branche
-        name: docker:latest
-        entrypoint: [ "" ]
+    image: docker:stable
     services:
         - docker:dind
     script:
