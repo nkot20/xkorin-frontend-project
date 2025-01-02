@@ -72,11 +72,11 @@ export class AuthService {
         }
 
         return this._httpClient
-            .post(environment.apiAuth + 'auth/sign-in', credentials)
+            .post(environment.apiAuth + 'auth/signin', credentials)
             .pipe(
                 switchMap((response: any) => {
                     // Store the access token in the local storage
-                    this.accessToken = response.accessToken;
+                    this.accessToken = response.access_token;
 
                     // Set the authenticated flag to true
                     this._authenticated = true;
@@ -84,14 +84,15 @@ export class AuthService {
                     // Store the user on the user service
                     this._userService.user = response.user;
 
-                    if (this.hasRole(response.user.role, 5))
-                        localStorage.setItem(
-                            '%institution%',
-                            response.user.institution._id
-                        );
+                    // if (this.hasRole(response.user.role, 5))
+                    //     localStorage.setItem(
+                    //         '%institution%',
+                    //         response.user.institution._id
+                    //     );
 
                     // Return a new observable with the response
                     return of(response);
+                    // console.log(response);
                 })
             );
     }
@@ -100,41 +101,34 @@ export class AuthService {
      * Sign in using the access token
      */
     signInUsingToken(): Observable<any> {
-        // Sign in using the token
         return this._httpClient
             .post(environment.apiAuth + 'auth/sign-in-with-token', {
                 accessToken: this.accessToken,
             })
             .pipe(
-                catchError(() =>
-                    // Return false
-                    of(false)
-                ),
+                catchError((error) => {
+                    console.error(
+                        'Erreur lors de la connexion avec le token :',
+                        error
+                    );
+                    return of(false);
+                }),
                 switchMap((response: any) => {
-                    // Replace the access token with the new one if it's available on
-                    // the response object.
-                    //
-                    // This is an added optional step for better security. Once you sign
-                    // in using the token, you should generate a new one on the server
-                    // side and attach it to the response object. Then the following
-                    // piece of code can replace the token with the refreshed one.
-                    if (response.accessToken) {
-                        this.accessToken = response.accessToken;
+                    if (response.access_token) {
+                        this.accessToken = response.access_token;
+                    } else {
+                        console.warn('Aucun nouveau token retourné.');
                     }
 
-                    if (this.hasRole(response.user.role, 5))
-                        localStorage.setItem(
-                            '%institution%',
-                            response.user.institution._id
+                    if (response.user) {
+                        this._authenticated = true;
+                        this._userService.user = response.user;
+                    } else {
+                        console.warn(
+                            'Utilisateur non retourné par le serveur.'
                         );
+                    }
 
-                    // Set the authenticated flag to true
-                    this._authenticated = true;
-
-                    // Store the user on the user service
-                    this._userService.user = response.user;
-
-                    // Return true
                     return of(true);
                 })
             );
@@ -225,13 +219,12 @@ export class AuthService {
         return this.signInUsingToken();
     }
 
-    hasRole(roles, role) {
-        // Vérifier si roles est un tableau
-        if (!Array.isArray(roles)) {
-            throw new Error('Le premier argument doit être un tableau.');
-        }
+    // hasRole(roles, role) {
 
-        // Utiliser la méthode includes() pour vérifier si le rôle est présent dans le tableau
-        return roles.includes(role);
-    }
+    //     if (!Array.isArray(roles)) {
+    //         throw new Error('Le premier argument doit être un tableau.');
+    //     }
+
+    //     return roles.includes(role);
+    // }
 }

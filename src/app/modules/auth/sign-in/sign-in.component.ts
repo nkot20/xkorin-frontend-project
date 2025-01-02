@@ -19,6 +19,15 @@ import { fuseAnimations } from '@fuse/animations';
 import { FuseAlertComponent, FuseAlertType } from '@fuse/components/alert';
 import { AuthService } from 'app/core/auth/auth.service';
 import { User } from '../../../core/user/user.types';
+import { Observable } from 'rxjs';
+import { Store } from '@ngrx/store';
+import {
+    selectSignInError,
+    selectSignInLoading,
+    selectSignInToken,
+    selectSignInUser,
+} from 'app/state/sign-in/sign-in.seletor';
+import { signIn } from 'app/state/sign-in/sign-in.actions';
 
 @Component({
     selector: 'auth-sign-in',
@@ -43,13 +52,22 @@ import { User } from '../../../core/user/user.types';
 export class AuthSignInComponent implements OnInit {
     @ViewChild('signInNgForm') signInNgForm: NgForm;
 
-    alert: { type: FuseAlertType; message: string } = {
+    alert: { type: FuseAlertType; message: String } = {
         type: 'success',
         message: '',
     };
     signInForm: UntypedFormGroup;
     showAlert: boolean = false;
+    showSuccessAlert = false;
+    successMessage = 'You have successfully logged in!';
+
     user: User;
+
+    // Sign in state
+    loading$: Observable<any>;
+    user$: Observable<User>;
+    access_token$: Observable<String>;
+    error$: Observable<String>;
 
     /**
      * Constructor
@@ -58,8 +76,14 @@ export class AuthSignInComponent implements OnInit {
         private _activatedRoute: ActivatedRoute,
         private _authService: AuthService,
         private _formBuilder: UntypedFormBuilder,
-        private _router: Router
-    ) {}
+        private _router: Router,
+        private store: Store
+    ) {
+        this.loading$ = this.store.select(selectSignInLoading);
+        this.error$ = this.store.select(selectSignInError);
+        this.user$ = this.store.select(selectSignInUser);
+        this.access_token$ = this.store.select(selectSignInToken);
+    }
 
     // -----------------------------------------------------------------------------------------------------
     // @ Lifecycle hooks
@@ -86,68 +110,60 @@ export class AuthSignInComponent implements OnInit {
      */
     signIn(): void {
         this.showAlert = false;
-        // Return if the form is invalid
+
+        // Validation of form
         if (this.signInForm.invalid) {
             return;
         }
 
-        // Disable the form
-        //this.signInForm.disable();
-
-        // Hide the alert
-        // Sign in
-        this._authService.signIn(this.signInForm.value).subscribe(
-            (value) => {
-                if (
-                    this.hasRole(value.user.role, 5) &&
-                    !value.user.alreadyLogin
-                ) {
-                    this._router.navigate(['/more-infos']);
-                } else if (
-                    this.hasRole(value.user.role, 3) ||
-                    this.hasRole(value.user.role, 4)
-                ) {
-                    // Set the redirect url.
-                    // The '/signed-in-redirect' is a dummy url to catch the request and redirect the user
-                    // to the correct page after a successful sign in. This way, that url can be set via
-                    // routing file and we don't have to touch here.
-                    //const redirectURL = this._activatedRoute.snapshot.queryParamMap.get('redirectURL') || '/signed-in-redirect';
-
-                    // Navigate to the redirect url
+        // Send credentials directly to the AuthService
+        const credentials = this.signInForm.value;
+        this._authService.signIn(credentials).subscribe({
+            next: (user) => {
+                if (user) {
+                    console.log(user);
+                    this.showSuccessAlert = true;
+                    this.alert = {
+                        type: 'success',
+                        message: this.successMessage,
+                    };
                     this._router.navigate(['/dashboards/sme']);
-                } else if (
-                    this.hasRole(value.user.role, 5) ||
-                    this.hasRole(value.user.role, 6)
-                ) {
-                    this._router.navigate(['/dashboards/institution']);
+                    // if (this.hasRole(user.role, 5) && !user.alreadyLogin) {
+                    //     this._router.navigate(['/more-infos']);
+                    // } else if (
+                    //     this.hasRole(user.role, 3) ||
+                    //     this.hasRole(user.role, 4)
+                    // ) {
+                    //     this._router.navigate(['/dashboards/sme']);
+                    // } else if (
+                    //     this.hasRole(user.role, 5) ||
+                    //     this.hasRole(user.role, 6)
+                    // ) {
+                    //     this._router.navigate(['/dashboards/institution']);
+                    // }
                 }
             },
-            (response) => {
-                // Re-enable the form
-                this.signInForm.enable();
-
-                // Reset the form
-                this.signInNgForm.resetForm();
-
-                // Set the alert
-                this.alert = {
-                    type: 'error',
-                    message: 'Wrong email or password',
-                };
-
-                // Show the alert
-                this.showAlert = true;
-            }
-        );
+            error: (error) => {
+                if (error) {
+                    // Réinitialiser le formulaire en cas d'erreur
+                    this.signInForm.enable();
+                    this.signInNgForm.resetForm();
+                    this.alert = {
+                        type: 'error',
+                        message: error.message || 'An error occurred',
+                    };
+                    this.showAlert = true;
+                }
+            },
+        });
     }
 
-    hasRole(roles, role) {
-        // Vérifier si roles est un tableau
-        if (!Array.isArray(roles)) {
-            throw new Error('Le premier argument doit être un tableau.');
-        }
+    // hasRole(roles, role) {
 
-        // Utiliser la méthode includes() pour vérifier si le rôle est présent dans le tableau
-        return roles.includes(role);
-    }
+    //     if (!Array.isArray(roles)) {
+    //         throw new Error('Le premier argument doit être un tableau.');
+    //     }
+
+    //     return roles.includes(role);
+    // }
 }

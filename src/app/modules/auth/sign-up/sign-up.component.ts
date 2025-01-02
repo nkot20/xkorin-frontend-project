@@ -27,6 +27,10 @@ import { Observable } from 'rxjs';
 import { SubCategoryService } from '../../../core/subCategory/sub-category.service';
 import { Profil } from '../../../core/profil/profil.types';
 import { ProfilService } from '../../../core/profil/profil.service';
+import { CategoryService } from 'app/core/category/category.service';
+import { Store } from '@ngrx/store';
+import { selectSelectedCategory } from 'app/state/category/category.selector';
+import { Category } from 'app/core/category/category.types';
 
 @Component({
     selector: 'auth-sign-up',
@@ -64,6 +68,9 @@ export class AuthSignUpComponent implements OnInit {
     profils$: Observable<Profil[]>;
     categoryType: string;
 
+    selectedCategory$: Observable<Category>; // Observable for the selected category
+    subcategories: any[] = []; // List of loaded subcategories
+
     /**
      * Constructor
      */
@@ -72,7 +79,9 @@ export class AuthSignUpComponent implements OnInit {
         private _subCategoryService: SubCategoryService,
         private _profilService: ProfilService,
         private _formBuilder: UntypedFormBuilder,
-        private _router: Router
+        private _router: Router,
+        private categoryService: CategoryService,
+        private _store: Store
     ) {}
 
     // -----------------------------------------------------------------------------------------------------
@@ -83,6 +92,21 @@ export class AuthSignUpComponent implements OnInit {
      * On init
      */
     ngOnInit(): void {
+        // Example of defining the ISO code for the current language
+        const isoCode = 'en';
+
+        // Retrieve the selected category from the store
+        this.selectedCategory$ = this._store.select(selectSelectedCategory);
+
+        // Load subcategories whenever the selected category changes
+        this.selectedCategory$.subscribe((category) => {
+            this.loadSubCategories(category._id, isoCode);
+            this.categoryType = category.type;
+        });
+
+        this.profils$ = this._profilService.getProfils();
+
+        // Initialize the sign-up form
         this.signUpForm = this._formBuilder.group({
             name: ['', Validators.required],
             email: ['', [Validators.required, Validators.email]],
@@ -96,35 +120,6 @@ export class AuthSignUpComponent implements OnInit {
             agreements: ['', Validators.requiredTrue],
             type: [this.categoryType],
         });
-        // this.subCategories$ = this._subCategoryService.subCategories$;
-        // this.profils$ = this._profilService.profils$;
-        // this.categoryType = localStorage.getItem('categoryType');
-        // if (this.categoryType === "company") {
-
-        //     this.signUpForm = this._formBuilder.group({
-        //             name        : ['', Validators.required],
-        //             email       : ['', [Validators.required, Validators.email]],
-        //             password    : ['', [Validators.required, this.strongPasswordValidator()]],
-        //             company     : ['', Validators.required],
-        //             subcategory : ['', Validators.required],
-        //             profil      : ['', Validators.required],
-        //             agreements  : ['', Validators.requiredTrue],
-        //             type  : [this.categoryType],
-        //         },
-        //     );
-        // } else {
-
-        //     this.signUpForm = this._formBuilder.group({
-        //             name        : ['', Validators.required],
-        //             email       : ['', [Validators.required, Validators.email, this.institutionalEmailValidator()]],
-        //             password    : ['', [Validators.required, this.strongPasswordValidator()], ],
-        //             company     : ['', Validators.required],
-        //             subcategory : ['', Validators.required],
-        //             agreements  : ['', Validators.requiredTrue],
-        //             type  : [this.categoryType],
-        //         },
-        //     );
-        // }
     }
 
     institutionalEmailValidator(): ValidatorFn {
@@ -175,6 +170,23 @@ export class AuthSignUpComponent implements OnInit {
     // -----------------------------------------------------------------------------------------------------
     // @ Public methods
     // -----------------------------------------------------------------------------------------------------
+
+    /**
+     * Load subcategories based on the selected category and language
+     */
+    loadSubCategories(categoryId: string, isoCode: string): void {
+        this._subCategoryService
+            .getSubCategoriesByCategoryAndLanguage(isoCode, categoryId)
+            .subscribe(
+                (subCategories) => {
+                    // Assign the retrieved subcategories to the local property
+                    this.subcategories = subCategories;
+                },
+                (error) => {
+                    console.error('Error while fetching subcategories', error);
+                }
+            );
+    }
 
     /**
      * Sign up
