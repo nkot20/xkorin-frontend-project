@@ -4,14 +4,16 @@ stages:
     - deploy
 
 variables:
-    NODE_VERSION: "20"                     # Version de Node.js
-    DEPLOY_ENVIRONMENT: "production"       # Environnement de déploiement
-    ARTIFACT_NAME: "app-build.tar.gz"      # Nom de l'archive de build
-    DIST_PATH: "dist/fuse"                 # Chemin de sortie de l'application Angular
+    NODE_VERSION: "20"
+    DEPLOY_ENVIRONMENT: "production"
+    ARTIFACT_NAME: "app-build.tar.gz"
+    DIST_PATH: "dist/fuse"
+    DOCKER_IMAGE: "xkorin-frontend-2.0.0"  # Nom de l'image Docker
+    DOCKER_REGISTRY: "nkot20"  # Registre Docker
 
 cache:
     paths:
-        - node_modules/ # Cache pour les dépendances Node.js
+        - node_modules/
 
 ## Étape 1 : Analyse de qualité de code avec SonarQube
 code_quality:
@@ -24,7 +26,7 @@ code_quality:
         - sonar-scanner -Dsonar.projectKey=$SONAR_PROJECT_KEY -Dsonar.host.url=$SONAR_HOST_URL -Dsonar.login=$SONAR_TOKEN
     allow_failure: true
     rules:
-        - if: '$CI_COMMIT_BRANCH == "Develop" || $CI_COMMIT_BRANCH == "master"'
+        - if: '$CI_COMMIT_BRANCH == "develop" || $CI_COMMIT_BRANCH == "main"'
 
 # Étape 2 : Rapport de vulnérabilités SonarQube
 sonarqube_vulnerability_report:
@@ -32,57 +34,67 @@ sonarqube_vulnerability_report:
     image: curlimages/curl:latest
     script:
         - echo "Fetching SonarQube vulnerability report..."
-        - curl -u "${SONAR_TOKEN}:" "${SONAR_HOST_URL}/api/issues/gitlab_sast_export?projectKey=xkorin-frontoffice&branch=${CI_COMMIT_BRANCH}&pullRequest=${CI_MERGE_REQUEST_IID}" -o gl-sast-sonar-report.json
+        - curl -u "${SONAR_TOKEN}:" "${SONAR_HOST_URL}/api/issues/gitlab_sast_export?projectKey=$SONAR_PROJECT_KEY&branch=$CI_COMMIT_BRANCH" -o gl-sast-sonar-report.json
     allow_failure: true
     rules:
         - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
         - if: $CI_COMMIT_BRANCH == 'master'
-        - if: $CI_COMMIT_BRANCH == 'Develop'
+        - if: $CI_COMMIT_BRANCH == 'develop'
     artifacts:
         expire_in: 1 day
         reports:
             sast: gl-sast-sonar-report.json
 
-## Étape 3 : Build de l'application Angular
+## Étape 2 : Build
 build:
     stage: build
     image: node:$NODE_VERSION
     script:
-        - echo "Installing dependencies and building application"
+        - echo "Installing dependencies"
         - npm install --legacy-peer-deps
-        - npm run build -- --configuration $DEPLOY_ENVIRONMENT
-        - echo "Creating artifact"
-        - tar -czf $ARTIFACT_NAME -C $DIST_PATH .
-        - echo "Build artifact created:"
-        - ls -la $ARTIFACT_NAME
+        - |
+            if [ "$CI_COMMIT_BRANCH" == "develop" ]; then
+              echo "Building Docker image"
+              docker build -t $DOCKER_REGISTRY/$DOCKER_IMAGE:$CI_COMMIT_REF_NAME .
+              echo "Pushing Docker image"
+              docker login -u $DOCKER_USER -p $DOCKER_PASSWORD $DOCKER_REGISTRY
+              docker push $DOCKER_REGISTRY/$DOCKER_IMAGE:$CI_COMMIT_REF_NAME
+            else
+              echo "Building application"
+              npm run build -- --configuration $DEPLOY_ENVIRONMENT
+              tar -czf $ARTIFACT_NAME -C $DIST_PATH .
+              echo "Build artifact created"
+            fi
     artifacts:
         paths:
             - $ARTIFACT_NAME
         expire_in: 1 week
     rules:
-        - if: $CI_COMMIT_BRANCH == 'main' || $CI_COMMIT_BRANCH == 'Develop'
+        - if: '$CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "develop"'
 
+## Étape 3 : Deploy
 deploy:
     stage: deploy
     image: alpine:latest
     before_script:
-        # Installer les outils nécessaires
         - apk add --no-cache sshpass tar openssh
     script:
-        - echo "Preparing for deployment"
-        - if [ ! -f "$ARTIFACT_NAME" ]; then echo "Artefact $ARTIFACT_NAME not found"; exit 1; fi
-        - mkdir -p dist
-        - tar -xzf "$ARTIFACT_NAME" -C dist
-        - echo "Deploying application"
-        # Test de connexion SSH (debug)
-        - sshpass -p "$DEPLOY_PASSWORD" ssh -o StrictHostKeyChecking=no -p "$DEPLOY_PORT" "$DEPLOY_USER@$DEPLOY_HOST" "echo 'SSH connection successful'"
-        # Copie des fichiers
-        - sshpass -p "$DEPLOY_PASSWORD" scp -P "$DEPLOY_PORT" -r dist/ "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH"
+        - |
+            if [ "$CI_COMMIT_BRANCH" == "develop" ]; then
+              echo "Pulling Docker image"
+              docker login -u $DOCKER_USER -p $DOCKER_PASSWORD $DOCKER_REGISTRY
+              docker pull $DOCKER_REGISTRY/$DOCKER_IMAGE:$CI_COMMIT_REF_NAME
+              echo "Running Docker container"
+              docker run -d -p 9200:80 $DOCKER_REGISTRY/$DOCKER_IMAGE:$CI_COMMIT_REF_NAME
+            else
+              echo "Preparing deployment"
+              if [ ! -f "$ARTIFACT_NAME" ]; then echo "Artifact not found"; exit 1; fi
+              mkdir -p dist
+              tar -xzf "$ARTIFACT_NAME" -C dist
+              sshpass -p "$DEPLOY_PASSWORD" ssh -o StrictHostKeyChecking=no -p "$DEPLOY_PORT" "$DEPLOY_USER@$DEPLOY_HOST" "echo 'SSH connection successful'"
+              sshpass -p "$DEPLOY_PASSWORD" scp -P "$DEPLOY_PORT" -r dist/ "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH"
+            fi
     rules:
-        -   if: $CI_COMMIT_BRANCH == 'Develop'
+        - if: '$CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "develop"'
     environment:
         name: $DEPLOY_ENVIRONMENT
-
-
-
-
