@@ -107,27 +107,17 @@ export class AuthService {
             })
             .pipe(
                 catchError((error) => {
-                    console.error(
-                        'Erreur lors de la connexion avec le token :',
-                        error
-                    );
+                    
                     return of(false);
                 }),
                 switchMap((response: any) => {
                     if (response.access_token) {
                         this.accessToken = response.access_token;
-                    } else {
-                        console.warn('Aucun nouveau token retourné.');
-                    }
-
+                    } 
                     if (response.user) {
                         this._authenticated = true;
                         this._userService.user = response.user;
-                    } else {
-                        console.warn(
-                            'Utilisateur non retourné par le serveur.'
-                        );
-                    }
+                    } 
 
                     return of(true);
                 })

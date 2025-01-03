@@ -98,11 +98,11 @@ export class ProjectComponent implements OnInit, OnDestroy {
     // -----------------------------------------------------------------------------------------------------
 
     ngOnInit(): void {
-        // Charger les données des examens et empreintes
+        // Load examination and impression data
         this.user$ = this._userService.user$;
         this.user = this._userService.userValue;
         const personId = this._userService.userValue.person._id;
-        // Récupérer les examens
+        // get exam
         // this._examService.getPersonExam(personId)
         //     .pipe(takeUntil(this._unsubscribeAll))
         //     .subscribe((exams: any) => {
@@ -112,7 +112,7 @@ export class ProjectComponent implements OnInit, OnDestroy {
         //         this.cdr.detectChanges();
         //         this.renderChartAssessmentEvolution(exams);
         //     });
-        // Récupérer les empreintes
+        // get imptints
         // this._imprintService.getImprintsValuesEvolutionOfPerson(personId)
         //     .pipe(takeUntil(this._unsubscribeAll))
         //     .subscribe((infosDetails: any) => {
@@ -128,7 +128,7 @@ export class ProjectComponent implements OnInit, OnDestroy {
         //     });
     }
 
-    // Méthode pour afficher l'évolution de l'index
+    // Method to display the evolution of the index
     renderChartEvolution(index: any[], imprintsData: any[]) {
         const labels = index.map((data) => data.date);
         const indexValues = index.map((data) => data.value);
@@ -168,7 +168,7 @@ export class ProjectComponent implements OnInit, OnDestroy {
         };
     }
 
-    // Méthode pour afficher les examens
+    // Method for displaying exams
     renderChartAssessmentEvolution(exams: any[]) {
         const examCountsByMonth = Array(12).fill(0);
         const monthNames = [
@@ -220,7 +220,7 @@ export class ProjectComponent implements OnInit, OnDestroy {
         };
     }
 
-    // Méthode pour mettre à jour les séries affichées
+    // Method to update the displayed series
     updateDisplayedSeries() {
         this.displayedSeries = this.indexSeries.filter((serie) =>
             this.selectedSeries.includes(serie.name)
