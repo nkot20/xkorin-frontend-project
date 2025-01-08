@@ -99,6 +99,8 @@ deploy:
                 echo 'Pulling Docker image';
                 echo $DOCKER_PASSWORD | docker login -u $DOCKER_USER --password-stdin $DOCKER_REGISTRY;
                 docker pull $DOCKER_REGISTRY/$DOCKER_IMAGE:$CI_COMMIT_REF_NAME;
+                echo 'Checking if container exists and removing it if necessary';
+                docker ps -a -q -f name=xkorin-frontend | grep -q . && docker rm -f xkorin-frontend;
                 echo 'Running Docker container';
                 docker run -d -p 4200:4200 --name xkorin-frontend $DOCKER_REGISTRY/$DOCKER_IMAGE:$CI_COMMIT_REF_NAME;
               "
