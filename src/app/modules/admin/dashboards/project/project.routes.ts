@@ -1,65 +1,63 @@
 import { inject } from '@angular/core';
-import {ActivatedRouteSnapshot, Router, RouterStateSnapshot, Routes} from '@angular/router';
+import {
+    ActivatedRouteSnapshot,
+    Router,
+    RouterStateSnapshot,
+    Routes,
+} from '@angular/router';
 import { ProjectComponent } from 'app/modules/admin/dashboards/project/project.component';
 import { ProjectService } from 'app/modules/admin/dashboards/project/project.service';
-import {ImprintService} from "../../../../core/imprint/imprint.service";
-import {UserService} from "../../../../core/user/user.service";
-import {catchError, throwError} from "rxjs";
+import { ImprintService } from '../../../../core/imprint/imprint.service';
+import { UserService } from '../../../../core/user/user.service';
+import { catchError, throwError } from 'rxjs';
 
+// const examImprintsCompanieDetailsResolver = (route: ActivatedRouteSnapshot, state: RouterStateSnapshot) => {
+//     const imprintService =  inject(ImprintService);
+//     const userService = inject(UserService);
+//     const router = inject(Router);
+//     const id = route.paramMap.get('id');
+//     const user = userService.userValue
+//     return imprintService.getImprintsValuesDetailsCompanies(user.institution._id, id).pipe(
 
-const examImprintsCompanieDetailsResolver = (route: ActivatedRouteSnapshot, state: RouterStateSnapshot) => {
-    const imprintService =  inject(ImprintService);
-    const userService = inject(UserService);
-    const router = inject(Router);
-    const id = route.paramMap.get('id');
-    const user = userService.userValue
-    return imprintService.getImprintsValuesDetailsCompanies(user.institution._id, id).pipe(
-        // Error here means the requested category is not available
-        catchError((error) => {
-            // Log the error
-            console.error(error);
+//         catchError((error) => {
 
-            // Get the parent url
-            const parentUrl = state.url.split('/').slice(0, -1).join('/');
+//             console.error(error);
 
-            // Navigate to there
-            router.navigateByUrl(parentUrl);
+//             const parentUrl = state.url.split('/').slice(0, -1).join('/');
 
-            // Throw an error
-            return throwError(error);
-        }),
-    );
+//             router.navigateByUrl(parentUrl);
 
-};
+//             return throwError(error);
+//         }),
+//     );
 
-const statisticsImprintResolver = (route: ActivatedRouteSnapshot, state: RouterStateSnapshot) => {
-    const imprintService =  inject(ImprintService);
-    const router = inject(Router);
+// };
 
-    return imprintService.getStatistics().pipe(
-        // Error here means the requested category is not available
-        catchError((error) => {
-            // Log the error
-            console.error(error);
+// const statisticsImprintResolver = (route: ActivatedRouteSnapshot, state: RouterStateSnapshot) => {
+//     const imprintService =  inject(ImprintService);
+//     const router = inject(Router);
 
-            // Get the parent url
-            const parentUrl = state.url.split('/').slice(0, -1).join('/');
+//     return imprintService.getStatistics().pipe(
 
-            // Navigate to there
-            router.navigateByUrl(parentUrl);
+//         catchError((error) => {
 
-            // Throw an error
-            return throwError(error);
-        }),
-    );
-};
+//             console.error(error);
+
+//             const parentUrl = state.url.split('/').slice(0, -1).join('/');
+
+//             router.navigateByUrl(parentUrl);
+
+//             return throwError(error);
+//         }),
+//     );
+// };
 
 export default [
     {
-        path     : '',
+        path: '',
         component: ProjectComponent,
-        resolve  : {
-            data: () => inject(ProjectService).getData(),
+        resolve: {
+            // data: () => inject(ProjectService).getData(),
             //details: examImprintsCompanieDetailsResolver,
             //statistiques: statisticsImprintResolver,
         },
