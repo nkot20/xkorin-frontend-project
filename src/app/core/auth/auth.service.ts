@@ -164,22 +164,7 @@ export class AuthService {
         subcategory: string;
         agreements: boolean;
     }): Observable<any> {
-        console.log('Sign Up Data:', user);
-
-        return this._httpClient
-            .post(environment.apiAuth + 'auth/signup', user)
-            .pipe(
-                tap((response) => {
-                    console.log('Sign Up Response:', response);
-                }),
-                catchError((error) => {
-                    console.error('Error in Sign Up:', error);
-                    if (error.error && error.error.length > 0) {
-                        console.error('Backend Error:', error.error[0]);
-                    }
-                    return of(false);
-                })
-            );
+        return this._httpClient.post(environment.apiAuth + 'auth/signup', user);
     }
 
     /**
@@ -235,7 +220,7 @@ export class AuthService {
     // hasRole(roles, role) {
 
     //     if (!Array.isArray(roles)) {
-    //         throw new Error('Le premier argument doit être un tableau.');
+    //         throw new Error('the first argument must.');
     //     }
 
     //     return roles.includes(role);
