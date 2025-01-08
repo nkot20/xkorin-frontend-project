@@ -8,11 +8,19 @@ import { AuthService } from 'app/core/auth/auth.service';
 export class SignInEffects {
     signIn$ = createEffect(() =>
         this.actions$.pipe(
-            ofType(signIn),
-            switchMap(({ email, password }) =>
-                this.authService.signIn({ email, password }).pipe(
-                    map((user) => signInSuccess({ user })),
+            ofType(signIn), // litsen "signIn"
+            switchMap(({ credentials }) =>
+                this.authService.signIn(credentials).pipe(
+                    // call service
+                    map((response) =>
+                        // xreate succes action
+                        signInSuccess({
+                            user: response.user,
+                            access_token: response.accessToken,
+                        })
+                    ),
                     catchError((error) =>
+                        //    create failure action
                         of(signInFailure({ error: error.message }))
                     )
                 )

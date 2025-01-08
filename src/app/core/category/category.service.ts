@@ -33,14 +33,18 @@ export class CategoryService {
         return this._categories.asObservable();
     }
 
-    getCategoriesByLanguage(isoCode): Observable<Category[]> {
+    getCategoriesByLanguage(isoCode: string): Observable<Category[]> {
+        const headers = { 'accept-language': isoCode };
+
         return this._httpClient
             .get<Category[]>(
-                environment.api + this.pathCategory + '/' + isoCode
+                `${environment.apiBackOffice}${this.pathCategory}/${isoCode}`,
+                { headers }
             )
             .pipe(
-                tap((response: any) => {
+                tap((response: Category[]) => {
                     this._categories.next(response);
+                    console.log(Response);
                 })
             );
     }

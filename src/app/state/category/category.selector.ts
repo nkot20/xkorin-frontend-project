@@ -18,3 +18,9 @@ export const selectCategoryLoading = createSelector(
     selectCategoryState,
     (state: CategoryState) => state.loading
 );
+
+// selectSelectedCategory
+export const selectSelectedCategory = createSelector(
+    selectCategoryState,
+    (state) => state.selectedCategory
+);

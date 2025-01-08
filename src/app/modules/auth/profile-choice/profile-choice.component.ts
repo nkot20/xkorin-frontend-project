@@ -34,6 +34,10 @@ import {
     selectCategoryLoading,
 } from 'app/state/category/category.selector';
 import { CategoryService } from 'app/core/category/category.service';
+import {
+    loadCategories,
+    setSelectedCategory,
+} from 'app/state/category/category.actions';
 
 @Component({
     selector: 'app-profile-choice',
@@ -75,6 +79,9 @@ export class ProfileChoiceComponent implements OnInit {
     categories$: Observable<Category[]>;
     error$: Observable<String>;
 
+    // language
+    language: string;
+
     // without api
     categories = ['Owner', 'Partner', 'MPE'];
 
@@ -107,7 +114,9 @@ export class ProfileChoiceComponent implements OnInit {
             profile: ['', Validators.required],
         });
 
+        this.language = 'en';
         // dispach category
+        this.store.dispatch(loadCategories({ isoCode: this.language }));
     }
 
     // -----------------------------------------------------------------------------------------------------
@@ -117,14 +126,17 @@ export class ProfileChoiceComponent implements OnInit {
     /**
      * Sign in
      */
-    profileChoice(category: string): void {
+    profileChoice(category: Category): void {
         this.showAlert = false;
         if (this.profileChoiceForm.invalid) {
             return;
         }
-        // Assurez-vous que le formulaire n'est pas désactivé avant de naviguer
+
+        //Save category selected to the store
+        this.store.dispatch(setSelectedCategory({ category }));
+        // Make sure the form is not disabled before navigating
+
         if (!this.profileChoiceForm.disabled) {
-            this.categoryService.setCategory(category);
             this._router.navigate(['/sign-up']);
         }
     }
