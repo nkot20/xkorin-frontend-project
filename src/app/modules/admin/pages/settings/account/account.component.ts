@@ -103,45 +103,56 @@ export class SettingsAccountComponent implements OnInit {
             .pipe(takeUntil(this._unsubscribeAll))
             .subscribe((user: User) => {
                 this.userInfos = user;
-                if (
-                    user.roles.includes(UserRoles.COMPANY_ADMIN) ||
-                    user.roles.includes(UserRoles.COMPANY_EMPLOYEE)
-                ) {
-                    this.accountForm = this._formBuilder.group({
-                        name: [user.name],
-                        company: [user.company.name],
-                        description: [user.company.description],
-                        email: [user.email, Validators.email],
-                        companyEmail: [user.company.email, Validators.email],
-                        phone: [user.person.mobile_no],
-                        country: [user.company.country],
-                        language: [user.langage],
-                        matrimonial: [user.person.matrimonial_status],
-                        educationLavel: [user.person.level_of_education],
-                        //logo: ['']
-                    });
-                }
-                if (user.roles.includes(UserRoles.INSTITUTION_ADMIN)) {
-                    this.imageSrc = user.institution.customization.logo;
-                    this.signatureSrc =
-                        user.institution.customization.signature;
-                    this.accountForm = this._formBuilder.group({
-                        name: [user.name],
-                        company: [user.institution.name],
-                        description: [user.institution.description],
-                        email: [user.email, Validators.email],
-                        logo: [user.institution.customization.logo],
-                        signature: [user.institution.customization.signature],
-                        companyEmail: [
-                            user.institution.email,
-                            Validators.email,
-                        ],
-                        //phone   : [user.institution.mobile_no],
-                        language: [user.langage],
+                this.accountForm = this._formBuilder.group({
+                    name: [user.name],
+                    company: [user.company.name],
+                    description: [user.company.description],
+                    email: [user.email, Validators.email],
+                    companyEmail: [user.company.email, Validators.email],
+                    phone: [user.person.mobile_no],
+                    country: [user.company.country],
+                    language: [user.langage],
+                    matrimonial: [user.person.matrimonial_status],
+                    educationLavel: [user.person.level_of_education],
+                });
+                // if (
+                //     user.roles.includes(UserRoles.COMPANY_ADMIN) ||
+                //     user.roles.includes(UserRoles.COMPANY_EMPLOYEE)
+                // ) {
+                //     this.accountForm = this._formBuilder.group({
+                //         name: [user.name],
+                //         company: [user.company.name],
+                //         description: [user.company.description],
+                //         email: [user.email, Validators.email],
+                //         companyEmail: [user.company.email, Validators.email],
+                //         phone: [user.person.mobile_no],
+                //         country: [user.company.country],
+                //         language: [user.langage],
+                //         matrimonial: [user.person.matrimonial_status],
+                //         educationLavel: [user.person.level_of_education],
 
-                        //logo: ['']
-                    });
-                }
+                //     });
+                // }
+                // if (user.roles.includes(UserRoles.INSTITUTION_ADMIN)) {
+                //     this.imageSrc = user.institution.customization.logo;
+                //     this.signatureSrc =
+                //         user.institution.customization.signature;
+                //     this.accountForm = this._formBuilder.group({
+                //         name: [user.name],
+                //         company: [user.institution.name],
+                //         description: [user.institution.description],
+                //         email: [user.email, Validators.email],
+                //         logo: [user.institution.customization.logo],
+                //         signature: [user.institution.customization.signature],
+                //         companyEmail: [
+                //             user.institution.email,
+                //             Validators.email,
+                //         ],
+
+                //         language: [user.langage],
+
+                //     });
+                // }
 
                 // Mark for check
                 this._changeDetectorRef.markForCheck();
@@ -243,9 +254,9 @@ export class SettingsAccountComponent implements OnInit {
         this.files.forEach((file) => formData.append('files', file));
     }
 
-    hasRole(role) {
-        return this.userInfos.roles.includes(role);
-    }
+    // hasRole(role) {
+    //     return this.userInfos.roles.includes(role);
+    // }
 
     protected readonly async = async;
     protected readonly UserRoles = UserRoles;

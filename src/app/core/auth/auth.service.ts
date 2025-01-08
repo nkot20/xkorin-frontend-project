@@ -1,8 +1,8 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { AuthUtils } from 'app/core/auth/auth.utils';
 import { UserService } from 'app/core/user/user.service';
-import { catchError, Observable, of, switchMap, throwError } from 'rxjs';
+import { catchError, Observable, of, switchMap, tap, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
@@ -102,24 +102,32 @@ export class AuthService {
      */
     signInUsingToken(): Observable<any> {
         return this._httpClient
-            .post(environment.apiAuth + 'auth/sign-in-with-token', {
-                accessToken: this.accessToken,
-            })
+            .post(
+                environment.apiAuth + 'auth/sign-in-with-token',
+                {
+                    accessToken: this.accessToken, // Request body
+                },
+                {
+                    headers: {
+                        Authorization: `Bearer ${this.accessToken}`, // Token in the header
+                        'Accept-Language': 'fr', // Language preference (it must change)
+                    },
+                }
+            )
             .pipe(
                 catchError((error) => {
-                    
-                    return of(false);
+                    console.error('Sign-in using token failed:', error);
+                    return of(false); // Return false in case of an error
                 }),
                 switchMap((response: any) => {
                     if (response.access_token) {
-                        this.accessToken = response.access_token;
-                    } 
+                        this.accessToken = response.access_token; // Update the access token
+                    }
                     if (response.user) {
-                        this._authenticated = true;
-                        this._userService.user = response.user;
-                    } 
-
-                    return of(true);
+                        this._authenticated = true; // Set the authenticated state to true
+                        this._userService.user = response.user; // Update the user service with user data
+                    }
+                    return of(true); // Return true on successful sign-in
                 })
             );
     }
@@ -143,12 +151,12 @@ export class AuthService {
     }
 
     /**
-     * Sign up
+     * Sign up step 2
      *
      * @param user
      */
     signUp(user: {
-        name: string;
+        username: string;
         email: string;
         password: string;
         company: string;
@@ -156,21 +164,36 @@ export class AuthService {
         subcategory: string;
         agreements: boolean;
     }): Observable<any> {
-        return this._httpClient.post(
-            environment.apiAuth + 'auth/sign-up',
-            user
-        );
+        console.log('Sign Up Data:', user);
+
+        return this._httpClient
+            .post(environment.apiAuth + 'auth/signup', user)
+            .pipe(
+                tap((response) => {
+                    console.log('Sign Up Response:', response);
+                }),
+                catchError((error) => {
+                    console.error('Error in Sign Up:', error);
+                    if (error.error && error.error.length > 0) {
+                        console.error('Backend Error:', error.error[0]);
+                    }
+                    return of(false);
+                })
+            );
     }
 
     /**
-     * Sign up
+     * Sign up step 3
      *
      * @param token
      */
-    confirmEmail(token): Observable<any> {
+    confirmEmail(token: string): Observable<any> {
+        const headers = new HttpHeaders().set('x-access-token', token);
+
         return this._httpClient.post(
             environment.apiAuth + 'auth/confirm-email',
-            { token }
+            {}, // if we dont have a body
+            { headers }
         );
     }
 

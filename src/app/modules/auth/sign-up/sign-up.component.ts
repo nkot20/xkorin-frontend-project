@@ -108,7 +108,7 @@ export class AuthSignUpComponent implements OnInit {
 
         // Initialize the sign-up form
         this.signUpForm = this._formBuilder.group({
-            name: ['', Validators.required],
+            username: ['', Validators.required],
             email: ['', [Validators.required, Validators.email]],
             password: [
                 '',
@@ -204,6 +204,8 @@ export class AuthSignUpComponent implements OnInit {
         this.showAlert = false;
 
         // Sign up
+        console.log('Sign Up Form Value:', this.signUpForm.value);
+
         this._authService.signUp(this.signUpForm.value).subscribe(
             (response) => {
                 // Navigate to the confirmation required page

@@ -200,7 +200,7 @@
     </form>
     <form
         [formGroup]="accountForm"
-        *ngIf="hasRole(UserRoles.INSTITUTION_ADMIN) && (user$ | async) as user"
+        *ngIf="user$ | async as user"
         (ngSubmit)="onSubmit()"
     >
         <!-- Section -->
@@ -240,13 +240,13 @@
                             (change)="onFileSelected($event)"
                             accept="image/*"
                         />
-                        <mat-error
+                        <!-- <mat-error
                             *ngIf="
                                 accountForm.get('logo').touched &&
                                 accountForm.get('logo').errors
                             "
                             >Logo required</mat-error
-                        >
+                        > -->
                     </div>
                 </div>
             </div>
@@ -280,14 +280,14 @@
                             style="display: none"
                             (change)="onFileSelectedToSignature($event)"
                         />
-                        <span
+                        <!-- <span
                             class="text-red-500 text-xs italic"
                             *ngIf="
                                 accountForm.get('signature').touched &&
                                 accountForm.get('signature').errors
                             "
                             >Signature required</span
-                        >
+                        > -->
                     </div>
                 </div>
             </div>
