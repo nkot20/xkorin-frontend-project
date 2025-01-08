@@ -1,13 +1,119 @@
-# You can override the included template(s) by including variable overrides
-# SAST customization: https://docs.gitlab.com/ee/user/application_security/sast/#customizing-the-sast-settings
-# Secret Detection customization: https://docs.gitlab.com/ee/user/application_security/secret_detection/pipeline/#customization
-# Dependency Scanning customization: https://docs.gitlab.com/ee/user/application_security/dependency_scanning/#customizing-the-dependency-scanning-settings
-# Container Scanning customization: https://docs.gitlab.com/ee/user/application_security/container_scanning/#customizing-the-container-scanning-settings
-# Note that environment variables can be set in several places
-# See https://docs.gitlab.com/ee/ci/variables/#cicd-variable-precedence
 stages:
-- test
-sast:
-  stage: test
-include:
-- template: Security/SAST.gitlab-ci.yml
+    - code_quality
+    - build-test
+    - build-prod
+    - deploy
+
+variables:
+    NODE_VERSION: "20"
+    DEPLOY_ENVIRONMENT: "production"
+    ARTIFACT_NAME: "app-build.tar.gz"
+    DIST_PATH: "dist/fuse"
+    DOCKER_IMAGE: "xkorin-frontend-2.0.0"  # Nom de l'image Docker
+    DOCKER_REGISTRY: "nkot20"  # Registre Docker
+
+cache:
+    paths:
+        - node_modules/
+
+## Étape 1 : Analyse de qualité de code avec SonarQube
+code_quality:
+    stage: code_quality
+    image:
+        name: sonarsource/sonar-scanner-cli:11
+        entrypoint: [""]
+    script:
+        - echo "Running SonarQube analysis..."
+        - sonar-scanner -Dsonar.projectKey=$SONAR_PROJECT_KEY -Dsonar.host.url=$SONAR_HOST_URL -Dsonar.login=$SONAR_TOKEN
+    allow_failure: true
+    rules:
+        - if: '$CI_COMMIT_BRANCH == "Develop" || $CI_COMMIT_BRANCH == "main"'
+
+# Étape 2 : Rapport de vulnérabilités SonarQube
+sonarqube_vulnerability_report:
+    stage: code_quality
+    image: curlimages/curl:latest
+    script:
+        - echo "Fetching SonarQube vulnerability report..."
+        - curl -u "${SONAR_TOKEN}:" "${SONAR_HOST_URL}/api/issues/gitlab_sast_export?projectKey=$SONAR_PROJECT_KEY&branch=$CI_COMMIT_BRANCH" -o gl-sast-sonar-report.json
+    allow_failure: true
+    rules:
+        - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+        - if: $CI_COMMIT_BRANCH == 'master'
+        - if: $CI_COMMIT_BRANCH == 'Develop'
+    artifacts:
+        expire_in: 1 day
+        reports:
+            sast: gl-sast-sonar-report.json
+
+## Étape 2 : Build
+build-test:
+    stage: build-test
+    image: docker:stable
+    services:
+        - docker:dind
+    before_script:
+        - docker login -u "$DOCKER_USER" -p "$DOCKER_PASSWORD"
+    script:
+        - echo "Building Docker image"
+        - docker build -t $DOCKER_REGISTRY/$DOCKER_IMAGE:$CI_COMMIT_REF_NAME .
+        - echo "Pushing Docker image"
+        - docker push $DOCKER_REGISTRY/$DOCKER_IMAGE:$CI_COMMIT_REF_NAME
+    artifacts:
+        paths:
+            - $ARTIFACT_NAME
+        expire_in: 1 week
+    rules:
+        - if: '$CI_COMMIT_BRANCH == "Develop"'
+
+## Étape 2 : Build
+build-prod:
+    stage: build-prod
+    image: node:$NODE_VERSION
+    script:
+        - echo "Installing dependencies"
+        - npm install --legacy-peer-deps
+        - echo "Building application"
+        - npm run build -- --configuration $DEPLOY_ENVIRONMENT
+        - tar -czf $ARTIFACT_NAME -C $DIST_PATH .
+        - echo "Build artifact created"
+    artifacts:
+        paths:
+            - $ARTIFACT_NAME
+        expire_in: 1 week
+    rules:
+        - if: '$CI_COMMIT_BRANCH == "main"'
+
+## Étape 3 : Deploy
+deploy:
+    stage: deploy
+    image: alpine:latest
+    before_script:
+        - apk add --no-cache sshpass openssh
+    script:
+        - |
+            echo "Connecting to server..."
+            if [ "$CI_COMMIT_BRANCH" == "Develop" ]; then
+              echo "Deploying Docker container on the server"
+              sshpass -p "$DEPLOY_PASSWORD" ssh -o StrictHostKeyChecking=no -p "$DEPLOY_PORT" "$DEPLOY_USER@$DEPLOY_HOST" "
+                echo 'Pulling Docker image';
+                echo $DOCKER_PASSWORD | docker login -u $DOCKER_USER --password-stdin $DOCKER_REGISTRY;
+                docker pull $DOCKER_REGISTRY/$DOCKER_IMAGE:$CI_COMMIT_REF_NAME;
+                echo 'Running Docker container';
+                docker run -d -p 4200:4200 --name xkorin-frontend $DOCKER_REGISTRY/$DOCKER_IMAGE:$CI_COMMIT_REF_NAME;
+              "
+            else
+              echo "Preparing deployment for production"
+              if [ ! -f "$ARTIFACT_NAME" ]; then echo "Artifact not found"; exit 1; fi
+              mkdir -p dist
+              tar -xzf "$ARTIFACT_NAME" -C dist
+              sshpass -p "$DEPLOY_PASSWORD" ssh -o StrictHostKeyChecking=no -p "$DEPLOY_PORT" "$DEPLOY_USER@$DEPLOY_HOST" "
+                echo 'Preparing for production deployment';
+              "
+              sshpass -p "$DEPLOY_PASSWORD" scp -P "$DEPLOY_PORT" -r dist/ "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH"
+            fi
+    rules:
+        - if: '$CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "Develop"'
+    environment:
+        name: $DEPLOY_ENVIRONMENT
+

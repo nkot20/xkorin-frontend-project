@@ -112,7 +112,7 @@
                 Sign in
             </div>
 
-            <!-- Alert -->
+            <!-- Error Alert -->
             <fuse-alert
                 class="mt-8 -mb-4"
                 *ngIf="showAlert"
@@ -122,6 +122,17 @@
                 [@shake]="alert.type === 'error'"
             >
                 {{ alert.message }}
+            </fuse-alert>
+
+            <!-- success Alert -->
+            <fuse-alert
+                class="mt-8"
+                *ngIf="showSuccessAlert"
+                [appearance]="'outline'"
+                [showIcon]="true"
+                [type]="'success'"
+            >
+                {{ successMessage }}
             </fuse-alert>
 
             <!-- Sign in form -->

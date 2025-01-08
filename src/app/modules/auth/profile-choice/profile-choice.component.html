@@ -1,6 +1,7 @@
 <div
     class="flex flex-col sm:flex-row items-center md:items-start sm:justify-center md:justify-start flex-auto min-w-0"
 >
+    <!-- infos section -->
     <div
         class="relative hidden md:flex flex-auto items-center justify-center sm:w-[60%] h-full p-16 lg:px-28 overflow-hidden bg-auth-s1 dark:border-r"
     >
@@ -100,6 +101,8 @@
             </div>
         </div>
     </div>
+
+    <!-- auth section -->
     <div
         class="w-full sm:w-[40%] py-8 px-4 sm:p-12 md:p-16 flex flex-col items-center justify-center bg-auth-s2"
     >
@@ -118,9 +121,6 @@
             >
                 Sign up
             </div>
-            <div class="flex items-baseline mt-0.5 font-medium">
-                <!-- <div>Already have an account?</div> -->
-            </div>
 
             <!-- Alert -->
             <fuse-alert
@@ -134,11 +134,10 @@
                 {{ alert.message }}
             </fuse-alert>
 
-            <!-- Sign Up form -->
+            <!-- Categories List -->
             <form
                 class="mt-6 flex flex-col items-center"
                 [formGroup]="profileChoiceForm"
-                #profileChoiceNgForm="ngForm"
             >
                 <div
                     class="flex flex-col gt-sm:mt-0 gt-sm:ml-16 p-4 w-full max-w-lg"
@@ -149,44 +148,13 @@
                         [color]="'primary'"
                         [formControlName]="'profile'"
                     >
-                        <!-- Card for "Owner" radio button -->
-                        <div class="p-4 border rounded-lg shadow-md w-72">
-                            <mat-radio-button
-                                class="w-full"
-                                id="owner"
-                                [value]="'everything'"
-                            >
-                                Owner
-                            </mat-radio-button>
-                        </div>
-
-                        <!-- Card for "Partner" radio button -->
-                        <div class="p-4 border rounded-lg shadow-md w-72">
-                            <mat-radio-button
-                                class="w-full"
-                                [value]="'just-good'"
-                            >
-                                Partner
-                            </mat-radio-button>
-                        </div>
-
-                        <!-- Card for "Business development expert" radio button -->
-                        <div class="p-4 border rounded-lg shadow-md w-72">
-                            <mat-radio-button
-                                class="w-full"
-                                [value]="'no-push'"
-                            >
-                                Business development expert
-                            </mat-radio-button>
-                        </div>
-
-                        <!-- Card for "Consultant" radio button (fourth option) -->
-                        <div class="p-4 border rounded-lg shadow-md w-72">
-                            <mat-radio-button
-                                class="w-full"
-                                [value]="'consultant'"
-                            >
-                                Consultant
+                        <!-- Loop through categories -->
+                        <div
+                            class="p-4 border rounded-lg shadow-md w-72"
+                            *ngFor="let category of categories$ | async"
+                        >
+                            <mat-radio-button class="w-full" [value]="category">
+                                {{ category.label }}
                             </mat-radio-button>
                         </div>
                     </mat-radio-group>
@@ -198,38 +166,11 @@
                     mat-flat-button
                     [color]="'primary'"
                     [disabled]="profileChoiceForm.invalid"
-                    (click)="profileChoice()"
+                    (click)="profileChoice(profileChoiceForm.value.profile)"
                 >
-                    <span
-                        *ngIf="
-                            !profileChoiceForm.invalid &&
-                            !profileChoiceForm.disabled
-                        "
-                    >
-                        Join us
-                    </span>
-                    <mat-progress-spinner
-                        *ngIf="
-                            profileChoiceForm.invalid &&
-                            !profileChoiceForm.disabled
-                        "
-                        [diameter]="24"
-                        [mode]="'indeterminate'"
-                    ></mat-progress-spinner>
+                    Join us
                 </button>
             </form>
-
-            <!-- Link to sign in -->
-            <div
-                class="flex items-center justify-center mt-4 font-medium text-center mt-8"
-            >
-                <div>Already have an account?</div>
-                <a
-                    class="ml-1 text-primary-500 hover:underline"
-                    [routerLink]="['/sign-in']"
-                    >Sign in
-                </a>
-            </div>
         </div>
     </div>
 </div>
