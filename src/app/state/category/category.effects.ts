@@ -12,8 +12,8 @@ import { CategoryService } from 'app/core/category/category.service';
 @Injectable()
 export class CategoryEffects {
     constructor(
-        private actions$: Actions,
-        private categoryService: CategoryService
+        private readonly actions$: Actions,
+        private readonly categoryService: CategoryService
     ) {}
 
     loadCategories$ = createEffect(() =>

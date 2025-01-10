@@ -139,7 +139,6 @@
             <form class="mt-8" [formGroup]="signInForm" #signInNgForm="ngForm">
                 <!-- Email field -->
                 <mat-form-field class="w-full">
-                    <!-- <mat-label>Email address</mat-label> -->
                     <input
                         id="email"
                         [placeholder]="'Email address'"
@@ -160,7 +159,6 @@
 
                 <!-- Password field -->
                 <mat-form-field class="w-full mt-2">
-                    <!-- <mat-label>Password</mat-label> -->
                     <input
                         id="password"
                         matInput
@@ -171,6 +169,7 @@
                     />
                     <button
                         mat-icon-button
+                        aria-label="Show or hide password"
                         type="button"
                         (click)="
                             passwordField.type === 'password'

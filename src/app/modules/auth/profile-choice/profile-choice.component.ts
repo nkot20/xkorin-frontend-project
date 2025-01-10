@@ -18,14 +18,10 @@ import { MatInputModule } from '@angular/material/input';
 import { MatRadioModule } from '@angular/material/radio';
 import { MatSelectModule } from '@angular/material/select';
 import { MatStepperModule } from '@angular/material/stepper';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { fuseAnimations } from '@fuse/animations';
 import { FuseAlertType } from '@fuse/components/alert';
-import { AuthService } from 'app/core/auth/auth.service';
-import { categoryReducer } from 'app/state/category/category.reducer';
-import { Store, StoreModule } from '@ngrx/store';
-import { CategoryEffects } from 'app/state/category/category.effects';
-import { EffectsModule } from '@ngrx/effects';
+import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
 import { Category } from 'app/core/category/category.types';
 import {
@@ -33,7 +29,6 @@ import {
     selectCategoryError,
     selectCategoryLoading,
 } from 'app/state/category/category.selector';
-import { CategoryService } from 'app/core/category/category.service';
 import {
     loadCategories,
     setSelectedCategory,
@@ -46,7 +41,6 @@ import {
     animations: fuseAnimations,
     templateUrl: './profile-choice.component.html',
     imports: [
-        RouterLink,
         CommonModule,
         MatIconModule,
         FormsModule,
@@ -59,8 +53,6 @@ import {
         MatButtonModule,
         MatCheckboxModule,
         MatRadioModule,
-        // StoreModule.forFeature('category', categoryReducer),
-        // EffectsModule.forFeature([CategoryEffects]),
     ],
 })
 export class ProfileChoiceComponent implements OnInit {
@@ -77,7 +69,7 @@ export class ProfileChoiceComponent implements OnInit {
     // Category state
     loading$: Observable<any>;
     categories$: Observable<Category[]>;
-    error$: Observable<String>;
+    error$: Observable<string>;
 
     // language
     language: string;
@@ -89,12 +81,9 @@ export class ProfileChoiceComponent implements OnInit {
      * Constructor
      */
     constructor(
-        private _activatedRoute: ActivatedRoute,
-        private _authService: AuthService,
-        private _formBuilder: UntypedFormBuilder,
-        private _router: Router,
-        private store: Store,
-        private categoryService: CategoryService
+        private readonly _formBuilder: UntypedFormBuilder,
+        private readonly _router: Router,
+        private readonly store: Store
     ) {
         this.loading$ = this.store.select(selectCategoryLoading);
         this.categories$ = this.store.select(selectCategories);

@@ -201,8 +201,8 @@
 
                 <!-- Profile field -->
                 <mat-form-field class="w-full">
-                    <mat-label>Profile</mat-label>
-                    <mat-select formControlName="profil">
+                    <mat-label for="profil-select">Profile</mat-label>
+                    <mat-select id="profil-select" formControlName="profil">
                         <mat-option
                             *ngFor="let profil of profils$ | async"
                             [value]="profil.profil._id"
@@ -229,8 +229,11 @@
 
                 <!-- Subcategory field -->
                 <mat-form-field class="w-full">
-                    <mat-label>Company Status</mat-label>
-                    <mat-select formControlName="subcategory">
+                    <mat-label for="compagny-select">Company Status</mat-label>
+                    <mat-select
+                        id="compagny-select"
+                        formControlName="subcategory"
+                    >
                         <mat-option
                             *ngFor="let subcategory of subcategories"
                             [value]="subcategory._id"
