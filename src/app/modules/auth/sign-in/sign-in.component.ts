@@ -14,7 +14,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { fuseAnimations } from '@fuse/animations';
 import { FuseAlertComponent, FuseAlertType } from '@fuse/components/alert';
 import { AuthService } from 'app/core/auth/auth.service';
@@ -49,16 +49,18 @@ export class AuthSignInComponent implements OnInit {
     };
     signInForm: UntypedFormGroup;
     showAlert: boolean = false;
+    showSuccessAlert = false;
+    successMessage = 'You have successfully logged in!';
+
     user: User;
 
     /**
      * Constructor
      */
     constructor(
-        private _activatedRoute: ActivatedRoute,
-        private _authService: AuthService,
-        private _formBuilder: UntypedFormBuilder,
-        private _router: Router
+        private readonly _authService: AuthService,
+        private readonly _formBuilder: UntypedFormBuilder,
+        private readonly _router: Router
     ) {}
 
     // -----------------------------------------------------------------------------------------------------
@@ -85,69 +87,42 @@ export class AuthSignInComponent implements OnInit {
      * Sign in
      */
     signIn(): void {
-        this.showAlert = false;
-        // Return if the form is invalid
+        //  Return if the form is invalid
         if (this.signInForm.invalid) {
             return;
         }
 
         // Disable the form
-        //this.signInForm.disable();
+        this.signInForm.disable();
 
         // Hide the alert
-        // Sign in
-        this._authService.signIn(this.signInForm.value).subscribe(
-            (value) => {
-                if (
-                    this.hasRole(value.user.role, 5) &&
-                    !value.user.alreadyLogin
-                ) {
-                    this._router.navigate(['/more-infos']);
-                } else if (
-                    this.hasRole(value.user.role, 3) ||
-                    this.hasRole(value.user.role, 4)
-                ) {
-                    // Set the redirect url.
-                    // The '/signed-in-redirect' is a dummy url to catch the request and redirect the user
-                    // to the correct page after a successful sign in. This way, that url can be set via
-                    // routing file and we don't have to touch here.
-                    //const redirectURL = this._activatedRoute.snapshot.queryParamMap.get('redirectURL') || '/signed-in-redirect';
+        this.showAlert = false;
 
-                    // Navigate to the redirect url
+        // Send credentials directly to the AuthService
+        const credentials = this.signInForm.value;
+        this._authService.signIn(credentials).subscribe({
+            next: (user) => {
+                if (user) {
+                    console.log(user);
+                    this.showSuccessAlert = true;
+                    this.alert = {
+                        type: 'success',
+                        message: this.successMessage,
+                    };
                     this._router.navigate(['/dashboards/sme']);
-                } else if (
-                    this.hasRole(value.user.role, 5) ||
-                    this.hasRole(value.user.role, 6)
-                ) {
-                    this._router.navigate(['/dashboards/institution']);
                 }
             },
-            (response) => {
-                // Re-enable the form
-                this.signInForm.enable();
-
-                // Reset the form
-                this.signInNgForm.resetForm();
-
-                // Set the alert
-                this.alert = {
-                    type: 'error',
-                    message: 'Wrong email or password',
-                };
-
-                // Show the alert
-                this.showAlert = true;
-            }
-        );
-    }
-
-    hasRole(roles, role) {
-        // Vérifier si roles est un tableau
-        if (!Array.isArray(roles)) {
-            throw new Error('Le premier argument doit être un tableau.');
-        }
-
-        // Utiliser la méthode includes() pour vérifier si le rôle est présent dans le tableau
-        return roles.includes(role);
+            error: (error) => {
+                if (error) {
+                    this.signInForm.enable();
+                    this.signInNgForm.resetForm();
+                    this.alert = {
+                        type: 'error',
+                        message: error.message || 'An error occurred',
+                    };
+                    this.showAlert = true;
+                }
+            },
+        });
     }
 }

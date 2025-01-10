@@ -1,8 +1,8 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { AuthUtils } from 'app/core/auth/auth.utils';
 import { UserService } from 'app/core/user/user.service';
-import { catchError, Observable, of, switchMap, throwError } from 'rxjs';
+import { catchError, map, Observable, of, switchMap, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
@@ -13,8 +13,8 @@ export class AuthService {
      * Constructor
      */
     constructor(
-        private _httpClient: HttpClient,
-        private _userService: UserService
+        private readonly _httpClient: HttpClient,
+        private readonly _userService: UserService
     ) {}
 
     // -----------------------------------------------------------------------------------------------------
@@ -72,23 +72,17 @@ export class AuthService {
         }
 
         return this._httpClient
-            .post(environment.apiAuth + 'auth/sign-in', credentials)
+            .post(environment.apiAuth + 'auth/signin', credentials)
             .pipe(
                 switchMap((response: any) => {
                     // Store the access token in the local storage
-                    this.accessToken = response.accessToken;
+                    this.accessToken = response.access_token;
 
                     // Set the authenticated flag to true
                     this._authenticated = true;
 
                     // Store the user on the user service
                     this._userService.user = response.user;
-
-                    if (this.hasRole(response.user.role, 5))
-                        localStorage.setItem(
-                            '%institution%',
-                            response.user.institution._id
-                        );
 
                     // Return a new observable with the response
                     return of(response);
@@ -100,42 +94,33 @@ export class AuthService {
      * Sign in using the access token
      */
     signInUsingToken(): Observable<any> {
-        // Sign in using the token
         return this._httpClient
-            .post(environment.apiAuth + 'auth/sign-in-with-token', {
-                accessToken: this.accessToken,
-            })
+            .post(
+                environment.apiAuth + 'auth/sign-in-with-token',
+                {
+                    accessToken: this.accessToken, // Request body
+                },
+                {
+                    headers: {
+                        Authorization: `Bearer ${this.accessToken}`, // Token in the header
+                        'Accept-Language': 'fr', // Language preference (it must change)
+                    },
+                }
+            )
             .pipe(
-                catchError(() =>
-                    // Return false
-                    of(false)
-                ),
+                catchError((error) => {
+                    console.error('Sign-in using token failed:', error);
+                    return of(false); // Return false in case of an error
+                }),
                 switchMap((response: any) => {
-                    // Replace the access token with the new one if it's available on
-                    // the response object.
-                    //
-                    // This is an added optional step for better security. Once you sign
-                    // in using the token, you should generate a new one on the server
-                    // side and attach it to the response object. Then the following
-                    // piece of code can replace the token with the refreshed one.
-                    if (response.accessToken) {
-                        this.accessToken = response.accessToken;
+                    if (response.access_token) {
+                        this.accessToken = response.access_token; // Update the access token
                     }
-
-                    if (this.hasRole(response.user.role, 5))
-                        localStorage.setItem(
-                            '%institution%',
-                            response.user.institution._id
-                        );
-
-                    // Set the authenticated flag to true
-                    this._authenticated = true;
-
-                    // Store the user on the user service
-                    this._userService.user = response.user;
-
-                    // Return true
-                    return of(true);
+                    if (response.user) {
+                        this._authenticated = true; // Set the authenticated state to true
+                        this._userService.user = response.user; // Update the user service with user data
+                    }
+                    return of(true); // Return true on successful sign-in
                 })
             );
     }
@@ -159,12 +144,12 @@ export class AuthService {
     }
 
     /**
-     * Sign up
+     * Sign up step 2
      *
      * @param user
      */
     signUp(user: {
-        name: string;
+        username: string;
         email: string;
         password: string;
         company: string;
@@ -172,22 +157,29 @@ export class AuthService {
         subcategory: string;
         agreements: boolean;
     }): Observable<any> {
-        return this._httpClient.post(
-            environment.apiAuth + 'auth/sign-up',
-            user
-        );
+        return this._httpClient.post(environment.apiAuth + 'auth/signup', user);
     }
 
     /**
-     * Sign up
+     * Sign up step 3
      *
      * @param token
      */
-    confirmEmail(token): Observable<any> {
-        return this._httpClient.post(
-            environment.apiAuth + 'auth/confirm-email',
-            { token }
-        );
+    confirmEmail(token: string): Observable<any> {
+        const headers = new HttpHeaders().set('x-access-token', token);
+
+        return this._httpClient
+            .post(environment.apiAuth + 'auth/confirm-email', {}, { headers })
+            .pipe(
+                map((response) => {
+                    console.log('Response from API:', response);
+                    return response;
+                }),
+                catchError((error) => {
+                    console.error('Error during email confirmation:', error);
+                    return throwError(error);
+                })
+            );
     }
 
     /**
@@ -223,15 +215,5 @@ export class AuthService {
 
         // If the access token exists, and it didn't expire, sign in using it
         return this.signInUsingToken();
-    }
-
-    hasRole(roles, role) {
-        // Vérifier si roles est un tableau
-        if (!Array.isArray(roles)) {
-            throw new Error('Le premier argument doit être un tableau.');
-        }
-
-        // Utiliser la méthode includes() pour vérifier si le rôle est présent dans le tableau
-        return roles.includes(role);
     }
 }

@@ -5,31 +5,34 @@ import {
     compactNavigation,
     defaultNavigation,
     futuristicNavigation,
-    horizontalNavigation
+    horizontalNavigation,
 } from 'app/mock-api/common/navigation/data';
 import { cloneDeep } from 'lodash-es';
-import {UserService} from "../../../core/user/user.service";
+import { UserService } from '../../../core/user/user.service';
 
-@Injectable({providedIn: 'root'})
-export class NavigationMockApi
-{
-    private readonly _compactNavigation: FuseNavigationItem[] = compactNavigation;
+@Injectable({ providedIn: 'root' })
+export class NavigationMockApi {
+    private readonly _compactNavigation: FuseNavigationItem[] =
+        compactNavigation;
     private _defaultNavigation: FuseNavigationItem[] = defaultNavigation;
-    private readonly _futuristicNavigation: FuseNavigationItem[] = futuristicNavigation;
-    private readonly _horizontalNavigation: FuseNavigationItem[] = horizontalNavigation;
+    private readonly _futuristicNavigation: FuseNavigationItem[] =
+        futuristicNavigation;
+    private readonly _horizontalNavigation: FuseNavigationItem[] =
+        horizontalNavigation;
     private roles: number[];
 
     /**
      * Constructor
      */
-    constructor(private _fuseMockApiService: FuseMockApiService,private _userService: UserService)
-    {
+    constructor(
+        private _fuseMockApiService: FuseMockApiService,
+        private _userService: UserService
+    ) {
         // Register Mock API handlers
         this.registerHandlers();
-        this._userService.user$.subscribe(value => {
-            this.roles = value.role;
-        })
-
+        this._userService.user$.subscribe((value) => {
+            this.roles = value.roles;
+        });
     }
 
     // -----------------------------------------------------------------------------------------------------
@@ -39,61 +42,43 @@ export class NavigationMockApi
     /**
      * Register Mock API handlers
      */
-    registerHandlers(): void
-    {
-        // -----------------------------------------------------------------------------------------------------
-        // @ Navigation - GET
-        // -----------------------------------------------------------------------------------------------------
-        this._fuseMockApiService
-            .onGet('api/common/navigation')
-            .reply(() =>
-            {
-                // Fill compact navigation children using the default navigation
-                this._defaultNavigation.forEach((defaultNavItem) =>
-                {
-                    if(this.roles.includes(defaultNavItem.role)) {
-                        this._horizontalNavigation.push(defaultNavItem)
-                        this._futuristicNavigation.push(defaultNavItem)
-                        this._compactNavigation.push(defaultNavItem)
-                    }
-                });
-                this._defaultNavigation = this._defaultNavigation.filter(defaultNavItem => {
-                    return this.roles.includes(defaultNavItem.role);
-                });
-                /*// Fill futuristic navigation children using the default navigation
-                this._futuristicNavigation.forEach((futuristicNavItem) =>
-                {
-                    this._defaultNavigation.forEach((defaultNavItem) =>
-                    {
-                        if ( defaultNavItem.id === futuristicNavItem.id )
-                        {
-                            futuristicNavItem.children = cloneDeep(defaultNavItem.children);
-                        }
-                    });
-                });
+    registerHandlers(): void {
+        this._fuseMockApiService.onGet('api/common/navigation').reply(() => {
+            // Vérifier que `this.roles` est bien défini
+            if (!this.roles) {
+                console.warn('Roles is undefined or null');
+                return [200, {}];
+            }
 
-                // Fill horizontal navigation children using the default navigation
-                this._horizontalNavigation.forEach((horizontalNavItem) =>
-                {
-                    this._defaultNavigation.forEach((defaultNavItem) =>
-                    {
-                        if ( defaultNavItem.id === horizontalNavItem.id )
-                        {
-                            horizontalNavItem.children = cloneDeep(defaultNavItem.children);
-                        }
-                    });
-                });*/
-
-                // Return the response
-                return [
-                    200,
-                    {
-                        compact   : cloneDeep(this._compactNavigation),
-                        default   : cloneDeep(this._defaultNavigation),
-                        futuristic: cloneDeep(this._futuristicNavigation),
-                        horizontal: cloneDeep(this._horizontalNavigation),
-                    },
-                ];
+            // Filtrer les navigations en fonction des rôles
+            this._defaultNavigation.forEach((defaultNavItem) => {
+                if (
+                    defaultNavItem.role && // Vérifie que le rôle existe
+                    this.roles.includes(defaultNavItem.role) // Vérifie si le rôle est inclus
+                ) {
+                    this._horizontalNavigation.push(defaultNavItem);
+                    this._futuristicNavigation.push(defaultNavItem);
+                    this._compactNavigation.push(defaultNavItem);
+                }
             });
+
+            // Filtrer la navigation par défaut
+            this._defaultNavigation = this._defaultNavigation.filter(
+                (defaultNavItem) =>
+                    defaultNavItem.role &&
+                    this.roles.includes(defaultNavItem.role)
+            );
+
+            // Retourner la réponse
+            return [
+                200,
+                {
+                    compact: cloneDeep(this._compactNavigation),
+                    default: cloneDeep(this._defaultNavigation),
+                    futuristic: cloneDeep(this._futuristicNavigation),
+                    horizontal: cloneDeep(this._horizontalNavigation),
+                },
+            ];
+        });
     }
 }
