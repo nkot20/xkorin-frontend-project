@@ -122,21 +122,34 @@
                 Sign up
             </div>
 
-            <!-- Alert -->
-            <fuse-alert
-                class="mt-8 -mb-4"
-                *ngIf="showAlert"
-                [appearance]="'outline'"
-                [showIcon]="false"
-                [type]="alert.type"
-                [@shake]="alert.type === 'error'"
+            <!-- Loader -->
+            <div
+                *ngIf="loading$ | async"
+                class="flex items-center justify-center h-screen"
             >
-                {{ alert.message }}
+                <mat-progress-spinner
+                    color="primary"
+                    [diameter]="100"
+                    mode="indeterminate"
+                >
+                    <div class="text-3xl text-green-800">loading...</div>
+                </mat-progress-spinner>
+            </div>
+
+            <!-- Error Message -->
+            <fuse-alert
+                *ngIf="error$ | async as errorMessage"
+                class="mt-4"
+                [type]="'error'"
+                [appearance]="'outline'"
+            >
+                {{ errorMessage }}
             </fuse-alert>
 
             <!-- Categories List -->
             <form
                 class="mt-6 flex flex-col items-center"
+                *ngIf="!(loading$ | async)"
                 [formGroup]="profileChoiceForm"
             >
                 <div
