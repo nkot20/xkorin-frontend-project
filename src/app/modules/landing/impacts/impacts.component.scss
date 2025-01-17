@@ -1,0 +1,28 @@
+/* impacts.component.scss */
+
+// Only Material Design overrides that can't be handled by Tailwind
+::ng-deep {
+    .mat-tab-labels {
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .mat-tab-label {
+        height: auto;
+        padding: 0.75rem 1.5rem;
+        border-radius: 0.5rem;
+
+        &.mat-tab-label-active {
+            background-color: #1d4ed8;
+
+            .tab-label,
+            mat-icon {
+                color: white;
+            }
+        }
+    }
+
+    .mat-tab-body-content {
+        overflow: hidden;
+    }
+}
