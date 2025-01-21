@@ -15,6 +15,7 @@ import { ProfileComponent } from '../profile/profile.component';
 import { TestimonialComponent } from '../testimonial/testimonial.component';
 import { GalleryComponent } from '../gallery/gallery.component';
 import { BlogsComponent } from '../blogs/blogs.component';
+import { PricingComponent } from '../pricing/pricing.component';
 
 @Component({
     selector: 'landing-home',
@@ -34,6 +35,7 @@ import { BlogsComponent } from '../blogs/blogs.component';
         TestimonialComponent,
         GalleryComponent,
         BlogsComponent,
+        PricingComponent,
     ],
 })
 export class LandingHomeComponent implements OnInit {
