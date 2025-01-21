@@ -1,26 +1,27 @@
 import { Injectable } from '@angular/core';
-import {Observable, ReplaySubject, tap} from "rxjs";
-import {Profil} from "../profil/profil.types";
-import {HttpClient} from "@angular/common/http";
-import {environment} from "../../../environments/environment";
-import {Option} from "./option.types";
+import { Observable, ReplaySubject, tap } from 'rxjs';
+import { Profil } from '../profil/profil.types';
+import { HttpClient } from '@angular/common/http';
+import { environment } from '../../../environments/environment';
+import { Option } from './option.types';
 
 @Injectable({
-  providedIn: 'root'
+    providedIn: 'root',
 })
 export class OptionService {
+    pathOption = '/option';
 
-    pathOption = '/option'
-
-    private _optionsImportant: ReplaySubject<Option[]> = new ReplaySubject<Option[]>();
-    private _optionsNotImportant: ReplaySubject<Option[]> = new ReplaySubject<Option[]>();
+    private _optionsImportant: ReplaySubject<Option[]> = new ReplaySubject<
+        Option[]
+    >();
+    private _optionsNotImportant: ReplaySubject<Option[]> = new ReplaySubject<
+        Option[]
+    >();
 
     /**
      * Constructor
      */
-    constructor(private _httpClient: HttpClient)
-    {
-    }
+    constructor(private _httpClient: HttpClient) {}
 
     get optionsImportant$(): Observable<Option[]> {
         return this._optionsImportant.asObservable();
@@ -31,12 +32,15 @@ export class OptionService {
     }
 
     getOptions(isoCode): Observable<any> {
-        return this._httpClient.get<any>(environment.api + this.pathOption + '/' + isoCode).pipe(
-            tap((response: any) => {
-                this._optionsNotImportant.next(response.optionsNotImportant);
-                this._optionsImportant.next(response.optionsImportant);
-
-            }),
-        );
+        return this._httpClient
+            .get<any>(environment.api + this.pathOption + '/' + isoCode)
+            .pipe(
+                tap((response: any) => {
+                    this._optionsNotImportant.next(
+                        response.optionsNotImportant
+                    );
+                    this._optionsImportant.next(response.optionsImportant);
+                })
+            );
     }
 }
