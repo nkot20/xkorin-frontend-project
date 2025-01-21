@@ -70,7 +70,6 @@ export class AuthService {
         if (this._authenticated) {
             return throwError('User is already logged in.');
         }
-
         return this._httpClient
             .post(environment.apiAuth + 'auth/signin', credentials)
             .pipe(

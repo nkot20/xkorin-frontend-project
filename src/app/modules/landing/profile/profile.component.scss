@@ -1,0 +1,23 @@
+/* profile-section.component.scss */
+
+.cards-container {
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
+}
+
+.profile-card {
+    width: 32%;
+    min-width: 32%;
+    @media (max-width: 1200px) {
+        width: 45%;
+        min-width: 45%;
+    }
+    @media (max-width: 768px) {
+        width: 85%;
+        min-width: 85%;
+    }
+}

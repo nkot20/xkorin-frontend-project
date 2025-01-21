@@ -1,0 +1,80 @@
+/* Custom styles for the pricing component */
+
+// Billing toggle styles
+.billing-toggle {
+    ::ng-deep {
+        .mat-button-toggle-group {
+            border-radius: 9999px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .mat-button-toggle {
+            background-color: transparent;
+            color: #64748b;
+
+            &.mat-button-toggle-checked {
+                background-color: #324894;
+                color: white;
+            }
+        }
+
+        .mat-button-toggle-button {
+            padding: 0.5rem 1.5rem;
+        }
+    }
+}
+
+// Mat-card custom styles
+::ng-deep .mat-mdc-card {
+    --mdc-elevated-card-container-color: white;
+    border-radius: 1rem;
+    padding: 2rem;
+    transition: all 0.3s ease;
+
+    &:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+    }
+}
+
+// Feature list styles
+.feature-list {
+    &-item {
+        display: flex;
+        align-items: center;
+        margin-bottom: 1rem;
+
+        mat-icon {
+            margin-right: 0.75rem;
+            color: #009c58;
+        }
+    }
+}
+
+// Profile category card hover effect
+.profile-category {
+    transition: all 0.3s ease;
+
+    &:hover {
+        border-color: #009c58;
+        transform: translateY(-2px);
+    }
+}
+
+// Custom scrollbar for feature lists
+::-webkit-scrollbar {
+    width: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}

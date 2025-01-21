@@ -1,0 +1,154 @@
+<!-- testimonial.component.html -->
+<section class="bg-white py-16">
+    <div class="max-w-5xl mx-auto px-4">
+        <!-- Header -->
+        <div class="text-center mb-12">
+            <h2 class="text-4xl font-bold text-[#324894]">Testimonial</h2>
+            <p class="text-gray-600 mt-2">They trusted us and they say it</p>
+        </div>
+
+        <!-- Testimonials Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- Left Column -->
+            <div class="flex flex-col gap-4">
+                <div
+                    *ngFor="let testimonial of leftTestimonials | slice : 0 : 3"
+                    class="bg-gray-200 rounded-lg p-6"
+                >
+                    <!-- Author -->
+                    <div class="flex items-center gap-3">
+                        <img
+                            [src]="testimonial.author.avatar"
+                            [alt]="testimonial.author.name"
+                            class="w-8 h-8 rounded-full"
+                        />
+                        <span class="font-medium">{{
+                            testimonial.author.name
+                        }}</span>
+                    </div>
+
+                    <!-- Content -->
+                    <p class="text-gray-600 mt-4 text-sm">
+                        {{ testimonial.content }}
+                    </p>
+
+                    <!-- Rating and Source -->
+                    <div class="flex justify-between items-center mt-4">
+                        <div class="flex -mx-1">
+                            <mat-icon
+                                *ngFor="let star of [1, 2, 3, 4, 5]"
+                                class="text-xkorin-green text-xl mx-0"
+                            >
+                                star
+                            </mat-icon>
+                        </div>
+                        <div class="ml-auto">
+                            <img
+                                [src]="
+                                    'assets/images/' +
+                                    testimonial.source.toLowerCase() +
+                                    '.svg'
+                                "
+                                [alt]="testimonial.source"
+                                class="h-4"
+                            />
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Center Column (Videos) -->
+            <div class="col-span-1 flex flex-col gap-4">
+                <div
+                    *ngFor="let video of videoTestimonials"
+                    class="relative rounded-lg overflow-hidden bg-blue-900 text-white aspect-video h-80"
+                >
+                    <!-- Play Button -->
+                    <div
+                        class="absolute top-4 left-4 w-10 h-10 bg-xkorin-blue rounded-full flex items-center justify-center"
+                    >
+                        <mat-icon class="text-white text-xl"
+                            >play_arrow</mat-icon
+                        >
+                    </div>
+
+                    <!-- Video Thumbnail -->
+                    <img
+                        [src]="video.videoThumbnail"
+                        class="w-full h-full object-cover"
+                    />
+
+                    <!-- Video Info -->
+                    <div
+                        class="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/50"
+                    >
+                        <div class="text-sm font-medium">
+                            {{ video.author.name }}
+                        </div>
+                        <div class="text-xs opacity-80">
+                            {{ video.author.position }}
+                            {{ video.author.company }}
+                        </div>
+                        <p class="mt-2 text-sm">{{ video.content }}</p>
+                        <div class="flex gap-1 mt-2">
+                            <mat-icon
+                                *ngFor="let star of [1, 2, 3, 4, 5]"
+                                class="text-white text-xl mx-0"
+                            >
+                                star
+                            </mat-icon>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column -->
+            <div class="flex flex-col gap-4">
+                <div
+                    *ngFor="let testimonial of rightTestimonials"
+                    class="bg-gray-200 rounded-lg p-6"
+                >
+                    <!-- Author -->
+                    <div class="flex items-center gap-3">
+                        <img
+                            [src]="testimonial.author.avatar"
+                            [alt]="testimonial.author.name"
+                            class="w-8 h-8 rounded-full"
+                        />
+                        <span class="font-medium">{{
+                            testimonial.author.name
+                        }}</span>
+                    </div>
+
+                    <!-- Content -->
+                    <p class="text-gray-600 mt-4 text-sm">
+                        {{ testimonial.content }}
+                    </p>
+
+                    <!-- Rating and Source -->
+                    <div class="flex justify-between items-center mt-4">
+                        <div class="flex -mx-1">
+                            <mat-icon
+                                *ngFor="let star of [1, 2, 3, 4, 5]"
+                                class="text-xkorin-green text-xl mx-0"
+                            >
+                                star
+                            </mat-icon>
+                        </div>
+                        <div class="ml-auto">
+                            <img
+                                [src]="
+                                    'assets/images/' +
+                                    testimonial.source.toLowerCase() +
+                                    '.svg'
+                                "
+                                [alt]="testimonial.source"
+                                class="h-4"
+                            />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
