@@ -1,0 +1,12 @@
+{
+    "ProjectComponent": {
+      "welcome-back": "Bon retour",
+      "total": "Total",
+      "assessments": "Évaluations",
+      "points": "Points",
+      "last": "Dernier",
+      "average": "Moyenne",
+      "index-evolution": "Évolution de l'index",
+      "select-curves": "Sélectionner une/des courbe(s)"
+    }
+  }
