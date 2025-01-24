@@ -1,0 +1,280 @@
+<div class="flex flex-col min-h-0 h-full">
+    <div class="flex-1 flex flex-col min-h-0">
+        <!-- Main content area -->
+        <div class="flex flex-col lg:flex-row gap-6 p-4">
+            <!-- Progress Sidebar -->
+
+            <div class="progress-sidebar w-96 bg-white rounded-lg p-6">
+                <h2 class="text-lg font-medium mb-6">Your progression</h2>
+                <!-- Imprint -->
+                <div *ngIf="quiz.currentImprint">
+                    <div
+                        [class]="getImprintClass(quiz.currentImprint)"
+                        class="px-4 py-3 rounded-lg cursor-pointer"
+                        (click)="toggleImprint(quiz.currentImprint)"
+                    >
+                        <!-- Imprint header -->
+                        <div class="flex items-center gap-2">
+                            <mat-icon
+                                [class]="getTextClass(quiz.currentImprint)"
+                            >
+                                {{ getImprintIcon(quiz.currentImprint) }}
+                            </mat-icon>
+                            <span [class]="getTextClass(quiz.currentImprint)">
+                                {{ quiz.currentImprint.name }}
+                            </span>
+                            <span class="ml-auto"
+                                >{{ quiz.currentImprint.progress }}%</span
+                            >
+                            <mat-icon
+                                [class.rotate-180]="
+                                    quiz.currentImprint.isExpanded
+                                "
+                            >
+                                expand_more
+                            </mat-icon>
+                        </div>
+
+                        <!-- Variable and Child details -->
+                        <div
+                            *ngIf="quiz.currentImprint.isExpanded"
+                            class="mt-4 ml-6"
+                        >
+                            <div class="text-gray-600 text-sm mb-2">
+                                {{ quiz.currentVariable?.name }}
+                            </div>
+                            <div
+                                *ngIf="quiz.currentChild"
+                                class="flex justify-between items-center text-sm"
+                            >
+                                <span>{{ quiz.currentChild.name }}</span>
+                                <div class="flex items-center gap-2">
+                                    <span
+                                        [class.text-green-500]="
+                                            isScoreCompleted(quiz.currentChild)
+                                        "
+                                    >
+                                        {{ quiz.currentQuestionIndex + 1 }}/{{
+                                            getTotalQuestions()
+                                        }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content Area -->
+            <div class="main-content-wrapper">
+                <!-- Info Card -->
+                <div class="bg-white rounded-lg p-6 mb-6">
+                    <div
+                        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-18 lg:gap-18 w-full"
+                    >
+                        <!-- Business -->
+                        <div class="flex items-start gap-3">
+                            <div class="w-6 h-6 shrink-0">
+                                <mat-icon class="text-gray-600"
+                                    >business</mat-icon
+                                >
+                            </div>
+                            <div class="min-w-0">
+                                <div class="text-xs text-gray-500">You</div>
+                                <div class="font-medium truncate">
+                                    {{ assessmentInfo.business }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Objective -->
+                        <div class="flex items-start gap-3">
+                            <div class="w-6 h-6 shrink-0">
+                                <mat-icon class="text-green-500"
+                                    >person</mat-icon
+                                >
+                            </div>
+                            <div class="min-w-0">
+                                <div class="text-xs text-gray-500">
+                                    you're looking for
+                                </div>
+                                <div
+                                    class="text-green-500 font-medium truncate"
+                                >
+                                    {{ assessmentInfo.objective }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Institution -->
+                        <div class="flex items-start gap-3">
+                            <div class="w-6 h-6 shrink-0">
+                                <mat-icon class="text-gray-600"
+                                    >account_balance</mat-icon
+                                >
+                            </div>
+                            <div class="min-w-0">
+                                <div class="text-xs text-gray-500">
+                                    Targeted Institution
+                                </div>
+                                <div class="font-medium truncate">
+                                    {{ assessmentInfo.institution }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Program -->
+                        <div class="flex items-start gap-3">
+                            <div class="w-6 h-6 shrink-0">
+                                <mat-icon class="text-gray-600"
+                                    >library_books</mat-icon
+                                >
+                            </div>
+                            <div class="min-w-0">
+                                <div class="text-xs text-gray-500">
+                                    Dedicated Program
+                                </div>
+                                <div class="font-medium truncate">
+                                    {{ assessmentInfo.program }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quiz Content -->
+                <div class="bg-white rounded-lg px-12 py-6">
+                    <div class="bg-white rounded-lg">
+                        <!-- Header and Progress -->
+                        <div class="mb-8">
+                            <h2
+                                [style.color]="quiz.currentImprint?.color"
+                                class="text-xl font-medium mb-4"
+                            >
+                                {{ quiz.currentImprint?.name }}
+                            </h2>
+                            <div
+                                class="relative h-2 bg-gray-100 rounded-full mr-12"
+                            >
+                                <div
+                                    class="absolute h-full rounded-full transition-all duration-300"
+                                    [style.width]="getProgressBarWidth()"
+                                    [style.background-color]="
+                                        quiz.currentImprint?.color
+                                    "
+                                ></div>
+                                <span
+                                    class="absolute -right-12 -top-2 text-gray-600"
+                                >
+                                    {{ quiz.currentImprint?.progress }}%
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Navigation Path -->
+                        <div class="flex items-center justify-between mb-6">
+                            <div class="flex items-center gap-2">
+                                <span class="font-medium">{{
+                                    quiz.currentVariable?.name
+                                }}</span>
+                                <span class="text-gray-400 mx-2">></span>
+                                <span
+                                    [style.color]="quiz.currentImprint?.color"
+                                >
+                                    {{ quiz.currentChild?.name }}
+                                </span>
+                            </div>
+                            <button
+                                mat-icon-button
+                                (click)="showChildInfo(quiz.currentChild)"
+                            >
+                                <mat-icon class="text-gray-400"
+                                    >help_outline</mat-icon
+                                >
+                            </button>
+                        </div>
+
+                        <!-- border card question and option -->
+                        <div
+                            class="gap-3 p-6 border border-gray-200 rounded-lg w-full"
+                        >
+                            <div class="text-gray-500 mb-2 pb-2">
+                                Question {{ quiz.currentQuestionIndex + 1 }}/{{
+                                    getTotalQuestions()
+                                }}
+                            </div>
+                            <div class="text-lg mb-6">
+                                {{ getCurrentQuestion()?.label }}
+                            </div>
+
+                            <!-- Options Grid -->
+                            <div
+                                class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
+                            >
+                                <button
+                                    *ngFor="let option of options"
+                                    class="flex items-center gap-3 p-3 rounded-lg border transition-colors text-left hover:border-[#324894]"
+                                    [style.borderColor]="
+                                        isOptionSelected(option)
+                                            ? quiz.currentImprint?.color
+                                            : ''
+                                    "
+                                    (click)="selectOption(option)"
+                                >
+                                    <svg
+                                        class="w-5 h-5"
+                                        [style.color]="
+                                            isOptionSelected(option)
+                                                ? quiz.currentImprint?.color
+                                                : '#D1D5DB'
+                                        "
+                                        viewBox="0 0 24 24"
+                                    >
+                                        <path
+                                            fill="currentColor"
+                                            d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"
+                                        />
+                                    </svg>
+                                    <span class="truncate">{{
+                                        option.label
+                                    }}</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Navigation -->
+
+                        <div class="flex justify-end border-t pt-4">
+                            <div class="flex gap-4">
+                                <button
+                                    (click)="previousQuestion()"
+                                    [disabled]="quiz.currentQuestionIndex === 0"
+                                    [class.opacity-50]="
+                                        quiz.currentQuestionIndex === 0
+                                    "
+                                    class="px-6 py-2 border border-1 rounded-lg hover:bg-gray-50"
+                                    [style.borderColor]="
+                                        quiz.currentImprint?.color
+                                    "
+                                >
+                                    Previous
+                                </button>
+                                <button
+                                    (click)="nextQuestion()"
+                                    [disabled]="!canNavigateNext()"
+                                    [class.opacity-50]="!canNavigateNext()"
+                                    class="px-10 py-2 text-white rounded-lg hover:opacity-90"
+                                    [style.backgroundColor]="
+                                        quiz.currentImprint?.color
+                                    "
+                                >
+                                    Next
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { map, Observable, ReplaySubject, tap } from 'rxjs';
+import { delay, map, Observable, of, ReplaySubject, tap } from 'rxjs';
 import { Profil } from '../profil/profil.types';
 import { Exam } from './exam.types';
 import { environment } from '../../../environments/environment';
@@ -42,22 +42,22 @@ export class ExamService {
     set idExam(value: string) {
         this._idExam = value;
     }
-    createExam(exam): Observable<any> {
-        return this._httpClient.post<Exam>(
-            environment.api + this.pathExam + '/create',
-            exam
-        );
-    }
+    // createExam(exam): Observable<any> {
+    //     return this._httpClient.post<Exam>(
+    //         environment.api + this.pathExam + '/create',
+    //         exam
+    //     );
+    // }
 
-    getPersonExam(personId): Observable<any[]> {
-        return this._httpClient
-            .get<any>(environment.api + this.pathExam + '/' + personId)
-            .pipe(
-                tap((response) => {
-                    this._exams.next(response);
-                })
-            );
-    }
+    // getPersonExam(personId): Observable<any[]> {
+    //     return this._httpClient
+    //         .get<any>(environment.api + this.pathExam + '/' + personId)
+    //         .pipe(
+    //             tap((response) => {
+    //                 this._exams.next(response);
+    //             })
+    //         );
+    // }
 
     getExamById(examId): Observable<any> {
         this.idExam = examId;
@@ -88,5 +88,30 @@ export class ExamService {
                     this._examDetails.next(response);
                 })
             );
+    }
+
+    // simulation
+    private mockExamsList: any[] = [];
+
+    // Simule la récupération des examens
+    getPersonExam(personId): Observable<any[]> {
+        return of(this.mockExamsList).pipe(
+            tap((response) => {
+                this._exams.next(response);
+            })
+        );
+    }
+
+    // Simule la création d'un exam
+    createExam(exam): Observable<any> {
+        return of(exam).pipe(
+            delay(1000),
+            tap((newExam) => {
+                // Ajouter le nouvel exam à notre liste
+                this.mockExamsList.push(newExam);
+                // Mettre à jour le subject avec la nouvelle liste
+                this._exams.next(this.mockExamsList);
+            })
+        );
     }
 }

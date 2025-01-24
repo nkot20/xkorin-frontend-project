@@ -1,0 +1,172 @@
+<!-- initiate-assessment.component.html -->
+<div class="p-6">
+    <div class="mb-8">
+        <h2 class="text-xl font-medium">Initiate new assessment</h2>
+    </div>
+
+    <!-- Code Selection -->
+    <div class="mb-6">
+        <p class="text-gray-700 mb-4">
+            Have you received a program's affiliate code?
+        </p>
+
+        <div class="grid grid-cols-2 gap-4">
+            <!-- Has Code Option -->
+            <div
+                (click)="onCodeOptionChange(true)"
+                [class]="
+                    'rounded-lg border p-4 cursor-pointer ' +
+                    (hasCode === true
+                        ? 'border-xkorin-blue bg-blue-50'
+                        : 'border-gray-200')
+                "
+            >
+                <div class="flex items-center mb-2">
+                    <div
+                        class="w-5 h-5 rounded-full border border-gray-300 flex items-center justify-center mr-2"
+                    >
+                        <div
+                            *ngIf="hasCode === true"
+                            class="w-3 h-3 rounded-full bg-xkorin-blue"
+                        ></div>
+                    </div>
+                    <span class="font-medium">yes, I have a code</span>
+                </div>
+                <p class="text-sm text-gray-500 pl-7">
+                    I am participating in a program
+                </p>
+            </div>
+
+            <!-- No Code Option -->
+            <div
+                (click)="onCodeOptionChange(false)"
+                [class]="
+                    'rounded-lg border p-4 cursor-pointer ' +
+                    (hasCode === false
+                        ? 'border-xkorin-blue bg-blue-50'
+                        : 'border-gray-200')
+                "
+            >
+                <div class="flex items-center mb-2">
+                    <div
+                        class="w-5 h-5 rounded-full border border-gray-300 flex items-center justify-center mr-2"
+                    >
+                        <div
+                            *ngIf="hasCode === false"
+                            class="w-3 h-3 rounded-full bg-xkorin-blue"
+                        ></div>
+                    </div>
+                    <span class="font-medium">No, I don't have a code</span>
+                </div>
+                <p class="text-sm text-gray-500 pl-7">
+                    I would like to make a personal assessment
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Form -->
+    <form *ngIf="hasCode !== null" [formGroup]="assessmentForm" class="mt-8">
+        <!-- Code Section -->
+        <div *ngIf="hasCode" class="mb-6">
+            <div class="flex gap-4">
+                <mat-form-field appearance="outline" class="flex-1">
+                    <input
+                        matInput
+                        placeholder="Program code *"
+                        formControlName="code"
+                    />
+                    <mat-error *ngIf="codeError">{{ codeError }}</mat-error>
+                </mat-form-field>
+                <button
+                    mat-flat-button
+                    class="h-14 mt-2 px-6 bg-xkorin-blue max-w-xl text-white"
+                    [disabled]="
+                        !assessmentForm.get('code')?.value || validatingCode
+                    "
+                    (click)="validateCode()"
+                >
+                    <mat-spinner
+                        *ngIf="validatingCode"
+                        [diameter]="20"
+                        class="mr-2"
+                    ></mat-spinner>
+                    {{ validatingCode ? "Validating..." : "Validate" }}
+                </button>
+            </div>
+
+            <!-- Program Info -->
+            <div
+                *ngIf="programInfo"
+                class="mt-4 p-4 bg-gray-50 rounded-lg animate-fade-in"
+            >
+                <h3 class="font-medium mb-3">Program Informations</h3>
+                <div class="space-y-3">
+                    <div>
+                        <div class="text-sm text-gray-500">Institution</div>
+                        <div>{{ programInfo.institution }}</div>
+                    </div>
+                    <div>
+                        <div class="text-sm text-gray-500">Program Name</div>
+                        <div>{{ programInfo.name }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Objective Field -->
+        <div class="mb-6" *ngIf="!hasCode">
+            <mat-form-field appearance="outline" class="w-full">
+                <mat-label>Objective of assessment</mat-label>
+                <textarea
+                    matInput
+                    rows="3"
+                    formControlName="objective"
+                ></textarea>
+                <mat-error
+                    *ngIf="
+                        assessmentForm.get('objective')?.hasError('required')
+                    "
+                >
+                    Objective is required
+                </mat-error>
+            </mat-form-field>
+        </div>
+
+        <!-- Amount Field -->
+        <!-- <div *ngIf="hasCode" class="mb-6">
+            <mat-form-field appearance="outline" class="w-full">
+                <mat-label>Amount</mat-label>
+                <input matInput type="number" formControlName="amount" />
+            </mat-form-field>
+        </div> -->
+
+        <!-- Error Message -->
+        <div
+            *ngIf="submitError"
+            class="mb-4 p-3 bg-red-50 text-red-600 rounded"
+        >
+            {{ submitError }}
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex justify-end gap-4 mt-8">
+            <button mat-button [disabled]="submitting" (click)="onCancel()">
+                Cancel
+            </button>
+            <button
+                mat-flat-button
+                class="bg-xkorin-green text-white"
+                [disabled]="assessmentForm.invalid || submitting"
+                (click)="onSubmit()"
+            >
+                <mat-spinner
+                    *ngIf="submitting"
+                    [diameter]="20"
+                    class="mr-2"
+                ></mat-spinner>
+                {{ submitting ? "Submitting..." : "Submit" }}
+            </button>
+        </div>
+    </form>
+</div>
