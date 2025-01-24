@@ -1,0 +1,68 @@
+<div
+    class="flex flex-col items-center justify-center h-full max-w-5xl mx-auto px-4"
+>
+    <!-- Empty State Image -->
+    <div class="mb-8">
+        <img
+            src="assets/images/illustration/empty-state-illustration 1.svg"
+            alt="Empty state illustration"
+            class="w-48"
+        />
+    </div>
+
+    <!-- Title Section -->
+    <h1 class="text-2xl font-semibold text-center mb-4">
+        Initiate your first assessment
+    </h1>
+
+    <p class="text-gray-600 text-center mb-12 max-w-2xl">
+        Measure your inclusive confidence index to increase your chances of
+        obtaining funding and access support programs to your needs.
+    </p>
+
+    <!-- Steps Container -->
+    <div
+        class="flex justify-center items-stretch max-w-2xl mb-12 bg-white rounded-2xl p-6 relative"
+    >
+        <ng-container *ngFor="let step of assessmentSteps; let last = last">
+            <!-- Step Card -->
+            <div class="">
+                <!-- Number Circle -->
+                <!-- <div
+                    class="absolute -top-4 -right-4 w-8 h-8 bg-xkorin-blue text-white rounded-full flex items-center justify-center text-sm"
+                >
+                    {{ step.id }}
+                </div> -->
+
+                <!-- Icon -->
+                <div
+                    class="bg-green-100 w-8 h-8 rounded-lg flex items-center justify-center mb-4"
+                >
+                    <mat-icon class="text-xkorin-green">{{
+                        step.icon
+                    }}</mat-icon>
+                </div>
+
+                <!-- Content -->
+                <h3 class="font-semibold text-base mb-2">{{ step.title }}</h3>
+                <p class="text-gray-600 text-sm">{{ step.description }}</p>
+            </div>
+
+            <!-- Divider -->
+            <div
+                *ngIf="!last"
+                class="w-px bg-gray-200 mx-8 h-30 self-center"
+            ></div>
+        </ng-container>
+    </div>
+
+    <!-- Initiate Button -->
+    <button
+        mat-flat-button
+        class="flex items-center justify-center gap-2 px-8 py-3 rounded-lg bg-xkorin-green text-white hover:bg-opacity-90 max-w-2xl"
+        (click)="initiateAssessment()"
+    >
+        <mat-icon>add</mat-icon>
+        <span>Initiate</span>
+    </button>
+</div>

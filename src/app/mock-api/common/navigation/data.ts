@@ -1,82 +1,96 @@
 /* eslint-disable */
-import {FuseNavigationItem} from '@fuse/components/navigation';
-import {UserRoles} from "../../../core/role/role.types";
+import { FuseNavigationItem } from '@fuse/components/navigation';
+import { UserRoles } from '../../../core/role/role.types';
 
 export const defaultNavigation: FuseNavigationItem[] = [
     {
-        id   : 'dashboard',
+        id: 'dashboard',
         title: 'Dashboard',
-        type : 'basic',
-        icon : 'heroicons_outline:clipboard-document-check',
-        link : '/dashboards/sme',
-        role : UserRoles.COMPANY_ADMIN
+        type: 'basic',
+        icon: 'heroicons_outline:clipboard-document-check',
+        link: '/dashboards/sme',
+        classes: {
+            wrapper: 'text-white hover:bg-white/10 nav-item-active:bg-white ',
+        },
+        // role: UserRoles.COMPANY_ADMIN,
     },
+    // {
+    //     id: 'dashboard',
+    //     title: 'Dashboard',
+    //     type: 'basic',
+    //     icon: 'heroicons_outline:clipboard-document-check',
+    //     link: '/dashboards/institution',
+    //     role: UserRoles.INSTITUTION_ADMIN,
+    // },
     {
-        id   : 'dashboard',
-        title: 'Dashboard',
-        type : 'basic',
-        icon : 'heroicons_outline:clipboard-document-check',
-        link : '/dashboards/institution',
-        role : UserRoles.INSTITUTION_ADMIN
+        id: 'assessment',
+        title: 'Assessment',
+        type: 'basic',
+        icon: 'heroicons_outline:academic-cap',
+        link: '/assessment/empty',
+        classes: {
+            wrapper: 'text-white hover:bg-white/10 nav-item-active:bg-white ',
+        },
+        // role : UserRoles.COMPANY_ADMIN
     },
-    {
-        id   : 'assessments',
-        title: 'Assessments',
-        type : 'basic',
-        icon : 'heroicons_outline:academic-cap',
-        link : '/apps/assessments',
-        role : UserRoles.COMPANY_ADMIN
-    },
-    {
-        id   : 'companies',
-        title: 'Companies',
-        type : 'basic',
-        icon : 'heroicons_outline:building-office',
-        link : '/apps/companies',
-        role : UserRoles.INSTITUTION_ADMIN,
-    },
-    {
-        id   : 'programs',
-        title: 'Programs',
-        type : 'basic',
-        icon : 'heroicons_outline:globe-europe-africa',
-        link : '/apps/programs',
-        role : UserRoles.INSTITUTION_ADMIN
-    },
-    {
-        id   : 'audits',
-        title: 'Audits',
-        type : 'basic',
-        icon : 'heroicons_outline:check-badge',
-        link : '/apps/companies',
-        role : UserRoles.AUDITOR
-    },
-    {
-        id   : 'probes',
-        title: 'Probes',
-        type : 'basic',
-        icon : 'heroicons_outline:variable',
-        link : '/apps/probes',
-        role : UserRoles.INSTITUTION_ADMIN
-    },
-    {
-        id   : 'settings',
-        title: 'Settings',
-        type : 'basic',
-        icon : 'heroicons_outline:cog-8-tooth',
-        link : '/pages/settings',
-        role : UserRoles.COMPANY_ADMIN
-    },
-    {
-        id   : 'settings',
-        title: 'Settings',
-        type : 'basic',
-        icon : 'heroicons_outline:cog-8-tooth',
-        link : '/pages/settings',
-        role : UserRoles.INSTITUTION_ADMIN
-    },
+    // {
+    //     id: 'assessments',
+    //     title: 'Assessments',
+    //     type: 'basic',
+    //     icon: 'heroicons_outline:academic-cap',
+    //     link: '/apps/assessments',
+    //     role : UserRoles.COMPANY_ADMIN
+    // },
+    // {
+    //     id: 'companies',
+    //     title: 'Companies',
+    //     type: 'basic',
+    //     icon: 'heroicons_outline:building-office',
+    //     link: '/apps/companies',
+    //     role: UserRoles.INSTITUTION_ADMIN,
+    // },
+    // {
+    //     id: 'programs',
+    //     title: 'Programs',
+    //     type: 'basic',
+    //     icon: 'heroicons_outline:globe-europe-africa',
+    //     link: '/apps/programs',
+    //     role: UserRoles.INSTITUTION_ADMIN,
+    // },
+    // {
+    //     id: 'audits',
+    //     title: 'Audits',
+    //     type: 'basic',
+    //     icon: 'heroicons_outline:check-badge',
+    //     link: '/apps/companies',
+    //     role: UserRoles.AUDITOR,
+    // },
+    // {
+    //     id: 'probes',
+    //     title: 'Probes',
+    //     type: 'basic',
+    //     icon: 'heroicons_outline:variable',
+    //     link: '/apps/probes',
+    //     role: UserRoles.INSTITUTION_ADMIN,
+    // },
+    // {
+    //     id: 'settings',
+    //     title: 'Settings',
+    //     type: 'basic',
+    //     icon: 'heroicons_outline:cog-8-tooth',
+    //     link: '/pages/settings',
+    //     role: UserRoles.COMPANY_ADMIN,
+    // },
+    // {
+    //     id: 'settings',
+    //     title: 'Settings',
+    //     type: 'basic',
+    //     icon: 'heroicons_outline:cog-8-tooth',
+    //     link: '/pages/settings',
+    //     role: UserRoles.INSTITUTION_ADMIN,
+    // },
 
-   /* {
+    /* {
         id      : 'apps',
         title   : 'Applications',
         subtitle: 'Custom made application designs',
@@ -1198,9 +1212,7 @@ export const defaultNavigation: FuseNavigationItem[] = [
 ];
 
 /*
-*/
+ */
 export const futuristicNavigation: FuseNavigationItem[] = [];
-export const compactNavigation: FuseNavigationItem[] = [
-];
+export const compactNavigation: FuseNavigationItem[] = [];
 export const horizontalNavigation: FuseNavigationItem[] = [];
-
