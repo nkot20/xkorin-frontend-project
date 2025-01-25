@@ -1,21 +1,23 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
-import { MatCardModule } from '@angular/material/card';
-import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 
-// Interfaces for the pricing component
 interface ProfileCategory {
+    id: string;
     title: string;
     icon: string;
     items: string[];
     selected?: boolean;
 }
 
-interface PricingFeature {
-    type: string;
-    description: string;
+interface PricingDetails {
+    monthlyPrice: number;
+    yearlyPrice: number;
+    features: {
+        type: string;
+        description: string;
+    }[];
 }
 
 interface PricingPlan {
@@ -28,109 +30,178 @@ interface PricingPlan {
     isPopular?: boolean;
 }
 
+interface PricingFeature {
+    type: string;
+    description: string;
+}
+
 @Component({
     selector: 'app-pricing',
     standalone: true,
-    imports: [
-        CommonModule,
-        MatButtonToggleModule,
-        MatCardModule,
-        MatButtonModule,
-        MatIconModule,
-    ],
+    imports: [CommonModule, MatButtonToggleModule, MatIconModule],
     templateUrl: './pricing.component.html',
-    styleUrls: ['./pricing.component.scss'],
 })
 export class PricingComponent {
-    // Profile categories data
+    selectedBillingPeriod: 'Year' | 'Month' = 'Year';
+
     profileCategories: ProfileCategory[] = [
         {
+            id: 'resources_provider',
             title: 'RESOURCES PROVIDER',
             icon: 'language',
             items: ['Government bodies', "SME's SUPPLIERS", 'NGOs', 'Banks'],
             selected: true,
         },
         {
+            id: 'partner',
             title: 'PARTNER',
             icon: 'handshake',
             items: ['Investisors', 'Big compagny', 'NGOs'],
         },
         {
+            id: 'project_owner',
             title: 'PROJECT OWNER',
             icon: 'assignment',
             items: ['SME', 'Startup', 'Employees', 'Communities'],
         },
         {
+            id: 'business_expert',
             title: 'BUSINESS EXPERT',
             icon: 'business',
             items: ['Shareholder', 'International Organization'],
         },
     ];
 
-    // Pricing plans data
-    pricingPlans: PricingPlan[] = [
-        {
-            name: 'Free',
-            description:
-                'Perfect for NGOs and governments seeking data-driven insights and control.',
-            price: 'FCFA PRICE',
-            billingPeriod: 'billed monthly',
+    pricingDetails: { [key: string]: PricingDetails } = {
+        resources_provider: {
+            monthlyPrice: 50000,
+            yearlyPrice: 540000,
             features: [
                 {
                     type: 'Government bodies',
-                    description: 'Mapping of program subsidies and support.',
-                },
-                { type: 'NGOs', description: 'Mapping of vulnerabilities.' },
-                {
-                    type: 'Banks',
-                    description: 'Access to 1 entrepreneurial opportunity.',
-                },
-                {
-                    type: 'SME Suppliers',
-                    description: 'Connection to 1 financial vehicle provider.',
-                },
-            ],
-            buttonText: 'Star free',
-        },
-        {
-            name: 'Premium',
-            description:
-                'Perfect for NGOs and governments seeking data-driven insights and control.',
-            price: 'FCFA PRICE',
-            billingPeriod: 'billed monthly',
-            features: [
-                {
-                    type: 'Government bodies',
-                    description: 'Tracking of Programs Impact.',
+                    description: 'Mapping of program subsidies and support',
                 },
                 {
                     type: 'NGOs',
-                    description: 'Program Impact for Beneficiaries.',
+                    description: 'Mapping of vulnerabilities',
                 },
                 {
                     type: 'Banks',
-                    description: "Customers' Acquisition Booster.",
+                    description: 'Access to 1 entrepreneurial opportunity',
                 },
                 {
-                    type: 'SME Suppliers',
-                    description: 'Financial Vehicles Match-Making.',
+                    type: "SME's SUPPLIERS",
+                    description: 'Connection to 1 financial vehicle provider',
                 },
             ],
-            buttonText: 'Star a free 14 days trial',
-            isPopular: true,
         },
-    ];
+        partner: {
+            monthlyPrice: 75000,
+            yearlyPrice: 810000,
+            features: [
+                {
+                    type: 'Investisors',
+                    description: 'Investment opportunities tracking',
+                },
+                {
+                    type: 'Big compagny',
+                    description: 'Business ecosystem analysis',
+                },
+                {
+                    type: 'NGOs',
+                    description: 'Impact measurement tools',
+                },
+            ],
+        },
+        project_owner: {
+            monthlyPrice: 35000,
+            yearlyPrice: 378000,
+            features: [
+                {
+                    type: 'SME',
+                    description: 'Business development tools',
+                },
+                {
+                    type: 'Startup',
+                    description: 'Innovation support services',
+                },
+                {
+                    type: 'Employees',
+                    description: 'Skills development tracking',
+                },
+            ],
+        },
+        business_expert: {
+            monthlyPrice: 100000,
+            yearlyPrice: 1080000,
+            features: [
+                {
+                    type: 'Shareholder',
+                    description: 'Investment portfolio management',
+                },
+                {
+                    type: 'International Organization',
+                    description: 'Global market analysis',
+                },
+            ],
+        },
+    };
 
-    selectedBillingPeriod: 'Year' | 'Month' = 'Year';
-
-    // Method to handle billing period change
-    onBillingPeriodChange(period: 'Year' | 'Month'): void {
-        this.selectedBillingPeriod = period;
+    get selectedProfile(): ProfileCategory {
+        return (
+            this.profileCategories.find((cat) => cat.selected) ||
+            this.profileCategories[0]
+        );
     }
 
-    // Method to handle profile category selection
+    get currentPricingDetails(): PricingDetails {
+        return this.pricingDetails[this.selectedProfile.id];
+    }
+
+    get pricingPlans(): PricingPlan[] {
+        const details = this.currentPricingDetails;
+        const price =
+            this.selectedBillingPeriod === 'Month'
+                ? details.monthlyPrice
+                : details.yearlyPrice;
+
+        return [
+            {
+                name: 'Free',
+                description: `Perfect for ${this.selectedProfile.items.join(
+                    ', '
+                )} seeking basic features.`,
+                price: 'Free',
+                billingPeriod: `billed ${this.selectedBillingPeriod.toLowerCase()}ly`,
+                features: details.features.map((f) => ({
+                    ...f,
+                    description: `Basic ${f.description.toLowerCase()}`,
+                })),
+                buttonText: 'Start free',
+            },
+            {
+                name: 'Premium',
+                description: `Perfect for ${this.selectedProfile.items.join(
+                    ', '
+                )} seeking advanced features.`,
+                price: `${price.toLocaleString()} FCFA`,
+                billingPeriod: `billed ${this.selectedBillingPeriod.toLowerCase()}ly`,
+                features: details.features.map((f) => ({
+                    ...f,
+                    description: `Advanced ${f.description.toLowerCase()}`,
+                })),
+                buttonText: 'Start a free 14 days trial',
+                isPopular: true,
+            },
+        ];
+    }
+
     selectCategory(category: ProfileCategory): void {
         this.profileCategories.forEach((cat) => (cat.selected = false));
         category.selected = true;
+    }
+
+    onBillingPeriodChange(period: 'Year' | 'Month'): void {
+        this.selectedBillingPeriod = period;
     }
 }

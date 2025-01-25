@@ -109,27 +109,9 @@ export class ImprintsComponent implements OnInit {
             },
         },
         {
-            icon: 'assets/images/site/icons/modernization-icon.svg',
-            title: 'Modernization Imprint',
-            image: 'assets/images/site/images/modernization.jpg',
-            evidence: 'Evidence',
-            description:
-                'Assesses your ability to adopt new technologies and adapt to a changing environment.',
-            backContent: {
-                title: 'Digital Transformation',
-                description:
-                    'Accelerate your digital journey with our modernization framework and proven methodologies.',
-                stats: [
-                    { label: 'Tech Adoption', value: '91%' },
-                    { label: 'Efficiency Gain', value: '45%' },
-                    { label: 'Cost Reduction', value: '32%' },
-                ],
-            },
-        },
-        {
-            icon: 'assets/images/site/icons/modernization-icon.svg',
-            title: 'Modernization Imprint',
-            image: 'assets/images/site/images/modernization.jpg',
+            icon: 'assets/images/site/icons/well-being-icon.svg',
+            title: 'Well Being Imprint',
+            image: 'assets/images/site/images/well-being.jpg',
             evidence: 'Evidence',
             description:
                 'Assesses your ability to adopt new technologies and adapt to a changing environment.',
