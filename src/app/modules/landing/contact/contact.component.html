@@ -1,0 +1,167 @@
+<!-- contact.component.html -->
+<section class="w-full bg-white pt-12">
+    <div class="container max-w-5xl mx-auto px-4">
+        <!-- Contact Header -->
+        <div class="text-center mb-12">
+            <h2 class="text-3xl font-bold text-xkorin-green">Contact Us</h2>
+            <p class="text-gray-600 mt-4">
+                We are here to help you! Please fill out the form with your
+                contact details and explicitly describe your needs.
+            </p>
+            <p class="text-gray-600 mt-2">
+                This will allow us to provide you with personalized attention
+                quickly.
+            </p>
+        </div>
+
+        <!-- Contact Content -->
+        <section class="w-full min-h-screen py-2">
+            <div class="container max-w-6xl mx-auto px-4">
+                <div
+                    class="flex flex-col md:flex-row bg-white rounded-lg shadow-sm"
+                >
+                    <!-- Contact Information -->
+                    <div
+                        class="w-full md:w-[35%] p-8 flex flex-col justify-center"
+                    >
+                        <h3
+                            class="text-xl font-semibold text-xkorin-green mb-8"
+                        >
+                            Contact informations
+                        </h3>
+
+                        <div class="space-y-6">
+                            <!-- Phone -->
+                            <div class="flex items-center">
+                                <div
+                                    class="w-10 h-10 rounded-full bg-xkorin-green text-white flex items-center justify-center"
+                                >
+                                    <mat-icon class="text-white"
+                                        >phone</mat-icon
+                                    >
+                                </div>
+                                <div class="ml-4">
+                                    <p class="text-gray-600">Phone</p>
+                                    <p class="font-medium">
+                                        {{ contactInfo.phone }}
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- Email -->
+                            <div class="flex items-center">
+                                <div
+                                    class="w-10 h-10 rounded-full bg-xkorin-green text-white flex items-center justify-center"
+                                >
+                                    <mat-icon class="text-white"
+                                        >email</mat-icon
+                                    >
+                                </div>
+                                <div class="ml-4">
+                                    <p class="text-gray-600">Email</p>
+                                    <p class="font-medium">
+                                        {{ contactInfo.email }}
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- Location -->
+                            <div class="flex items-center">
+                                <div
+                                    class="w-10 h-10 rounded-full bg-xkorin-green text-white flex items-center justify-center"
+                                >
+                                    <mat-icon class="text-white"
+                                        >location_on</mat-icon
+                                    >
+                                </div>
+                                <div class="ml-4">
+                                    <p class="text-gray-600">Location</p>
+                                    <p class="font-medium">
+                                        {{ contactInfo.location }}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Divider -->
+                    <div
+                        class="hidden md:flex justify-center items-stretch w-[5%] mr-20"
+                    >
+                        <div class="w-[3px] bg-xkorin-green"></div>
+                    </div>
+
+                    <!-- Contact Form -->
+                    <div
+                        class="w-full md:w-[60%] bg-xkorin-green p-8 rounded-lg"
+                    >
+                        <form
+                            [formGroup]="contactForm"
+                            (ngSubmit)="onSubmit()"
+                            class="space-y-6"
+                        >
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <mat-form-field
+                                    appearance="outline"
+                                    class="w-full"
+                                    subscriptSizing="dynamic"
+                                >
+                                    <input
+                                        matInput
+                                        formControlName="firstName"
+                                        placeholder="First Name"
+                                    />
+                                </mat-form-field>
+
+                                <mat-form-field
+                                    appearance="outline"
+                                    class="w-full"
+                                    subscriptSizing="dynamic"
+                                >
+                                    <input
+                                        matInput
+                                        formControlName="lastName"
+                                        placeholder="Last Name"
+                                    />
+                                </mat-form-field>
+                            </div>
+
+                            <mat-form-field
+                                appearance="outline"
+                                class="w-full"
+                                subscriptSizing="dynamic"
+                            >
+                                <input
+                                    matInput
+                                    formControlName="email"
+                                    placeholder="Email"
+                                    type="email"
+                                />
+                            </mat-form-field>
+
+                            <mat-form-field
+                                appearance="outline"
+                                class="w-full"
+                                subscriptSizing="dynamic"
+                            >
+                                <textarea
+                                    matInput
+                                    formControlName="message"
+                                    placeholder="Your Message"
+                                    rows="5"
+                                ></textarea>
+                            </mat-form-field>
+
+                            <button
+                                mat-flat-button
+                                class="bg-white text-xkorin-green px-8 py-2 rounded-lg"
+                            >
+                                Send Message
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</section>
