@@ -68,24 +68,46 @@ const BLOG_DATA: BlogSection = {
     styleUrls: ['./blogs.component.scss'],
 })
 export class BlogsComponent {
-    // Blog section data
     blogSection: BlogSection = BLOG_DATA;
     currentPage = 0;
+    private autoScrollInterval: any;
+    private readonly SCROLL_INTERVAL = 5000; // 5 seconds
 
-    // Methods for pagination
-    nextPage(): void {
-        if (this.currentPage < this.blogSection.posts.length - 1) {
-            this.currentPage++;
+    ngOnInit(): void {
+        this.startAutoScroll();
+    }
+
+    ngOnDestroy(): void {
+        this.stopAutoScroll();
+    }
+
+    private startAutoScroll(): void {
+        this.autoScrollInterval = setInterval(() => {
+            this.nextPage();
+        }, this.SCROLL_INTERVAL);
+    }
+
+    private stopAutoScroll(): void {
+        if (this.autoScrollInterval) {
+            clearInterval(this.autoScrollInterval);
         }
     }
 
+    nextPage(): void {
+        this.currentPage =
+            (this.currentPage + 1) % this.blogSection.posts.length;
+    }
+
     previousPage(): void {
-        if (this.currentPage > 0) {
-            this.currentPage--;
-        }
+        this.currentPage =
+            this.currentPage === 0
+                ? this.blogSection.posts.length - 1
+                : this.currentPage - 1;
     }
 
     onDotClick(index: number): void {
         this.currentPage = index;
+        this.stopAutoScroll();
+        this.startAutoScroll();
     }
 }

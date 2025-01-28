@@ -1,0 +1,93 @@
+<section class="py-16 bg-gradient-to-b from-gray-50 to-green">
+    <div class="container mx-auto px-4 max-w-4xl">
+        <!-- Header -->
+        <div class="text-center mb-12">
+            <h2 class="text-4xl font-bold mb-2">
+                <span
+                    class="bg-clip-text text-transparent bg-gradient-to-r from-xkorin-green to-xkorin-blue"
+                >
+                    Frequently Asked Questions
+                </span>
+            </h2>
+            <h2 class="text-4xl font-bold mb-2">
+                <span
+                    class="bg-clip-text text-transparent bg-gradient-to-r from-xkorin-green to-xkorin-blue"
+                >
+                    about Xkorin
+                </span>
+            </h2>
+        </div>
+
+        <!-- Search & Filter Bar -->
+        <div class="flex flex-col md:flex-row gap-4 mb-8">
+            <div class="md:w-2/4">
+                <label class="block text-sm font-medium text-gray-700 mb-1"
+                    >Search FAQ</label
+                >
+                <div class="relative">
+                    <input
+                        type="text"
+                        [formControl]="searchControl"
+                        class="block w-full px-3 py-2 pr-10 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-1 focus:ring-xkorin-blue focus:border-xkorin-blue"
+                        placeholder="Type your question..."
+                    />
+                    <span
+                        class="absolute inset-y-0 right-0 flex items-center pr-3"
+                    >
+                        <mat-icon class="text-gray-400">search</mat-icon>
+                    </span>
+                </div>
+            </div>
+            <div class="md:w-2/4">
+                <label class="block text-sm font-medium text-gray-700 mb-1"
+                    >Category</label
+                >
+                <select
+                    [formControl]="categoryControl"
+                    class="block w-full px-3 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-1 focus:ring-xkorin-blue focus:border-xkorin-blue"
+                >
+                    <option value="all">All Categories</option>
+                    <option
+                        *ngFor="let category of faqData.categories"
+                        [value]="category"
+                    >
+                        {{ category }}
+                    </option>
+                </select>
+            </div>
+        </div>
+
+        <!-- FAQ List -->
+        <div class="space-y-4">
+            <mat-expansion-panel
+                *ngFor="let item of filteredItems"
+                class="shadow-sm border border-gray-400 rounded-lg"
+            >
+                <mat-expansion-panel-header class="px-4 py-3">
+                    <mat-panel-title class="text-gray-700">
+                        {{ item.question }}
+                    </mat-panel-title>
+                </mat-expansion-panel-header>
+                <div class="text-gray-600 leading-relaxed">
+                    {{ item.answer }}
+                </div>
+            </mat-expansion-panel>
+
+            <!-- Empty State -->
+            <div
+                *ngIf="filteredItems.length === 0"
+                class="text-center py-8 text-gray-500"
+            >
+                <p class="text-lg mb-4">
+                    No questions found matching your criteria
+                </p>
+                <button
+                    (click)="resetFilters()"
+                    class="text-xkorin-blue hover:text-xkorin-blue-dark"
+                >
+                    Reset Filters
+                </button>
+            </div>
+        </div>
+    </div>
+</section>

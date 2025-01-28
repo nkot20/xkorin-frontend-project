@@ -22,45 +22,39 @@ export interface Profile {
 const PROFILES: Profile[] = [
     {
         title: 'Business Owners',
-        image: 'assets/images/business-owners.jpg',
+        image: 'assets/images/site/images/business-owners.jpg',
         description:
             'Unlock actionable insights through sector-specific rankings and dashboards to elevate your business strategy.',
         type: 'green',
     },
     {
         title: 'BANKS',
-        image: 'assets/images/banks.jpg',
+        image: 'assets/images/site/images/bank.jpeg',
         description:
             'Unlock actionable insights through sector-specific rankings and dashboards to elevate your business strategy.',
         type: 'blue',
     },
     {
         title: 'SME',
-        image: 'assets/images/sme.jpg',
+        image: 'assets/images/site/images/sme.jpg',
         description:
             'Unlock actionable insights through sector-specific rankings and dashboards to elevate your business strategy.',
         type: 'green',
     },
     {
         title: 'International Organizations',
-        image: 'assets/images/international.jpg',
+        image: 'assets/images/site/images/international-organization.jpg',
         description:
             'Unlock actionable insights through sector-specific rankings and dashboards to elevate your business strategy.',
         type: 'blue',
     },
+
     {
         title: 'International Organizations',
-        image: 'assets/images/international.jpg',
+        image: 'assets/images/site/images/authentic-small-youthful-marketing-agency.jpg',
         description:
             'Unlock actionable insights through sector-specific rankings and dashboards to elevate your business strategy.',
-        type: 'blue',
-    },
-    {
-        title: 'International Organizations',
-        image: 'assets/images/international.jpg',
-        description:
-            'Unlock actionable insights through sector-specific rankings and dashboards to elevate your business strategy.',
-        type: 'blue',
+        type: 'green',
     },
 ];
 

@@ -1,129 +1,126 @@
-<section class="pricing-section bg-gray-50 py-16">
-    <!-- Pricing Header -->
-    <div class="text-center mb-12">
-        <h2 class="text-3xl font-bold text-xkorin-blue mb-4">Pricing</h2>
-        <p class="text-gray-600">
-            Select your profile category to know your price
-        </p>
-    </div>
-
-    <!-- Profile Categories -->
-    <div
-        class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-7xl mx-auto px-4 mb-12"
-    >
-        <div
-            *ngFor="let category of profileCategories"
-            (click)="selectCategory(category)"
-            class="rounded-lg p-6 cursor-pointer transition-all duration-300"
-            [class.border-xkorin-green]="category.selected"
-            [class.border-2]="category.selected"
-            [class.border]="!category.selected"
-            [class.border-gray-200]="!category.selected"
-        >
-            <div class="flex items-center mb-4">
-                <mat-icon [class.text-xkorin-green]="category.selected">{{
-                    category.icon
-                }}</mat-icon>
-                <h3 class="ml-2 font-semibold text-gray-800">
-                    {{ category.title }}
-                </h3>
-            </div>
-            <ul class="space-y-2">
-                <li
-                    *ngFor="let item of category.items"
-                    class="flex items-center"
-                >
-                    <span
-                        class="w-2 h-2 bg-xkorin-green rounded-full mr-2"
-                    ></span>
-                    <span class="text-gray-600">{{ item }}</span>
-                </li>
-            </ul>
+<section class="bg-gray-50 py-16">
+    <div class="container mx-auto px-4">
+        <!-- Header -->
+        <div class="text-center mb-12">
+            <h2 class="text-3xl font-bold text-xkorin-blue mb-4">Pricing</h2>
+            <p class="text-gray-600">
+                Select your profile category to know your price
+            </p>
         </div>
-    </div>
 
-    <!-- Billing Toggle -->
-    <div class="flex justify-center mb-12">
-        <mat-button-toggle-group
-            [value]="selectedBillingPeriod"
-            (change)="onBillingPeriodChange($event.value)"
-            class="billing-toggle"
+        <!-- Profile Categories -->
+        <div
+            class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-7xl mx-auto mb-12"
         >
-            <mat-button-toggle value="Year">Year</mat-button-toggle>
-            <mat-button-toggle value="Month">Month</mat-button-toggle>
-        </mat-button-toggle-group>
-    </div>
-
-    <!-- Pricing Plans -->
-    <div class="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto px-4">
-        <div *ngFor="let plan of pricingPlans" class="relative">
-            <!-- Popular Badge -->
             <div
-                *ngIf="plan.isPopular"
-                class="absolute -top-4 right-8 bg-xkorin-blue text-white px-4 py-1 rounded-full text-sm"
+                *ngFor="let category of profileCategories"
+                (click)="selectCategory(category)"
+                [class]="
+                    'bg-white rounded-xl p-6 cursor-pointer transition-all duration-200 hover:-translate-y-0.5 border ' +
+                    (category.selected
+                        ? 'border-xkorin-green border-2'
+                        : 'border-gray-200')
+                "
             >
-                POPULAR
+                <div class="flex items-center gap-2 text-xkorin-blue mb-4">
+                    <mat-icon>{{ category.icon }}</mat-icon>
+                    <h3 class="font-semibold">{{ category.title }}</h3>
+                </div>
+                <ul class="space-y-2">
+                    <li
+                        *ngFor="let item of category.items"
+                        class="flex items-center gap-2 text-gray-500"
+                    >
+                        <span
+                            class="w-1.5 h-1.5 rounded-full bg-xkorin-green"
+                        ></span>
+                        {{ item }}
+                    </li>
+                </ul>
             </div>
+        </div>
 
-            <!-- Plan Card -->
-            <mat-card
-                [class.border-xkorin-blue]="plan.isPopular"
-                [class.border-2]="plan.isPopular"
-                class="h-full"
+        <!-- Billing Toggle -->
+        <div class="flex justify-center mb-12">
+            <mat-button-toggle-group
+                [value]="selectedBillingPeriod"
+                (change)="onBillingPeriodChange($event.value)"
+                class="bg-gray-200 rounded-full p-1"
             >
-                <mat-card-header>
-                    <mat-card-title>
-                        <h3 class="text-2xl font-bold text-xkorin-blue">
-                            {{ plan.name }}
-                        </h3>
-                    </mat-card-title>
-                    <mat-card-subtitle>
-                        <p class="text-gray-600">{{ plan.description }}</p>
-                    </mat-card-subtitle>
-                </mat-card-header>
+                <mat-button-toggle
+                    value="Year"
+                    class="rounded-full px-6 py-2 text-gray-500"
+                    >Year</mat-button-toggle
+                >
+                <mat-button-toggle
+                    value="Month"
+                    class="rounded-full px-6 py-2 text-gray-500"
+                    >Month</mat-button-toggle
+                >
+            </mat-button-toggle-group>
+        </div>
 
-                <mat-card-content class="mt-6">
-                    <div class="mb-6">
-                        <p class="text-xl font-bold">{{ plan.price }}</p>
-                        <p class="text-gray-500 text-sm">
-                            {{ plan.billingPeriod }}
-                        </p>
+        <!-- Pricing Plans -->
+        <div class="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+            <div *ngFor="let plan of pricingPlans" class="relative">
+                <div
+                    [class]="
+                        'bg-white rounded-xl p-8 h-full transition-all duration-200 hover:-translate-y-1 ' +
+                        (plan.isPopular
+                            ? 'border-2 border-xkorin-blue'
+                            : 'border border-gray-200')
+                    "
+                >
+                    <div
+                        *ngIf="plan.isPopular"
+                        class="absolute -top-3 right-8 bg-xkorin-blue text-white px-4 py-1 rounded-full text-sm"
+                    >
+                        POPULAR
                     </div>
 
-                    <div class="space-y-4">
+                    <h3 class="text-2xl font-bold text-xkorin-blue">
+                        {{ plan.name }}
+                    </h3>
+                    <p class="text-gray-600 mt-2">{{ plan.description }}</p>
+
+                    <div class="my-8">
+                        <div class="text-2xl font-bold text-xkorin-blue">
+                            {{ plan.price }}
+                        </div>
+                        <div class="text-gray-500 text-sm">
+                            {{ plan.billingPeriod }}
+                        </div>
+                    </div>
+
+                    <div class="space-y-4 mb-8">
                         <div
                             *ngFor="let feature of plan.features"
-                            class="flex items-start"
+                            class="flex items-start gap-2"
                         >
-                            <mat-icon class="text-xkorin-green mr-2"
+                            <mat-icon class="text-xkorin-green"
                                 >check_circle</mat-icon
                             >
-                            <div>
-                                <span class="font-medium text-gray-800"
+                            <div class="text-gray-500">
+                                <span class="text-gray-700 font-medium"
                                     >{{ feature.type }}:</span
                                 >
-                                <span class="text-gray-600">{{
-                                    feature.description
-                                }}</span>
+                                {{ feature.description }}
                             </div>
                         </div>
                     </div>
-                </mat-card-content>
 
-                <mat-card-actions>
                     <button
-                        mat-flat-button
-                        [class.bg-xkorin-blue]="plan.isPopular"
-                        [class.text-white]="plan.isPopular"
-                        [class.border-2]="!plan.isPopular"
-                        [class.border-xkorin-blue]="!plan.isPopular"
-                        [class.text-xkorin-blue]="!plan.isPopular"
-                        class="w-full py-2"
+                        [class]="
+                            'w-full py-3 rounded-lg font-medium transition-colors ' +
+                            (plan.isPopular
+                                ? 'bg-xkorin-blue text-white hover:bg-xkorin-blue/90'
+                                : 'border-2 border-xkorin-blue text-xkorin-blue hover:bg-xkorin-blue/5')
+                        "
                     >
                         {{ plan.buttonText }}
                     </button>
-                </mat-card-actions>
-            </mat-card>
+                </div>
+            </div>
         </div>
     </div>
 </section>

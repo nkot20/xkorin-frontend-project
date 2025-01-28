@@ -16,6 +16,14 @@ import { TestimonialComponent } from '../testimonial/testimonial.component';
 import { GalleryComponent } from '../gallery/gallery.component';
 import { BlogsComponent } from '../blogs/blogs.component';
 import { PricingComponent } from '../pricing/pricing.component';
+import { ContactComponent } from '../contact/contact.component';
+import { FaqComponent } from '../faq/faq.component';
+
+interface Partner {
+    name: string;
+    logo: string;
+    alt: string;
+}
 
 @Component({
     selector: 'landing-home',
@@ -36,6 +44,8 @@ import { PricingComponent } from '../pricing/pricing.component';
         GalleryComponent,
         BlogsComponent,
         PricingComponent,
+        ContactComponent,
+        FaqComponent,
     ],
 })
 export class LandingHomeComponent implements OnInit {
@@ -50,11 +60,69 @@ export class LandingHomeComponent implements OnInit {
         'contact',
     ];
 
-    constructor() {}
+    conspartners: Partner[] = [
+        {
+            name: 'Partner 1',
+            logo: 'assets/images/logosif/972a48f46011314ee6896ff2bb853376-removebg-preview1.png',
+            alt: 'Partner 1 Logo',
+        },
+        {
+            name: 'Partner 2',
+            logo: 'assets/images/logosif/AFD_GROUPE_2_Logo_2021-1680.jpg',
+            alt: 'Partner 2 Logo',
+        },
+        {
+            name: 'Partner 3',
+            logo: 'assets/images/logosif/LOGO-CORIS BANK.jpeg.jpg',
+            alt: 'Partner 3 Logo',
+        },
+        {
+            name: 'Partner 4',
+            logo: 'assets/images/logosif/LOGO-CCA.jpeg.jpg',
+            alt: 'Partner 4 Logo',
+        },
+        {
+            name: 'Partner 5',
+            logo: 'assets/images/logosif/LOGO-BAD.jpeg.jpg',
+            alt: 'Partner 5 Logo',
+        },
+        {
+            name: 'Partner 6',
+            logo: 'assets/images/logosif/LOGO-ORABANK.jpeg.jpg',
+            alt: 'Partner 6 Logo',
+        },
+    ];
+    tructor() {}
+
+    private autoScrollInterval: any;
 
     ngOnInit() {
-        // Initial check of active section
-        this.checkActiveSection();
+        this.startAutoScroll();
+    }
+
+    ngOnDestroy() {
+        this.stopAutoScroll();
+    }
+
+    private startAutoScroll() {
+        const scrollContainer = document.querySelector('.partners-track');
+        if (scrollContainer) {
+            this.autoScrollInterval = setInterval(() => {
+                scrollContainer.scrollLeft += 1;
+                if (
+                    scrollContainer.scrollLeft >=
+                    scrollContainer.scrollWidth / 2
+                ) {
+                    scrollContainer.scrollLeft = 0;
+                }
+            }, 30);
+        }
+    }
+
+    private stopAutoScroll() {
+        if (this.autoScrollInterval) {
+            clearInterval(this.autoScrollInterval);
+        }
     }
 
     /**
