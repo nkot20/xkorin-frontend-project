@@ -1,8 +1,9 @@
+import { NgIf } from '@angular/common';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { AuthUtils } from 'app/core/auth/auth.utils';
 import { UserService } from 'app/core/user/user.service';
-import { catchError, Observable, of, switchMap, tap, throwError } from 'rxjs';
+import { catchError, map, Observable, of, switchMap, tap, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
@@ -13,8 +14,8 @@ export class AuthService {
      * Constructor
      */
     constructor(
-        private _httpClient: HttpClient,
-        private _userService: UserService
+        private readonly _httpClient: HttpClient,
+        private readonly _userService: UserService
     ) {}
 
     // -----------------------------------------------------------------------------------------------------
@@ -53,12 +54,35 @@ export class AuthService {
      *
      * @param password
      */
-    resetPassword(password: string): Observable<any> {
+    resetPassword(payload: { email: string; oldPassword: string; newPassword: string }): Observable<any> {
         return this._httpClient.post(
             environment.apiAuth + 'auth/reset-password',
-            password
+            payload
         );
     }
+
+    
+    /**
+     * Update the user
+     *
+     * @param userId
+     * @param datas
+     */
+    updateUser(userId: string, payload: Record<string, any>): Observable<any> {
+        const url = `${environment.apiAuth}/update/${userId}`;
+        return this._httpClient.post(url, payload).pipe(
+            map((response: any) => {
+                console.log('User updated successfully:', response);
+                return response;
+            }),
+            catchError((error: any) => {
+                console.error('Error updating user:', error);
+                return throwError(() => new Error(error?.error?.message || 'An unexpected error occurred.'));
+            })
+        );
+    }
+    
+    
 
     /**
      * Sign in
@@ -80,6 +104,9 @@ export class AuthService {
 
                     // Set the authenticated flag to true
                     this._authenticated = true;
+
+                    localStorage.setItem('userId', response.user.id)
+                    localStorage.setItem('userEmail', response.user.email)
 
                     // Store the user on the user service
                     this._userService.user = response.user;
@@ -142,6 +169,8 @@ export class AuthService {
         localStorage.removeItem('dfsmlmjlk');
         localStorage.removeItem('fskflsqfdsf');
         localStorage.removeItem('exam');
+        localStorage.removeItem('userId');
+        localStorage.removeItem('userEmail');
         localStorage.removeItem('smfjskflsssf5489oop');
         // Set the authenticated flag to false
         this._authenticated = false;

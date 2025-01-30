@@ -22,21 +22,21 @@ import { Subject, takeUntil } from 'rxjs';
 export class UserComponent implements OnInit, OnDestroy
 {
     /* eslint-disable @typescript-eslint/naming-convention */
-    static ngAcceptInputType_showAvatar: BooleanInput;
+    static readonly ngAcceptInputType_showAvatar: BooleanInput;
     /* eslint-enable @typescript-eslint/naming-convention */
 
     @Input() showAvatar: boolean = true;
     user: User;
 
-    private _unsubscribeAll: Subject<any> = new Subject<any>();
+    private readonly _unsubscribeAll: Subject<any> = new Subject<any>();
 
     /**
      * Constructor
      */
     constructor(
-        private _changeDetectorRef: ChangeDetectorRef,
-        private _router: Router,
-        private _userService: UserService,
+        private readonly _changeDetectorRef: ChangeDetectorRef,
+        private readonly _router: Router,
+        private readonly _userService: UserService,
     )
     {
     }
@@ -102,5 +102,26 @@ export class UserComponent implements OnInit, OnDestroy
     signOut(): void
     {
         this._router.navigate(['/sign-out']);
+    }
+
+    /**
+     * profile
+     * router.put('/update/:userId', userController.updateUserAndUsager)
+     * router.put('/me/:userId', userController.getUserWithCompany)
+     * 
+     * router.put('/update/:userId')
+     * router.put('/me/:userId')
+     */
+    profile(): void
+    {
+        this._router.navigate(['/pages/profile']);
+    }
+    /**
+     * settings 
+     * [routerLink]="'/pages/profile'"
+     */
+    settings(): void
+    {
+        this._router.navigate(['/pages/settings']);
     }
 }

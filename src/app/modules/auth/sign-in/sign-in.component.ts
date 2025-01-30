@@ -52,7 +52,7 @@ import { signIn } from 'app/state/sign-in/sign-in.actions';
 export class AuthSignInComponent implements OnInit {
     @ViewChild('signInNgForm') signInNgForm: NgForm;
 
-    alert: { type: FuseAlertType; message: String } = {
+    alert: { type: FuseAlertType; message: string } = {
         type: 'success',
         message: '',
     };
@@ -73,11 +73,11 @@ export class AuthSignInComponent implements OnInit {
      * Constructor
      */
     constructor(
-        private _activatedRoute: ActivatedRoute,
-        private _authService: AuthService,
-        private _formBuilder: UntypedFormBuilder,
-        private _router: Router,
-        private store: Store
+        private readonly _activatedRoute: ActivatedRoute,
+        private readonly _authService: AuthService,
+        private readonly _formBuilder: UntypedFormBuilder,
+        private readonly _router: Router,
+        private readonly store: Store
     ) {
         this.loading$ = this.store.select(selectSignInLoading);
         this.error$ = this.store.select(selectSignInError);
