@@ -1,5 +1,182 @@
-<div class="programs-container">
-  <ng-container *ngIf="loading$ | async">
-    <div class="loading-spinner"></div>
+<!-- programs.component.html -->
+<div class="flex flex-col flex-auto min-w-0">
+  <!-- Switch between views based on programs existence -->
+  <ng-container *ngIf="!(loading$ | async); else loadingTpl">
+    <!-- List Programs View -->
+    <ng-container *ngIf="hasPrograms$ | async; else emptyProgramTpl">
+      <div class="flex flex-col flex-auto min-w-0">
+        <!-- Header -->
+        <div class="bg-white dark:bg-gray-900">
+          <div class="flex flex-col sm:flex-row items-start sm:items-center sm:justify-between p-6">
+            <!-- Breadcrumb -->
+            <div class="flex flex-col">
+              <div class="flex items-center">
+                <a class="text-gray-600 hover:text-gray-900" routerLink="/dashboard">Dashboard</a>
+                <span class="mx-2 text-gray-400">/</span>
+                <span class="text-gray-900">Programs list</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Filters Section -->
+          <div class="flex flex-col md:flex-row p-6 gap-4">
+            <!-- Search -->
+            <mat-form-field class="flex-1">
+              <input matInput [formControl]="searchControl" placeholder="Search Programs...">
+              <mat-icon matPrefix class="mr-2">search</mat-icon>
+            </mat-form-field>
+
+            <!-- Objectives filter -->
+            <mat-form-field class="w-full md:w-48">
+              <mat-select [formControl]="objectiveControl" placeholder="All Objectives">
+                <mat-option value="all">All Objectives</mat-option>
+                <mat-option value="financing">Financing</mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <!-- Status filter -->
+            <mat-form-field class="w-full md:w-48">
+              <mat-select [formControl]="statusControl" placeholder="All Status">
+                <mat-option value="all">All Status</mat-option>
+                <mat-option value="not_started">Not Started</mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <!-- Create button -->
+            <button mat-flat-button color="primary" class="h-12" (click)="createProgram()">
+              <mat-icon>add</mat-icon>
+              <span class="ml-2">Create program</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Programs Table -->
+        <div class="p-6">
+          <table mat-table [dataSource]="programs$ | async" class="w-full">
+            <!-- Logo Column -->
+            <ng-container matColumnDef="logo">
+              <th mat-header-cell *matHeaderCellDef> LOGO </th>
+              <td mat-cell *matCellDef="let program">
+                <img [src]="program.logo || 'assets/images/logo-placeholder.png'" 
+                     class="w-10 h-10" 
+                     alt="program logo">
+              </td>
+            </ng-container>
+
+            <!-- Code Column -->
+            <ng-container matColumnDef="code">
+              <th mat-header-cell *matHeaderCellDef> CODE </th>
+              <td mat-cell *matCellDef="let program"> {{program.code}} </td>
+            </ng-container>
+
+            <!-- Acronym Column -->
+            <ng-container matColumnDef="acronym">
+              <th mat-header-cell *matHeaderCellDef> ACRONYM </th>
+              <td mat-cell *matCellDef="let program"> {{program.acronym}} </td>
+            </ng-container>
+
+            <!-- Objective Column -->
+            <ng-container matColumnDef="objective">
+              <th mat-header-cell *matHeaderCellDef> OBJECTIVE </th>
+              <td mat-cell *matCellDef="let program"> {{program.objective}} </td>
+            </ng-container>
+
+            <!-- Coordinator Column -->
+            <ng-container matColumnDef="coordinator">
+              <th mat-header-cell *matHeaderCellDef> COORDINATOR </th>
+              <td mat-cell *matCellDef="let program"> {{program.coordinator}} </td>
+            </ng-container>
+
+            <!-- Participants Column -->
+            <ng-container matColumnDef="participants">
+              <th mat-header-cell *matHeaderCellDef> PARTICIPANTS </th>
+              <td mat-cell *matCellDef="let program"> {{program.numberOfParticipants}} </td>
+            </ng-container>
+
+            <!-- Status Column -->
+            <ng-container matColumnDef="status">
+              <th mat-header-cell *matHeaderCellDef> STATUS </th>
+              <td mat-cell *matCellDef="let program">
+                <span class="px-3 py-1 rounded-full text-sm" 
+                      [ngClass]="{'bg-gray-200 text-gray-700': program.status === 'Not Started'}">
+                  {{program.status}}
+                </span>
+              </td>
+            </ng-container>
+
+            <!-- Actions Column -->
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef> ACTION </th>
+              <td mat-cell *matCellDef="let program">
+                <div class="flex items-center gap-2">
+                  <button mat-icon-button color="primary">
+                    <mat-icon>visibility</mat-icon>
+                  </button>
+                  <button mat-icon-button color="accent">
+                    <mat-icon>edit</mat-icon>
+                  </button>
+                  <button mat-icon-button color="warn">
+                    <mat-icon>delete</mat-icon>
+                  </button>
+                </div>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+          </table>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- Empty Program Template -->
+    <ng-template #emptyProgramTpl>
+      <div class="flex flex-col flex-auto min-w-0">
+        <!-- Header with breadcrumb -->
+        <div class="bg-white dark:bg-gray-900">
+          <div class="flex flex-col sm:flex-row items-start sm:items-center sm:justify-between p-6">
+            <div class="flex flex-col">
+              <div class="flex items-center">
+                <a class="text-gray-600 hover:text-gray-900" routerLink="/dashboard">Dashboard</a>
+                <span class="mx-2 text-gray-400">/</span>
+                <span class="text-gray-900">Programs list</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Empty state content -->
+        <div class="flex flex-col flex-auto items-center justify-center p-8">
+          <div class="max-w-md text-center">
+            <img src="assets/images/no-programs.svg" 
+                 class="w-64 h-64 mx-auto mb-8" 
+                 alt="No programs">
+            
+            <h2 class="text-2xl font-semibold mb-2">No programs yet</h2>
+            <p class="text-gray-600 mb-8">
+              Start create your own programs to manage your projects and track their progress
+            </p>
+
+            <button mat-flat-button 
+                    color="primary" 
+                    class="min-w-40" 
+                    (click)="createProgram()">
+              <mat-icon class="mr-2">add</mat-icon>
+              Create program
+            </button>
+          </div>
+        </div>
+      </div>
+    </ng-template>
   </ng-container>
+
+  <!-- Loading Template -->
+  <ng-template #loadingTpl>
+    <div class="flex items-center justify-center p-8">
+      <mat-progress-spinner 
+        mode="indeterminate" 
+        diameter="40">
+      </mat-progress-spinner>
+    </div>
+  </ng-template>
 </div>

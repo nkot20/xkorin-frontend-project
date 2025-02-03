@@ -13,18 +13,18 @@ export const selectAllPrograms = createSelector(
 // Sélectionne l'état de chargement
 export const selectProgramsLoading = createSelector(
   selectProgramState,
-  state => state.loading
+  (state: ProgramState) => state.loading
 );
+
+// Sélectionne les erreurs
+export const selectProgramsError = createSelector(
+  selectProgramState,
+  (state: ProgramState) => state.error
+);
+
 
 // Vérifie s'il y a des programmes
 export const selectHasPrograms = createSelector(
   selectAllPrograms,
   programs => programs.length > 0
 );
-
-// Sélectionne les erreurs
-export const selectProgramsError = createSelector(
-  selectProgramState,
-  state => state.error
-);
-

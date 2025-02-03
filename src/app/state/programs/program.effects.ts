@@ -20,21 +20,9 @@ export class ProgramEffects {
     )
   );
 
-  // Effet pour la création d'un programme
-  createProgram$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ProgramActions.createProgram),
-      mergeMap(({ program }) => this.programService.createProgram(program)
-        .pipe(
-          map(newProgram => ProgramActions.createProgramSuccess({ program: newProgram })),
-          catchError(error => of(ProgramActions.createProgramFailure({ error })))
-        ))
-    )
-  );
-
   constructor(
-    private actions$: Actions,
-    private programService: ProgramService,
-    private store: Store
+    private readonly actions$: Actions,
+    private readonly programService: ProgramService,
+    private readonly store: Store
   ) {}
 }
