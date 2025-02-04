@@ -1,0 +1,43 @@
+// contact.component.scss
+
+:host {
+    display: block;
+}
+
+// Override Material form field styles
+::ng-deep .bg-xkorin-green {
+    .mat-mdc-text-field-wrapper {
+        background-color: white;
+        border-radius: 4px;
+    }
+
+    .mat-mdc-form-field-focus-overlay {
+        background-color: white;
+    }
+
+    .mat-form-field-label {
+        color: rgba(0, 0, 0, 0.6);
+    }
+
+    .mat-input-element {
+        color: rgba(0, 0, 0, 0.87);
+
+        &::placeholder {
+            color: rgba(0, 0, 0, 0.4);
+        }
+    }
+}
+
+// Custom styles for form fields
+.mat-form-field {
+    width: 100%;
+}
+
+// Custom button hover effect
+button.mat-raised-button {
+    &:hover {
+        opacity: 0.9;
+        transform: translateY(-1px);
+        transition: all 0.2s ease-in-out;
+    }
+}

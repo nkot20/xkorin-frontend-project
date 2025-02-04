@@ -11,19 +11,21 @@ import {Program} from "./program.types";
 export class ProgramService {
 
     pathProgram = '/program'
+    pathcreateProgram = 'program'
 
-    private _programs: ReplaySubject<Program[]> = new ReplaySubject<Program[]>();
-    private _program: ReplaySubject<Program> = new ReplaySubject<Program>();
+    private readonly _programs: ReplaySubject<Program[]> = new ReplaySubject<Program[]>();
+    private readonly _program: ReplaySubject<Program> = new ReplaySubject<Program>();
     private _pagination: BehaviorSubject<any> = new BehaviorSubject(null);
-    private _participants: ReplaySubject<any[]> = new ReplaySubject<any[]>();
+    private readonly _participants: ReplaySubject<any[]> = new ReplaySubject<any[]>();
 
     /**
      * Constructor
      */
-    constructor(private _httpClient: HttpClient)
+    constructor(private readonly _httpClient: HttpClient)
     {
     }
 
+    //Getters
     get programs$(): Observable<Program[]> {
         return this._programs.asObservable();
     }
@@ -44,52 +46,90 @@ export class ProgramService {
         this._pagination = value;
     }
 
-    getProgramsByInstitutionId(page: number = 0, size: number = 10, sort: string = 'creation_date', order: 'asc' | 'desc' | '' = 'asc', search: string = '', institutionId): Observable<Program[]> {
-        return this._httpClient.get<Program[]>(environment.api + this.pathProgram + '/' + institutionId, {
-            params: {
-                page: page,
-                limit: size,
-                sort,
-                order,
-                search,
-            }
+    //API Methods
+    getProgramsByInstitutionId(
+        institutionId: string,
+        page: number = 0,
+        size: number = 10,
+        sort: string = 'createdAt',
+        order: 'asc' | 'desc' = 'desc',
+        search: string = ''
+      ): Observable<any> {
+        return this._httpClient.get<any>(`${environment.api}${this.pathProgram}/${institutionId}`, {
+          params: {
+            page: page.toString(),
+            limit: size.toString(),
+            sort,
+            order,
+            search
+          }
         }).pipe(
-            tap((response: any) => {
-                this._programs.next(response.programs);
-                this._pagination.next(response.pagination);
-            }),
+          tap((response: any) => {
+            this._programs.next(response.programs);
+            this._pagination.next(response.pagination);
+          })
         );
-    }
+      }
 
-    getProgramsByInstitutionIdWithoutPagination(institutionId): Observable<Program[]> {
+    getProgramsByInstitutionIdWithoutPagination(institutionId: string): Observable<Program[]> {
         return this._httpClient.get<Program[]>(environment.api + this.pathProgram + '/' + institutionId + '/no-pagination').pipe(
-            tap((response: any) => {
-                this._programs.next(response);
+            tap((programs: Program[]) => {
+                this._programs.next(programs);
             }),
         );
     }
 
+    getProgramById(programId: string): Observable<Program> {
+        return this._httpClient.get<Program>(
+          `${environment.api}${this.pathProgram}/details/${programId}`
+        ).pipe(
+          tap((program: Program) => {
+            this._program.next(program);
+          })
+        );
+    }
+
+    getProgramByCode(code: string): Observable<Program> {
+        return this._httpClient.get<Program>(
+          `${environment.api}${this.pathProgram}/detailsByCode/${code}`
+        ).pipe(
+          tap((program: Program) => {
+            this._program.next(program);
+          })
+        );
+    }
+
+    //Not used//
     getAllPrograms(): Observable<Program[]> {
         return this._httpClient.get<Program[]>(environment.api + this.pathProgram).pipe(
-            tap((response: any) => {
-                this._programs.next(response);
+            tap((programs: Program[]) => {
+                this._programs.next(programs);
             }),
         );
     }
 
-    createProgram(payload): Observable<Program> {
-        return this._httpClient.post<Program>(environment.api + this.pathProgram + '/create', payload);
+    createProgram(payload: Partial<Program>, institutionId: string): Observable<Program> {
+        return this._httpClient.post<Program>(
+          `${environment.api}${this.pathcreateProgram}/create/${institutionId}`,
+          payload
+        ).pipe(
+          tap((program: Program) => {
+            // Refresh the programs list after creation
+            this.getProgramsByInstitutionId(institutionId);
+          })
+        );
     }
 
-    updateProgram(id, payload): Observable<Program> {
+    //Not used//
+    updateProgram(id: string, payload): Observable<Program> {
         return this._httpClient.patch<Program>(environment.api + this.pathProgram + '/update/' + id, payload);
     }
 
-    archivedProgram(id): Observable<any> {
+    archivedProgram(id: string): Observable<any> {
         return this._httpClient.patch<any>(environment.api + this.pathProgram + '/archived/' + id, null);
     }
 
-    getProgramDetails(id): Observable<Program> {
+    getProgramDetails(id: string): Observable<Program> {
         return this._httpClient.get<Program>(environment.api + this.pathProgram + '/details/' + id).pipe(
             tap((response: any) => {
                 this._program.next(response);
@@ -97,7 +137,7 @@ export class ProgramService {
         );
     }
 
-    getProgramDetailsWithParticipants(id): Observable<Program> {
+    getProgramDetailsWithParticipants(id: string): Observable<Program> {
         return this._httpClient.get<Program>(environment.api + this.pathProgram + '/details-participants/' + id);
     }
 

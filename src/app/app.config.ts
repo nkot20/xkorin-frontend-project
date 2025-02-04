@@ -1,41 +1,80 @@
 import { provideHttpClient } from '@angular/common/http';
-import { ApplicationConfig } from '@angular/core';
+import { ApplicationConfig, importProvidersFrom } from '@angular/core';
 import { LuxonDateAdapter } from '@angular/material-luxon-adapter';
 import { DateAdapter, MAT_DATE_FORMATS } from '@angular/material/core';
 import { provideAnimations } from '@angular/platform-browser/animations';
-import { PreloadAllModules, provideRouter, withInMemoryScrolling, withPreloading } from '@angular/router';
+import {
+    PreloadAllModules,
+    provideRouter,
+    RouterModule,
+    withInMemoryScrolling,
+    withPreloading,
+} from '@angular/router';
 import { provideFuse } from '@fuse';
+import { provideStore, StoreModule } from '@ngrx/store';
 import { appRoutes } from 'app/app.routes';
 import { provideAuth } from 'app/core/auth/auth.provider';
 import { provideIcons } from 'app/core/icons/icons.provider';
 import { provideTransloco } from 'app/core/transloco/transloco.provider';
 import { mockApiServices } from 'app/mock-api';
-import {provideToastr} from "ngx-toastr";
+import { provideToastr } from 'ngx-toastr';
+import { CategoryEffects } from './state/category/category.effects';
+import { categoryReducer } from './state/category/category.reducer';
+import { EffectsModule, provideEffects } from '@ngrx/effects';
+import { provideStoreDevtools, StoreDevtoolsModule } from '@ngrx/store-devtools';
+import { SignInEffects } from './state/sign-in/sign-in.effects';
+import { signInReducer } from './state/sign-in/sign-in.reducer';
+import { programReducer } from './state/programs/program.reducer';
+import { ProgramEffects } from './state/programs/program.effects';
 
 export const appConfig: ApplicationConfig = {
     providers: [
+        // NgRx config
+        importProvidersFrom(
+            RouterModule.forRoot(appRoutes),
+
+            // configure NgRx modules
+            StoreModule.forRoot({
+                category: categoryReducer,
+                signIn: signInReducer,
+            }),
+
+            StoreDevtoolsModule.instrument(),
+            EffectsModule.forRoot([CategoryEffects, SignInEffects])
+        ),
         provideAnimations(),
         provideHttpClient(),
-        provideRouter(appRoutes,
+        //Program configurations
+        
+        provideStore({
+            programs: programReducer
+        }),
+        provideEffects([ProgramEffects]),
+        provideStoreDevtools({
+            maxAge: 25,
+            logOnly: false
+        }),
+        provideRouter(
+            appRoutes,
             withPreloading(PreloadAllModules),
-            withInMemoryScrolling({scrollPositionRestoration: 'enabled'}),
+            withInMemoryScrolling({ scrollPositionRestoration: 'enabled' })
         ),
 
         // Material Date Adapter
         {
-            provide : DateAdapter,
+            provide: DateAdapter,
             useClass: LuxonDateAdapter,
         },
         {
-            provide : MAT_DATE_FORMATS,
+            provide: MAT_DATE_FORMATS,
             useValue: {
-                parse  : {
+                parse: {
                     dateInput: 'D',
                 },
                 display: {
-                    dateInput         : 'DDD',
-                    monthYearLabel    : 'LLL yyyy',
-                    dateA11yLabel     : 'DD',
+                    dateInput: 'DDD',
+                    monthYearLabel: 'LLL yyyy',
+                    dateA11yLabel: 'DD',
                     monthYearA11yLabel: 'LLLL yyyy',
                 },
             },
@@ -54,42 +93,42 @@ export const appConfig: ApplicationConfig = {
         }),
         provideFuse({
             mockApi: {
-                delay   : 0,
+                delay: 0,
                 services: mockApiServices,
             },
-            fuse   : {
-                layout : 'classy',
-                scheme : 'light',
+            fuse: {
+                layout: 'classy',
+                scheme: 'light',
                 screens: {
                     sm: '600px',
                     md: '960px',
                     lg: '1280px',
                     xl: '1440px',
                 },
-                theme  : 'theme-default',
-                themes : [
+                theme: 'theme-default',
+                themes: [
                     {
-                        id  : 'theme-default',
+                        id: 'theme-default',
                         name: 'Default',
                     },
                     {
-                        id  : 'theme-brand',
+                        id: 'theme-brand',
                         name: 'Brand',
                     },
                     {
-                        id  : 'theme-teal',
+                        id: 'theme-teal',
                         name: 'Teal',
                     },
                     {
-                        id  : 'theme-rose',
+                        id: 'theme-rose',
                         name: 'Rose',
                     },
                     {
-                        id  : 'theme-purple',
+                        id: 'theme-purple',
                         name: 'Purple',
                     },
                     {
-                        id  : 'theme-amber',
+                        id: 'theme-amber',
                         name: 'Amber',
                     },
                 ],

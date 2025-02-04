@@ -1,0 +1,26 @@
+<div class="programs-container min-h-screen bg-gray-50">
+  <!-- Loading State -->
+  <div *ngIf="loading$ | async" class="flex justify-center items-center min-h-[400px]">
+    <mat-spinner></mat-spinner>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error$ | async as error" class="p-4 bg-red-100 text-red-700">
+    {{ error }}
+  </div>
+
+  <!-- Content State -->
+  <ng-container *ngIf="!(loading$ | async)">
+    <!-- Empty State -->
+    <ng-container *ngIf="!(hasPrograms$ | async)">
+      <app-empty-program></app-empty-program>
+    </ng-container>
+
+    <!-- List State -->
+    <ng-container *ngIf="hasPrograms$ | async">
+      <app-list-program
+        [programs]="(programs$ | async) || []">
+      </app-list-program>
+    </ng-container>
+  </ng-container>
+</div>

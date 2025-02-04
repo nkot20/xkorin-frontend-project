@@ -18,10 +18,21 @@ import { MatInputModule } from '@angular/material/input';
 import { MatRadioModule } from '@angular/material/radio';
 import { MatSelectModule } from '@angular/material/select';
 import { MatStepperModule } from '@angular/material/stepper';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { fuseAnimations } from '@fuse/animations';
 import { FuseAlertType } from '@fuse/components/alert';
-import { AuthService } from 'app/core/auth/auth.service';
+import { Store } from '@ngrx/store';
+import { Observable } from 'rxjs';
+import { Category } from 'app/core/category/category.types';
+import {
+    selectCategories,
+    selectCategoryError,
+    selectCategoryLoading,
+} from 'app/state/category/category.selector';
+import {
+    loadCategories,
+    setSelectedCategory,
+} from 'app/state/category/category.actions';
 
 @Component({
     selector: 'app-profile-choice',
@@ -30,7 +41,6 @@ import { AuthService } from 'app/core/auth/auth.service';
     animations: fuseAnimations,
     templateUrl: './profile-choice.component.html',
     imports: [
-        RouterLink,
         CommonModule,
         MatIconModule,
         FormsModule,
@@ -46,24 +56,39 @@ import { AuthService } from 'app/core/auth/auth.service';
     ],
 })
 export class ProfileChoiceComponent implements OnInit {
+    // form
     @ViewChild('signInNgForm') profileChoiceNgForm: NgForm;
+    profileChoiceForm: UntypedFormGroup;
 
     alert: { type: FuseAlertType; message: string } = {
         type: 'success',
         message: '',
     };
-    profileChoiceForm: UntypedFormGroup;
     showAlert: boolean = false;
+
+    // Category state
+    loading$: Observable<any>;
+    categories$: Observable<Category[]>;
+    error$: Observable<string>;
+
+    // language
+    language: string;
+
+    // without api
+    categories = ['Owner', 'Partner', 'MPE'];
 
     /**
      * Constructor
      */
     constructor(
-        private _activatedRoute: ActivatedRoute,
-        private _authService: AuthService,
-        private _formBuilder: UntypedFormBuilder,
-        private _router: Router
-    ) {}
+        private readonly _formBuilder: UntypedFormBuilder,
+        private readonly _router: Router,
+        private readonly store: Store
+    ) {
+        this.loading$ = this.store.select(selectCategoryLoading);
+        this.categories$ = this.store.select(selectCategories);
+        this.error$ = this.store.select(selectCategoryError);
+    }
 
     // -----------------------------------------------------------------------------------------------------
     // @ Lifecycle hooks
@@ -77,6 +102,10 @@ export class ProfileChoiceComponent implements OnInit {
         this.profileChoiceForm = this._formBuilder.group({
             profile: ['', Validators.required],
         });
+
+        this.language = 'en';
+        // dispach category
+        this.store.dispatch(loadCategories({ isoCode: this.language }));
     }
 
     // -----------------------------------------------------------------------------------------------------
@@ -86,12 +115,16 @@ export class ProfileChoiceComponent implements OnInit {
     /**
      * Sign in
      */
-    profileChoice(): void {
+    profileChoice(category: Category): void {
         this.showAlert = false;
         if (this.profileChoiceForm.invalid) {
             return;
         }
-        // Assurez-vous que le formulaire n'est pas désactivé avant de naviguer
+
+        //Save category selected to the store
+        this.store.dispatch(setSelectedCategory({ category }));
+        // Make sure the form is not disabled before navigating
+
         if (!this.profileChoiceForm.disabled) {
             this._router.navigate(['/sign-up']);
         }

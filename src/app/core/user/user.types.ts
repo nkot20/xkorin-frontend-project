@@ -1,18 +1,18 @@
-import {Company} from "../company/company.types";
-import {Person} from "../person/person.types";
-import {Institution} from "../institution/institution.type";
+import { Company } from '../company/company.types';
+import { Person } from '../person/person.types';
+import { Institution } from '../institution/institution.type';
 
-export interface User
-{
+export interface User {
     id: string;
     name: string;
     email: string;
     avatar?: string;
     status?: string;
-    role?: number[];
+    roles?: number[];
     company?: Company;
     person?: Person;
     institution?: Institution;
     langage?: string;
     alreadyLogin?: boolean;
+    institutionId: string;
 }

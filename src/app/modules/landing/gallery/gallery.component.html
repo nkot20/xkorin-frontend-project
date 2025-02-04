@@ -1,0 +1,53 @@
+<section class="py-16 bg-white">
+    <div class="container mx-auto px-4">
+        <!-- Gallery Header -->
+        <div class="text-center mb-12">
+            <h2 class="text-3xl font-bold mb-4">GALLERY</h2>
+            <p class="text-gray-600">
+                Find images of our highlights and our application
+            </p>
+        </div>
+
+        <!-- Category Filters -->
+        <div class="flex justify-center gap-4 mb-8">
+            <button
+                *ngFor="let category of categories"
+                [class.bg-xkorin-blue]="activeCategory === category"
+                [class.text-white]="activeCategory === category"
+                [class.bg-gray-100]="activeCategory !== category"
+                class="px-6 py-2 rounded-full transition-all duration-300 hover:bg-xkorin-blue hover:text-white"
+                (click)="setCategory(category)"
+            >
+                {{ category }}
+            </button>
+        </div>
+
+        <!-- Gallery Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div
+                *ngFor="let item of filteredItems"
+                class="gallery-item group relative overflow-hidden aspect-square rounded-lg shadow-lg bg-white"
+            >
+                <!-- Image -->
+                <img
+                    [src]="item.imageUrl"
+                    [alt]="item.title"
+                    class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                />
+                <!-- Overlay with Title and Description -->
+                <div
+                    class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-60 transition-all duration-500 flex flex-col justify-center items-center opacity-0 group-hover:opacity-100"
+                >
+                    <div
+                        class="text-center px-6 transform translate-y-4 group-hover:translate-y-0 transition-transform duration-500"
+                    >
+                        <h3 class="text-white text-2xl font-bold mb-3">
+                            {{ item.title }}
+                        </h3>
+                        <p class="text-gray-200">{{ item.description }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
