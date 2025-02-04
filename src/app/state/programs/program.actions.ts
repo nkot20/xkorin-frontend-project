@@ -16,3 +16,7 @@ export const loadProgramsFailure = createAction(
   props<{ error: any }>()
 );
 
+
+export function applyFilters(arg0: { filters: { search: string; objective: string; status: string; }; }): any {
+  throw new Error('Function not implemented.');
+}

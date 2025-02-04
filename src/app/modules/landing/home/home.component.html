@@ -1,8 +1,12 @@
 <div class="container w-full">
-    <div class="bg-green-800 fixed w-full z-10" id="header">
+    <!-- Header -->
+    <div
+        class="bg-green-800 fixed w-full z-10 shadow-lg rounded-lg bg-white dark:bg-gray-800"
+        id="header"
+    >
         <nav class="bg-white border-gray-200 dark:bg-gray-900">
             <div
-                class="max-w-screen-xl flex flex-wrap items-center justify-between mx-auto p-4"
+                class="max-w-screen-xl flex flex-wrap items-center justify-between mx-auto px-4 py-2"
             >
                 <a
                     href="#"
@@ -10,7 +14,7 @@
                 >
                     <img
                         src="assets/images/logo/logo-bg-white.jpg"
-                        class="h-16"
+                        class="h-14"
                         alt="Logo Xkorin"
                     />
                 </a>
@@ -23,7 +27,7 @@
                 >
                     <span class="sr-only">Open main menu</span>
                     <svg
-                        class="w-5 h-5"
+                        class="w-4 h-4"
                         aria-hidden="true"
                         xmlns="http://www.w3.org/2000/svg"
                         fill="none"
@@ -49,7 +53,10 @@
                     >
                         <li>
                             <a
-                                href="#"
+                                (click)="scrollToSection('home')"
+                                [ngClass]="{
+                                    'text-gray-900': !isSectionActive('home')
+                                }"
                                 class="block py-2 px-3 text-white bg-blue-700 rounded md:bg-transparent md:text-blue-700 md:p-0 dark:text-white md:dark:text-blue-500"
                                 aria-current="page"
                                 >Home</a
@@ -57,33 +64,75 @@
                         </li>
                         <li>
                             <a
-                                href="#"
+                                (click)="scrollToSection('about')"
+                                [ngClass]="{
+                                    'text-blue-700': isSectionActive('about'),
+                                    'text-gray-900': !isSectionActive('about')
+                                }"
                                 class="block py-2 px-3 text-gray-900 rounded hover:bg-gray-100 md:hover:bg-transparent md:border-0 md:hover:text-blue-700 md:p-0 dark:text-white md:dark:hover:text-blue-500 dark:hover:bg-gray-700 dark:hover:text-white md:dark:hover:bg-transparent"
                                 >About</a
                             >
                         </li>
                         <li>
                             <a
-                                href="#"
+                                (click)="scrollToSection('services')"
+                                [ngClass]="{
+                                    'text-blue-700':
+                                        isSectionActive('services'),
+                                    'text-gray-900':
+                                        !isSectionActive('services')
+                                }"
                                 class="block py-2 px-3 text-gray-900 rounded hover:bg-gray-100 md:hover:bg-transparent md:border-0 md:hover:text-blue-700 md:p-0 dark:text-white md:dark:hover:text-blue-500 dark:hover:bg-gray-700 dark:hover:text-white md:dark:hover:bg-transparent"
                                 >Services</a
                             >
                         </li>
                         <li>
                             <a
-                                href="#"
+                                (click)="scrollToSection('profile')"
+                                [ngClass]="{
+                                    'text-blue-700': isSectionActive('profile'),
+                                    'text-gray-900': !isSectionActive('profile')
+                                }"
+                                class="block py-2 px-3 text-gray-900 rounded hover:bg-gray-100 md:hover:bg-transparent md:border-0 md:hover:text-blue-700 md:p-0 dark:text-white md:dark:hover:text-blue-500 dark:hover:bg-gray-700 dark:hover:text-white md:dark:hover:bg-transparent"
+                                >For who?</a
+                            >
+                        </li>
+                        <li>
+                            <a
+                                (click)="scrollToSection('pricing')"
+                                [ngClass]="{
+                                    'text-blue-700': isSectionActive('pricing'),
+                                    'text-gray-900': !isSectionActive('pricing')
+                                }"
                                 class="block py-2 px-3 text-gray-900 rounded hover:bg-gray-100 md:hover:bg-transparent md:border-0 md:hover:text-blue-700 md:p-0 dark:text-white md:dark:hover:text-blue-500 dark:hover:bg-gray-700 dark:hover:text-white md:dark:hover:bg-transparent"
                                 >Pricing</a
                             >
                         </li>
                         <li>
                             <a
-                                href="#"
+                                (click)="scrollToSection('contact')"
+                                [ngClass]="{
+                                    'text-blue-700': isSectionActive('contact'),
+                                    'text-gray-900': !isSectionActive('contact')
+                                }"
                                 class="block py-2 px-3 text-gray-900 rounded hover:bg-gray-100 md:hover:bg-transparent md:border-0 md:hover:text-blue-700 md:p-0 dark:text-white md:dark:hover:text-blue-500 dark:hover:bg-gray-700 dark:hover:text-white md:dark:hover:bg-transparent"
                                 >Contact</a
                             >
                         </li>
-                        <a [routerLink]="['/sign-in']">
+                        <div class="md:flex-1"></div>
+                        <div class="md:flex-1"></div>
+                        <div class="md:flex-1"></div>
+                        <div class="md:flex-1"></div>
+                        <div class="md:flex-1"></div>
+                        <div class="md:flex-1"></div>
+                        <li>
+                            <a
+                                [routerLink]="['/sign-up']"
+                                class="block py-2 px-3 text-gray-900 rounded hover:bg-gray-100 md:hover:bg-transparent md:border-0 md:hover:text-blue-700 md:p-0 dark:text-white md:dark:hover:text-blue-500 dark:hover:bg-gray-700 dark:hover:text-white md:dark:hover:bg-transparent"
+                                >Sign Up</a
+                            >
+                        </li>
+                        <a [routerLink]="['/sign-in']" class="ml-auto">
                             <button
                                 class="border bg-blue-800 border-white text-white px-4 py-2 rounded -mt-3"
                             >
@@ -96,11 +145,13 @@
         </nav>
     </div>
 
+    <!-- Content -->
     <div class="mt-16 w-full row" id="main">
-        <section class="py-16 bg-white bg-section">
+        <!-- Home section -->
+        <section id="home" class="pt-16 bg-white bg-section">
             <div class="flex flex-1 flex-col md:flex-row custom">
                 <!-- Sidebar -->
-                <div class="w-full md:w-1/2 p-12">
+                <div class="w-full md:w-1/2 px-24 py-36">
                     <p class="text-7xl font-bold">
                         Strengthen Your <br />Financial Bargaining <br />Power
                     </p>
@@ -127,416 +178,395 @@
                         class="max-h-10 max-w-10 mt-10"
                     />
                 </div>
+
+                <!-- rigt side -->
                 <div class="hidden md:block w-full md:w-1/2 text-center">
-                    <div
-                        class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 p-8 rounded-lg"
-                    >
-                        <div
-                            class="flex justify-center items-center p-4 bg-white shadow-md"
-                        >
-                            <img
-                                src="assets/images/logosif/972a48f46011314ee6896ff2bb853376-removebg-preview1.png"
-                                alt="Logo 1"
-                                class="max-h-16"
-                            />
-                        </div>
-                        <div
-                            class="flex justify-center items-center p-4 bg-white shadow-md"
-                        >
-                            <img
-                                src="assets/images/logosif/AFD_GROUPE_2_Logo_2021-1680.jpg"
-                                alt="Logo 2"
-                                class="max-h-16"
-                            />
-                        </div>
-                        <div
-                            class="flex justify-center items-center p-4 bg-white shadow-md"
-                        >
-                            <img
-                                src="assets/images/logosif/LOGO-AFRIEXIM.png"
-                                alt="Logo 3"
-                                class="max-h-16"
-                            />
-                        </div>
-                        <div
-                            class="flex justify-center items-center p-4 bg-white shadow-md"
-                        >
-                            <img
-                                src="assets/images/logosif/images.png"
-                                alt="Logo 3"
-                                class="max-h-16"
-                            />
-                        </div>
-                        <div
-                            class="flex justify-center items-center p-4 bg-white shadow-md"
-                        >
-                            <img
-                                src="assets/images/logosif/LOGO-AFRLIAND.png"
-                                alt="Logo 3"
-                                class="max-h-16"
-                            />
-                        </div>
-                        <div
-                            class="flex justify-center items-center p-4 bg-white shadow-md"
-                        >
-                            <img
-                                src="assets/images/logosif/LOGO-BAD.jpeg.jpg"
-                                alt="Logo 3"
-                                class="max-h-16"
-                            />
-                        </div>
-                    </div>
-                    <div
-                        class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 p-8 rounded-lg -mt-8"
-                    >
-                        <div class="flex justify-center items-center p-4"></div>
-                        <div
-                            class="flex justify-center items-center p-4 bg-white shadow-md"
-                        >
-                            <img
-                                src="assets/images/logosif/LOGO-ATIJARIWAFA.jpeg.jpg"
-                                alt="Logo 3"
-                                class="max-h-16"
-                            />
-                        </div>
-                        <div
-                            class="flex justify-center items-center p-4 bg-white shadow-md"
-                        >
-                            <img
-                                src="assets/images/logosif/LOGO-BC-PME.png"
-                                alt="Logo 3"
-                                class="max-h-16"
-                            />
-                        </div>
-                        <div
-                            class="flex justify-center items-center p-4 bg-white shadow-md"
-                        >
-                            <img
-                                src="assets/images/logosif/LOGO-BDEAC.jpeg.jpg"
-                                alt="Logo 3"
-                                class="max-h-16"
-                            />
-                        </div>
-                        <div
-                            class="flex justify-center items-center p-4 bg-white shadow-md"
-                        >
-                            <img
-                                src="assets/images/logosif/LOGO-BGFI.jpeg.jpg"
-                                alt="Logo 3"
-                                class="max-h-16"
-                            />
-                        </div>
-                        <div
-                            class="flex justify-center items-center p-4 bg-white shadow-md"
-                        >
-                            <img
-                                src="assets/images/logosif/LOGO-CBC.png"
-                                alt="Logo 3"
-                                class="max-h-16"
-                            />
-                        </div>
-                    </div>
-                    <div
-                        class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 p-8 rounded-lg -mt-8"
-                    >
-                        <div class="flex justify-center items-center p-4"></div>
-                        <div
-                            class="flex justify-center items-center p-4 bg-white shadow-md"
-                        >
-                            <img
-                                src="assets/images/logosif/LOGO-ECOBANK.png"
-                                alt="Logo 3"
-                                class="max-h-16"
-                            />
-                        </div>
-                        <div
-                            class="flex justify-center items-center p-4 bg-white shadow-md"
-                        >
-                            <img
-                                src="assets/images/logosif/LOGO-AFRIEXIM.png"
-                                alt="Logo 3"
-                                class="max-h-16"
-                            />
-                        </div>
-                        <div
-                            class="flex justify-center items-center p-4 bg-white shadow-md"
-                        >
-                            <img
-                                src="assets/images/logosif/AFD_GROUPE_2_Logo_2021-1680.jpg"
-                                alt="Logo 3"
-                                class="max-h-16"
-                            />
-                        </div>
-                        <div
-                            class="flex justify-center items-center p-4 bg-white shadow-md"
-                        >
-                            <img
-                                src="assets/images/logosif/972a48f46011314ee6896ff2bb853376-removebg-preview1.png"
-                                alt="Logo 3"
-                                class="max-h-16"
-                            />
-                        </div>
-                        <div
-                            class="flex justify-center items-center p-4 bg-white shadow-md"
-                        >
-                            <img
-                                src="assets/images/logosif/LOGO-CCA.jpeg.jpg"
-                                alt="Logo 3"
-                                class="max-h-16"
-                            />
-                        </div>
-                    </div>
-                    <div
-                        class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 p-8 rounded-lg -mt-8"
-                    >
-                        <div class="flex justify-center items-center p-4"></div>
-                        <div
-                            class="flex justify-center items-center p-4 bg-white shadow-md"
-                        >
-                            <img
-                                src="assets/images/logosif/LOGO-IFC.png"
-                                alt="Logo 3"
-                                class="max-h-16"
-                            />
-                        </div>
-                        <div
-                            class="flex justify-center items-center p-4 bg-white shadow-md"
-                        >
-                            <img
-                                src="assets/images/logosif/LOGO-NFC.png"
-                                alt="Logo 3"
-                                class="max-h-16"
-                            />
-                        </div>
-                        <div
-                            class="flex justify-center items-center p-4 bg-white shadow-md"
-                        >
-                            <img
-                                src="assets/images/logosif/LOGO-ORABANK.jpeg.jpg"
-                                alt="Logo 3"
-                                class="max-h-16"
-                            />
-                        </div>
-                        <div
-                            class="flex justify-center items-center p-4 bg-white shadow-md"
-                        >
-                            <img
-                                src="assets/images/logosif/LOGO-ITFC.png"
-                                alt="Logo 3"
-                                class="max-h-16"
-                            />
-                        </div>
-                        <div
-                            class="flex justify-center items-center p-4 bg-white shadow-md"
-                        >
-                            <img
-                                src="assets/images/logosif/LOGO-PROPARCO.jpeg.jpg"
-                                alt="Logo 3"
-                                class="max-h-16"
-                            />
-                        </div>
-                    </div>
-                    <div
-                        class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 p-8 rounded-lg -mt-8"
-                    >
-                        <div class="flex justify-center items-center p-4"></div>
-                        <div class="flex justify-center items-center p-4"></div>
-                        <div
-                            class="flex justify-center items-center p-4 bg-white shadow-md"
-                        >
-                            <img
-                                src="assets/images/logosif/LOGO-SENEGAL.jpeg.jpg"
-                                alt="Logo 3"
-                                class="max-h-16"
-                            />
-                        </div>
-                        <div
-                            class="flex justify-center items-center p-4 bg-white shadow-md"
-                        >
-                            <img
-                                src="assets/images/logosif/LOGO-SGBC.jpeg.jpg"
-                                alt="Logo 3"
-                                class="max-h-16"
-                            />
-                        </div>
-                        <div
-                            class="flex justify-center items-center p-4 bg-white shadow-md"
-                        >
-                            <img
-                                src="assets/images/logosif/LOGO-UBA.png"
-                                alt="Logo 3"
-                                class="max-h-16"
-                            />
-                        </div>
-                        <div
-                            class="flex justify-center items-center p-4 bg-white shadow-md"
-                        >
-                            <img
-                                src="assets/images/logosif/LOGO-UBC.jpeg.jpg"
-                                alt="Logo 3"
-                                class="max-h-16"
-                            />
-                        </div>
+                    <div class="flex justify-center items-center">
+                        <img
+                            src="assets/images/site/Group 219.png"
+                            alt="Logo 1"
+                            class="max-h-150"
+                        />
                     </div>
                 </div>
             </div>
         </section>
 
-        <section class="text-center py-16 bg-white -mt-1 bg-main">
-            <h2 class="text-3xl">Online Learning Entrepreneurship</h2>
-            <h2 class="text-3xl font-bold">
-                Offers 4 Types of Membership Packages
-            </h2>
-            <div class="relative">
-                <div class="flex justify-center items-center mt-5">
-                    <div
-                        class="relative bg-white rounded-lg shadow-lg overflow-hidden max-w-4xl flex"
-                    >
-                        <div class="w-1/3 relative">
-                            <img
-                                src="assets/images/persons/women-confidence2.webp"
-                                alt="Person Image"
-                                class="w-full h-full object-cover"
-                            />
-                            <div
-                                class="personal-margin absolute top-1/2 transform -translate-y-1/2 left-1/2 transform -translate-x-1/2 w-32 h-32 rounded-full flex items-center justify-center"
-                            >
-                                <img
-                                    src="assets/images/persons/pack-middle.png"
-                                    alt="Badge"
-                                    class="w-32 h-32"
-                                />
-                            </div>
-                        </div>
-                        <div
-                            class="w-2/3 p-8 flex flex-col justify-center text-left offer"
-                        >
-                            <h3 class="text-lg text-blue-800 font-bold">
-                                $750 $450 / 2 Year(s)
-                            </h3>
-                            <h2 class="text-2xl font-bold mt-2">
-                                Silver <br />
-                                Membership
-                            </h2>
-                            <p class="mt-4 text-gray-700">
-                                He nicked it I don't want no agro what a load of
-                                rubbish, <br />
-                                bleeding skive off tickety-boo hunky dory
-                                chancer.
-                            </p>
-                            <button
-                                class="mt-6 bg-blue-600 text-white px-4 py-2 rounded w-auto self-start"
-                            >
-                                Apply Now
-                            </button>
-                        </div>
-                    </div>
+        <!-- Parteners section -->
+        <section class="partners-section bg-white py-12">
+            <div class="container mx-auto px-4">
+                <div class="text-center mb-6">
+                    <h2 class="text-3xl font-bold text-xkorin-blue mb-4">
+                        Trust By
+                    </h2>
+                    <p class="text-gray-600">
+                        Join a community of excellence and be part of our
+                        network of
+                        <span class="text-xkorin-green"
+                            >privileged partners</span
+                        >.
+                    </p>
                 </div>
-                <div class="flex justify-center items-center mt-5">
-                    <div
-                        class="relative bg-white rounded-lg shadow-lg overflow-hidden max-w-4xl flex"
-                    >
-                        <div class="w-1/3 relative">
-                            <img
-                                src="assets/images/persons/man-confidence-1.jpg"
-                                alt="Person Image"
-                                class="w-full h-full object-cover"
-                            />
-                            <div
-                                class="personal-margin absolute top-1/2 transform -translate-y-1/2 left-1/2 transform -translate-x-1/2 w-32 h-32 rounded-full flex items-center justify-center"
-                            >
-                                <img
-                                    src="assets/images/persons/pack-middle.png"
-                                    alt="Badge"
-                                    class="w-32 h-32"
-                                />
-                            </div>
-                        </div>
-                        <div
-                            class="w-2/3 p-8 flex flex-col justify-center text-left offer"
-                        >
-                            <h3 class="text-lg text-blue-800 font-bold">
-                                $750 $450 / 2 Year(s)
-                            </h3>
-                            <h2 class="text-2xl font-bold mt-2">
-                                Silver <br />
-                                Membership
-                            </h2>
-                            <p class="mt-4 text-gray-700">
-                                He nicked it I don't want no agro what a load of
-                                rubbish, <br />
-                                bleeding skive off tickety-boo hunky dory
-                                chancer.
-                            </p>
-                            <button
-                                class="mt-6 bg-blue-600 text-white px-4 py-2 rounded w-auto self-start"
-                            >
-                                Apply Now
-                            </button>
-                        </div>
-                    </div>
-                </div>
-                <div
-                    class="absolute top-1/2 transform -translate-y-1/2 w-full flex justify-center items-center"
-                >
-                    <div
-                        class="relative bg-white rounded-lg shadow-lg overflow-hidden w-full max-w-4xl flex"
-                    >
-                        <div class="w-1/3 relative">
-                            <img
-                                src="assets/images/persons/women-confidence1.jpg"
-                                alt="Person Image"
-                                class="w-full h-full object-cover"
-                            />
-                            <div
-                                class="personal-margin absolute top-1/2 transform -translate-y-1/2 left-1/2 transform -translate-x-1/2 w-32 h-32 rounded-full flex items-center justify-center"
-                            >
-                                <img
-                                    src="assets/images/persons/pack-middle.png"
-                                    alt="Badge"
-                                    class="w-32 h-32"
-                                />
-                            </div>
-                        </div>
 
-                        <div
-                            class="w-2/3 p-8 flex flex-col justify-center text-left offer"
-                        >
-                            <h3 class="text-lg text-blue-800 font-bold">
-                                $750 $450 / 2 Year(s)
-                            </h3>
-                            <h2 class="text-2xl font-bold mt-2">
-                                Silver <br />
-                                Membership
-                            </h2>
-                            <p class="mt-4 text-gray-700">
-                                He nicked it I don't want no agro what a load of
-                                rubbish, <br />
-                                bleeding skive off tickety-boo hunky dory
-                                chancer.
-                            </p>
-                            <button
-                                class="mt-6 bg-blue-600 text-white px-4 py-2 rounded w-auto self-start"
-                            >
-                                Apply Now
-                            </button>
-                        </div>
+                <div class="overflow-hidden relative">
+                    <div class="partners-track flex gap-8 animate-scroll">
+                        <ng-container *ngFor="let partner of partners">
+                            <div class="flex-none w-32">
+                                <img
+                                    [src]="partner.logo"
+                                    [alt]="partner.alt"
+                                    class="w-full h-auto transition-all duration-300 filter grayscale hover:grayscale-0 hover:scale-110"
+                                    (error)="handleImageError($event)"
+                                />
+                            </div>
+                        </ng-container>
+                        <!-- Duplicate for seamless loop -->
+                        <ng-container *ngFor="let partner of partners">
+                            <div class="flex-none w-32">
+                                <img
+                                    [src]="partner.logo"
+                                    [alt]="partner.alt"
+                                    class="w-full h-auto transition-all duration-300 filter grayscale hover:grayscale-0 hover:scale-110"
+                                />
+                            </div>
+                        </ng-container>
                     </div>
                 </div>
             </div>
         </section>
 
-        <section class="text-center py-16 bg-gray-100">
-            <h2 class="text-3xl font-bold">
-                You can be your own Guiding star with our help!
-            </h2>
-            <button class="mt-8 bg-blue-800 text-white px-6 py-3 rounded">
-                Get Started Now
-            </button>
+        <!-- About section -->
+        <section id="about" class="text-center mt-16">
+            <!-- first part -->
+            <div class="flex flex-1 flex-col md:flex-row h-full">
+                <!-- msg -->
+                <div class="w-full md:w-1/2 px-24 mt-36">
+                    <p class="text-4xl font-bold text-blue-800 text-left">
+                        What is Xkorin ?
+                    </p>
+
+                    <p class="mt-4 text-lg text-justify">
+                        In an economy where credibility plays a central role,
+                        XKORIN positions itself as an essential solution for
+                        organizations that wish to measure, understand and
+                        manage their reliability in a dynamic and inclusive way.
+                    </p>
+                    <div></div>
+                    <p class="mt-4 text-lg text-justify">
+                        Thanks to its Inclusive Trust Index®, XKORIN offers an
+                        innovative approach based on multidisciplinary research.
+                        This index allows organizations to measure their
+                        credibility precisely, while adapting to their specific
+                        needs.
+                    </p>
+                </div>
+
+                <!-- img -->
+                <div class="hidden md:block w-full md:w-1/2 text-center">
+                    <div class="flex justify-center items-center">
+                        <img
+                            src="assets/images/site/about1.png"
+                            alt="Logo 1"
+                            class="max-h-150 max-w-150"
+                        />
+                    </div>
+                </div>
+            </div>
+
+            <!-- second part -->
+            <div class="flex flex-1 flex-col md:flex-row bg-white">
+                <!-- img -->
+                <div class="hidden md:block w-full md:w-1/2 text-center py-24">
+                    <div class="flex justify-center items-center">
+                        <img
+                            src="assets/images/site/about2.png"
+                            alt="Logo 1"
+                            class="max-h-140 max-w-140"
+                        />
+                    </div>
+                </div>
+                <!-- texte -->
+                <div class="w-full md:w-1/2 px-24 py-24 mt-12">
+                    <p class="text-4xl font-bold text-blue-800 text-left">
+                        What is the Inclusive Confidence Index® ?
+                    </p>
+
+                    <p class="mt-4 text-lg text-justify">
+                        It empowers organizations to assess their
+                        trustworthiness and optimize their performance in
+                        alignment with their unique goals. Here's what makes it
+                        stand out:
+                    </p>
+
+                    <p class="mt-8 text-lg text-justify">
+                        <span class="text-lg font-bold text-green-800">
+                            A Dynamic Measure:
+                        </span>
+                        At last, credibility can be quantified in an evolving
+                        manner, capturing the multiple dimensions of
+                        organizations.
+                    </p>
+                    <p class="mt-4 text-lg text-justify">
+                        <span class="text-lg font-bold text-green-800">
+                            A Unique Imprint:
+                        </span>
+                        This index operates like an ecological footprint but is
+                        applied to trust and organizational performance.
+                    </p>
+                    <p class="mt-4 text-lg text-justify">
+                        <span class="text-lg font-bold text-green-800">
+                            A Tool For Everyone:
+                        </span>
+                        Each organization can find tailored solutions within it,
+                        addressing their specific needs and challenges.
+                    </p>
+                    <div class="text-left">
+                        <button
+                            class="mt-8 bg-blue-800 text-white px-6 py-3 rounded"
+                        >
+                            START
+                        </button>
+                    </div>
+                </div>
+            </div>
         </section>
+
+        <!-- Imprints section -->
+        <app-imprints></app-imprints>
+
+        <!-- Services section -->
+        <app-services id="services"></app-services>
+
+        <!-- Impacts section -->
+        <app-impacts></app-impacts>
+
+        <!-- Profile section -->
+        <app-profile id="profile"></app-profile>
+
+        <!-- Testimonial section -->
+        <app-testimonial></app-testimonial>
+
+        <!-- Pricing section -->
+        <app-pricing id="pricing"></app-pricing>
+
+        <!-- Gallery section -->
+        <app-gallery></app-gallery>
+
+        <!-- Blogs section -->
+        <app-blogs></app-blogs>
+
+        <!-- FAQ section -->
+        <app-faq></app-faq>
+
+        <!-- Contact section -->
+        <app-contact id="contact"></app-contact>
     </div>
 
-    <div id="footer" class="bg-white w-full dark:bg-gray-900 mt-8">
+    <!-- Footer -->
+    <!-- Call to action -->
+    <section class="relative">
+        <!-- Call to action -->
+        <div
+            class="relative z-10 bg-xkorin-blue rounded-3xl mx-4 md:mx-auto max-w-5xl p-8 md:p-12 -mt-36 -mb-24"
+        >
+            <!-- Left content -->
+            <div class="w-full md:w-1/2">
+                <p class="text-sm text-white/80 mb-2 uppercase tracking-wide">
+                    We help you on every step of the journey
+                </p>
+                <h2 class="text-2xl md:text-4xl font-bold text-white mb-2">
+                    Get Started Today
+                </h2>
+                <h3 class="text-xl md:text-3xl text-white">
+                    Assessment Enterprise
+                </h3>
+            </div>
+
+            <!-- Right content -->
+            <div class="absolute top-1/2 right-12 -translate-y-1/2">
+                <a
+                    href="#"
+                    class="inline-flex items-center bg-white hover:bg-gray-50 text-black px-6 py-2.5 rounded-lg font-medium transition-colors"
+                >
+                    Get Started Today
+                    <span class="ml-2">→</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <section id="footer" class="mt-16">
+        <!-- Footer Content -->
+        <div class="container mx-auto px-4 max-w-6xl pt-24">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 pb-16">
+                <!-- Logo & Description -->
+                <div class="space-y-6">
+                    <img
+                        src="assets/images/logo/logo-bg-white-removebg-preview.png"
+                        alt="Xkorin"
+                        class="h-12 w-12"
+                    />
+                    <p class="text-gray-600 text-sm leading-relaxed">
+                        XKORIN is a revolutionary application that measures the
+                        credibility of organizations thanks to its index
+                        inclusive of trust® Inspired by the concept of imprint
+                        ecological.
+                    </p>
+                    <div class="flex space-x-3">
+                        <a
+                            href="#"
+                            class="bg-green-50 p-2 rounded-full hover:bg-green-100 transition-colors"
+                        >
+                            <img
+                                src="assets/icons/instagram.svg"
+                                alt="Instagram"
+                                class="w-5 h-5"
+                            />
+                        </a>
+                        <a
+                            href="#"
+                            class="bg-green-50 p-2 rounded-full hover:bg-green-100 transition-colors"
+                        >
+                            <img
+                                src="assets/icons/google.svg"
+                                alt="Google"
+                                class="w-5 h-5"
+                            />
+                        </a>
+                        <a
+                            href="#"
+                            class="bg-green-50 p-2 rounded-full hover:bg-green-100 transition-colors"
+                        >
+                            <img
+                                src="assets/icons/facebook.svg"
+                                alt="Facebook"
+                                class="w-5 h-5"
+                            />
+                        </a>
+                        <a
+                            href="#"
+                            class="bg-green-50 p-2 rounded-full hover:bg-green-100 transition-colors"
+                        >
+                            <img
+                                src="assets/icons/twitter.svg"
+                                alt="Twitter"
+                                class="w-5 h-5"
+                            />
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Links Section -->
+                <div>
+                    <h3 class="text-xl font-semibold text-xkorin-green mb-6">
+                        Links
+                    </h3>
+                    <ul class="space-y-4">
+                        <li>
+                            <a
+                                href="#"
+                                class="text-gray-600 hover:text-gray-900"
+                                >→ About</a
+                            >
+                        </li>
+                        <li>
+                            <a
+                                href="#"
+                                class="text-gray-600 hover:text-gray-900"
+                                >→ Services</a
+                            >
+                        </li>
+                        <li>
+                            <a
+                                href="#"
+                                class="text-gray-600 hover:text-gray-900"
+                                >→ For who</a
+                            >
+                        </li>
+                        <li>
+                            <a
+                                href="#"
+                                class="text-gray-600 hover:text-gray-900"
+                                >→ Pricing</a
+                            >
+                        </li>
+                        <li>
+                            <a
+                                href="#"
+                                class="text-gray-600 hover:text-gray-900"
+                                >→ Contact</a
+                            >
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Xkorin Section -->
+                <div>
+                    <h3 class="text-xl font-semibold text-xkorin-green mb-6">
+                        Xkorin
+                    </h3>
+                    <ul class="space-y-4">
+                        <li>
+                            <a
+                                href="#"
+                                class="text-gray-600 hover:text-gray-900"
+                                >→ Legal mention</a
+                            >
+                        </li>
+                        <li>
+                            <a
+                                href="#"
+                                class="text-gray-600 hover:text-gray-900"
+                                >→ General Conditions</a
+                            >
+                        </li>
+                        <li>
+                            <a
+                                href="#"
+                                class="text-gray-600 hover:text-gray-900"
+                                >→ Privacy policy</a
+                            >
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Contact Section -->
+                <div>
+                    <h3 class="text-xl font-semibold text-xkorin-green mb-6">
+                        Contact
+                    </h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center space-x-3">
+                            <div class="bg-xkorin-green p-2 rounded">
+                                <mat-icon class="text-white">phone</mat-icon>
+                            </div>
+                            <div>
+                                <p class="font-medium">Phone</p>
+                                <p class="text-gray-600">+237 699999999</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <div class="bg-xkorin-green p-2 rounded">
+                                <mat-icon class="text-white">email</mat-icon>
+                            </div>
+                            <div>
+                                <p class="font-medium">Email</p>
+                                <p class="text-gray-600">contactm4moveralls</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Copyright -->
+        <div class="bg-xkorin-green py-4">
+            <div class="container mx-auto px-4 max-h-25 max-w-6xl">
+                <p class="text-white text-center">© 2025 Xkorin.</p>
+            </div>
+        </div>
+    </section>
+    <!-- <div id="footer" class="bg-white w-full dark:bg-gray-900 mt-8">
         <div class="mx-auto w-full max-w-screen-xl p-4 py-6 lg:py-8">
             <div class="md:flex md:justify-between">
                 <div class="mb-6 md:mb-0">
@@ -701,5 +731,5 @@
                 </div>
             </div>
         </div>
-    </div>
+    </div> -->
 </div>

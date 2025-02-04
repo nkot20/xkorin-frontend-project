@@ -11,6 +11,7 @@ import {Program} from "./program.types";
 export class ProgramService {
 
     pathProgram = '/program'
+    pathcreateProgram = 'program'
 
     private readonly _programs: ReplaySubject<Program[]> = new ReplaySubject<Program[]>();
     private readonly _program: ReplaySubject<Program> = new ReplaySubject<Program>();
@@ -107,14 +108,14 @@ export class ProgramService {
         );
     }
 
-    createProgram(payload: Partial<Program>): Observable<Program> {
+    createProgram(payload: Partial<Program>, institutionId: string): Observable<Program> {
         return this._httpClient.post<Program>(
-          `${environment.api}${this.pathProgram}/create`,
+          `${environment.api}${this.pathcreateProgram}/create/${institutionId}`,
           payload
         ).pipe(
           tap((program: Program) => {
             // Refresh the programs list after creation
-            this.getProgramsByInstitutionId(program.institutionId);
+            this.getProgramsByInstitutionId(institutionId);
           })
         );
     }

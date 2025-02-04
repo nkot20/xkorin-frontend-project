@@ -14,20 +14,11 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { fuseAnimations } from '@fuse/animations';
 import { FuseAlertComponent, FuseAlertType } from '@fuse/components/alert';
 import { AuthService } from 'app/core/auth/auth.service';
 import { User } from '../../../core/user/user.types';
-import { Observable } from 'rxjs';
-import { Store } from '@ngrx/store';
-import {
-    selectSignInError,
-    selectSignInLoading,
-    selectSignInToken,
-    selectSignInUser,
-} from 'app/state/sign-in/sign-in.seletor';
-import { signIn } from 'app/state/sign-in/sign-in.actions';
 
 @Component({
     selector: 'auth-sign-in',
@@ -63,27 +54,14 @@ export class AuthSignInComponent implements OnInit {
 
     user: User;
 
-    // Sign in state
-    loading$: Observable<any>;
-    user$: Observable<User>;
-    access_token$: Observable<String>;
-    error$: Observable<String>;
-
     /**
      * Constructor
      */
     constructor(
-        private readonly _activatedRoute: ActivatedRoute,
         private readonly _authService: AuthService,
         private readonly _formBuilder: UntypedFormBuilder,
-        private readonly _router: Router,
-        private readonly store: Store
-    ) {
-        this.loading$ = this.store.select(selectSignInLoading);
-        this.error$ = this.store.select(selectSignInError);
-        this.user$ = this.store.select(selectSignInUser);
-        this.access_token$ = this.store.select(selectSignInToken);
-    }
+        private readonly _router: Router
+    ) {}
 
     // -----------------------------------------------------------------------------------------------------
     // @ Lifecycle hooks
@@ -97,7 +75,7 @@ export class AuthSignInComponent implements OnInit {
         this.signInForm = this._formBuilder.group({
             email: ['', [Validators.required, Validators.email]],
             password: ['', Validators.required],
-            rememberMe: [''],
+            rememberMe: [],
         });
     }
 
@@ -109,12 +87,16 @@ export class AuthSignInComponent implements OnInit {
      * Sign in
      */
     signIn(): void {
-        this.showAlert = false;
-
-        // Validation of form
+        //  Return if the form is invalid
         if (this.signInForm.invalid) {
             return;
         }
+
+        // Disable the form
+        this.signInForm.disable();
+
+        // Hide the alert
+        this.showAlert = false;
 
         // Send credentials directly to the AuthService
         const credentials = this.signInForm.value;
@@ -128,24 +110,10 @@ export class AuthSignInComponent implements OnInit {
                         message: this.successMessage,
                     };
                     this._router.navigate(['/dashboards/sme']);
-                    // if (this.hasRole(user.role, 5) && !user.alreadyLogin) {
-                    //     this._router.navigate(['/more-infos']);
-                    // } else if (
-                    //     this.hasRole(user.role, 3) ||
-                    //     this.hasRole(user.role, 4)
-                    // ) {
-                    //     this._router.navigate(['/dashboards/sme']);
-                    // } else if (
-                    //     this.hasRole(user.role, 5) ||
-                    //     this.hasRole(user.role, 6)
-                    // ) {
-                    //     this._router.navigate(['/dashboards/institution']);
-                    // }
                 }
             },
             error: (error) => {
                 if (error) {
-                    // Réinitialiser le formulaire en cas d'erreur
                     this.signInForm.enable();
                     this.signInNgForm.resetForm();
                     this.alert = {
@@ -157,13 +125,4 @@ export class AuthSignInComponent implements OnInit {
             },
         });
     }
-
-    // hasRole(roles, role) {
-
-    //     if (!Array.isArray(roles)) {
-    //         throw new Error('Le premier argument doit être un tableau.');
-    //     }
-
-    //     return roles.includes(role);
-    // }
 }

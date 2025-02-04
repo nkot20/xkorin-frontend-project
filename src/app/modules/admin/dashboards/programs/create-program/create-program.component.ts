@@ -118,8 +118,14 @@ import { ProgramService } from 'app/core/program/program.service';
 
 export class CreateProgramComponent {
   programForm: FormGroup;
-  objectives = ['Objective 1', 'Objective 2', 'Objective 3']; // À adapter selon vos besoins
-  imprints = ['Vulnerability imprint', 'Modernization imprint'];
+  objectives = ['Objective 1', 'Objective 2', 'Objective 3'];
+  imprints = ['Vulnerability imprint',
+              'Modernization imprint',
+              'well-Being imprint',
+              'Formation imprint',
+              'Entrepreuriale imprint'
+            ];
+  institutionId: string;
 
   constructor(
     private readonly fb: FormBuilder,
@@ -141,11 +147,13 @@ export class CreateProgramComponent {
   }
 
   onSubmit(): void {
+    const institutionId = localStorage.getItem('institutionId') || '';
     if (this.programForm.valid) {
-      this.programService.createProgram(this.programForm.value).subscribe({
+      console.log('this.programForm.value :', this.programForm.value)
+      this.programService.createProgram(this.programForm.value, institutionId).subscribe({
         next: () => {
           // Show success message
-          this.router.navigate(['/programs']);
+          this.router.navigate(['/dashboards/programs']);
         },
         error: (error) => {
           // Show error message
@@ -156,7 +164,7 @@ export class CreateProgramComponent {
   }
 
   cancel(): void {
-    this.router.navigate(['/programs']);
+    this.router.navigate(['/dashboards/programs']);
   }
 
   onFileSelected(event: any): void {

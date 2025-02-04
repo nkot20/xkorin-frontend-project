@@ -15,7 +15,7 @@ import { MatIconModule } from '@angular/material/icon';
       <div class="text-center p-8">
         <img
           class="w-64 mb-8 mx-auto"
-          src="/src/assets/images/pages/programs/noProgram.svg"
+          src="/src/assets/images/pages/programs/noProgram.png"
           alt="No programs">
           
         <h2 class="text-2xl font-semibold mb-2">No programs yet</h2>
@@ -32,12 +32,13 @@ import { MatIconModule } from '@angular/material/icon';
         </button>
       </div>
     </div>
-  `
+  `,
+  styleUrls: ['./empty-program.component.css']
 })
 export class EmptyProgramComponent {
   constructor(private readonly router: Router) {}
 
   createProgram(): void {
-    this.router.navigate(['/programs/create']);
+    this.router.navigate(['/dashboards/programs/create']);
   }
 }

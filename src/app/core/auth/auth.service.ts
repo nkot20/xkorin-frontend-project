@@ -1,9 +1,8 @@
-import { NgIf } from '@angular/common';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { AuthUtils } from 'app/core/auth/auth.utils';
 import { UserService } from 'app/core/user/user.service';
-import { catchError, map, Observable, of, switchMap, tap, throwError } from 'rxjs';
+import { catchError, map, Observable, of, switchMap, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
@@ -94,7 +93,6 @@ export class AuthService {
         if (this._authenticated) {
             return throwError('User is already logged in.');
         }
-
         return this._httpClient
             .post(environment.apiAuth + 'auth/signin', credentials)
             .pipe(
@@ -107,19 +105,13 @@ export class AuthService {
 
                     localStorage.setItem('userId', response.user.id)
                     localStorage.setItem('userEmail', response.user.email)
+                    localStorage.setItem('institutionId', response.user.institutionId);
 
                     // Store the user on the user service
                     this._userService.user = response.user;
 
-                    // if (this.hasRole(response.user.role, 5))
-                    //     localStorage.setItem(
-                    //         '%institution%',
-                    //         response.user.institution._id
-                    //     );
-
                     // Return a new observable with the response
                     return of(response);
-                    // console.log(response);
                 })
             );
     }
@@ -163,12 +155,13 @@ export class AuthService {
      * Sign out
      */
     signOut(): Observable<any> {
-        // Remove the access token from the local storage
+        // Remove the access token from the local storage 
         localStorage.removeItem('accessToken');
         localStorage.removeItem('%institution%');
         localStorage.removeItem('dfsmlmjlk');
         localStorage.removeItem('fskflsqfdsf');
         localStorage.removeItem('exam');
+        localStorage.removeItem('institutionId');
         localStorage.removeItem('userId');
         localStorage.removeItem('userEmail');
         localStorage.removeItem('smfjskflsssf5489oop');
@@ -204,11 +197,18 @@ export class AuthService {
     confirmEmail(token: string): Observable<any> {
         const headers = new HttpHeaders().set('x-access-token', token);
 
-        return this._httpClient.post(
-            environment.apiAuth + 'auth/confirm-email',
-            {}, // if we dont have a body
-            { headers }
-        );
+        return this._httpClient
+            .post(environment.apiAuth + 'auth/confirm-email', {}, { headers })
+            .pipe(
+                map((response) => {
+                    console.log('Response from API:', response);
+                    return response;
+                }),
+                catchError((error) => {
+                    console.error('Error during email confirmation:', error);
+                    return throwError(error);
+                })
+            );
     }
 
     /**
@@ -245,13 +245,4 @@ export class AuthService {
         // If the access token exists, and it didn't expire, sign in using it
         return this.signInUsingToken();
     }
-
-    // hasRole(roles, role) {
-
-    //     if (!Array.isArray(roles)) {
-    //         throw new Error('the first argument must.');
-    //     }
-
-    //     return roles.includes(role);
-    // }
 }

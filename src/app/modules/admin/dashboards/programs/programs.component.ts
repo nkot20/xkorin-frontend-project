@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { MatTableModule } from '@angular/material/table';
 import { MatButtonModule } from '@angular/material/button';
@@ -9,9 +9,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
 import { Observable, Subject, takeUntil } from 'rxjs';
-
 import { EmptyProgramComponent } from './empty-program/empty-program.component';
 import { ListProgramComponent } from './list-program/list-program.component';
 import * as ProgramActions from '../../../../state/programs/program.actions';
@@ -34,81 +32,50 @@ import { UserService } from '../../../../core/user/user.service';
     MatInputModule,
     MatSelectModule,
     ReactiveFormsModule,
-    EmptyProgramComponent,
-    ListProgramComponent
+    EmptyProgramComponent,  // Ajout de l'import
+    ListProgramComponent    // Ajout de l'import
   ]
 })
 export class ProgramsComponent implements OnInit {
   programs$: Observable<Program[]>;
   hasPrograms$: Observable<boolean>;
   loading$: Observable<boolean>;
+  error$: Observable<string | null>;
 
-  router: Router;
-  _userService: UserService;
   private readonly _unsubscribeAll: Subject<any> = new Subject<any>();
-  institutionId: string | null = null;
+  institutionId: string;
   
   searchControl = new FormControl('');
   objectiveControl = new FormControl('all');
   statusControl = new FormControl('all');
   
-  constructor(private readonly store: Store) {
+  constructor(
+    private readonly store: Store,
+    private readonly router: Router,
+    private readonly _userService: UserService
+  ) {
     this.programs$ = this.store.select(ProgramSelectors.selectAllPrograms);
     this.hasPrograms$ = this.store.select(ProgramSelectors.selectHasPrograms);
     this.loading$ = this.store.select(ProgramSelectors.selectProgramsLoading);
+    this.error$ = this.store.select(ProgramSelectors.selectProgramsError);
+    
+    this.institutionId = localStorage.getItem('institutionId') || '';
+    // Redirection basée sur l'état des programmes
+    this.hasPrograms$.subscribe(hasPrograms => {
+      if (hasPrograms) {
+        this.router.navigate(['/dashboards/programs/list']);
+      } else {
+        this.router.navigate(['/dashboards/programs/empty']);
+      }
+    });
   }
 
   ngOnInit(): void {
-    // Récupérer l'utilisateur courant et charger ses programmes
-    this._userService.user$
-    .pipe(takeUntil(this._unsubscribeAll))
-    .subscribe(user => {
-      if (user.id) {
-        this._userService.getMe(user.id)
-          .pipe(takeUntil(this._unsubscribeAll))
-          .subscribe({
-            next: (user) => {
-              const institutionId = user.institution?._id;
-              if (institutionId) {
-                this.institutionId = institutionId;
-                this.loadPrograms();
-              } else {
-                console.error('No institution found for current user');
-              }
-            },
-            error: (error) => {
-              console.error('Error getting user details:', error);
-            }
-          });
-      } else {
-        console.error('No user ID available');
-      }
-    });
-}
-
-ngOnDestroy(): void {
-  this._unsubscribeAll.next(null);
-  this._unsubscribeAll.complete();
-}
-
-private loadPrograms(): void {
-  if (!this.institutionId) {
-    console.error('Cannot load programs: No institution ID available');
-    return;
+    const institutionId = localStorage.getItem('institutionId') || '';
+    if (institutionId) {
+      this.store.dispatch(ProgramActions.loadPrograms({ institutionId }));
+    }
   }
 
-  this.store.dispatch(ProgramActions.loadPrograms({ 
-    institutionId: this.institutionId 
-  }));
-}
 
-createProgram(): void {
-  if (this.institutionId) {
-    this.router.navigate(['/programs/create'], {
-      queryParams: { institutionId: this.institutionId }
-    });
-  } else {
-    console.error('Cannot create program: No institution ID available');
-  }
-}
 }

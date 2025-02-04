@@ -2,7 +2,7 @@
     class="flex flex-col sm:flex-row items-center md:items-start sm:justify-center md:justify-start flex-auto min-w-0"
 >
     <div
-        class="relative hidden md:flex flex-auto items-center justify-center sm:w-[60%] h-full p-16 lg:px-28 overflow-hidden bg-auth-s1 dark:border-r"
+        class="relative hidden md:flex flex-auto items-center justify-center sm:w-[60%] h-full p-16 lg:px-28 overflow-hidden bg-auth-s1 dark:border-r fixed top-0 left-0"
     >
         <!-- Background - @formatter:off -->
         <!-- Rings -->
@@ -201,8 +201,8 @@
 
                 <!-- Profile field -->
                 <mat-form-field class="w-full">
-                    <mat-label>Profile</mat-label>
-                    <mat-select formControlName="profil">
+                    <mat-label for="profil-select">Profile</mat-label>
+                    <mat-select id="profil-select" formControlName="profil">
                         <mat-option
                             *ngFor="let profil of profils$ | async"
                             [value]="profil.profil._id"
@@ -229,8 +229,11 @@
 
                 <!-- Subcategory field -->
                 <mat-form-field class="w-full">
-                    <mat-label>Company Status</mat-label>
-                    <mat-select formControlName="subcategory">
+                    <mat-label for="compagny-select">Company Status</mat-label>
+                    <mat-select
+                        id="compagny-select"
+                        formControlName="subcategory"
+                    >
                         <mat-option
                             *ngFor="let subcategory of subcategories"
                             [value]="subcategory._id"
@@ -248,10 +251,23 @@
                 </mat-form-field>
 
                 <!-- Agreements -->
-                <mat-checkbox formControlName="agreements" class="mt-4">
-                    I agree to the
-                    <a href="#" class="text-primary-500">Terms</a> and
-                    <a href="#" class="text-primary-500">Privacy Policy</a>
+                <mat-checkbox
+                    class="-ml-2"
+                    [color]="'primary'"
+                    [formControlName]="'agreements'"
+                >
+                    <span>I agree with</span>
+                    <a
+                        class="ml-1 text-primary-500 hover:underline"
+                        [routerLink]="['./']"
+                        >Terms
+                    </a>
+                    <span>and</span>
+                    <a
+                        class="ml-1 text-primary-500 hover:underline"
+                        [routerLink]="['./']"
+                        >Privacy Policy
+                    </a>
                 </mat-checkbox>
                 <mat-error
                     *ngIf="signUpForm.get('agreements').hasError('required')"

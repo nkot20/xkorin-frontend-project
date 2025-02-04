@@ -1,0 +1,126 @@
+<section class="bg-gray-50 py-16">
+    <div class="container mx-auto px-4">
+        <!-- Header -->
+        <div class="text-center mb-12">
+            <h2 class="text-3xl font-bold text-xkorin-blue mb-4">Pricing</h2>
+            <p class="text-gray-600">
+                Select your profile category to know your price
+            </p>
+        </div>
+
+        <!-- Profile Categories -->
+        <div
+            class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-7xl mx-auto mb-12"
+        >
+            <div
+                *ngFor="let category of profileCategories"
+                (click)="selectCategory(category)"
+                [class]="
+                    'bg-white rounded-xl p-6 cursor-pointer transition-all duration-200 hover:-translate-y-0.5 border ' +
+                    (category.selected
+                        ? 'border-xkorin-green border-2'
+                        : 'border-gray-200')
+                "
+            >
+                <div class="flex items-center gap-2 text-xkorin-blue mb-4">
+                    <mat-icon>{{ category.icon }}</mat-icon>
+                    <h3 class="font-semibold">{{ category.title }}</h3>
+                </div>
+                <ul class="space-y-2">
+                    <li
+                        *ngFor="let item of category.items"
+                        class="flex items-center gap-2 text-gray-500"
+                    >
+                        <span
+                            class="w-1.5 h-1.5 rounded-full bg-xkorin-green"
+                        ></span>
+                        {{ item }}
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Billing Toggle -->
+        <div class="flex justify-center mb-12">
+            <mat-button-toggle-group
+                [value]="selectedBillingPeriod"
+                (change)="onBillingPeriodChange($event.value)"
+                class="bg-gray-200 rounded-full p-1"
+            >
+                <mat-button-toggle
+                    value="Year"
+                    class="rounded-full px-6 py-2 text-gray-500"
+                    >Year</mat-button-toggle
+                >
+                <mat-button-toggle
+                    value="Month"
+                    class="rounded-full px-6 py-2 text-gray-500"
+                    >Month</mat-button-toggle
+                >
+            </mat-button-toggle-group>
+        </div>
+
+        <!-- Pricing Plans -->
+        <div class="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+            <div *ngFor="let plan of pricingPlans" class="relative">
+                <div
+                    [class]="
+                        'bg-white rounded-xl p-8 h-full transition-all duration-200 hover:-translate-y-1 ' +
+                        (plan.isPopular
+                            ? 'border-2 border-xkorin-blue'
+                            : 'border border-gray-200')
+                    "
+                >
+                    <div
+                        *ngIf="plan.isPopular"
+                        class="absolute -top-3 right-8 bg-xkorin-blue text-white px-4 py-1 rounded-full text-sm"
+                    >
+                        POPULAR
+                    </div>
+
+                    <h3 class="text-2xl font-bold text-xkorin-blue">
+                        {{ plan.name }}
+                    </h3>
+                    <p class="text-gray-600 mt-2">{{ plan.description }}</p>
+
+                    <div class="my-8">
+                        <div class="text-2xl font-bold text-xkorin-blue">
+                            {{ plan.price }}
+                        </div>
+                        <div class="text-gray-500 text-sm">
+                            {{ plan.billingPeriod }}
+                        </div>
+                    </div>
+
+                    <div class="space-y-4 mb-8">
+                        <div
+                            *ngFor="let feature of plan.features"
+                            class="flex items-start gap-2"
+                        >
+                            <mat-icon class="text-xkorin-green"
+                                >check_circle</mat-icon
+                            >
+                            <div class="text-gray-500">
+                                <span class="text-gray-700 font-medium"
+                                    >{{ feature.type }}:</span
+                                >
+                                {{ feature.description }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <button
+                        [class]="
+                            'w-full py-3 rounded-lg font-medium transition-colors ' +
+                            (plan.isPopular
+                                ? 'bg-xkorin-blue text-white hover:bg-xkorin-blue/90'
+                                : 'border-2 border-xkorin-blue text-xkorin-blue hover:bg-xkorin-blue/5')
+                        "
+                    >
+                        {{ plan.buttonText }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
