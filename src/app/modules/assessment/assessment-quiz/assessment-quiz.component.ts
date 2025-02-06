@@ -1,11 +1,19 @@
-import { Component, OnInit } from '@angular/core';
+// assessment-quiz.component.ts
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatCardModule } from '@angular/material/card';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatSnackBarModule, MatSnackBar } from '@angular/material/snack-bar';
-import { Imprint, Quiz, Variable, Child } from 'app/core/quiz/quiz.types';
+import { first, Subject, takeUntil } from 'rxjs';
+import {
+    Quiz,
+    Child,
+    Question,
+    Imprint,
+    Variable,
+} from 'app/core/quiz/quiz.types';
 import { Option } from 'app/core/option/option.types';
 import { QuizService } from 'app/core/quiz/quiz.service';
 
@@ -22,12 +30,20 @@ import { QuizService } from 'app/core/quiz/quiz.service';
     ],
     templateUrl: './assessment-quiz.component.html',
 })
-export class AssessmentQuizComponent implements OnInit {
+export class AssessmentQuizComponent implements OnInit, OnDestroy {
+    /**
+     * ----------------------
+     * Component Properties
+     * ----------------------
+     * Core properties and state management for the quiz component
+     */
+    private _unsubscribeAll: Subject<void> = new Subject<void>();
     quiz!: Quiz;
-    imprints: Imprint[] = [];
     options: Option[] = [];
-    selectedOption: any = null;
 
+    /**
+     * Assessment information object containing business details
+     */
     assessmentInfo = {
         business: 'Tech Sarl',
         objective: 'Financing',
@@ -35,30 +51,213 @@ export class AssessmentQuizComponent implements OnInit {
         program: 'TPE Support',
     };
 
+    /**
+     * Component constructor
+     * @param _quizService - Service for managing quiz state and operations
+     * @param _snackBar - Service for displaying snackbar notifications
+     */
     constructor(
         private _quizService: QuizService,
         private _snackBar: MatSnackBar
     ) {}
 
-    ngOnInit(): void {
-        this._quizService.quiz$.subscribe((quiz) => {
-            if (quiz) {
-                this.quiz = quiz;
-                // Update imprints handling based on new structure
-            }
-        });
+    /**
+     * ----------------------
+     * Lifecycle Hooks
+     * ----------------------
+     * Angular lifecycle hook implementations
+     */
 
-        this._quizService.options$.subscribe((options) => {
-            if (options?.length) {
-                this.options = options;
-            }
-        });
+    /**
+     * Initialize the component
+     * Sets up subscriptions and initializes the quiz
+     */
+    ngOnInit(): void {
+        this._quizService.quiz$
+            .pipe(takeUntil(this._unsubscribeAll))
+            .subscribe((quiz) => {
+                if (quiz) {
+                    this.quiz = quiz;
+                }
+            });
+
+        this._quizService.options$
+            .pipe(takeUntil(this._unsubscribeAll))
+            .subscribe((options) => {
+                if (options?.length) {
+                    this.options = options;
+                }
+            });
 
         this._quizService.initializeQuiz('someExamId');
+
+        if (this.quiz?.currentImprint?.variables?.length) {
+            this.quiz.currentVariable = this.quiz.currentImprint.variables[0];
+            console.log(
+                'Initialisation de la variable actuelle:',
+                this.quiz.currentVariable
+            );
+        }
     }
 
+    /**
+     * Cleanup component resources
+     * Unsubscribe from all subscriptions
+     */
+    ngOnDestroy(): void {
+        this._unsubscribeAll.next();
+        this._unsubscribeAll.complete();
+    }
+
+    /**
+     * ----------------------
+     * Quiz Navigation
+     * ----------------------
+     * Functions for managing quiz navigation and flow
+     */
+
+    /**
+     * Navigate to the next question
+     */
+    nextQuestion(): void {
+        this._quizService.navigateNext();
+    }
+
+    /**
+     * Navigate to the previous question
+     */
+    previousQuestion(): void {
+        this._quizService.navigatePrevious();
+    }
+
+    /**
+     * Check if navigation to next question is possible
+     * @returns boolean indicating if next navigation is allowed
+     */
+    canNavigateNext(): boolean {
+        return this._quizService.canNavigateNext();
+    }
+
+    /**
+     * ----------------------
+     * Question & Answer Management
+     * ----------------------
+     * Functions for managing questions and answers
+     */
+
+    /**
+     * Get the current question being displayed
+     * @returns Current question object or null
+     */
+    getCurrentQuestion(): Question | null {
+        if (!this.quiz?.currentChild) return null;
+        return this.quiz.currentChild.questions[this.quiz.currentQuestionIndex];
+    }
+
+    /**
+     * Get the total number of questions in current child
+     * @returns Total number of questions
+     */
+    getTotalQuestions(): number {
+        return this.quiz?.currentChild?.questions?.length || 0;
+    }
+
+    /**
+     * Handle option selection for current question
+     * @param option Selected option
+     */
+    selectOption(option: Option): void {
+        const currentQuestion = this.getCurrentQuestion();
+        if (currentQuestion) {
+            this._quizService.selectAnswer(currentQuestion, option);
+        }
+    }
+
+    /**
+     * Check if a specific option is selected for current question
+     * @param option Option to check
+     * @returns boolean indicating if option is selected
+     */
+    isOptionSelected(option: Option): boolean {
+        const currentQuestion = this.getCurrentQuestion();
+        return currentQuestion?.selectedOption?._id === option._id;
+    }
+
+    /**
+     * ----------------------
+     * UI Display Helpers
+     * ----------------------
+     * Functions for managing UI display logic
+     */
+
+    /**
+     * Get the width for progress bar
+     * @returns CSS string for progress bar width
+     */
+    getProgressBarWidth(): string {
+        return `${this.quiz?.currentImprint?.progress || 0}%`;
+    }
+
+    /**
+     * Display information about a child section
+     * @param child Child section to display info about
+     */
+    showChildInfo(child: Child): void {
+        if (!child) return;
+        this._snackBar.open(child.name, 'Close', {
+            duration: 5000,
+            horizontalPosition: 'center',
+            verticalPosition: 'bottom',
+            panelClass: ['info-snackbar'],
+        });
+    }
+
+    /**
+     * ----------------------
+     * Status & Class Helpers
+     * ----------------------
+     * Functions for managing status and CSS classes
+     */
+
+    /**
+     * Get the appropriate CSS class for imprint
+     * @param imprint Current imprint
+     * @returns CSS class string
+     */
     getImprintClass(imprint: Imprint): string {
-        switch (imprint.status) {
+        return this._quizService.getImprintClass(imprint);
+    }
+
+    /**
+     * Get the appropriate icon for imprint
+     * @param imprint Current imprint
+     * @returns Icon name string
+     */
+    getImprintIcon(imprint: Imprint): string {
+        return this._quizService.getImprintIcon(imprint);
+    }
+
+    /**
+     * Get CSS class for dimension
+     * @param dimension Current dimension
+     * @returns CSS class string
+     */
+    getDimensionClass(dimension: Variable): string {
+        // Vérify it is the current dimension BEFORE checking status
+        const isActiveDimension = dimension.children.some(
+            (variable) => variable._id === this.quiz.currentVariable._id
+        );
+
+        if (isActiveDimension) {
+            const hasProgress = dimension.progress > 0;
+            // Use different styling for active with/without progress
+            return hasProgress
+                ? 'bg-blue-50 border-l-4 border-blue-500 shadow-sm'
+                : 'bg-blue-50/50 border-l-4 border-blue-500 shadow-sm';
+        }
+
+        const status = this._quizService.getDimensionStatus(dimension);
+        switch (status) {
             case 'completed':
                 return 'bg-[#F1FFF8]';
             case 'in-progress':
@@ -68,8 +267,41 @@ export class AssessmentQuizComponent implements OnInit {
         }
     }
 
-    getTextClass(imprint: Imprint): string {
-        switch (imprint.status) {
+    /**
+     * Get icon for dimension
+     * @param dimension Current dimension
+     * @returns Icon name string
+     */
+    getDimensionIcon(dimension: Variable): string {
+        const status = this._quizService.getDimensionStatus(dimension);
+        return status === 'completed' ? 'check_circle' : 'schedule';
+    }
+
+    /**
+     * Get CSS class for variable
+     * @param variable Current variable
+     * @returns CSS class string
+     */
+    getVariableClass(variable: any): string {
+        const status = this._quizService.getVariableStatus(variable);
+        switch (status) {
+            case 'completed':
+                return 'bg-green-50';
+            case 'in-progress':
+                return 'bg-blue-50';
+            default:
+                return '';
+        }
+    }
+
+    /**
+     * Get text class based on status
+     * @param dimension Current dimension
+     * @returns CSS class string for text
+     */
+    getTextClass(dimension: Variable): string {
+        const status = this._quizService.getDimensionStatus(dimension);
+        switch (status) {
             case 'completed':
                 return 'text-green-500';
             case 'in-progress':
@@ -79,76 +311,161 @@ export class AssessmentQuizComponent implements OnInit {
         }
     }
 
-    showChildInfo(child: Child): void {
-        if (!child) return;
+    /**
+     * Get the CSS classes for variable status visualization
+     * @param variable - Variable to get status classes for
+     * @returns string of CSS classes
+     */
+    getVariableStatusClass(variable: any): string {
+        if (this.quiz?.currentChild?._id === variable._id) {
+            return 'bg-blue-100 border-l-4 border-blue-500 w-full';
+        }
 
-        this._snackBar.open(child.name, 'Close', {
-            duration: 5000,
-            horizontalPosition: 'center',
-            verticalPosition: 'bottom',
-            panelClass: ['info-snackbar'],
-        });
+        const status = this._quizService.getVariableStatus(variable);
+        switch (status) {
+            case 'completed':
+                return 'bg-green-200 w-full';
+            case 'in-progress':
+                return 'bg-blue-50/30 w-full';
+            default:
+                return 'bg-white text-gray-300 w-full';
+        }
     }
 
+    private hasAnsweredQuestions(variable: any): boolean {
+        if (!this.quiz?.currentChild?.questions) return false;
+        return this.quiz.currentChild.questions.some((q) => q.selectedOption);
+    }
+    /**
+     * Get the icon class based on variable status
+     * @param variable - Variable to get icon class for
+     * @returns string of CSS classes
+     */
+    getVariableIconClass(variable: any): string {
+        const status = this._quizService.getVariableStatus(variable);
+        switch (status) {
+            case 'completed':
+                return 'text-green-500';
+            case 'in-progress':
+                return 'text-blue-500';
+            default:
+                return 'text-gray-400';
+        }
+    }
+
+    /**
+     * Get the appropriate icon for variable status
+     * @param variable - Variable to get icon for
+     * @returns string representing Material icon name
+     */
+    getVariableStatusIcon(variable: any): string {
+        const status = this._quizService.getVariableStatus(variable);
+        switch (status) {
+            case 'completed':
+                return 'check_circle';
+            case 'in-progress':
+                return 'pending';
+            default:
+                return 'radio_button_unchecked';
+        }
+    }
+
+    /**
+     * Get text color class based on variable status
+     * @param variable - Variable to get text class for
+     * @returns string of CSS classes
+     */
+    getVariableTextClass(variable: any): string {
+        if (variable._id === this.quiz.currentVariable._id) {
+            return 'text-blue-700 font-medium';
+        }
+
+        const status = this._quizService.getVariableStatus(variable);
+        switch (status) {
+            case 'completed':
+                return 'text-green-700 font-medium';
+            case 'in-progress':
+                return 'text-blue-700';
+            default:
+                return 'text-gray-300';
+        }
+    }
+
+    /**
+     * Check if dimension is currently active in the quiz flow
+     * @param dimension - Dimension to check
+     * @returns boolean indicating active state
+     */
+    isCurrentDimension(dimension: Variable): boolean {
+        if (!this.quiz?.currentVariable) return false;
+        return dimension.children.some(
+            (variable) => variable._id === this.quiz.currentVariable._id
+        );
+    }
+
+    /**
+     * Check if variable is currently active in the quiz flow
+     * @param variable - Variable to check
+     * @returns boolean indicating active state
+     */
+    isCurrentVariable(variable: any): boolean {
+        return this.quiz?.currentVariable?._id === variable.id;
+    }
+
+    /**
+     * ----------------------
+     * Toggle & Calculation Functions
+     * ----------------------
+     * Functions for handling toggles and calculations
+     */
+
+    /**
+     * Toggle imprint expansion
+     * @param imprint Imprint to toggle
+     */
     toggleImprint(imprint: Imprint): void {
-        if (imprint.status !== 'not-started') {
-            imprint.isExpanded = !imprint.isExpanded;
+        this._quizService.toggleImprint(imprint);
+    }
+
+    /**
+     * Toggle variable expansion
+     * @param variable Variable to toggle
+     */
+    toggleVariable(variable: Variable): void {
+        if (variable.status !== 'not-started') {
+            variable.isExpanded = !variable.isExpanded;
+            this._quizService.quiz$.pipe(first()).subscribe((quiz) => {
+                if (quiz) {
+                    this._quizService.updateQuiz(quiz);
+                }
+            });
         }
     }
 
-    selectOption(option: Option): void {
-        const currentQuestion = this.getCurrentQuestion();
-        if (currentQuestion && this.quiz?.currentImprint) {
-            this._quizService.selectAnswer(currentQuestion, option);
-        }
+    /**
+     * Calculate progress for dimension
+     * @param dimension Dimension to calculate progress for
+     * @returns Progress percentage
+     */
+    calculateProgress(dimension: Variable): number {
+        return this._quizService.calculateDimensionProgress(dimension);
     }
 
-    isOptionSelected(option: Option): boolean {
-        return this.getCurrentQuestion()?.selectedOption?._id === option._id;
+    /**
+     * Check if dimension can be expanded
+     * @param dimension Dimension to check
+     * @returns boolean indicating if dimension can be expanded
+     */
+    canExpand(dimension: Variable): boolean {
+        const status = this._quizService.getDimensionStatus(dimension);
+        return status === 'in-progress' || status === 'completed';
     }
 
-    getCurrentQuestion() {
-        return this.quiz?.currentChild?.questions[
-            this.quiz?.currentQuestionIndex || 0
-        ];
-    }
-
-    getTotalQuestions(): number {
-        return this.quiz?.currentChild?.questions?.length || 0;
-    }
-
-    previousQuestion(): void {
-        this._quizService.navigatePrevious();
-    }
-
-    nextQuestion(): void {
-        this._quizService.navigateNext();
-    }
-
-    canNavigateNext(): boolean {
-        return this._quizService.canNavigateNext();
-    }
-
-    getProgressBarWidth(): string {
-        return `${this.quiz?.currentImprint?.progress || 0}%`;
-    }
-
-    getCurrentVariableAndChild(): { variable: string; child: string } {
-        return {
-            variable: this.quiz?.currentVariable?.name || '',
-            child: this.quiz?.currentChild?.name || '',
-        };
-    }
-
-    getImprintIcon(imprint: Imprint): string {
-        return imprint.status === 'completed' ? 'check_circle' : 'schedule';
-    }
-
-    showChildScore(child: Child): string {
-        return `${child.score}/${child.maxScore}`;
-    }
-
-    isScoreCompleted(child: Child): boolean {
-        return child.score === child.maxScore?.toString();
+    /**
+     * Toggle dimension expansion state and update UI
+     * @param dimension - Dimension to toggle
+     */
+    toggleDimension(dimension: Variable): void {
+        this._quizService.toggleDimension(dimension);
     }
 }

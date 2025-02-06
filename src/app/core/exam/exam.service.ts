@@ -1,3 +1,4 @@
+// exam.service.ts
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { delay, map, Observable, of, ReplaySubject, tap } from 'rxjs';
@@ -9,15 +10,18 @@ import { environment } from '../../../environments/environment';
     providedIn: 'root',
 })
 export class ExamService {
-    pathExam = '/exam';
+    // Path for exam endpoints
+    pathExam = 'exam';
     private _idExam: string;
 
     private _exams: ReplaySubject<any[]> = new ReplaySubject<any[]>();
     private _exam: ReplaySubject<Exam> = new ReplaySubject<Exam>();
     private _examDetails: ReplaySubject<any> = new ReplaySubject<any>();
     private _indiceAvailable: Boolean;
+
     constructor(private _httpClient: HttpClient) {}
 
+    // Getters and setters
     set exam(exam: Exam) {
         this._exam.next(exam);
     }
@@ -30,35 +34,45 @@ export class ExamService {
     get exams$(): Observable<any[]> {
         return this._exams.asObservable();
     }
-
     get indiceAvailable$() {
         return this._indiceAvailable;
     }
-
     get idExam(): string {
         return this._idExam;
     }
-
     set idExam(value: string) {
         this._idExam = value;
     }
-    // createExam(exam): Observable<any> {
-    //     return this._httpClient.post<Exam>(
-    //         environment.api + this.pathExam + '/create',
-    //         exam
-    //     );
-    // }
 
-    // getPersonExam(personId): Observable<any[]> {
-    //     return this._httpClient
-    //         .get<any>(environment.api + this.pathExam + '/' + personId)
-    //         .pipe(
-    //             tap((response) => {
-    //                 this._exams.next(response);
-    //             })
-    //         );
-    // }
+    /**
+     * Create a new exam
+     * @param examData - Data for creating new exam
+     * @returns Observable<Exam>
+     */
+    createExam(examData: {
+        aim: string;
+        amount?: number;
+        programId?: string;
+        userId?: string;
+    }): Observable<Exam> {
+        return this._httpClient
+            .post<Exam>(`${environment.api}${this.pathExam}/create`, examData)
+            .pipe(
+                tap({
+                    error: (error) => {
+                        console.error('Service level error:', error);
+                        if (error.error) {
+                            console.error('Detailed error:', error.error);
+                        }
+                    },
+                })
+            );
+    }
 
+    /**
+     * Get exam details by ID
+     * @param examId - ID of the exam to retrieve
+     */
     getExamById(examId): Observable<any> {
         this.idExam = examId;
         return this._httpClient
@@ -70,6 +84,9 @@ export class ExamService {
             );
     }
 
+    /**
+     * Get all exams
+     */
     getAllExams(): Observable<any> {
         return this._httpClient
             .get<any>(environment.api + this.pathExam + '/all/exams')
@@ -80,6 +97,10 @@ export class ExamService {
             );
     }
 
+    /**
+     * Get all exams by institution ID
+     * @param institutionId - ID of the institution
+     */
     getAllExamsByInstitutionId(institutionId): Observable<any> {
         return this._httpClient
             .get<any>(environment.api + this.pathExam + '/all/' + institutionId)
@@ -90,28 +111,17 @@ export class ExamService {
             );
     }
 
-    // simulation
-    private mockExamsList: any[] = [];
-
-    // Simule la récupération des examens
+    /**
+     * Get person's exams
+     * @param personId - ID of the person
+     */
     getPersonExam(personId): Observable<any[]> {
-        return of(this.mockExamsList).pipe(
-            tap((response) => {
-                this._exams.next(response);
-            })
-        );
-    }
-
-    // Simule la création d'un exam
-    createExam(exam): Observable<any> {
-        return of(exam).pipe(
-            delay(1000),
-            tap((newExam) => {
-                // Ajouter le nouvel exam à notre liste
-                this.mockExamsList.push(newExam);
-                // Mettre à jour le subject avec la nouvelle liste
-                this._exams.next(this.mockExamsList);
-            })
-        );
+        return this._httpClient
+            .get<any[]>(environment.api + this.pathExam + '/' + personId)
+            .pipe(
+                tap((response) => {
+                    this._exams.next(response);
+                })
+            );
     }
 }

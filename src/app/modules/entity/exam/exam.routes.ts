@@ -31,8 +31,7 @@ const imprintsResolver = (
     return imprintService
         .getImprintsWithVariables(
             user.person.profil_id[0],
-            user.person.subcategory_id[0],
-            lang
+            user.person.subcategory_id[0]
         )
         .pipe(
             // Error here means the requested category is not available

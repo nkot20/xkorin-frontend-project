@@ -44,22 +44,6 @@ export const appRoutes: Route[] = [
                         'app/modules/entity/continue-exam/continue-exam.routes'
                     ),
             },
-            // {
-            //     path: 'empty',
-
-            //     loadChildren: () =>
-            //         import(
-            //             'app/modules/assessment/empty-assessment/empty-assessment.routes'
-            //         ),
-            // },
-            // {
-            //     path: 'list',
-
-            //     loadChildren: () =>
-            //         import(
-            //             'app/modules/assessment/assessment-list/assessment-list.routes'
-            //         ),
-            // },
         ],
     },
 
@@ -242,7 +226,7 @@ export const appRoutes: Route[] = [
                             ),
                     },
                     {
-                        path: 'quiz/:id',
+                        path: 'quiz',
 
                         loadChildren: () =>
                             import(

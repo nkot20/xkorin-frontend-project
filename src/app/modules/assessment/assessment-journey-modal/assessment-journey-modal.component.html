@@ -1,0 +1,170 @@
+<!-- <div class="p-6">
+    <h2 class="text-xl font-semibold mb-6">Votre parcours d'évaluation</h2>
+
+    <div class="space-y-4">
+        <div
+            *ngFor="let imprint of imprints$ | async"
+            class="flex items-center gap-4 p-4 rounded-lg border"
+            [style.borderColor]="imprint.color"
+        >
+            <div
+                class="w-8 h-8 rounded-full flex items-center justify-center text-white"
+                [style.backgroundColor]="imprint.color"
+            >
+                {{ imprint.number }}
+            </div>
+            <span class="font-medium">{{ imprint.name }}</span>
+        </div>
+    </div>
+
+    <div class="mt-8 flex justify-end">
+        <button
+            mat-flat-button
+            class="bg-xkorin-blue text-white"
+            (click)="closeModal()"
+        >
+            Compris
+        </button>
+    </div>
+</div> -->
+
+<div class="p-6 max-w-5xl">
+    <!-- Header with close button -->
+    <div class="flex justify-between items-center mb-8 pb-4 border-b">
+        <h2 class="text-xl font-medium">Your Assessment journey</h2>
+        <button mat-icon-button (click)="closeModal()" class="text-gray-500">
+            <mat-icon>close</mat-icon>
+        </button>
+    </div>
+
+    <div class="flex">
+        <!-- Timeline Section -->
+        <div class="w-80 bg-gray-50 p-6 rounded-lg">
+            <div class="relative">
+                <!-- Vertical Line -->
+                <div
+                    class="absolute left-4 top-8 bottom-0 w-0.5 bg-gray-200"
+                ></div>
+
+                <!-- Imprints Timeline -->
+                <div class="space-y-20">
+                    <ng-container *ngFor="let n of [1, 2, 3, 4, 5]">
+                        <ng-container *ngFor="let imprint of imprints$ | async">
+                            <div
+                                *ngIf="imprint.imprintId.number === n"
+                                class="relative flex items-center"
+                            >
+                                <!-- Vertical Line - ajout d'une condition pour ne pas l'afficher après le numéro 5 -->
+                                <div
+                                    *ngIf="n !== 5"
+                                    class="absolute left-4 -bottom-16 top-8 w-0.5 bg-gray-200"
+                                ></div>
+
+                                <div
+                                    [class]="
+                                        'w-8 h-8 rounded-full flex items-center justify-center text-white z-10 ' +
+                                        (imprint.imprintId.number === 1
+                                            ? 'bg-green-500'
+                                            : 'bg-gray-300')
+                                    "
+                                >
+                                    {{ imprint.imprintId.number }}
+                                </div>
+                                <span
+                                    [class]="
+                                        'ml-4 font-medium ' +
+                                        (imprint.imprintId.number === 1
+                                            ? 'text-green-500'
+                                            : 'text-gray-600')
+                                    "
+                                >
+                                    {{ imprint.imprintId.name }}
+                                </span>
+                            </div>
+                        </ng-container>
+                    </ng-container>
+                </div>
+            </div>
+        </div>
+
+        <!-- Content Section -->
+        <div class="flex-1 pl-8">
+            <!-- Let's start section -->
+            <div class="mb-8">
+                <p class="text-lg">
+                    Let's start with the
+                    <span class="text-green-600">vulnerability imprint</span>:
+                </p>
+
+                <div class="mt-4 p-6 bg-gray-50 rounded-lg">
+                    <p class="text-gray-600 leading-relaxed">
+                        Vulnerability Entrepreneurial training is a mechanism
+                        for creation and sustaining enterprise by aligning
+                        itself with the best, while challenging the lowest
+                        bidder in order to meet the company's requirement to
+                        achieve its objectives. The information you provide will
+                        enable the mutualization of your solutions, which will
+                        be used to boost your productivity thereby making your
+                        business more competitive. This training will not only
+                        tell you where the truth is, but will also indicate to
+                        you how to look for it. We render immense thanks to you
+                        in advance for your participation.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Certificate section -->
+            <div>
+                <p class="text-lg mb-4">
+                    Get your
+                    <span class="text-blue-600"
+                        >vulnerability imprint certificate</span
+                    >
+                </p>
+
+                <div class="bg-gray-50 rounded-lg p-8 flex">
+                    <div class="flex-1">
+                        <p class="text-center text-gray-600 mb-2">
+                            At the end of this step, you will receive a
+                            certificate.
+                        </p>
+                        <p class="text-center text-gray-600">
+                            Come all the way to get it
+                        </p>
+                    </div>
+
+                    <!-- Certificate Preview -->
+                    <div class="w-48 bg-white rounded-lg p-4 shadow-sm">
+                        <div class="flex justify-center mb-2">
+                            <div
+                                class="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center"
+                            >
+                                <mat-icon class="text-green-500">eco</mat-icon>
+                            </div>
+                        </div>
+                        <p class="text-center text-xs text-green-500">
+                            Vulnerability Imprint Certificate
+                        </p>
+                        <p class="text-center text-sm mt-2">Maria-Ange</p>
+                        <p class="text-center text-xs text-gray-500 mt-1">
+                            Score: 100/120
+                        </p>
+                        <p class="text-center text-xs text-blue-500 mt-1">
+                            ULTIMATE
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-8 flex justify-end">
+                <button
+                    mat-flat-button
+                    class="bg-xkorin-blue text-white px-6 py-2 rounded-lg"
+                    (click)="closeModal()"
+                >
+                    Begin Vulnerability
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

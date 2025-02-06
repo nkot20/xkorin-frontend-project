@@ -1,10 +1,10 @@
-import { Option } from '../option/option.types';
-
+// quiz.types.ts
 export interface Quiz {
-    currentImprint?: Imprint;
-    currentVariable?: Variable;
-    currentChild?: Child;
+    currentImprint: Imprint;
+    currentVariable: Variable;
+    currentChild: Child;
     currentQuestionIndex: number;
+    allImprints: Imprint[];
 }
 
 export interface Imprint {
@@ -12,32 +12,39 @@ export interface Imprint {
     name: string;
     number: number;
     color: string;
-    createdAt: string;
-    updatedAt: string;
-    progress?: number;
-    status?: 'completed' | 'in-progress' | 'not-started';
-    isExpanded?: boolean;
+    label?: string;
+    progress: number;
+    status: 'not-started' | 'in-progress' | 'completed';
+    isExpanded: boolean;
+    variables?: Variable[];
 }
 
 export interface Variable {
     _id: string;
     name: string;
+    label: string;
     isAddedByCompany: boolean;
     dafaultWeight: number;
     isFactor: boolean;
-    children: string[];
+    children: Child[];
     imprintId: string;
-    createdAt: string;
-    progress?: number;
+    progress: number;
+    status: 'not-started' | 'in-progress' | 'completed';
+    isExpanded?: boolean;
 }
 
 export interface Child {
     _id: string;
     name: string;
+    label: string;
+    isAddedByCompany: boolean;
+    dafaultWeight: number;
+    definition: string;
     isFactor: boolean;
+    parent?: string;
+    children: any[];
     questions: Question[];
-    score?: string;
-    maxScore?: number;
+    progress?: number;
 }
 
 export interface Question {
@@ -45,12 +52,18 @@ export interface Question {
     type: string;
     weighting: boolean;
     label: string;
-    selectedOption?: Option | null;
+    variableId: string;
+    profilId: string;
+    selectedOption?: Option;
 }
 
-export interface AssessmentInfo {
-    business: string;
-    objective: string;
-    institution: string;
-    program: string;
+export interface Option {
+    _id: string;
+    label: string;
+    value: number;
+}
+
+export interface ImprintResponse {
+    imprint: Imprint;
+    variables: Variable[];
 }

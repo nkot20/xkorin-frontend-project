@@ -1,4 +1,3 @@
-// initiate-assessment.component.ts
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
@@ -12,9 +11,12 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatIconModule } from '@angular/material/icon';
-import { of, delay } from 'rxjs';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatSelectModule } from '@angular/material/select';
 import { ExamService } from 'app/core/exam/exam.service';
+import { ProgramService } from 'app/core/program/program.service';
 import { Router } from '@angular/router';
+import { finalize } from 'rxjs';
 
 @Component({
     selector: 'app-initiate-assessment',
@@ -27,11 +29,19 @@ import { Router } from '@angular/router';
         MatInputModule,
         MatProgressSpinnerModule,
         MatIconModule,
+        MatFormFieldModule,
+        MatSelectModule,
     ],
     templateUrl: './initiate-assessment.component.html',
     styleUrls: ['./initiate-assessment.component.scss'],
 })
 export class InitiateAssessmentComponent {
+    // Options for aim select
+    aimOptions = [
+        { value: 'Financing', label: 'Financing' },
+        { value: 'Support', label: 'Support' },
+    ];
+    // Form declaration and control variables
     assessmentForm: FormGroup;
     hasCode: boolean | null = null;
     programInfo: any = null;
@@ -40,52 +50,46 @@ export class InitiateAssessmentComponent {
     validatingCode = false;
     submitting = false;
 
-    // Mock data pour simulation
-    mockProgramData = {
-        CODE123: {
-            name: 'Youth and Women Entrepreneurship Empowerment program',
-            institution: 'United Nations Development Program (PNUD)',
-            objective: 'Empowering youth and women entrepreneurs',
-            code: 'CODE123',
-        },
-    };
-
     constructor(
         private fb: FormBuilder,
         private dialogRef: MatDialogRef<InitiateAssessmentComponent>,
         private examService: ExamService,
+        private programService: ProgramService,
         private router: Router
     ) {
         this.initForm();
     }
 
+    // Initialize form with default values and validators
     private initForm(): void {
         this.assessmentForm = this.fb.group({
             code: [''],
-            objective: ['', Validators.required],
-            program: [''],
-            institution: [''],
-            amount: [''],
+            aim: ['', Validators.required],
+            programId: [''],
+            amount: [0],
+            usagerId: [''],
         });
     }
 
+    // Handle code option selection and form validation
     onCodeOptionChange(hasCode: boolean): void {
         this.hasCode = hasCode;
         if (!hasCode) {
-            this.assessmentForm.patchValue({ code: '' });
+            this.assessmentForm.patchValue({
+                code: '',
+                programId: '',
+                amount: 0,
+            });
             this.programInfo = null;
             this.codeError = null;
-            // Add required validation for objective when no code
-            this.assessmentForm
-                .get('objective')
-                ?.setValidators(Validators.required);
+            this.assessmentForm.get('aim')?.setValidators(Validators.required);
         } else {
-            // Remove required validation for objective when using code
-            this.assessmentForm.get('objective')?.clearValidators();
+            this.assessmentForm.get('aim')?.clearValidators();
         }
-        this.assessmentForm.get('objective')?.updateValueAndValidity();
+        this.assessmentForm.get('aim')?.updateValueAndValidity();
     }
 
+    // Validate program code and fetch program details
     validateCode(): void {
         const code = this.assessmentForm.get('code')?.value;
         if (!code) return;
@@ -93,72 +97,69 @@ export class InitiateAssessmentComponent {
         this.validatingCode = true;
         this.codeError = null;
 
-        // API call simulation
-        of(this.mockProgramData[code])
-            .pipe(delay(800))
+        this.programService
+            .getProgramDetailsByCode(code)
+            .pipe(finalize(() => (this.validatingCode = false)))
             .subscribe({
                 next: (response) => {
-                    if (response) {
-                        this.programInfo = response;
-                        // Pre-fill objective with program objective
-                        this.assessmentForm.patchValue({
-                            objective: response.objective,
-                        });
-                    } else {
-                        this.codeError =
-                            'Invalid program code. Please check and try again.';
-                        this.programInfo = null;
-                    }
+                    this.programInfo = response;
+                    // Sauvegarder l'ID du programme dès qu'on l'obtient
+                    this.programService.setCurrentProgramId(response._id);
+
+                    // Update form with program info
+                    this.assessmentForm.patchValue({
+                        programId: response._id,
+                        amount: response.amount,
+                        aim: response.name || 'Financing', // Use program name as default aim
+                    });
                 },
-                error: () => {
+                error: (error) => {
                     this.codeError =
-                        'An error occurred while validating the code.';
+                        'Code programme invalide. Veuillez vérifier et réessayer.';
                     this.programInfo = null;
-                },
-                complete: () => {
-                    this.validatingCode = false;
                 },
             });
     }
 
+    // Handle form submission for both with and without code scenarios
     onSubmit(): void {
-        const isValid = this.hasCode
-            ? true
-            : !this.assessmentForm.get('objective')?.hasError('required');
-        if (!isValid || this.hasCode === null) return;
+        if (this.assessmentForm.invalid || this.hasCode === null) return;
 
         this.submitting = true;
         this.submitError = null;
 
-        const formData = this.assessmentForm.value;
-        const examData =
-            this.hasCode && this.programInfo
-                ? {
-                      code: this.programInfo.code,
-                      objective: this.programInfo.objective,
-                      amount: formData.amount,
-                      institution: this.programInfo.institution,
-                      program: this.programInfo.name,
-                  }
-                : {
-                      code: null,
-                      objective: formData.objective,
-                      amount: null,
-                      institution: null,
-                      program: null,
-                  };
+        // Prepare exam data according to API requirements
+        const examData = this.hasCode
+            ? {
+                  usagerId: '6790321c1f626ed05622345a', // Should come from auth service
+                  aim: 'Financing',
+                  amount: this.programInfo.amount,
+                  programId: this.programInfo._id,
+              }
+            : {
+                  usagerId: '6790321c1f626ed05622345a', // Should come from auth service
+                  aim: this.assessmentForm.get('aim')?.value,
+                  amount: 0,
+              };
 
-        this.examService.createExam(examData).subscribe({
-            next: () => {
-                this.dialogRef.close(true);
-                this.router.navigate(['/assessment/list']);
-            },
-            error: () => {
-                this.submitError = 'An error occurred. Please try again.';
-                this.submitting = false;
-            },
-        });
+        // Submit exam data to API
+        this.examService
+            .createExam(examData)
+            .pipe(finalize(() => (this.submitting = false)))
+            .subscribe({
+                next: () => {
+                    this.dialogRef.close(true);
+                    this.router.navigate(['/assessment/quiz']);
+                },
+                error: (error) => {
+                    console.error('Create exam error:', error);
+                    this.submitError =
+                        error.error?.message || 'an error occured. Try Again.';
+                },
+            });
     }
+
+    // Handle dialog cancellation
     onCancel(): void {
         this.dialogRef.close(false);
     }

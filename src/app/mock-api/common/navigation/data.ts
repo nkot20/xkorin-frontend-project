@@ -27,7 +27,7 @@ export const defaultNavigation: FuseNavigationItem[] = [
         title: 'Assessment',
         type: 'basic',
         icon: 'heroicons_outline:academic-cap',
-        link: '/assessment/empty',
+        link: '/assessment/list',
         classes: {
             wrapper: 'text-white hover:bg-white/10 nav-item-active:bg-white ',
         },

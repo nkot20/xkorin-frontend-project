@@ -9,7 +9,7 @@ import { CompanyService } from '../company/company.service';
     providedIn: 'root',
 })
 export class ImprintService {
-    private imprintPath = '/imprint';
+    private imprintPath = 'imprint';
 
     private _imprints: ReplaySubject<any[]> = new ReplaySubject<any[]>();
     private _indexScore: ReplaySubject<number> = new ReplaySubject<number>();
@@ -20,6 +20,7 @@ export class ImprintService {
     private _infosImprintDetailsCompanyAssessment: ReplaySubject<any[]> =
         new ReplaySubject<any[]>();
     private _examDetails: ReplaySubject<any> = new ReplaySubject<any>();
+    currentProgramId$: any;
 
     /**
      * Constructor
@@ -28,7 +29,9 @@ export class ImprintService {
         private _httpClient: HttpClient,
         private _stateService: StateService,
         private _companyService: CompanyService
-    ) {}
+    ) {
+        this._imprints.next([]); // Initialize with empty array
+    }
 
     get imprints$(): Observable<any[]> {
         return this._imprints.asObservable();
@@ -62,11 +65,60 @@ export class ImprintService {
         this._examDetails = value;
     }
 
-    getImprintsWithVariables(
-        profilId,
-        subcategoryId,
-        isoCode
-    ): Observable<any[]> {
+    // mock data
+    getMockImprints(): Observable<any[]> {
+        const mockData = [
+            {
+                _id: '6637a43d72e10eed26cd7d62',
+                name: 'Wellbeing',
+                number: 5,
+                createdAt: '2024-05-05T15:22:37.135Z',
+                updatedAt: '2024-05-05T15:22:37.135Z',
+                __v: 0,
+                color: '#13a52d',
+            },
+            {
+                _id: '6637b3d79884508404082ce7',
+                name: 'Entrepreneurship',
+                number: 3,
+                createdAt: '2024-05-05T16:29:11.185Z',
+                updatedAt: '2024-05-05T16:29:11.185Z',
+                __v: 0,
+                color: '#1d1d20',
+            },
+            {
+                _id: '663a050bc986d59858066e92',
+                name: 'Modernization',
+                number: 4,
+                createdAt: '2024-05-07T10:40:11.453Z',
+                updatedAt: '2024-05-07T10:40:11.453Z',
+                __v: 0,
+                color: '#daa40e',
+            },
+            {
+                _id: '663a05d5c986d59858066ea9',
+                name: 'Vulnerabilty',
+                number: 1,
+                createdAt: '2024-05-07T10:43:33.762Z',
+                updatedAt: '2024-05-07T10:43:33.762Z',
+                __v: 0,
+                color: '#1D4ED8',
+            },
+            {
+                _id: '663a0629c986d59858066ebd',
+                name: 'Training',
+                number: 2,
+                createdAt: '2024-05-07T10:44:57.116Z',
+                updatedAt: '2024-05-07T10:44:57.116Z',
+                __v: 0,
+                color: '#8b8bd7',
+            },
+        ];
+        this._imprints.next(mockData);
+        return this._imprints.asObservable();
+    }
+
+    getImprintsWithVariables(profilId, subcategoryId): Observable<any[]> {
         return this._httpClient
             .get<any[]>(
                 environment.api +
@@ -74,9 +126,7 @@ export class ImprintService {
                     '/variable-questions/' +
                     profilId +
                     '/' +
-                    subcategoryId +
-                    '/' +
-                    isoCode
+                    subcategoryId
             )
             .pipe(
                 tap((response: any) => {
@@ -158,6 +208,17 @@ export class ImprintService {
             .pipe(
                 tap((response) => {
                     this._imprintsValues.next(response);
+                })
+            );
+    }
+
+    getImprintsProgram(programId): Observable<any> {
+        return this._httpClient
+            .get<any>(environment.api + '/imprint-program/' + programId)
+            .pipe(
+                tap((response) => {
+                    this._imprintsValues.next(response);
+                    console.log(response);
                 })
             );
     }

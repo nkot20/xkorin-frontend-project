@@ -1,72 +1,134 @@
+<!-- assessment-quiz.component.html -->
 <div class="flex flex-col min-h-0 h-full">
     <div class="flex-1 flex flex-col min-h-0">
         <!-- Main content area -->
         <div class="flex flex-col lg:flex-row gap-6 p-4">
             <!-- Progress Sidebar -->
-
             <div class="progress-sidebar w-96 bg-white rounded-lg p-6">
                 <h2 class="text-lg font-medium mb-6">Your progression</h2>
-                <!-- Imprint -->
-                <div *ngIf="quiz.currentImprint">
-                    <div
-                        [class]="getImprintClass(quiz.currentImprint)"
-                        class="px-4 py-3 rounded-lg cursor-pointer"
-                        (click)="toggleImprint(quiz.currentImprint)"
-                    >
-                        <!-- Imprint header -->
-                        <div class="flex items-center gap-2">
-                            <mat-icon
-                                [class]="getTextClass(quiz.currentImprint)"
-                            >
-                                {{ getImprintIcon(quiz.currentImprint) }}
-                            </mat-icon>
-                            <span [class]="getTextClass(quiz.currentImprint)">
-                                {{ quiz.currentImprint.name }}
-                            </span>
-                            <span class="ml-auto"
-                                >{{ quiz.currentImprint.progress }}%</span
-                            >
-                            <mat-icon
-                                [class.rotate-180]="
-                                    quiz.currentImprint.isExpanded
-                                "
-                            >
-                                expand_more
-                            </mat-icon>
-                        </div>
 
-                        <!-- Variable and Child details -->
+                <!-- Dimensions Section -->
+                <div *ngIf="quiz?.currentImprint">
+                    <div class="space-y-4">
+                        <!-- Dimension Section -->
                         <div
-                            *ngIf="quiz.currentImprint.isExpanded"
-                            class="mt-4 ml-6"
+                            *ngFor="
+                                let dimension of quiz.currentImprint.variables
+                            "
+                            [class]="getDimensionClass(dimension)"
+                            class="rounded-lg"
                         >
-                            <div class="text-gray-600 text-sm mb-2">
-                                {{ quiz.currentVariable?.name }}
-                            </div>
+                            <!-- Dimension Header -->
                             <div
-                                *ngIf="quiz.currentChild"
-                                class="flex justify-between items-center text-sm"
+                                class="px-4 py-3 cursor-pointer"
+                                (click)="toggleDimension(dimension)"
                             >
-                                <span>{{ quiz.currentChild.name }}</span>
                                 <div class="flex items-center gap-2">
-                                    <span
-                                        [class.text-green-500]="
-                                            isScoreCompleted(quiz.currentChild)
+                                    <!-- Current indicator -->
+                                    <div
+                                        *ngIf="isCurrentDimension(dimension)"
+                                        class="w-1.5 h-1.5 rounded-full bg-blue-500"
+                                    ></div>
+                                    <mat-icon [class]="getTextClass(dimension)">
+                                        {{ getDimensionIcon(dimension) }}
+                                    </mat-icon>
+                                    <div class="flex-1">
+                                        <div
+                                            class="flex items-center justify-between"
+                                        >
+                                            <span
+                                                [class]="
+                                                    getTextClass(dimension)
+                                                "
+                                            >
+                                                {{ dimension.name }}
+                                                <span
+                                                    class="ml-2 text-sm text-blue-500"
+                                                    *ngIf="
+                                                        isCurrentDimension(
+                                                            dimension
+                                                        )
+                                                    "
+                                                >
+                                                    (Current)
+                                                </span>
+                                            </span>
+                                            <span class="text-sm text-gray-500">
+                                                {{
+                                                    dimension.children
+                                                        ?.length || 0
+                                                }}
+                                                variables
+                                            </span>
+                                        </div>
+                                        <div class="text-sm text-gray-500">
+                                            {{ calculateProgress(dimension) }}%
+                                            completed
+                                        </div>
+                                    </div>
+                                    <mat-icon
+                                        *ngIf="canExpand(dimension)"
+                                        [class.rotate-180]="
+                                            dimension.isExpanded
                                         "
                                     >
-                                        {{ quiz.currentQuestionIndex + 1 }}/{{
-                                            getTotalQuestions()
-                                        }}
-                                    </span>
+                                        expand_more
+                                    </mat-icon>
+                                </div>
+                            </div>
+                            <!-- Variables list when dimension is expanded -->
+                            <div
+                                *ngIf="dimension.isExpanded"
+                                class="mt-2 ml-2 mr-2 space-y-2 pb-3"
+                            >
+                                <!-- Loop through each variable in the dimension -->
+                                <div
+                                    *ngFor="let variable of dimension.children"
+                                    class="flex items-center justify-between text-sm p-2 rounded transition-colors duration-200"
+                                    [ngClass]="getVariableStatusClass(variable)"
+                                >
+                                    <!-- Indicateur visuel pour la variable en cours -->
+                                    <div class="flex items-center gap-2">
+                                        <div
+                                            *ngIf="isCurrentVariable(variable)"
+                                            class="w-2 h-6 bg-blue-500 rounded-full animate-pulse"
+                                        ></div>
+                                        <span
+                                            [class.font-semibold]="
+                                                isCurrentVariable(variable)
+                                            "
+                                        >
+                                            {{ variable.name }}
+                                        </span>
+                                    </div>
+
+                                    <!-- Progression -->
+                                    <div class="flex items-center gap-2">
+                                        <mat-icon
+                                            [ngClass]="
+                                                getVariableIconClass(variable)
+                                            "
+                                        >
+                                            {{
+                                                getVariableStatusIcon(variable)
+                                            }}
+                                        </mat-icon>
+                                        <span
+                                            [ngClass]="
+                                                getVariableTextClass(variable)
+                                            "
+                                        >
+                                            {{ variable.progress || 0 }}%
+                                        </span>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-
             <!-- Main Content Area -->
-            <div class="main-content-wrapper">
+            <div class="flex-1">
                 <!-- Info Card -->
                 <div class="bg-white rounded-lg p-6 mb-6">
                     <div
@@ -143,134 +205,132 @@
                 </div>
 
                 <!-- Quiz Content -->
-                <div class="bg-white rounded-lg px-12 py-6">
-                    <div class="bg-white rounded-lg">
-                        <!-- Header and Progress -->
-                        <div class="mb-8">
-                            <h2
-                                [style.color]="quiz.currentImprint?.color"
-                                class="text-xl font-medium mb-4"
-                            >
-                                {{ quiz.currentImprint?.name }}
-                            </h2>
+                <div
+                    *ngIf="quiz?.currentImprint"
+                    class="bg-white rounded-lg px-12 py-6"
+                >
+                    <!-- Header and Progress -->
+                    <div class="mb-8">
+                        <h2
+                            [style.color]="quiz.currentImprint.color"
+                            class="text-xl font-medium mb-4"
+                        >
+                            {{ quiz.currentImprint.name }}
+                        </h2>
+                        <div
+                            class="relative h-2 bg-gray-100 rounded-full mr-12"
+                        >
                             <div
-                                class="relative h-2 bg-gray-100 rounded-full mr-12"
+                                class="absolute h-full rounded-full transition-all duration-300"
+                                [style.width]="getProgressBarWidth()"
+                                [style.background-color]="
+                                    quiz.currentImprint.color
+                                "
+                            ></div>
+                            <span
+                                class="absolute -right-12 -top-2 text-gray-600"
                             >
-                                <div
-                                    class="absolute h-full rounded-full transition-all duration-300"
-                                    [style.width]="getProgressBarWidth()"
-                                    [style.background-color]="
-                                        quiz.currentImprint?.color
-                                    "
-                                ></div>
-                                <span
-                                    class="absolute -right-12 -top-2 text-gray-600"
-                                >
-                                    {{ quiz.currentImprint?.progress }}%
-                                </span>
-                            </div>
+                                {{ quiz.currentImprint.progress }}%
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Variable and Child Navigation -->
+                    <div class="flex items-center justify-between mb-6">
+                        <div class="flex items-center gap-2">
+                            <span class="font-medium">{{
+                                quiz.currentVariable?.name
+                            }}</span>
+                            <span class="text-gray-400 mx-2">></span>
+                            <span [style.color]="quiz.currentImprint.color">
+                                {{ quiz.currentChild?.name }}
+                            </span>
+                        </div>
+                        <button
+                            mat-icon-button
+                            *ngIf="quiz.currentChild"
+                            (click)="showChildInfo(quiz.currentChild)"
+                        >
+                            <mat-icon class="text-gray-400"
+                                >help_outline</mat-icon
+                            >
+                        </button>
+                    </div>
+
+                    <!-- Question Section -->
+                    <div
+                        *ngIf="getCurrentQuestion()"
+                        class="border border-gray-200 rounded-lg p-6"
+                    >
+                        <!-- Question Header -->
+                        <div class="text-gray-500 mb-2 pb-2">
+                            Question {{ quiz.currentQuestionIndex + 1 }}/{{
+                                getTotalQuestions()
+                            }}
+                        </div>
+                        <!-- Question Section -->
+                        <div class="text-lg mb-6">
+                            {{ getCurrentQuestion()?.label }}
                         </div>
 
-                        <!-- Navigation Path -->
-                        <div class="flex items-center justify-between mb-6">
-                            <div class="flex items-center gap-2">
-                                <span class="font-medium">{{
-                                    quiz.currentVariable?.name
-                                }}</span>
-                                <span class="text-gray-400 mx-2">></span>
-                                <span
-                                    [style.color]="quiz.currentImprint?.color"
-                                >
-                                    {{ quiz.currentChild?.name }}
-                                </span>
-                            </div>
+                        <!-- Options Grid -->
+                        <div
+                            class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
+                        >
                             <button
-                                mat-icon-button
-                                (click)="showChildInfo(quiz.currentChild)"
+                                *ngFor="let option of options"
+                                class="flex items-center gap-3 p-3 rounded-lg border transition-colors text-left hover:border-[#324894]"
+                                [style.borderColor]="
+                                    isOptionSelected(option)
+                                        ? quiz.currentImprint.color
+                                        : ''
+                                "
+                                (click)="selectOption(option)"
                             >
-                                <mat-icon class="text-gray-400"
-                                    >help_outline</mat-icon
+                                <svg
+                                    class="w-5 h-5"
+                                    [style.color]="
+                                        isOptionSelected(option)
+                                            ? quiz.currentImprint.color
+                                            : '#D1D5DB'
+                                    "
+                                    viewBox="0 0 24 24"
                                 >
+                                    <path
+                                        fill="currentColor"
+                                        d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"
+                                    />
+                                </svg>
+                                <span class="truncate">{{ option.label }}</span>
                             </button>
                         </div>
+                    </div>
 
-                        <!-- border card question and option -->
-                        <div
-                            class="gap-3 p-6 border border-gray-200 rounded-lg w-full"
-                        >
-                            <div class="text-gray-500 mb-2 pb-2">
-                                Question {{ quiz.currentQuestionIndex + 1 }}/{{
-                                    getTotalQuestions()
-                                }}
-                            </div>
-                            <div class="text-lg mb-6">
-                                {{ getCurrentQuestion()?.label }}
-                            </div>
-
-                            <!-- Options Grid -->
-                            <div
-                                class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
+                    <!-- Navigation Buttons -->
+                    <div class="flex justify-end border-t pt-4 mt-6">
+                        <div class="flex gap-4">
+                            <button
+                                (click)="previousQuestion()"
+                                [disabled]="quiz.currentQuestionIndex === 0"
+                                [class.opacity-50]="
+                                    quiz.currentQuestionIndex === 0
+                                "
+                                class="px-6 py-2 border border-1 rounded-lg hover:bg-gray-50"
+                                [style.borderColor]="quiz.currentImprint.color"
                             >
-                                <button
-                                    *ngFor="let option of options"
-                                    class="flex items-center gap-3 p-3 rounded-lg border transition-colors text-left hover:border-[#324894]"
-                                    [style.borderColor]="
-                                        isOptionSelected(option)
-                                            ? quiz.currentImprint?.color
-                                            : ''
-                                    "
-                                    (click)="selectOption(option)"
-                                >
-                                    <svg
-                                        class="w-5 h-5"
-                                        [style.color]="
-                                            isOptionSelected(option)
-                                                ? quiz.currentImprint?.color
-                                                : '#D1D5DB'
-                                        "
-                                        viewBox="0 0 24 24"
-                                    >
-                                        <path
-                                            fill="currentColor"
-                                            d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"
-                                        />
-                                    </svg>
-                                    <span class="truncate">{{
-                                        option.label
-                                    }}</span>
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Navigation -->
-
-                        <div class="flex justify-end border-t pt-4">
-                            <div class="flex gap-4">
-                                <button
-                                    (click)="previousQuestion()"
-                                    [disabled]="quiz.currentQuestionIndex === 0"
-                                    [class.opacity-50]="
-                                        quiz.currentQuestionIndex === 0
-                                    "
-                                    class="px-6 py-2 border border-1 rounded-lg hover:bg-gray-50"
-                                    [style.borderColor]="
-                                        quiz.currentImprint?.color
-                                    "
-                                >
-                                    Previous
-                                </button>
-                                <button
-                                    (click)="nextQuestion()"
-                                    [disabled]="!canNavigateNext()"
-                                    [class.opacity-50]="!canNavigateNext()"
-                                    class="px-10 py-2 text-white rounded-lg hover:opacity-90"
-                                    [style.backgroundColor]="
-                                        quiz.currentImprint?.color
-                                    "
-                                >
-                                    Next
-                                </button>
-                            </div>
+                                Previous
+                            </button>
+                            <button
+                                (click)="nextQuestion()"
+                                [disabled]="!canNavigateNext()"
+                                [class.opacity-50]="!canNavigateNext()"
+                                class="px-10 py-2 text-white rounded-lg hover:opacity-90"
+                                [style.backgroundColor]="
+                                    quiz.currentImprint.color
+                                "
+                            >
+                                Next
+                            </button>
                         </div>
                     </div>
                 </div>

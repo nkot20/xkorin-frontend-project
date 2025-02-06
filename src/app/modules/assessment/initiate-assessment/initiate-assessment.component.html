@@ -1,5 +1,6 @@
 <!-- initiate-assessment.component.html -->
 <div class="p-6">
+    <!-- Page title -->
     <div class="mb-8">
         <h2 class="text-xl font-medium">Initiate new assessment</h2>
     </div>
@@ -100,46 +101,44 @@
                 *ngIf="programInfo"
                 class="mt-4 p-4 bg-gray-50 rounded-lg animate-fade-in"
             >
-                <h3 class="font-medium mb-3">Program Informations</h3>
+                <h3 class="font-medium mb-3">Program Information</h3>
                 <div class="space-y-3">
-                    <div>
-                        <div class="text-sm text-gray-500">Institution</div>
-                        <div>{{ programInfo.institution }}</div>
-                    </div>
                     <div>
                         <div class="text-sm text-gray-500">Program Name</div>
                         <div>{{ programInfo.name }}</div>
+                    </div>
+                    <div *ngIf="programInfo.amount">
+                        <div class="text-sm text-gray-500">Amount</div>
+                        <div>
+                            {{
+                                programInfo.amount
+                                    | currency : "XOF" : "symbol" : "1.0-0"
+                            }}
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- Objective Field -->
+        <!-- Objective Field when no code -->
         <div class="mb-6" *ngIf="!hasCode">
             <mat-form-field appearance="outline" class="w-full">
                 <mat-label>Objective of assessment</mat-label>
-                <textarea
-                    matInput
-                    rows="3"
-                    formControlName="objective"
-                ></textarea>
+                <mat-select formControlName="aim">
+                    <mat-option
+                        *ngFor="let option of aimOptions"
+                        [value]="option.value"
+                    >
+                        {{ option.label }}
+                    </mat-option>
+                </mat-select>
                 <mat-error
-                    *ngIf="
-                        assessmentForm.get('objective')?.hasError('required')
-                    "
+                    *ngIf="assessmentForm.get('aim')?.hasError('required')"
                 >
                     Objective is required
                 </mat-error>
             </mat-form-field>
         </div>
-
-        <!-- Amount Field -->
-        <!-- <div *ngIf="hasCode" class="mb-6">
-            <mat-form-field appearance="outline" class="w-full">
-                <mat-label>Amount</mat-label>
-                <input matInput type="number" formControlName="amount" />
-            </mat-form-field>
-        </div> -->
 
         <!-- Error Message -->
         <div
