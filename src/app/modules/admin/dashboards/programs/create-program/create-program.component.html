@@ -1,29 +1,26 @@
-<div class="max-w-3xl mx-auto p-6">
-  <!-- Titre -->
-  <h2 class="text-xl mb-6">Create new program</h2>
+<div class="max-w-3xl mx-auto p-6 bg-white rounded-lg shadow-lg border">
+  <!-- Form Title -->
+  <h2 class="text-xl mb-6 font-semibold">Create new program</h2>
 
-  <form [formGroup]="programForm" (ngSubmit)="onSubmit()">
+  <form [formGroup]="programForm" (ngSubmit)="onSubmit()" class="mb-8">
     <!-- Basic Informations -->
-    <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
-      <h3 class="text-sm font-medium text-gray-700 mb-4">Basic Informations</h3>
-      
-      <!-- Code et Nom du programme sur la même ligne -->
+    <div class="p-4 border-b">
+      <h3 class="text-sm font-medium text-gray-700 mb-4">Basic Information</h3>
+
       <div class="grid grid-cols-2 gap-4 mb-4">
         <mat-form-field appearance="outline" class="w-full">
-          <input matInput placeholder="Program code *" formControlName="programCode">
+          <input matInput placeholder="Program code *" formControlName="code">
         </mat-form-field>
 
         <mat-form-field appearance="outline" class="w-full">
-          <input matInput placeholder="Project Code *" formControlName="projectCode">
+          <input matInput placeholder="Coordinator name *" formControlName="coordinatorName">
         </mat-form-field>
       </div>
 
-      <!-- Nom du programme sur toute la largeur -->
       <mat-form-field appearance="outline" class="w-full mb-4">
-        <input matInput placeholder="Program Name *" formControlName="programName">
+        <input matInput placeholder="Program Name *" formControlName="name">
       </mat-form-field>
 
-      <!-- Acronyme et Objectifs sur la même ligne -->
       <div class="grid grid-cols-2 gap-4">
         <mat-form-field appearance="outline" class="w-full">
           <input matInput placeholder="Acronym *" formControlName="acronym">
@@ -38,10 +35,9 @@
     </div>
 
     <!-- Program Details -->
-    <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
+    <div class="p-4 border-b">
       <h3 class="text-sm font-medium text-gray-700 mb-4">Program Details</h3>
-      
-      <!-- Dates sur la même ligne -->
+
       <div class="grid grid-cols-2 gap-4 mb-4">
         <mat-form-field appearance="outline" class="w-full">
           <input matInput [matDatepicker]="startPicker" placeholder="Start Date" formControlName="startDate">
@@ -56,25 +52,23 @@
         </mat-form-field>
       </div>
 
-      <!-- Description sur toute la largeur -->
       <mat-form-field appearance="outline" class="w-full mb-4">
         <textarea matInput placeholder="Description" rows="4" formControlName="description"></textarea>
       </mat-form-field>
 
-      <!-- Nombre de participants -->
       <mat-form-field appearance="outline" class="w-full">
-        <input matInput type="number" placeholder="Number of participant" formControlName="participants">
+        <input matInput type="number" placeholder="Number of participants" formControlName="numberOfParticipants">
       </mat-form-field>
     </div>
 
     <!-- Additional Informations -->
-    <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
-      <h3 class="text-sm font-medium text-gray-700 mb-4">Additional Informations</h3>
-      
-      <!-- Selection des imprints -->
-      <div class="mb-6">
+    <div class="p-4">
+      <h3 class="text-sm font-medium text-gray-700 mb-4">Additional Information</h3>
+
+      <!-- Select imprints -->
+      <div class="mb-4">
         <p class="text-sm text-gray-600 mb-2">Select the imprint of the program</p>
-        <div class="flex gap-2">
+        <div class="flex flex-wrap gap-2">
           <button type="button" 
                   *ngFor="let imprint of imprints"
                   (click)="selectImprint(imprint)"
@@ -85,8 +79,8 @@
         </div>
       </div>
 
-      <!-- Upload de logo -->
-      <div class="bg-gray-50 rounded-lg p-6 text-center">
+      <!-- Upload logo -->
+      <div class="bg-gray-50 rounded-lg p-6 text-center border">
         <p class="text-sm text-gray-600 mb-4">Program Logo</p>
         <input type="file" #fileInput hidden (change)="onFileSelected($event)">
         <button type="button" 
@@ -97,13 +91,15 @@
       </div>
     </div>
 
-    <!-- Boutons d'action -->
-    <div class="flex justify-end gap-4">
-      <button type="button" mat-button (click)="onCancel()">Cancel</button>
+    <!-- Action buttons -->
+    <div class="flex justify-end gap-4 pt-4 border-t mt-4">
+      <button type="button" mat-stroked-button (click)="onCancel()">Cancel</button>
       <button type="submit" 
               mat-raised-button 
+              mat-flat-button
               color="primary" 
-              class="bg-green-600 text-white">
+              class="bg-green-600 text-white"
+              >
         Submit
       </button>
     </div>
