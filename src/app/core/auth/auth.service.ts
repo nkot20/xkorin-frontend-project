@@ -53,12 +53,35 @@ export class AuthService {
      *
      * @param password
      */
-    resetPassword(password: string): Observable<any> {
+    resetPassword(payload: { email: string; oldPassword: string; newPassword: string }): Observable<any> {
         return this._httpClient.post(
             environment.apiAuth + 'auth/reset-password',
-            password
+            payload
         );
     }
+
+    
+    /**
+     * Update the user
+     *
+     * @param userId
+     * @param datas
+     */
+    updateUser(userId: string, payload: Record<string, any>): Observable<any> {
+        const url = `${environment.apiAuth}/update/${userId}`;
+        return this._httpClient.post(url, payload).pipe(
+            map((response: any) => {
+                console.log('User updated successfully:', response);
+                return response;
+            }),
+            catchError((error: any) => {
+                console.error('Error updating user:', error);
+                return throwError(() => new Error(error?.error?.message || 'An unexpected error occurred.'));
+            })
+        );
+    }
+    
+    
 
     /**
      * Sign in
@@ -79,6 +102,10 @@ export class AuthService {
 
                     // Set the authenticated flag to true
                     this._authenticated = true;
+
+                    localStorage.setItem('userId', response.user.id)
+                    localStorage.setItem('userEmail', response.user.email)
+                    localStorage.setItem('institutionId', response.user.institutionId);
 
                     // Store the user on the user service
                     this._userService.user = response.user;
@@ -128,12 +155,15 @@ export class AuthService {
      * Sign out
      */
     signOut(): Observable<any> {
-        // Remove the access token from the local storage
+        // Remove the access token from the local storage 
         localStorage.removeItem('accessToken');
         localStorage.removeItem('%institution%');
         localStorage.removeItem('dfsmlmjlk');
         localStorage.removeItem('fskflsqfdsf');
         localStorage.removeItem('exam');
+        localStorage.removeItem('institutionId');
+        localStorage.removeItem('userId');
+        localStorage.removeItem('userEmail');
         localStorage.removeItem('smfjskflsssf5489oop');
         // Set the authenticated flag to false
         this._authenticated = false;

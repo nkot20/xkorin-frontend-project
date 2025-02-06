@@ -1,0 +1,104 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.programs-container {
+  padding: 24px;
+  background-color: #F3F4F6;
+
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+
+    .search-filters {
+      display: flex;
+      gap: 16px;
+      
+      .search-input {
+        width: 240px;
+        background: white;
+        border-radius: 6px;
+        border: 1px solid #E5E7EB;
+        padding: 8px 12px;
+      }
+
+      .filter-select {
+        min-width: 140px;
+        background: white;
+        border-radius: 6px;
+        border: 1px solid #E5E7EB;
+        padding: 8px 12px;
+      }
+    }
+
+    .create-program-button {
+      background-color: #22C55E;
+      color: white;
+      border-radius: 6px;
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      
+      .mat-icon {
+        font-size: 20px;
+        height: 20px;
+        width: 20px;
+      }
+    }
+  }
+
+  .programs-table {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    
+    .table-header {
+      display: grid;
+      grid-template-columns: 80px 120px 100px 1fr 1fr 100px 100px 100px;
+      padding: 16px;
+      background: #F9FAFB;
+      border-bottom: 1px solid #E5E7EB;
+      font-weight: 600;
+      color: #6B7280;
+    }
+
+    .program-row {
+      display: grid;
+      grid-template-columns: 80px 120px 100px 1fr 1fr 100px 100px 100px;
+      padding: 16px;
+      border-bottom: 1px solid #E5E7EB;
+      align-items: center;
+
+      .status-badge {
+        padding: 4px 8px;
+        border-radius: 16px;
+        background: #F3F4F6;
+        text-align: center;
+        font-size: 12px;
+        
+        &.not-started {
+          background: #F3F4F6;
+          color: #6B7280;
+        }
+      }
+
+      .actions {
+        display: flex;
+        gap: 8px;
+        
+        button {
+          padding: 4px;
+          color: #6B7280;
+          
+          &:hover {
+            color: #4B5563;
+          }
+        }
+      }
+    }
+  }
+}

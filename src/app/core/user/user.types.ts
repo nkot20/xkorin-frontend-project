@@ -14,4 +14,5 @@ export interface User {
     institution?: Institution;
     langage?: string;
     alreadyLogin?: boolean;
+    institutionId: string;
 }
