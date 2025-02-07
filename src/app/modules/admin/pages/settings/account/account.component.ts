@@ -70,7 +70,8 @@ export class SettingsAccountComponent implements OnInit {
         'PhD',
         'Other',
     ];
-    selectedFile: any = null;
+    selectedFile: File | null = null;
+    avatarPreview: string | ArrayBuffer | null = null;
     signatureSrc: string;
     imageSrc: string;
     user$: Observable<User>;
@@ -96,7 +97,7 @@ export class SettingsAccountComponent implements OnInit {
     // -----------------------------------------------------------------------------------------------------
 
     /**
-     * On init
+     * On init 
      */
     ngOnInit(): void {
 
@@ -124,29 +125,33 @@ export class SettingsAccountComponent implements OnInit {
     private initializeForm(userData: any): void {
         this.userInfos = userData.user;
         this.usagerInfos = userData.usager;
-        this.compagnyInfos= userData.compagny
-        console.log(this.userInfos)
+        this.compagnyInfos= userData.compagny;
+        
+        // Recuperation of avatar
+        this.avatarPreview = userData.user.avatar;
+
         this.accountForm = this._formBuilder.group({
             user: this._formBuilder.group({
                 name: [userData.user.name, [Validators.required]],
                 email: [userData.user.email, [Validators.required, Validators.email]],
-                // avatar: [userData.avatar],
+                avatar: [userData.user.avatar],
             }),
 
             usager: this._formBuilder.group({
-                _id: [userData.person?._id],
-                profil_id: [userData.person?.profil_id],
-                mobile_no: [userData.person?.mobile_no],
-                level_of_education: [userData.person?.level_of_education],
-                matrimonial_status: [userData.person?.matrimonial_status]
+                _id: [userData.usager._id],
+                profil_id: [userData.usager.profil_id],
+                mobile_no: [userData.usager.mobile_no],
+                level_of_education: [userData.usager.level_of_education],
+                matrimonial_status: [userData.usager.matrimonial_status],
+                function: [userData.usager.function]
             }),
 
             company: this._formBuilder.group({
                 _id: [userData.company._id],
                 name: [userData.company.name],
                 status: [userData.company.status],
-                logo: [userData.company.logo],
-                signature: [userData.company.signature]
+                logo: [userData.company.customization?.logo || ''],
+                signature: [userData.company.customization?.signature]
             })
         });
 
@@ -158,31 +163,16 @@ export class SettingsAccountComponent implements OnInit {
             const formValue = this.accountForm.value;
             
             const payload = {
-                user: {
-                    id: formValue.user.id,
                     name: formValue.user.name,
                     email: formValue.user.email,
-                    status: formValue.user.status,
-                    avatar: formValue.user.avatar,
-                    role: formValue.user.role
-                },
-                usager: {
-                    _id: formValue.usager._id,
-                    profil_id: formValue.usager.profil_id,
+                    avatar: this.avatarPreview,
                     function: formValue.usager.function,
                     level_of_education: formValue.usager.level_of_education,
-                    matrimonial_status: formValue.usager.matrimonial_status
-                },
-                company: {
-                    _id: formValue.company._id,
-                    name: formValue.company.name,
-                    status: formValue.company.status,
-                    logo: formValue.company.logo,
-                    signature: formValue.company.signature
-                }
+                    matrimonial_status: formValue.usager.matrimonial_status,
+                    mobile_no: formValue.usager.mobile_no
             };
             console.log('payload :', payload)
-
+    
             this._userService.updateUser(this.userInfos.id, payload)
                 .pipe(
                     takeUntil(this._unsubscribeAll),
@@ -194,7 +184,6 @@ export class SettingsAccountComponent implements OnInit {
                 .subscribe({
                     next: () => {
                         this.toastr.success('Profile updated successfully');
-                        // Refresh user data
                         this._userService.getMe(this.userInfos.id)
                             .pipe(take(1))
                             .subscribe(() => {
@@ -206,6 +195,7 @@ export class SettingsAccountComponent implements OnInit {
             this.toastr.warning('Please fill all required fields correctly');
         }
     }
+    
 
     ngOnDestroy(): void {
         // Pass undefined as value when completing
@@ -225,28 +215,20 @@ export class SettingsAccountComponent implements OnInit {
         return errors;
     }
 
-    onFileSelected(event: any): void {
-        const file: File = event.target.files[0];
+    onFileSelected(event: Event) {
+        const file = (event.target as HTMLInputElement).files?.[0];
         if (file) {
-            // Vérifier si le fichier est bien une image
-            if (!file.type.startsWith('image/')) {
-                console.error("Le fichier sélectionné n'est pas une image.");
-                return;
-            }
-            Helper.uploadImage(file)
-                .then((base64Image) => {
-                    this.imageSrc = base64Image;
-                    this.accountForm.patchValue({ logo: file });
-                    this.accountForm.get('logo')?.updateValueAndValidity();
-                    // Gérer la représentation en base64 de l'image selon vos besoins
-                })
-                .catch((error) => {
-                    console.error(
-                        "Erreur lors de l'upload de l'image :",
-                        error
-                    );
-                    // Gérer l'erreur
-                });
+            this.selectedFile = file;
+    
+            // Générer un aperçu de l'image
+            const reader = new FileReader();
+            reader.onload = () => {
+                this.avatarPreview = reader.result;
+            };
+            reader.readAsDataURL(file);
+    
+            // Mettre à jour le champ avatar dans le formulaire
+            this.accountForm.get('user.avatar')?.setValue(file);
         }
     }
 
@@ -262,15 +244,12 @@ export class SettingsAccountComponent implements OnInit {
                 .then((base64Image) => {
                     this.signatureSrc = base64Image;
                     console.log(this.signatureSrc);
-
-                    // Gérer la représentation en base64 de l'image selon vos besoins
                 })
                 .catch((error) => {
                     console.error(
                         "Erreur lors de l'upload de l'image :",
                         error
                     );
-                    // Gérer l'erreur
                 });
         }
     }
