@@ -24,6 +24,9 @@ import { EffectsModule } from '@ngrx/effects';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { SignInEffects } from './state/sign-in/sign-in.effects';
 import { signInReducer } from './state/sign-in/sign-in.reducer';
+import { programReducer } from './state/programs/program.reducer';
+import { ProgramEffects } from './state/programs/program.effects';
+import { TranslocoModule } from '@ngneat/transloco';
 
 export const appConfig: ApplicationConfig = {
     providers: [
