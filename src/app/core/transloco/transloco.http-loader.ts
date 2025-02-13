@@ -10,7 +10,7 @@ export class TranslocoHttpLoader implements TranslocoLoader
      * Constructor
      */
     constructor(
-        private readonly _httpClient: HttpClient)
+        private _httpClient: HttpClient)
     {
     }
 

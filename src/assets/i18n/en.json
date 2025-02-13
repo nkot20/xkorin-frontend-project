@@ -1,12 +1,5 @@
 {
-    "ProjectComponent": {
-      "welcome-back": "Welcome back",
-      "total": "Total",
-      "assessments": "Assessments",
-      "points": "Points",
-      "last": "Last",
-      "average": "Average",
-      "index-evolution": "Index Evolution",
-      "select-curves": "Select curve(s)"
-    }
-  }
+    "welcome-back": "Welcome back",
+    "Project": "Project",
+    "Analytics": "Analytics"
+}

@@ -29,8 +29,6 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { FormsModule } from '@angular/forms';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
-import { TranslationService } from 'app/core/transloco/translation.service';
-import { AdvancedTranslationService } from 'app/core/transloco/advanced-translation.service';
 
 Chart.register(...registerables);
 
@@ -92,9 +90,7 @@ export class ProjectComponent implements OnInit, OnDestroy {
         private _userService: UserService,
         private _examService: ExamService,
         private _imprintService: ImprintService,
-        private cdr: ChangeDetectorRef,
-        private translationService: TranslationService,
-        private advancedTranslationService: AdvancedTranslationService
+        private cdr: ChangeDetectorRef
     ) {}
 
     // -----------------------------------------------------------------------------------------------------
@@ -130,12 +126,6 @@ export class ProjectComponent implements OnInit, OnDestroy {
         //         this.renderChartEvolution(this.infosDetails.evolution.indexValues, this.infosDetails.evolution.imprintsData);
         //         this.cdr.detectChanges();
         //     });
-
-        // Charger les traductions
-        this.translationService.loadTranslations(
-            this.translationService.getCurrentLang()
-        );
-        this.advancedTranslationService.watchComponentChanges('ProjectComponent');
     }
 
     // Method to display the evolution of the index
