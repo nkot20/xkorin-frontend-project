@@ -11,7 +11,7 @@ import {
     withPreloading,
 } from '@angular/router';
 import { provideFuse } from '@fuse';
-import { provideStore, StoreModule } from '@ngrx/store';
+import { StoreModule } from '@ngrx/store';
 import { appRoutes } from 'app/app.routes';
 import { provideAuth } from 'app/core/auth/auth.provider';
 import { provideIcons } from 'app/core/icons/icons.provider';
@@ -20,12 +20,10 @@ import { mockApiServices } from 'app/mock-api';
 import { provideToastr } from 'ngx-toastr';
 import { CategoryEffects } from './state/category/category.effects';
 import { categoryReducer } from './state/category/category.reducer';
-import { EffectsModule, provideEffects } from '@ngrx/effects';
-import { provideStoreDevtools, StoreDevtoolsModule } from '@ngrx/store-devtools';
+import { EffectsModule } from '@ngrx/effects';
+import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { SignInEffects } from './state/sign-in/sign-in.effects';
 import { signInReducer } from './state/sign-in/sign-in.reducer';
-import { programReducer } from './state/programs/program.reducer';
-import { ProgramEffects } from './state/programs/program.effects';
 
 export const appConfig: ApplicationConfig = {
     providers: [
@@ -44,16 +42,6 @@ export const appConfig: ApplicationConfig = {
         ),
         provideAnimations(),
         provideHttpClient(),
-        //Program configurations
-        
-        provideStore({
-            programs: programReducer
-        }),
-        provideEffects([ProgramEffects]),
-        provideStoreDevtools({
-            maxAge: 25,
-            logOnly: false
-        }),
         provideRouter(
             appRoutes,
             withPreloading(PreloadAllModules),

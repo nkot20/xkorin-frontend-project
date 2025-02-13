@@ -76,7 +76,7 @@ export const defaultNavigation: FuseNavigationItem[] = [
         role : UserRoles.INSTITUTION_ADMIN
     },
 
-   {
+   /* {
         id      : 'apps',
         title   : 'Applications',
         subtitle: 'Custom made application designs',
@@ -1194,7 +1194,7 @@ export const defaultNavigation: FuseNavigationItem[] = [
                 type : 'basic',
             },
         ],
-    },
+    },*/
 ];
 
 /*
