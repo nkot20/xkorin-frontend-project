@@ -3,7 +3,6 @@ import { initialDataResolver } from 'app/app.resolvers';
 import { AuthGuard } from 'app/core/auth/guards/auth.guard';
 import { NoAuthGuard } from 'app/core/auth/guards/noAuth.guard';
 import { LayoutComponent } from 'app/layout/layout.component';
-import { PROGRAMS_ROUTES } from './modules/admin/dashboards/programs/programs.routes';
 
 // @formatter:off
 /* eslint-disable max-len */
@@ -200,13 +199,6 @@ export const appRoutes: Route[] = [
                                 'app/modules/admin/dashboards/crypto/crypto.routes'
                             ),
                     },
-                    {
-                        path: 'programs',
-                        loadChildren: () =>
-                            import('./modules/admin/dashboards/programs/programs.routes').then(
-                              (m) => m.PROGRAMS_ROUTES
-                            ),
-                    },
                 ],
             },
 
@@ -283,6 +275,13 @@ export const appRoutes: Route[] = [
                         loadChildren: () =>
                             import(
                                 'app/modules/admin/pages/companies/companies.routes'
+                            ),
+                    },
+                    {
+                        path: 'programs',
+                        loadChildren: () =>
+                            import(
+                                'app/modules/admin/pages/programs/programs.routes'
                             ),
                     },
                     {
