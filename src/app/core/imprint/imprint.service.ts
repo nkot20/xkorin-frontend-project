@@ -20,7 +20,7 @@ export class ImprintService {
     private _infosImprintDetailsCompanyAssessment: ReplaySubject<any[]> =
         new ReplaySubject<any[]>();
     private _examDetails: ReplaySubject<any> = new ReplaySubject<any>();
-    currentProgramId$: any;
+    // currentProgramId$: ReplaySubject<any> = new ReplaySubject<any>();
 
     /**
      * Constructor
@@ -217,7 +217,7 @@ export class ImprintService {
             .get<any>(environment.api + '/imprint-program/' + programId)
             .pipe(
                 tap((response) => {
-                    this._imprintsValues.next(response);
+                    this._imprints.next(response);
                     console.log(response);
                 })
             );

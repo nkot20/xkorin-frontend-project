@@ -1,33 +1,3 @@
-<!-- <div class="p-6">
-    <h2 class="text-xl font-semibold mb-6">Votre parcours d'évaluation</h2>
-
-    <div class="space-y-4">
-        <div
-            *ngFor="let imprint of imprints$ | async"
-            class="flex items-center gap-4 p-4 rounded-lg border"
-            [style.borderColor]="imprint.color"
-        >
-            <div
-                class="w-8 h-8 rounded-full flex items-center justify-center text-white"
-                [style.backgroundColor]="imprint.color"
-            >
-                {{ imprint.number }}
-            </div>
-            <span class="font-medium">{{ imprint.name }}</span>
-        </div>
-    </div>
-
-    <div class="mt-8 flex justify-end">
-        <button
-            mat-flat-button
-            class="bg-xkorin-blue text-white"
-            (click)="closeModal()"
-        >
-            Compris
-        </button>
-    </div>
-</div> -->
-
 <div class="p-6 max-w-5xl">
     <!-- Header with close button -->
     <div class="flex justify-between items-center mb-8 pb-4 border-b">
@@ -39,7 +9,7 @@
 
     <div class="flex">
         <!-- Timeline Section -->
-        <div class="w-80 bg-gray-50 p-6 rounded-lg">
+        <div class="w-80 h-full bg-gray-50 p-6 rounded-lg">
             <div class="relative">
                 <!-- Vertical Line -->
                 <div
@@ -48,40 +18,51 @@
 
                 <!-- Imprints Timeline -->
                 <div class="space-y-20">
-                    <ng-container *ngFor="let n of [1, 2, 3, 4, 5]">
-                        <ng-container *ngFor="let imprint of imprints$ | async">
+                    <ng-container
+                        *ngFor="let imprint of imprintsSorted; let last = last"
+                    >
+                        <div
+                            *ngIf="imprint.imprintId"
+                            class="relative flex items-center"
+                        >
+                            <!-- Ligne verticale - ne pas afficher pour le dernier imprint -->
                             <div
-                                *ngIf="imprint.imprintId.number === n"
-                                class="relative flex items-center"
-                            >
-                                <!-- Vertical Line - ajout d'une condition pour ne pas l'afficher après le numéro 5 -->
-                                <div
-                                    *ngIf="n !== 5"
-                                    class="absolute left-4 -bottom-16 top-8 w-0.5 bg-gray-200"
-                                ></div>
+                                *ngIf="!last"
+                                class="absolute left-4 top-8 w-0.5 bg-gray-200"
+                            ></div>
 
-                                <div
-                                    [class]="
-                                        'w-8 h-8 rounded-full flex items-center justify-center text-white z-10 ' +
-                                        (imprint.imprintId.number === 1
-                                            ? 'bg-green-500'
-                                            : 'bg-gray-300')
-                                    "
-                                >
-                                    {{ imprint.imprintId.number }}
-                                </div>
-                                <span
-                                    [class]="
-                                        'ml-4 font-medium ' +
-                                        (imprint.imprintId.number === 1
-                                            ? 'text-green-500'
-                                            : 'text-gray-600')
-                                    "
-                                >
-                                    {{ imprint.imprintId.name }}
-                                </span>
+                            <div
+                                [class]="
+                                    'w-8 h-8 rounded-full flex items-center justify-center text-white z-10 ' +
+                                    (imprint.imprintId.number === 1
+                                        ? 'bg-green-500'
+                                        : 'bg-gray-300')
+                                "
+                                [ngClass]="{
+                                    'bg-blue-500':
+                                        imprint.imprintId._id ===
+                                        (activeImprint$ | async)?.imprintId?._id
+                                }"
+                            >
+                                {{ imprint.imprintId?.number }}
                             </div>
-                        </ng-container>
+
+                            <span
+                                [class]="
+                                    'ml-4 font-medium ' +
+                                    (imprint.imprintId?.number === 1
+                                        ? 'text-green-500'
+                                        : 'text-gray-600')
+                                "
+                                [ngClass]="{
+                                    'text-blue-500 font-bold':
+                                        imprint.imprintId._id ===
+                                        (activeImprint$ | async)?.imprintId?._id
+                                }"
+                            >
+                                {{ imprint.imprintId?.name }}
+                            </span>
+                        </div>
                     </ng-container>
                 </div>
             </div>

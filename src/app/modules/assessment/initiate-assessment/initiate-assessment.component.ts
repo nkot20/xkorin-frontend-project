@@ -105,6 +105,7 @@ export class InitiateAssessmentComponent {
                     this.programInfo = response;
                     // Sauvegarder l'ID du programme dès qu'on l'obtient
                     this.programService.setCurrentProgramId(response._id);
+                    console.log(response._id);
 
                     // Update form with program info
                     this.assessmentForm.patchValue({
@@ -147,14 +148,17 @@ export class InitiateAssessmentComponent {
             .createExam(examData)
             .pipe(finalize(() => (this.submitting = false)))
             .subscribe({
-                next: () => {
+                next: (exam) => {
+                    // Stocker l'examen dans le service partagé
+                    this.examService.exam = exam;
                     this.dialogRef.close(true);
+                    // Naviguer vers la page quiz
                     this.router.navigate(['/assessment/quiz']);
                 },
                 error: (error) => {
                     console.error('Create exam error:', error);
                     this.submitError =
-                        error.error?.message || 'an error occured. Try Again.';
+                        error.error?.message || 'An error occurred. Try Again.';
                 },
             });
     }

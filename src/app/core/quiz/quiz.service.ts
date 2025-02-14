@@ -1,11 +1,12 @@
 import { Injectable } from '@angular/core';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { BehaviorSubject, filter, Observable, switchMap, tap } from 'rxjs';
 import { MatDialog } from '@angular/material/dialog';
 import { Quiz, Question, Imprint, Variable, Child } from './quiz.types';
 import { Option } from '../option/option.types';
 import { ImprintService } from '../imprint/imprint.service';
 import { AssessmentJourneyModalComponent } from 'app/modules/assessment/assessment-journey-modal/assessment-journey-modal.component';
 import { AssessmentCongratulationsModalComponent } from 'app/modules/assessment/assessment-congratulations-modal/assessment-congratulations-modal.component';
+import { ProgramService } from '../program/program.service';
 
 @Injectable({
     providedIn: 'root',
@@ -18,16 +19,35 @@ export class QuizService {
      * Contains core initialization and state management functions
      */
     private _quiz = new BehaviorSubject<Quiz | null>(null);
-    private _options = new BehaviorSubject<Option[]>([
+
+    private _evaluationOptions: Option[] = [
+        { _id: '1', label: 'Extremely bad', value: 1 },
+        { _id: '2', label: 'Very bad', value: 2 },
+        { _id: '3', label: 'Bad', value: 3 },
+        { _id: '4', label: 'Neither good nor bad', value: 4 },
+        { _id: '5', label: 'I don’t know', value: 5 },
+        { _id: '6', label: 'I’m not concerned', value: 6 },
+        { _id: '7', label: 'Good', value: 7 },
+        { _id: '8', label: 'Very good', value: 8 },
+        { _id: '9', label: 'Outstanding', value: 9 },
+    ];
+
+    private _importanceOptions: Option[] = [
         { _id: '1', label: 'Absolutely unhelpful', value: 1 },
-        { _id: '2', label: 'Unnecessary', value: 2 },
-        { _id: '3', label: 'Not at all important', value: 3 },
-        { _id: '4', label: 'Not important', value: 4 },
-        { _id: '5', label: 'Neutral', value: 5 },
-        { _id: '6', label: 'Important', value: 6 },
-        { _id: '7', label: 'Very important', value: 7 },
-        { _id: '8', label: 'Extremely important', value: 8 },
-    ]);
+        { _id: '2', label: 'Not at all important', value: 2 },
+        { _id: '3', label: 'Not important', value: 3 },
+        { _id: '4', label: 'Neutral', value: 4 },
+        { _id: '5', label: 'Important', value: 5 },
+        { _id: '6', label: 'Very important', value: 6 },
+        { _id: '7', label: 'Extremely important', value: 7 },
+    ];
+
+    /**
+     * Récupère les options en fonction du `weighting` de la question actuelle
+     */
+    getOptionsByWeighting(weighting: boolean): Option[] {
+        return weighting ? this._importanceOptions : this._evaluationOptions;
+    }
 
     /**
      * Constructor for QuizService
@@ -36,7 +56,8 @@ export class QuizService {
      */
     constructor(
         private _imprintService: ImprintService,
-        private _dialog: MatDialog
+        private _dialog: MatDialog,
+        private programService: ProgramService
     ) {}
 
     /**
@@ -48,66 +69,97 @@ export class QuizService {
     }
 
     /**
-     * Observable getter for quiz options
-     * @returns Observable of available quiz options
-     */
-    get options$(): Observable<Option[]> {
-        return this._options.asObservable();
-    }
-
-    /**
      * Initialize the quiz with the first imprint and its questions
      * @param examId - ID of the current exam
      */
     initializeQuiz(examId: string): void {
-        this._imprintService.getImprints().subscribe((imprints: any[]) => {
-            if (imprints?.length) {
-                const firstImprint = imprints[0];
-                this._imprintService
-                    .getImprintsWithVariables(
-                        '66a4f56afdf0aad5017efe61',
-                        '663a05d5c986d59858066ea9'
-                    )
-                    .subscribe((data: any) => {
-                        const formattedVariables = data.variables.map(
-                            (item: any, index) => ({
-                                _id: item.variable._id,
-                                name: item.variable.name,
-                                label: item.variable.label,
-                                isAddedByCompany:
-                                    item.variable.isAddedByCompany,
-                                dafaultWeight: item.variable.dafaultWeight,
-                                isFactor: item.variable.isFactor,
-                                imprintId: item.variable.imprintId,
-                                children: item.children,
-                                progress: 0,
-                                // Expand first dimension by default
-                                isExpanded: index === 0,
-                            })
+        this.programService.currentProgramId$
+            .pipe(
+                tap((id) => console.log('Current Program ID:', id)),
+                filter((id) => !!id), // Vérifie que l'ID est valide
+                switchMap((id) => this._imprintService.getImprintsProgram(id)),
+                tap((imprints: any[]) => {
+                    if (imprints?.length) {
+                        // Trier les imprints par imprintId.number
+                        const sortedImprints = imprints.sort(
+                            (a, b) => a.imprintId.number - b.imprintId.number
                         );
+                        console.log('Sorted Imprints:', sortedImprints);
+                        const firstImprint = sortedImprints[0];
 
                         const quiz: Quiz = {
-                            currentImprint: {
-                                ...firstImprint,
-                                progress: 0,
-                                status: 'in-progress',
-                                isExpanded: true,
-
-                                variables: formattedVariables,
-                            },
-                            currentVariable: formattedVariables[0],
-                            currentChild: formattedVariables[0]?.children[0],
+                            currentImprint: null, // Temporaire, remplacé par loadImprint
+                            currentVariable: null,
+                            currentChild: null,
                             currentQuestionIndex: 0,
-
-                            allImprints: imprints,
+                            allImprints: sortedImprints,
                         };
-                        this.initializeVariableStatuses(quiz);
 
-                        this._quiz.next(quiz);
-                        this.showJourneyModal();
-                    });
-            }
-        });
+                        // Charger le premier imprint avec la fonction loadImprint
+                        this.loadImprint(quiz, firstImprint, true);
+                    }
+                })
+            )
+            .subscribe();
+    }
+
+    /**
+     * Charge un imprint et met à jour le quiz
+     * @param quiz - État actuel du quiz
+     * @param imprint - L'empreinte à charger
+     * @param isFirstImprint - Si c'est le premier imprint (permet de gérer différemment l'initialisation)
+     */
+    private loadImprint(
+        quiz: any,
+        imprint: any,
+        isFirstImprint: boolean
+    ): void {
+        console.log('Loading imprint:', imprint);
+        //  Utilisation de cast pour accéder à imprintId._id si elle existe, sinon on prend imprint._id
+        const imprintIdParam = (imprint as any).imprintId
+            ? (imprint as any).imprintId._id
+            : imprint._id;
+        this._imprintService
+            .getImprintsWithVariables(
+                '66a4f56afdf0aad5017efe61',
+                imprintIdParam
+            )
+            .subscribe((data: any) => {
+                // Assurer que la première dimension est toujours expand
+                const formattedVariables = data.variables.map(
+                    (item: any, index) => ({
+                        _id: item.variable._id,
+                        name: item.variable.name,
+                        label: item.variable.label,
+                        isAddedByCompany: item.variable.isAddedByCompany,
+                        dafaultWeight: item.variable.dafaultWeight,
+                        isFactor: item.variable.isFactor,
+                        imprintId: item.variable.imprintId,
+                        children: item.children,
+                        progress: 0,
+                        isExpanded: index === 0, // Expand la première dimension
+                    })
+                );
+
+                quiz.currentImprint = {
+                    ...imprint,
+                    progress: 0,
+                    status: 'in-progress',
+                    isExpanded: true,
+                    variables: formattedVariables,
+                };
+
+                quiz.currentVariable = formattedVariables[0];
+                quiz.currentChild = formattedVariables[0]?.children[0];
+                quiz.currentQuestionIndex = 0;
+
+                this._quiz.next(quiz);
+
+                // Afficher le modal du parcours seulement si ce n'est pas le premier imprint
+                if (isFirstImprint) {
+                    // this.showJourneyModal();
+                }
+            });
     }
 
     /**
@@ -165,15 +217,31 @@ export class QuizService {
         ) {
             this.showCongratulationsModal(Math.floor(Math.random() * 100));
 
-            quiz.currentVariable.isExpanded = false;
+            // Fermer l'ancienne dimension
+            const previousVariable = quiz.currentVariable;
+            previousVariable.isExpanded = false; // Ferme la dimension actuelle
+
+            // Passer à la dimension suivante
             quiz.currentVariable =
                 quiz.currentImprint.variables![currentVarIndex + 1];
+
+            // Expander la nouvelle dimension
+            quiz.currentVariable.isExpanded = true;
+
+            // Sélectionner la première variable de cette nouvelle dimension
             quiz.currentChild = quiz.currentVariable.children[0];
+
+            // Réinitialiser l'index des questions
             quiz.currentQuestionIndex = 0;
+
+            // Mettre à jour l'état du quiz
             this._quiz.next(quiz);
+
+            // show journey modal
+
             return;
         }
-
+        this.showJourneyModal();
         this.navigateToNextImprint(quiz);
     }
 
@@ -207,32 +275,16 @@ export class QuizService {
      * Navigate to the next imprint in the sequence
      * @param quiz - Current quiz state
      */
-    private navigateToNextImprint(quiz: Quiz): void {
+    private navigateToNextImprint(quiz: any): void {
         const currentImprintIndex = quiz.allImprints.findIndex(
-            (imp) => imp._id === quiz.currentImprint._id
+            (imp) => imp.imprintId._id === quiz.currentImprint.imprintId._id
         );
 
         if (currentImprintIndex < quiz.allImprints.length - 1) {
             const nextImprint = quiz.allImprints[currentImprintIndex + 1];
-            this._imprintService
-                .getImprintsWithVariables(
-                    '66a4f56afdf0aad5017efe61',
-                    nextImprint._id
-                )
-                .subscribe((data: any) => {
-                    quiz.currentImprint = {
-                        ...nextImprint,
-                        progress: 0,
-                        status: 'in-progress',
-                        isExpanded: true,
-                        variables: data.variables,
-                    };
-                    quiz.currentVariable = data.variables[0];
-                    quiz.currentChild = data.variables[0].children[0];
-                    quiz.currentQuestionIndex = 0;
-                    this._quiz.next(quiz);
-                    this.showJourneyModal();
-                });
+
+            // Charger le nouvel imprint avec la fonction factorisée
+            this.loadImprint(quiz, nextImprint, false);
         }
     }
 

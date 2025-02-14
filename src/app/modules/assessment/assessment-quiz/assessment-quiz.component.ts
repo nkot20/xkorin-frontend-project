@@ -16,6 +16,10 @@ import {
 } from 'app/core/quiz/quiz.types';
 import { Option } from 'app/core/option/option.types';
 import { QuizService } from 'app/core/quiz/quiz.service';
+import { AssessmentJourneyModalComponent } from '../assessment-journey-modal/assessment-journey-modal.component';
+import { MatDialog } from '@angular/material/dialog';
+import { ExamService } from 'app/core/exam/exam.service';
+import { Exam } from 'app/core/exam/exam.types';
 
 @Component({
     selector: 'app-assessment-quiz',
@@ -40,15 +44,18 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
     private _unsubscribeAll: Subject<void> = new Subject<void>();
     quiz!: Quiz;
     options: Option[] = [];
+    leftOptions: Option[] = [];
+    middleOptions: Option[] = [];
+    rightOptions: Option[] = [];
 
     /**
      * Assessment information object containing business details
      */
     assessmentInfo = {
-        business: 'Tech Sarl',
-        objective: 'Financing',
-        institution: 'APME',
-        program: 'TPE Support',
+        business: 'company',
+        objective: '',
+        institution: '',
+        program: '',
     };
 
     /**
@@ -58,7 +65,9 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
      */
     constructor(
         private _quizService: QuizService,
-        private _snackBar: MatSnackBar
+        private _snackBar: MatSnackBar,
+        private _dialog: MatDialog,
+        private examService: ExamService
     ) {}
 
     /**
@@ -73,26 +82,45 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
      * Sets up subscriptions and initializes the quiz
      */
     ngOnInit(): void {
+        // S'abonner à l'examen stocké dans le service
+        this.examService.exam$.subscribe((exam: Exam) => {
+            if (exam) {
+                this.assessmentInfo.objective = exam.aim;
+                this.assessmentInfo.institution = 'APME';
+                this.assessmentInfo.program = 'TPE Support';
+            }
+        });
         this._quizService.quiz$
             .pipe(takeUntil(this._unsubscribeAll))
             .subscribe((quiz) => {
                 if (quiz) {
                     this.quiz = quiz;
+                    const currentQuestion = this.getCurrentQuestion();
+                    if (currentQuestion) {
+                        this.options = this._quizService.getOptionsByWeighting(
+                            currentQuestion.weighting
+                        );
+                        // Organisation des options en groupes pour l'affichage
+                        this.leftOptions = this.options.slice(0, 3);
+                        this.middleOptions = this.options.slice(3, 6);
+                        this.rightOptions = this.options.slice(6);
+                    }
                 }
             });
 
-        this._quizService.options$
-            .pipe(takeUntil(this._unsubscribeAll))
-            .subscribe((options) => {
-                if (options?.length) {
-                    this.options = options;
-                }
-            });
+        // this._quizService.options$
+        //     .pipe(takeUntil(this._unsubscribeAll))
+        //     .subscribe((options) => {
+        //         if (options?.length) {
+        //             this.options = options;
+        //         }
+        //     });
 
         this._quizService.initializeQuiz('someExamId');
 
         if (this.quiz?.currentImprint?.variables?.length) {
             this.quiz.currentVariable = this.quiz.currentImprint.variables[0];
+            this.showJourneyModal();
             console.log(
                 'Initialisation de la variable actuelle:',
                 this.quiz.currentVariable
@@ -332,10 +360,6 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
         }
     }
 
-    private hasAnsweredQuestions(variable: any): boolean {
-        if (!this.quiz?.currentChild?.questions) return false;
-        return this.quiz.currentChild.questions.some((q) => q.selectedOption);
-    }
     /**
      * Get the icon class based on variable status
      * @param variable - Variable to get icon class for
@@ -467,5 +491,15 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
      */
     toggleDimension(dimension: Variable): void {
         this._quizService.toggleDimension(dimension);
+    }
+
+    private showJourneyModal(): void {
+        setTimeout(() => {
+            this._dialog.open(AssessmentJourneyModalComponent, {
+                width: '1050px',
+                height: '700px',
+                disableClose: true,
+            });
+        }, 5000);
     }
 }

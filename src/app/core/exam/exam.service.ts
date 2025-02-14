@@ -112,12 +112,19 @@ export class ExamService {
     }
 
     /**
-     * Get person's exams
-     * @param personId - ID of the person
+     * Get usager's exams
+     * @param usagerId - ID of the usager
      */
-    getPersonExam(personId): Observable<any[]> {
+    getPersonExam(usagerId): Observable<any[]> {
         return this._httpClient
-            .get<any[]>(environment.api + this.pathExam + '/' + personId)
+            .get<any[]>(
+                environment.api +
+                    this.pathExam +
+                    '/' +
+                    usagerId +
+                    '/' +
+                    'usager'
+            )
             .pipe(
                 tap((response) => {
                     this._exams.next(response);

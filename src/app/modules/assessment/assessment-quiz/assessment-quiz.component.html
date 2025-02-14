@@ -212,10 +212,10 @@
                     <!-- Header and Progress -->
                     <div class="mb-8">
                         <h2
-                            [style.color]="quiz.currentImprint.color"
+                            [style.color]="quiz.currentImprint.imprintId.color"
                             class="text-xl font-medium mb-4"
                         >
-                            {{ quiz.currentImprint.name }}
+                            {{ quiz.currentImprint.imprintId.name }}
                         </h2>
                         <div
                             class="relative h-2 bg-gray-100 rounded-full mr-12"
@@ -224,13 +224,13 @@
                                 class="absolute h-full rounded-full transition-all duration-300"
                                 [style.width]="getProgressBarWidth()"
                                 [style.background-color]="
-                                    quiz.currentImprint.color
+                                    quiz.currentImprint.imprintId.color
                                 "
                             ></div>
                             <span
                                 class="absolute -right-12 -top-2 text-gray-600"
                             >
-                                {{ quiz.currentImprint.progress }}%
+                                {{ quiz.currentImprint.progress.toFixed(0) }}%
                             </span>
                         </div>
                     </div>
@@ -242,8 +242,16 @@
                                 quiz.currentVariable?.name
                             }}</span>
                             <span class="text-gray-400 mx-2">></span>
-                            <span [style.color]="quiz.currentImprint.color">
-                                {{ quiz.currentChild?.name }}
+                            <span
+                                [style.color]="
+                                    quiz.currentImprint.imprintId.color
+                                "
+                            >
+                                {{
+                                    quiz.currentVariable?.isImportanceStep
+                                        ? "Importance"
+                                        : quiz.currentChild?.name
+                                }}
                             </span>
                         </div>
                         <button
@@ -264,9 +272,22 @@
                     >
                         <!-- Question Header -->
                         <div class="text-gray-500 mb-2 pb-2">
-                            Question {{ quiz.currentQuestionIndex + 1 }}/{{
-                                getTotalQuestions()
-                            }}
+                            <ng-container
+                                *ngIf="quiz.currentVariable?.isImportanceStep"
+                            >
+                                Question {{ quiz.currentQuestionIndex + 1 }}/{{
+                                    quiz.currentVariable.importanceQuestions
+                                        ?.length
+                                }}
+                                (Importance)
+                            </ng-container>
+                            <ng-container
+                                *ngIf="!quiz.currentVariable?.isImportanceStep"
+                            >
+                                Question {{ quiz.currentQuestionIndex + 1 }}/{{
+                                    getTotalQuestions()
+                                }}
+                            </ng-container>
                         </div>
                         <!-- Question Section -->
                         <div class="text-lg mb-6">
@@ -277,12 +298,119 @@
                         <div
                             class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
                         >
+                            <div
+                                *ngFor="let option of leftOptions"
+                                class="option"
+                            >
+                                <button
+                                    class="flex items-center justify-center gap-3 p-3 w-full h-10 rounded-lg border transition-colors text-left hover:border-[#324894]"
+                                    [style.borderColor]="
+                                        isOptionSelected(option)
+                                            ? quiz?.currentImprint?.imprintId
+                                                  ?.color
+                                            : ''
+                                    "
+                                    (click)="selectOption(option)"
+                                >
+                                    <svg
+                                        class="w-5 h-5"
+                                        [style.color]="
+                                            isOptionSelected(option)
+                                                ? quiz?.currentImprint
+                                                      ?.imprintId?.color
+                                                : '#D1D5DB'
+                                        "
+                                        viewBox="0 0 24 24"
+                                    >
+                                        <path
+                                            fill="currentColor"
+                                            d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-8-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"
+                                        />
+                                    </svg>
+                                    <span class="truncate">{{
+                                        option.label
+                                    }}</span>
+                                </button>
+                            </div>
+                            <div
+                                *ngFor="let option of middleOptions"
+                                class="option"
+                            >
+                                <button
+                                    class="flex items-center justify-center gap-3 p-3 w-full h-10 rounded-lg border transition-colors text-left hover:border-[#324894]"
+                                    [style.borderColor]="
+                                        isOptionSelected(option)
+                                            ? quiz?.currentImprint?.imprintId
+                                                  ?.color
+                                            : ''
+                                    "
+                                    (click)="selectOption(option)"
+                                >
+                                    <svg
+                                        class="w-5 h-5"
+                                        [style.color]="
+                                            isOptionSelected(option)
+                                                ? quiz?.currentImprint
+                                                      ?.imprintId?.color
+                                                : '#D1D5DB'
+                                        "
+                                        viewBox="0 0 24 24"
+                                    >
+                                        <path
+                                            fill="currentColor"
+                                            d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-8-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"
+                                        />
+                                    </svg>
+                                    <span class="truncate">{{
+                                        option.label
+                                    }}</span>
+                                </button>
+                            </div>
+                            <div
+                                *ngFor="let option of rightOptions"
+                                class="option"
+                            >
+                                <button
+                                    class="flex items-center justify-center gap-3 p-3 w-full h-10 rounded-lg border transition-colors text-left hover:border-[#324894]"
+                                    [style.borderColor]="
+                                        isOptionSelected(option)
+                                            ? quiz?.currentImprint?.imprintId
+                                                  ?.color
+                                            : ''
+                                    "
+                                    (click)="selectOption(option)"
+                                >
+                                    <svg
+                                        class="w-5 h-5"
+                                        [style.color]="
+                                            isOptionSelected(option)
+                                                ? quiz?.currentImprint
+                                                      ?.imprintId?.color
+                                                : '#D1D5DB'
+                                        "
+                                        viewBox="0 0 24 24"
+                                    >
+                                        <path
+                                            fill="currentColor"
+                                            d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-8-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"
+                                        />
+                                    </svg>
+                                    <span class="truncate">{{
+                                        option.label
+                                    }}</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- <div
+                            class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
+                        >
                             <button
                                 *ngFor="let option of options"
                                 class="flex items-center gap-3 p-3 rounded-lg border transition-colors text-left hover:border-[#324894]"
                                 [style.borderColor]="
                                     isOptionSelected(option)
-                                        ? quiz.currentImprint.color
+                                        ? quiz.currentImprint.imprintId.color
                                         : ''
                                 "
                                 (click)="selectOption(option)"
@@ -291,7 +419,8 @@
                                     class="w-5 h-5"
                                     [style.color]="
                                         isOptionSelected(option)
-                                            ? quiz.currentImprint.color
+                                            ? quiz.currentImprint.imprintId
+                                                  .color
                                             : '#D1D5DB'
                                     "
                                     viewBox="0 0 24 24"
@@ -303,7 +432,7 @@
                                 </svg>
                                 <span class="truncate">{{ option.label }}</span>
                             </button>
-                        </div>
+                        </div> -->
                     </div>
 
                     <!-- Navigation Buttons -->
@@ -316,7 +445,9 @@
                                     quiz.currentQuestionIndex === 0
                                 "
                                 class="px-6 py-2 border border-1 rounded-lg hover:bg-gray-50"
-                                [style.borderColor]="quiz.currentImprint.color"
+                                [style.borderColor]="
+                                    quiz.currentImprint.imprintId.color
+                                "
                             >
                                 Previous
                             </button>
@@ -326,7 +457,7 @@
                                 [class.opacity-50]="!canNavigateNext()"
                                 class="px-10 py-2 text-white rounded-lg hover:opacity-90"
                                 [style.backgroundColor]="
-                                    quiz.currentImprint.color
+                                    quiz.currentImprint.imprintId.color
                                 "
                             >
                                 Next

@@ -6,7 +6,7 @@ import { MatTableModule } from '@angular/material/table';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { Router } from '@angular/router';
-import { BehaviorSubject, delay, Observable, of } from 'rxjs';
+import { BehaviorSubject, delay, map, Observable, of } from 'rxjs';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { EmptyAssessmentComponent } from '../empty-assessment/empty-assessment.component';
 import { InitiateAssessmentComponent } from '../initiate-assessment/initiate-assessment.component';
@@ -88,45 +88,72 @@ export class AssessmentListComponent {
 
     ngOnInit() {
         // Simuler un chargement avec les données mockées
-        this.loadMockAssessments();
+        // this.loadMockAssessments();
+        this.loadAssessments('679917d59a6df9f8e491f65e');
     }
 
-    loadMockAssessments() {
-        this.stateSubject.next({ ...this.stateSubject.value, loading: true });
+    // loadMockAssessments() {
+    //     this.stateSubject.next({ ...this.stateSubject.value, loading: true });
 
-        // Simuler un délai de chargement de 1 seconde
-        of(mockAssessments)
-            .pipe(delay(1000))
-            .subscribe((data) => {
-                this.stateSubject.next({
-                    loading: false,
-                    data: data,
-                    error: null,
-                });
-            });
-    }
+    //     // Simuler un délai de chargement de 1 seconde
+    //     of(mockAssessments)
+    //         .pipe(delay(1000))
+    //         .subscribe((data) => {
+    //             this.stateSubject.next({
+    //                 loading: false,
+    //                 data: data,
+    //                 error: null,
+    //             });
+    //         });
+    // }
 
     // Quand l'API sera prête, décommenter cette méthode
-    // loadAssessments(personId: string) {
-    //   this.stateSubject.next({ ...this.stateSubject.value, loading: true });
-    //   this.examService.getPersonExam(personId).subscribe({
-    //     next: (data) => {
-    //       this.stateSubject.next({
-    //         loading: false,
-    //         data: data,
-    //         error: null
-    //       });
-    //     },
-    //     error: (error) => {
-    //       console.error('Error loading assessments:', error);
-    //       this.stateSubject.next({
-    //         loading: false,
-    //         data: [],
-    //         error: 'Failed to load assessments. Please try again later.'
-    //       });
-    //     }
-    //   });
-    // }
+    loadAssessments(usagerId: string) {
+        // Indique le début du chargement
+        this.stateSubject.next({ ...this.stateSubject.value, loading: true });
+
+        this.examService
+            .getPersonExam(usagerId)
+            .pipe(
+                map((data: any[]) => {
+                    return data.map((item) => {
+                        return {
+                            id: item.exam._id,
+                            date: item.exam.createdAt, // Vous pouvez formater la date ici si nécessaire
+                            objective: item.exam.aim,
+                            institution: item.institution.name,
+                            program: item.program.name,
+                            // Exemple de logique pour définir status et progress (adaptable selon vos règles métier)
+                            status: item.exam.audited
+                                ? 'Completed'
+                                : 'Not Started',
+                            progress: item.exam.audited ? 100 : 0,
+                        } as Assessment;
+                    });
+                })
+            )
+            .subscribe({
+                next: (assessments: Assessment[]) => {
+                    this.stateSubject.next({
+                        loading: false,
+                        data: assessments,
+                        error: null,
+                    });
+                },
+                error: (error) => {
+                    console.error('Error loading assessments:', error);
+                    // Récupérer le message d'erreur fourni par le service, sinon utiliser un message par défaut
+                    const errorMessage =
+                        error?.error?.message ||
+                        'Failed to load assessments. Please try again later.';
+                    this.stateSubject.next({
+                        loading: false,
+                        data: [],
+                        error: errorMessage,
+                    });
+                },
+            });
+    }
 
     startAssessment(assessment: Assessment) {
         this.router.navigate(['/assessment/quiz', assessment.id]);
