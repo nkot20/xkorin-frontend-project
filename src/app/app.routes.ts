@@ -1,6 +1,10 @@
 import { Route } from '@angular/router';
 import { initialDataResolver } from 'app/app.resolvers';
 import { AuthGuard } from 'app/core/auth/guards/auth.guard';
+import { ProgramGuard } from 'app/core/program/guards/program.guard';
+import { ListProgramComponent } from 'app/modules/program/list-program/list-program.component';
+import { EmptyProgramComponent } from 'app/modules/program/empty-program/empty-program.component';
+import { CreateProgramComponent } from 'app/modules/program/create-program/create-program.component';
 import { NoAuthGuard } from 'app/core/auth/guards/noAuth.guard';
 import { LayoutComponent } from 'app/layout/layout.component';
 import { PROGRAMS_ROUTES } from './modules/admin/dashboards/programs/programs.routes';
@@ -602,4 +606,26 @@ export const appRoutes: Route[] = [
             { path: '**', redirectTo: '404-not-found' },
         ],
     },
+
+    // Program routes
+    {
+        path: 'programs',
+        children: [
+            {
+                path: '',
+                loadChildren: () => import('app/modules/program/list-program/list-program.routes')
+                    .then(m => m.default)
+            },
+            {
+                path: 'no-programs',
+                loadChildren: () => import('app/modules/program/empty-program/empty-program.routes')
+                    .then(m => m.EmptyProgramRoutes)
+            },
+            {
+                path: 'create-programs',
+                loadChildren: () => import('app/modules/program/create-program/create-program.routes')
+                    .then(m => m.CreateProgramRoutes)
+            }
+        ]
+    }
 ];

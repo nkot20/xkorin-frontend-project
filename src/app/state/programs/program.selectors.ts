@@ -1,30 +1,48 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { ProgramState } from './program.reducer';
 
-// Sélecteur de base pour l'état des programmes
+// Select global state of programs
 export const selectProgramState = createFeatureSelector<ProgramState>('programs');
 
-// Sélectionne tous les programmes
+// Select all the programs
 export const selectAllPrograms = createSelector(
   selectProgramState,
   state => state.programs
 );
 
-// Sélectionne l'état de chargement
+// Select state of the loading
 export const selectProgramsLoading = createSelector(
   selectProgramState,
-  (state: ProgramState) => state.loading
+  state => state.loading
 );
 
-// Sélectionne les erreurs
+// Select errors
 export const selectProgramsError = createSelector(
   selectProgramState,
-  (state: ProgramState) => state.error
+  state => state.error
 );
 
-
-// Vérifie s'il y a des programmes
+// Verifie if we have program
 export const selectHasPrograms = createSelector(
   selectAllPrograms,
   programs => programs.length > 0
+);
+
+// Select actives filters 
+export const selectProgramFilters = createSelector(
+  selectProgramState,
+  state => state.filters
+);
+
+// Select programs filtered
+export const selectFilteredPrograms = createSelector(
+  selectAllPrograms,
+  selectProgramFilters,
+  (programs, filters) => {
+    return programs.filter(program =>
+      program.name.toLowerCase().includes(filters.search.toLowerCase()) &&
+      program.status === filters.status &&
+      program.aim.includes(filters.objective)
+    );
+  }
 );

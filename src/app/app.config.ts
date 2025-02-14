@@ -38,10 +38,11 @@ export const appConfig: ApplicationConfig = {
             StoreModule.forRoot({
                 category: categoryReducer,
                 signIn: signInReducer,
+                program: programReducer
             }),
 
             StoreDevtoolsModule.instrument(),
-            EffectsModule.forRoot([CategoryEffects, SignInEffects])
+            EffectsModule.forRoot([CategoryEffects, SignInEffects, ProgramEffects])
         ),
         provideAnimations(),
         provideHttpClient(),

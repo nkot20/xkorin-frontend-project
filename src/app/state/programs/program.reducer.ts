@@ -2,24 +2,25 @@ import { createReducer, on } from '@ngrx/store';
 import { Program } from '../../core/program/program.types';
 import * as ProgramActions from './program.actions';
 
-// Interface définissant la structure de l'état
 export interface ProgramState {
-  programs: Program[];     // Liste des programmes
-  loading: boolean;        // Indicateur de chargement
-  error: any;             // Stockage des erreurs}
+  programs: Program[];
+  loading: boolean;
+  error: any;
+  filters: { search: string; objective: string; status: string };
 }
 
-// État initial
+// Initial state
 export const initialState: ProgramState = {
   programs: [],
   loading: false,
-  error: null
+  error: null,
+  filters: { search: '', objective: '', status: '' }
 };
 
-// Reducer avec gestion des différentes actions
+// Reducer
 export const programReducer = createReducer(
   initialState,
-  on(ProgramActions.loadPrograms, (state) => ({
+  on(ProgramActions.loadPrograms, state => ({
     ...state,
     loading: true,
     error: null
@@ -33,5 +34,9 @@ export const programReducer = createReducer(
     ...state,
     error,
     loading: false
+  })),
+  on(ProgramActions.applyFilters, (state, { filters }) => ({
+    ...state,
+    filters
   }))
 );
