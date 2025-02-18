@@ -1,80 +1,94 @@
-.dashboard {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 16px;
-    padding: 16px;
-}
-
-.stat-card {
-    width: 150px;
-    padding: 16px;
-    text-align: center;
-    background-color: #f9f9f9;
-}
-
-.stat-header {
-    font-size: 24px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-}
-
-.stat-footer {
-    font-size: 14px;
-    color: #666;
-}
-
-.stat-card {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    padding: 16px;
-    background-color: #f9f9f9;
-    border-radius: 8px;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-}
-
-.chart-card {
-    padding: 16px;
-    background-color: #f9f9f9;
-    border-radius: 8px;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-}
-
-.canvas-container {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 200px;
-}
-
-.mat-card {
-    background-color: #ffffff;
-    border-radius: 10px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+:host {
+    display: block;
+    width: 100%;
+    height: 100%;
 }
 
 .mat-icon {
-    font-size: 24px;
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+    line-height: 20px;
+    
+    &.text-sm {
+        font-size: 16px;
+        width: 16px;
+        height: 16px;
+        line-height: 16px;
+    }
 }
 
-.text-blue-500 {
-    color: #38bdf8;
+// Styles pour les barres de progression
+.bg-gray-200 {
+    transition: all 0.3s ease;
 }
 
-.text-red-500 {
-    color: #ef4444;
+// Animation pour les cartes
+.mat-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    
+    &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    }
 }
 
-.text-green-500 {
-    color: #22c55e;
+// Style pour les badges d'évolution
+.bg-green-100, .bg-red-100 {
+    transition: all 0.3s ease;
+    
+    &:hover {
+        transform: scale(1.05);
+    }
 }
 
-.bg-blue-50 {
-    background-color: #ebf8ff;
+// Style pour la pagination
+.rounded-full {
+    cursor: pointer;
+    transition: all 0.2s ease;
+    
+    &:hover:not(.bg-blue-500) {
+        background-color: rgba(0, 0, 0, 0.1);
+    }
 }
 
-.bg-red-50 {
-    background-color: #fef2f2;
+//For the cursor
+.p-4.border-t.relative {
+   position: relative;
+}
+  
+.avatar-cursor {
+    position: absolute;
+    width: 48px;
+    height: 48px;
+    transition: transform 0.05s linear;
+    pointer-events: none;
+}
+
+img {
+    position: absolute;
+    width: 48px;
+    height: 48px;
+    transition: transform 0.05s linear;
+    pointer-events: none; /* Permet d'interagir avec le graphique */
+}
+  
+  
+
+#chartLogo {
+   transition: transform 0.1s linear;
+}
+
+
+  
+// Responsive styles
+@media (max-width: 768px) {
+    .grid-cols-2 {
+        grid-template-columns: 1fr;
+    }
+    
+    .border-r {
+        border-right: none;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+    }
 }
