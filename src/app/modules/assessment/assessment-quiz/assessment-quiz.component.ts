@@ -47,16 +47,20 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
     leftOptions: Option[] = [];
     middleOptions: Option[] = [];
     rightOptions: Option[] = [];
+    protected readonly Math = Math;
 
     /**
      * Assessment information object containing business details
      */
     assessmentInfo = {
+        _id: '',
         business: 'company',
         objective: '',
         institution: '',
         program: '',
     };
+
+    private hasShownModal = false;
 
     /**
      * Component constructor
@@ -82,14 +86,19 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
      * Sets up subscriptions and initializes the quiz
      */
     ngOnInit(): void {
-        // S'abonner à l'examen stocké dans le service
+        // Charger l'examen depuis le stockage local
+        this.examService.loadExamFromStorage();
+
+        // S'abonner aux changements d'examen
         this.examService.exam$.subscribe((exam: Exam) => {
             if (exam) {
+                this.assessmentInfo._id = exam._id;
                 this.assessmentInfo.objective = exam.aim;
                 this.assessmentInfo.institution = 'APME';
                 this.assessmentInfo.program = 'TPE Support';
             }
         });
+
         this._quizService.quiz$
             .pipe(takeUntil(this._unsubscribeAll))
             .subscribe((quiz) => {
@@ -100,32 +109,30 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
                         this.options = this._quizService.getOptionsByWeighting(
                             currentQuestion.weighting
                         );
-                        // Organisation des options en groupes pour l'affichage
-                        this.leftOptions = this.options.slice(0, 3);
-                        this.middleOptions = this.options.slice(3, 6);
-                        this.rightOptions = this.options.slice(6);
+                        // Organisation des options en groupes selon leur position
+                        this.leftOptions = this.options.filter(
+                            (opt) => opt.position === 'left'
+                        );
+                        this.middleOptions = this.options.filter(
+                            (opt) => opt.position === 'center'
+                        );
+                        this.rightOptions = this.options.filter(
+                            (opt) => opt.position === 'right'
+                        );
+                    }
+
+                    // Ouvrir le modal uniquement si on ne l'a pas déjà fait et que le quiz a des variables
+                    if (
+                        !this.hasShownModal &&
+                        quiz.currentImprint?.variables?.length
+                    ) {
+                        this.hasShownModal = true;
+                        this.showJourneyModal();
                     }
                 }
             });
 
-        // this._quizService.options$
-        //     .pipe(takeUntil(this._unsubscribeAll))
-        //     .subscribe((options) => {
-        //         if (options?.length) {
-        //             this.options = options;
-        //         }
-        //     });
-
         this._quizService.initializeQuiz('someExamId');
-
-        if (this.quiz?.currentImprint?.variables?.length) {
-            this.quiz.currentVariable = this.quiz.currentImprint.variables[0];
-            this.showJourneyModal();
-            console.log(
-                'Initialisation de la variable actuelle:',
-                this.quiz.currentVariable
-            );
-        }
     }
 
     /**
@@ -494,12 +501,60 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
     }
 
     private showJourneyModal(): void {
+        console.log('Opening journey modal...');
+        // Show modal after a short delay to ensure data is loaded
         setTimeout(() => {
+            console.log('Opening modal now');
             this._dialog.open(AssessmentJourneyModalComponent, {
                 width: '1050px',
                 height: '700px',
                 disableClose: true,
             });
-        }, 5000);
+        }, 1000);
+    }
+    // new
+
+    /**
+     * Vérifie si nous sommes actuellement dans la section importance d'une dimension
+     */
+    isImportanceSection(): boolean {
+        return this.quiz?.currentChild?._id === 'importance_section';
+    }
+
+    /**
+     * Obtient le titre de la section actuelle
+     */
+    getCurrentSectionTitle(): string {
+        if (this.isImportanceSection()) {
+            return `${this.quiz.currentVariable.name} - Importance`;
+        }
+        return this.quiz?.currentChild?.name || '';
+    }
+
+    /**
+     * Vérifie si une variable a complété sa section importance
+     */
+    hasCompletedImportance(variable: Variable): boolean {
+        return (variable.importanceProgress || 0) === 100;
+    }
+
+    /**
+     * Obtient la classe CSS pour la section importance d'une variable
+     */
+    getImportanceSectionClass(variable: Variable): string {
+        if (!variable.importanceQuestions?.length) return 'hidden';
+
+        if (
+            this.isImportanceSection() &&
+            this.quiz.currentVariable._id === variable._id
+        ) {
+            return 'bg-blue-100 border-l-4 border-blue-500 w-full';
+        }
+
+        if (this.hasCompletedImportance(variable)) {
+            return 'bg-green-200 w-full';
+        }
+
+        return 'bg-white text-gray-300 w-full';
     }
 }

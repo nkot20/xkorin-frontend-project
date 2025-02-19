@@ -9,7 +9,7 @@ import { Option } from './option.types';
     providedIn: 'root',
 })
 export class OptionService {
-    pathOption = '/option';
+    pathOption = 'option';
 
     private _optionsImportant: ReplaySubject<Option[]> = new ReplaySubject<
         Option[]
@@ -31,9 +31,9 @@ export class OptionService {
         return this._optionsNotImportant.asObservable();
     }
 
-    getOptions(isoCode): Observable<any> {
+    getOptions(): Observable<any> {
         return this._httpClient
-            .get<any>(environment.api + this.pathOption + '/' + isoCode)
+            .get<any>(environment.api + this.pathOption + '/')
             .pipe(
                 tap((response: any) => {
                     this._optionsNotImportant.next(

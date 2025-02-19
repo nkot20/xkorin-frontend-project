@@ -17,6 +17,12 @@ export interface Imprint {
     status: 'not-started' | 'in-progress' | 'completed';
     isExpanded: boolean;
     variables?: Variable[];
+    imprintId?: {
+        _id: string;
+        name: string;
+        number: number;
+        color: string;
+    };
 }
 
 export interface Variable {
@@ -31,6 +37,9 @@ export interface Variable {
     progress: number;
     status: 'not-started' | 'in-progress' | 'completed';
     isExpanded?: boolean;
+    // new
+    importanceQuestions?: Question[];
+    importanceProgress?: number;
 }
 
 export interface Child {

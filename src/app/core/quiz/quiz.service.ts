@@ -7,6 +7,9 @@ import { ImprintService } from '../imprint/imprint.service';
 import { AssessmentJourneyModalComponent } from 'app/modules/assessment/assessment-journey-modal/assessment-journey-modal.component';
 import { AssessmentCongratulationsModalComponent } from 'app/modules/assessment/assessment-congratulations-modal/assessment-congratulations-modal.component';
 import { ProgramService } from '../program/program.service';
+import { OptionService } from '../option/option.service';
+import { ExamService } from '../exam/exam.service';
+import { AnswerService } from '../answer/answer.service';
 
 @Injectable({
     providedIn: 'root',
@@ -20,34 +23,8 @@ export class QuizService {
      */
     private _quiz = new BehaviorSubject<Quiz | null>(null);
 
-    private _evaluationOptions: Option[] = [
-        { _id: '1', label: 'Extremely bad', value: 1 },
-        { _id: '2', label: 'Very bad', value: 2 },
-        { _id: '3', label: 'Bad', value: 3 },
-        { _id: '4', label: 'Neither good nor bad', value: 4 },
-        { _id: '5', label: 'I don’t know', value: 5 },
-        { _id: '6', label: 'I’m not concerned', value: 6 },
-        { _id: '7', label: 'Good', value: 7 },
-        { _id: '8', label: 'Very good', value: 8 },
-        { _id: '9', label: 'Outstanding', value: 9 },
-    ];
-
-    private _importanceOptions: Option[] = [
-        { _id: '1', label: 'Absolutely unhelpful', value: 1 },
-        { _id: '2', label: 'Not at all important', value: 2 },
-        { _id: '3', label: 'Not important', value: 3 },
-        { _id: '4', label: 'Neutral', value: 4 },
-        { _id: '5', label: 'Important', value: 5 },
-        { _id: '6', label: 'Very important', value: 6 },
-        { _id: '7', label: 'Extremely important', value: 7 },
-    ];
-
-    /**
-     * Récupère les options en fonction du `weighting` de la question actuelle
-     */
-    getOptionsByWeighting(weighting: boolean): Option[] {
-        return weighting ? this._importanceOptions : this._evaluationOptions;
-    }
+    private _importanceOptions: Option[] = [];
+    private _evaluationOptions: Option[] = [];
 
     /**
      * Constructor for QuizService
@@ -57,8 +34,34 @@ export class QuizService {
     constructor(
         private _imprintService: ImprintService,
         private _dialog: MatDialog,
-        private programService: ProgramService
-    ) {}
+        private programService: ProgramService,
+        private _optionService: OptionService,
+        private examService: ExamService,
+        private answerService: AnswerService
+    ) {
+        // Initialiser les options
+        this._optionService.getOptions().subscribe();
+
+        this._optionService.optionsImportant$.subscribe((options) => {
+            this._importanceOptions = options;
+        });
+
+        this._optionService.optionsNotImportant$.subscribe((options) => {
+            this._evaluationOptions = options;
+        });
+    }
+
+    /**
+     * Récupère les options en fonction du `weighting` de la question actuelle
+     * @param weighting - true pour les questions d'importance, false pour les questions de valeur
+     * @returns Liste d'options triées par valeur
+     */
+    getOptionsByWeighting(weighting: boolean): Option[] {
+        const options = weighting
+            ? this._importanceOptions
+            : this._evaluationOptions;
+        return options.sort((a, b) => a.value - b.value);
+    }
 
     /**
      * Observable getter for quiz state
@@ -115,7 +118,6 @@ export class QuizService {
         isFirstImprint: boolean
     ): void {
         console.log('Loading imprint:', imprint);
-        //  Utilisation de cast pour accéder à imprintId._id si elle existe, sinon on prend imprint._id
         const imprintIdParam = (imprint as any).imprintId
             ? (imprint as any).imprintId._id
             : imprint._id;
@@ -127,18 +129,36 @@ export class QuizService {
             .subscribe((data: any) => {
                 // Assurer que la première dimension est toujours expand
                 const formattedVariables = data.variables.map(
-                    (item: any, index) => ({
-                        _id: item.variable._id,
-                        name: item.variable.name,
-                        label: item.variable.label,
-                        isAddedByCompany: item.variable.isAddedByCompany,
-                        dafaultWeight: item.variable.dafaultWeight,
-                        isFactor: item.variable.isFactor,
-                        imprintId: item.variable.imprintId,
-                        children: item.children,
-                        progress: 0,
-                        isExpanded: index === 0, // Expand la première dimension
-                    })
+                    (item: any, index) => {
+                        // Extraire les questions d'importance des enfants
+                        const importanceQuestions: Question[] = [];
+                        item.children.forEach((child: any) => {
+                            const importanceQs = child.questions.filter(
+                                (q: Question) => q.weighting
+                            );
+                            importanceQuestions.push(...importanceQs);
+                        });
+
+                        return {
+                            _id: item.variable._id,
+                            name: item.variable.name,
+                            label: item.variable.label,
+                            isAddedByCompany: item.variable.isAddedByCompany,
+                            dafaultWeight: item.variable.dafaultWeight,
+                            isFactor: item.variable.isFactor,
+                            imprintId: item.variable.imprintId,
+                            children: item.children.map((child: any) => ({
+                                ...child,
+                                questions: child.questions.filter(
+                                    (q: Question) => !q.weighting
+                                ), // Garder uniquement les questions de valeur
+                            })),
+                            importanceQuestions,
+                            importanceProgress: 0,
+                            progress: 0,
+                            isExpanded: index === 0,
+                        };
+                    }
                 );
 
                 quiz.currentImprint = {
@@ -150,12 +170,27 @@ export class QuizService {
                 };
 
                 quiz.currentVariable = formattedVariables[0];
-                quiz.currentChild = formattedVariables[0]?.children[0];
+                // Si des questions d'importance existent, commencer par elles
+                if (quiz.currentVariable.importanceQuestions?.length > 0) {
+                    quiz.currentChild = {
+                        _id: 'importance_section',
+                        name: 'Importance',
+                        label: "Questions d'importance",
+                        questions: quiz.currentVariable.importanceQuestions,
+                        progress: 0,
+                        isAddedByCompany: false,
+                        dafaultWeight: 0,
+                        definition: '',
+                        isFactor: false,
+                        children: [],
+                    };
+                } else {
+                    quiz.currentChild = formattedVariables[0]?.children[0];
+                }
                 quiz.currentQuestionIndex = 0;
 
                 this._quiz.next(quiz);
 
-                // Afficher le modal du parcours seulement si ce n'est pas le premier imprint
                 if (isFirstImprint) {
                     // this.showJourneyModal();
                 }
@@ -181,68 +216,275 @@ export class QuizService {
      * Navigate to the next question, child, variable or imprint based on current state
      * Updates progress and shows relevant modals
      */
+    /**
+     * Navigate to the next question, child, variable or imprint based on current state.
+     * Avant de naviguer, la réponse courante est sauvegardée via AnswerService.
+     */
     navigateNext(): void {
         const quiz = this._quiz.getValue();
         if (!quiz || !this.canNavigateNext()) return;
-        this.updateProgress(quiz);
 
-        if (
-            quiz.currentQuestionIndex <
-            quiz.currentChild.questions.length - 1
-        ) {
-            quiz.currentQuestionIndex++;
-            this._quiz.next(quiz);
-            return;
+        // Récupérer la question courante
+        const currentQuestion =
+            quiz.currentChild.questions[quiz.currentQuestionIndex];
+
+        if (currentQuestion && currentQuestion.selectedOption) {
+            const storedExam = localStorage.getItem('currentExam');
+            const examId = storedExam ? JSON.parse(storedExam)._id : null;
+
+            // Vérifier si c'est la dernière question de l'empreinte
+            const isLastImprintQuestion =
+                quiz.currentVariable &&
+                quiz.currentImprint.variables &&
+                quiz.currentVariable._id ===
+                    quiz.currentImprint.variables[
+                        quiz.currentImprint.variables.length - 1
+                    ]._id &&
+                quiz.currentChild.questions.length - 1 ===
+                    quiz.currentQuestionIndex;
+
+            // Construire le payload attendu par le backend
+            const answerPayload = [
+                {
+                    questionId: currentQuestion._id, // ID de la question courante
+                    optionId: currentQuestion.selectedOption._id, // ID de l'option sélectionnée
+                    examId: examId, // ID de l'examen récupéré depuis localStorage
+                    // lastImprintQuestion: isLastImprintQuestion, // Indique si c'est la dernière question de l'empreinte
+                },
+            ];
+
+            // Appeler le service pour sauvegarder la réponse
+            this.answerService.saveAnswer(answerPayload).subscribe(
+                (response) => {
+                    console.log('Réponse sauvegardée avec succès', response);
+                    // Poursuivre la navigation après sauvegarde
+                    this.updateProgress(quiz);
+                    if (
+                        quiz.currentQuestionIndex <
+                        quiz.currentChild.questions.length - 1
+                    ) {
+                        quiz.currentQuestionIndex++;
+                        this._quiz.next(quiz);
+                        return;
+                    }
+                    if (quiz.currentChild._id === 'importance_section') {
+                        quiz.currentChild = quiz.currentVariable.children[0];
+                        quiz.currentQuestionIndex = 0;
+                        this._quiz.next(quiz);
+                        return;
+                    }
+                    const currentChildIndex =
+                        quiz.currentVariable.children.findIndex(
+                            (c) => c._id === quiz.currentChild._id
+                        );
+                    if (
+                        currentChildIndex <
+                        quiz.currentVariable.children.length - 1
+                    ) {
+                        quiz.currentChild =
+                            quiz.currentVariable.children[
+                                currentChildIndex + 1
+                            ];
+                        quiz.currentQuestionIndex = 0;
+                        this._quiz.next(quiz);
+                        return;
+                    }
+                    const currentVarIndex =
+                        quiz.currentImprint.variables?.findIndex(
+                            (v) => v._id === quiz.currentVariable._id
+                        );
+                    if (
+                        currentVarIndex !== undefined &&
+                        currentVarIndex <
+                            quiz.currentImprint.variables!.length - 1
+                    ) {
+                        this.showCongratulationsModal(
+                            Math.floor(Math.random() * 100)
+                        );
+                        // Fermer l'ancienne dimension
+                        const previousVariable = quiz.currentVariable;
+                        previousVariable.isExpanded = false;
+                        // Passer à la dimension suivante
+                        quiz.currentVariable =
+                            quiz.currentImprint.variables![currentVarIndex + 1];
+                        quiz.currentVariable.isExpanded = true;
+                        // Charger la section importance si elle existe
+                        if (
+                            quiz.currentVariable.importanceQuestions?.length > 0
+                        ) {
+                            quiz.currentChild = {
+                                _id: 'importance_section',
+                                name: 'Importance',
+                                label: "Questions d'importance",
+                                questions:
+                                    quiz.currentVariable.importanceQuestions,
+                                progress: 0,
+                                isAddedByCompany: false,
+                                dafaultWeight: 0,
+                                definition: '',
+                                isFactor: false,
+                                children: [],
+                            };
+                        } else {
+                            // Sinon, commencer par la première question de la dimension
+                            quiz.currentChild =
+                                quiz.currentVariable.children[0];
+                        }
+                        quiz.currentQuestionIndex = 0;
+                        this._quiz.next(quiz);
+                        return;
+                    }
+                    this.showJourneyModal();
+                    this.navigateToNextImprint(quiz);
+                },
+                (error) => {
+                    console.error(
+                        'Erreur lors de la sauvegarde de la réponse',
+                        error
+                    );
+                    // Même en cas d'erreur, poursuivre la navigation avec la même logique :
+                    this.updateProgress(quiz);
+                    if (
+                        quiz.currentQuestionIndex <
+                        quiz.currentChild.questions.length - 1
+                    ) {
+                        quiz.currentQuestionIndex++;
+                        this._quiz.next(quiz);
+                        return;
+                    }
+                    if (quiz.currentChild._id === 'importance_section') {
+                        quiz.currentChild = quiz.currentVariable.children[0];
+                        quiz.currentQuestionIndex = 0;
+                        this._quiz.next(quiz);
+                        return;
+                    }
+                    const currentChildIndex =
+                        quiz.currentVariable.children.findIndex(
+                            (c) => c._id === quiz.currentChild._id
+                        );
+                    if (
+                        currentChildIndex <
+                        quiz.currentVariable.children.length - 1
+                    ) {
+                        quiz.currentChild =
+                            quiz.currentVariable.children[
+                                currentChildIndex + 1
+                            ];
+                        quiz.currentQuestionIndex = 0;
+                        this._quiz.next(quiz);
+                        return;
+                    }
+                    const currentVarIndex =
+                        quiz.currentImprint.variables?.findIndex(
+                            (v) => v._id === quiz.currentVariable._id
+                        );
+                    if (
+                        currentVarIndex !== undefined &&
+                        currentVarIndex <
+                            quiz.currentImprint.variables!.length - 1
+                    ) {
+                        this.showCongratulationsModal(
+                            Math.floor(Math.random() * 100)
+                        );
+                        const previousVariable = quiz.currentVariable;
+                        previousVariable.isExpanded = false;
+                        quiz.currentVariable =
+                            quiz.currentImprint.variables![currentVarIndex + 1];
+                        quiz.currentVariable.isExpanded = true;
+                        if (
+                            quiz.currentVariable.importanceQuestions?.length > 0
+                        ) {
+                            quiz.currentChild = {
+                                _id: 'importance_section',
+                                name: 'Importance',
+                                label: "Questions d'importance",
+                                questions:
+                                    quiz.currentVariable.importanceQuestions,
+                                progress: 0,
+                                isAddedByCompany: false,
+                                dafaultWeight: 0,
+                                definition: '',
+                                isFactor: false,
+                                children: [],
+                            };
+                        } else {
+                            quiz.currentChild =
+                                quiz.currentVariable.children[0];
+                        }
+                        quiz.currentQuestionIndex = 0;
+                        this._quiz.next(quiz);
+                        return;
+                    }
+                    this.showJourneyModal();
+                    this.navigateToNextImprint(quiz);
+                }
+            );
+        } else {
+            console.warn(
+                'Aucune réponse sélectionnée pour la question courante.'
+            );
+            // Si aucune réponse n'est sélectionnée, poursuivre quand même la navigation.
+            this.updateProgress(quiz);
+            if (
+                quiz.currentQuestionIndex <
+                quiz.currentChild.questions.length - 1
+            ) {
+                quiz.currentQuestionIndex++;
+                this._quiz.next(quiz);
+                return;
+            }
+            if (quiz.currentChild._id === 'importance_section') {
+                quiz.currentChild = quiz.currentVariable.children[0];
+                quiz.currentQuestionIndex = 0;
+                this._quiz.next(quiz);
+                return;
+            }
+            const currentChildIndex = quiz.currentVariable.children.findIndex(
+                (c) => c._id === quiz.currentChild._id
+            );
+            if (currentChildIndex < quiz.currentVariable.children.length - 1) {
+                quiz.currentChild =
+                    quiz.currentVariable.children[currentChildIndex + 1];
+                quiz.currentQuestionIndex = 0;
+                this._quiz.next(quiz);
+                return;
+            }
+            const currentVarIndex = quiz.currentImprint.variables?.findIndex(
+                (v) => v._id === quiz.currentVariable._id
+            );
+            if (
+                currentVarIndex !== undefined &&
+                currentVarIndex < quiz.currentImprint.variables!.length - 1
+            ) {
+                this.showCongratulationsModal(Math.floor(Math.random() * 100));
+                const previousVariable = quiz.currentVariable;
+                previousVariable.isExpanded = false;
+                quiz.currentVariable =
+                    quiz.currentImprint.variables![currentVarIndex + 1];
+                quiz.currentVariable.isExpanded = true;
+                if (quiz.currentVariable.importanceQuestions?.length > 0) {
+                    quiz.currentChild = {
+                        _id: 'importance_section',
+                        name: 'Importance',
+                        label: "Questions d'importance",
+                        questions: quiz.currentVariable.importanceQuestions,
+                        progress: 0,
+                        isAddedByCompany: false,
+                        dafaultWeight: 0,
+                        definition: '',
+                        isFactor: false,
+                        children: [],
+                    };
+                } else {
+                    quiz.currentChild = quiz.currentVariable.children[0];
+                }
+                quiz.currentQuestionIndex = 0;
+                this._quiz.next(quiz);
+                return;
+            }
+            this.showJourneyModal();
+            this.navigateToNextImprint(quiz);
         }
-
-        const currentChildIndex = quiz.currentVariable.children.findIndex(
-            (c) => c._id === quiz.currentChild._id
-        );
-
-        if (currentChildIndex < quiz.currentVariable.children.length - 1) {
-            quiz.currentChild =
-                quiz.currentVariable.children[currentChildIndex + 1];
-            quiz.currentQuestionIndex = 0;
-            this._quiz.next(quiz);
-            return;
-        }
-
-        const currentVarIndex = quiz.currentImprint.variables?.findIndex(
-            (v) => v._id === quiz.currentVariable._id
-        );
-
-        if (
-            currentVarIndex !== undefined &&
-            currentVarIndex < quiz.currentImprint.variables!.length - 1
-        ) {
-            this.showCongratulationsModal(Math.floor(Math.random() * 100));
-
-            // Fermer l'ancienne dimension
-            const previousVariable = quiz.currentVariable;
-            previousVariable.isExpanded = false; // Ferme la dimension actuelle
-
-            // Passer à la dimension suivante
-            quiz.currentVariable =
-                quiz.currentImprint.variables![currentVarIndex + 1];
-
-            // Expander la nouvelle dimension
-            quiz.currentVariable.isExpanded = true;
-
-            // Sélectionner la première variable de cette nouvelle dimension
-            quiz.currentChild = quiz.currentVariable.children[0];
-
-            // Réinitialiser l'index des questions
-            quiz.currentQuestionIndex = 0;
-
-            // Mettre à jour l'état du quiz
-            this._quiz.next(quiz);
-
-            // show journey modal
-
-            return;
-        }
-        this.showJourneyModal();
-        this.navigateToNextImprint(quiz);
     }
 
     /**
@@ -324,13 +566,37 @@ export class QuizService {
         quiz.currentChild.progress =
             (answeredQuestions / quiz.currentChild.questions.length) * 100;
 
-        // Calculate variable progress
-        const childrenProgress = quiz.currentVariable.children.reduce(
-            (acc, child) => acc + (child.progress || 0),
-            0
-        );
-        quiz.currentVariable.progress =
-            childrenProgress / quiz.currentVariable.children.length;
+        // Si nous sommes dans la section importance
+        if (quiz.currentChild._id === 'importance_section') {
+            quiz.currentVariable.importanceProgress =
+                quiz.currentChild.progress;
+
+            // Si c'est la première question d'importance qui vient d'être répondue
+            if (
+                quiz.currentQuestionIndex === 0 &&
+                quiz.currentChild.questions[0].selectedOption
+            ) {
+                // On met la dimension en "in-progress"
+                quiz.currentVariable.progress = Math.max(
+                    quiz.currentVariable.progress || 0,
+                    1
+                );
+            }
+        } else {
+            // Pour les variables normales, calculer la progression en tenant compte de l'importance et des valeurs
+            const childrenProgress = quiz.currentVariable.children.reduce(
+                (acc, child) => acc + (child.progress || 0),
+                0
+            );
+            const valueProgress =
+                childrenProgress / quiz.currentVariable.children.length;
+            const importanceWeight =
+                quiz.currentVariable.importanceProgress || 0;
+
+            // La progression totale est la moyenne entre l'importance et les valeurs
+            quiz.currentVariable.progress =
+                (importanceWeight + valueProgress) / 2;
+        }
 
         // Calculate imprint progress
         if (quiz.currentImprint.variables) {
@@ -449,6 +715,13 @@ export class QuizService {
     getDimensionStatus(
         dimension: Variable
     ): 'not-started' | 'in-progress' | 'completed' {
+        // Vérifie si au moins une question d'importance a une réponse
+        const hasImportanceAnswer = dimension.importanceQuestions?.some(
+            (q) => q.selectedOption
+        );
+        if (hasImportanceAnswer) {
+            return dimension.progress === 100 ? 'completed' : 'in-progress';
+        }
         return this.getStatus(this.calculateDimensionProgress(dimension));
     }
 

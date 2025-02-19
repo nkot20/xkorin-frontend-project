@@ -78,7 +78,7 @@ const optionsResolver = (
     const router = inject(Router);
     const translocoService = inject(TranslocoService);
     const lang = translocoService.getActiveLang();
-    return optionService.getOptions(lang).pipe(
+    return optionService.getOptions().pipe(
         // Error here means the requested institution is not available
         catchError((error) => {
             // Log the error

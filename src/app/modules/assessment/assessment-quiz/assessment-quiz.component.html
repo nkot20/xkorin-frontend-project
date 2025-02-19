@@ -1,5 +1,5 @@
 <!-- assessment-quiz.component.html -->
-<div class="flex flex-col min-h-0 h-full">
+<div class="flex flex-col min-h-0 h-full w-full">
     <div class="flex-1 flex flex-col min-h-0">
         <!-- Main content area -->
         <div class="flex flex-col lg:flex-row gap-6 p-4">
@@ -62,8 +62,13 @@
                                             </span>
                                         </div>
                                         <div class="text-sm text-gray-500">
-                                            {{ calculateProgress(dimension) }}%
-                                            completed
+                                            {{
+                                                Math.round(
+                                                    calculateProgress(
+                                                        dimension
+                                                    ) * 100
+                                                ) / 100
+                                            }}% completed
                                         </div>
                                     </div>
                                     <mat-icon
@@ -81,7 +86,74 @@
                                 *ngIf="dimension.isExpanded"
                                 class="mt-2 ml-2 mr-2 space-y-2 pb-3"
                             >
-                                <!-- Loop through each variable in the dimension -->
+                                <!-- new -->
+                                <!-- Section Importance -->
+                                <div
+                                    *ngIf="
+                                        dimension.importanceQuestions?.length
+                                    "
+                                    class="flex items-center justify-between text-sm p-2 rounded transition-colors duration-200"
+                                    [ngClass]="
+                                        getImportanceSectionClass(dimension)
+                                    "
+                                >
+                                    <div class="flex items-center gap-2">
+                                        <div
+                                            *ngIf="
+                                                isImportanceSection() &&
+                                                dimension._id ===
+                                                    quiz.currentVariable._id
+                                            "
+                                            class="w-2 h-6 bg-blue-500 rounded-full animate-pulse"
+                                        ></div>
+                                        <span
+                                            [class.font-semibold]="
+                                                isImportanceSection() &&
+                                                dimension._id ===
+                                                    quiz.currentVariable._id
+                                            "
+                                        >
+                                            Importance
+                                        </span>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <mat-icon
+                                            [ngClass]="
+                                                hasCompletedImportance(
+                                                    dimension
+                                                )
+                                                    ? 'text-green-500'
+                                                    : 'text-gray-400'
+                                            "
+                                        >
+                                            {{
+                                                hasCompletedImportance(
+                                                    dimension
+                                                )
+                                                    ? "check_circle"
+                                                    : "pending"
+                                            }}
+                                        </mat-icon>
+                                        <span
+                                            [ngClass]="
+                                                hasCompletedImportance(
+                                                    dimension
+                                                )
+                                                    ? 'text-green-700'
+                                                    : 'text-gray-400'
+                                            "
+                                        >
+                                            {{
+                                                Math.round(
+                                                    (dimension.importanceProgress ||
+                                                        0) * 100
+                                                ) / 100
+                                            }}%
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <!-- Variables list -->
                                 <div
                                     *ngFor="let variable of dimension.children"
                                     class="flex items-center justify-between text-sm p-2 rounded transition-colors duration-200"
@@ -118,7 +190,14 @@
                                                 getVariableTextClass(variable)
                                             "
                                         >
-                                            {{ variable.progress || 0 }}%
+                                            {{
+                                                variable.progress
+                                                    ? Math.round(
+                                                          variable.progress *
+                                                              100
+                                                      ) / 100
+                                                    : 0
+                                            }}%
                                         </span>
                                     </div>
                                 </div>
@@ -230,7 +309,11 @@
                             <span
                                 class="absolute -right-12 -top-2 text-gray-600"
                             >
-                                {{ quiz.currentImprint.progress.toFixed(0) }}%
+                                {{
+                                    Math.round(
+                                        quiz.currentImprint.progress * 100
+                                    ) / 100
+                                }}%
                             </span>
                         </div>
                     </div>
@@ -272,21 +355,18 @@
                     >
                         <!-- Question Header -->
                         <div class="text-gray-500 mb-2 pb-2">
-                            <ng-container
-                                *ngIf="quiz.currentVariable?.isImportanceStep"
-                            >
+                            <ng-container *ngIf="isImportanceSection()">
                                 Question {{ quiz.currentQuestionIndex + 1 }}/{{
                                     quiz.currentVariable.importanceQuestions
                                         ?.length
                                 }}
                                 (Importance)
                             </ng-container>
-                            <ng-container
-                                *ngIf="!quiz.currentVariable?.isImportanceStep"
-                            >
+                            <ng-container *ngIf="!isImportanceSection()">
                                 Question {{ quiz.currentQuestionIndex + 1 }}/{{
                                     getTotalQuestions()
                                 }}
+                                (Valeur)
                             </ng-container>
                         </div>
                         <!-- Question Section -->
@@ -303,7 +383,7 @@
                                 class="option"
                             >
                                 <button
-                                    class="flex items-center justify-center gap-3 p-3 w-full h-10 rounded-lg border transition-colors text-left hover:border-[#324894]"
+                                    class="flex items-center gap-3 p-3 w-full h-10 rounded-lg border transition-colors text-left hover:border-[#324894]"
                                     [style.borderColor]="
                                         isOptionSelected(option)
                                             ? quiz?.currentImprint?.imprintId
@@ -313,7 +393,7 @@
                                     (click)="selectOption(option)"
                                 >
                                     <svg
-                                        class="w-5 h-5"
+                                        class="w-5 h-5 shrink-0"
                                         [style.color]="
                                             isOptionSelected(option)
                                                 ? quiz?.currentImprint
@@ -337,7 +417,7 @@
                                 class="option"
                             >
                                 <button
-                                    class="flex items-center justify-center gap-3 p-3 w-full h-10 rounded-lg border transition-colors text-left hover:border-[#324894]"
+                                    class="flex items-center gap-3 p-3 w-full h-10 rounded-lg border transition-colors text-left hover:border-[#324894]"
                                     [style.borderColor]="
                                         isOptionSelected(option)
                                             ? quiz?.currentImprint?.imprintId
@@ -347,7 +427,7 @@
                                     (click)="selectOption(option)"
                                 >
                                     <svg
-                                        class="w-5 h-5"
+                                        class="w-5 h-5 shrink-0"
                                         [style.color]="
                                             isOptionSelected(option)
                                                 ? quiz?.currentImprint
@@ -371,7 +451,7 @@
                                 class="option"
                             >
                                 <button
-                                    class="flex items-center justify-center gap-3 p-3 w-full h-10 rounded-lg border transition-colors text-left hover:border-[#324894]"
+                                    class="flex items-center gap-3 p-3 w-full h-10 rounded-lg border transition-colors text-left hover:border-[#324894]"
                                     [style.borderColor]="
                                         isOptionSelected(option)
                                             ? quiz?.currentImprint?.imprintId
@@ -381,7 +461,7 @@
                                     (click)="selectOption(option)"
                                 >
                                     <svg
-                                        class="w-5 h-5"
+                                        class="w-5 h-5 shrink-0"
                                         [style.color]="
                                             isOptionSelected(option)
                                                 ? quiz?.currentImprint
