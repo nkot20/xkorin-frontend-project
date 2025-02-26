@@ -1,0 +1,36 @@
+{
+    "ProjectComponent": {
+      "welcome-back": "Bon retour",
+      "total": "Total",
+      "assessments": "Évaluations",
+      "points": "Points",
+      "last": "Dernier",
+      "average": "Moyenne",
+      "index-evolution": "Évolution de l'index",
+      "select-curves": "Sélectionner une/des courbe(s)"
+    },
+    "common": {
+        "you": "Vous",
+        "community": "Communauté",
+        "total": "Total"
+    },
+    "dashboard": {
+        "assessments": {
+            "title": "Évaluations",
+            "audited": "Audité",
+            "not_audited": "Non audité",
+            "in_progress": "En cours"
+        },
+        "inclusive_index": {
+            "title": "Indice Inclusif"
+        },
+        "affiliated_programs": {
+            "title": "Vos programmes affiliés",
+            "all_programs": "Tous les programmes",
+            "participants_selection": "Sélection des participants"
+        },
+        "lifecycle": {
+            "title": "Mon cycle de vie"
+        }
+    }
+  }

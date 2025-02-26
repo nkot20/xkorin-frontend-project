@@ -76,8 +76,18 @@ img {
   
 
 #chartLogo {
-   transition: transform 0.1s linear;
+    position: absolute;
+    width: 48px; /* Assure-toi que l’image est bien visible */
+    height: 48px;
+    transition: transform 0.05s linear; /* Permet un déplacement fluide */
+    pointer-events: none;
+    z-index: 10;
 }
+canvas {
+    position: relative;
+    z-index: 1;
+}
+
 
 
   
