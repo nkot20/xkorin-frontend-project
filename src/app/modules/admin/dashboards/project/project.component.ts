@@ -215,7 +215,7 @@ export class ProjectComponent implements OnInit, OnDestroy, AfterViewInit {
                         label: 'Max CCI',
                         data: maxCciValues,
                         borderColor: 'rgb(46, 204, 64)',
-                        backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                        backgroundColor: 'rgba(46, 204, 64)',
                         borderWidth: 2,
                         tension: 0.4
                     },
@@ -223,7 +223,7 @@ export class ProjectComponent implements OnInit, OnDestroy, AfterViewInit {
                         label: 'Min CCI',
                         data: minCciValues,
                         borderColor: 'rgb(255, 83, 73)',
-                        backgroundColor: 'rgba(255, 99, 132, 0.2)',
+                        backgroundColor: 'rgba(255, 83, 73)',
                         borderWidth: 2,
                         tension: 0.4
                     },
@@ -231,7 +231,7 @@ export class ProjectComponent implements OnInit, OnDestroy, AfterViewInit {
                         label: 'CCI Utilisateur',
                         data: userCciValues,
                         borderColor: 'rgb(139, 0, 139)',
-                        backgroundColor: 'rgba(54, 162, 235, 0.2)',
+                        backgroundColor: 'rgba(139, 0, 139)',
                         borderWidth: 2,
                         tension: 0.4
                     },
@@ -239,7 +239,7 @@ export class ProjectComponent implements OnInit, OnDestroy, AfterViewInit {
                         label: 'CCI Global Moyenne',
                         data: globalAvgValues,
                         borderColor: 'rgb(10, 10, 26)',
-                        backgroundColor: 'rgba(255, 206, 86, 0.2)',
+                        backgroundColor: 'rgba(10, 10, 26)',
                         borderWidth: 2,
                         tension: 0.4
                     }
