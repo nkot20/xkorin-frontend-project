@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Observable, ReplaySubject, tap } from 'rxjs';
+import { catchError, Observable, ReplaySubject, tap, throwError } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 import { StateService } from '../state/state.service';
@@ -21,6 +21,8 @@ export class ImprintService {
         new ReplaySubject<any[]>();
     private _examDetails: ReplaySubject<any> = new ReplaySubject<any>();
     // currentProgramId$: ReplaySubject<any> = new ReplaySubject<any>();
+    private _imprintScores: Map<string, number> = new Map();
+    private _examScore: ReplaySubject<number> = new ReplaySubject<number>(1);
 
     /**
      * Constructor
@@ -65,59 +67,61 @@ export class ImprintService {
         this._examDetails = value;
     }
 
-    // mock data
-    getMockImprints(): Observable<any[]> {
-        const mockData = [
-            {
-                _id: '6637a43d72e10eed26cd7d62',
-                name: 'Wellbeing',
-                number: 5,
-                createdAt: '2024-05-05T15:22:37.135Z',
-                updatedAt: '2024-05-05T15:22:37.135Z',
-                __v: 0,
-                color: '#13a52d',
-            },
-            {
-                _id: '6637b3d79884508404082ce7',
-                name: 'Entrepreneurship',
-                number: 3,
-                createdAt: '2024-05-05T16:29:11.185Z',
-                updatedAt: '2024-05-05T16:29:11.185Z',
-                __v: 0,
-                color: '#1d1d20',
-            },
-            {
-                _id: '663a050bc986d59858066e92',
-                name: 'Modernization',
-                number: 4,
-                createdAt: '2024-05-07T10:40:11.453Z',
-                updatedAt: '2024-05-07T10:40:11.453Z',
-                __v: 0,
-                color: '#daa40e',
-            },
-            {
-                _id: '663a05d5c986d59858066ea9',
-                name: 'Vulnerabilty',
-                number: 1,
-                createdAt: '2024-05-07T10:43:33.762Z',
-                updatedAt: '2024-05-07T10:43:33.762Z',
-                __v: 0,
-                color: '#1D4ED8',
-            },
-            {
-                _id: '663a0629c986d59858066ebd',
-                name: 'Training',
-                number: 2,
-                createdAt: '2024-05-07T10:44:57.116Z',
-                updatedAt: '2024-05-07T10:44:57.116Z',
-                __v: 0,
-                color: '#8b8bd7',
-            },
-        ];
-        this._imprints.next(mockData);
-        return this._imprints.asObservable();
+    get imprintScores$(): Observable<Map<string, number>> {
+        return new Observable((observer) => {
+            observer.next(this._imprintScores);
+        });
     }
 
+    get examScore$(): Observable<number> {
+        return this._examScore.asObservable();
+    }
+
+    /**
+     * fetch imprint score
+     */
+    getImprintScore(imprintId: string, examId: string): Observable<any> {
+        const url = `${environment.api}imprint/score/${imprintId}/${examId}`;
+
+        return this._httpClient.get<any>(url).pipe(
+            tap((response) => {}),
+            catchError((error) => {
+                console.error('Error fetching imprint score:', error);
+                return throwError(error);
+            })
+        );
+    }
+
+    /**
+     * fetch exam score (inclusive index)
+     */
+    getExamScore(examId: string): Observable<any> {
+        const url = `${environment.api}/${this.imprintPath}/cii/${examId}`;
+        return this._httpClient.get<any>(url).pipe(
+            tap((response) => {}),
+            catchError((error) => {
+                console.error('Error fetching imprint score:', error);
+                return throwError(error);
+            })
+        );
+    }
+
+    /**
+     * get imprint without child
+     */
+    getImprints(): Observable<any> {
+        return this._httpClient
+            .get<any>(environment.api + this.imprintPath + '/list')
+            .pipe(
+                tap((response) => {
+                    this._imprints.next(response);
+                })
+            );
+    }
+
+    /**
+     * get imprint child
+     */
     getImprintsWithVariables(profilId, subcategoryId): Observable<any[]> {
         return this._httpClient
             .get<any[]>(
@@ -132,6 +136,19 @@ export class ImprintService {
                 tap((response: any) => {
                     this._stateService.setData(response);
 
+                    this._imprints.next(response);
+                })
+            );
+    }
+
+    /**
+     * get program imprint
+     */
+    getImprintsProgram(programId): Observable<any> {
+        return this._httpClient
+            .get<any>(environment.api + '/imprint-program/' + programId)
+            .pipe(
+                tap((response) => {
                     this._imprints.next(response);
                 })
             );
@@ -208,27 +225,6 @@ export class ImprintService {
             .pipe(
                 tap((response) => {
                     this._imprintsValues.next(response);
-                })
-            );
-    }
-
-    getImprintsProgram(programId): Observable<any> {
-        return this._httpClient
-            .get<any>(environment.api + '/imprint-program/' + programId)
-            .pipe(
-                tap((response) => {
-                    this._imprints.next(response);
-                    console.log(response);
-                })
-            );
-    }
-
-    getImprints(): Observable<any> {
-        return this._httpClient
-            .get<any>(environment.api + this.imprintPath + '/list')
-            .pipe(
-                tap((response) => {
-                    this._imprints.next(response);
                 })
             );
     }

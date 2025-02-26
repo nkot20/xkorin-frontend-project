@@ -31,15 +31,16 @@ export class OptionService {
         return this._optionsNotImportant.asObservable();
     }
 
+    /**
+     * Fetch options
+     */
     getOptions(): Observable<any> {
         return this._httpClient
             .get<any>(environment.api + this.pathOption + '/')
             .pipe(
                 tap((response: any) => {
-                    this._optionsNotImportant.next(
-                        response.optionsNotImportant
-                    );
-                    this._optionsImportant.next(response.optionsImportant);
+                    this._optionsNotImportant.next(response.Assessment);
+                    this._optionsImportant.next(response.Importance);
                 })
             );
     }

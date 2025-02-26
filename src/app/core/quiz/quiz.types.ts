@@ -1,4 +1,3 @@
-// quiz.types.ts
 export interface Quiz {
     currentImprint: Imprint;
     currentVariable: Variable;
@@ -37,7 +36,6 @@ export interface Variable {
     progress: number;
     status: 'not-started' | 'in-progress' | 'completed';
     isExpanded?: boolean;
-    // new
     importanceQuestions?: Question[];
     importanceProgress?: number;
 }

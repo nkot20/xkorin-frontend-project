@@ -1,16 +1,7 @@
 // exam.service.ts
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import {
-    BehaviorSubject,
-    delay,
-    map,
-    Observable,
-    of,
-    ReplaySubject,
-    tap,
-} from 'rxjs';
-import { Profil } from '../profil/profil.types';
+import { BehaviorSubject, Observable, ReplaySubject, tap } from 'rxjs';
 import { Exam } from './exam.types';
 import { environment } from '../../../environments/environment';
 
@@ -23,20 +14,21 @@ export class ExamService {
     private _idExam: string;
 
     // to store exam
-    private _exam = new BehaviorSubject<Exam | null>(null);
+    private readonly _exam = new BehaviorSubject<Exam | null>(null);
 
-    private _exams: ReplaySubject<any[]> = new ReplaySubject<any[]>();
+    private readonly _exams: ReplaySubject<any[]> = new ReplaySubject<any[]>();
     // private _exam: ReplaySubject<Exam> = new ReplaySubject<Exam>();
-    private _examDetails: ReplaySubject<any> = new ReplaySubject<any>();
-    private _indiceAvailable: Boolean;
+    private readonly _examDetails: ReplaySubject<any> =
+        new ReplaySubject<any>();
+    private readonly _indiceAvailable: boolean;
 
-    constructor(private _httpClient: HttpClient) {}
+    constructor(private readonly _httpClient: HttpClient) {}
 
     // Getters and setters
     set exam(exam: Exam) {
         this._exam.next(exam);
     }
-    // Getter pour l'examen observable
+    // Getter Examen observable
     get exam$(): Observable<Exam | null> {
         return this._exam.asObservable();
     }
@@ -73,7 +65,7 @@ export class ExamService {
             .pipe(
                 tap((exam) => {
                     this._exam.next(exam);
-                    localStorage.setItem('currentExam', JSON.stringify(exam)); // Sauvegarde dans localStorage
+                    localStorage.setItem('currentExam', JSON.stringify(exam));
                 }),
                 tap({
                     error: (error) =>
@@ -82,7 +74,7 @@ export class ExamService {
             );
     }
 
-    // Méthode pour récupérer l'examen stocké
+    // fetch exam in local storage
     loadExamFromStorage(): void {
         const storedExam = localStorage.getItem('currentExam');
         if (storedExam) {
@@ -91,7 +83,7 @@ export class ExamService {
     }
 
     /**
-     * Effacer les données stockées sur l'examen
+     * clear exam storage
      */
     clearExam(): void {
         this._exam.next(null);

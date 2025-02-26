@@ -11,6 +11,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { EmptyAssessmentComponent } from '../empty-assessment/empty-assessment.component';
 import { InitiateAssessmentComponent } from '../initiate-assessment/initiate-assessment.component';
 import { MatDialog } from '@angular/material/dialog';
+import { AssessmentJourneyModalComponent } from '../assessment-journey-modal/assessment-journey-modal.component';
 
 export interface Assessment {
     id: string;
@@ -87,29 +88,16 @@ export class AssessmentListComponent {
     ) {}
 
     ngOnInit() {
-        // Simuler un chargement avec les données mockées
-        // this.loadMockAssessments();
+        // change with the dynamic usager id
         this.loadAssessments('679917d59a6df9f8e491f65e');
     }
 
-    // loadMockAssessments() {
-    //     this.stateSubject.next({ ...this.stateSubject.value, loading: true });
-
-    //     // Simuler un délai de chargement de 1 seconde
-    //     of(mockAssessments)
-    //         .pipe(delay(1000))
-    //         .subscribe((data) => {
-    //             this.stateSubject.next({
-    //                 loading: false,
-    //                 data: data,
-    //                 error: null,
-    //             });
-    //         });
-    // }
-
-    // Quand l'API sera prête, décommenter cette méthode
+    /**
+     * Loads assessments for a given user based on their ID
+     * @param usagerId The ID of the user whose assessments are to be loaded
+     */
     loadAssessments(usagerId: string) {
-        // Indique le début du chargement
+        // Indicate the start of the loading process
         this.stateSubject.next({ ...this.stateSubject.value, loading: true });
 
         this.examService
@@ -119,11 +107,11 @@ export class AssessmentListComponent {
                     return data.map((item) => {
                         return {
                             id: item.exam._id,
-                            date: item.exam.createdAt, // Vous pouvez formater la date ici si nécessaire
+                            date: item.exam.createdAt, // Format the date here if needed
                             objective: item.exam.aim,
                             institution: item.institution.name,
                             program: item.program.name,
-                            // Exemple de logique pour définir status et progress (adaptable selon vos règles métier)
+                            // Example logic to set status and progress (can be adjusted based on business rules)
                             status: item.exam.audited
                                 ? 'Completed'
                                 : 'Not Started',
@@ -134,6 +122,7 @@ export class AssessmentListComponent {
             )
             .subscribe({
                 next: (assessments: Assessment[]) => {
+                    // Update the state with the loaded assessments and stop loading
                     this.stateSubject.next({
                         loading: false,
                         data: assessments,
@@ -142,10 +131,11 @@ export class AssessmentListComponent {
                 },
                 error: (error) => {
                     console.error('Error loading assessments:', error);
-                    // Récupérer le message d'erreur fourni par le service, sinon utiliser un message par défaut
+                    // Retrieve the error message from the service, or use a default message
                     const errorMessage =
                         error?.error?.message ||
                         'Failed to load assessments. Please try again later.';
+                    // Update the state with the error and stop loading
                     this.stateSubject.next({
                         loading: false,
                         data: [],
@@ -167,16 +157,21 @@ export class AssessmentListComponent {
         this.router.navigate(['/assessment/details', assessment.id]);
     }
 
-    // Method to initiate assessment
+    /**
+     * Opens a dialog to initiate an assessment process
+     * The dialog will allow the user to confirm the start of the assessment
+     */
     initiateAssessment(): void {
+        // Open the dialog to initiate the assessment
         const dialogRef = this.dialog.open(InitiateAssessmentComponent, {
-            width: '600px',
-            panelClass: 'custom-dialog-container',
+            width: '600px', // Set dialog width
+            panelClass: 'custom-dialog-container', // Apply custom styles to the dialog container
         });
 
+        // Subscribe to the dialog's closure event
         dialogRef.afterClosed().subscribe((result) => {
             if (result) {
-                // Navigation ou logique après confirmation
+                // Logic after the dialog is closed and the assessment is confirmed to start
                 console.log('Starting assessment...');
             }
         });

@@ -89,7 +89,7 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
         // Charger l'examen depuis le stockage local
         this.examService.loadExamFromStorage();
 
-        // S'abonner aux changements d'examen
+        // fetch exam info
         this.examService.exam$.subscribe((exam: Exam) => {
             if (exam) {
                 this.assessmentInfo._id = exam._id;
@@ -109,7 +109,7 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
                         this.options = this._quizService.getOptionsByWeighting(
                             currentQuestion.weighting
                         );
-                        // Organisation des options en groupes selon leur position
+                        // Organize the options into groups based on their position
                         this.leftOptions = this.options.filter(
                             (opt) => opt.position === 'left'
                         );
@@ -121,7 +121,8 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
                         );
                     }
 
-                    // Ouvrir le modal uniquement si on ne l'a pas déjà fait et que le quiz a des variables
+                    // Open the modal only if it hasn't been opened already and the quiz has variables
+
                     if (
                         !this.hasShownModal &&
                         quiz.currentImprint?.variables?.length
@@ -501,10 +502,8 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
     }
 
     private showJourneyModal(): void {
-        console.log('Opening journey modal...');
         // Show modal after a short delay to ensure data is loaded
         setTimeout(() => {
-            console.log('Opening modal now');
             this._dialog.open(AssessmentJourneyModalComponent, {
                 width: '1050px',
                 height: '700px',
@@ -515,15 +514,17 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
     // new
 
     /**
-     * Vérifie si nous sommes actuellement dans la section importance d'une dimension
+     * Checks if we are currently in the importance section of a dimension
      */
+
     isImportanceSection(): boolean {
         return this.quiz?.currentChild?._id === 'importance_section';
     }
 
     /**
-     * Obtient le titre de la section actuelle
+     * Gets the title of the current section
      */
+
     getCurrentSectionTitle(): string {
         if (this.isImportanceSection()) {
             return `${this.quiz.currentVariable.name} - Importance`;
@@ -532,15 +533,16 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
     }
 
     /**
-     * Vérifie si une variable a complété sa section importance
+     * Checks if a variable has completed its importance section
      */
+
     hasCompletedImportance(variable: Variable): boolean {
         return (variable.importanceProgress || 0) === 100;
     }
-
     /**
-     * Obtient la classe CSS pour la section importance d'une variable
+     * Gets the CSS class for the importance section of a variable
      */
+
     getImportanceSectionClass(variable: Variable): string {
         if (!variable.importanceQuestions?.length) return 'hidden';
 

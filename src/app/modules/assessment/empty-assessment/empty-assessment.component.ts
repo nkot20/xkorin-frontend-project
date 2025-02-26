@@ -59,11 +59,6 @@ export class EmptyAssessmentComponent {
             panelClass: 'custom-dialog-container',
         });
 
-        dialogRef.afterClosed().subscribe((result) => {
-            if (result) {
-                // Navigation ou logique après confirmation
-                console.log('Starting assessment...');
-            }
-        });
+        dialogRef.afterClosed().subscribe((result) => {});
     }
 }

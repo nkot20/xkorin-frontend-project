@@ -52,10 +52,11 @@ export class QuizService {
     }
 
     /**
-     * Récupère les options en fonction du `weighting` de la question actuelle
-     * @param weighting - true pour les questions d'importance, false pour les questions de valeur
-     * @returns Liste d'options triées par valeur
+     * Retrieves options based on the `weighting` of the current question.
+     * @param weighting - true for importance questions, false for value questions.
+     * @returns A list of options sorted by value.
      */
+
     getOptionsByWeighting(weighting: boolean): Option[] {
         const options = weighting
             ? this._importanceOptions
@@ -78,27 +79,25 @@ export class QuizService {
     initializeQuiz(examId: string): void {
         this.programService.currentProgramId$
             .pipe(
-                tap((id) => console.log('Current Program ID:', id)),
-                filter((id) => !!id), // Vérifie que l'ID est valide
+                filter((id) => !!id),
                 switchMap((id) => this._imprintService.getImprintsProgram(id)),
                 tap((imprints: any[]) => {
                     if (imprints?.length) {
-                        // Trier les imprints par imprintId.number
+                        // sort  imprints by imprintId.number
                         const sortedImprints = imprints.sort(
                             (a, b) => a.imprintId.number - b.imprintId.number
                         );
-                        console.log('Sorted Imprints:', sortedImprints);
                         const firstImprint = sortedImprints[0];
 
                         const quiz: Quiz = {
-                            currentImprint: null, // Temporaire, remplacé par loadImprint
+                            currentImprint: null,
                             currentVariable: null,
                             currentChild: null,
                             currentQuestionIndex: 0,
                             allImprints: sortedImprints,
                         };
 
-                        // Charger le premier imprint avec la fonction loadImprint
+                        // load the first imprint with loadImprint function
                         this.loadImprint(quiz, firstImprint, true);
                     }
                 })
@@ -107,17 +106,17 @@ export class QuizService {
     }
 
     /**
-     * Charge un imprint et met à jour le quiz
-     * @param quiz - État actuel du quiz
-     * @param imprint - L'empreinte à charger
-     * @param isFirstImprint - Si c'est le premier imprint (permet de gérer différemment l'initialisation)
+     * Loads an imprint and updates the quiz.
+     * @param quiz - The current state of the quiz.
+     * @param imprint - The imprint to load.
+     * @param isFirstImprint - Indicates if it's the first imprint (used to handle initialization differently).
      */
+
     private loadImprint(
         quiz: any,
         imprint: any,
         isFirstImprint: boolean
     ): void {
-        console.log('Loading imprint:', imprint);
         const imprintIdParam = (imprint as any).imprintId
             ? (imprint as any).imprintId._id
             : imprint._id;
@@ -127,10 +126,10 @@ export class QuizService {
                 imprintIdParam
             )
             .subscribe((data: any) => {
-                // Assurer que la première dimension est toujours expand
+                // Ensure that the first dimension is always expanded
                 const formattedVariables = data.variables.map(
                     (item: any, index) => {
-                        // Extraire les questions d'importance des enfants
+                        // Extract importance questions from children
                         const importanceQuestions: Question[] = [];
                         item.children.forEach((child: any) => {
                             const importanceQs = child.questions.filter(
@@ -151,7 +150,7 @@ export class QuizService {
                                 ...child,
                                 questions: child.questions.filter(
                                     (q: Question) => !q.weighting
-                                ), // Garder uniquement les questions de valeur
+                                ), // Keep only value questions (evaluation)
                             })),
                             importanceQuestions,
                             importanceProgress: 0,
@@ -170,7 +169,8 @@ export class QuizService {
                 };
 
                 quiz.currentVariable = formattedVariables[0];
-                // Si des questions d'importance existent, commencer par elles
+                // If importance questions exist, start with them
+
                 if (quiz.currentVariable.importanceQuestions?.length > 0) {
                     quiz.currentChild = {
                         _id: 'importance_section',
@@ -213,18 +213,15 @@ export class QuizService {
      */
 
     /**
-     * Navigate to the next question, child, variable or imprint based on current state
-     * Updates progress and shows relevant modals
-     */
-    /**
-     * Navigate to the next question, child, variable or imprint based on current state.
-     * Avant de naviguer, la réponse courante est sauvegardée via AnswerService.
+     * Navigate to the next question, child, variable or imprint based on the current state.
+     * Before navigating, the current answer is saved via AnswerService.
+     * The quiz continues if and only if an answer is selected.
      */
     navigateNext(): void {
         const quiz = this._quiz.getValue();
         if (!quiz || !this.canNavigateNext()) return;
 
-        // Récupérer la question courante
+        // Retrieve the current question
         const currentQuestion =
             quiz.currentChild.questions[quiz.currentQuestionIndex];
 
@@ -232,7 +229,7 @@ export class QuizService {
             const storedExam = localStorage.getItem('currentExam');
             const examId = storedExam ? JSON.parse(storedExam)._id : null;
 
-            // Vérifier si c'est la dernière question de l'empreinte
+            // Check if it's the last question of the imprint
             const isLastImprintQuestion =
                 quiz.currentVariable &&
                 quiz.currentImprint.variables &&
@@ -243,21 +240,18 @@ export class QuizService {
                 quiz.currentChild.questions.length - 1 ===
                     quiz.currentQuestionIndex;
 
-            // Construire le payload attendu par le backend
-            const answerPayload = [
-                {
-                    questionId: currentQuestion._id, // ID de la question courante
-                    optionId: currentQuestion.selectedOption._id, // ID de l'option sélectionnée
-                    examId: examId, // ID de l'examen récupéré depuis localStorage
-                    // lastImprintQuestion: isLastImprintQuestion, // Indique si c'est la dernière question de l'empreinte
-                },
-            ];
+            // Build the payload expected by the backend for submitting the user's responses
+            const answerPayload = {
+                questionId: currentQuestion._id, // current question id
+                optionId: currentQuestion.selectedOption._id, // selected option id
+                examId: examId, // exam id retrieved from localStorage
+                lastImprintQuestion: isLastImprintQuestion, // indicates if it's the last question of the imprint
+            };
 
-            // Appeler le service pour sauvegarder la réponse
+            // Call the service to save the answer
             this.answerService.saveAnswer(answerPayload).subscribe(
-                (response) => {
-                    console.log('Réponse sauvegardée avec succès', response);
-                    // Poursuivre la navigation après sauvegarde
+                () => {
+                    // Continue navigation after saving
                     this.updateProgress(quiz);
                     if (
                         quiz.currentQuestionIndex <
@@ -301,14 +295,14 @@ export class QuizService {
                         this.showCongratulationsModal(
                             Math.floor(Math.random() * 100)
                         );
-                        // Fermer l'ancienne dimension
+                        // Collapse the previous variable
                         const previousVariable = quiz.currentVariable;
                         previousVariable.isExpanded = false;
-                        // Passer à la dimension suivante
+                        // Move to the next variable
                         quiz.currentVariable =
                             quiz.currentImprint.variables![currentVarIndex + 1];
                         quiz.currentVariable.isExpanded = true;
-                        // Charger la section importance si elle existe
+                        // Load the IMPORTANCE section if it exists
                         if (
                             quiz.currentVariable.importanceQuestions?.length > 0
                         ) {
@@ -326,7 +320,7 @@ export class QuizService {
                                 children: [],
                             };
                         } else {
-                            // Sinon, commencer par la première question de la dimension
+                            // Otherwise, start with the first question (evaluation) of the variable
                             quiz.currentChild =
                                 quiz.currentVariable.children[0];
                         }
@@ -338,11 +332,8 @@ export class QuizService {
                     this.navigateToNextImprint(quiz);
                 },
                 (error) => {
-                    console.error(
-                        'Erreur lors de la sauvegarde de la réponse',
-                        error
-                    );
-                    // Même en cas d'erreur, poursuivre la navigation avec la même logique :
+                    console.error('Error saving the answer', error);
+                    //*************** */ Even in case of an error, continue navigation with the same logic**********************
                     this.updateProgress(quiz);
                     if (
                         quiz.currentQuestionIndex <
@@ -420,70 +411,9 @@ export class QuizService {
                 }
             );
         } else {
-            console.warn(
-                'Aucune réponse sélectionnée pour la question courante.'
-            );
-            // Si aucune réponse n'est sélectionnée, poursuivre quand même la navigation.
-            this.updateProgress(quiz);
-            if (
-                quiz.currentQuestionIndex <
-                quiz.currentChild.questions.length - 1
-            ) {
-                quiz.currentQuestionIndex++;
-                this._quiz.next(quiz);
-                return;
-            }
-            if (quiz.currentChild._id === 'importance_section') {
-                quiz.currentChild = quiz.currentVariable.children[0];
-                quiz.currentQuestionIndex = 0;
-                this._quiz.next(quiz);
-                return;
-            }
-            const currentChildIndex = quiz.currentVariable.children.findIndex(
-                (c) => c._id === quiz.currentChild._id
-            );
-            if (currentChildIndex < quiz.currentVariable.children.length - 1) {
-                quiz.currentChild =
-                    quiz.currentVariable.children[currentChildIndex + 1];
-                quiz.currentQuestionIndex = 0;
-                this._quiz.next(quiz);
-                return;
-            }
-            const currentVarIndex = quiz.currentImprint.variables?.findIndex(
-                (v) => v._id === quiz.currentVariable._id
-            );
-            if (
-                currentVarIndex !== undefined &&
-                currentVarIndex < quiz.currentImprint.variables!.length - 1
-            ) {
-                this.showCongratulationsModal(Math.floor(Math.random() * 100));
-                const previousVariable = quiz.currentVariable;
-                previousVariable.isExpanded = false;
-                quiz.currentVariable =
-                    quiz.currentImprint.variables![currentVarIndex + 1];
-                quiz.currentVariable.isExpanded = true;
-                if (quiz.currentVariable.importanceQuestions?.length > 0) {
-                    quiz.currentChild = {
-                        _id: 'importance_section',
-                        name: 'Importance',
-                        label: "Questions d'importance",
-                        questions: quiz.currentVariable.importanceQuestions,
-                        progress: 0,
-                        isAddedByCompany: false,
-                        dafaultWeight: 0,
-                        definition: '',
-                        isFactor: false,
-                        children: [],
-                    };
-                } else {
-                    quiz.currentChild = quiz.currentVariable.children[0];
-                }
-                quiz.currentQuestionIndex = 0;
-                this._quiz.next(quiz);
-                return;
-            }
-            this.showJourneyModal();
-            this.navigateToNextImprint(quiz);
+            console.warn('No answer selected for the current question.');
+            // Do not proceed with navigation if no answer is selected
+            return;
         }
     }
 
@@ -559,55 +489,71 @@ export class QuizService {
         if (!quiz.currentChild || !quiz.currentVariable || !quiz.currentImprint)
             return;
 
-        // Calculate child progress
+        // 1️⃣ Calculation of child level progress
         const answeredQuestions = quiz.currentChild.questions.filter(
             (q) => q.selectedOption
         ).length;
         quiz.currentChild.progress =
             (answeredQuestions / quiz.currentChild.questions.length) * 100;
 
-        // Si nous sommes dans la section importance
+        // 2️⃣ Specific management of the importance section
+        let importanceProgress = 0;
         if (quiz.currentChild._id === 'importance_section') {
             quiz.currentVariable.importanceProgress =
                 quiz.currentChild.progress;
+            importanceProgress = quiz.currentChild.progress;
 
-            // Si c'est la première question d'importance qui vient d'être répondue
+            //Detection of the first answer to change the state of the variable
             if (
                 quiz.currentQuestionIndex === 0 &&
                 quiz.currentChild.questions[0].selectedOption
             ) {
-                // On met la dimension en "in-progress"
                 quiz.currentVariable.progress = Math.max(
                     quiz.currentVariable.progress || 0,
                     1
                 );
             }
         } else {
-            // Pour les variables normales, calculer la progression en tenant compte de l'importance et des valeurs
-            const childrenProgress = quiz.currentVariable.children.reduce(
-                (acc, child) => acc + (child.progress || 0),
-                0
-            );
-            const valueProgress =
-                childrenProgress / quiz.currentVariable.children.length;
-            const importanceWeight =
-                quiz.currentVariable.importanceProgress || 0;
-
-            // La progression totale est la moyenne entre l'importance et les valeurs
-            quiz.currentVariable.progress =
-                (importanceWeight + valueProgress) / 2;
+            importanceProgress = quiz.currentVariable.importanceProgress || 0;
         }
 
-        // Calculate imprint progress
-        if (quiz.currentImprint.variables) {
+        // 3️⃣ Progression of the variable level (currentVariable)
+        const totalQuestions =
+            quiz.currentVariable.children.reduce(
+                (sum, child) => sum + child.questions.length,
+                0
+            ) + (quiz.currentVariable.importanceQuestions?.length || 0);
+
+        const answeredVariableQuestions =
+            quiz.currentVariable.children.reduce(
+                (sum, child) =>
+                    sum +
+                    child.questions.filter((q) => q.selectedOption).length,
+                0
+            ) +
+            (quiz.currentVariable.importanceQuestions?.filter(
+                (q) => q.selectedOption
+            ).length || 0);
+
+        quiz.currentVariable.progress =
+            (answeredVariableQuestions / totalQuestions) * 100;
+
+        console.log('Progression variable:', quiz.currentVariable.progress);
+
+        // 4️⃣ Calculation of the imprint progression
+        if (
+            quiz.currentImprint.variables &&
+            quiz.currentImprint.variables.length > 0
+        ) {
             const variablesProgress = quiz.currentImprint.variables.reduce(
-                (acc, v) => acc + v.progress,
+                (acc, v) => acc + (v.progress || 0),
                 0
             );
             quiz.currentImprint.progress =
                 variablesProgress / quiz.currentImprint.variables.length;
         }
 
+        // 5️⃣ Update of the imprint status
         quiz.currentImprint.status = this.getStatus(
             quiz.currentImprint.progress
         );
