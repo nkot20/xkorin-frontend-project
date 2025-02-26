@@ -1,13 +1,45 @@
 <div class="flex flex-col flex-1 p-6 bg-gray-50">
+    <!-- Header -->
+    <div class="bg-card">
+        <div class="flex flex-col w-full max-w-screen-xl mx-auto px-6 sm:px-8">
+            <div
+                class="flex flex-col sm:flex-row flex-auto sm:items-center min-w-0 my-8 sm:my-12"
+            >
+                <!-- Avatar and name -->
+                <div class="flex flex-auto items-center min-w-0">
+                    <!-- <div class="flex-0 w-16 h-16 rounded-full overflow-hidden">
+                        <img
+                            class="w-full h-full object-cover"
+                            src="{{
+                                user.avatar || 'assets/images/avatars/img.png'
+                            }}"
+                        />
+                    </div> -->
+                    <div class="flex flex-col min-w-0 ml-4">
+                        <ng-container *transloco="let t">
+                            <div
+                                class="text-2xl md:text-5xl font-semibold tracking-tight leading-7 md:leading-snug truncate"
+                            >
+                                {{ t("welcome-back") }}, {{ user.name }}!
+                            </div>
+                        </ng-container>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+            </div>
+        </div>
+    </div>
+
     <!-- Contenu principal -->
     <!-- Première rangée - Assessments et Inclusive Index -->
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
         <!-- Card Assessments -->
-        <mat-card class="shadow rounded-lg overflow-hidden">
+        <mat-card class="shadow rounded-lg overflow-hidden" *transloco="let t">
             <div class="p-4 flex items-center justify-between">
                 <div class="flex items-center">
                     <mat-icon class="mr-2 text-gray-600">assessment</mat-icon>
-                    <h2 class="text-lg font-medium">Assessments</h2>
+                    <h2 class="text-lg font-medium">{{ t('dashboard.assessments.title') }}</h2>
                 </div>
                 <button class="text-gray-400">
                     <mat-icon>more_vert</mat-icon>
@@ -19,28 +51,28 @@
                 <div class="p-4 flex flex-col items-center border-r">
                     <div class="flex items-center mb-2">
                         <mat-icon class="text-gray-600 mr-1">person</mat-icon>
-                        <span class="text-sm text-gray-600">You</span>
+                        <span class="text-sm text-gray-600">{{ t('common.you') }}</span>
                     </div>
-                    <h3 class="text-3xl font-bold mb-2">10</h3>
+                    <h3 class="text-3xl font-bold mb-2"> {{ assessmentData.you.total }}</h3>
                     <div class="w-full bg-gray-200 overflow-hidden mb-2" style="height: 16px; border-radius: 8px;">
                         <div class="flex h-full">
-                            <div class="bg-green-500 h-full" style="width: 10%"></div>
-                            <div class="bg-blue-500 h-full" style="width: 65%"></div>
-                            <div class="bg-red-500 h-full" style="width: 25%"></div>
+                            <div class="bg-green-500 h-full" [ngStyle]="{'width': assessmentData.you.audited + '%'}"></div>
+                            <div class="bg-blue-500 h-full"  [ngStyle]="{'width': assessmentData.you.noAudited + '%'}"></div>
+                            <div class="bg-red-500 h-full"  [ngStyle]="{'width': assessmentData.you.inProgress + '%'}"></div>
                         </div>
                     </div>
                     <div class="grid grid-cols-3 w-full text-xs text-center">
                         <div class="text-green-600">
-                            <span>10 %</span>
-                            <p>Audited</p>
+                            <span>{{ assessmentData.you.audited }} %</span>
+                            <p>{{ t('dashboard.assessments.audited') }}</p>
                         </div>
                         <div class="text-blue-600">
-                            <span>75 %</span>
-                            <p>No audited</p>
+                            <span>{{ assessmentData.you.noAudited }} %</span>
+                            <p>{{ t('dashboard.assessments.not_audited') }}</p>
                         </div>
                         <div class="text-red-600">
-                            <span>25 %</span>
-                            <p>In progress</p>
+                            <span>{{ assessmentData.you.inProgress }} %</span>
+                            <p>{{ t('dashboard.assessments.in_progress') }}</p>
                         </div>
                     </div>
                 </div>
@@ -49,40 +81,39 @@
                 <div class="p-4 flex flex-col items-center">
                     <div class="flex items-center mb-2">
                         <mat-icon class="text-gray-600 mr-1">people</mat-icon>
-                        <span class="text-sm text-gray-600">Community</span>
+                        <span class="text-sm text-gray-600">{{ t('common.community') }}</span>
                     </div>
-                    <h3 class="text-3xl font-bold mb-2">25</h3>
+                    <h3 class="text-3xl font-bold mb-2">{{ assessmentData.community.total }}</h3>
                     <div class="w-full h-4 bg-gray-200 rounded-full overflow-hidden mb-2">
                         <div class="flex h-full">
-                            <div class="bg-green-500 h-full" style="width: 35%"></div>
-                            <div class="bg-blue-500 h-full" style="width: 55%"></div>
-                            <div class="bg-red-500 h-full" style="width: 10%"></div>
+                            <div class="bg-green-500 h-full" [ngStyle]="{'width': assessmentData.community.audited + '%'}"></div>
+                            <div class="bg-blue-500 h-full" [ngStyle]="{'width': assessmentData.community.noAudited + '%'}"></div>
+                            <div class="bg-red-500 h-full" [ngStyle]="{'width': assessmentData.community.inProgress + '%'}"></div>
                         </div>
                     </div>
                     <div class="grid grid-cols-3 w-full text-xs text-center">
                         <div class="text-green-600">
-                            <span>35 %</span>
-                            <p>Audited</p>
+                            <span>{{ assessmentData.community.audited }} %</span>
+                            <p>{{ t('dashboard.assessments.audited') }}</p>
                         </div>
                         <div class="text-blue-600">
-                            <span>55 %</span>
-                            <p>No audited</p>
+                            <span>{{ assessmentData.community.noAudited }} %</span>
+                            <p>{{ t('dashboard.assessments.not_audited') }}</p>
                         </div>
                         <div class="text-red-600">
-                            <span>10 %</span>
-                            <p>In progress</p>
+                            <span>{{ assessmentData.community.inProgress }} %</span>
+                            <p>{{ t('dashboard.assessments.in_progress') }}</p>
                         </div>
                     </div>
                 </div>
             </div>
         </mat-card>
-
         <!-- Card Inclusive Index -->
-        <mat-card class="shadow rounded-lg overflow-hidden">
+        <mat-card class="shadow rounded-lg overflow-hidden" *transloco="let t">
             <div class="p-4 flex items-center justify-between">
                 <div class="flex items-center">
                     <mat-icon class="mr-2 text-gray-600">track_changes</mat-icon>
-                    <h2 class="text-lg font-medium">Inclusive Index</h2>
+                    <h2 class="text-lg font-medium">{{ t('dashboard.inclusive_index.title') }}</h2>
                 </div>
                 <button class="text-gray-400">
                     <mat-icon>more_vert</mat-icon>
@@ -94,12 +125,13 @@
                 <div class="p-4 flex flex-col items-center border-r">
                     <div class="flex items-center mb-2">
                         <mat-icon class="text-gray-600 mr-1">person</mat-icon>
-                        <span class="text-sm text-gray-600">You</span>
+                        <span class="text-sm text-gray-600">{{ t('common.you') }}</span>
                     </div>
-                    <h3 class="text-3xl font-bold mb-2">3567</h3>
+                    <h3 class="text-3xl font-bold mb-2">{{ inclusiveIndexData.you.value }}</h3>
                     <div class="inline-block bg-green-100 text-green-800 text-sm px-2 py-1 rounded">
-                        <mat-icon class="text-green-600 text-sm inline-block align-text-bottom">arrow_upward</mat-icon>
-                        +25
+                        <mat-icon *ngIf="inclusiveIndexData.you.isPositive" class="text-green-600 text-sm">arrow_upward</mat-icon>
+                        <mat-icon *ngIf="!inclusiveIndexData.you.isPositive" class="text-red-600 text-sm">arrow_downward</mat-icon>
+                        {{ inclusiveIndexData.you.change }}
                     </div>
                 </div>
 
@@ -107,12 +139,13 @@
                 <div class="p-4 flex flex-col items-center">
                     <div class="flex items-center mb-2">
                         <mat-icon class="text-gray-600 mr-1">people</mat-icon>
-                        <span class="text-sm text-gray-600">Community</span>
+                        <span class="text-sm text-gray-600">{{ t('common.community') }}</span>
                     </div>
-                    <h3 class="text-3xl font-bold mb-2">1200</h3>
+                    <h3 class="text-3xl font-bold mb-2">{{ inclusiveIndexData.community.value }}</h3>
                     <div class="inline-block bg-red-100 text-red-800 text-sm px-2 py-1 rounded">
-                        <mat-icon class="text-red-600 text-sm inline-block align-text-bottom">arrow_downward</mat-icon>
-                        -25
+                        <mat-icon *ngIf="inclusiveIndexData.community.isPositive" class="text-green-600 text-sm">arrow_upward</mat-icon>
+                        <mat-icon *ngIf="!inclusiveIndexData.community.isPositive" class="text-red-600 text-sm">arrow_downward</mat-icon>
+                        {{ inclusiveIndexData.community.change }}
                     </div>
                 </div>
             </div>
@@ -122,13 +155,13 @@
     <!-- Deuxième rangée - Programmes affiliés et Cycle de vie -->
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <!-- Card Programmes affiliés -->
-        <mat-card class="shadow rounded-lg overflow-hidden">
+        <mat-card class="shadow rounded-lg overflow-hidden" *transloco="let t">
             <div class="p-4 flex items-center justify-between">
                 <div class="flex items-center">
-                    <h2 class="text-lg font-medium">Your affiliated programs</h2>
+                    <h2 class="text-lg font-medium">{{ t('dashboard.affiliated_programs.all_programs') }}</h2>
                 </div>
                 <div class="flex items-center">
-                    <span class="text-sm text-gray-500 mr-2">All programs</span>
+                    <span class="text-sm text-gray-500 mr-2">{{ t('dashboard.affiliated_programs.all_programs') }}</span>
                     <button class="text-gray-400">
                         <mat-icon>more_vert</mat-icon>
                     </button>
@@ -136,11 +169,13 @@
             </div>
 
             <div class="px-4 pb-2">
-                <p class="text-sm font-medium text-gray-600">Total : 12</p>
+                <p class="text-sm font-medium text-gray-600">Total : {{ totalPrograms }}</p>
             </div>
 
             <div class="border-t">
-                <div *ngFor="let program of affiliatedPrograms" class="flex items-center p-4 hover:bg-gray-50 border-b">
+                <div *ngFor="let program of affiliatedPrograms" class="flex items-center p-4 hover:bg-gray-50 border-b"
+                        [ngClass]="{'bg-blue-500 text-white': selectedProgramId === program.id, 'bg-gray-100': selectedProgramId !== program.id}"
+                        (click)="selectProgram(program.id)">
                     <div class="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center mr-3">
                         <mat-icon class="text-gray-500">{{ program.icon }}</mat-icon>
                     </div>
@@ -148,7 +183,7 @@
                         <p class="font-medium">{{ program.name }}</p>
                     </div>
                     <button class="px-3 py-1 bg-gray-100 text-gray-700 text-sm rounded-full">
-                        Participants selection
+                        {{ program.status }} 
                     </button>
                 </div>
             </div>
@@ -168,10 +203,10 @@
         </mat-card>
 
         <!-- Card Cycle de vie -->
-        <mat-card class="shadow rounded-lg overflow-hidden">
+        <mat-card class="shadow rounded-lg overflow-hidden" *transloco="let t">
             <div class="p-4 flex items-center justify-between">
             <div class="flex items-center">
-                <h2 class="text-lg font-medium">My life cycle</h2>
+                <h2 class="text-lg font-medium">{{ t('dashboard.lifecycle.title') }}</h2>
             </div>
             <button class="text-gray-400">
                 <mat-icon>more_vert</mat-icon>

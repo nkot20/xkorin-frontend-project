@@ -12,6 +12,7 @@ export class ProgramService {
 
     pathProgram = '/program'
     pathcreateProgram = 'program'
+    exam = '/exam'
 
     private readonly _programs: ReplaySubject<Program[]> = new ReplaySubject<Program[]>();
     private readonly _program: ReplaySubject<Program> = new ReplaySubject<Program>();
@@ -119,6 +120,26 @@ export class ProgramService {
           })
         );
     }
+
+    //AffiliedProgramsByUsagerId
+    getAffiliatedProgramsByUsagerId(usagerId: string): Observable<any> {
+      return this._httpClient.get<Program[]>(environment.api + this.pathProgram + '/' +  'affiliatedProgramsByUsagerId/' + usagerId).pipe(
+          tap((programs: Program[]) => {
+              this._programs.next(programs);
+          }),
+      );
+    }
+
+    // /front-office/exam/programs/669519b09fe0fbcbcff9a469/users/confidence-index
+    confidenceIndex(institutionId: string): Observable<Program[]> {
+      return this._httpClient.get<Program[]>(environment.api + this.pathProgram + '/' +  'affiliatedProgramsByUsagerId/' + institutionId).pipe(
+          tap((programs: Program[]) => {
+              this._programs.next(programs);
+          }),
+      );
+    }
+
+
 
     //Not used//
     updateProgram(id: string, payload): Observable<Program> {

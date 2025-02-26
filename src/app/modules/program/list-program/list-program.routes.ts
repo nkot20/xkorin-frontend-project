@@ -13,7 +13,7 @@ export default [
         component: ListProgramComponent,
         providers: [
             importProvidersFrom(
-                StoreModule.forFeature('program', programReducer),
+                StoreModule.forFeature('programs', programReducer),
                 EffectsModule.forFeature([ProgramEffects])
             )
         ],
