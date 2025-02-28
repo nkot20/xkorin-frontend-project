@@ -201,6 +201,7 @@ export const appRoutes: Route[] = [
             // Assessment
             {
                 path: 'assessment',
+                data: { breadcrumb: 'Assessments' },
                 children: [
                     {
                         path: 'initiate',
@@ -219,6 +220,7 @@ export const appRoutes: Route[] = [
                     },
                     {
                         path: 'list',
+                        data: { breadcrumb: 'List' },
 
                         loadChildren: () =>
                             import(
@@ -227,6 +229,7 @@ export const appRoutes: Route[] = [
                     },
                     {
                         path: 'quiz',
+                        data: { breadcrumb: 'Quiz' },
 
                         loadChildren: () =>
                             import(
@@ -239,9 +242,11 @@ export const appRoutes: Route[] = [
             // Apps
             {
                 path: 'apps',
+
                 children: [
                     {
                         path: 'assessments',
+
                         loadChildren: () =>
                             import('app/modules/admin/pages/exam/exam.routes'),
                     },

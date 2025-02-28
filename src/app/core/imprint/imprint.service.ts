@@ -143,29 +143,13 @@ export class ImprintService {
 
     /**
      * get program imprint
+     * To start an evaluation after initialization
      */
     getImprintsProgram(programId): Observable<any> {
         return this._httpClient
             .get<any>(environment.api + '/imprint-program/' + programId)
             .pipe(
                 tap((response) => {
-                    this._imprints.next(response);
-                })
-            );
-    }
-
-    getImprintsByExam(examId): Observable<any[]> {
-        return this._httpClient
-            .get<any[]>(
-                environment.api + this.imprintPath + '/dashboard/' + examId
-            )
-            .pipe(
-                tap((response: any[]) => {
-                    response = response.sort((a, b) => {
-                        if (a.imprint.number > b.imprint.number) return 1;
-                        else return -1;
-                    });
-
                     this._imprints.next(response);
                 })
             );
@@ -189,6 +173,22 @@ export class ImprintService {
             .pipe(
                 tap((response: any) => {
                     this._stateService.setData(response);
+                    this._imprints.next(response);
+                })
+            );
+    }
+    getImprintsByExam(examId): Observable<any[]> {
+        return this._httpClient
+            .get<any[]>(
+                environment.api + this.imprintPath + '/dashboard/' + examId
+            )
+            .pipe(
+                tap((response: any[]) => {
+                    response = response.sort((a, b) => {
+                        if (a.imprint.number > b.imprint.number) return 1;
+                        else return -1;
+                    });
+
                     this._imprints.next(response);
                 })
             );

@@ -12,6 +12,7 @@ import { EmptyAssessmentComponent } from '../empty-assessment/empty-assessment.c
 import { InitiateAssessmentComponent } from '../initiate-assessment/initiate-assessment.component';
 import { MatDialog } from '@angular/material/dialog';
 import { AssessmentJourneyModalComponent } from '../assessment-journey-modal/assessment-journey-modal.component';
+import { BreadcrumbComponent } from 'app/layout/common/breadcrumb/breadcrumb.component';
 
 export interface Assessment {
     id: string;
@@ -68,6 +69,7 @@ interface AssessmentState {
         MatButtonModule,
         MatIconModule,
         MatProgressSpinnerModule,
+        BreadcrumbComponent,
     ],
     templateUrl: './assessment-list.component.html',
     styleUrls: ['./assessment-list.component.scss'],
