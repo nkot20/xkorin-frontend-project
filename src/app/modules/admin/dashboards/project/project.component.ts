@@ -28,8 +28,6 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { FormsModule } from '@angular/forms';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
-import { TranslationService } from 'app/core/transloco/translation.service';
-import { AdvancedTranslationService } from 'app/core/transloco/advanced-translation.service';
 import { CommonModule } from '@angular/common';
 //Services
 import { ProgramService } from 'app/core/program/program.service';
@@ -145,7 +143,7 @@ export class ProjectComponent implements OnInit, OnDestroy, AfterViewInit {
         private _examService: ExamService,
         private _programService: ProgramService,
         private _imprintService: ImprintService,
-        private cdr: ChangeDetectorRef
+        private cdr: ChangeDetectorRef,
     ) {}
 
     // -----------------------------------------------------------------------------------------------------
@@ -162,13 +160,6 @@ export class ProjectComponent implements OnInit, OnDestroy, AfterViewInit {
         this.loadDashboardData();
         this.loadInclusiveIndexData();
         
-        // Charger les traductions
-        this.translationService.loadTranslations(
-            this.translationService.getCurrentLang()
-        );
-        this.advancedTranslationService.watchComponentChanges('ProjectComponent');
-        this.advancedTranslationService.watchComponentChanges('common');
-        this.advancedTranslationService.watchComponentChanges('dashboard');
     }
     
     ngAfterViewInit(): void {

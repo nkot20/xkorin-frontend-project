@@ -10,6 +10,7 @@ import { selectProgramsLoading } from './program.selectors';
 @Injectable()
 export class ProgramEffects {
 
+  /*
   loadPrograms$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ProgramActions.loadPrograms),
@@ -18,13 +19,21 @@ export class ProgramEffects {
         if (loading) {
           return of(); // Évite un double appel si un chargement est déjà en cours
         }
-        return this.programService.getProgramsByInstitutionId(action.institutionId).pipe(
+        return this.programService.getProgramsByInstitutionId(
+          action.institutionId,  // Paramètre obligatoire
+          0,   // page (défaut : 0)
+          10,  // size (défaut : 10)
+          'creation_date', // sort (défaut : 'creation_date')
+          'asc', // order (défaut : 'asc')
+          ''    // search (défaut : vide)
+        ).pipe(
           map(programs => ProgramActions.loadProgramsSuccess({ programs })),
           catchError(error => of(ProgramActions.loadProgramsFailure({ error })))
         );
       })
     )
   );
+  */
 
   constructor(
     private readonly actions$: Actions,

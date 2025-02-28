@@ -9,7 +9,7 @@ import {CompanyService} from "../../../../core/company/company.service";
 import {UserService} from "../../../../core/user/user.service";
 import {ProgramService} from "../../../../core/program/program.service";
 import {ImprintService} from "../../../../core/imprint/imprint.service";
-import {DetailsComponent} from "./details/details.component";
+//import {DetailsComponent} from "./details/details.component";
 
 
 const institutionResolver = (route: ActivatedRouteSnapshot, state: RouterStateSnapshot) => {
@@ -106,6 +106,7 @@ const programDetailsResolver = (route: ActivatedRouteSnapshot, state: RouterStat
 
 };
 
+/*
 const participantProgramDetailsResolver = (route: ActivatedRouteSnapshot, state: RouterStateSnapshot) => {
     const programService =  inject(ProgramService);
     const router = inject(Router);
@@ -129,6 +130,7 @@ const participantProgramDetailsResolver = (route: ActivatedRouteSnapshot, state:
     );
 
 };
+*/
 
 
 export default [
@@ -141,6 +143,7 @@ export default [
             imprints: imprintsResolver
         }
     },
+    /*
     {
         path     : ':id',
         component: DetailsComponent,
@@ -148,5 +151,5 @@ export default [
             program: programDetailsResolver,
             participants: participantProgramDetailsResolver
         }
-    },
+    },*/
 ] as Routes;

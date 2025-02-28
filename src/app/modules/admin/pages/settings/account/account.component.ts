@@ -23,7 +23,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { AsyncPipe, NgForOf, NgIf } from '@angular/common';
 import { UserService } from '../../../../../core/user/user.service';
-import { async, Observable, Subject, takeUntil } from 'rxjs';
+import { async, catchError, Observable, Subject, take, takeUntil } from 'rxjs';
 import { User } from '../../../../../core/user/user.types';
 import { ToastrService } from 'ngx-toastr';
 import { UserRoles } from '../../../../../core/role/role.types';
@@ -116,85 +116,10 @@ export class SettingsAccountComponent implements OnInit {
                     matrimonial: [user.person.matrimonial_status],
                     educationLavel: [user.person.level_of_education],
                 });
-                // if (
-                //     user.roles.includes(UserRoles.COMPANY_ADMIN) ||
-                //     user.roles.includes(UserRoles.COMPANY_EMPLOYEE)
-                // ) {
-                //     this.accountForm = this._formBuilder.group({
-                //         name: [user.name],
-                //         company: [user.company.name],
-                //         description: [user.company.description],
-                //         email: [user.email, Validators.email],
-                //         companyEmail: [user.company.email, Validators.email],
-                //         phone: [user.person.mobile_no],
-                //         country: [user.company.country],
-                //         language: [user.langage],
-                //         matrimonial: [user.person.matrimonial_status],
-                //         educationLavel: [user.person.level_of_education],
-
-                //     });
-                // }
-                // if (user.roles.includes(UserRoles.INSTITUTION_ADMIN)) {
-                //     this.imageSrc = user.institution.customization.logo;
-                //     this.signatureSrc =
-                //         user.institution.customization.signature;
-                //     this.accountForm = this._formBuilder.group({
-                //         name: [user.name],
-                //         company: [user.institution.name],
-                //         description: [user.institution.description],
-                //         email: [user.email, Validators.email],
-                //         logo: [user.institution.customization.logo],
-                //         signature: [user.institution.customization.signature],
-                //         companyEmail: [
-                //             user.institution.email,
-                //             Validators.email,
-                //         ],
-
-                //         language: [user.langage],
-
-                //     });
-                // }
-
-                // Mark for check
                 this._changeDetectorRef.markForCheck();
             });
     }
 
-    private initializeForm(userData: any): void {
-        this.userInfos = userData.user;
-        this.usagerInfos = userData.usager;
-        this.compagnyInfos= userData.compagny;
-        
-        // Recuperation of avatar
-        this.avatarPreview = userData.user.avatar;
-
-        this.accountForm = this._formBuilder.group({
-            user: this._formBuilder.group({
-                name: [userData.user.name, [Validators.required]],
-                email: [userData.user.email, [Validators.required, Validators.email]],
-                avatar: [userData.user.avatar],
-            }),
-
-            usager: this._formBuilder.group({
-                _id: [userData.usager._id],
-                profil_id: [userData.usager.profil_id],
-                mobile_no: [userData.usager.mobile_no],
-                level_of_education: [userData.usager.level_of_education],
-                matrimonial_status: [userData.usager.matrimonial_status],
-                function: [userData.usager.function]
-            }),
-
-            company: this._formBuilder.group({
-                _id: [userData.company._id],
-                name: [userData.company.name],
-                status: [userData.company.status],
-                logo: [userData.company.customization?.logo || ''],
-                signature: [userData.company.customization?.signature]
-            })
-        });
-
-        this._changeDetectorRef.markForCheck();
-    }
 
     onSubmit(): void {
         if (this.accountForm.valid && this.userInfos?.id) {
@@ -301,9 +226,6 @@ export class SettingsAccountComponent implements OnInit {
         this.files.forEach((file) => formData.append('files', file));
     }
 
-    // hasRole(role) {
-    //     return this.userInfos.roles.includes(role);
-    // }
 
     protected readonly async = async;
     protected readonly UserRoles = UserRoles;
