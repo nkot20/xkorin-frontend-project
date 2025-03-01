@@ -20,7 +20,9 @@ export interface Assessment {
     objective: string;
     institution: string;
     program: string;
-    status: 'Not Started' | 'In Progress' | 'Completed';
+    programId: string;
+    amount: number;
+    status: 'todo' | 'in_progress' | 'completed';
     progress: number;
 }
 
@@ -31,7 +33,9 @@ export const mockAssessments: Assessment[] = [
         objective: 'Financing',
         institution: 'APME',
         program: 'TPE Support',
-        status: 'Not Started',
+        programId: 'TPE Support',
+        amount: 0,
+        status: 'todo',
         progress: 0,
     },
     {
@@ -40,7 +44,9 @@ export const mockAssessments: Assessment[] = [
         objective: 'Financing',
         institution: 'APME',
         program: 'TPE Support',
-        status: 'Completed',
+        programId: 'TPE Support',
+        amount: 0,
+        status: 'completed',
         progress: 100,
     },
     {
@@ -49,7 +55,9 @@ export const mockAssessments: Assessment[] = [
         objective: 'Financing',
         institution: 'APME',
         program: 'TPE Support',
-        status: 'In Progress',
+        programId: 'TPE Support',
+        amount: 0,
+        status: 'in_progress',
         progress: 65,
     },
 ];
@@ -99,7 +107,6 @@ export class AssessmentListComponent {
      * @param usagerId The ID of the user whose assessments are to be loaded
      */
     loadAssessments(usagerId: string) {
-        // Indicate the start of the loading process
         this.stateSubject.next({ ...this.stateSubject.value, loading: true });
 
         this.examService
@@ -109,14 +116,13 @@ export class AssessmentListComponent {
                     return data.map((item) => {
                         return {
                             id: item.exam._id,
-                            date: item.exam.createdAt, // Format the date here if needed
+                            date: item.exam.createdAt,
                             objective: item.exam.aim,
                             institution: item.institution.name,
                             program: item.program.name,
-                            // Example logic to set status and progress (can be adjusted based on business rules)
-                            status: item.exam.audited
-                                ? 'Completed'
-                                : 'Not Started',
+                            programId: item.exam.programId,
+                            amount: item.exam.amount,
+                            status: item.exam.status,
                             progress: item.exam.audited ? 100 : 0,
                         } as Assessment;
                     });
@@ -124,7 +130,6 @@ export class AssessmentListComponent {
             )
             .subscribe({
                 next: (assessments: Assessment[]) => {
-                    // Update the state with the loaded assessments and stop loading
                     this.stateSubject.next({
                         loading: false,
                         data: assessments,
@@ -133,11 +138,9 @@ export class AssessmentListComponent {
                 },
                 error: (error) => {
                     console.error('Error loading assessments:', error);
-                    // Retrieve the error message from the service, or use a default message
                     const errorMessage =
                         error?.error?.message ||
                         'Failed to load assessments. Please try again later.';
-                    // Update the state with the error and stop loading
                     this.stateSubject.next({
                         loading: false,
                         data: [],
@@ -151,7 +154,25 @@ export class AssessmentListComponent {
         this.router.navigate(['/assessment/quiz', assessment.id]);
     }
 
+    /**
+     * Continue une évaluation existante
+     * @param assessment L'évaluation à continuer
+     */
     continueAssessment(assessment: Assessment) {
+        // Sauvegarder les informations de l'examen dans le localStorage
+        localStorage.setItem(
+            'currentExam',
+            JSON.stringify({
+                _id: assessment.id,
+                programId: assessment.programId,
+                aim: assessment.objective,
+                amount: assessment.amount,
+                audited: assessment.progress === 100,
+                status: assessment.status,
+            })
+        );
+
+        // Rediriger vers la page du quiz avec le bon chemin
         this.router.navigate(['/assessment/quiz', assessment.id]);
     }
 

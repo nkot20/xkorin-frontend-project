@@ -51,6 +51,7 @@ export interface Child {
     parent?: string;
     children: any[];
     questions: Question[];
+    finished?: boolean;
     progress?: number;
 }
 

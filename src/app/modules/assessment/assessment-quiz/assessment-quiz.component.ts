@@ -20,6 +20,8 @@ import { AssessmentJourneyModalComponent } from '../assessment-journey-modal/ass
 import { MatDialog } from '@angular/material/dialog';
 import { ExamService } from 'app/core/exam/exam.service';
 import { Exam } from 'app/core/exam/exam.types';
+import { ProgramService } from 'app/core/program/program.service';
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
     selector: 'app-assessment-quiz',
@@ -71,7 +73,9 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
         private _quizService: QuizService,
         private _snackBar: MatSnackBar,
         private _dialog: MatDialog,
-        private examService: ExamService
+        private examService: ExamService,
+        private programService: ProgramService,
+        private route: ActivatedRoute
     ) {}
 
     /**
@@ -86,16 +90,70 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
      * Sets up subscriptions and initializes the quiz
      */
     ngOnInit(): void {
-        // Charger l'examen depuis le stockage local
-        this.examService.loadExamFromStorage();
+        // Récupérer l'ID de l'examen depuis l'URL
+        this.route.params.subscribe((params) => {
+            const examId = params['id'];
+            if (examId) {
+                // Récupérer les détails de l'examen
+                this.examService
+                    .getExamById(examId)
+                    .subscribe((examDetails) => {
+                        console.log('Exam details loaded:', examDetails);
 
-        // fetch exam info
-        this.examService.exam$.subscribe((exam: Exam) => {
-            if (exam) {
-                this.assessmentInfo._id = exam._id;
-                this.assessmentInfo.objective = exam.aim;
-                this.assessmentInfo.institution = 'APME';
-                this.assessmentInfo.program = 'TPE Support';
+                        if (examDetails && examDetails.exam) {
+                            // Mettre à jour les informations d'évaluation
+                            this.assessmentInfo._id = examDetails.exam._id;
+                            this.assessmentInfo.objective =
+                                examDetails.exam.aim;
+                            this.assessmentInfo.institution =
+                                examDetails.exam.institutionId?.name || '';
+                            this.assessmentInfo.program =
+                                examDetails.exam.programId?.name || '';
+
+                            // Définir le programId dans le ProgramService
+                            if (examDetails.exam.programId?._id) {
+                                this.programService.setCurrentProgramId(
+                                    examDetails.exam.programId._id
+                                );
+                            }
+
+                            // Mettre à jour le localStorage avec les informations complètes
+                            const examData = {
+                                _id: examDetails.exam._id,
+                                programId: examDetails.exam.programId?._id,
+                                aim: examDetails.exam.aim,
+                                amount: examDetails.exam.amount,
+                                status: examDetails.exam.status,
+                                audited: examDetails.exam.audited,
+                            };
+                            localStorage.setItem(
+                                'currentExam',
+                                JSON.stringify(examData)
+                            );
+
+                            // Initialiser ou continuer le quiz selon le statut
+                            if (examDetails.exam.status === 'in_progress') {
+                                console.log(
+                                    'Continuing quiz with examId:',
+                                    examId
+                                );
+                                this._quizService.initializeContinueQuiz(
+                                    examId
+                                );
+                            } else {
+                                console.log(
+                                    'Starting new quiz with examId:',
+                                    examId
+                                );
+                                this._quizService.initializeQuiz(examId);
+                            }
+                        } else {
+                            console.error(
+                                "Données de l'examen invalides:",
+                                examDetails
+                            );
+                        }
+                    });
             }
         });
 
@@ -132,8 +190,6 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
                     }
                 }
             });
-
-        this._quizService.initializeQuiz('someExamId');
     }
 
     /**

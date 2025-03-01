@@ -54,9 +54,14 @@
                                 </p>
                             </div>
                             <!-- imprint score -->
-                            <div *ngIf="imprint.status === 'completed'">
+                            <div
+                                *ngIf="
+                                    imprint.status === 'completed' &&
+                                    scoreImprint !== null
+                                "
+                            >
                                 <p class="text-green-500 font-semibold mb-2">
-                                    Score: {{ scoreImprint.score }}
+                                    Score: {{ scoreImprint }}
                                 </p>
                                 <p class="text-blue-300">Explorer</p>
                             </div>

@@ -47,14 +47,17 @@ export class AssessmentJourneyModalComponent implements OnInit {
     ) {}
 
     ngOnInit(): void {
-        // fetch exam id
-        this.examService.exam$.subscribe((exam: Exam) => {
-            if (exam) {
-                this.examId = exam._id;
+        // Récupérer l'examId depuis le localStorage
+        const storedExam = localStorage.getItem('currentExam');
+        if (storedExam) {
+            const examData = JSON.parse(storedExam);
+            this.examId = examData._id;
+            // Charger le score initial
+            if (this.examId) {
+                this.fetchIndexScore(this.examId);
             }
-        });
-        // fetch exam score when imprint is finish
-        this.fetchIndexScore(this.examId);
+        }
+
         // Combine the quiz and imprint loading to ensure both are available
         combineLatest([
             this.quizService.quiz$,
@@ -94,12 +97,23 @@ export class AssessmentJourneyModalComponent implements OnInit {
      * fetch Imprint score
      */
     fetchImprintScore(imprintId: string, examId: string) {
+        if (!imprintId || !examId) {
+            console.warn('Missing imprintId or examId for score fetch');
+            return;
+        }
+
         this.imprintService.getImprintScore(imprintId, examId).subscribe(
             (score) => {
-                this.scoreImprint = score;
-                this.cd.detectChanges(); // Force the update of the display
+                if (score !== null && score !== undefined) {
+                    this.scoreImprint = score;
+                    this.cd.detectChanges(); // Force the update of the display
+                }
             },
-            (error) => console.error('Error retrieving score:', error)
+            (error) => {
+                console.error('Error retrieving score:', error);
+                this.scoreImprint = null;
+                this.cd.detectChanges();
+            }
         );
     }
 
@@ -107,12 +121,31 @@ export class AssessmentJourneyModalComponent implements OnInit {
      * fetch Index score
      */
     fetchIndexScore(examId: string) {
+        if (!examId) {
+            console.warn('Missing examId for index score fetch');
+            return;
+        }
+
         this.imprintService.getExamScore(examId).subscribe(
             (data) => {
-                this.scoreIndex = data.score.confidenceIndex;
-                this.cd.detectChanges();
+                if (
+                    data &&
+                    data.score &&
+                    typeof data.score.confidenceIndex === 'number'
+                ) {
+                    this.scoreIndex = data.score.confidenceIndex;
+                    this.cd.detectChanges();
+                } else {
+                    console.warn('Invalid score data received:', data);
+                    this.scoreIndex = 0;
+                    this.cd.detectChanges();
+                }
             },
-            (error) => console.error('Error retrieving score:', error)
+            (error) => {
+                console.error('Error retrieving score:', error);
+                this.scoreIndex = 0;
+                this.cd.detectChanges();
+            }
         );
     }
 

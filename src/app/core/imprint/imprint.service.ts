@@ -155,6 +155,32 @@ export class ImprintService {
             );
     }
 
+    /**
+     * Continue evaluation for an exam
+     * @param imprintId Imprint ID
+     * @param profilId Profile ID
+     * @param examId Exam ID
+     * @returns Observable<any>
+     */
+    continueEvaluation(
+        imprintId: string,
+        profilId: string,
+        examId: string
+    ): Observable<any> {
+        const url = `${environment.api}${this.imprintPath}/continue-evaluation-full/${imprintId}/${profilId}/${examId}`;
+
+        return this._httpClient.get<any>(url).pipe(
+            tap((response) => {
+                console.log('Réponse de continueEvaluation:', {
+                    imprintId,
+                    profilId,
+                    examId,
+                    response,
+                });
+            })
+        );
+    }
+
     getRemainingVariablesForImprints(profilId, subcategoryId, isoCode, examId) {
         console.log(profilId, subcategoryId);
         return this._httpClient
