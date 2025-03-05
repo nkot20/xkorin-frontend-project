@@ -18,12 +18,12 @@
     }
 }
 
-// Styles pour les barres de progression
+// Styles for the progression
 .bg-gray-200 {
     transition: all 0.3s ease;
 }
 
-// Animation pour les cartes
+// Animation of the card
 .mat-card {
     transition: transform 0.2s ease, box-shadow 0.2s ease;
     
@@ -33,7 +33,7 @@
     }
 }
 
-// Style pour les badges d'évolution
+// Style for the evoluation badges
 .bg-green-100, .bg-red-100 {
     transition: all 0.3s ease;
     
@@ -42,7 +42,7 @@
     }
 }
 
-// Style pour la pagination
+// Style for the pagination
 .rounded-full {
     cursor: pointer;
     transition: all 0.2s ease;
@@ -70,16 +70,16 @@ img {
     width: 48px;
     height: 48px;
     transition: transform 0.05s linear;
-    pointer-events: none; /* Permet d'interagir avec le graphique */
+    pointer-events: none;
 }
   
   
 
 #chartLogo {
     position: absolute;
-    width: 48px; /* Assure-toi que l’image est bien visible */
+    width: 48px;
     height: 48px;
-    transition: transform 0.05s linear; /* Permet un déplacement fluide */
+    transition: transform 0.05s linear;
     pointer-events: none;
     z-index: 10;
 }

@@ -1,7 +1,7 @@
 
 describe('List Program Component', () => {
   beforeEach(() => {
-    cy.visit('/programs'); // Modifier selon l'URL de l'application
+    cy.visit('/programs');
   });
 
   it('should display the header navigation', () => {
@@ -40,21 +40,21 @@ describe('List Program Component', () => {
 
   it('should allow creating a new program', () => {
     cy.get('button').contains('Create program').click();
-    cy.url().should('include', '/create-program'); // Modifier selon l'URL réelle
+    cy.url().should('include', '/create-program');
   });
 
   it('should allow viewing a program', () => {
     cy.get('button mat-icon').contains('visibility').first().click();
-    cy.url().should('include', '/programs/'); // Vérifier si la page de détails est ouverte
+    cy.url().should('include', '/programs/');
   });
 
   it('should allow editing a program', () => {
     cy.get('button mat-icon').contains('edit').first().click();
-    cy.url().should('include', '/edit-program'); // Modifier selon l'URL réelle
+    cy.url().should('include', '/edit-program'); 
   });
 
   it('should allow deleting a program', () => {
     cy.get('button mat-icon').contains('delete').first().click();
-    cy.get('.mat-dialog-container').should('be.visible'); // Vérifie si la boîte de dialogue de confirmation apparaît
+    cy.get('.mat-dialog-container').should('be.visible');
   });
 });

@@ -1,11 +1,12 @@
 /* To learn more about this file see: https://angular.io/config/tsconfig. */
 {
+    "$schema": "https://json.schemastore.org/tsconfig",
     "compileOnSave": false,
     "compilerOptions": {
+        "types": ["cypress", "jest", "@cypress/angular"],
         "allowSyntheticDefaultImports": true,
         "baseUrl": "./src",
         "outDir": "./dist/out-tsc",
-        "types": ["jest"], //Added for tests
         "sourceMap": true,
         "declaration": false,
         "downlevelIteration": true,

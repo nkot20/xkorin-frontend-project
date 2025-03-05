@@ -7,17 +7,12 @@
             >
                 <!-- Avatar and name -->
                 <div class="flex flex-auto items-center min-w-0">
-                    <!-- <div class="flex-0 w-16 h-16 rounded-full overflow-hidden">
-                        <img
-                            class="w-full h-full object-cover"
-                            src="{{
-                                user.avatar || 'assets/images/avatars/img.png'
-                            }}"
-                        />
-                    </div> -->
                     <div class="flex flex-col min-w-0 ml-4">
                         <ng-container *transloco="let t">
+                            <!-- Skeleton for loading state -->
+                            <div *ngIf="isLoading" class="h-10 w-64 bg-gray-200 rounded animate-pulse"></div>
                             <div
+                                *ngIf="!isLoading"
                                 class="text-2xl md:text-5xl font-semibold tracking-tight leading-7 md:leading-snug truncate"
                             >
                                 {{ t("welcome-back") }}, {{ user.name }}!
@@ -25,14 +20,12 @@
                         </ng-container>
                     </div>
                 </div>
-
-                <!-- Actions -->
             </div>
         </div>
     </div>
 
-    <!-- Contenu principal -->
-    <!-- Première rangée - Assessments et Inclusive Index -->
+    <!-- Main content -->
+    <!-- First row - Assessments and Inclusive Index -->
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
         <!-- Card Assessments -->
         <mat-card class="shadow rounded-lg overflow-hidden" *transloco="let t">
@@ -46,7 +39,32 @@
                 </button>
             </div>
 
-            <div class="grid grid-cols-2 gap-0 border-t pt-4">
+            <!-- Skeleton loading state -->
+            <div *ngIf="isLoading" class="grid grid-cols-2 gap-0 border-t pt-4">
+                <div class="p-4 flex flex-col items-center border-r">
+                    <div class="w-20 h-5 bg-gray-200 rounded mb-4 animate-pulse"></div>
+                    <div class="w-16 h-10 bg-gray-200 rounded mb-4 animate-pulse"></div>
+                    <div class="w-full h-4 bg-gray-200 rounded mb-4 animate-pulse"></div>
+                    <div class="grid grid-cols-3 w-full gap-2">
+                        <div class="h-12 bg-gray-200 rounded animate-pulse"></div>
+                        <div class="h-12 bg-gray-200 rounded animate-pulse"></div>
+                        <div class="h-12 bg-gray-200 rounded animate-pulse"></div>
+                    </div>
+                </div>
+                <div class="p-4 flex flex-col items-center">
+                    <div class="w-20 h-5 bg-gray-200 rounded mb-4 animate-pulse"></div>
+                    <div class="w-16 h-10 bg-gray-200 rounded mb-4 animate-pulse"></div>
+                    <div class="w-full h-4 bg-gray-200 rounded mb-4 animate-pulse"></div>
+                    <div class="grid grid-cols-3 w-full gap-2">
+                        <div class="h-12 bg-gray-200 rounded animate-pulse"></div>
+                        <div class="h-12 bg-gray-200 rounded animate-pulse"></div>
+                        <div class="h-12 bg-gray-200 rounded animate-pulse"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actual content -->
+            <div *ngIf="!isLoading && assessmentData" class="grid grid-cols-2 gap-0 border-t pt-4">
                 <!-- You -->
                 <div class="p-4 flex flex-col items-center border-r">
                     <div class="flex items-center mb-2">
@@ -108,6 +126,7 @@
                 </div>
             </div>
         </mat-card>
+        
         <!-- Card Inclusive Index -->
         <mat-card class="shadow rounded-lg overflow-hidden" *transloco="let t">
             <div class="p-4 flex items-center justify-between">
@@ -115,12 +134,35 @@
                     <mat-icon class="mr-2 text-gray-600">track_changes</mat-icon>
                     <h2 class="text-lg font-medium">{{ t('dashboard.inclusive_index.title') }}</h2>
                 </div>
-                <button class="text-gray-400">
+                <button class="text-gray-400 relative menu-button" (click)="toggleMenu()">
                     <mat-icon>more_vert</mat-icon>
+                    <!-- toggleMenu -->
+                    <div *ngIf="isMenuOpen" class="absolute right-0 mt-2 w-128 bg-white rounded-lg shadow-lg z-10">
+                      <ul>
+                        <li *ngFor="let program of affiliatedPrograms" class="p-3 hover:bg-gray-100 cursor-pointer" (click)="selectProgram(program.id)">
+                          {{ program.name }}
+                        </li>
+                      </ul>
+                    </div>
                 </button>
             </div>
 
-            <div class="grid grid-cols-2 gap-0 border-t pt-4">
+            <!-- Skeleton loading state -->
+            <div *ngIf="isLoading" class="grid grid-cols-2 gap-0 border-t pt-4">
+                <div class="p-4 flex flex-col items-center border-r">
+                    <div class="w-20 h-5 bg-gray-200 rounded mb-4 animate-pulse"></div>
+                    <div class="w-16 h-10 bg-gray-200 rounded mb-4 animate-pulse"></div>
+                    <div class="w-24 h-8 bg-gray-200 rounded animate-pulse"></div>
+                </div>
+                <div class="p-4 flex flex-col items-center">
+                    <div class="w-20 h-5 bg-gray-200 rounded mb-4 animate-pulse"></div>
+                    <div class="w-16 h-10 bg-gray-200 rounded mb-4 animate-pulse"></div>
+                    <div class="w-24 h-8 bg-gray-200 rounded animate-pulse"></div>
+                </div>
+            </div>
+
+            <!-- Actual content -->
+            <div *ngIf="!isLoading" class="grid grid-cols-2 gap-0 border-t pt-4">
                 <!-- You -->
                 <div class="p-4 flex flex-col items-center border-r">
                     <div class="flex items-center mb-2">
@@ -152,9 +194,9 @@
         </mat-card>
     </div>
 
-    <!-- Deuxième rangée - Programmes affiliés et Cycle de vie -->
+    <!-- Second row - Affiliated Programs and Lifecycle -->
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <!-- Card Programmes affiliés -->
+        <!-- Card Affiliated Programs -->
         <mat-card class="shadow rounded-lg overflow-hidden" *transloco="let t">
             <div class="p-4 flex items-center justify-between">
                 <div class="flex items-center">
@@ -169,11 +211,26 @@
             </div>
 
             <div class="px-4 pb-2">
-                <p class="text-sm font-medium text-gray-600">Total : {{ totalPrograms }}</p>
+                <p class="text-sm font-medium text-gray-600">
+                    <span *ngIf="isLoading" class="w-24 h-5 bg-gray-200 rounded inline-block animate-pulse"></span>
+                    <span *ngIf="!isLoading">Total : {{ totalPrograms }}</span>
+                </p>
             </div>
 
-            <div class="border-t">
-                <div *ngFor="let program of affiliatedPrograms" class="flex items-center p-4 hover:bg-gray-50 border-b"
+            <!-- Skeleton loading state for programs list -->
+            <div *ngIf="isLoading" class="border-t">
+                <div *ngFor="let item of [1,2,3]" class="flex items-center p-4 border-b">
+                    <div class="w-10 h-10 bg-gray-200 rounded-full animate-pulse mr-3"></div>
+                    <div class="flex-1">
+                        <div class="w-32 h-5 bg-gray-200 rounded animate-pulse"></div>
+                    </div>
+                    <div class="w-16 h-8 bg-gray-200 rounded-full animate-pulse"></div>
+                </div>
+            </div>
+
+            <!-- Actual programs list -->
+            <div *ngIf="!isLoading" class="border-t">
+                <div *ngFor="let program of paginatedPrograms()" class="flex items-center p-4 hover:bg-gray-50 border-b"
                         [ngClass]="{'bg-blue-500 text-white': selectedProgramId === program.id, 'bg-gray-100': selectedProgramId !== program.id}"
                         (click)="selectProgram(program.id)">
                     <div class="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center mr-3">
@@ -188,52 +245,72 @@
                 </div>
             </div>
 
+            <!-- Pagination -->
             <div class="flex justify-center p-4 border-t">
-                <div class="flex items-center space-x-2">
-                    <button class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center">
+                <!-- Skeleton for pagination -->
+                <div *ngIf="isLoading" class="flex items-center space-x-2">
+                    <div class="w-8 h-8 rounded-full bg-gray-200 animate-pulse"></div>
+                    <div class="w-8 h-8 rounded-full bg-gray-200 animate-pulse"></div>
+                    <div class="w-8 h-8 rounded-full bg-gray-200 animate-pulse"></div>
+                    <div class="w-8 h-8 rounded-full bg-gray-200 animate-pulse"></div>
+                </div>
+
+                <!-- Dynamic pagination -->
+                <div *ngIf="!isLoading" class="flex items-center space-x-2">
+                    <button 
+                        class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center" 
+                        [ngClass]="{'opacity-50 cursor-not-allowed': currentPage === 1}"
+                        (click)="changePage(-1)">
                         <mat-icon class="text-gray-600 text-sm">chevron_left</mat-icon>
                     </button>
-                    <button class="w-8 h-8 rounded-full bg-blue-500 text-white flex items-center justify-center">1</button>
-                    <button class="w-8 h-8 rounded-full hover:bg-gray-200 flex items-center justify-center">2</button>
-                    <button class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center">
+                    
+                    <ng-container *ngFor="let page of getPageNumbers()">
+                        <button 
+                            class="w-8 h-8 rounded-full flex items-center justify-center"
+                            [ngClass]="{'bg-blue-500 text-white': currentPage === page, 'hover:bg-gray-200': currentPage !== page}"
+                            (click)="goToPage(page)">
+                            {{ page }}
+                        </button>
+                    </ng-container>
+                    
+                    <button 
+                        class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center"
+                        [ngClass]="{'opacity-50 cursor-not-allowed': currentPage === totalPages}"
+                        (click)="changePage(1)">
                         <mat-icon class="text-gray-600 text-sm">chevron_right</mat-icon>
                     </button>
                 </div>
             </div>
         </mat-card>
 
-        <!-- Card Cycle de vie -->
+        <!-- Card Lifecycle -->
         <mat-card class="shadow rounded-lg overflow-hidden" *transloco="let t">
             <div class="p-4 flex items-center justify-between">
-            <div class="flex items-center">
-                <h2 class="text-lg font-medium">{{ t('dashboard.lifecycle.title') }}</h2>
+                <div class="flex items-center">
+                    <h2 class="text-lg font-medium">{{ t('dashboard.lifecycle.title') }}</h2>
+                </div>
+                <button class="text-gray-400">
+                    <mat-icon>more_vert</mat-icon>
+                </button>
             </div>
-            <button class="text-gray-400">
-                <mat-icon>more_vert</mat-icon>
-            </button>
-            </div>
-        
+            
+            <!-- Actual chart *ngIf="!isLoading" -->
             <div class="p-4 border-t relative">
-            <div class="h-64 w-full relative" #chartContainer (mousemove)="onMouseMove($event)">
-                <!-- Le graphique -->
-                <canvas #chartCanvas id="lifecycleChart"></canvas>
-        
-                <!-- L'avatar qui suit le curseur -->
-                <img 
-                id="chartLogo"
-                [src]="userAvatarUrl"
-                class="absolute w-12 h-12 transition-transform duration-300 pointer-events-none"
-                [ngStyle]="{'transform': 'translate(' + avatarX + 'px, ' + avatarY + 'px)'}"
-                >
-            </div>
+                <div class="h-64 w-full relative" #chartContainer (mousemove)="onMouseMove($event)">
+                    <!-- Chart -->
+                    <canvas #chartCanvas id="lifecycleChart"></canvas>
+            
+                    <!-- Avatar that follows cursor -->
+                    <img 
+                        id="chartLogo"
+                        [src]="userAvatarUrl"
+                        class="absolute w-12 h-12 transition-transform duration-300 pointer-events-none"
+                        [ngStyle]="{'transform': 'translate(' + avatarX + 'px, ' + avatarY + 'px)'}"
+                    >
+                </div>
             </div>
         </mat-card>
-        
-        
     </div>
 
-    <!-- Footer -->
-    <div class="mt-6 text-center">
-        <p class="text-sm text-gray-500">&#64;2025 Xkorin</p>
-    </div>
+    
 </div>

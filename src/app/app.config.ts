@@ -28,6 +28,7 @@ import { programReducer } from './state/programs/program.reducer';
 import { ProgramEffects } from './state/programs/program.effects';
 import { TranslocoModule } from '@ngneat/transloco';
 
+
 export const appConfig: ApplicationConfig = {
     providers: [
         // NgRx config

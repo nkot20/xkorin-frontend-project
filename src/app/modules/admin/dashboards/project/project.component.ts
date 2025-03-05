@@ -9,6 +9,7 @@ import {
     AfterViewInit,
     ElementRef,
     ViewChild,
+    HostListener,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
@@ -29,6 +30,7 @@ import { FormsModule } from '@angular/forms';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { CommonModule } from '@angular/common';
+import { finalize } from 'rxjs/operators';
 //Services
 import { ProgramService } from 'app/core/program/program.service';
 import { UserService } from '../../../../core/user/user.service';
@@ -84,7 +86,7 @@ export class ProjectComponent implements OnInit, OnDestroy, AfterViewInit {
     user: User;
     exams: any[];
     affiliatedPrograms: any[] = [];
-    isLoading = true;
+    isLoading: boolean = true;
     isLoadingInfosDetails = true;
     totalAmount: number = 0;
     imprintsNames: string[] = [];
@@ -93,7 +95,7 @@ export class ProjectComponent implements OnInit, OnDestroy, AfterViewInit {
     programs$: Observable<Program[]>;
     usagerId: string = localStorage.getItem('usagerId');
     
-    // Données pour le dashboard
+    // Dashboard data
     assessmentData = {
         you: {
             total: 0,
@@ -125,8 +127,13 @@ export class ProjectComponent implements OnInit, OnDestroy, AfterViewInit {
     
     totalPrograms: number = 0;
     currentPage: number = 1;
-    pageSize: number = 3; // Nombre de programmes par page
-    
+    pageSize: number = 3;
+    itemsPerPage: number = 3;
+    totalItems: number = 0;
+    loading: boolean = true;
+    totalPages: number = 0;
+    isMenuOpen = false;
+
     private lifecycleChart: Chart;
 
     userCciData: any[] = [];
@@ -151,11 +158,9 @@ export class ProjectComponent implements OnInit, OnDestroy, AfterViewInit {
     // -----------------------------------------------------------------------------------------------------
 
     ngOnInit(): void {
-        // Récupérer les informations utilisateur
         this.user$ = this._userService.user$;
         this.user = this._userService.userValue;
         
-        // Charge data for the dashboard
         this.loadAffiliatedPrograms();
         this.loadDashboardData();
         this.loadInclusiveIndexData();
@@ -163,27 +168,42 @@ export class ProjectComponent implements OnInit, OnDestroy, AfterViewInit {
     }
     
     ngAfterViewInit(): void {
-    // Initialiser le graphique du cycle de vie après le rendu de la vue
     this.fetchChartData();
     }
 
     fetchChartData(): void {
-        // Récupération des données max et min
-        this._examService.getGlobalMonthlyMaxCci().subscribe((maxData) => {
-            this._examService.getGlobalMonthlyMinCci().subscribe((minData) => {
-                this._examService.getGlobalMonthlyUsagerCci(this.usagerId).subscribe((userCciData) => {
-                    this._examService.getGlobalMonthlyAvgCci().subscribe((globalAvgData) => {
-                        this.initLifecycleChart(maxData, minData, userCciData, globalAvgData);
-                    });
-                });
-            });
+        this.isLoading = true;
+    
+        forkJoin({
+            maxData: this._examService.getGlobalMonthlyMaxCci(),
+            minData: this._examService.getGlobalMonthlyMinCci(),
+            userCciData: this._examService.getGlobalMonthlyUsagerCci(this.usagerId),
+            globalAvgData: this._examService.getGlobalMonthlyAvgCci()
+        }).pipe(
+            finalize(() => {
+                this.isLoading = false;
+                this.cdr.detectChanges();
+            })
+        ).subscribe({
+            next: ({ maxData, minData, userCciData, globalAvgData }) => {
+                this.initLifecycleChart(maxData, minData, userCciData, globalAvgData);
+                console.error("isLoading :", this.isLoading);
+            },
+            error: (error) => {
+                console.error("Erreur lors du chargement des données du graphique :", error);
+            }
         });
     }
     
     initLifecycleChart(maxData: any[], minData: any[], userCciData: any[], globalAvgData: any[]): void {
+        this.isLoading = true;
+    
         const ctx = document.getElementById('lifecycleChart') as HTMLCanvasElement;
     
-        // Fusion des mois uniques
+        this.isLoading = false;
+        this.cdr.detectChanges();
+
+        // Fusion of the months
         const months = Array.from(new Set([
             ...maxData.map(d => d.month),
             ...minData.map(d => d.month),
@@ -191,12 +211,13 @@ export class ProjectComponent implements OnInit, OnDestroy, AfterViewInit {
             ...globalAvgData.map(d => d.month)
         ])).sort();
     
-        // Extraction des valeurs associées aux mois
+        // Extract the values of the months
         const maxCciValues = months.map(month => maxData.find(d => d.month === month)?.maxCci || 0);
         const minCciValues = months.map(month => minData.find(d => d.month === month)?.minCci || 0);
         const userCciValues = months.map(month => userCciData.find(d => d.month === month)?.totalCci || 0);
         const globalAvgValues = months.map(month => globalAvgData.find(d => d.month === month)?.avgCci || 0);
     
+
         this.lifecycleChart = new Chart(ctx, {
             type: 'line',
             data: {
@@ -258,80 +279,67 @@ export class ProjectComponent implements OnInit, OnDestroy, AfterViewInit {
         });
     }
     
+    toggleMenu() {
+        this.isMenuOpen = !this.isMenuOpen;
+        this.cdr.detectChanges();
+    }
 
-    // Chargement des programmes affiliés (simulation)
+    // To close the menu after a click outside of this zone
+    @HostListener('document:click', ['$event'])
+    onClick(event: MouseEvent) {
+        const target = event.target as HTMLElement;
+        if (!target.closest('.menu-button')) {
+        this.isMenuOpen = false;
+        }
+    }
+
     loadAffiliatedPrograms(): void {
-        this._programService.getAffiliatedProgramsByUsagerId(this.usagerId).subscribe({
+        this.isLoading = true;
+    
+        this._programService.getAffiliatedProgramsByUsagerId(this.usagerId).pipe(
+            finalize(() => {
+                this.isLoading = false;
+                this.cdr.detectChanges();
+            })
+        ).subscribe({
             next: (response) => {
-                console.log("Réponse API:", response); // 🔍 Vérifier la réponse
-    
-                if (response && typeof response === 'object') {
-                    // Extraire les tableaux de l'objet de réponse
-                    const programsArray = Object.values(response).flat();
-    
-                    if (Array.isArray(programsArray)) {
-                        this.affiliatedPrograms = programsArray.map((program: any) => ({
-                            id: program._id,
-                            name: program.name || 'Unknown Program', // Si 'name' n'existe pas, utiliser 'status'
-                            icon: program.logoProgram || 'help',
-                            status: program.status
-                        }));
-                        this.totalPrograms = this.affiliatedPrograms.length;
-                    } else {
-                        console.error("Le format extrait n'est pas un tableau :", programsArray);
-                    }
-                } else {
-                    console.error("Format de réponse inattendu :", response);
-                }
+                console.log("Réponse API:", response);
+                this.affiliatedPrograms = Object.values(response || {}).flat().map((program: any) => ({
+                    id: program._id,
+                    name: program.name || 'Unknown Program',
+                    icon: program.logoProgram || 'help',
+                    status: program.status
+                }));
+                this.totalPrograms = this.affiliatedPrograms.length;
+                this.totalPages = Math.ceil(this.totalPrograms / this.itemsPerPage);
             },
             error: (error) => {
                 console.error('Erreur lors du chargement des programmes affiliés :', error);
             }
         });
     }
-    
-    loadDashboardData(): void {
-        this._examService.getTotalExamForUsager(this.usagerId).subscribe({
-        next: (response) => {
-            this.assessmentData.you.total = response.count ?? 0;
-        },
-        error: (error) => {
-            console.error("Erreur lors du chargement du nombre total d'examens de l'usager :", error);
-        }
-        });
 
-        this._examService.getTotalCountExamForPopulation().subscribe({
-        next: (response) => {
-            this.assessmentData.community.total = response.totalEvaluations ?? 0;
-        },
-        error: (error) => {
-            console.error("Erreur lors du chargement du nombre total d'examens de la communauté :", error);
-        }
-        });
+    paginatedPrograms(): any[] {
+        const startIndex = (this.currentPage - 1) * this.itemsPerPage;
+        return this.affiliatedPrograms.slice(startIndex, startIndex + this.itemsPerPage);
+    }
 
-        this._examService.getAuditPercentage().subscribe({
-        next: (response) => {
-            this.assessmentData.community.audited = response.auditedPercentage;
-            this.assessmentData.community.noAudited = response.nonAuditedPercentage;
-            this.assessmentData.community.inProgress = 100 - (this.assessmentData.community.audited + this.assessmentData.community.noAudited);
-        },
-        error: (error) => {
-            console.error("Erreur lors du chargement des pourcentages d'audit :", error);
-        }
-        });
+    getPageNumbers(): number[] {
+        return Array.from({ length: this.totalPages }, (_, i) => i + 1);
+    }
 
-        
-        this._examService.getUsagerAuditPercentage(this.usagerId).subscribe({
-            next: (response) => {
-                this.assessmentData.you.audited = response.auditedPercentage;
-                this.assessmentData.you.noAudited = response.nonAuditedPercentage;
-                this.assessmentData.you.inProgress = 100 - (this.assessmentData.you.audited + this.assessmentData.you.noAudited);
-            },
-            error: (error) => {
-                console.error("Erreur lors du chargement des pourcentages d'audit pour l'usager :", error);
-            }
-            });
+    changePage(direction: number): void {
+        const newPage = this.currentPage + direction;
+        if (newPage >= 1 && newPage <= this.totalPages) {
+            this.currentPage = newPage;
         }
+    }
+
+    goToPage(page: number): void {
+        if (page >= 1 && page <= this.totalPages) {
+            this.currentPage = page;
+        }
+    }
 
     selectProgram(programId: string): void {
         this.selectedProgramId = programId;
@@ -339,47 +347,74 @@ export class ProjectComponent implements OnInit, OnDestroy, AfterViewInit {
         console.log('programId :', programId);
         this.loadInclusiveIndexData();
     }
-    
-    loadInclusiveIndexData(): void {
-    
-        this._examService.getValueIndiceUsagerByProgram(this.usagerId, this.selectedProgramId).subscribe({
-            next: (response) => {
-                this.inclusiveIndexData.you.value = response.totalCci ?? 0;
-                this.inclusiveIndexData.you.change = response.averageCci ?? 0;
-                this.inclusiveIndexData.you.isPositive = response.averageCci >= 0;
-                //console.log()
-                console.log('inclusiveIndexData.you.value :', this.inclusiveIndexData.you.value)
-                console.log('inclusiveIndexData.you.change :', this.inclusiveIndexData.you.change);
-                console.log('inclusiveIndexData.you.isPositive :', this.inclusiveIndexData.you.isPositive);
+
+    loadDashboardData(): void {
+        
+        this.isLoading = true;
+
+        forkJoin({
+            totalUsager: this._examService.getTotalExamForUsager(this.usagerId),
+            totalPopulation: this._examService.getTotalCountExamForPopulation(),
+            auditPercentage: this._examService.getAuditPercentage(),
+            usagerAudit: this._examService.getUsagerAuditPercentage(this.usagerId)
+        }).pipe(
+            finalize(() => {
+                this.isLoading = false;
+                this.cdr.detectChanges();
+            })
+        ).subscribe({
+            next: ({ totalUsager, totalPopulation, auditPercentage, usagerAudit }) => {
+                this.assessmentData.you.total = totalUsager.count ?? 0;
+                this.assessmentData.community.total = totalPopulation.totalEvaluations ?? 0;
+                
+                this.assessmentData.community.audited = auditPercentage.auditedPercentage;
+                this.assessmentData.community.noAudited = auditPercentage.nonAuditedPercentage;
+                this.assessmentData.community.inProgress = 100 - (auditPercentage.auditedPercentage + auditPercentage.nonAuditedPercentage);
+                
+                this.assessmentData.you.audited = usagerAudit.auditedPercentage;
+                this.assessmentData.you.noAudited = usagerAudit.nonAuditedPercentage;
+                this.assessmentData.you.inProgress = 100 - (usagerAudit.auditedPercentage + usagerAudit.nonAuditedPercentage);
             },
             error: (error) => {
-                console.error("Erreur lors du chargement de l'indice d'inclusion de l'usager :", error);
+                console.error("Erreur lors du chargement des données du dashboard :", error);
             }
         });
+    }
+
     
-        this._examService.getValueIndicePopulationByProgram(this.selectedProgramId).subscribe({
-            next: (response) => {
-                this.inclusiveIndexData.community.value = response.indice ?? 0;
+    loadInclusiveIndexData(): void {
+        if (!this.selectedProgramId) {
+            console.warn("Aucun programme sélectionné, impossible de charger les indices inclusifs.");
+            return;
+        }
+    
+        this.isLoading = true;
+    
+        forkJoin({
+            usagerIndice: this._examService.getValueIndiceUsagerByProgram(this.usagerId, this.selectedProgramId),
+            populationIndice: this._examService.getValueIndicePopulationByProgram(this.selectedProgramId)
+        }).pipe(
+            finalize(() => {
+                this.isLoading = false;
+                this.cdr.detectChanges();
+            })
+        ).subscribe({
+            next: ({ usagerIndice, populationIndice }) => {
+                this.inclusiveIndexData.you.value = usagerIndice.totalCci ?? 0;
+                this.inclusiveIndexData.you.change = usagerIndice.averageCci ?? 0;
+                this.inclusiveIndexData.you.isPositive = usagerIndice.averageCci >= 0;
+    
+                this.inclusiveIndexData.community.value = populationIndice.indice ?? 0;
                 this.inclusiveIndexData.community.change = 0; 
-                this.inclusiveIndexData.community.isPositive = response.indice >= 0;
-                //console.log()
-                console.log('inclusiveIndexData.community.value :', this.inclusiveIndexData.community.value)
-                console.log('inclusiveIndexData.community.change :', this.inclusiveIndexData.community.change);
-                console.log('inclusiveIndexData.community.isPositive :', this.inclusiveIndexData.community.isPositive);
+                this.inclusiveIndexData.community.isPositive = populationIndice.indice >= 0;
             },
             error: (error) => {
-                console.error("Erreur lors du chargement de l'indice d'inclusion de la communauté :", error);
+                console.error("Erreur lors du chargement des indices inclusifs :", error);
             }
         });
     }
     
 
-
-
-
-
-
-    // Gestion du suivi de l'avatar avec le curseur
     onMouseMove(event: MouseEvent): void {
         if (!this.lifecycleChart || !this.chartContainer) return;
     
@@ -404,35 +439,20 @@ export class ProjectComponent implements OnInit, OnDestroy, AfterViewInit {
                 this.avatarX = model.x - 24;
                 this.avatarY = model.y - 24;
     
-                this.cdr.detectChanges(); // 🔄 Force la mise à jour de l’affichage
+                this.cdr.detectChanges();
             }
         } else {
             this.avatarX = cursorX - 24;
             this.avatarY = cursorY - 24;
-            this.cdr.detectChanges(); // 🔄
+            this.cdr.detectChanges();
         }
     }
     
     
-
-
-    paginatedPrograms(): any[] {
-        const startIndex = (this.currentPage - 1) * this.pageSize;
-        return this.affiliatedPrograms.slice(startIndex, startIndex + this.pageSize);
-    }
-
-    changePage(direction: number): void {
-        const newPage = this.currentPage + direction;
-        if (newPage >= 1 && newPage <= Math.ceil(this.totalPrograms / this.pageSize)) {
-            this.currentPage = newPage;
-        }
-    }
-
     ngOnDestroy(): void {
         this._unsubscribeAll.next(null);
         this._unsubscribeAll.complete();
         
-        // Détruire le graphique pour éviter les fuites de mémoire
         if (this.lifecycleChart) {
             this.lifecycleChart.destroy();
         }
