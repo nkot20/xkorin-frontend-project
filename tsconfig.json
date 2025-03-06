@@ -5,7 +5,6 @@
         "allowSyntheticDefaultImports": true,
         "baseUrl": "./src",
         "outDir": "./dist/out-tsc",
-        "types": ["jest"], //Added for tests
         "sourceMap": true,
         "declaration": false,
         "downlevelIteration": true,
