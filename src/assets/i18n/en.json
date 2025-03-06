@@ -1,36 +1,5 @@
 {
-    "ProjectComponent": {
-      "welcome-back": "Welcome back",
-      "total": "Total",
-      "assessments": "Assessments",
-      "points": "Points",
-      "last": "Last",
-      "average": "Average",
-      "index-evolution": "Index Evolution",
-      "select-curves": "Select curve(s)"
-    },
-    "common": {
-        "you": "You",
-        "community": "Community",
-        "total": "Total"
-    },
-    "dashboard": {
-        "assessments": {
-            "title": "Assessments",
-            "audited": "Audited",
-            "not_audited": "Not audited",
-            "in_progress": "In progress"
-        },
-        "inclusive_index": {
-            "title": "Inclusive Index"
-        },
-        "affiliated_programs": {
-            "title": "Your affiliated programs",
-            "all_programs": "All programs",
-            "participants_selection": "Participants selection"
-        },
-        "lifecycle": {
-            "title": "My life cycle"
-        }
-    }
-  }
+    "welcome-back": "Welcome back",
+    "Project": "Project",
+    "Analytics": "Analytics"
+}

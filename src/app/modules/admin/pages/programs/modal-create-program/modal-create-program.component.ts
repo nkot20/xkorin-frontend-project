@@ -91,7 +91,7 @@ export class ModalCreateProgramComponent implements OnInit{
             numberOfParticipants: this.programForm.value['maxParticipants'],
             imprintIds: this.programForm.value['imprintIds'],
         }
-        this._programService.createProgram(payload, this.institutionId).subscribe(value => {
+        this._programService.createProgram(payload).subscribe(value => {
             this._toastService.success("Program added successfully", "Create program");
             this.dialogRef.close();
         }, error => {

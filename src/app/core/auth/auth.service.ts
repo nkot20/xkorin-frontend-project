@@ -80,11 +80,6 @@ export class AuthService {
                     // Set the authenticated flag to true
                     this._authenticated = true;
 
-                    localStorage.setItem('userId', response.user._id)
-                    localStorage.setItem('userEmail', response.user.email)
-                    localStorage.setItem('institutionId', response.user.institutionId);
-                    localStorage.setItem('usagerId', response.user.usagerId)
-
                     // Store the user on the user service
                     this._userService.user = response.user;
 
@@ -139,10 +134,6 @@ export class AuthService {
         localStorage.removeItem('dfsmlmjlk');
         localStorage.removeItem('fskflsqfdsf');
         localStorage.removeItem('exam');
-        localStorage.removeItem('institutionId');
-        localStorage.removeItem('userId');
-        localStorage.removeItem('userEmail');
-        localStorage.removeItem('usagerId');
         localStorage.removeItem('smfjskflsssf5489oop');
         // Set the authenticated flag to false
         this._authenticated = false;
