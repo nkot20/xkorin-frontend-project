@@ -8,18 +8,18 @@ import { ProgramEffects } from 'app/state/programs/program.effects';
 import { programReducer, ProgramState } from 'app/state/programs/program.reducer';
 
 export default [
-    { 
-        path: '',
-        component: ListProgramComponent,
-        providers: [
-            importProvidersFrom(
-                StoreModule.forFeature('programs', programReducer),
-                EffectsModule.forFeature([ProgramEffects])
-            )
-        ],
+    {
+      path: '',
+      component: ListProgramComponent,
+      providers: [
+        importProvidersFrom(
+          StoreModule.forFeature('programs', programReducer),
+          EffectsModule.forFeature([ProgramEffects])
+        )
+      ],
     },
     {
-      path: 'empty',
+      path: 'no-programs',
       component: EmptyProgramComponent
     }
-] as Routes
+  ] as Routes;

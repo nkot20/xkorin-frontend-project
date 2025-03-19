@@ -13,7 +13,7 @@ export const loadProgramsSuccess = createAction(
 
 export const loadProgramsFailure = createAction(
   '[Program] Load Programs Failure',
-  props<{ error: any }>()
+  props<{ error: string }>()
 );
 
 export const applyFilters = createAction(

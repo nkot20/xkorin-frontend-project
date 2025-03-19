@@ -28,7 +28,7 @@ import { ProgramService } from 'app/core/program/program.service';
     MatNativeDateModule
   ],
   templateUrl: './create-program.component.html',
-  styleUrls: ['./create-program.component.css']
+  //styleUrls: ['./create-program.component.css']
 })
 
 

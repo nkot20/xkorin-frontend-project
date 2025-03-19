@@ -1,11 +1,17 @@
-import { Route } from '@angular/router';
+import { bootstrapApplication } from '@angular/platform-browser';
+import { Route, provideRouter, withDebugTracing } from '@angular/router';
 import { initialDataResolver } from 'app/app.resolvers';
 import { AuthGuard } from 'app/core/auth/guards/auth.guard';
-import { ListProgramComponent } from 'app/modules/program/list-program/list-program.component';
-import { EmptyProgramComponent } from 'app/modules/program/empty-program/empty-program.component';
-import { CreateProgramComponent } from 'app/modules/program/create-program/create-program.component';
+//import { ListProgramComponent } from 'app/modules/program/list-program/list-program.routes';
+//import { EmptyProgramComponent } from 'app/modules/program/empty-program/empty-program.routes';
+//import { CreateProgramComponent } from 'app/modules/program/create-program/create-program.routes';
 import { NoAuthGuard } from 'app/core/auth/guards/noAuth.guard';
 import { LayoutComponent } from 'app/layout/layout.component';
+import { AppComponent } from './app.component';
+import { StoreModule } from '@ngrx/store';
+import { EffectsModule } from '@ngrx/effects';
+import { importProvidersFrom } from '@angular/core';
+import { HttpClientModule, provideHttpClient } from '@angular/common/http';
 
 // @formatter:off
 /* eslint-disable max-len */
@@ -609,21 +615,40 @@ export const appRoutes: Route[] = [
     {
         path: 'programs',
         children: [
-            {
-                path: '',
-                loadChildren: () => import('app/modules/program/list-program/list-program.routes')
-                    .then(m => m.default)
-            },
-            {
-                path: 'no-programs',
-                loadChildren: () => import('app/modules/program/empty-program/empty-program.routes')
-                    .then(m => m.EmptyProgramRoutes)
-            },
-            {
-                path: 'create-programs',
-                loadChildren: () => import('app/modules/program/create-program/create-program.routes')
-                    .then(m => m.CreateProgramRoutes)
-            }
+          {
+            path: '',
+            loadChildren: () =>
+                import(
+                    'app/modules/program/list-program/list-program.routes'
+                ).then(m => m.default),
+          },
+          {
+            path: 'create-programs',
+            loadChildren: () =>
+              import('app/modules/program/create-program/create-program.routes').then(
+                (m) => m.CreateProgramRoutes
+              ),
+          },
+          {
+            path: 'no-programs',
+            loadChildren: () =>
+              import(
+                'app/modules/program/empty-program/empty-program.routes'
+              ).then(m => m.default)
+          }
         ]
     }
 ];
+
+
+bootstrapApplication(AppComponent, {
+    providers: [
+        provideRouter(appRoutes, withDebugTracing()),
+        importProvidersFrom(HttpClientModule),
+        provideHttpClient(),
+        importProvidersFrom(
+            StoreModule.forRoot({}),
+            EffectsModule.forRoot([])
+        )
+    ],
+});

@@ -1,16 +1,17 @@
 import { Component } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { CreateProgramComponent } from '../create-program/create-program.component';
-import { Router } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-empty-program',
   standalone: true,
   imports: [
     MatButtonModule,
-    MatIconModule
+    MatIconModule,CommonModule, RouterModule
   ],
   templateUrl: './empty-program.component.html',
   styleUrls: ['./empty-program.component.css']

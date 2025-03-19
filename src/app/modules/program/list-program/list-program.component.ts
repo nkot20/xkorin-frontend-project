@@ -14,7 +14,8 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { CreateProgramComponent } from '../create-program/create-program.component';
 import { ProgramService } from 'app/core/program/program.service';
-import { selectFilteredPrograms } from 'app/state/programs/program.selectors';
+import { selectFilteredPrograms, selectProgramsLoading } from 'app/state/programs/program.selectors';
+import { loadPrograms } from 'app/state/programs/program.actions';
 import { ProgramState } from 'app/state/programs/program.reducer';
 
 @Component({
@@ -41,7 +42,9 @@ export class ListProgramComponent implements OnInit, OnDestroy {
   statusControl = new FormControl('all');
 
   programs$: Observable<Program[]>;
+  loading$: Observable<boolean>;
   displayedColumns: string[] = ['logo', 'code', 'acronym', 'objective', 'coordinator', 'participants', 'status', 'action'];
+  institutionId: string = localStorage.getItem('institutionId');
 
   constructor(
     private readonly store: Store<ProgramState>, 
@@ -52,9 +55,15 @@ export class ListProgramComponent implements OnInit, OnDestroy {
   
 
   ngOnInit(): void {
+    // Charge les programmes
+    this.store.dispatch(loadPrograms({ institutionId: this.institutionId })); 
+
     this.programs$ = this.store.select(selectFilteredPrograms);
 
-    // Rediriger vers 'empty' si la liste est vide
+    // Get the state of the loading
+    this.loading$ = this.store.select(selectProgramsLoading);
+
+    // Redirect to 'empty' if the list is empty.
     this.programs$.pipe(map(programs => programs.length === 0)).subscribe(isEmpty => {
       if (isEmpty) {
         this.router.navigate(['programs/no-programs']);
@@ -68,7 +77,7 @@ export class ListProgramComponent implements OnInit, OnDestroy {
   }
 
   createProgram(): void {
-    this.router.navigate(['/create-programs/']);
+    this.router.navigate(['programs/create-programs/']);
   }
   
   openCreateProgramDialog(): void {

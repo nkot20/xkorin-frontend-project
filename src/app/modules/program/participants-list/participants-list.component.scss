@@ -1,0 +1,47 @@
+/* participants.component.css */
+:host {
+    display: block;
+  }
+  
+  /* Couleurs spécifiques au projet */
+  .bg-blue-600 {
+    background-color: #3b5bdb;
+  }
+  
+  .text-blue-600 {
+    color: #3b5bdb;
+  }
+  
+  .border-blue-600 {
+    border-color: #3b5bdb;
+  }
+  
+  .bg-green-600 {
+    background-color: #2f855a;
+  }
+  
+  .hover\:bg-green-700:hover {
+    background-color: #276749;
+  }
+  
+  .bg-green-100 {
+    background-color: #c6f6d5;
+  }
+  
+  .text-green-800 {
+    color: #22543d;
+  }
+  
+  /* Animation pour les modals */
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  
+  .fixed {
+    animation: fadeIn 0.2s ease-in-out;
+  }

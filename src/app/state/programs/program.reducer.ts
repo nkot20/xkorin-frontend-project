@@ -1,6 +1,6 @@
 import { createReducer, on } from '@ngrx/store';
 import { Program } from '../../core/program/program.types';
-import * as ProgramActions from './program.actions';
+import { loadPrograms, loadProgramsSuccess, loadProgramsFailure, applyFilters } from './program.actions';
 
 export interface ProgramState {
   programs: Program[];
@@ -20,22 +20,22 @@ export const initialState: ProgramState = {
 // Reducer
 export const programReducer = createReducer(
   initialState,
-  on(ProgramActions.loadPrograms, state => ({
+  on(loadPrograms, state => ({
     ...state,
     loading: true,
     error: null
   })),
-  on(ProgramActions.loadProgramsSuccess, (state, { programs }) => ({
+  on(loadProgramsSuccess, (state, { programs }) => ({
     ...state,
     programs,
     loading: false
   })),
-  on(ProgramActions.loadProgramsFailure, (state, { error }) => ({
+  on(loadProgramsFailure, (state, { error }) => ({
     ...state,
     error,
     loading: false
   })),
-  on(ProgramActions.applyFilters, (state, { filters }) => ({
+  on(applyFilters, (state, { filters }) => ({
     ...state,
     filters
   }))

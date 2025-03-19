@@ -4,36 +4,35 @@ import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { map, mergeMap, catchError, withLatestFrom } from 'rxjs/operators';
 import { ProgramService } from '../../core/program/program.service';
-import * as ProgramActions from './program.actions';
+import { loadPrograms, loadProgramsSuccess, loadProgramsFailure } from './program.actions';
 import { selectProgramsLoading } from './program.selectors';
 
 @Injectable()
 export class ProgramEffects {
 
-  /*
   loadPrograms$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(ProgramActions.loadPrograms),
+      ofType(loadPrograms),
       withLatestFrom(this.store.select(selectProgramsLoading)),
       mergeMap(([action, loading]) => {
         if (loading) {
-          return of(); // Évite un double appel si un chargement est déjà en cours
+          return of();
         }
-        return this.programService.getProgramsByInstitutionId(
-          action.institutionId,  // Paramètre obligatoire
-          0,   // page (défaut : 0)
-          10,  // size (défaut : 10)
-          'creation_date', // sort (défaut : 'creation_date')
-          'asc', // order (défaut : 'asc')
-          ''    // search (défaut : vide)
+        return this.programService.getProgramsByInstitutionId(     
+          0,   // page (default : 0)
+          10,  // size (default : 10)
+          'creation_date', // sort (default : 'creation_date')
+          'asc', // order (default : 'asc')
+          '' ,  // default search
+          action.institutionId, // Params obligated
         ).pipe(
-          map(programs => ProgramActions.loadProgramsSuccess({ programs })),
-          catchError(error => of(ProgramActions.loadProgramsFailure({ error })))
+          map(programs => loadProgramsSuccess({ programs })),
+          catchError(error => of(loadProgramsFailure({ error })))
         );
       })
     )
   );
-  */
+
 
   constructor(
     private readonly actions$: Actions,
