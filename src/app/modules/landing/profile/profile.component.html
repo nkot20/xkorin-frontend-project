@@ -1,0 +1,98 @@
+<!-- profile-section.component.html -->
+<section class="w-full py-16 relative overflow-hidden">
+    <div class="max-w-full mx-auto px-6 relative">
+        <!-- Section Header -->
+        <div class="text-center mb-16">
+            <h2 class="text-4xl font-bold text-xkorin-green">
+                Dedicated solutions for every player in the
+            </h2>
+            <h2 class="text-4xl font-bold text-[#00A651] mb-6">
+                entrepreneurial ecosystem
+            </h2>
+        </div>
+
+        <!-- Cards Section -->
+        <div class="relative">
+            <!-- Cards Container -->
+            <div
+                #cardsContainer
+                class="cards-container overflow-x-auto"
+                (scroll)="onScroll()"
+            >
+                <div class="flex gap-6">
+                    <!-- Individual Cards -->
+                    <div
+                        *ngFor="let profile of profiles"
+                        class="flex-none w-[28%] sm:w-[60%] md:w-[40%] lg:w-[28%] bg-white rounded-lg shadow-lg overflow-hidden"
+                    >
+                        <!-- Card Image -->
+                        <div class="w-full h-[250px] overflow-hidden">
+                            <img
+                                [src]="profile.image"
+                                [alt]="profile.title"
+                                class="w-full h-full object-cover"
+                            />
+                        </div>
+
+                        <!-- Card Content -->
+                        <div class="p-8">
+                            <h3
+                                class="mb-4 text-2xl font-semibold"
+                                [class.text-[#00A651]]="
+                                    profile.type === 'green'
+                                "
+                                [class.text-[#1B4B91]]="profile.type === 'blue'"
+                            >
+                                {{ profile.title }}
+                            </h3>
+                            <p class="text-gray-600 leading-relaxed text-lg">
+                                {{ profile.description }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation Buttons -->
+            <button
+                [class.hidden]="!showLeftButton"
+                (click)="scrollLeft()"
+                class="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-5 w-10 h-10 bg-[#00A651] rounded-full flex items-center justify-center z-10 text-white shadow-lg transition-all"
+            >
+                <svg
+                    class="w-6 h-6"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                >
+                    <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M15 19l-7-7 7-7"
+                    />
+                </svg>
+            </button>
+
+            <button
+                [class.hidden]="!showRightButton"
+                (click)="scrollRight()"
+                class="absolute right-0 top-1/2 -translate-y-1/2 translate-x-5 w-10 h-10 bg-[#00A651] rounded-full flex items-center justify-center z-10 text-white shadow-lg transition-all"
+            >
+                <svg
+                    class="w-6 h-6"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                >
+                    <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M9 5l7 7-7 7"
+                    />
+                </svg>
+            </button>
+        </div>
+    </div>
+</section>

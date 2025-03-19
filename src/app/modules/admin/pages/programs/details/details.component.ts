@@ -1,3 +1,4 @@
+/*
 import {AfterViewInit, ChangeDetectorRef, Component, inject, OnInit, ViewChild} from '@angular/core';
 import {ProgramService} from "../../../../../core/program/program.service";
 import {MatPaginator, MatPaginatorModule} from "@angular/material/paginator";
@@ -149,3 +150,4 @@ export class DetailsComponent implements OnInit, AfterViewInit{
         return item.id || index;
     }
 }
+*/
