@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Observable, ReplaySubject, tap } from 'rxjs';
+import { catchError, Observable, ReplaySubject, tap, throwError } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 import { StateService } from '../state/state.service';
@@ -9,7 +9,7 @@ import { CompanyService } from '../company/company.service';
     providedIn: 'root',
 })
 export class ImprintService {
-    private imprintPath = '/imprint';
+    private imprintPath = 'imprint';
 
     private _imprints: ReplaySubject<any[]> = new ReplaySubject<any[]>();
     private _indexScore: ReplaySubject<number> = new ReplaySubject<number>();
@@ -20,6 +20,9 @@ export class ImprintService {
     private _infosImprintDetailsCompanyAssessment: ReplaySubject<any[]> =
         new ReplaySubject<any[]>();
     private _examDetails: ReplaySubject<any> = new ReplaySubject<any>();
+    // currentProgramId$: ReplaySubject<any> = new ReplaySubject<any>();
+    private _imprintScores: Map<string, number> = new Map();
+    private _examScore: ReplaySubject<number> = new ReplaySubject<number>(1);
 
     /**
      * Constructor
@@ -28,7 +31,9 @@ export class ImprintService {
         private _httpClient: HttpClient,
         private _stateService: StateService,
         private _companyService: CompanyService
-    ) {}
+    ) {
+        this._imprints.next([]); // Initialize with empty array
+    }
 
     get imprints$(): Observable<any[]> {
         return this._imprints.asObservable();
@@ -62,11 +67,62 @@ export class ImprintService {
         this._examDetails = value;
     }
 
-    getImprintsWithVariables(
-        profilId,
-        subcategoryId,
-        isoCode
-    ): Observable<any[]> {
+    get imprintScores$(): Observable<Map<string, number>> {
+        return new Observable((observer) => {
+            observer.next(this._imprintScores);
+        });
+    }
+
+    get examScore$(): Observable<number> {
+        return this._examScore.asObservable();
+    }
+
+    /**
+     * fetch imprint score
+     */
+    getImprintScore(imprintId: string, examId: string): Observable<any> {
+        const url = `${environment.api}imprint/score/${imprintId}/${examId}`;
+
+        return this._httpClient.get<any>(url).pipe(
+            tap((response) => {}),
+            catchError((error) => {
+                console.error('Error fetching imprint score:', error);
+                return throwError(error);
+            })
+        );
+    }
+
+    /**
+     * fetch exam score (inclusive index)
+     */
+    getExamScore(examId: string): Observable<any> {
+        const url = `${environment.api}/${this.imprintPath}/cii/${examId}`;
+        return this._httpClient.get<any>(url).pipe(
+            tap((response) => {}),
+            catchError((error) => {
+                console.error('Error fetching imprint score:', error);
+                return throwError(error);
+            })
+        );
+    }
+
+    /**
+     * get imprint without child
+     */
+    getImprints(): Observable<any> {
+        return this._httpClient
+            .get<any>(environment.api + this.imprintPath + '/list')
+            .pipe(
+                tap((response) => {
+                    this._imprints.next(response);
+                })
+            );
+    }
+
+    /**
+     * get imprint child
+     */
+    getImprintsWithVariables(profilId, subcategoryId): Observable<any[]> {
         return this._httpClient
             .get<any[]>(
                 environment.api +
@@ -74,9 +130,7 @@ export class ImprintService {
                     '/variable-questions/' +
                     profilId +
                     '/' +
-                    subcategoryId +
-                    '/' +
-                    isoCode
+                    subcategoryId
             )
             .pipe(
                 tap((response: any) => {
@@ -87,21 +141,44 @@ export class ImprintService {
             );
     }
 
-    getImprintsByExam(examId): Observable<any[]> {
+    /**
+     * get program imprint
+     * To start an evaluation after initialization
+     */
+    getImprintsProgram(programId): Observable<any> {
         return this._httpClient
-            .get<any[]>(
-                environment.api + this.imprintPath + '/dashboard/' + examId
-            )
+            .get<any>(environment.api + '/imprint-program/' + programId)
             .pipe(
-                tap((response: any[]) => {
-                    response = response.sort((a, b) => {
-                        if (a.imprint.number > b.imprint.number) return 1;
-                        else return -1;
-                    });
-
+                tap((response) => {
                     this._imprints.next(response);
                 })
             );
+    }
+
+    /**
+     * Continue evaluation for an exam
+     * @param imprintId Imprint ID
+     * @param profilId Profile ID
+     * @param examId Exam ID
+     * @returns Observable<any>
+     */
+    continueEvaluation(
+        imprintId: string,
+        profilId: string,
+        examId: string
+    ): Observable<any> {
+        const url = `${environment.api}${this.imprintPath}/continue-evaluation-full/${imprintId}/${profilId}/${examId}`;
+
+        return this._httpClient.get<any>(url).pipe(
+            tap((response) => {
+                console.log('Réponse de continueEvaluation:', {
+                    imprintId,
+                    profilId,
+                    examId,
+                    response,
+                });
+            })
+        );
     }
 
     getRemainingVariablesForImprints(profilId, subcategoryId, isoCode, examId) {
@@ -122,6 +199,22 @@ export class ImprintService {
             .pipe(
                 tap((response: any) => {
                     this._stateService.setData(response);
+                    this._imprints.next(response);
+                })
+            );
+    }
+    getImprintsByExam(examId): Observable<any[]> {
+        return this._httpClient
+            .get<any[]>(
+                environment.api + this.imprintPath + '/dashboard/' + examId
+            )
+            .pipe(
+                tap((response: any[]) => {
+                    response = response.sort((a, b) => {
+                        if (a.imprint.number > b.imprint.number) return 1;
+                        else return -1;
+                    });
+
                     this._imprints.next(response);
                 })
             );
@@ -158,16 +251,6 @@ export class ImprintService {
             .pipe(
                 tap((response) => {
                     this._imprintsValues.next(response);
-                })
-            );
-    }
-
-    getImprints(): Observable<any> {
-        return this._httpClient
-            .get<any>(environment.api + this.imprintPath + '/list')
-            .pipe(
-                tap((response) => {
-                    this._imprints.next(response);
                 })
             );
     }

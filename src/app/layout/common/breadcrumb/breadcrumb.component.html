@@ -1,0 +1,25 @@
+<div class="flex flex-wrap items-center font-medium">
+    <ng-container *ngFor="let breadcrumb of breadcrumbs; let last = last">
+        <div>
+            <!-- Lien cliquable sauf pour le dernier élément -->
+            <a
+                *ngIf="!last"
+                [routerLink]="breadcrumb.url"
+                class="whitespace-nowrap text-primary-500"
+            >
+                {{ breadcrumb.label }}
+            </a>
+            <span *ngIf="last" class="whitespace-nowrap">{{
+                breadcrumb.label
+            }}</span>
+        </div>
+        <!-- Séparateur sauf pour le dernier breadcrumb -->
+        <div class="flex items-center ml-1 whitespace-nowrap" *ngIf="!last">
+            <mat-icon
+                class="icon-size-5 text-secondary"
+                [svgIcon]="'heroicons_mini:chevron-right'"
+            ></mat-icon>
+        </div>
+    </ng-container>
+</div>
+<p>Je suis le composant breadcrumb</p>

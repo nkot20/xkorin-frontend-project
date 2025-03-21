@@ -25,8 +25,8 @@ export const appRoutes: Route[] = [
     // Auth routes for guests
     {
         path: 'assessment',
-        canActivate: [AuthGuard],
-        canActivateChild: [AuthGuard],
+        canActivate: [NoAuthGuard],
+        canActivateChild: [NoAuthGuard],
         component: LayoutComponent,
         data: {
             layout: 'empty',
@@ -46,6 +46,8 @@ export const appRoutes: Route[] = [
             },
         ],
     },
+
+    // Auth routes
 
     {
         path: '',
@@ -142,13 +144,7 @@ export const appRoutes: Route[] = [
                 loadChildren: () =>
                     import('app/modules/landing/home/home.routes'),
             },
-            {
-                path: 'choose-profil',
-                loadChildren: () =>
-                    import(
-                        'app/modules/landing/choose-profil/choose-profil.routes'
-                    ),
-            },
+
             {
                 path: 'more-infos',
                 loadChildren: () =>
@@ -202,71 +198,55 @@ export const appRoutes: Route[] = [
                 ],
             },
 
+            // Assessment
+            {
+                path: 'assessment',
+                data: { breadcrumb: 'Assessments' },
+                children: [
+                    {
+                        path: 'initiate',
+                        loadChildren: () =>
+                            import(
+                                'app/modules/assessment/initiate-assessment/initiate-assessment.routes'
+                            ),
+                    },
+                    {
+                        path: 'empty',
+
+                        loadChildren: () =>
+                            import(
+                                'app/modules/assessment/empty-assessment/empty-assessment.routes'
+                            ),
+                    },
+                    {
+                        path: 'list',
+                        data: { breadcrumb: 'List' },
+
+                        loadChildren: () =>
+                            import(
+                                'app/modules/assessment/assessment-list/assessment-list.routes'
+                            ),
+                    },
+                    {
+                        path: 'quiz',
+                        data: { breadcrumb: 'Quiz' },
+
+                        loadChildren: () =>
+                            import(
+                                'app/modules/assessment/assessment-quiz/assessment-quiz.routes'
+                            ),
+                    },
+                ],
+            },
+
             // Apps
             {
                 path: 'apps',
+
                 children: [
                     {
-                        path: 'academy',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/apps/academy/academy.routes'
-                            ),
-                    },
-                    {
-                        path: 'chat',
-                        loadChildren: () =>
-                            import('app/modules/admin/apps/chat/chat.routes'),
-                    },
-                    {
-                        path: 'contacts',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/apps/contacts/contacts.routes'
-                            ),
-                    },
-                    {
-                        path: 'ecommerce',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/apps/ecommerce/ecommerce.routes'
-                            ),
-                    },
-                    {
-                        path: 'file-manager',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/apps/file-manager/file-manager.routes'
-                            ),
-                    },
-                    {
-                        path: 'help-center',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/apps/help-center/help-center.routes'
-                            ),
-                    },
-                    {
-                        path: 'mailbox',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/apps/mailbox/mailbox.routes'
-                            ),
-                    },
-                    {
-                        path: 'notes',
-                        loadChildren: () =>
-                            import('app/modules/admin/apps/notes/notes.routes'),
-                    },
-                    {
-                        path: 'scrumboard',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/apps/scrumboard/scrumboard.routes'
-                            ),
-                    },
-                    {
                         path: 'assessments',
+
                         loadChildren: () =>
                             import('app/modules/admin/pages/exam/exam.routes'),
                     },
@@ -295,296 +275,6 @@ export const appRoutes: Route[] = [
                         path: 'tasks',
                         loadChildren: () =>
                             import('app/modules/admin/apps/tasks/tasks.routes'),
-                    },
-                ],
-            },
-
-            // Pages
-            {
-                path: 'pages',
-                children: [
-                    // Activities
-                    {
-                        path: 'activities',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/pages/activities/activities.routes'
-                            ),
-                    },
-
-                    // Authentication
-                    {
-                        path: 'authentication',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/pages/authentication/authentication.routes'
-                            ),
-                    },
-
-                    // Coming Soon
-                    {
-                        path: 'coming-soon',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/pages/coming-soon/coming-soon.routes'
-                            ),
-                    },
-
-                    // Error
-                    {
-                        path: 'error',
-                        children: [
-                            {
-                                path: '404',
-                                loadChildren: () =>
-                                    import(
-                                        'app/modules/admin/pages/error/error-404/error-404.routes'
-                                    ),
-                            },
-                            {
-                                path: '500',
-                                loadChildren: () =>
-                                    import(
-                                        'app/modules/admin/pages/error/error-500/error-500.routes'
-                                    ),
-                            },
-                        ],
-                    },
-
-                    // Invoice
-                    {
-                        path: 'invoice',
-                        children: [
-                            {
-                                path: 'printable',
-                                children: [
-                                    {
-                                        path: 'compact',
-                                        loadChildren: () =>
-                                            import(
-                                                'app/modules/admin/pages/invoice/printable/compact/compact.routes'
-                                            ),
-                                    },
-                                    {
-                                        path: 'modern',
-                                        loadChildren: () =>
-                                            import(
-                                                'app/modules/admin/pages/invoice/printable/modern/modern.routes'
-                                            ),
-                                    },
-                                ],
-                            },
-                        ],
-                    },
-
-                    // Maintenance
-                    {
-                        path: 'maintenance',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/pages/maintenance/maintenance.routes'
-                            ),
-                    },
-
-                    // Pricing
-                    {
-                        path: 'pricing',
-                        children: [
-                            {
-                                path: 'modern',
-                                loadChildren: () =>
-                                    import(
-                                        'app/modules/admin/pages/pricing/modern/modern.routes'
-                                    ),
-                            },
-                            {
-                                path: 'simple',
-                                loadChildren: () =>
-                                    import(
-                                        'app/modules/admin/pages/pricing/simple/simple.routes'
-                                    ),
-                            },
-                            {
-                                path: 'single',
-                                loadChildren: () =>
-                                    import(
-                                        'app/modules/admin/pages/pricing/single/single.routes'
-                                    ),
-                            },
-                            {
-                                path: 'table',
-                                loadChildren: () =>
-                                    import(
-                                        'app/modules/admin/pages/pricing/table/table.routes'
-                                    ),
-                            },
-                        ],
-                    },
-
-                    // Profile
-                    {
-                        path: 'profile',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/pages/profile/profile.routes'
-                            ),
-                    },
-
-                    // Settings
-                    {
-                        path: 'settings',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/pages/settings/settings.routes'
-                            ),
-                    },
-                ],
-            },
-
-            // User Interface
-            {
-                path: 'ui',
-                children: [
-                    // Material Components
-                    {
-                        path: 'material-components',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/ui/material-components/material-components.routes'
-                            ),
-                    },
-
-                    // Fuse Components
-                    {
-                        path: 'fuse-components',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/ui/fuse-components/fuse-components.routes'
-                            ),
-                    },
-
-                    // Other Components
-                    {
-                        path: 'other-components',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/ui/other-components/other-components.routes'
-                            ),
-                    },
-
-                    // TailwindCSS
-                    {
-                        path: 'tailwindcss',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/ui/tailwindcss/tailwindcss.routes'
-                            ),
-                    },
-
-                    // Advanced Search
-                    {
-                        path: 'advanced-search',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/ui/advanced-search/advanced-search.routes'
-                            ),
-                    },
-
-                    // Animations
-                    {
-                        path: 'animations',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/ui/animations/animations.routes'
-                            ),
-                    },
-
-                    // Cards
-                    {
-                        path: 'cards',
-                        loadChildren: () =>
-                            import('app/modules/admin/ui/cards/cards.routes'),
-                    },
-
-                    // Colors
-                    {
-                        path: 'colors',
-                        loadChildren: () =>
-                            import('app/modules/admin/ui/colors/colors.routes'),
-                    },
-
-                    // Confirmation Dialog
-                    {
-                        path: 'confirmation-dialog',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/ui/confirmation-dialog/confirmation-dialog.routes'
-                            ),
-                    },
-
-                    // Datatable
-                    {
-                        path: 'datatable',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/ui/datatable/datatable.routes'
-                            ),
-                    },
-
-                    // Forms
-                    {
-                        path: 'forms',
-                        loadChildren: () =>
-                            import('app/modules/admin/ui/forms/forms.routes'),
-                    },
-
-                    // Icons
-                    {
-                        path: 'icons',
-                        loadChildren: () =>
-                            import('app/modules/admin/ui/icons/icons.routes'),
-                    },
-
-                    // Page Layouts
-                    {
-                        path: 'page-layouts',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/ui/page-layouts/page-layouts.routes'
-                            ),
-                    },
-
-                    // Typography
-                    {
-                        path: 'typography',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/ui/typography/typography.routes'
-                            ),
-                    },
-                ],
-            },
-
-            // Documentation
-            {
-                path: 'docs',
-                children: [
-                    // Changelog
-                    {
-                        path: 'changelog',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/docs/changelog/changelog.routes'
-                            ),
-                    },
-
-                    // Guides
-                    {
-                        path: 'guides',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/docs/guides/guides.routes'
-                            ),
                     },
                 ],
             },

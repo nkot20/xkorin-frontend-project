@@ -22,3 +22,7 @@
 fuse-alert {
     transition: opacity 0.5s ease-in-out;
 }
+.nav-item-active {
+    background-color: white !important;
+    color: #324894 !important; // xkorin-blue
+}
