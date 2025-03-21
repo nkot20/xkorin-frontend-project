@@ -63,6 +63,7 @@ export interface Question {
     variableId: string;
     profilId: string;
     selectedOption?: Option;
+    finished?: boolean;
 }
 
 export interface Option {

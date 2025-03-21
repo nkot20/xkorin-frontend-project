@@ -13,6 +13,7 @@ import { InitiateAssessmentComponent } from '../initiate-assessment/initiate-ass
 import { MatDialog } from '@angular/material/dialog';
 import { AssessmentJourneyModalComponent } from '../assessment-journey-modal/assessment-journey-modal.component';
 import { BreadcrumbComponent } from 'app/layout/common/breadcrumb/breadcrumb.component';
+import { ProgramService } from 'app/core/program/program.service';
 
 export interface Assessment {
     id: string;
@@ -94,7 +95,8 @@ export class AssessmentListComponent {
     constructor(
         private examService: ExamService,
         private router: Router,
-        private dialog: MatDialog
+        private dialog: MatDialog,
+        private programService: ProgramService
     ) {}
 
     ngOnInit() {
@@ -151,6 +153,8 @@ export class AssessmentListComponent {
     }
 
     startAssessment(assessment: Assessment) {
+        // Stocker l'ID du programme dans le ProgramService
+        this.programService.setCurrentProgramId(assessment.programId);
         this.router.navigate(['/assessment/quiz', assessment.id]);
     }
 
@@ -172,6 +176,8 @@ export class AssessmentListComponent {
             })
         );
 
+        // Stocker l'ID du programme dans le ProgramService
+        this.programService.setCurrentProgramId(assessment.programId);
         // Rediriger vers la page du quiz avec le bon chemin
         this.router.navigate(['/assessment/quiz', assessment.id]);
     }
@@ -186,17 +192,16 @@ export class AssessmentListComponent {
      */
     initiateAssessment(): void {
         // Open the dialog to initiate the assessment
-        const dialogRef = this.dialog.open(InitiateAssessmentComponent, {
-            width: '600px', // Set dialog width
-            panelClass: 'custom-dialog-container', // Apply custom styles to the dialog container
-        });
-
+        // const dialogRef = this.dialog.open(InitiateAssessmentComponent, {
+        //     width: '600px', // Set dialog width
+        //     panelClass: 'custom-dialog-container', // Apply custom styles to the dialog container
+        // });
         // Subscribe to the dialog's closure event
-        dialogRef.afterClosed().subscribe((result) => {
-            if (result) {
-                // Logic after the dialog is closed and the assessment is confirmed to start
-                console.log('Starting assessment...');
-            }
-        });
+        // dialogRef.afterClosed().subscribe((result) => {
+        //     if (result) {
+        //         // Logic after the dialog is closed and the assessment is confirmed to start
+        //         console.log('Starting assessment...');
+        //     }
+        // });
     }
 }

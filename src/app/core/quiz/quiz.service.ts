@@ -76,10 +76,18 @@ export class QuizService {
     }
 
     /**
+     * clear exam
+     */
+    private clearExamState(): void {
+        this._quiz.next(null); // Réinitialise uniquement le quiz
+    }
+
+    /**
      * Initialize the quiz with the first imprint and its questions
      * @param examId - ID of the current exam
      */
     initializeQuiz(examId: string): void {
+        this.clearExamState();
         this.programService.currentProgramId$
             .pipe(
                 filter((id) => !!id),
@@ -120,6 +128,7 @@ export class QuizService {
         imprint: any,
         isFirstImprint: boolean
     ): void {
+        this.clearExamState();
         const imprintIdParam = (imprint as any).imprintId
             ? (imprint as any).imprintId._id
             : imprint._id;
@@ -161,7 +170,7 @@ export class QuizService {
                             importanceProgress: 0,
                             progress: 0,
                             status: 'not-started' as const,
-                            isExpanded: false,
+                            isExpanded: index === 0,
                         };
                     }
                 );
@@ -533,6 +542,8 @@ export class QuizService {
         if (!quiz) return;
 
         question.selectedOption = option;
+        // for continue exam
+        question.finished = true;
         // this.updateProgress(quiz);
         this._quiz.next(quiz);
     }
@@ -541,108 +552,153 @@ export class QuizService {
      * Update progress percentages at all levels (child, variable, imprint)
      * @param quiz - Current quiz state
      */
+    // private updateProgress(quiz: Quiz): void {
+    //     if (!quiz.currentChild || !quiz.currentVariable || !quiz.currentImprint)
+    //         return;
+
+    //     // 1️⃣ Calculation of child level progress
+    //     const answeredQuestions = quiz.currentChild.questions.filter(
+    //         (q) => q.selectedOption
+    //     ).length;
+    //     quiz.currentChild.progress =
+    //         (answeredQuestions / quiz.currentChild.questions.length) * 100;
+
+    //     // 2️⃣ Specific management of the importance section
+    //     let importanceProgress = 0;
+    //     if (quiz.currentChild._id === 'importance_section') {
+    //         quiz.currentVariable.importanceProgress =
+    //             quiz.currentChild.progress;
+    //         importanceProgress = quiz.currentChild.progress;
+
+    //         //Detection of the first answer to change the state of the variable
+    //         if (
+    //             quiz.currentQuestionIndex === 0 &&
+    //             quiz.currentChild.questions[0].selectedOption
+    //         ) {
+    //             quiz.currentVariable.progress = Math.max(
+    //                 quiz.currentVariable.progress || 0,
+    //                 1
+    //             );
+    //         }
+    //     } else {
+    //         importanceProgress = quiz.currentVariable.importanceProgress || 0;
+    //     }
+
+    //     // 3️⃣ Progression of the variable level (currentVariable)
+    //     const totalQuestions =
+    //         quiz.currentVariable.children.reduce(
+    //             (sum, child) => sum + child.questions.length,
+    //             0
+    //         ) + (quiz.currentVariable.importanceQuestions?.length || 0);
+
+    //     const answeredVariableQuestions =
+    //         quiz.currentVariable.children.reduce(
+    //             (sum, child) =>
+    //                 sum +
+    //                 child.questions.filter((q) => q.selectedOption).length,
+    //             0
+    //         ) +
+    //         (quiz.currentVariable.importanceQuestions?.filter(
+    //             (q) => q.selectedOption
+    //         ).length || 0);
+
+    //     quiz.currentVariable.progress =
+    //         (answeredVariableQuestions / totalQuestions) * 100;
+
+    //     // 4️⃣ Calculation of the imprint progression
+    //     if (
+    //         quiz.currentImprint.variables &&
+    //         quiz.currentImprint.variables.length > 0
+    //     ) {
+    //         const variablesProgress = quiz.currentImprint.variables.reduce(
+    //             (acc, v) => acc + (v.progress || 0),
+    //             0
+    //         );
+    //         quiz.currentImprint.progress =
+    //             variablesProgress / quiz.currentImprint.variables.length;
+    //     }
+
+    //     // 5️⃣ Update of the imprint status
+    //     quiz.currentImprint.status = this.getStatus(
+    //         quiz.currentImprint.progress
+    //     );
+    // }
+
     private updateProgress(quiz: Quiz): void {
         if (!quiz.currentChild || !quiz.currentVariable || !quiz.currentImprint)
             return;
 
-        // 1️⃣ Calcul de la progression au niveau du child
-        const answeredQuestions = quiz.currentChild.questions.filter(
-            (q) => q.selectedOption
+        // 1. Progression enfant (unifié avec 'finished')
+        const totalChildQuestions = quiz.currentChild.questions.length;
+        const answeredChildQuestions = quiz.currentChild.questions.filter(
+            (q) => q.finished
         ).length;
         quiz.currentChild.progress =
-            (answeredQuestions / quiz.currentChild.questions.length) * 100;
-        quiz.currentChild.finished = quiz.currentChild.progress === 100;
+            totalChildQuestions > 0
+                ? (answeredChildQuestions / totalChildQuestions) * 100
+                : 0;
 
-        // 2️⃣ Gestion spécifique de la section importance
+        // 2. Gestion importance (compatibilité continue/standard)
         if (quiz.currentChild._id === 'importance_section') {
             quiz.currentVariable.importanceProgress =
                 quiz.currentChild.progress;
         }
 
-        // 3️⃣ Calcul de la progression pour chaque variable
-        quiz.currentImprint.variables.forEach((variable) => {
-            // Compter toutes les questions (importance + évaluation)
-            const totalQuestions =
-                (variable.importanceQuestions?.length || 0) +
-                variable.children.reduce(
-                    (sum, child) => sum + child.questions.length,
-                    0
-                );
-
-            // Compter toutes les questions répondues
-            const answeredQuestions =
-                (variable.importanceQuestions?.filter((q) => q.selectedOption)
-                    ?.length || 0) +
-                variable.children.reduce(
-                    (sum, child) =>
-                        sum +
-                        child.questions.filter((q) => q.selectedOption).length,
-                    0
-                );
-
-            // Mettre à jour la progression de la variable
-            variable.progress =
-                totalQuestions > 0
-                    ? (answeredQuestions / totalQuestions) * 100
-                    : 0;
-
-            // Mettre à jour le statut de la variable
-            variable.status = this.getStatus(variable.progress);
-
-            // Mettre à jour le statut finished des children
-            variable.children.forEach((child) => {
-                const childAnswered = child.questions.filter(
-                    (q) => q.selectedOption
-                ).length;
-                child.progress = (childAnswered / child.questions.length) * 100;
-                child.finished = child.progress === 100;
-            });
-        });
-
-        // 4️⃣ Calcul de la progression globale de l'empreinte
-        const totalImprintQuestions = quiz.currentImprint.variables.reduce(
-            (sum, variable) => {
-                return (
-                    sum +
-                    (variable.importanceQuestions?.length || 0) +
-                    variable.children.reduce(
-                        (childSum, child) => childSum + child.questions.length,
-                        0
-                    )
-                );
-            },
-            0
+        // 3. Calcul variable unifié
+        quiz.currentVariable.progress = this.calculateVariableProgress(
+            quiz.currentVariable
         );
 
-        const totalAnsweredQuestions = quiz.currentImprint.variables.reduce(
-            (sum, variable) => {
-                return (
-                    sum +
-                    (variable.importanceQuestions?.filter(
-                        (q) => q.selectedOption
-                    )?.length || 0) +
-                    variable.children.reduce(
-                        (childSum, child) =>
-                            childSum +
-                            child.questions.filter((q) => q.selectedOption)
-                                .length,
-                        0
-                    )
-                );
-            },
-            0
-        );
+        // 4. Calcul imprint (méthode existante mais avec vérification)
+        if (quiz.currentImprint.variables?.length) {
+            const variablesProgress = quiz.currentImprint.variables
+                .map((v) => v.progress)
+                .reduce((sum, progress) => sum + progress, 0);
 
-        // Mettre à jour la progression de l'empreinte
-        quiz.currentImprint.progress =
-            totalImprintQuestions > 0
-                ? (totalAnsweredQuestions / totalImprintQuestions) * 100
-                : 0;
+            quiz.currentImprint.progress =
+                variablesProgress / quiz.currentImprint.variables.length;
+        }
 
-        // 5️⃣ Mise à jour du statut de l'empreinte
+        // 5. Mise à jour statut (logique originale conservée)
         quiz.currentImprint.status = this.getStatus(
             quiz.currentImprint.progress
         );
+    }
+
+    private calculateVariableProgress(variable: Variable): number {
+        // Combine importance + évaluation avec 'finished'
+        const importanceDone = (variable.importanceQuestions || []).filter(
+            (q) => q.finished
+        ).length;
+        const evaluationDone = variable.children.reduce(
+            (sum, child) =>
+                sum + child.questions.filter((q) => q.finished).length,
+            0
+        );
+
+        const total =
+            (variable.importanceQuestions?.length || 0) +
+            variable.children.reduce(
+                (sum, child) => sum + child.questions.length,
+                0
+            );
+
+        return total > 0
+            ? ((importanceDone + evaluationDone) / total) * 100
+            : 0;
+    }
+
+    /**
+     * Ajout pour conserver la compatibilité
+     */
+    private getStatusBasedOnProgress(
+        progress: number
+    ): 'completed' | 'in-progress' | 'not-started' {
+        return progress === 100
+            ? 'completed'
+            : progress > 0
+            ? 'in-progress'
+            : 'not-started';
     }
 
     /**
@@ -747,30 +803,14 @@ export class QuizService {
     getDimensionStatus(
         dimension: Variable
     ): 'not-started' | 'in-progress' | 'completed' {
-        // Si c'est la dimension active, retourner 'in-progress'
-        const quiz = this._quiz.getValue();
-        if (
-            quiz &&
-            dimension.children.some(
-                (variable) => variable._id === quiz.currentVariable._id
-            )
-        ) {
-            return 'in-progress';
-        }
-
-        // Sinon, vérifier si toutes les variables sont complétées
-        const allCompleted = dimension.children.every(
-            (child) => child.finished
+        // Vérifie si au moins une question d'importance a une réponse
+        const hasImportanceAnswer = dimension.importanceQuestions?.some(
+            (q) => q.selectedOption
         );
-        if (allCompleted) {
-            return 'completed';
+        if (hasImportanceAnswer) {
+            return dimension.progress === 100 ? 'completed' : 'in-progress';
         }
-
-        // Vérifier si au moins une variable a commencé
-        const hasStarted = dimension.children.some(
-            (child) => child.progress > 0
-        );
-        return hasStarted ? 'in-progress' : 'not-started';
+        return this.getStatus(this.calculateDimensionProgress(dimension));
     }
 
     /**
@@ -841,13 +881,8 @@ export class QuizService {
         const quiz = this._quiz.getValue();
         if (!quiz) return;
 
-        // Vérifier si c'est la dimension active
-        const isActiveDimension = dimension.children.some(
-            (variable) => variable._id === quiz.currentVariable._id
-        );
-
-        // Si c'est la dimension active ou si elle a un statut completed, permettre le toggle
-        if (isActiveDimension || dimension.status === 'completed') {
+        const status = this.getDimensionStatus(dimension);
+        if (status === 'in-progress' || status === 'completed') {
             dimension.isExpanded = !dimension.isExpanded;
             this._quiz.next(quiz);
         }
@@ -895,16 +930,26 @@ export class QuizService {
      * @param examId - ID of the exam to continue
      */
     initializeContinueQuiz(examId: string): void {
+        const storedExam = localStorage.getItem('currentExam');
+        if (!storedExam) {
+            this.clearExamState();
+            this.initializeQuiz(examId);
+            return;
+        }
+
+        // Récupérer d'abord toutes les empreintes du programme
         this.programService.currentProgramId$
             .pipe(
                 filter((id) => !!id),
                 switchMap((id) => this._imprintService.getImprintsProgram(id)),
                 tap((imprints: any[]) => {
                     if (imprints?.length) {
+                        // Trier les empreintes par numéro
                         const sortedImprints = imprints.sort(
                             (a, b) => a.imprintId.number - b.imprintId.number
                         );
 
+                        // Créer l'objet quiz avec toutes les empreintes
                         const quiz: Quiz = {
                             currentImprint: null,
                             currentVariable: null,
@@ -913,151 +958,180 @@ export class QuizService {
                             allImprints: sortedImprints,
                         };
 
-                        // Trouver la première empreinte non terminée
-                        this.findAndLoadNextIncompleteImprint(quiz, examId);
+                        // Mettre à jour l'état du quiz
+                        this._quiz.next(quiz);
+
+                        // Trouver la première empreinte non complétée
+                        this.findFirstIncompleteImprint(examId, sortedImprints);
                     }
                 })
             )
             .subscribe();
     }
 
+    private loadContinuedImprint(
+        quiz: Quiz,
+        imprint: any,
+        formattedVariables: Variable[],
+        isFirstImprint: boolean
+    ): void {
+        const firstIncomplete =
+            this.findFirstIncompleteSection(formattedVariables);
+
+        if (firstIncomplete) {
+            // Ferme toutes les dimensions sauf celle en cours
+            formattedVariables.forEach((v) => {
+                v.isExpanded = v._id === firstIncomplete.variable._id;
+            });
+
+            // Met à jour l'état du quiz
+            quiz.currentImprint = {
+                ...imprint,
+                variables: formattedVariables,
+                progress: this.calculateImprintProgress(formattedVariables),
+                status: 'in-progress',
+                isExpanded: true,
+            };
+
+            quiz.currentVariable = firstIncomplete.variable;
+            quiz.currentChild = firstIncomplete.child;
+            quiz.currentQuestionIndex = this.findFirstUnansweredQuestionIndex(
+                firstIncomplete.child
+            );
+
+            this._quiz.next(quiz);
+
+            if (isFirstImprint) this.showJourneyModal();
+        } else {
+            // Logique de passage à l'empreinte suivante...
+        }
+    }
+
     /**
      * Trouve et charge la prochaine empreinte incomplète
-     * @param quiz - État actuel du quiz
-     * @param examId - ID de l'examen
      */
-    private findAndLoadNextIncompleteImprint(quiz: Quiz, examId: string): void {
+    private findFirstIncompleteImprint(examId: string, imprints: any[]): void {
         const profilId = '66a4f56afdf0aad5017efe61';
-        let isProcessing = false;
 
-        // Parcourir les empreintes dans l'ordre
-        for (const imprint of quiz.allImprints) {
-            if (isProcessing) break;
-            console.log("Vérification de l'empreinte:", imprint.imprintId._id);
+        // Fonction récursive pour vérifier chaque empreinte dans l'ordre
+        const checkNextImprint = (index: number) => {
+            if (index >= imprints.length) {
+                // Toutes les empreintes ont été vérifiées, commencer par la première
+                this.loadImprint(this._quiz.getValue(), imprints[0], true);
+                return;
+            }
 
-            // Appeler continueEvaluation pour cette empreinte
+            const currentImprint = imprints[index];
+            const imprintId = currentImprint.imprintId._id;
+
+            // Vérifier si cette empreinte est complète ou non
             this._imprintService
-                .continueEvaluation(imprint.imprintId._id, profilId, examId)
-                .subscribe((response) => {
-                    if (isProcessing) return;
-
-                    console.log('Réponse de continueEvaluation:', {
-                        imprintId: imprint.imprintId._id,
-                        profilId,
-                        examId,
-                        response,
-                    });
-
-                    // Formater les variables avec leurs statuts
-                    const formattedVariables =
-                        this.formatVariablesForContinuation(response.variables);
-
-                    // Calculer la progression totale de l'imprint
-                    const totalQuestions = formattedVariables.reduce(
-                        (sum, variable) => {
-                            // Ajouter les questions d'importance
-                            const importanceCount =
-                                variable.importanceQuestions?.length || 0;
-                            // Ajouter les questions d'évaluation de chaque child
-                            const evaluationCount = variable.children.reduce(
-                                (childSum, child) =>
-                                    childSum + child.questions.length,
-                                0
+                .continueEvaluation(imprintId, profilId, examId)
+                .subscribe(
+                    (response) => {
+                        const formattedVariables =
+                            this.formatVariablesForContinuation(
+                                response.variables
                             );
-                            return sum + importanceCount + evaluationCount;
-                        },
-                        0
-                    );
+                        const isImprintComplete =
+                            !this.hasIncompleteChildren(formattedVariables);
 
-                    const answeredQuestions = formattedVariables.reduce(
-                        (sum, variable) => {
-                            // Compter les questions d'importance répondues
-                            const answeredImportance =
-                                variable.importanceQuestions?.filter(
-                                    (q) => q.selectedOption
-                                ).length || 0;
-                            // Compter les questions d'évaluation répondues
-                            const answeredEvaluation = variable.children.reduce(
-                                (childSum, child) =>
-                                    childSum +
-                                    child.questions.filter(
-                                        (q) => q.selectedOption
-                                    ).length,
-                                0
+                        if (isImprintComplete) {
+                            // Cette empreinte est complète, passer à la suivante
+                            checkNextImprint(index + 1);
+                        } else {
+                            // Cette empreinte n'est pas complète, la charger
+                            const quiz = this._quiz.getValue();
+                            this.loadContinuedImprint(
+                                quiz,
+                                currentImprint,
+                                formattedVariables,
+                                false
                             );
-                            return (
-                                sum + answeredImportance + answeredEvaluation
-                            );
-                        },
-                        0
-                    );
-
-                    const imprintProgress =
-                        totalQuestions > 0
-                            ? (answeredQuestions / totalQuestions) * 100
-                            : 0;
-
-                    // Vérifier si cette empreinte a des enfants incomplets
-                    const hasIncomplete =
-                        this.hasIncompleteChildren(formattedVariables);
-                    console.log('A des enfants incomplets:', hasIncomplete);
-
-                    if (hasIncomplete) {
-                        isProcessing = true;
-                        console.log(
-                            "Chargement de l'empreinte incomplète:",
-                            imprint.imprintId._id
-                        );
-
-                        // Trouver la première section incomplète
-                        const incompleteSection =
-                            this.findFirstIncompleteSection(formattedVariables);
-
-                        if (incompleteSection) {
-                            console.log('Section incomplète trouvée:', {
-                                variable: incompleteSection.variable.name,
-                                child: incompleteSection.child.name,
-                            });
-
-                            // Mettre à jour l'état du quiz
-                            const updatedQuiz: Quiz = {
-                                ...quiz,
-                                currentImprint: {
-                                    ...imprint,
-                                    progress: imprintProgress,
-                                    status:
-                                        imprintProgress === 100
-                                            ? ('completed' as const)
-                                            : imprintProgress > 0
-                                            ? ('in-progress' as const)
-                                            : ('not-started' as const),
-                                    isExpanded: true,
-                                    variables: formattedVariables,
-                                },
-                                currentVariable: incompleteSection.variable,
-                                currentChild: incompleteSection.child,
-                                currentQuestionIndex:
-                                    this.findFirstUnansweredQuestionIndex(
-                                        incompleteSection.child
-                                    ),
-                                allImprints: quiz.allImprints,
-                            };
-
-                            // Mettre à jour le quiz
-                            this.updateProgress(updatedQuiz);
-                            this._quiz.next(updatedQuiz);
                         }
+                    },
+                    (error) => {
+                        console.error(
+                            "Erreur lors de la vérification de l'empreinte",
+                            error
+                        );
+                        checkNextImprint(index + 1);
                     }
-                });
+                );
+        };
+
+        // Commencer la vérification par la première empreinte
+        checkNextImprint(0);
+    }
+
+    /**
+     * Trouve la première section non finie, quelle que soit sa position
+     */
+    private findFirstIncompleteSection(variables: Variable[]): {
+        variable: Variable;
+        child: Child;
+    } {
+        for (const variable of variables) {
+            // Vérifier les questions d'importance en premier
+            if (variable.importanceQuestions?.length > 0) {
+                const firstUnansweredImportance =
+                    variable.importanceQuestions.find((q) => !q.finished);
+                if (firstUnansweredImportance) {
+                    return {
+                        variable: variable,
+                        child: {
+                            _id: 'importance_section',
+                            name: 'Importance',
+                            label: "Questions d'importance",
+                            questions: variable.importanceQuestions,
+                            progress: variable.importanceProgress || 0,
+                            isAddedByCompany: false,
+                            dafaultWeight: 0,
+                            definition: '',
+                            isFactor: false,
+                            children: [],
+                            finished: false,
+                        },
+                    };
+                }
+            }
+
+            // Ensuite, vérifier les sections d'évaluation
+            for (const child of variable.children) {
+                if (!child.finished) {
+                    return { variable, child };
+                }
+            }
         }
+
+        return null;
+    }
+
+    /**
+     * Calcule la progression d'une empreinte basée sur les sections finies
+     */
+    private calculateImprintProgress(variables: Variable[]): number {
+        if (variables.length === 0) return 0;
+
+        // Sum the progress of all variables
+        const totalProgress = variables.reduce(
+            (acc, variable) => acc + (variable.progress || 0),
+            0
+        );
+
+        // Calculate average progress
+        return totalProgress / variables.length;
     }
 
     /**
      * Vérifie si les variables ont des enfants incomplets en se basant uniquement sur le paramètre 'finished'
      */
     private hasIncompleteChildren(variables: Variable[]): boolean {
-        return variables.some((variable) =>
-            variable.children.some((child) => !child.finished)
+        return variables.some(
+            (variable) =>
+                variable.children.some((child) => !child.finished) ||
+                (variable.importanceQuestions?.length > 0 &&
+                    variable.importanceQuestions.some((q) => !q.finished))
         );
     }
 
@@ -1073,78 +1147,64 @@ export class QuizService {
      * Formate les variables pour la continuation en prenant en compte les réponses existantes
      */
     private formatVariablesForContinuation(variables: any[]): Variable[] {
-        return variables.map((item: any, index) => {
-            // Extraire les questions d'importance
-            const importanceQuestions = [];
+        return variables.map((item) => {
+            // Extraction des questions d'importance avec leur état réel
+            const importanceQuestions: Question[] = [];
             item.children.forEach((child: any) => {
-                const importanceQs = child.questions.filter(
-                    (q: Question) => q.weighting
-                );
+                const importanceQs = child.questions
+                    .filter((q: Question) => q.weighting)
+                    .map((q) => ({
+                        ...q,
+                        finished: q.finished || !!q.selectedOption, // Correction critique
+                    }));
                 importanceQuestions.push(...importanceQs);
             });
 
-            // Calculer la progression des questions d'importance
-            const totalImportanceQuestions = importanceQuestions.length;
-            const answeredImportanceQuestions = importanceQuestions.filter(
-                (q) => q.selectedOption
-            ).length;
-            const importanceProgress =
-                totalImportanceQuestions > 0
-                    ? (answeredImportanceQuestions / totalImportanceQuestions) *
-                      100
-                    : 0;
-
-            // Formater les children en calculant leur progression
+            // Traitement des enfants avec vérification cohérente
             const formattedChildren = item.children.map((child: any) => {
-                const evaluationQuestions = child.questions.filter(
-                    (q: Question) => !q.weighting
-                );
+                const questions = child.questions
+                    .filter((q: Question) => !q.weighting)
+                    .map((q) => ({
+                        ...q,
+                        finished: q.finished || !!q.selectedOption, // Harmonisation
+                    }));
 
-                // Calculer la progression des questions d'évaluation
-                const totalQuestions = evaluationQuestions.length;
-                const answeredQuestions = evaluationQuestions.filter(
-                    (q) => q.selectedOption
+                const finishedCount = questions.filter(
+                    (q) => q.finished
                 ).length;
-                const childProgress =
-                    totalQuestions > 0
-                        ? (answeredQuestions / totalQuestions) * 100
-                        : 0;
 
                 return {
                     ...child,
-                    questions: evaluationQuestions,
-                    progress: childProgress,
-                    finished: childProgress === 100 || child.finished, // Prendre en compte à la fois la progression et le statut finished
+                    questions,
+                    progress:
+                        questions.length > 0
+                            ? (finishedCount / questions.length) * 100
+                            : 100,
+                    finished: finishedCount === questions.length,
                 };
             });
 
-            // Calculer la progression globale de la variable
-            const totalQuestions =
-                formattedChildren.reduce(
-                    (sum, child) => sum + child.questions.length,
-                    0
-                ) + importanceQuestions.length;
+            // Calculs unifiés avec données fiables
+            const totalImportance = importanceQuestions.length;
+            const doneImportance = importanceQuestions.filter(
+                (q) => q.finished
+            ).length;
 
-            const answeredQuestions =
-                formattedChildren.reduce(
-                    (sum, child) =>
-                        sum +
-                        child.questions.filter((q) => q.selectedOption).length,
-                    0
-                ) + answeredImportanceQuestions;
+            const totalEvaluation = formattedChildren.reduce(
+                (sum, c) => sum + c.questions.length,
+                0
+            );
+            const doneEvaluation = formattedChildren.reduce(
+                (sum, c) => sum + c.questions.filter((q) => q.finished).length,
+                0
+            );
 
-            const variableProgress =
-                totalQuestions > 0
-                    ? (answeredQuestions / totalQuestions) * 100
+            // Calcul final avec gestion des cas limites
+            const total = totalImportance + totalEvaluation;
+            const progress =
+                total > 0
+                    ? ((doneImportance + doneEvaluation) / total) * 100
                     : 0;
-
-            // Déterminer le statut en fonction de la progression
-            const status =
-                variableProgress === 100
-                    ? ('completed' as const)
-                    : variableProgress > 0
-                    ? ('in-progress' as const)
-                    : ('not-started' as const);
 
             return {
                 _id: item.variable._id,
@@ -1156,43 +1216,32 @@ export class QuizService {
                 imprintId: item.variable.imprintId,
                 children: formattedChildren,
                 importanceQuestions,
-                importanceProgress,
-                progress: variableProgress,
-                status,
-                isExpanded: index === 0 || status === 'in-progress',
+                importanceProgress:
+                    totalImportance > 0
+                        ? (doneImportance / totalImportance) * 100
+                        : 0,
+                progress: progress,
+                status:
+                    progress === 100
+                        ? 'completed'
+                        : progress > 0
+                        ? 'in-progress'
+                        : 'not-started',
+                isExpanded: false,
             };
         });
     }
-
-    /**
-     * Trouve la première section incomplète en se basant sur le paramètre 'finished'
-     */
-    private findFirstIncompleteSection(variables: Variable[]): {
-        variable: Variable;
-        child: Child;
-    } {
-        for (const variable of variables) {
-            // Vérifier les children
-            for (const child of variable.children) {
-                if (!child.finished) {
-                    return { variable, child };
-                }
-            }
-        }
-        return null;
-    }
-
     /**
      * Trouve l'index de la première question sans réponse
      */
     private findFirstUnansweredQuestionIndex(child: Child): number {
-        // Si toutes les questions sont répondues, retourner la dernière question
-        if (this.areAllQuestionsAnswered(child.questions)) {
-            return child.questions.length - 1;
+        // Check if the child is the importance section and has questions
+        if (child._id === 'importance_section' && child.questions) {
+            const index = child.questions.findIndex((q) => !q.finished);
+            return index >= 0 ? index : 0;
         }
-
-        // Trouver la première question sans réponse
-        const index = child.questions.findIndex((q) => !q.selectedOption);
+        // For evaluation children
+        const index = child.questions.findIndex((q) => !q.finished);
         return index >= 0 ? index : 0;
     }
 }

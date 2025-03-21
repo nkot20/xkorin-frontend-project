@@ -132,13 +132,13 @@ export class InitiateAssessmentComponent {
         // Prepare exam data according to API requirements
         const examData = this.hasCode
             ? {
-                  usagerId: '6790321c1f626ed05622345a', // Should come from auth service
+                  usagerId: '679917d59a6df9f8e491f65e', // Should come from auth service
                   aim: 'Financing',
                   amount: this.programInfo.amount,
                   programId: this.programInfo._id,
               }
             : {
-                  usagerId: '6790321c1f626ed05622345a', // Should come from auth service
+                  usagerId: '679917d59a6df9f8e491f65e', // Should come from auth service
                   aim: this.assessmentForm.get('aim')?.value,
                   amount: 0,
               };
@@ -153,7 +153,7 @@ export class InitiateAssessmentComponent {
                     this.examService.exam = exam;
                     this.dialogRef.close(true);
                     // Naviguer vers la page quiz
-                    this.router.navigate(['/assessment/quiz']);
+                    this.router.navigate(['/assessment/quiz', exam._id]);
                 },
                 error: (error) => {
                     console.error('Create exam error:', error);

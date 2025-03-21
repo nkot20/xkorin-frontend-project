@@ -1,5 +1,5 @@
 // assessment-quiz.component.ts
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -63,6 +63,7 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
     };
 
     private hasShownModal = false;
+    isLoading: boolean = true;
 
     /**
      * Component constructor
@@ -75,7 +76,8 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
         private _dialog: MatDialog,
         private examService: ExamService,
         private programService: ProgramService,
-        private route: ActivatedRoute
+        private route: ActivatedRoute,
+        private _cdr: ChangeDetectorRef
     ) {}
 
     /**
@@ -90,6 +92,7 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
      * Sets up subscriptions and initializes the quiz
      */
     ngOnInit(): void {
+        this.isLoading = true;
         // Récupérer l'ID de l'examen depuis l'URL
         this.route.params.subscribe((params) => {
             const examId = params['id'];
@@ -148,10 +151,7 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
                                 this._quizService.initializeQuiz(examId);
                             }
                         } else {
-                            console.error(
-                                "Données de l'examen invalides:",
-                                examDetails
-                            );
+                            console.error('invalid exam data:', examDetails);
                         }
                     });
             }
@@ -162,6 +162,8 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
             .subscribe((quiz) => {
                 if (quiz) {
                     this.quiz = quiz;
+                    this.isLoading = false;
+                    this._cdr.detectChanges();
                     const currentQuestion = this.getCurrentQuestion();
                     if (currentQuestion) {
                         this.options = this._quizService.getOptionsByWeighting(
@@ -177,16 +179,6 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
                         this.rightOptions = this.options.filter(
                             (opt) => opt.position === 'right'
                         );
-                    }
-
-                    // Open the modal only if it hasn't been opened already and the quiz has variables
-
-                    if (
-                        !this.hasShownModal &&
-                        quiz.currentImprint?.variables?.length
-                    ) {
-                        this.hasShownModal = true;
-                        this.showJourneyModal();
                     }
                 }
             });
