@@ -66,10 +66,6 @@ export class ExamService {
                 tap((exam) => {
                     this._exam.next(exam);
                     localStorage.setItem('currentExam', JSON.stringify(exam));
-                }),
-                tap({
-                    error: (error) =>
-                        console.error('Service level error:', error),
                 })
             );
     }

@@ -83,13 +83,7 @@ export class ImprintService {
     getImprintScore(imprintId: string, examId: string): Observable<any> {
         const url = `${environment.api}imprint/score/${imprintId}/${examId}`;
 
-        return this._httpClient.get<any>(url).pipe(
-            tap((response) => {}),
-            catchError((error) => {
-                console.error('Error fetching imprint score:', error);
-                return throwError(error);
-            })
-        );
+        return this._httpClient.get<any>(url).pipe(tap((response) => {}));
     }
 
     /**
@@ -97,13 +91,7 @@ export class ImprintService {
      */
     getExamScore(examId: string): Observable<any> {
         const url = `${environment.api}/${this.imprintPath}/cii/${examId}`;
-        return this._httpClient.get<any>(url).pipe(
-            tap((response) => {}),
-            catchError((error) => {
-                console.error('Error fetching imprint score:', error);
-                return throwError(error);
-            })
-        );
+        return this._httpClient.get<any>(url).pipe(tap((response) => {}));
     }
 
     /**
@@ -169,16 +157,7 @@ export class ImprintService {
     ): Observable<any> {
         const url = `${environment.api}${this.imprintPath}/continue-evaluation-full/${imprintId}/${profilId}/${examId}`;
 
-        return this._httpClient.get<any>(url).pipe(
-            tap((response) => {
-                console.log('Réponse de continueEvaluation:', {
-                    imprintId,
-                    profilId,
-                    examId,
-                    response,
-                });
-            })
-        );
+        return this._httpClient.get<any>(url).pipe(tap((response) => {}));
     }
 
     getRemainingVariablesForImprints(profilId, subcategoryId, isoCode, examId) {

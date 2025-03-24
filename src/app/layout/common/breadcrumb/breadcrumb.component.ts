@@ -38,9 +38,6 @@ export class BreadcrumbComponent implements OnInit {
         let currentRoute = this.router.routerState.root;
         let url = '';
 
-        // Log initial pour voir le snapshot complet
-        console.log('Snapshot initial:', currentRoute.snapshot);
-
         while (currentRoute.firstChild) {
             currentRoute = currentRoute.firstChild;
             const routeURL = currentRoute.snapshot.url
