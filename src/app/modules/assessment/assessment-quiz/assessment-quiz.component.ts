@@ -93,18 +93,18 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
      */
     ngOnInit(): void {
         this.isLoading = true;
-        // Récupérer l'ID de l'examen depuis l'URL
+        // Retrieve the exam ID from the URL
         this.route.params.subscribe((params) => {
             const examId = params['id'];
             if (examId) {
-                // Récupérer les détails de l'examen
+                // Fetch the exam details
                 this.examService
                     .getExamById(examId)
                     .subscribe((examDetails) => {
                         console.log('Exam details loaded:', examDetails);
 
                         if (examDetails && examDetails.exam) {
-                            // Mettre à jour les informations d'évaluation
+                            // Update assessment information
                             this.assessmentInfo._id = examDetails.exam._id;
                             this.assessmentInfo.objective =
                                 examDetails.exam.aim;
@@ -113,14 +113,14 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
                             this.assessmentInfo.program =
                                 examDetails.exam.programId?.name || '';
 
-                            // Définir le programId dans le ProgramService
+                            // Set the programId in the ProgramService
                             if (examDetails.exam.programId?._id) {
                                 this.programService.setCurrentProgramId(
                                     examDetails.exam.programId._id
                                 );
                             }
 
-                            // Mettre à jour le localStorage avec les informations complètes
+                            // Update localStorage with complete exam information
                             const examData = {
                                 _id: examDetails.exam._id,
                                 programId: examDetails.exam.programId?._id,
@@ -134,7 +134,7 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
                                 JSON.stringify(examData)
                             );
 
-                            // Initialiser ou continuer le quiz selon le statut
+                            // Initialize or continue the quiz based on exam status
                             if (examDetails.exam.status === 'in_progress') {
                                 console.log(
                                     'Continuing quiz with examId:',
@@ -151,7 +151,7 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
                                 this._quizService.initializeQuiz(examId);
                             }
                         } else {
-                            console.error('invalid exam data:', examDetails);
+                            console.error('Invalid exam data:', examDetails);
                         }
                     });
             }

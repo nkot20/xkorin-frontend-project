@@ -47,12 +47,12 @@ export class AssessmentJourneyModalComponent implements OnInit {
     ) {}
 
     ngOnInit(): void {
-        // Récupérer l'examId depuis le localStorage
+        // Retrieve the examId from localStorage
         const storedExam = localStorage.getItem('currentExam');
         if (storedExam) {
             const examData = JSON.parse(storedExam);
             this.examId = examData._id;
-            // Charger le score initial
+            // Load the initial score
             if (this.examId) {
                 this.fetchIndexScore(this.examId);
             }

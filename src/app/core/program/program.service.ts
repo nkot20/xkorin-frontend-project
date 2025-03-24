@@ -26,9 +26,9 @@ export class ProgramService {
      * Constructor
      */
     constructor(private _httpClient: HttpClient) {
-        // Essayer de récupérer l'ID depuis localStorage au démarrage
+        // Attempt to retrieve the ID from localStorage on startup
         const storedProgramId = localStorage.getItem('currentProgramId');
-        // Initialiser _currentProgramId avec l'ID sauvegardé ou null
+        // Initialize _currentProgramId with the saved ID or null
         this._currentProgramId = new BehaviorSubject<string | null>(
             storedProgramId
         );
@@ -54,21 +54,21 @@ export class ProgramService {
         this._pagination = value;
     }
 
-    // Getter pour récupérer l'ID du programme courant
+    // Getter to retrieve the current program ID
     get currentProgramId$(): Observable<string | null> {
         return this._currentProgramId.asObservable();
     }
 
-    // Méthode pour définir l'ID du programme courant et le sauvegarder dans localStorage
+    // Method to set the current program ID and save it in localStorage
     setCurrentProgramId(id: string): void {
         this._currentProgramId.next(id);
-        localStorage.setItem('currentProgramId', id); // Sauvegarder l'ID dans localStorage
+        localStorage.setItem('currentProgramId', id); // Save the ID in localStorage
     }
 
-    // Méthode pour effacer l'ID du programme courant
+    // Method to clear the current program ID
     clearCurrentProgramId(): void {
         this._currentProgramId.next(null);
-        localStorage.removeItem('currentProgramId'); // Effacer l'ID de localStorage
+        localStorage.removeItem('currentProgramId'); // Remove the ID from localStorage
     }
 
     getProgramsByInstitutionId(
