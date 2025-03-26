@@ -111,7 +111,7 @@ const participantProgramDetailsResolver = (route: ActivatedRouteSnapshot, state:
     const router = inject(Router);
     const userService = inject(UserService);
     const programId = route.paramMap.get('id');
-    return programService.getProgramsParticipants(0, 10, 'creation_date', 'asc', '', programId).pipe(
+    return programService.getProgramsParticipants(programId, 0, 10, 'creation_date', 'asc', '').pipe(
         // Error here means the requested category is not available
         catchError((error) => {
             // Log the error

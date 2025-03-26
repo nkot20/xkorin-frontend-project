@@ -80,6 +80,7 @@ export class ModalCreateProgramComponent implements OnInit{
     }
 
     onSubmit() {
+        /*
         if (this.programForm.invalid) {
             return;
         }
@@ -97,6 +98,7 @@ export class ModalCreateProgramComponent implements OnInit{
         }, error => {
             this._toastService.error("Something went to wrong please try again", "Create program");
         })
+            */
 
     }
 

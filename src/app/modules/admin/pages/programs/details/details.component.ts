@@ -96,11 +96,11 @@ export class DetailsComponent implements OnInit, AfterViewInit{
                 takeUntil(this._unsubscribeAll),
                 switchMap(query =>
                     // Search
-                    this._programService.getProgramsParticipants(0, 10, 'creation_date', 'asc', query, this.programId),
+                    this._programService.getProgramsParticipants(this.programId, 0, 10, 'creation_date', 'asc', query),
                 ),
             )
             .subscribe();
-        this._programService.getProgramsParticipants(0, 10,'creation_date', 'asc', '', this.programId).subscribe(value => {
+        this._programService.getProgramsParticipants(this.programId, 0, 10,'creation_date', 'asc', '').subscribe(value => {
             this.participants$ = this._programService.participants$;
             console.log(value)
         })
@@ -108,6 +108,7 @@ export class DetailsComponent implements OnInit, AfterViewInit{
     }
 
     ngAfterViewInit(): void {
+        /*
         if (this._sort && this._paginator) {
 
             // Set the initial sort
@@ -137,6 +138,7 @@ export class DetailsComponent implements OnInit, AfterViewInit{
                 })
             ).subscribe();
         }
+            */
 
     }
 

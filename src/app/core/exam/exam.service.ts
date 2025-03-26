@@ -147,4 +147,128 @@ export class ExamService {
                 })
             );
     }
+    
+    getConfidenceIndexByUsagerAndProgram(usagerId: string, programId: string): Observable<any[]> {
+        return this._httpClient
+            .get<any>(environment.api + this.pathExam + '/usagers/' + usagerId + '/programs/' + programId + 'confidence-index')
+            .pipe(
+                tap((response) => {
+                    this._exams.next(response);
+                })
+            );
+    }
+    
+    getConfidenceIndexByProgram(programId: string): Observable<any[]> {
+        return this._httpClient
+            .get<any>(environment.api + this.pathExam + '/programs/' + programId + '/users/confidence-index')
+            .pipe(
+                tap((response) => {
+                    this._exams.next(response);
+                })
+            );
+    }
+
+    getTotalCountExamForPopulation(): Observable<{ totalEvaluations: number }> {
+        return this._httpClient
+            .get<any>(environment.api + this.pathExam + '/countAll')
+            .pipe(
+                tap((response) => {
+                    this._exams.next(response);
+                })
+            );
+    }
+    
+    getTotalExamForUsager(usagerId: string): Observable<{ count: number }> {
+        return this._httpClient
+            .get<any>(environment.api + this.pathExam + '/usagers/' + usagerId + '/exams/count')
+            .pipe(
+                tap((response) => {
+                    this._exams.next(response);
+                })
+            );
+    }
+        
+    getAuditPercentage(): Observable<{ totalExams: number, auditedPercentage: number, nonAuditedPercentage: number }> {
+        return this._httpClient
+            .get<any>(environment.api + this.pathExam + '/audit-percentage')
+            .pipe(
+                tap((response) => {
+                    this._exams.next(response);
+                })
+            );
+    }
+
+    getUsagerAuditPercentage(usagerId: String): Observable<{ totalExams: number, auditedPercentage: number, nonAuditedPercentage: number }> {
+        return this._httpClient
+            .get<any>(environment.api + this.pathExam + '/audit-percentage/' + usagerId)
+            .pipe(
+                tap((response) => {
+                    this._exams.next(response);
+                })
+            );
+    }
+            
+
+
+    getValueIndicePopulationByProgram(programId: String): Observable< {indice: number} > {
+        return this._httpClient
+            .get<any>(environment.api + this.pathExam + '/programs/' + programId + '/users/confidence-index')
+            .pipe(
+                tap((response) => {
+                    this._exams.next(response);
+                })
+            );
+    }
+
+    getValueIndiceUsagerByProgram(usagerId: String, programId: String): Observable< { totalCci: number, averageCci: number, examsCount: number } > {
+        return this._httpClient
+            .get<any>(environment.api + this.pathExam + '/usagers/' + usagerId + '/programs/' + programId + '/confidence-index')
+            .pipe(
+                tap((response) => {
+                    this._exams.next(response);
+                })
+            );
+    }
+
+    getGlobalMonthlyMaxCci(): Observable<any> {
+        return this._httpClient
+            .get<any>(environment.api + this.pathExam + '/global-monthly-max-cci')
+            .pipe(
+                tap((response) => {
+                    this._exams.next(response);
+                })
+            );
+    }
+
+    getGlobalMonthlyMinCci(): Observable<any> {
+        return this._httpClient
+            .get<any>(environment.api + this.pathExam + '/global-monthly-min-cci')
+            .pipe(
+                tap((response) => {
+                    this._exams.next(response);
+                })
+            );
+    }
+    
+    getGlobalMonthlyUsagerCci(usagerId: String): Observable<any> {
+        return this._httpClient
+            .get<any>(environment.api + this.pathExam + '/user-monthly-cci/' + usagerId)
+            .pipe(
+                tap((response) => {
+                    this._exams.next(response);
+                })
+            );
+    }
+
+    getGlobalMonthlyAvgCci(): Observable<any> {
+        return this._httpClient
+            .get<any>(environment.api + this.pathExam + '/global-monthly-avg-cci')
+            .pipe(
+                tap((response) => {
+                    this._exams.next(response);
+                })
+            );
+    }
+
+
 }
