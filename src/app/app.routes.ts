@@ -279,6 +279,35 @@ export const appRoutes: Route[] = [
                 ],
             },
 
+            //Programs Routes
+            {
+                path: 'programs',
+                canActivate: [AuthGuard],
+                canActivateChild: [AuthGuard],
+                children: [
+                    {
+                        path: '',
+                        redirectTo: 'list',
+                        pathMatch: 'full'
+                    },
+                    {
+                        path: 'list',
+                        loadChildren: () => import('app/modules/program/list-program/list-program.routes')
+                            .then(m => m.default)
+                    },
+                    {
+                        path: 'no-programs',
+                        loadChildren: () => import('app/modules/program/empty-program/empty-program.routes')
+                            .then(m => m.default)
+                    },
+                    {
+                        path: 'create-programs',
+                        loadChildren: () => import('app/modules/program/create-program/create-program.routes')
+                            .then(m => m.CreateProgramRoutes)
+                    },
+                ]
+            },
+            
             // 404 & Catch all
             {
                 path: '404-not-found',
