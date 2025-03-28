@@ -1,5 +1,4 @@
-import { Component } from '@angular/core';
-import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -10,6 +9,7 @@ import { MatChipsModule } from '@angular/material/chips';
 import { Router } from '@angular/router';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatNativeDateModule } from '@angular/material/core';
+import { MatStepperModule } from '@angular/material/stepper';
 import { ProgramService } from 'app/core/program/program.service';
 import { Program } from 'app/core/program/program.types';
 import { ImprintService } from 'app/core/imprint/imprint.service';
@@ -42,23 +42,35 @@ interface ProgramPayload {
     MatChipsModule,
     MatDatepickerModule,
     MatNativeDateModule,
-    MatDialogModule
+    MatStepperModule
   ],
   templateUrl: './create-program.component.html',
   styleUrls: ['./create-program.component.css']
 })
-export class CreateProgramComponent {
+export class CreateProgramComponent implements OnInit {
   programForm: FormGroup;
   objectives = ['Financial', 'No financial'];
   imprints: any[] = [];
   selectedImprintIds: string[] = [];
   institutionId: string;
-  selectedFile: File | null = null;//
+  selectedFile: File | null = null;
   imagePreview: string | null = null;
-  formData: Program; //
+  formData: Program;
+  
+  // Properties of stepper
+  currentStep = 1;
+  totalSteps = 5;
+  
+  // Labels of steps
+  stepLabels = [
+    'General Information',
+    'Eligibility Criteria',
+    'Evaluation Criteria',
+    'Program process',
+    'Summary'
+  ];
 
   constructor(
-    public dialogRef: MatDialogRef<CreateProgramComponent>,
     private readonly fb: FormBuilder,
     private readonly router: Router,
     private readonly programService: ProgramService,
@@ -70,11 +82,15 @@ export class CreateProgramComponent {
       acronym: ['', Validators.required],
       aim: ['', Validators.required],
       coordinatorName: ['', Validators.required],
+      projectManagerName: ['', Validators.required],
+      projectBeneficiaries: ['', Validators.required],
+      executionLocation: [''],
       startDate: [null, Validators.required],
       endDate: [null, Validators.required],
       description: [''],
       logoProgram: [''],
       numberOfParticipants: [, [Validators.required, Validators.min(0)]],
+      coordinatorSignature: [''],
       imprintIds: [[]]
     });
     this.institutionId = (localStorage.getItem('institutionId') ?? '').toString();
@@ -96,15 +112,13 @@ export class CreateProgramComponent {
 
       this.programService.createProgram(formData, this.institutionId).subscribe({
         next: (response) => {
-          console.log('Program created successfully:', response);
-          console.log('Program created by :', formData);
           
         },
         error: (error) => {
-          console.error('Error creating program:', formData);
+          
         },
         complete: () => {
-          this.router.navigate(['/dashboards/programs']);
+          this.router.navigate(['/programs']);
         }
       });
     }
@@ -114,20 +128,14 @@ export class CreateProgramComponent {
     this.imprintService.getImprints().subscribe({
       next: (response) => {
         this.imprints = response;
-        console.log('Imprints:', response);
       },
       error: (error) => {
-        console.error('Erreur lors du chargement des imprints:', error);
-      },
-      complete: () => {
-        console.log('Imprints fetch complete');
-      }},
-    );
+        
+      }
+    });
   }
   
   toggleImprint(imprintId: string): void {
-    console.log('Before update :', this.selectedImprintIds, typeof this.selectedImprintIds);
-  
     if (!Array.isArray(this.selectedImprintIds)) {
       this.selectedImprintIds = [];
     }
@@ -138,17 +146,11 @@ export class CreateProgramComponent {
       this.selectedImprintIds = [...this.selectedImprintIds, imprintId];
     }
   
-    console.log('After update :', this.selectedImprintIds, typeof this.selectedImprintIds);
-  
     this.programForm.patchValue({ imprintIds: this.selectedImprintIds });
   }
 
-  closeDialog(): void {
-    this.dialogRef.close();
-  }
-
   onCancel(): void {
-    this.router.navigate(['/no-programs']);
+    this.router.navigate(['/programs']);
   }
 
   selectImprint(imprintId: string): void {
@@ -166,11 +168,36 @@ export class CreateProgramComponent {
     if (file) {
       const reader = new FileReader();
       reader.onload = (e) => {
-        // Convert the file to a base64 string for preview and storage
         this.imagePreview = e.target?.result as string;
         this.programForm.patchValue({ logoProgram: this.imagePreview });
       };
       reader.readAsDataURL(file);
     }
+  }
+  
+  // Methods of the navigation of stepper
+  nextStep(): void {
+    if (this.currentStep < this.totalSteps) {
+      this.currentStep++;
+    }
+  }
+  
+  prevStep(): void {
+    if (this.currentStep > 1) {
+      this.currentStep--;
+    }
+  }
+  
+  goToStep(step: number): void {
+    if (step >= 1 && step <= this.totalSteps) {
+      this.currentStep = step;
+    }
+  }
+
+  previewProgram(): void {
+    // Generate a PDF version to get all the modal windows
+    
+    // TODO: Implement logic of the previsualization
+    
   }
 }
