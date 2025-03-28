@@ -16,7 +16,7 @@ export class ProgramEffects {
       withLatestFrom(this.store.select(selectProgramsLoading)),
       mergeMap(([action, loading]) => {
         if (loading) {
-          return of(); // Évite un double appel si un chargement est déjà en cours
+          return of(); 
         }
         return this.programService.getProgramsByInstitutionId(
           0,   // page (default : 0)
@@ -24,7 +24,7 @@ export class ProgramEffects {
           'creation_date', // sort (default : 'creation_date')
           'asc', // order (default : 'asc')
           '',   // search (default : vide)
-          action.institutionId,  // Paramètre obligatoire
+          action.institutionId,
         ).pipe(
           map(programs => ProgramActions.loadProgramsSuccess({ programs })),
           catchError(error => of(ProgramActions.loadProgramsFailure({ error })))

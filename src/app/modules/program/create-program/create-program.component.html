@@ -1,44 +1,98 @@
-<div class="max-w-3xl mx-auto p-6 bg-white rounded-lg shadow-lg border">
-    <!-- Form Title -->
-    <h2 class="text-xl mb-6 font-semibold">Create new program</h2>
-  
-    <form [formGroup]="programForm" (ngSubmit)="onSubmit()" class="mb-8">
-      <!-- Basic Informations -->
-      <div class="p-4 border-b">
-        <h3 class="text-sm font-medium text-gray-700 mb-4">Basic Information</h3>
-  
-        <div class="grid grid-cols-2 gap-4 mb-4">
-          <mat-form-field appearance="outline" class="w-full">
-            <input matInput placeholder="Coordinator name *" formControlName="coordinatorName">
-          </mat-form-field>
-  
-          <mat-form-field appearance="outline" class="w-full">
-            <input matInput  type="number" placeholder="Program amount *" formControlName="amount">
-          </mat-form-field>
+<div class="bg-light-blue w-full">
+  <!-- Breadcrumbs -->
+  <div class="p-4 bg-white border-b">
+    <div class="flex items-center text-sm text-gray-600">
+      <a href="#" class="hover:text-primary">Dashboard</a>
+      <span class="mx-2">›</span>
+      <a href="#" class="hover:text-primary">Programs list</a>
+      <span class="mx-2">›</span>
+      <span class="font-medium">Create program form</span>
+    </div>
+  </div>
+
+  <!-- Stepper Header -->
+  <div class="flex justify-center mt-6">
+    <div class="w-4/5 max-w-5xl">
+      <div class="stepper-container relative">
+        <!-- Step indicators -->
+        <ng-container *ngFor="let label of stepLabels; let i = index">
+          <div class="flex flex-col items-center" style="flex: 1">
+            <!-- Step Circle -->
+            <div 
+              [ngClass]="{
+                'step-active': i + 1 === currentStep,
+                'step-completed': i + 1 < currentStep,
+                'step-pending': i + 1 > currentStep
+              }"
+              class="step-circle">
+              {{ i + 1 }}
+            </div>
+            
+            <!-- Step Label -->
+            <div class="step-label">{{ label }}</div>
+          </div>
+
+          <!-- Step Line -->
+          <ng-container *ngIf="i < stepLabels.length - 1">
+            <div 
+              [ngClass]="i + 1 < currentStep ? 'step-line-completed' : 'step-line-pending'" 
+              class="step-line"
+              [style.left]="(100 / (stepLabels.length - 1) * i) + '%'"
+              [style.width]="(100 / (stepLabels.length - 1)) + '%'">
+            </div>
+          </ng-container>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+
+  <!-- Form Content -->
+  <div class="mt-6 mx-auto w-4/5 max-w-5xl bg-white rounded-lg shadow-sm border">
+    <!-- Step 1: General Information -->
+    <div *ngIf="currentStep === 1">
+      <div class="p-6 border-b">
+        <h2 class="text-lg font-semibold text-blue-800">STEP 1 : Definition of general information</h2>
         </div>
+
+      <div class="p-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <!-- Basic Information -->
+          <div>
+            <h3 class="text-blue-600 font-medium mb-4">Basic Informations</h3>
   
         <mat-form-field appearance="outline" class="w-full mb-4">
           <input matInput placeholder="Program Name *" formControlName="name">
         </mat-form-field>
+            
+            <mat-form-field appearance="outline" class="w-full mb-4">
+              <input matInput placeholder="Program acronym *" formControlName="acronym">
+            </mat-form-field>
+            
+            <mat-form-field appearance="outline" class="w-full mb-4">
+              <mat-select placeholder="General Objectives *" formControlName="aim">
+                <mat-option *ngFor="let obj of objectives" [value]="obj">{{obj}}</mat-option>
+              </mat-select>
+            </mat-form-field>
+            
+            <mat-form-field appearance="outline" class="w-full mb-4">
+              <textarea matInput placeholder="Specific Objectives" rows="3"></textarea>
+            </mat-form-field>
+            
+            <mat-form-field appearance="outline" class="w-full mb-4">
+              <textarea matInput placeholder="Description" rows="3" formControlName="description"></textarea>
+            </mat-form-field>
   
         <div class="grid grid-cols-2 gap-4">
           <mat-form-field appearance="outline" class="w-full">
-            <input matInput placeholder="Acronym *" formControlName="acronym">
+                <input matInput type="number" placeholder="Number of participant" formControlName="numberOfParticipants">
           </mat-form-field>
   
           <mat-form-field appearance="outline" class="w-full">
-            <mat-select placeholder="Objectives *" formControlName="aim">
-              <mat-option *ngFor="let obj of objectives" [value]="obj">{{obj}}</mat-option>
-            </mat-select>
+                <input matInput type="number" placeholder="Amount(FCFA)" formControlName="amount">
           </mat-form-field>
-        </div>
       </div>
   
-      <!-- Program Details -->
-      <div class="p-4 border-b">
-        <h3 class="text-sm font-medium text-gray-700 mb-4">Program Details</h3>
-  
-        <div class="grid grid-cols-2 gap-4 mb-4">
+            <div class="grid grid-cols-2 gap-4">
           <mat-form-field appearance="outline" class="w-full">
             <input matInput [matDatepicker]="startPicker" placeholder="Start Date" formControlName="startDate">
             <mat-datepicker-toggle matSuffix [for]="startPicker"></mat-datepicker-toggle>
@@ -51,73 +105,816 @@
             <mat-datepicker #endPicker></mat-datepicker>
           </mat-form-field>
         </div>
+          </div>
+          
+          <!-- Additional Information -->
+          <div>
+            <h3 class="text-blue-600 font-medium mb-4">Additional Informations</h3>
   
         <mat-form-field appearance="outline" class="w-full mb-4">
-          <textarea matInput placeholder="Description" rows="4" formControlName="description"></textarea>
+              <input matInput placeholder="Coordinator Name *" formControlName="coordinatorName">
         </mat-form-field>
   
-        <mat-form-field appearance="outline" class="w-full">
-          <input matInput type="number" placeholder="Number of participants" formControlName="numberOfParticipants">
+            <mat-form-field appearance="outline" class="w-full mb-4">
+              <input matInput placeholder="Project Manager Name *" formControlName="projectManagerName">
         </mat-form-field>
-      </div>
-  
-      <!-- Program Details -->
-      <div class="p-4 border-b">
-        <!-- ... (rest of the form remains the same until the imprints section) ... -->
-      </div>
-  
-      <!-- Additional Informations -->
-      <div class="p-4">
-        <h3 class="text-sm font-medium text-gray-700 mb-4">Additional Information</h3>
-  
-        <!-- Select imprints -->
-        <div class="mb-4">
-          <p class="text-sm text-gray-600 mb-2">Select the imprint of the program</p>
-          <div class="flex flex-wrap gap-2">
+            
+            <mat-form-field appearance="outline" class="w-full mb-4">
+              <input matInput placeholder="Project Beneficiaries *" formControlName="projectBeneficiaries">
+            </mat-form-field>
+            
+            <mat-form-field appearance="outline" class="w-full mb-4">
+              <input matInput placeholder="Execution Location" formControlName="executionLocation">
+            </mat-form-field>
+            
+            <!-- Imprint Selection -->
+            <p class="text-sm text-gray-600 mb-2">Select the imprint that will be important for this program</p>
+            <div class="flex flex-wrap gap-2 mb-4">
             <button 
               type="button"
               *ngFor="let imprint of imprints"
               (click)="selectImprint(imprint._id)"
-              [class.bg-blue-100]="selectedImprintId === imprint._id"
+                [class.border-blue-600]="selectedImprintIds.includes(imprint._id)"
               [ngStyle]="{ 'background-color': imprint.color ? imprint.color : '#e5e7eb' }"
               class="px-4 py-2 rounded-full text-white hover:opacity-80 transition">
               {{ imprint.name }}
             </button>
-          </div>
         </div>
   
-  
-        <!-- Upload logo -->
-        <div class="bg-gray-50 rounded-lg p-6 text-center border">
+            <!-- Program Logo -->
+            <div class="bg-gray-50 rounded-lg p-6 text-center border mb-4">
           <p class="text-sm text-gray-600 mb-4">Program Logo</p>
           <input type="file" #fileInput hidden (change)="onFileSelected($event)" accept="image/*">
+              <div class="flex justify-center">
           <button type="button" 
                   (click)="fileInput.click()"
                   class="bg-blue-700 text-white px-4 py-2 rounded-lg hover:bg-blue-800">
             Open folder
           </button>
+              </div>
   
-          <!-- ✅ Sprint logo -->
-          <div *ngIf="imagePreview" class="mt-4">
-            <p class="text-sm text-gray-600">Preview:</p>
+              <!-- Logo Preview -->
+              <div *ngIf="imagePreview" class="mt-4 flex justify-center">
             <img [src]="imagePreview" alt="Logo Preview" class="w-32 h-32 object-cover rounded-lg border">
+              </div>
+            </div>
+            
+            <!-- Coordinator's Signature -->
+            <mat-form-field appearance="outline" class="w-full">
+              <input matInput placeholder="Coordinator's Signature" formControlName="coordinatorSignature">
+            </mat-form-field>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2: Eligibility Criteria -->
+    <div *ngIf="currentStep === 2">
+      <div class="p-6 border-b">
+        <h2 class="text-lg font-semibold text-blue-800">STEP 2 : Definition of eligibility criteria</h2>
+      </div>
+
+      <div class="p-6">
+        <p class="text-sm text-gray-700 mb-6">
+          Select the criteria that will determine program eligibility. You can add criteria from the catalog or create new ones.
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- Criteria Catalog -->
+          <div class="border rounded-lg">
+            <div class="p-4 border-b">
+              <div class="relative">
+                <input type="text" placeholder="Search field..." 
+                       class="w-full pl-8 pr-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 absolute left-2 top-2.5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+              </div>
+            </div>
+
+            <!-- Criteria Categories -->
+            <div class="p-4">
+              <div class="mb-4">
+                <h3 class="text-sm font-semibold text-gray-800 mb-2">General Informations</h3>
+                <div class="space-y-2">
+                  <div class="flex justify-between items-center text-sm p-2 hover:bg-gray-50 rounded">
+                    <span>Company</span>
+                    <button class="text-blue-600 bg-blue-100 w-6 h-6 rounded-full flex items-center justify-center">+</button>
+                  </div>
+                  <div class="flex justify-between items-center text-sm p-2 hover:bg-gray-50 rounded">
+                    <span>Email</span>
+                    <button class="text-blue-600 bg-blue-100 w-6 h-6 rounded-full flex items-center justify-center">+</button>
+                  </div>
+                  <div class="flex justify-between items-center text-sm p-2 hover:bg-gray-50 rounded">
+                    <span>Phone number</span>
+                    <button class="text-blue-600 bg-blue-100 w-6 h-6 rounded-full flex items-center justify-center">+</button>
+                  </div>
+                  <div class="flex justify-between items-center text-sm p-2 hover:bg-gray-50 rounded">
+                    <span>Localization</span>
+                    <button class="text-blue-600 bg-blue-100 w-6 h-6 rounded-full flex items-center justify-center">+</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mb-4">
+                <h3 class="text-sm font-semibold text-gray-800 mb-2">Legal Informations</h3>
+                <div class="space-y-2">
+                  <div class="flex justify-between items-center text-sm p-2 hover:bg-gray-50 rounded">
+                    <span>Legal Form</span>
+                    <button class="text-blue-600 bg-blue-100 w-6 h-6 rounded-full flex items-center justify-center">+</button>
+                  </div>
+                  <div class="flex justify-between items-center text-sm p-2 hover:bg-gray-50 rounded">
+                    <span>Creation Date</span>
+                    <button class="text-blue-600 bg-blue-100 w-6 h-6 rounded-full flex items-center justify-center">+</button>
+                  </div>
+                  <div class="flex justify-between items-center text-sm p-2 hover:bg-gray-50 rounded">
+                    <span>Identification Number</span>
+                    <button class="text-blue-600 bg-blue-100 w-6 h-6 rounded-full flex items-center justify-center">+</button>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <h3 class="text-sm font-semibold text-gray-800 mb-2">Financial Informations</h3>
+                <div class="space-y-2">
+                  <div class="flex justify-between items-center text-sm p-2 hover:bg-gray-50 rounded">
+                    <span>Annual Turnover</span>
+                    <button class="text-blue-600 bg-blue-100 w-6 h-6 rounded-full flex items-center justify-center">
+                      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                      </svg>
+                    </button>
+                  </div>
+                  <div class="flex justify-between items-center text-sm p-2 hover:bg-gray-50 rounded">
+                    <span>Number Employees</span>
+                    <button class="text-blue-600 bg-blue-100 w-6 h-6 rounded-full flex items-center justify-center">+</button>
+                  </div>
+                  <div class="flex justify-between items-center text-sm p-2 hover:bg-gray-50 rounded">
+                    <span>Share capital</span>
+                    <button class="text-blue-600 bg-blue-100 w-6 h-6 rounded-full flex items-center justify-center">+</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-6">
+                <button class="w-full py-2 border border-blue-600 text-blue-600 rounded-lg hover:bg-blue-50">
+                  Add a new field
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Selected Criteria -->
+          <div class="col-span-2 border rounded-lg">
+            <div class="p-4 border-b">
+              <h3 class="font-medium">Selected eligibility criteria</h3>
+            </div>
+
+            <div class="p-4">
+              <!-- Annual Turnover Criteria -->
+              <div class="border rounded-lg mb-4 overflow-hidden">
+                <div class="bg-gray-50 p-3 flex justify-between items-center">
+                  <span class="font-medium">Annual Turnover</span>
+                  <button class="text-red-500">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                </div>
+                <div class="p-4">
+                  <div class="flex justify-between mb-2">
+                    <div>
+                      <span class="text-sm text-gray-600">Type: </span>
+                      <span class="text-sm font-medium">Number</span>
+                    </div>
+                    <div class="flex items-center">
+                      <input type="checkbox" id="required1" class="mr-1">
+                      <label for="required1" class="text-sm">Required Field ?</label>
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-2 gap-4 mt-4">
+                    <div>
+                      <label class="text-sm text-gray-600 mb-1 block">Minimum</label>
+                      <input type="text" value="100000 FCFA" class="w-full p-2 border rounded">
+                    </div>
+                    <div>
+                      <label class="text-sm text-gray-600 mb-1 block">Maximum</label>
+                      <input type="text" value="5000000 FCFA" class="w-full p-2 border rounded">
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Sector Activity Criteria -->
+              <div class="border rounded-lg overflow-hidden">
+                <div class="bg-gray-50 p-3 flex justify-between items-center">
+                  <span class="font-medium">Sector Activity</span>
+                  <button class="text-red-500">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                </div>
+                <div class="p-4">
+                  <div class="flex justify-between mb-2">
+                    <div>
+                      <span class="text-sm text-gray-600">Type: </span>
+                      <span class="text-sm font-medium">Selection</span>
+                    </div>
+                    <div class="flex items-center">
+                      <input type="checkbox" id="required2" class="mr-1">
+                      <label for="required2" class="text-sm">Required Field ?</label>
+                    </div>
+                  </div>
+
+                  <div class="mt-4">
+                    <label class="text-sm text-gray-600 mb-1 block">Possible values (comma separated)</label>
+                    <input type="text" value="Tech, Agriculture, Health, Commerce" class="w-full p-2 border rounded">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 3: Evaluation Criteria -->
+    <div *ngIf="currentStep === 3">
+      <div class="p-6 border-b">
+        <h2 class="form-title">STEP 3 : Definition of evaluation criteria</h2>
+      </div>
+
+      <div class="p-6">
+        <p class="text-sm text-gray-700 mb-6">
+          Define the criteria that will be used to evaluate applications and assign them a level of importance. You can add as many criteria as needed.
+        </p>
+
+        <!-- Criteria 1 -->
+        <div class="border rounded-lg mb-6 p-6">
+          <div class="flex justify-between items-center mb-4">
+            <h3 class="font-medium">Criteria 1</h3>
+            <button class="text-red-500">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+          
+          <div class="mb-4">
+            <label class="block text-sm font-medium text-gray-700 mb-1">Criterion title</label>
+            <input type="text" class="w-full p-2 border rounded-lg" value="Project innovation potential">
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Importance</label>
+            <div class="importance-scale">
+              <label class="custom-radio-button">
+                <input type="radio" name="importance1" class="custom-radio">
+                <span class="text-sm">Absolutely unhelpful</span>
+              </label>
+              <label class="custom-radio-button">
+                <input type="radio" name="importance1" class="custom-radio">
+                <span class="text-sm">Not at all important</span>
+              </label>
+              <label class="custom-radio-button">
+                <input type="radio" name="importance1" class="custom-radio">
+                <span class="text-sm">Not important</span>
+              </label>
+              <label class="custom-radio-button">
+                <input type="radio" name="importance1" class="custom-radio">
+                <span class="text-sm">Neutral</span>
+              </label>
+              <label class="custom-radio-button">
+                <input type="radio" name="importance1" class="custom-radio" checked>
+                <span class="text-sm">Important</span>
+              </label>
+              <label class="custom-radio-button">
+                <input type="radio" name="importance1" class="custom-radio">
+                <span class="text-sm">Very important</span>
+              </label>
+              <label class="custom-radio-button">
+                <input type="radio" name="importance1" class="custom-radio">
+                <span class="text-sm">Extremely important</span>
+              </label>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Criteria 2 -->
+        <div class="border rounded-lg mb-6 p-6">
+          <div class="flex justify-between items-center mb-4">
+            <h3 class="font-medium">Criteria 2</h3>
+            <button class="text-red-500">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+          
+          <div class="mb-4">
+            <label class="block text-sm font-medium text-gray-700 mb-1">Criterion title</label>
+            <input type="text" class="w-full p-2 border rounded-lg" value="Social and environmental impact">
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Importance</label>
+            <div class="importance-scale">
+              <label class="custom-radio-button">
+                <input type="radio" name="importance2" class="custom-radio">
+                <span class="text-sm">Absolutely unhelpful</span>
+              </label>
+              <label class="custom-radio-button">
+                <input type="radio" name="importance2" class="custom-radio">
+                <span class="text-sm">Not at all important</span>
+              </label>
+              <label class="custom-radio-button">
+                <input type="radio" name="importance2" class="custom-radio">
+                <span class="text-sm">Not important</span>
+              </label>
+              <label class="custom-radio-button">
+                <input type="radio" name="importance2" class="custom-radio">
+                <span class="text-sm">Neutral</span>
+              </label>
+              <label class="custom-radio-button">
+                <input type="radio" name="importance2" class="custom-radio">
+                <span class="text-sm">Important</span>
+              </label>
+              <label class="custom-radio-button">
+                <input type="radio" name="importance2" class="custom-radio">
+                <span class="text-sm">Very important</span>
+              </label>
+              <label class="custom-radio-button">
+                <input type="radio" name="importance2" class="custom-radio" checked>
+                <span class="text-sm">Extremely important</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Button of action -->
+        <div class="flex justify-between">
+          <div class="flex gap-2">
+            <button class="btn-secondary">Cancel</button>
+            <button class="btn-primary">Save</button>
+          </div>
+          
+          <button class="btn-add">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5 text-white">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+            <span class="font-medium">Add a new criteria</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 4 - Phases programs -->
+    <div *ngIf="currentStep === 4">
+      <div class="p-6 border-b">
+        <h2 class="form-title">STEP 4 : definition of the deadline dates for the program phases</h2>
+      </div>
+
+      <div class="p-6">
+        <p class="text-sm text-gray-700 mb-6">
+          Please set the dates for each phase and stage of the program. The app provides predefined phases and stages; you simply need to enter the corresponding dates.
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+          <!-- Phase 1 -->
+          <div>
+            <div class="phase-card mb-4">
+              <h3 class="phase-title">Phase 1 : Identification of beneficiaries (IdB)</h3>
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <label class="text-sm text-white/80 mb-1 block">Start Date</label>
+                  <div class="date-input-container">
+                    <input type="text" class="date-input" placeholder="jj/mm/aaaa">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="date-icon w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                  </div>
+                </div>
+                <div>
+                  <label class="text-sm text-white/80 mb-1 block">End Date</label>
+                  <div class="date-input-container">
+                    <input type="text" class="date-input" placeholder="jj/mm/aaaa">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="date-icon w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Step 1: Application -->
+            <div class="border rounded p-4 mb-3">
+              <h4 class="text-sm font-medium text-blue-600 mb-3">Step 1 : Application</h4>
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <label class="text-xs text-gray-500 mb-1 block">Start Date</label>
+                  <div class="date-input-container">
+                    <input type="text" class="date-input" placeholder="jj/mm/aaaa">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="date-icon w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                  </div>
+                </div>
+                <div>
+                  <label class="text-xs text-gray-500 mb-1 block">End Date</label>
+                  <div class="date-input-container">
+                    <input type="text" class="date-input" placeholder="jj/mm/aaaa">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="date-icon w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Step 2: Preselection -->
+            <div class="border rounded p-4 mb-3">
+              <h4 class="text-sm font-medium text-blue-600 mb-3">Step 2 : Preselection</h4>
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <label class="text-xs text-gray-500 mb-1 block">Start Date</label>
+                  <div class="date-input-container">
+                    <input type="text" class="date-input" placeholder="jj/mm/aaaa">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="date-icon w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                  </div>
+                </div>
+                <div>
+                  <label class="text-xs text-gray-500 mb-1 block">End Date</label>
+                  <div class="date-input-container">
+                    <input type="text" class="date-input" placeholder="jj/mm/aaaa">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="date-icon w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Step 3: Selection -->
+            <div class="border rounded p-4">
+              <h4 class="text-sm font-medium text-blue-600 mb-3">Step 3 : Selection</h4>
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <label class="text-xs text-gray-500 mb-1 block">Start Date</label>
+                  <div class="date-input-container">
+                    <input type="text" class="date-input" placeholder="jj/mm/aaaa">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="date-icon w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                  </div>
+                </div>
+                <div>
+                  <label class="text-xs text-gray-500 mb-1 block">End Date</label>
+                  <div class="date-input-container">
+                    <input type="text" class="date-input" placeholder="jj/mm/aaaa">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="date-icon w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Phase 2 -->
+          <div>
+            <div class="phase-card mb-4">
+              <h3 class="phase-title">Phase 2 : Pre-Financing Support (PrFS)</h3>
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <label class="text-sm text-white/80 mb-1 block">Start Date</label>
+                  <div class="date-input-container">
+                    <input type="text" class="date-input" placeholder="jj/mm/aaaa">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="date-icon w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                  </div>
+                </div>
+                <div>
+                  <label class="text-sm text-white/80 mb-1 block">End Date</label>
+                  <div class="date-input-container">
+                    <input type="text" class="date-input" placeholder="jj/mm/aaaa">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="date-icon w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Step 1: Application -->
+            <div class="border rounded p-4 mb-3">
+              <h4 class="text-sm font-medium text-blue-600 mb-3">Step 1 : Application</h4>
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <label class="text-xs text-gray-500 mb-1 block">Start Date</label>
+                  <div class="date-input-container">
+                    <input type="text" class="date-input" placeholder="jj/mm/aaaa">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="date-icon w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                  </div>
+                </div>
+                <div>
+                  <label class="text-xs text-gray-500 mb-1 block">End Date</label>
+                  <div class="date-input-container">
+                    <input type="text" class="date-input" placeholder="jj/mm/aaaa">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="date-icon w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Step 2: Preselection -->
+            <div class="border rounded p-4 mb-3">
+              <h4 class="text-sm font-medium text-blue-600 mb-3">Step 2 : Preselection</h4>
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <label class="text-xs text-gray-500 mb-1 block">Start Date</label>
+                  <div class="date-input-container">
+                    <input type="text" class="date-input" placeholder="jj/mm/aaaa">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="date-icon w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                  </div>
+                </div>
+                <div>
+                  <label class="text-xs text-gray-500 mb-1 block">End Date</label>
+                  <div class="date-input-container">
+                    <input type="text" class="date-input" placeholder="jj/mm/aaaa">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="date-icon w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Step 3: Selection -->
+            <div class="border rounded p-4">
+              <h4 class="text-sm font-medium text-blue-600 mb-3">Step 3 : Selection</h4>
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <label class="text-xs text-gray-500 mb-1 block">Start Date</label>
+                  <div class="date-input-container">
+                    <input type="text" class="date-input" placeholder="jj/mm/aaaa">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="date-icon w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                  </div>
+                </div>
+                <div>
+                  <label class="text-xs text-gray-500 mb-1 block">End Date</label>
+                  <div class="date-input-container">
+                    <input type="text" class="date-input" placeholder="jj/mm/aaaa">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="date-icon w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 5 - Summary -->
+    <div *ngIf="currentStep === 5">
+      <div class="p-6 border-b">
+        <h2 class="form-title">STEP 5 : Summary</h2>
+      </div>
+
+      <div class="p-6">
+        <p class="text-sm text-gray-700 mb-6 summary-description">
+          Review all the information you have entered for this program before final submission.
+        </p>
+
+        <!-- Section 1: General Information -->
+        <div class="mb-6 summary-section">
+          <h3 class="text-md font-semibold text-blue-800 mb-4">1. General Information</h3>
+          
+          <div class="grid grid-cols-2 gap-x-8 gap-y-4 summary-grid">
+            <div class="summary-item">
+              <span class="block text-sm font-medium text-gray-500">Program Name</span>
+              <span class="block text-md">{{ programForm.get('name')?.value || 'Innovation support initiative' }}</span>
+            </div>
+            
+            <div class="summary-item">
+              <span class="block text-sm font-medium text-gray-500">Acronym</span>
+              <span class="block text-md">{{ programForm.get('acronym')?.value || 'ISI' }}</span>
+            </div>
+            
+            <div class="summary-item">
+              <span class="block text-sm font-medium text-gray-500">Objective</span>
+              <span class="block text-md">{{ programForm.get('aim')?.value || 'FINANCING' }}</span>
+            </div>
+            
+            <div class="summary-item">
+              <span class="block text-sm font-medium text-gray-500">Number of participants</span>
+              <span class="block text-md">{{ programForm.get('numberOfParticipants')?.value || '100' }}</span>
+            </div>
+            
+            <div class="summary-item">
+              <span class="block text-sm font-medium text-gray-500">Start Date</span>
+              <span class="block text-md">{{ programForm.get('startDate')?.value | date:'dd/MM/yyyy' || '10/04/2023' }}</span>
+            </div>
+            
+            <div class="summary-item">
+              <span class="block text-sm font-medium text-gray-500">End Date</span>
+              <span class="block text-md">{{ programForm.get('endDate')?.value | date:'dd/MM/yyyy' || '31/03/2025' }}</span>
+            </div>
+            
+            <div class="summary-item">
+              <span class="block text-sm font-medium text-gray-500">Coordinator</span>
+              <span class="block text-md">{{ programForm.get('coordinatorName')?.value || 'BIDZINA Ervyn' }}</span>
+            </div>
+            
+            <div class="summary-item">
+              <span class="block text-sm font-medium text-gray-500">Amount</span>
+              <span class="block text-md">{{ programForm.get('amount')?.value || '6 000 000 000' }} FCFA</span>
+            </div>
+          </div>
+
+          <div class="mt-4 summary-item">
+            <span class="block text-sm font-medium text-gray-500">Description</span>
+            <span class="block text-md">{{ programForm.get('description')?.value || 'A comprehensive support program for innovative startups in their early stages. The program offers financial support, mentoring, and networking opportunities to help entrepreneurs grow their businesses.' }}</span>
+          </div>
+
+          <div class="mt-4 summary-item">
+            <span class="block text-sm font-medium text-gray-500">Tags</span>
+            <div class="flex mt-2">
+              <div class="w-8 h-8 rounded-full bg-blue-700 flex items-center justify-center text-white">
+                <span class="text-xs font-bold">E</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 2: Eligibility Criteria -->
+        <div class="mb-6 summary-section">
+          <h3 class="text-md font-semibold text-blue-800 mb-4">2. Eligibility Criteria</h3>
+          
+          <div>
+            <table class="w-full summary-table">
+              <tbody>
+                <tr>
+                  <td class="py-2 text-sm font-medium text-gray-500 w-1/4">Annual Turnover</td>
+                  <td class="py-2 text-sm">Minimum : 100000 | Maximum : 5000000</td>
+                </tr>
+                <tr>
+                  <td class="py-2 text-sm font-medium text-gray-500">Activity Sector</td>
+                  <td class="py-2 text-sm">Tech, Agriculture, Health, Commerce</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        
+        <!-- Section 3: Evaluation Criteria -->
+        <div class="mb-6 summary-section">
+          <h3 class="text-md font-semibold text-blue-800 mb-4">3. Evaluation Criteria</h3>
+          
+          <div>
+            <div class="flex items-center py-2 summary-criteria-item">
+              <div class="w-1/2">
+                <span class="text-sm">Project innovation potential</span>
+              </div>
+              <div class="w-1/2">
+                <span class="importance-badge importance-important">Important</span>
+              </div>
+            </div>
+            <div class="flex items-center py-2 summary-criteria-item">
+              <div class="w-1/2">
+                <span class="text-sm">Social and environmental impact</span>
+              </div>
+              <div class="w-1/2">
+                <span class="importance-badge importance-extremely">Extremely important</span>
+              </div>
+            </div>
           </div>
         </div>
   
+        <!-- Section 4: Program Phases -->
+        <div class="summary-section">
+          <h3 class="text-md font-semibold text-blue-800 mb-4">4. Program Phases</h3>
+          
+          <div class="border border-gray-200 rounded-md overflow-hidden">
+            <table class="w-full text-sm summary-table">
+              <thead class="bg-gray-100 text-left">
+                <tr>
+                  <th class="py-3 px-4 text-gray-600 font-medium">PHASE</th>
+                  <th class="py-3 px-4 text-gray-600 font-medium">START DATE</th>
+                  <th class="py-3 px-4 text-gray-600 font-medium">END DATE</th>
+                  <th class="py-3 px-4 text-gray-600 font-medium">STEPS</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="border-b border-gray-200">
+                  <td class="py-4 px-4" rowspan="3">Phase 1: Identification of Beneficiaries (IdB)</td>
+                  <td class="py-4 px-4" rowspan="3">12/04/25</td>
+                  <td class="py-4 px-4" rowspan="3">03/05/25</td>
+                  <td class="py-2 px-4">
+                    <div>
+                      <div>Step 1 : Application</div>
+                      <div class="text-xs text-gray-500">( 01/04/2025 - 21/04/2025 )</div>
+                    </div>
+                  </td>
+                </tr>
+                <tr class="border-b border-gray-200">
+                  <td class="py-2 px-4">
+                    <div>
+                      <div>Step 1 : Preselection</div>
+                      <div class="text-xs text-gray-500">( 01/04/2025 - 21/04/2025 )</div>
+                    </div>
+                  </td>
+                </tr>
+                <tr class="border-b border-gray-200">
+                  <td class="py-2 px-4">
+                    <div>
+                      <div>Step 1 : Selection</div>
+                      <div class="text-xs text-gray-500">( 01/04/2025 - 21/04/2025 )</div>
+                    </div>
+                  </td>
+                </tr>
+                <tr class="border-b border-gray-200">
+                  <td class="py-4 px-4" rowspan="3">Phase 1: Identification of Beneficiaries (IdB)</td>
+                  <td class="py-4 px-4" rowspan="3">12/04/25</td>
+                  <td class="py-4 px-4" rowspan="3">03/05/25</td>
+                  <td class="py-2 px-4">
+                    <div>
+                      <div>Step 1 : Application</div>
+                      <div class="text-xs text-gray-500">( 01/04/2025 - 21/04/2025 )</div>
+                    </div>
+                  </td>
+                </tr>
+                <tr class="border-b border-gray-200">
+                  <td class="py-2 px-4">
+                    <div>
+                      <div>Step 1 : Preselection</div>
+                      <div class="text-xs text-gray-500">( 01/04/2025 - 21/04/2025 )</div>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="py-2 px-4">
+                    <div>
+                      <div>Step 1 : Selection</div>
+                      <div class="text-xs text-gray-500">( 01/04/2025 - 21/04/2025 )</div>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </div>
   
-      <!-- Action buttons -->
-      <div class="flex justify-end gap-4 pt-4 border-t mt-4">
-        <button type="button" mat-stroked-button (click)="onCancel()">Cancel</button>
-        <button type="submit" 
-                mat-raised-button 
-                mat-flat-button
-                color="primary" 
-                class="bg-green-600 text-white"
-                >
+      <!-- Footer actions -->
+      <div class="p-6 border-t flex justify-between">
+        <button type="button" (click)="prevStep()" class="btn-secondary">
+          Previous
+        </button>
+        <div>
+          <button type="button" (click)="previewProgram()" class="btn-secondary mr-3">
+            Preview
+          </button>
+          <button type="button" (click)="onSubmit()" class="btn-primary">
           Submit
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation Buttons for other steps -->
+    <div *ngIf="currentStep !== 5" class="p-6 border-t flex justify-between">
+      <button 
+        *ngIf="currentStep > 1" 
+        type="button" 
+        (click)="prevStep()" 
+        class="btn-secondary">
+        Previous
+      </button>
+      <div class="ml-auto">
+        <button 
+          *ngIf="currentStep < totalSteps" 
+          type="button" 
+          (click)="nextStep()" 
+          class="btn-primary">
+          Next
         </button>
       </div>
-    </form>
+    </div>
+  </div>
   </div>
   
