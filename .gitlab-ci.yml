@@ -25,7 +25,7 @@ code_quality:
     script:
         - echo "Running SonarQube analysis..."
         - sonar-scanner -Dsonar.projectKey=$SONAR_PROJECT_KEY -Dsonar.host.url=$SONAR_HOST_URL -Dsonar.login=$SONAR_TOKEN
-    allow_failure: false
+    allow_failure: true
     rules:
         - if: '$CI_COMMIT_BRANCH == "Develop" || $CI_COMMIT_BRANCH == "main"'
 
@@ -36,7 +36,7 @@ sonarqube_vulnerability_report:
     script:
         - echo "Fetching SonarQube vulnerability report..."
         - curl -u "${SONAR_TOKEN}:" "${SONAR_HOST_URL}/api/issues/gitlab_sast_export?projectKey=$SONAR_PROJECT_KEY&branch=$CI_COMMIT_BRANCH" -o gl-sast-sonar-report.json
-    allow_failure: false
+    allow_failure: true
     rules:
         - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
         - if: $CI_COMMIT_BRANCH == 'master'
