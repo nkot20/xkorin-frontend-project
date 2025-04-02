@@ -56,7 +56,7 @@ export class ProjectComponent implements OnInit, AfterViewInit, OnDestroy {
     // Create the chart
     const ctx = document.getElementById('chartCanvas') as HTMLCanvasElement;
     if (!ctx) {
-      console.error('Canvas element not found');
+      
       return;
     }
     
