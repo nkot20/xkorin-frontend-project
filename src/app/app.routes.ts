@@ -307,7 +307,7 @@ export const appRoutes: Route[] = [
                     },
                 ]
             },
-            
+
             // 404 & Catch all
             {
                 path: '404-not-found',

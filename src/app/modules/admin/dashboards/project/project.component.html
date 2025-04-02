@@ -1,316 +1,268 @@
-<div class="flex flex-col flex-1 p-6 bg-gray-50">
-    <!-- Header -->
-    <div class="bg-card">
-        <div class="flex flex-col w-full max-w-screen-xl mx-auto px-6 sm:px-8">
-            <div
-                class="flex flex-col sm:flex-row flex-auto sm:items-center min-w-0 my-8 sm:my-12"
-            >
-                <!-- Avatar and name -->
-                <div class="flex flex-auto items-center min-w-0">
-                    <div class="flex flex-col min-w-0 ml-4">
-                        <ng-container *transloco="let t">
-                            <!-- Skeleton for loading state -->
-                            <div *ngIf="isLoading" class="h-10 w-64 bg-gray-200 rounded animate-pulse"></div>
-                            <div
-                                *ngIf="!isLoading"
-                                class="text-2xl md:text-5xl font-semibold tracking-tight leading-7 md:leading-snug truncate"
-                            >
-                                {{ t("welcome-back") }}, {{ user.name }}!
+<div class="flex flex-col flex-1 p-6 bg-light-blue">
+    <!-- Header - Dashboard Title -->
+    <div class="mb-4 text-lg font-medium text-gray-700">
+        Dashboard
+    </div>
+
+    <!-- First row - Projects evaluated and Inclusive Index -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+        <!-- Card Projects evaluated -->
+        <div class="bg-white rounded-lg shadow overflow-hidden">
+            <div class="p-5">
+                <div class="flex items-center mb-4">
+                    <div class="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center mr-3">
+                        <mat-icon class="text-green-600">assignment</mat-icon>
+                    </div>
+                    <h2 class="text-gray-800 font-medium">Projects evaluated</h2>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <!-- Me section -->
+                    <div class="flex flex-col">
+                        <div class="flex items-center mb-2">
+                            <mat-icon class="text-gray-500 text-sm mr-1">person</mat-icon>
+                            <span class="text-sm text-gray-500">Me</span>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-2 text-center">3</h3>
+                        
+                        <!-- Progress bar with exact colors and thickness -->
+                        <div class="w-full flex h-2 rounded-full overflow-hidden mb-1">
+                            <div class="bg-green-600 h-2" style="width: 10%"></div>
+                            <div class="bg-blue-600 h-2" style="width: 75%"></div>
+                            <div class="bg-red-500 h-2" style="width: 15%"></div>
+                        </div>
+                        
+                        <!-- Percentages -->
+                        <div class="grid grid-cols-3 w-full text-xs">
+                            <div class="text-center">
+                                <div class="text-green-600 font-medium">10 %</div>
+                                <div class="text-gray-500">Audited</div>
                             </div>
-                        </ng-container>
+                            <div class="text-center">
+                                <div class="text-blue-600 font-medium">75 %</div>
+                                <div class="text-gray-500">Completed</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-red-500 font-medium">15 %</div>
+                                <div class="text-gray-500">In progress</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Community section -->
+                    <div class="flex flex-col">
+                        <div class="flex items-center mb-2">
+                            <mat-icon class="text-gray-500 text-sm mr-1">people</mat-icon>
+                            <span class="text-sm text-gray-500">Community</span>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-2 text-center">6</h3>
+                        
+                        <!-- Progress bar -->
+                        <div class="w-full flex h-2 rounded-full overflow-hidden mb-1">
+                            <div class="bg-green-600 h-2" style="width: 35%"></div>
+                            <div class="bg-blue-600 h-2" style="width: 55%"></div>
+                            <div class="bg-red-500 h-2" style="width: 10%"></div>
+                        </div>
+                        
+                        <!-- Percentages -->
+                        <div class="grid grid-cols-3 w-full text-xs">
+                            <div class="text-center">
+                                <div class="text-green-600 font-medium">35 %</div>
+                                <div class="text-gray-500">Audited</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-blue-600 font-medium">55 %</div>
+                                <div class="text-gray-500">Completed</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-red-500 font-medium">10 %</div>
+                                <div class="text-gray-500">In progress</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Card Inclusive Confidence Index -->
+        <div class="bg-white rounded-lg shadow overflow-hidden">
+            <div class="p-5">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center">
+                        <div class="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center mr-3">
+                            <mat-icon class="text-blue-600">track_changes</mat-icon>
+                        </div>
+                        <h2 class="font-medium text-gray-800">Inclusive Confidence Index (ICI)</h2>
+                    </div>
+                    <div class="text-xs text-gray-400">Program A <mat-icon class="text-gray-400 text-sm ml-1">more_vert</mat-icon></div>
+                </div>
+
+                <!-- Horizontal layout for Me and Community sections -->
+                <div class="flex">
+                    <!-- Left section - Me -->
+                    <div class="flex-1 pr-6 border-r border-gray-100">
+                        <div class="flex items-center mb-3">
+                            <mat-icon class="text-gray-500 text-sm mr-1">person</mat-icon>
+                            <span class="text-sm text-gray-500">Me</span>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-4">
+                            <!-- Initial value -->
+                            <div class="bg-gray-100 rounded-lg p-3">
+                                <div class="text-2xl font-bold text-gray-900 text-center">3567<span class="text-xs font-normal text-gray-500 ml-1">pts</span></div>
+                                <div class="text-xs text-gray-500 text-center">Initial</div>
+                            </div>
+                            
+                            <!-- Audited value -->
+                            <div class="bg-green-100 rounded-lg p-3 relative">
+                                <div class="text-2xl font-bold text-gray-900 text-center">3843<span class="text-xs font-normal text-gray-500 ml-1">pts</span></div>
+                                <div class="text-xs text-gray-500 text-center">Audited</div>
+                                <div class="absolute bottom-2 right-2 px-2 py-0.5 bg-green-50 text-green-500 text-xs rounded-full font-medium flex items-center">
+                                    <span>+25</span>
+                                    <mat-icon class="text-green-500 ml-0.5 text-xs">arrow_upward</mat-icon>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Right section - Community -->
+                    <div class="flex-1 pl-6">
+                        <div class="flex items-center mb-3">
+                            <mat-icon class="text-gray-500 text-sm mr-1">people</mat-icon>
+                            <span class="text-sm text-gray-500">Community</span>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-4">
+                            <!-- Initial value -->
+                            <div class="bg-gray-100 rounded-lg p-3">
+                                <div class="text-2xl font-bold text-gray-900 text-center">2560<span class="text-xs font-normal text-gray-500 ml-1">pts</span></div>
+                                <div class="text-xs text-gray-500 text-center">Initial</div>
+                            </div>
+                            
+                            <!-- Audited value -->
+                            <div class="bg-green-100 rounded-lg p-3 relative">
+                                <div class="text-2xl font-bold text-gray-900 text-center">2500<span class="text-xs font-normal text-gray-500 ml-1">pts</span></div>
+                                <div class="text-xs text-gray-500 text-center">Audited</div>
+                                <div class="absolute bottom-2 right-2 px-2 py-0.5 bg-red-50 text-red-500 text-xs rounded-full font-medium flex items-center">
+                                    <span>-60</span>
+                                    <mat-icon class="text-red-500 ml-0.5 text-xs">arrow_downward</mat-icon>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Main content -->
-    <!-- First row - Assessments and Inclusive Index -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-        <!-- Card Assessments -->
-        <mat-card class="shadow rounded-lg overflow-hidden" *transloco="let t">
-            <div class="p-4 flex items-center justify-between">
-                <div class="flex items-center">
-                    <mat-icon class="mr-2 text-gray-600">assessment</mat-icon>
-                    <h2 class="text-lg font-medium">{{ t('dashboard.assessments.title') }}</h2>
-                </div>
-                <button class="text-gray-400">
-                    <mat-icon>more_vert</mat-icon>
-                </button>
-            </div>
-
-            <!-- Skeleton loading state -->
-            <div *ngIf="isLoading" class="grid grid-cols-2 gap-0 border-t pt-4">
-                <div class="p-4 flex flex-col items-center border-r">
-                    <div class="w-20 h-5 bg-gray-200 rounded mb-4 animate-pulse"></div>
-                    <div class="w-16 h-10 bg-gray-200 rounded mb-4 animate-pulse"></div>
-                    <div class="w-full h-4 bg-gray-200 rounded mb-4 animate-pulse"></div>
-                    <div class="grid grid-cols-3 w-full gap-2">
-                        <div class="h-12 bg-gray-200 rounded animate-pulse"></div>
-                        <div class="h-12 bg-gray-200 rounded animate-pulse"></div>
-                        <div class="h-12 bg-gray-200 rounded animate-pulse"></div>
-                    </div>
-                </div>
-                <div class="p-4 flex flex-col items-center">
-                    <div class="w-20 h-5 bg-gray-200 rounded mb-4 animate-pulse"></div>
-                    <div class="w-16 h-10 bg-gray-200 rounded mb-4 animate-pulse"></div>
-                    <div class="w-full h-4 bg-gray-200 rounded mb-4 animate-pulse"></div>
-                    <div class="grid grid-cols-3 w-full gap-2">
-                        <div class="h-12 bg-gray-200 rounded animate-pulse"></div>
-                        <div class="h-12 bg-gray-200 rounded animate-pulse"></div>
-                        <div class="h-12 bg-gray-200 rounded animate-pulse"></div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Actual content -->
-            <div *ngIf="!isLoading && assessmentData" class="grid grid-cols-2 gap-0 border-t pt-4">
-                <!-- You -->
-                <div class="p-4 flex flex-col items-center border-r">
-                    <div class="flex items-center mb-2">
-                        <mat-icon class="text-gray-600 mr-1">person</mat-icon>
-                        <span class="text-sm text-gray-600">{{ t('common.you') }}</span>
-                    </div>
-                    <h3 class="text-3xl font-bold mb-2"> {{ assessmentData.you.total }}</h3>
-                    <div class="w-full bg-gray-200 overflow-hidden mb-2" style="height: 16px; border-radius: 8px;">
-                        <div class="flex h-full">
-                            <div class="bg-green-500 h-full" [ngStyle]="{'width': assessmentData.you.audited + '%'}"></div>
-                            <div class="bg-blue-500 h-full"  [ngStyle]="{'width': assessmentData.you.noAudited + '%'}"></div>
-                            <div class="bg-red-500 h-full"  [ngStyle]="{'width': assessmentData.you.inProgress + '%'}"></div>
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-3 w-full text-xs text-center">
-                        <div class="text-green-600">
-                            <span>{{ assessmentData.you.audited }} %</span>
-                            <p>{{ t('dashboard.assessments.audited') }}</p>
-                        </div>
-                        <div class="text-blue-600">
-                            <span>{{ assessmentData.you.noAudited }} %</span>
-                            <p>{{ t('dashboard.assessments.not_audited') }}</p>
-                        </div>
-                        <div class="text-red-600">
-                            <span>{{ assessmentData.you.inProgress }} %</span>
-                            <p>{{ t('dashboard.assessments.in_progress') }}</p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Community -->
-                <div class="p-4 flex flex-col items-center">
-                    <div class="flex items-center mb-2">
-                        <mat-icon class="text-gray-600 mr-1">people</mat-icon>
-                        <span class="text-sm text-gray-600">{{ t('common.community') }}</span>
-                    </div>
-                    <h3 class="text-3xl font-bold mb-2">{{ assessmentData.community.total }}</h3>
-                    <div class="w-full h-4 bg-gray-200 rounded-full overflow-hidden mb-2">
-                        <div class="flex h-full">
-                            <div class="bg-green-500 h-full" [ngStyle]="{'width': assessmentData.community.audited + '%'}"></div>
-                            <div class="bg-blue-500 h-full" [ngStyle]="{'width': assessmentData.community.noAudited + '%'}"></div>
-                            <div class="bg-red-500 h-full" [ngStyle]="{'width': assessmentData.community.inProgress + '%'}"></div>
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-3 w-full text-xs text-center">
-                        <div class="text-green-600">
-                            <span>{{ assessmentData.community.audited }} %</span>
-                            <p>{{ t('dashboard.assessments.audited') }}</p>
-                        </div>
-                        <div class="text-blue-600">
-                            <span>{{ assessmentData.community.noAudited }} %</span>
-                            <p>{{ t('dashboard.assessments.not_audited') }}</p>
-                        </div>
-                        <div class="text-red-600">
-                            <span>{{ assessmentData.community.inProgress }} %</span>
-                            <p>{{ t('dashboard.assessments.in_progress') }}</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </mat-card>
-        
-        <!-- Card Inclusive Index -->
-        <mat-card class="shadow rounded-lg overflow-hidden" *transloco="let t">
-            <div class="p-4 flex items-center justify-between">
-                <div class="flex items-center">
-                    <mat-icon class="mr-2 text-gray-600">track_changes</mat-icon>
-                    <h2 class="text-lg font-medium">{{ t('dashboard.inclusive_index.title') }}</h2>
-                </div>
-                <button class="text-gray-400 relative menu-button" (click)="toggleMenu()">
-                    <mat-icon>more_vert</mat-icon>
-                    <!-- toggleMenu -->
-                    <div *ngIf="isMenuOpen" class="absolute right-0 mt-2 w-128 bg-white rounded-lg shadow-lg z-10">
-                      <ul>
-                        <li *ngFor="let program of affiliatedPrograms" class="p-3 hover:bg-gray-100 cursor-pointer" (click)="selectProgram(program.id)">
-                          {{ program.name }}
-                        </li>
-                      </ul>
-                    </div>
-                </button>
-            </div>
-
-            <!-- Skeleton loading state -->
-            <div *ngIf="isLoading" class="grid grid-cols-2 gap-0 border-t pt-4">
-                <div class="p-4 flex flex-col items-center border-r">
-                    <div class="w-20 h-5 bg-gray-200 rounded mb-4 animate-pulse"></div>
-                    <div class="w-16 h-10 bg-gray-200 rounded mb-4 animate-pulse"></div>
-                    <div class="w-24 h-8 bg-gray-200 rounded animate-pulse"></div>
-                </div>
-                <div class="p-4 flex flex-col items-center">
-                    <div class="w-20 h-5 bg-gray-200 rounded mb-4 animate-pulse"></div>
-                    <div class="w-16 h-10 bg-gray-200 rounded mb-4 animate-pulse"></div>
-                    <div class="w-24 h-8 bg-gray-200 rounded animate-pulse"></div>
-                </div>
-            </div>
-
-            <!-- Actual content -->
-            <div *ngIf="!isLoading" class="grid grid-cols-2 gap-0 border-t pt-4">
-                <!-- You -->
-                <div class="p-4 flex flex-col items-center border-r">
-                    <div class="flex items-center mb-2">
-                        <mat-icon class="text-gray-600 mr-1">person</mat-icon>
-                        <span class="text-sm text-gray-600">{{ t('common.you') }}</span>
-                    </div>
-                    <h3 class="text-3xl font-bold mb-2">{{ inclusiveIndexData.you.value }}</h3>
-                    <div class="inline-block bg-green-100 text-green-800 text-sm px-2 py-1 rounded">
-                        <mat-icon *ngIf="inclusiveIndexData.you.isPositive" class="text-green-600 text-sm">arrow_upward</mat-icon>
-                        <mat-icon *ngIf="!inclusiveIndexData.you.isPositive" class="text-red-600 text-sm">arrow_downward</mat-icon>
-                        {{ inclusiveIndexData.you.change }}
-                    </div>
-                </div>
-
-                <!-- Community -->
-                <div class="p-4 flex flex-col items-center">
-                    <div class="flex items-center mb-2">
-                        <mat-icon class="text-gray-600 mr-1">people</mat-icon>
-                        <span class="text-sm text-gray-600">{{ t('common.community') }}</span>
-                    </div>
-                    <h3 class="text-3xl font-bold mb-2">{{ inclusiveIndexData.community.value }}</h3>
-                    <div class="inline-block bg-red-100 text-red-800 text-sm px-2 py-1 rounded">
-                        <mat-icon *ngIf="inclusiveIndexData.community.isPositive" class="text-green-600 text-sm">arrow_upward</mat-icon>
-                        <mat-icon *ngIf="!inclusiveIndexData.community.isPositive" class="text-red-600 text-sm">arrow_downward</mat-icon>
-                        {{ inclusiveIndexData.community.change }}
-                    </div>
-                </div>
-            </div>
-        </mat-card>
-    </div>
-
-    <!-- Second row - Affiliated Programs and Lifecycle -->
+    <!-- Second row - Recent applications and Evolution graph -->
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <!-- Card Affiliated Programs -->
-        <mat-card class="shadow rounded-lg overflow-hidden" *transloco="let t">
-            <div class="p-4 flex items-center justify-between">
-                <div class="flex items-center">
-                    <h2 class="text-lg font-medium">{{ t('dashboard.affiliated_programs.all_programs') }}</h2>
-                </div>
-                <div class="flex items-center">
-                    <span class="text-sm text-gray-500 mr-2">{{ t('dashboard.affiliated_programs.all_programs') }}</span>
-                    <button class="text-gray-400">
-                        <mat-icon>more_vert</mat-icon>
-                    </button>
-                </div>
-            </div>
-
-            <div class="px-4 pb-2">
-                <p class="text-sm font-medium text-gray-600">
-                    <span *ngIf="isLoading" class="w-24 h-5 bg-gray-200 rounded inline-block animate-pulse"></span>
-                    <span *ngIf="!isLoading">Total : {{ totalPrograms }}</span>
-                </p>
-            </div>
-
-            <!-- Skeleton loading state for programs list -->
-            <div *ngIf="isLoading" class="border-t">
-                <div *ngFor="let item of [1,2,3]" class="flex items-center p-4 border-b">
-                    <div class="w-10 h-10 bg-gray-200 rounded-full animate-pulse mr-3"></div>
-                    <div class="flex-1">
-                        <div class="w-32 h-5 bg-gray-200 rounded animate-pulse"></div>
-                    </div>
-                    <div class="w-16 h-8 bg-gray-200 rounded-full animate-pulse"></div>
-                </div>
-            </div>
-
-            <!-- Actual programs list -->
-            <div *ngIf="!isLoading" class="border-t">
-                <div *ngFor="let program of paginatedPrograms()" class="flex items-center p-4 hover:bg-gray-50 border-b"
-                        [ngClass]="{'bg-blue-500 text-white': selectedProgramId === program.id, 'bg-gray-100': selectedProgramId !== program.id}"
-                        (click)="selectProgram(program.id)">
-                    <div class="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center mr-3">
-                        <mat-icon class="text-gray-500">{{ program.icon }}</mat-icon>
-                    </div>
-                    <div class="flex-1">
-                        <p class="font-medium">{{ program.name }}</p>
-                    </div>
-                    <button class="px-3 py-1 bg-gray-100 text-gray-700 text-sm rounded-full">
-                        {{ program.status }} 
-                    </button>
-                </div>
-            </div>
-
-            <!-- Pagination -->
-            <div class="flex justify-center p-4 border-t">
-                <!-- Skeleton for pagination -->
-                <div *ngIf="isLoading" class="flex items-center space-x-2">
-                    <div class="w-8 h-8 rounded-full bg-gray-200 animate-pulse"></div>
-                    <div class="w-8 h-8 rounded-full bg-gray-200 animate-pulse"></div>
-                    <div class="w-8 h-8 rounded-full bg-gray-200 animate-pulse"></div>
-                    <div class="w-8 h-8 rounded-full bg-gray-200 animate-pulse"></div>
-                </div>
-
-                <!-- Dynamic pagination -->
-                <div *ngIf="!isLoading" class="flex items-center space-x-2">
-                    <button 
-                        class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center" 
-                        [ngClass]="{'opacity-50 cursor-not-allowed': currentPage === 1}"
-                        (click)="changePage(-1)">
-                        <mat-icon class="text-gray-600 text-sm">chevron_left</mat-icon>
-                    </button>
-                    
-                    <ng-container *ngFor="let page of getPageNumbers()">
-                        <button 
-                            class="w-8 h-8 rounded-full flex items-center justify-center"
-                            [ngClass]="{'bg-blue-500 text-white': currentPage === page, 'hover:bg-gray-200': currentPage !== page}"
-                            (click)="goToPage(page)">
-                            {{ page }}
+        <!-- Recent applications -->
+        <div class="bg-white rounded-lg shadow overflow-hidden">
+            <div class="p-5">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="font-medium text-gray-800">My recent applications</h2>
+                    <div class="flex items-center">
+                        <span class="text-xs text-gray-500 mr-2">All status</span>
+                        <button class="text-gray-400">
+                            <mat-icon>more_vert</mat-icon>
                         </button>
-                    </ng-container>
+                    </div>
+                </div>
+
+                <p class="text-xs text-gray-600 mb-4">Total : 07</p>
+
+                <!-- Applications list -->
+                <div class="space-y-4">
+                    <!-- Application item 1 -->
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center mr-3">
+                            <mat-icon class="text-gray-500">business</mat-icon>
+                        </div>
+                        <div class="flex-1 text-sm">
+                            <p>Programs of Diaspora Kitchen (PDK)</p>
+                        </div>
+                        <div class="flex space-x-2">
+                            <div class="px-3 py-1.5 bg-gray-200 text-gray-700 text-xs rounded-full">
+                                Selection
+                            </div>
+                            <div class="px-3 py-1.5 bg-yellow-100 text-yellow-800 text-xs rounded-full">
+                                In progress
+                            </div>
+                        </div>
+                    </div>
                     
-                    <button 
-                        class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center"
-                        [ngClass]="{'opacity-50 cursor-not-allowed': currentPage === totalPages}"
-                        (click)="changePage(1)">
-                        <mat-icon class="text-gray-600 text-sm">chevron_right</mat-icon>
+                    <!-- Application item 2 -->
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center mr-3">
+                            <mat-icon class="text-gray-500">business</mat-icon>
+                        </div>
+                        <div class="flex-1 text-sm">
+                            <p>Programs of Diaspora Kitchen (PDK)</p>
+                        </div>
+                        <div class="flex space-x-2">
+                            <div class="px-3 py-1.5 bg-gray-200 text-gray-700 text-xs rounded-full">
+                                Candidacy
+                            </div>
+                            <div class="px-3 py-1.5 bg-red-100 text-red-800 text-xs rounded-full">
+                                Rejected
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Application item 3 -->
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center mr-3">
+                            <mat-icon class="text-gray-500">business</mat-icon>
+                        </div>
+                        <div class="flex-1 text-sm">
+                            <p>Programs of Diaspora Kitchen (PDK)</p>
+                        </div>
+                        <div class="flex space-x-2">
+                            <div class="px-3 py-1.5 bg-gray-200 text-gray-700 text-xs rounded-full">
+                                Candidacy
+                            </div>
+                            <div class="px-3 py-1.5 bg-green-100 text-green-800 text-xs rounded-full">
+                                Eligible
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- See all button -->
+                <div class="mt-4 flex justify-center">
+                    <button class="px-4 py-1 border border-gray-300 rounded text-sm text-gray-700 hover:bg-gray-50">
+                        See All
                     </button>
                 </div>
             </div>
-        </mat-card>
+        </div>
 
-        <!-- Card Lifecycle -->
-        <mat-card class="shadow rounded-lg overflow-hidden" *transloco="let t">
-            <div class="p-4 flex items-center justify-between">
-                <div class="flex items-center">
-                    <h2 class="text-lg font-medium">{{ t('dashboard.lifecycle.title') }}</h2>
+        <!-- Evolution graph -->
+        <div class="bg-white rounded-lg shadow overflow-hidden">
+            <div class="p-5">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="font-medium text-gray-800">Evolution of my index over the time</h2>
+                    <div class="flex space-x-2">
+                        <select class="text-xs border rounded px-2 py-1 bg-white">
+                            <option>Project</option>
+                        </select>
+                        <select class="text-xs border rounded px-2 py-1 bg-white">
+                            <option>Program</option>
+                        </select>
+                    </div>
                 </div>
-                <button class="text-gray-400">
-                    <mat-icon>more_vert</mat-icon>
-                </button>
-            </div>
-            
-            <!-- Actual chart *ngIf="!isLoading" -->
-            <div class="p-4 border-t relative">
-                <div class="h-64 w-full relative" #chartContainer (mousemove)="onMouseMove($event)">
-                    <!-- Chart -->
-                    <canvas #chartCanvas id="lifecycleChart"></canvas>
-            
-                    <!-- Avatar that follows cursor -->
-                    <img 
-                        id="chartLogo"
-                        [src]="userAvatarUrl"
-                        class="absolute w-12 h-12 transition-transform duration-300 pointer-events-none"
-                        [ngStyle]="{'transform': 'translate(' + avatarX + 'px, ' + avatarY + 'px)'}"
-                    >
+
+                <!-- Chart container with canvas reference -->
+                <div class="h-64 w-full">
+                    <canvas #chartCanvas id="chartCanvas"></canvas>
                 </div>
             </div>
-        </mat-card>
+        </div>
     </div>
 
-    
+    <!-- Username at bottom -->
+    <div class="mt-5 text-xs text-gray-500 footer-text">
+        2025-Xkorin
+    </div>
 </div>
