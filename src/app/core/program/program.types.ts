@@ -8,7 +8,6 @@ export interface Program {
     amount: number;
     numberOfParticipants?: number;
     status: string;
-    aim: string;
     code: string;
     acronym: string;
     startDate: Date;
@@ -16,10 +15,37 @@ export interface Program {
     logoProgram: string;
     coordinatorName: string;
     description: string;
-    //objective: string,
+    projectManagerName?: string;
+    projectBeneficiaries?: string;
+    executionLocation?: string;
+    coordinatorSignature?: string;
+    generalObjectives: string;
+    specificObjectives?: string;
+    targetInstitutionId?: Institution;
+    imprintIds?: string[]; 
+    numberOfEvaluationsForParticipant?: number;
+    usagers?: string[];
+    createdAt?: Date;
+    updatedAt?: Date;
 }
 
-export interface  targetInstitution {
+export interface targetInstitution {
     _id?: string;
     name?: string;
+}
+
+export enum ProgramStatus {
+    IDENTIFICATION_OF_BENEFICIARIES = 'IDENTIFICATION_OF_BENEFICIARIES',
+    PRE_FINANCING_SUPPORT = 'PRE_FINANCING_SUPPORT',
+    FINANCING = 'FINANCING',
+    POST_FINANCING_SUPPORT = 'POST_FINANCING_SUPPORT',
+    COMPLETED = 'COMPLETED'
+}
+
+export enum AimType {
+    FINANCING = 'FINANCING',
+    NETWORKING = 'NETWORKING',
+    MENTORING = 'MENTORING',
+    TRAINING = 'TRAINING',
+    TECHNICAL_ASSISTANCE = 'TECHNICAL_ASSISTANCE'
 }

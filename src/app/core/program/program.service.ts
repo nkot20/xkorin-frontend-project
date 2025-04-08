@@ -117,8 +117,8 @@ export class ProgramService {
         );
     }
 
-    createProgram(payload: any, institutionId: String): Observable<Program> {
-        return this._httpClient.post<Program>(environment.api + this.pathProgram + '/create/' + institutionId, payload);
+    createProgram(payload: any): Observable<any> {
+        return this._httpClient.post<any>(environment.api + 'program-setup/complete', payload);
     }
 
     //AffiliedProgramsByUsagerId
@@ -180,7 +180,7 @@ export class ProgramService {
           }
         }).pipe(
           tap((response: any) => {
-            console.log(response);
+            
           })
         );
     }

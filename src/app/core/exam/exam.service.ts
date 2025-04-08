@@ -270,5 +270,50 @@ export class ExamService {
             );
     }
 
+    //Updated dashboard
+    //Block1
+    getBlock1Dashboard(usagerId: String): Observable<any> {
+        return this._httpClient
+            .get<any>(environment.api + this.pathExam + '/project-stats/' + usagerId)
+            .pipe(
+                tap((response) => {
+                    this._exams.next(response);
+                })
+            );
+    }
+    
+    //Block2
+    getBlock2Dashboard(programId: String, usagerId: String): Observable<any> {
+        return this._httpClient
+            .get<any>(environment.api + this.pathExam + '/programs/' + programId + '/confidenceIndices/' + usagerId)
+            .pipe(
+                tap((response) => {
+                    this._exams.next(response);
+                })
+            );
+    }
 
+    
+    //Block3: Incompleted.
+    getBlock3Dashboard(usagerId: String): Observable<any> {
+        return this._httpClient
+            .get<any>(environment.api + this.pathExam + '/global-monthly-avg-cci')
+            .pipe(
+                tap((response) => {
+                    this._exams.next(response);
+                })
+            );
+    }
+
+    
+    //Block4
+    getBlock4Dashboard(programId: string, projectId: string, usagerId: String): Observable<any> {
+        return this._httpClient
+            .get<any>(environment.api + this.pathExam + '/programs/' + programId + projectId + usagerId)
+            .pipe(
+                tap((response) => {
+                    this._exams.next(response);
+                })
+            );
+    }
 }
