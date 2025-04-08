@@ -36,12 +36,29 @@ export class OptionService {
      */
     getOptions(): Observable<any> {
         return this._httpClient
-            .get<any>(environment.api + this.pathOption + '/')
+            .get<any>(environment.api + this.pathOption + '')
             .pipe(
                 tap((response: any) => {
-                    this._optionsNotImportant.next(response.Assessment);
-                    this._optionsImportant.next(response.Importance);
+                    this._optionsNotImportant.next(response.optionsNotImportant);
+                    this._optionsImportant.next(response.optionsImportant);
                 })
             );
     }
+
+    loadOptions(): void {
+        this.getOptions().subscribe({
+            next: (response) => {
+                console.log('Options:', response);
+                this._optionsImportant.next(response.Importance.map(option => ({
+                    ...option,
+                    description: '',
+                    selectedImportance: null
+                })));
+            },
+            error: (error) => {
+                console.error('Error loading important options', error);
+            }
+        });
+    }
+
 }

@@ -42,7 +42,7 @@ export const selectFilteredPrograms = createSelector(
     return programs.filter(program =>
       program.name.toLowerCase().includes(filters.search.toLowerCase()) &&
       program.status === filters.status &&
-      program.aim.includes(filters.objective)
+      program.generalObjectives.includes(filters.objective)
     );
   }
 );
