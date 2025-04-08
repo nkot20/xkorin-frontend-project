@@ -12,8 +12,8 @@ export interface Step {
 }
 
 /**
- * Énumération pour les types d'étapes
- * (Vous pouvez ajouter des types spécifiques si nécessaire)
+ * Enumeration for the types of steps
+ * (You can add specific types if necessary)
  */
 export enum StepType {
     APPLICATION = 'APPLICATION',

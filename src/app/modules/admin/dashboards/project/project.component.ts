@@ -192,10 +192,9 @@ export class ProjectComponent implements OnInit, AfterViewInit, OnDestroy {
     ).subscribe({
         next: ({ maxData, minData, userCciData, globalAvgData }) => {
             this.initLifecycleChart(maxData, minData, userCciData, globalAvgData);
-            console.error("isLoading :", this.isLoading);
         },
         error: (error) => {
-            console.error("Erreur lors du chargement des données du graphique :", error);
+            
         }
     });
   }
@@ -308,7 +307,7 @@ export class ProjectComponent implements OnInit, AfterViewInit, OnDestroy {
         })
     ).subscribe({
         next: (response) => {
-            console.log("Réponse API:", response);
+            
             this.affiliatedPrograms = Object.values(response || {}).flat().map((program: any) => ({
                 id: program._id,
                 name: program.name || 'Unknown Program',
@@ -319,7 +318,7 @@ export class ProjectComponent implements OnInit, AfterViewInit, OnDestroy {
             this.totalPages = Math.ceil(this.totalPrograms / this.itemsPerPage);
         },
         error: (error) => {
-            console.error('Erreur lors du chargement des programmes affiliés :', error);
+            
         }
     });
   }
@@ -348,8 +347,6 @@ export class ProjectComponent implements OnInit, AfterViewInit, OnDestroy {
 
   selectProgram(programId: string): void {
     this.selectedProgramId = programId;
-    console.log('selectedProgram :', this.selectedProgramId);
-    console.log('programId :', programId);
     this.loadInclusiveIndexData();
   }
 
@@ -381,14 +378,14 @@ export class ProjectComponent implements OnInit, AfterViewInit, OnDestroy {
             this.assessmentData.you.inProgress = 100 - (usagerAudit.auditedPercentage + usagerAudit.nonAuditedPercentage);
         },
         error: (error) => {
-            console.error("Erreur lors du chargement des données du dashboard :", error);
+           
         }
     });
   }
 
   loadInclusiveIndexData(): void {
     if (!this.selectedProgramId) {
-        console.warn("Aucun programme sélectionné, impossible de charger les indices inclusifs.");
+       
         return;
     }
 
@@ -413,7 +410,7 @@ export class ProjectComponent implements OnInit, AfterViewInit, OnDestroy {
             this.inclusiveIndexData.community.isPositive = populationIndice.indice >= 0;
         },
         error: (error) => {
-            console.error("Erreur lors du chargement des indices inclusifs :", error);
+            
         }
     });
   }

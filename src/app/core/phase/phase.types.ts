@@ -29,7 +29,7 @@ export enum PhaseType {
 }
 
 /**
- * Acronymes pour les phases du programme
+ * Acronymes for the step's program
  */
 export enum PhaseAcronym {
     IDENTIFICATION_OF_BENEFICIARIES = 'IdB',

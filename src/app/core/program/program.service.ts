@@ -180,7 +180,7 @@ export class ProgramService {
           }
         }).pipe(
           tap((response: any) => {
-            console.log(response);
+            
           })
         );
     }

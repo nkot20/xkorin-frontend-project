@@ -48,7 +48,6 @@ export class OptionService {
     loadOptions(): void {
         this.getOptions().subscribe({
             next: (response) => {
-                console.log('Options:', response);
                 this._optionsImportant.next(response.Importance.map(option => ({
                     ...option,
                     description: '',
@@ -56,7 +55,6 @@ export class OptionService {
                 })));
             },
             error: (error) => {
-                console.error('Error loading important options', error);
             }
         });
     }

@@ -8,7 +8,6 @@ export interface Program {
     amount: number;
     numberOfParticipants?: number;
     status: string;
-    //aim: string;
     code: string;
     acronym: string;
     startDate: Date;
