@@ -1,0 +1,547 @@
+<div class="min-h-screen bg-gray-50">
+    <!-- Breadcrumb and navigation -->
+    <div class="bg-white border-b border-gray-200">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex items-center gap-2 text-sm">
+                <button
+                    (click)="goBack()"
+                    class="flex items-center gap-1 text-gray-600 hover:text-xkorin-blue"
+                >
+                    <mat-icon class="text-lg">arrow_back</mat-icon>
+                </button>
+                <span class="text-gray-400">/</span>
+                <a
+                    routerLink="/dashboard"
+                    class="text-gray-600 hover:text-xkorin-blue"
+                    >Dashboard</a
+                >
+                <span class="text-gray-400">/</span>
+                <a
+                    routerLink="/program/list"
+                    class="text-gray-600 hover:text-xkorin-blue"
+                    >Programs list</a
+                >
+                <span class="text-gray-400">/</span>
+                <span class="text-xkorin-blue">{{ program.title }}</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="p-4">
+        <!-- Carte 1: En-tête du programme (pleine largeur) -->
+        <div class="max-w-full mx-auto mb-6">
+            <div
+                class="bg-white rounded-lg shadow-sm border border-gray-100 p-4"
+            >
+                <div class="flex justify-between items-center">
+                    <!-- Logo et titre -->
+                    <div class="flex items-center gap-4">
+                        <div
+                            class="w-14 h-14 bg-white border border-gray-200 rounded-lg p-2 flex items-center justify-center"
+                        >
+                            <img
+                                src="assets/unep-logo.png"
+                                alt="UNEP"
+                                class="w-full h-full object-contain"
+                            />
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h1 class="text-xl font-bold text-xkorin-blue">
+                                    {{ program.title }}
+                                </h1>
+                                <span
+                                    class="px-2 py-1 bg-blue-100 text-blue-800 rounded text-sm"
+                                    >{{ program.type }}</span
+                                >
+                            </div>
+                            <p class="text-gray-600 text-sm">
+                                {{ program.ministry }}
+                            </p>
+
+                            <!-- Informations supplémentaires à côté du titre -->
+                            <div class="flex flex-wrap gap-6 mt-2">
+                                <div class="flex items-center gap-2">
+                                    <mat-icon class="text-gray-400 text-sm"
+                                        >calendar_today</mat-icon
+                                    >
+                                    <span class="text-sm text-gray-600"
+                                        >Deadline: {{ program.deadline }}</span
+                                    >
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <mat-icon class="text-gray-400 text-sm"
+                                        >account_balance_wallet</mat-icon
+                                    >
+                                    <span class="text-sm text-gray-600"
+                                        >Financing:
+                                        {{ program.financing | number }}
+                                        CFA</span
+                                    >
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Statut et bouton -->
+                    <div class="flex flex-col items-end gap-3">
+                        <span
+                            class="px-3 py-1 bg-green-100 text-xkorin-green rounded-full text-sm"
+                        >
+                            {{ program.status }}
+                        </span>
+                        <div class="flex items-center gap-2 text-amber-600">
+                            <mat-icon class="text-sm">schedule</mat-icon>
+                            <span class="text-sm"
+                                >Deadline: {{ program.deadline }}</span
+                            >
+                        </div>
+                        <button
+                            (click)="applyNow()"
+                            class="px-5 py-2 bg-xkorin-green text-white rounded-lg text-sm font-medium hover:bg-opacity-90 transition-colors flex items-center gap-2"
+                        >
+                            <mat-icon class="text-sm">check_circle</mat-icon>
+                            Apply Now
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Conteneur pour les cartes 2 et 3 (côte à côte en desktop, empilées en mobile) -->
+        <div class="max-w-full mx-auto flex flex-col lg:flex-row gap-6">
+            <!-- Carte 2: Contenu principal avec onglets -->
+            <div class="w-full lg:w-3/4">
+                <div
+                    class="bg-white rounded-lg shadow-sm border border-gray-100"
+                >
+                    <!-- Onglets -->
+                    <div class="border-b border-gray-200">
+                        <div class="flex">
+                            <button
+                                (click)="activeTab = 0"
+                                class="px-4 py-3 text-base border-b-2 relative"
+                                [ngClass]="
+                                    activeTab === 0
+                                        ? 'border-xkorin-blue text-xkorin-blue'
+                                        : 'border-transparent text-gray-600'
+                                "
+                            >
+                                General Information
+                            </button>
+                            <button
+                                (click)="activeTab = 1"
+                                class="px-4 py-3 text-base border-b-2 relative"
+                                [ngClass]="
+                                    activeTab === 1
+                                        ? 'border-xkorin-blue text-xkorin-blue'
+                                        : 'border-transparent text-gray-600'
+                                "
+                            >
+                                Criteria
+                            </button>
+                            <button
+                                (click)="activeTab = 2"
+                                class="px-4 py-3 text-base border-b-2 relative"
+                                [ngClass]="
+                                    activeTab === 2
+                                        ? 'border-xkorin-blue text-xkorin-blue'
+                                        : 'border-transparent text-gray-600'
+                                "
+                            >
+                                Program Phases
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Contenu des onglets -->
+                    <div class="p-6">
+                        <!-- General Information Tab -->
+                        <div *ngIf="activeTab === 0">
+                            <!-- Program description -->
+                            <div class="mb-8">
+                                <h2
+                                    class="flex items-center gap-2 text-lg font-semibold text-xkorin-blue mb-4"
+                                >
+                                    <mat-icon>description</mat-icon>
+                                    Program description
+                                </h2>
+                                <p class="text-gray-600">
+                                    {{ program.description }}
+                                </p>
+                            </div>
+
+                            <!-- General Objective -->
+                            <div class="mb-8">
+                                <h2
+                                    class="flex items-center gap-2 text-lg font-semibold text-xkorin-blue mb-4"
+                                >
+                                    <mat-icon>track_changes</mat-icon>
+                                    General Objective
+                                </h2>
+                                <p class="text-gray-600">
+                                    {{ program.generalObjective }}
+                                </p>
+                            </div>
+
+                            <!-- Specific Objective -->
+                            <div class="mb-8">
+                                <h2
+                                    class="flex items-center gap-2 text-lg font-semibold text-xkorin-blue mb-4"
+                                >
+                                    <mat-icon>list</mat-icon>
+                                    Specific Objective
+                                </h2>
+                                <ul class="space-y-2">
+                                    <li
+                                        *ngFor="
+                                            let objective of program.specificObjectives
+                                        "
+                                        class="flex items-start gap-2"
+                                    >
+                                        <mat-icon
+                                            class="text-xkorin-blue text-base"
+                                            >check</mat-icon
+                                        >
+                                        <span class="text-gray-600">{{
+                                            objective
+                                        }}</span>
+                                    </li>
+                                </ul>
+                            </div>
+
+                            <!-- Sectors of activity concerned -->
+                            <div class="mb-8">
+                                <h2
+                                    class="flex items-center gap-2 text-lg font-semibold text-xkorin-blue mb-4"
+                                >
+                                    <mat-icon>business</mat-icon>
+                                    Sectors of activity concerned
+                                </h2>
+                                <div class="flex flex-wrap gap-2">
+                                    <span
+                                        *ngFor="let sector of program.sectors"
+                                        class="px-3 py-1 bg-[#E8F5E9] text-[#1B5E20] rounded-md text-sm"
+                                    >
+                                        {{ sector }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Criteria Tab -->
+                        <div *ngIf="activeTab === 1" class="w-full">
+                            <!-- Eligibility Criteria -->
+                            <div class="mb-8 w-full">
+                                <h2
+                                    class="flex items-center gap-2 text-lg font-semibold text-xkorin-blue mb-4 w-full"
+                                >
+                                    <mat-icon>fact_check</mat-icon>
+                                    Eligibility Criteria (Application phase)
+                                </h2>
+                                <div class="w-full">
+                                    <ul class="space-y-2 w-full">
+                                        <li
+                                            *ngFor="
+                                                let criteria of program.eligibilityCriteria
+                                            "
+                                            class="flex items-start gap-2 w-full"
+                                        >
+                                            <mat-icon
+                                                class="text-xkorin-blue text-base shrink-0"
+                                                >check</mat-icon
+                                            >
+                                            <span
+                                                class="text-gray-600 flex-1 w-full"
+                                                >{{ criteria }}</span
+                                            >
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <!-- Evaluation Criteria -->
+                            <div class="mb-8 w-full">
+                                <h2
+                                    class="flex items-center gap-2 text-lg font-semibold text-xkorin-blue mb-4 w-full"
+                                >
+                                    <mat-icon>stars</mat-icon>
+                                    Evaluation Criteria (Selection phase)
+                                </h2>
+                                <div class="w-full">
+                                    <ul class="space-y-2 w-full">
+                                        <li
+                                            *ngFor="
+                                                let criteria of program.evaluationCriteria
+                                            "
+                                            class="flex items-start gap-2 w-full"
+                                        >
+                                            <mat-icon
+                                                class="text-xkorin-blue text-base shrink-0"
+                                                >check</mat-icon
+                                            >
+                                            <span
+                                                class="text-gray-600 flex-1 w-full"
+                                                >{{ criteria }}</span
+                                            >
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Program Phases Tab -->
+                        <div *ngIf="activeTab === 2">
+                            <!-- Timeline -->
+                            <div class="relative">
+                                <!-- Progress line -->
+                                <div
+                                    class="absolute left-6 top-0 bottom-0 w-0.5 bg-gray-200"
+                                ></div>
+
+                                <!-- Phases -->
+                                <div class="space-y-8">
+                                    <div
+                                        *ngFor="let phase of program.phases"
+                                        class="relative"
+                                    >
+                                        <!-- Phase number and status -->
+                                        <div
+                                            class="flex items-center gap-4 mb-4"
+                                        >
+                                            <div
+                                                class="w-12 h-12 rounded-full bg-white border-2 z-10 flex items-center justify-center"
+                                                [class.border-xkorin-blue]="
+                                                    phase.status ===
+                                                    'Current Phase'
+                                                "
+                                                [class.border-gray-300]="
+                                                    phase.status === 'Locked'
+                                                "
+                                            >
+                                                <div
+                                                    class="w-full h-full flex items-center justify-center text-lg font-semibold"
+                                                    [class.text-xkorin-blue]="
+                                                        phase.status ===
+                                                        'Current Phase'
+                                                    "
+                                                    [class.text-gray-400]="
+                                                        phase.status ===
+                                                        'Locked'
+                                                    "
+                                                >
+                                                    {{ phase.number }}
+                                                </div>
+                                            </div>
+                                            <div class="flex-1">
+                                                <div
+                                                    class="flex items-center justify-between"
+                                                >
+                                                    <h3
+                                                        class="text-lg font-semibold text-xkorin-blue"
+                                                    >
+                                                        {{ phase.title }}
+                                                    </h3>
+                                                    <span
+                                                        [class.bg-blue-100]="
+                                                            phase.status ===
+                                                            'Current Phase'
+                                                        "
+                                                        [class.text-xkorin-blue]="
+                                                            phase.status ===
+                                                            'Current Phase'
+                                                        "
+                                                        [class.bg-gray-100]="
+                                                            phase.status ===
+                                                            'Locked'
+                                                        "
+                                                        [class.text-gray-600]="
+                                                            phase.status ===
+                                                            'Locked'
+                                                        "
+                                                        class="px-3 py-1 rounded-full text-sm"
+                                                    >
+                                                        {{ phase.status }}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Steps -->
+                                        <div
+                                            class="ml-16 space-y-4"
+                                            *ngIf="phase.steps.length > 0"
+                                        >
+                                            <div
+                                                *ngFor="let step of phase.steps"
+                                                class="p-4 border border-gray-200 rounded-lg"
+                                            >
+                                                <div
+                                                    class="flex items-center justify-between mb-2"
+                                                >
+                                                    <h4
+                                                        class="font-medium text-xkorin-blue"
+                                                    >
+                                                        {{ step.title }}
+                                                    </h4>
+                                                    <span
+                                                        class="px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-sm"
+                                                    >
+                                                        {{ step.status }}
+                                                    </span>
+                                                </div>
+                                                <p
+                                                    class="text-sm text-gray-600"
+                                                >
+                                                    {{ step.description }}
+                                                </p>
+                                                <button
+                                                    *ngIf="
+                                                        step.status ===
+                                                        'No Start'
+                                                    "
+                                                    class="mt-4 px-4 py-2 bg-xkorin-green text-white rounded-lg text-sm font-medium hover:bg-opacity-90 transition-colors"
+                                                >
+                                                    Apply Now
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Carte 3: Informations clés -->
+            <div class="w-full lg:w-1/4">
+                <div
+                    class="bg-white rounded-lg shadow-sm border border-gray-100 p-6"
+                >
+                    <h2 class="text-lg font-semibold text-xkorin-blue mb-6">
+                        Key Information
+                    </h2>
+
+                    <div class="space-y-6">
+                        <!-- Dates -->
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-sm text-gray-600"
+                                    >Opening Date</span
+                                >
+                                <span
+                                    class="text-sm font-medium text-gray-900"
+                                    >{{ program.openingDate }}</span
+                                >
+                            </div>
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-sm text-gray-600"
+                                    >Closing Date</span
+                                >
+                                <span
+                                    class="text-sm font-medium text-gray-900"
+                                    >{{ program.closingDate }}</span
+                                >
+                            </div>
+                        </div>
+
+                        <div class="border-t border-gray-200"></div>
+
+                        <!-- Financial Info -->
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-sm text-gray-600"
+                                    >Total Amount</span
+                                >
+                                <span class="text-sm font-medium text-gray-900"
+                                    >{{ program.financing | number }} CFA</span
+                                >
+                            </div>
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-sm text-gray-600"
+                                    >Participants Sought</span
+                                >
+                                <span
+                                    class="text-sm font-medium text-gray-900"
+                                    >{{ program.maxParticipants }}</span
+                                >
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm text-gray-600"
+                                    >Program Duration</span
+                                >
+                                <span
+                                    class="text-sm font-medium text-gray-900"
+                                    >{{ program.duration }}</span
+                                >
+                            </div>
+                        </div>
+
+                        <div class="border-t border-gray-200"></div>
+
+                        <!-- Program Managers -->
+                        <div>
+                            <h3
+                                class="text-sm font-medium text-xkorin-blue mb-4"
+                            >
+                                Program Managers
+                            </h3>
+                            <div class="space-y-3">
+                                <div>
+                                    <span class="text-sm text-gray-600"
+                                        >Coordinator:</span
+                                    >
+                                    <span
+                                        class="text-sm font-medium text-gray-900 block"
+                                        >{{
+                                            program.managers.coordinator
+                                        }}</span
+                                    >
+                                </div>
+                                <div>
+                                    <span class="text-sm text-gray-600"
+                                        >Project Manager:</span
+                                    >
+                                    <span
+                                        class="text-sm font-medium text-gray-900 block"
+                                        >{{
+                                            program.managers.projectManager
+                                        }}</span
+                                    >
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="border-t border-gray-200"></div>
+
+                        <!-- Need Help -->
+                        <div>
+                            <h3
+                                class="text-sm font-medium text-xkorin-blue mb-4"
+                            >
+                                Need Help?
+                            </h3>
+                            <div class="space-y-3">
+                                <button
+                                    class="w-full flex items-center gap-2 text-xkorin-blue hover:text-opacity-80"
+                                >
+                                    <mat-icon>help</mat-icon>
+                                    <span class="text-sm">FAQ</span>
+                                </button>
+                                <button
+                                    class="w-full flex items-center gap-2 text-xkorin-blue hover:text-opacity-80"
+                                >
+                                    <mat-icon>support_agent</mat-icon>
+                                    <span class="text-sm"
+                                        >Contact An Advisor</span
+                                    >
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

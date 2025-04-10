@@ -19,8 +19,8 @@
                                 <div
                                     [class]="getImprintStatusClass(imprint)"
                                     [style.background-color]="
-                                        imprint.imprintId.number === 1
-                                            ? imprint.imprintId.color
+                                        imprint.status !== 'completed'
+                                            ? imprint.color
                                             : null
                                     "
                                 >
@@ -40,7 +40,7 @@
                             <div class="flex-1">
                                 <div class="flex items-center gap-2">
                                     <h3 [class]="getImprintTextClass(imprint)">
-                                        {{ imprint.imprintId.name }}
+                                        {{ imprint.name }}
                                     </h3>
                                     <mat-icon
                                         *ngIf="imprint.status === 'completed'"
@@ -181,18 +181,18 @@
                                 *ngIf="!activeImprint; else continueSection"
                             >
                                 let begin
-                                {{ imprintsSorted[0]?.imprintId.name }}
+                                {{ imprintsSorted[0]?.name }}
                             </ng-container>
                             <ng-template #continueSection>
                                 <ng-container
                                     *ngIf="nextImprint; else activeSection"
                                 >
                                     let continue with
-                                    {{ nextImprint.imprintId.name }}
+                                    {{ nextImprint.name }}
                                 </ng-container>
                                 <ng-template #activeSection>
                                     let continue with
-                                    {{ activeImprint.imprintId.name }}
+                                    {{ activeImprint.name }}
                                 </ng-template>
                             </ng-template>
                         </h3>
@@ -206,7 +206,7 @@
                                 Imprint Description
                             </div>
                             <p class="text-gray-400 mb-2 mt-6">
-                                {{ activeImprint?.imprintId.description }}
+                                {{ activeImprint?.description }}
 
                                 An imprint represents a key milestone in a
                                 learner's journey, marking their progress and
@@ -244,8 +244,8 @@
                             <div
                                 class="w-40 rounded-lg p-3 shadow-md transform scale-90"
                                 [style.background-color]="
-                                    activeImprint?.imprintId.color ||
-                                    imprintsSorted[0]?.imprintId.color
+                                    activeImprint?.color ||
+                                    imprintsSorted[0]?.color
                                 "
                             >
                                 <div class="flex justify-center mb-2">
@@ -261,8 +261,8 @@
                                     class="text-center text-xs text-white font-semibold"
                                 >
                                     {{
-                                        activeImprint?.imprintId.name ||
-                                            imprintsSorted[0]?.imprintId.name
+                                        activeImprint?.name ||
+                                            imprintsSorted[0]?.name
                                     }}
                                     Imprint Certificate
                                 </p>
@@ -285,12 +285,12 @@
                                 mat-flat-button
                                 class="w-full sm:w-auto text-[color] py-2 px-16 rounded border border-[1px] border-solid"
                                 [style.border-color]="
-                                    activeImprint?.imprintId.color ||
-                                    imprintsSorted[0]?.imprintId.color
+                                    activeImprint?.color ||
+                                    imprintsSorted[0]?.color
                                 "
                                 [style.color]="
-                                    activeImprint?.imprintId.color ||
-                                    imprintsSorted[0]?.imprintId.color
+                                    activeImprint?.color ||
+                                    imprintsSorted[0]?.color
                                 "
                                 (click)="cancel()"
                             >
@@ -300,8 +300,8 @@
                                 mat-flat-button
                                 class="w-full sm:w-auto text-white py-2 px-4 rounded"
                                 [style.background-color]="
-                                    activeImprint?.imprintId.color ||
-                                    imprintsSorted[0]?.imprintId.color
+                                    activeImprint?.color ||
+                                    imprintsSorted[0]?.color
                                 "
                                 (click)="startImprint()"
                             >

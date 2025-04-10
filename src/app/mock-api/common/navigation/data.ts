@@ -22,12 +22,35 @@ export const defaultNavigation: FuseNavigationItem[] = [
     //     link: '/dashboards/institution',
     //     role: UserRoles.INSTITUTION_ADMIN,
     // },
+
+    // {
+    //     id: 'assessment',
+    //     title: 'Assessment',
+    //     type: 'basic',
+    //     icon: 'heroicons_outline:academic-cap',
+    //     link: '/assessment/list',
+    //     classes: {
+    //         wrapper: 'text-white hover:bg-white/10 nav-item-active:bg-white ',
+    //     },
+    //     // role : UserRoles.COMPANY_ADMIN
+    // },
     {
-        id: 'assessment',
-        title: 'Assessment',
+        id: 'project',
+        title: "My project's ICI",
         type: 'basic',
-        icon: 'heroicons_outline:academic-cap',
-        link: '/assessment/list',
+        icon: 'heroicons_outline:document',
+        link: '/project/list',
+        classes: {
+            wrapper: 'text-white hover:bg-white/10 nav-item-active:bg-white ',
+        },
+        // role : UserRoles.COMPANY_ADMIN
+    },
+    {
+        id: 'program',
+        title: 'Programs',
+        type: 'basic',
+        icon: 'heroicons_outline:document',
+        link: '/program/list',
         classes: {
             wrapper: 'text-white hover:bg-white/10 nav-item-active:bg-white ',
         },

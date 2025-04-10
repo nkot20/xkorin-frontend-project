@@ -36,7 +36,7 @@ export class OptionService {
      */
     getOptions(): Observable<any> {
         return this._httpClient
-            .get<any>(environment.api + this.pathOption + '/')
+            .get<any>(environment.api + this.pathOption + '')
             .pipe(
                 tap((response: any) => {
                     this._optionsNotImportant.next(response.Assessment);

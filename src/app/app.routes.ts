@@ -103,6 +103,21 @@ export const appRoutes: Route[] = [
                         'app/modules/auth/confirm-email/confirm-email.routes'
                     ),
             },
+            // SME Program
+            // {
+            //     path: 'program/list',
+            //     loadChildren: () =>
+            //         import(
+            //             'app/modules/program-sme/program-list/program-list.routes'
+            //         ),
+            // },
+            // {
+            //     path: 'program/detail',
+            //     loadChildren: () =>
+            //         import(
+            //             'app/modules/program-sme/program-detail/program-detail.routes'
+            //         ),
+            // },
         ],
     },
 
@@ -234,6 +249,43 @@ export const appRoutes: Route[] = [
                         loadChildren: () =>
                             import(
                                 'app/modules/assessment/assessment-quiz/assessment-quiz.routes'
+                            ),
+                    },
+                ],
+            },
+
+            // project
+            {
+                path: 'project',
+                data: { breadcrumb: 'Project' },
+                children: [
+                    {
+                        path: 'list',
+                        loadChildren: () =>
+                            import(
+                                'app/modules/project/project-list/project-list.routes'
+                            ),
+                    },
+                ],
+            },
+
+            // SME Program
+            {
+                path: 'program',
+                data: { breadcrumb: 'Programs' },
+                children: [
+                    {
+                        path: 'list',
+                        loadChildren: () =>
+                            import(
+                                'app/modules/program-sme/program-list/program-list.routes'
+                            ),
+                    },
+                    {
+                        path: 'detail',
+                        loadChildren: () =>
+                            import(
+                                'app/modules/program-sme/program-detail/program-detail.routes'
                             ),
                     },
                 ],

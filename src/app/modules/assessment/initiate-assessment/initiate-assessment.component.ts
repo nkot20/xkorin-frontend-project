@@ -135,7 +135,7 @@ export class InitiateAssessmentComponent {
                   usagerId: '679917d59a6df9f8e491f65e', // Should come from auth service
                   aim: 'Financing',
                   amount: this.programInfo.amount,
-                  programId: this.programInfo._id,
+                  projectId: this.programInfo._id,
               }
             : {
                   usagerId: '679917d59a6df9f8e491f65e', // Should come from auth service

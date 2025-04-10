@@ -21,6 +21,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { ExamService } from 'app/core/exam/exam.service';
 import { Exam } from 'app/core/exam/exam.types';
 import { ProgramService } from 'app/core/program/program.service';
+import { ProjetsService } from 'app/core/projects/project.service';
 import { ActivatedRoute } from '@angular/router';
 
 @Component({
@@ -52,7 +53,7 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
     protected readonly Math = Math;
 
     /**
-     * Assessment information object containing business details
+     * Assessment information object containing project details
      */
     assessmentInfo = {
         _id: '',
@@ -60,6 +61,12 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
         objective: '',
         institution: '',
         program: '',
+        projectTitle: '',
+        projectSector: '',
+        projectLocation: {
+            country: '',
+            city: '',
+        },
     };
 
     private hasShownModal = false;
@@ -76,6 +83,7 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
         private _dialog: MatDialog,
         private examService: ExamService,
         private programService: ProgramService,
+        private projectService: ProjetsService,
         private route: ActivatedRoute,
         private _cdr: ChangeDetectorRef
     ) {}
@@ -101,10 +109,8 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
                 this.examService
                     .getExamById(examId)
                     .subscribe((examDetails) => {
-                        console.log('Exam details loaded:', examDetails);
-
                         if (examDetails && examDetails.exam) {
-                            // Update assessment information
+                            // Update assessment information---------------------------------------
                             this.assessmentInfo._id = examDetails.exam._id;
                             this.assessmentInfo.objective =
                                 examDetails.exam.aim;
@@ -113,17 +119,17 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
                             this.assessmentInfo.program =
                                 examDetails.exam.programId?.name || '';
 
-                            // Set the programId in the ProgramService
+                            // Set the programId in the ProgramService---------------------------------
                             if (examDetails.exam.programId?._id) {
                                 this.programService.setCurrentProgramId(
                                     examDetails.exam.programId._id
                                 );
                             }
 
-                            // Update localStorage with complete exam information
+                            // Update localStorage with complete exam information----------------------------
                             const examData = {
                                 _id: examDetails.exam._id,
-                                programId: examDetails.exam.programId?._id,
+                                projectId: examDetails.exam.projectId?._id,
                                 aim: examDetails.exam.aim,
                                 amount: examDetails.exam.amount,
                                 status: examDetails.exam.status,
@@ -133,6 +139,9 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
                                 'currentExam',
                                 JSON.stringify(examData)
                             );
+
+                            // Récupérer les informations du projet associé à l'examen
+                            this.loadProjectInfo(examDetails.exam.projectId);
 
                             // Initialize or continue the quiz based on exam status
                             if (examDetails.exam.status === 'in_progress') {
@@ -182,6 +191,72 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
                     }
                 }
             });
+    }
+
+    /**
+     * Charge les informations du projet associé à l'examen
+     * @param projectId - ID du projet à charger
+     */
+    private loadProjectInfo(projectId: string): void {
+        // Vérifier d'abord si les informations du projet sont dans le localStorage
+        const storedProject = localStorage.getItem('currentProject');
+
+        if (storedProject) {
+            try {
+                const projectData = JSON.parse(storedProject);
+                // Vérifier si le projet stocké correspond à celui de l'examen
+                if (projectData._id === projectId) {
+                    this.updateProjectInfo(projectData);
+                    return;
+                }
+            } catch (error) {
+                console.error('Error parsing stored project data:', error);
+            }
+        }
+
+        // Si pas de projet dans le localStorage ou si ce n'est pas le bon projet,
+        // récupérer les informations via l'API
+        this.projectService.getProjectById(projectId).subscribe({
+            next: (project) => {
+                if (project) {
+                    // Mettre à jour les informations du projet
+                    this.updateProjectInfo(project);
+
+                    // Stocker le projet dans le localStorage
+                    localStorage.setItem(
+                        'currentProject',
+                        JSON.stringify(project)
+                    );
+                } else {
+                    console.error('Project not found:', projectId);
+                }
+            },
+            error: (error) => {
+                console.error('Error fetching project:', error);
+            },
+        });
+    }
+
+    /**
+     * Met à jour les informations du projet dans l'objet assessmentInfo
+     * @param project - Données du projet
+     */
+    private updateProjectInfo(project: any): void {
+        this.assessmentInfo.projectTitle = project.title || '';
+        this.assessmentInfo.projectSector = project.activitySector || '';
+
+        // Extraire les informations de localisation
+        if (project.location) {
+            this.assessmentInfo.projectLocation.country =
+                project.location.country && project.location.country.length > 0
+                    ? project.location.country[0]
+                    : '';
+
+            this.assessmentInfo.projectLocation.city =
+                project.location.city && project.location.city.length > 0
+                    ? project.location.city[0]
+                    : '';
+        }
     }
 
     /**

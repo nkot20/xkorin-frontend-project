@@ -55,10 +55,8 @@ export class ExamService {
      * @returns Observable<Exam>
      */
     createExam(examData: {
-        aim: string;
-        amount?: number;
-        programId?: string;
-        userId?: string;
+        projectId?: string;
+        usagerId?: string;
     }): Observable<Exam> {
         return this._httpClient
             .post<Exam>(`${environment.api}${this.pathExam}/create`, examData)

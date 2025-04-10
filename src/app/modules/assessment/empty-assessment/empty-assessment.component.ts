@@ -5,6 +5,8 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { InitiateAssessmentComponent } from '../initiate-assessment/initiate-assessment.component';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { ProjectService } from 'app/modules/admin/dashboards/project/project.service';
+import { ProjetsService } from 'app/core/projects/project.service';
 
 // Interface for the assessment step information
 export interface AssessmentStep {
@@ -50,7 +52,10 @@ export class EmptyAssessmentComponent {
         },
     ];
 
-    constructor(private dialog: MatDialog) {}
+    constructor(
+        private dialog: MatDialog,
+        private projetService: ProjetsService
+    ) {}
 
     // Method to initiate assessment
     initiateAssessment(): void {
@@ -60,5 +65,14 @@ export class EmptyAssessmentComponent {
         });
 
         dialogRef.afterClosed().subscribe((result) => {});
+    }
+
+    openProjetModal(): void {
+        this.projetService.openProjetCreationModal().subscribe((result) => {
+            if (result) {
+                console.log('Projet créé:', result);
+                // Traiter les données du projet
+            }
+        });
     }
 }

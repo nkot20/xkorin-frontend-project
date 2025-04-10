@@ -1,0 +1,63 @@
+import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { MatCardModule } from '@angular/material/card';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatSelectModule } from '@angular/material/select';
+import { RouterModule } from '@angular/router';
+import { Observable } from 'rxjs';
+import {
+    Program,
+    ProgramSmeService,
+    ProgramState,
+} from 'app/core/program-sme/program-sme.service';
+
+@Component({
+    selector: 'app-program-list',
+    standalone: true,
+    imports: [
+        CommonModule,
+        FormsModule,
+        MatCardModule,
+        MatButtonModule,
+        MatIconModule,
+        MatFormFieldModule,
+        MatSelectModule,
+        RouterModule,
+    ],
+    templateUrl: './program-list.component.html',
+    styles: [],
+})
+export class ProgramListComponent implements OnInit {
+    searchQuery: string = '';
+    selectedSector: string = 'All Activity Sector';
+    selectedObjective: string = 'All Objectives';
+
+    programState$: Observable<ProgramState>;
+
+    constructor(private programService: ProgramSmeService) {
+        this.programState$ = this.programService.programState$;
+    }
+
+    ngOnInit(): void {
+        // Charger les programmes ouverts au démarrage
+        this.programService.getOpenPrograms();
+    }
+
+    openApplicationModal(program: Program): void {
+        console.log('Opening application form for program:', program);
+        // Implémenter la logique pour ouvrir le modal
+    }
+
+    // Méthode pour formater la date
+    formatDate(dateString: string): string {
+        const date = new Date(dateString);
+        return date.toLocaleDateString('fr-FR', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+        });
+    }
+}

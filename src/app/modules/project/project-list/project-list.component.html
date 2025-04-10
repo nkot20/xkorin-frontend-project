@@ -1,0 +1,379 @@
+<!-- Search and Filters Section - Only shown when data is loaded and not empty -->
+<div *ngIf="!loading && !isEmpty" class="flex justify-between items-center p-8">
+    <div class="flex items-center gap-4">
+        <!-- Search Input -->
+        <div class="relative">
+            <input
+                type="text"
+                class="pl-10 pr-4 py-2 border rounded-lg w-64 bg-white"
+                placeholder="Search Assessments..."
+            />
+            <mat-icon class="absolute left-3 top-2 text-gray-400"
+                >search</mat-icon
+            >
+        </div>
+
+        <!-- Filter Dropdowns -->
+        <select class="border rounded-lg px-4 py-2">
+            <option>All Objectives</option>
+        </select>
+        <select class="border rounded-lg px-4 py-2">
+            <option>All Status</option>
+        </select>
+    </div>
+
+    <!-- New Assessment Button -->
+    <button
+        mat-flat-button
+        class="bg-green-600 text-white px-4 py-2 rounded-lg flex items-center gap-2"
+        (click)="openProjetModal()"
+    >
+        <mat-icon class="text-white">add</mat-icon>
+        New Project
+    </button>
+</div>
+
+<!-- Loading State - Full width skeleton to better simulate the actual elements -->
+<div *ngIf="loading" class="p-8">
+    <!-- Skeleton for the search bar and filters (hidden during loading but structure preserved) -->
+    <div class="flex justify-between items-center mb-8">
+        <div class="flex items-center gap-4 flex-1">
+            <!-- Search bar skeleton -->
+            <div class="w-64 h-10 bg-gray-200 rounded-lg animate-pulse"></div>
+            <!-- Filter dropdowns skeletons -->
+            <div class="w-40 h-10 bg-gray-200 rounded-lg animate-pulse"></div>
+            <div class="w-40 h-10 bg-gray-200 rounded-lg animate-pulse"></div>
+        </div>
+        <!-- New Assessment button skeleton -->
+        <div class="w-48 h-10 bg-gray-200 rounded-lg animate-pulse"></div>
+    </div>
+
+    <!-- Skeleton for the table -->
+    <div class="bg-white rounded-lg shadow-md">
+        <div class="p-4">
+            <!-- Table header skeleton -->
+            <div class="flex border-b pb-4 w-full">
+                <div
+                    class="w-10 h-6 bg-gray-200 rounded animate-pulse flex-shrink-0"
+                ></div>
+                <div
+                    class="h-6 bg-gray-200 rounded animate-pulse mx-4 flex-1"
+                ></div>
+                <div
+                    class="h-6 bg-gray-200 rounded animate-pulse mx-4 flex-1"
+                ></div>
+                <div
+                    class="h-6 bg-gray-200 rounded animate-pulse mx-4 flex-1"
+                ></div>
+                <div
+                    class="h-6 bg-gray-200 rounded animate-pulse mx-4 flex-1"
+                ></div>
+                <div
+                    class="h-6 bg-gray-200 rounded animate-pulse mx-4 flex-1"
+                ></div>
+                <div
+                    class="h-6 bg-gray-200 rounded animate-pulse mx-4 flex-1"
+                ></div>
+            </div>
+
+            <!-- Table rows skeleton - Full width representation -->
+            <div
+                *ngFor="let i of [1, 2, 3, 4, 5]"
+                class="flex items-center border-b py-8 w-full"
+            >
+                <div
+                    class="w-10 h-5 bg-gray-200 rounded animate-pulse flex-shrink-0"
+                ></div>
+                <div
+                    class="h-5 bg-gray-200 rounded animate-pulse mx-4 flex-1"
+                ></div>
+                <div
+                    class="h-5 bg-gray-200 rounded animate-pulse mx-4 flex-1"
+                ></div>
+                <div
+                    class="w-24 h-6 bg-gray-200 rounded-full animate-pulse mx-4 flex-shrink-0"
+                ></div>
+                <div
+                    class="h-5 bg-gray-200 rounded animate-pulse mx-4 flex-1"
+                ></div>
+                <div
+                    class="w-24 h-6 bg-gray-200 rounded-full animate-pulse mx-4 flex-shrink-0"
+                ></div>
+                <div class="flex space-x-2 mx-4 flex-shrink-0">
+                    <div
+                        class="w-16 h-6 bg-gray-200 rounded animate-pulse"
+                    ></div>
+                    <div
+                        class="w-16 h-6 bg-gray-200 rounded animate-pulse"
+                    ></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Empty State -->
+<div
+    *ngIf="!loading && isEmpty"
+    class="flex flex-col items-center justify-center h-full max-w-5xl mx-auto px-4 py-12"
+>
+    <!-- Empty State Image -->
+    <div class="mb-8">
+        <img
+            src="assets/images/illustration/empty-state-illustration 1.svg"
+            alt="Empty state illustration"
+            class="w-48"
+        />
+    </div>
+
+    <!-- Title Section -->
+    <h1 class="text-2xl font-semibold text-center mb-4">
+        Créez votre premier projet
+    </h1>
+
+    <p class="text-gray-600 text-center mb-12 max-w-2xl">
+        Commencez à gérer vos projets et suivez leur progression. Créez votre
+        premier projet pour commencer.
+    </p>
+
+    <!-- Steps Container -->
+    <div
+        class="flex justify-center items-stretch max-w-2xl mb-12 bg-white rounded-2xl p-6 relative"
+    >
+        <div class="text-center">
+            <div
+                class="bg-green-100 w-16 h-16 rounded-lg flex items-center justify-center mb-4 mx-auto"
+            >
+                <mat-icon class="text-xkorin-green text-3xl"
+                    >add_circle</mat-icon
+                >
+            </div>
+            <h3 class="font-semibold text-lg mb-2">Créer un projet</h3>
+            <p class="text-gray-600">
+                Commencez par créer votre premier projet pour organiser vos
+                évaluations
+            </p>
+        </div>
+    </div>
+
+    <!-- Initiate Button -->
+    <button
+        mat-flat-button
+        class="flex items-center justify-center gap-2 px-8 py-3 rounded-lg bg-xkorin-green text-white hover:bg-opacity-90"
+        (click)="openProjetModal()"
+    >
+        <mat-icon>add</mat-icon>
+        <span>Créer un projet</span>
+    </button>
+</div>
+
+<!-- Projects List (when not loading and not empty) -->
+<div
+    *ngIf="!loading && !isEmpty"
+    class="bg-white rounded-lg shadow-md mx-8 mb-8"
+>
+    <div class="p-4">
+        <table class="w-full">
+            <!-- Table Header -->
+            <thead class="bg-gray-100">
+                <tr class="text-left text-gray-500 text-sm border-b">
+                    <th class="p-3 w-10"></th>
+                    <th class="p-3">
+                        DATE
+                        <i class="inline-block ml-1">▼</i>
+                    </th>
+                    <th class="p-3">PROJECT</th>
+                    <th class="p-3">STATUS</th>
+                    <th class="p-3 w-40">INDEX SCORE (PTS)</th>
+                    <th class="p-3 w-40">INDEX CATEGORY</th>
+                    <th class="p-3">ACTION</th>
+                </tr>
+            </thead>
+            <!-- Table Body -->
+            <tbody>
+                <ng-container *ngFor="let project of projects">
+                    <!-- Project Row -->
+                    <tr class="border-b hover:bg-gray-50 py-4">
+                        <!-- Expand/Collapse Button -->
+                        <td class="px-4 py-8">
+                            <button
+                                (click)="toggleExpand(project)"
+                                class="focus:outline-none"
+                            >
+                                <svg
+                                    class="w-5 h-5 transform transition-transform"
+                                    [class.rotate-90]="
+                                        expandedProject === project
+                                    "
+                                    fill="none"
+                                    stroke="currentColor"
+                                    viewBox="0 0 24 24"
+                                    xmlns="http://www.w3.org/2000/svg"
+                                >
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        stroke-width="2"
+                                        d="M9 5l7 7-7 7"
+                                    ></path>
+                                </svg>
+                            </button>
+                        </td>
+                        <!-- Project Details -->
+                        <td class="px-4 py-8">{{ project.date }}</td>
+                        <td class="px-4 py-8">{{ project.description }}</td>
+                        <td class="px-4 py-8">
+                            <span
+                                class="px-2 py-1 rounded-full text-xs"
+                                [ngClass]="getStatusClass(project.status)"
+                            >
+                                {{ project.status }}
+                            </span>
+                        </td>
+                        <td class="px-4 py-8">{{ project.score }}</td>
+                        <td class="px-4 py-8">
+                            <span
+                                *ngIf="project.score !== 'Not Available'"
+                                class="px-2 py-1 rounded-full text-xs"
+                                [ngClass]="
+                                    getIndexCategoryClass(project.category)
+                                "
+                            >
+                                {{ project.category }}
+                            </span>
+                            <span *ngIf="project.category === 'Not Available'">
+                                {{ project.category }}
+                            </span>
+                        </td>
+                        <!-- Action Buttons -->
+                        <td class="px-4 py-8 space-x-2">
+                            <button
+                                class="text-blue-600 border border-blue-600 px-2 py-1 rounded text-xs"
+                            >
+                                Details
+                            </button>
+                            <button
+                                *ngIf="project.status === 'Completed'"
+                                class="bg-green-500 text-white px-2 py-1 rounded text-xs"
+                            >
+                                Renew
+                            </button>
+                            <button
+                                *ngIf="project.status === 'In Progress'"
+                                class="bg-green-500 text-white px-2 py-1 rounded text-xs"
+                            >
+                                Continue
+                            </button>
+                        </td>
+                    </tr>
+
+                    <!-- Related Programs Section (Expanded) -->
+                    <tr *ngIf="expandedProject === project" class="bg-gray-200">
+                        <td colspan="7" class="p-4">
+                            <!-- Loading Indicator for Programs -->
+                            <ng-container
+                                *ngIf="isLoadingPrograms(project._id)"
+                            >
+                                <div
+                                    class="flex justify-center items-center p-4"
+                                >
+                                    <div
+                                        class="animate-spin rounded-full h-6 w-6 border-b-2 border-gray-900"
+                                    ></div>
+                                </div>
+                            </ng-container>
+                            <!-- Programs Content -->
+                            <ng-container
+                                *ngIf="!isLoadingPrograms(project._id)"
+                            >
+                                <div class="bg-white rounded-lg shadow-md">
+                                    <!-- No Programs Message -->
+                                    <div
+                                        *ngIf="
+                                            !project.relatedPrograms ||
+                                            project.relatedPrograms.length === 0
+                                        "
+                                        class="p-4 text-center text-gray-500"
+                                    >
+                                        This project has not participated in any
+                                        programs.
+                                    </div>
+                                    <!-- Programs Table -->
+                                    <table
+                                        *ngIf="
+                                            project.relatedPrograms &&
+                                            project.relatedPrograms.length > 0
+                                        "
+                                        class="w-full"
+                                    >
+                                        <thead>
+                                            <tr
+                                                class="bg-gray-100 text-gray-600 text-sm"
+                                            >
+                                                <th class="p-2 text-left">
+                                                    PROGRAM
+                                                </th>
+                                                <th class="p-2 text-left">
+                                                    INIT INDEX
+                                                </th>
+                                                <th class="p-2 text-left">
+                                                    FIRST AUDITED INDEX (PTS)
+                                                </th>
+                                                <th class="p-2 text-left">
+                                                    LAST AUDITED INDEX (PTS)
+                                                </th>
+                                                <th class="p-2 text-left">
+                                                    LAST MODIFICATION DATE
+                                                </th>
+                                                <th class="p-2 text-left">
+                                                    ACTION
+                                                </th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr
+                                                *ngFor="
+                                                    let program of project.relatedPrograms
+                                                "
+                                                class="border-b"
+                                            >
+                                                <td class="p-2">
+                                                    {{ program.program }}
+                                                </td>
+                                                <td class="p-2">
+                                                    {{ program.initIndex }}
+                                                </td>
+                                                <td class="p-2">
+                                                    {{
+                                                        program.firstAuditedIndex
+                                                    }}
+                                                </td>
+                                                <td class="p-2">
+                                                    {{
+                                                        program.lastAuditedIndex
+                                                    }}
+                                                </td>
+                                                <td class="p-2">
+                                                    {{
+                                                        program.lastModificationDate
+                                                    }}
+                                                </td>
+                                                <td class="p-2">
+                                                    <button
+                                                        class="text-blue-600 border border-blue-600 px-2 py-1 rounded text-xs"
+                                                    >
+                                                        Details
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </ng-container>
+                        </td>
+                    </tr>
+                </ng-container>
+            </tbody>
+        </table>
+    </div>
+</div>
