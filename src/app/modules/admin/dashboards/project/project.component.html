@@ -1,214 +1,268 @@
-<div class="flex flex-col flex-auto min-w-0">
-    <!-- Header -->
-    <div class="bg-card">
-        <div class="flex flex-col w-full max-w-screen-xl mx-auto px-6 sm:px-8">
-            <div
-                class="flex flex-col sm:flex-row flex-auto sm:items-center min-w-0 my-8 sm:my-12"
-            >
-                <!-- Avatar and name -->
-                <div class="flex flex-auto items-center min-w-0">
-                    <!-- <div class="flex-0 w-16 h-16 rounded-full overflow-hidden">
-                        <img
-                            class="w-full h-full object-cover"
-                            src="{{
-                                user.avatar || 'assets/images/avatars/img.png'
-                            }}"
-                        />
-                    </div> -->
-                    <div class="flex flex-col min-w-0 ml-4">
-                        <ng-container *transloco="let t">
-                            <div
-                                class="text-2xl md:text-5xl font-semibold tracking-tight leading-7 md:leading-snug truncate"
-                            >
-                                {{ t("welcome-back") }}, {{ user.name }}!
-                            </div>
-                        </ng-container>
+<div class="flex flex-col flex-1 p-6 bg-light-blue">
+    <!-- Header - Dashboard Title -->
+    <div class="mb-4 text-lg font-medium text-gray-700">
+        Dashboard
+    </div>
+
+    <!-- First row - Projects evaluated and Inclusive Index -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+        <!-- Card Projects evaluated -->
+        <div class="bg-white rounded-lg shadow overflow-hidden">
+            <div class="p-5">
+                <div class="flex items-center mb-4">
+                    <div class="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center mr-3">
+                        <mat-icon class="text-green-600">assignment</mat-icon>
                     </div>
+                    <h2 class="text-gray-800 font-medium">Projects evaluated</h2>
                 </div>
 
-                <!-- Actions -->
+                <div class="grid grid-cols-2 gap-4">
+                    <!-- Me section -->
+                    <div class="flex flex-col">
+                        <div class="flex items-center mb-2">
+                            <mat-icon class="text-gray-500 text-sm mr-1">person</mat-icon>
+                            <span class="text-sm text-gray-500">Me</span>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-2 text-center">3</h3>
+                        
+                        <!-- Progress bar with exact colors and thickness -->
+                        <div class="w-full flex h-2 rounded-full overflow-hidden mb-1">
+                            <div class="bg-green-600 h-2" style="width: 10%"></div>
+                            <div class="bg-blue-600 h-2" style="width: 75%"></div>
+                            <div class="bg-red-500 h-2" style="width: 15%"></div>
+                        </div>
+                        
+                        <!-- Percentages -->
+                        <div class="grid grid-cols-3 w-full text-xs">
+                            <div class="text-center">
+                                <div class="text-green-600 font-medium">10 %</div>
+                                <div class="text-gray-500">Audited</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-blue-600 font-medium">75 %</div>
+                                <div class="text-gray-500">Completed</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-red-500 font-medium">15 %</div>
+                                <div class="text-gray-500">In progress</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Community section -->
+                    <div class="flex flex-col">
+                        <div class="flex items-center mb-2">
+                            <mat-icon class="text-gray-500 text-sm mr-1">people</mat-icon>
+                            <span class="text-sm text-gray-500">Community</span>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-2 text-center">6</h3>
+                        
+                        <!-- Progress bar -->
+                        <div class="w-full flex h-2 rounded-full overflow-hidden mb-1">
+                            <div class="bg-green-600 h-2" style="width: 35%"></div>
+                            <div class="bg-blue-600 h-2" style="width: 55%"></div>
+                            <div class="bg-red-500 h-2" style="width: 10%"></div>
+                        </div>
+                        
+                        <!-- Percentages -->
+                        <div class="grid grid-cols-3 w-full text-xs">
+                            <div class="text-center">
+                                <div class="text-green-600 font-medium">35 %</div>
+                                <div class="text-gray-500">Audited</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-blue-600 font-medium">55 %</div>
+                                <div class="text-gray-500">Completed</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-red-500 font-medium">10 %</div>
+                                <div class="text-gray-500">In progress</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Card Inclusive Confidence Index -->
+        <div class="bg-white rounded-lg shadow overflow-hidden">
+            <div class="p-5">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center">
+                        <div class="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center mr-3">
+                            <mat-icon class="text-blue-600">track_changes</mat-icon>
+                        </div>
+                        <h2 class="font-medium text-gray-800">Inclusive Confidence Index (ICI)</h2>
+                    </div>
+                    <div class="text-xs text-gray-400">Program A <mat-icon class="text-gray-400 text-sm ml-1">more_vert</mat-icon></div>
+                </div>
+
+                <!-- Horizontal layout for Me and Community sections -->
+                <div class="flex">
+                    <!-- Left section - Me -->
+                    <div class="flex-1 pr-6 border-r border-gray-100">
+                        <div class="flex items-center mb-3">
+                            <mat-icon class="text-gray-500 text-sm mr-1">person</mat-icon>
+                            <span class="text-sm text-gray-500">Me</span>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-4">
+                            <!-- Initial value -->
+                            <div class="bg-gray-100 rounded-lg p-3">
+                                <div class="text-2xl font-bold text-gray-900 text-center">3567<span class="text-xs font-normal text-gray-500 ml-1">pts</span></div>
+                                <div class="text-xs text-gray-500 text-center">Initial</div>
+                            </div>
+                            
+                            <!-- Audited value -->
+                            <div class="bg-green-100 rounded-lg p-3 relative">
+                                <div class="text-2xl font-bold text-gray-900 text-center">3843<span class="text-xs font-normal text-gray-500 ml-1">pts</span></div>
+                                <div class="text-xs text-gray-500 text-center">Audited</div>
+                                <div class="absolute bottom-2 right-2 px-2 py-0.5 bg-green-50 text-green-500 text-xs rounded-full font-medium flex items-center">
+                                    <span>+25</span>
+                                    <mat-icon class="text-green-500 ml-0.5 text-xs">arrow_upward</mat-icon>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Right section - Community -->
+                    <div class="flex-1 pl-6">
+                        <div class="flex items-center mb-3">
+                            <mat-icon class="text-gray-500 text-sm mr-1">people</mat-icon>
+                            <span class="text-sm text-gray-500">Community</span>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-4">
+                            <!-- Initial value -->
+                            <div class="bg-gray-100 rounded-lg p-3">
+                                <div class="text-2xl font-bold text-gray-900 text-center">2560<span class="text-xs font-normal text-gray-500 ml-1">pts</span></div>
+                                <div class="text-xs text-gray-500 text-center">Initial</div>
+                            </div>
+                            
+                            <!-- Audited value -->
+                            <div class="bg-green-100 rounded-lg p-3 relative">
+                                <div class="text-2xl font-bold text-gray-900 text-center">2500<span class="text-xs font-normal text-gray-500 ml-1">pts</span></div>
+                                <div class="text-xs text-gray-500 text-center">Audited</div>
+                                <div class="absolute bottom-2 right-2 px-2 py-0.5 bg-red-50 text-red-500 text-xs rounded-full font-medium flex items-center">
+                                    <span>-60</span>
+                                    <mat-icon class="text-red-500 ml-0.5 text-xs">arrow_downward</mat-icon>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 
-    <!-- Main -->
-    <div class="flex-auto border-t -mt-px pt-4 sm:pt-6">
-        <div class="w-full max-w-screen-xl mx-auto">
-            <div class="p-4 grid grid-cols-4 gap-4">
-                <!-- Card 1: Total Assessments -->
-                <mat-card
-                    class="p-4 rounded-lg shadow-sm flex flex-col items-center"
-                >
-                    <div
-                        class="flex items-center justify-center w-10 h-10 rounded-full bg-blue-50 mb-3"
-                    >
-                        <mat-icon class="text-blue-500">arrow_upward</mat-icon>
+    <!-- Second row - Recent applications and Evolution graph -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Recent applications -->
+        <div class="bg-white rounded-lg shadow overflow-hidden">
+            <div class="p-5">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="font-medium text-gray-800">My recent applications</h2>
+                    <div class="flex items-center">
+                        <span class="text-xs text-gray-500 mr-2">All status</span>
+                        <button class="text-gray-400">
+                            <mat-icon>more_vert</mat-icon>
+                        </button>
                     </div>
-                    <div class="text-2xl font-bold text-gray-800">2</div>
-                    <div class="text-md text-gray-600 mt-1">Total</div>
-                    <div class="text-sm text-gray-400">Assessments</div>
-                </mat-card>
+                </div>
 
-                <!-- Card 2: Total FCFA -->
-                <mat-card
-                    class="p-4 rounded-lg shadow-sm flex flex-col items-center"
-                >
-                    <div
-                        class="flex items-center justify-center w-10 h-10 rounded-full bg-red-50 mb-3"
-                    >
-                        <mat-icon class="text-red-500">arrow_downward</mat-icon>
-                    </div>
-                    <div class="text-2xl font-bold text-gray-800">2 M</div>
-                    <div class="text-md text-gray-600 mt-1">Total</div>
-                    <div class="text-sm text-gray-400">FCFA</div>
-                </mat-card>
+                <p class="text-xs text-gray-600 mb-4">Total : 07</p>
 
-                <!-- Card 3: Points Last -->
-                <mat-card
-                    class="p-4 rounded-lg shadow-sm flex flex-col items-center"
-                >
-                    <div
-                        class="flex items-center justify-center w-10 h-10 rounded-full bg-blue-50 mb-3"
-                    >
-                        <mat-icon class="text-blue-500">arrow_upward</mat-icon>
-                    </div>
-                    <div class="text-2xl font-bold text-gray-800">1</div>
-                    <div class="text-md text-gray-600 mt-1">Pts</div>
-                    <div class="text-sm text-gray-400">Last</div>
-                </mat-card>
-
-                <!-- Card 4: Points Average -->
-                <mat-card
-                    class="p-4 rounded-lg shadow-sm flex flex-col items-center"
-                >
-                    <div class="flex items-center mb-3">
-                        <div
-                            class="flex items-center justify-center w-10 h-10 rounded-full bg-blue-50"
-                        >
-                            <mat-icon class="text-blue-500"
-                                >arrow_upward</mat-icon
-                            >
+                <!-- Applications list -->
+                <div class="space-y-4">
+                    <!-- Application item 1 -->
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center mr-3">
+                            <mat-icon class="text-gray-500">business</mat-icon>
                         </div>
-                        <!--<span class="text-green-500 text-sm ml-1">+1.65%</span>-->
+                        <div class="flex-1 text-sm">
+                            <p>Programs of Diaspora Kitchen (PDK)</p>
+                        </div>
+                        <div class="flex space-x-2">
+                            <div class="px-3 py-1.5 bg-gray-200 text-gray-700 text-xs rounded-full">
+                                Selection
+                            </div>
+                            <div class="px-3 py-1.5 bg-yellow-100 text-yellow-800 text-xs rounded-full">
+                                In progress
+                            </div>
+                        </div>
                     </div>
-                    <div class="text-2xl font-bold text-gray-800">1</div>
-                    <div class="text-md text-gray-600 mt-1">Pts</div>
-                    <div class="text-sm text-gray-400">Average</div>
-                </mat-card>
+                    
+                    <!-- Application item 2 -->
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center mr-3">
+                            <mat-icon class="text-gray-500">business</mat-icon>
+                        </div>
+                        <div class="flex-1 text-sm">
+                            <p>Programs of Diaspora Kitchen (PDK)</p>
+                        </div>
+                        <div class="flex space-x-2">
+                            <div class="px-3 py-1.5 bg-gray-200 text-gray-700 text-xs rounded-full">
+                                Candidacy
+                            </div>
+                            <div class="px-3 py-1.5 bg-red-100 text-red-800 text-xs rounded-full">
+                                Rejected
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Application item 3 -->
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center mr-3">
+                            <mat-icon class="text-gray-500">business</mat-icon>
+                        </div>
+                        <div class="flex-1 text-sm">
+                            <p>Programs of Diaspora Kitchen (PDK)</p>
+                        </div>
+                        <div class="flex space-x-2">
+                            <div class="px-3 py-1.5 bg-gray-200 text-gray-700 text-xs rounded-full">
+                                Candidacy
+                            </div>
+                            <div class="px-3 py-1.5 bg-green-100 text-green-800 text-xs rounded-full">
+                                Eligible
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
-                <!-- Chart 1: Total Evolution -->
-                <!-- Chart 1: Total Evolution -->
-                <!-- <div class="col-span-2">
-                    <mat-card class="p-4">
-                        <div class="font-semibold text-lg">Total Evolution</div>
-                        <apx-chart
-                            [series]="examSeries"
-                            [chart]="examChartOptions.chart"
-                            [xaxis]="examChartOptions.xaxis"
-                            [yaxis]="examChartOptions.yaxis"
-                            [stroke]="examChartOptions.stroke"
-                            [colors]="examChartOptions.colors"
-                            [dataLabels]="examChartOptions.dataLabels">
-                        </apx-chart>
-                    </mat-card>
-                </div> -->
-
-                <!-- Chart 2: Index Evolution -->
-                <div class="col-span-2">
-                    <mat-card class="p-4">
-                        <div class="font-semibold text-lg">Index Evolution</div>
-
-                        <!-- Options to select which lines to show -->
-                        <!-- <mat-form-field appearance="fill" class="w-full mt-2">
-                            <mat-label>Select a curve(s)</mat-label>
-                            <mat-select [(value)]="selectedSeries" multiple (selectionChange)="updateDisplayedSeries()">
-                                <mat-option *ngFor="let serie of indexSeries" [value]="serie.name">{{ serie.name }}</mat-option>
-                            </mat-select>
-                        </mat-form-field> -->
-
-                        <!-- Graph -->
-                        <!-- <apx-chart
-                            [series]="displayedSeries"
-                            [chart]="indexChartOptions.chart"
-                            [xaxis]="indexChartOptions.xaxis"
-                            [yaxis]="indexChartOptions.yaxis"
-                            [stroke]="indexChartOptions.stroke"
-                            [colors]="indexChartOptions.colors"
-                            [dataLabels]="indexChartOptions.dataLabels">
-                        </apx-chart> -->
-                    </mat-card>
+                <!-- See all button -->
+                <div class="mt-4 flex justify-center">
+                    <button class="px-4 py-1 border border-gray-300 rounded text-sm text-gray-700 hover:bg-gray-50">
+                        See All
+                    </button>
                 </div>
             </div>
+        </div>
 
-            <!-- Loading Skeleton -->
-            <ng-template #loadingExams>
-                <div class="p-4 grid grid-cols-4 gap-4">
-                    <!-- Skeleton Card 1 -->
-                    <div
-                        class="p-4 rounded-lg shadow-sm flex flex-col items-center bg-white animate-pulse"
-                    >
-                        <div
-                            class="flex items-center justify-center w-10 h-10 rounded-full bg-gray-200 mb-3"
-                        ></div>
-                        <div class="h-6 w-20 bg-gray-200 mt-1"></div>
-                        <div class="h-4 w-16 bg-gray-200 mt-1"></div>
-                        <div class="h-4 w-24 bg-gray-200 mt-1"></div>
-                    </div>
-
-                    <!-- Skeleton Card 2 -->
-                    <div
-                        class="p-4 rounded-lg shadow-sm flex flex-col items-center bg-white animate-pulse"
-                    >
-                        <div
-                            class="flex items-center justify-center w-10 h-10 rounded-full bg-gray-200 mb-3"
-                        ></div>
-                        <div class="h-6 w-20 bg-gray-200 mt-1"></div>
-                        <div class="h-4 w-16 bg-gray-200 mt-1"></div>
-                        <div class="h-4 w-24 bg-gray-200 mt-1"></div>
-                    </div>
-
-                    <!-- Skeleton Card 3 -->
-                    <div
-                        class="p-4 rounded-lg shadow-sm flex flex-col items-center bg-white animate-pulse"
-                    >
-                        <div
-                            class="flex items-center justify-center w-10 h-10 rounded-full bg-gray-200 mb-3"
-                        ></div>
-                        <div class="h-6 w-20 bg-gray-200 mt-1"></div>
-                        <div class="h-4 w-16 bg-gray-200 mt-1"></div>
-                        <div class="h-4 w-24 bg-gray-200 mt-1"></div>
-                    </div>
-
-                    <!-- Skeleton Card 4 -->
-                    <div
-                        class="p-4 rounded-lg shadow-sm flex flex-col items-center bg-white animate-pulse"
-                    >
-                        <div class="flex items-center mb-3">
-                            <div
-                                class="flex items-center justify-center w-10 h-10 rounded-full bg-gray-200"
-                            ></div>
-                            <div class="h-4 w-12 bg-gray-200 ml-1"></div>
-                        </div>
-                        <div class="h-6 w-20 bg-gray-200 mt-1"></div>
-                        <div class="h-4 w-16 bg-gray-200 mt-1"></div>
-                        <div class="h-4 w-24 bg-gray-200 mt-1"></div>
-                    </div>
-
-                    <!-- Skeleton Chart 1 -->
-                    <div
-                        class="col-span-2 p-4 rounded-lg shadow-sm bg-white animate-pulse"
-                    >
-                        <div class="h-80 w-full bg-gray-200"></div>
-                    </div>
-
-                    <!-- Skeleton Chart 2 -->
-                    <div
-                        class="col-span-2 p-4 rounded-lg shadow-sm bg-white animate-pulse"
-                    >
-                        <div class="h-80 w-full bg-gray-200"></div>
+        <!-- Evolution graph -->
+        <div class="bg-white rounded-lg shadow overflow-hidden">
+            <div class="p-5">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="font-medium text-gray-800">Evolution of my index over the time</h2>
+                    <div class="flex space-x-2">
+                        <select class="text-xs border rounded px-2 py-1 bg-white">
+                            <option>Project</option>
+                        </select>
+                        <select class="text-xs border rounded px-2 py-1 bg-white">
+                            <option>Program</option>
+                        </select>
                     </div>
                 </div>
-            </ng-template>
+
+                <!-- Chart container with canvas reference -->
+                <div class="h-64 w-full">
+                    <canvas #chartCanvas id="chartCanvas"></canvas>
+                </div>
+            </div>
         </div>
+    </div>
+
+    <!-- Username at bottom -->
+    <div class="mt-5 text-xs text-gray-500 footer-text">
+        2025-Xkorin
     </div>
 </div>

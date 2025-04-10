@@ -1,0 +1,758 @@
+.importance-badge {
+  display: inline-block !important;
+  padding: 6px 16px !important;
+  border-radius: 9999px !important;
+  font-size: 0.875rem !important;
+  font-weight: 500 !important;
+  text-align: center !important;
+  min-width: 120px !important;
+}
+
+.importance-important {
+  background-color: #dcfce7 !important;
+  color: #15803d !important;
+}
+
+.importance-extremely {
+  background-color: #4ade80 !important;
+  color: #ffffff !important; 
+}
+
+/* Styles for the stepper */
+.stepper-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 0;
+  position: relative;
+}
+
+.step-circle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  margin-bottom: 8px;
+  z-index: 2;
+}
+
+.step-active {
+  background-color: #1e40af; /* Blue for the current step */
+  color: white;
+  border: 2px solid #1e40af;
+}
+
+.step-completed {
+  background-color: #22c55e; /* Green for completed steps */
+  color: white;
+  border: 2px solid #22c55e;
+}
+
+.step-pending {
+  background-color: white;
+  color: #64748b; /* Gray for upcoming steps */
+  border: 2px solid #e2e8f0;
+}
+
+.step-line {
+  position: absolute;
+  height: 3px; /* Slightly thicker for better visibility */
+  top: 40px;
+  z-index: 1;
+}
+
+.step-line-completed {
+  background-color: #22c55e; /* Progress bar always green */
+}
+
+.step-line-pending {
+  background-color: #e2e8f0; /* Light gray for upcoming lines */
+}
+
+.step-label {
+  font-size: 14px;
+  color: #64748b;
+  font-weight: 500;
+  text-align: center;
+  margin-top: 4px;
+}
+
+/* Styles for form fields and buttons */
+mat-form-field {
+  width: 100%;
+}
+
+.btn-primary {
+  background-color: #36a66c; /* Darker green to match the image */
+  color: white;
+  padding: 0.75rem 2rem;
+  border-radius: 0.5rem;
+  font-weight: 500;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  min-width: 100px;
+  text-align: center;
+}
+
+.btn-primary:hover {
+  background-color: #2f8f5d; /* A darker shade of green for hover */
+}
+
+.btn-secondary {
+  background-color: white;
+  color: #4646b3; /* More precise indigo color as in the image */
+  padding: 0.75rem 2rem;
+  border-radius: 0.5rem;
+  font-weight: 500;
+  border: 1px solid #4646b3; /* Indigo border */
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+  min-width: 100px;
+  text-align: center;
+}
+
+.btn-secondary:hover {
+  background-color: #f5f3ff; /* Slightly purple background on hover */
+}
+
+.btn-add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background-color: #4646b3; /* Indigo color for the add button */
+  color: white;
+  padding: 0.75rem 1.5rem;
+  border-radius: 0.5rem;
+  font-weight: 500;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  width: 100%;
+  text-align: center;
+}
+
+.btn-add:hover {
+  background-color: #3d3d9d; /* A darker shade of indigo for hover */
+}
+
+/* New class for the add criteria button */
+.btn-add-criteria {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background-color: #4646b3; /* A darker shade of indigo for hover */
+  color: white;
+  padding: 0.75rem 1.5rem;
+  border-radius: 0.5rem;
+  font-weight: 500;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  width: auto;
+  text-align: center;
+}
+
+.btn-add-criteria:hover {
+  background-color: #3d3d9d; /* A darker shade of indigo for hover */
+}
+
+/* Styles for step 2 - Eligibility Criteria */
+.criteria-catalog {
+  background-color: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.5rem;
+}
+
+.criteria-section {
+  padding: 1rem;
+}
+
+.criteria-section-title {
+  color: #1f2937;
+  font-weight: 600;
+  font-size: 0.875rem;
+  margin-bottom: 0.5rem;
+}
+
+.criteria-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem;
+  border-radius: 0.25rem;
+  font-size: 0.875rem;
+}
+
+.criteria-item:hover {
+  background-color: #f9fafb;
+}
+
+.add-btn {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #dbeafe;
+  color: #2563eb;
+  font-weight: bold;
+  border: none;
+  cursor: pointer;
+}
+
+.check-btn {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #dbeafe;
+  color: #2563eb;
+  border: none;
+  cursor: pointer;
+}
+
+.add-field-btn {
+  width: 100%;
+  padding: 0.5rem;
+  border: 1px solid #2563eb;
+  background-color: white;
+  color: #2563eb;
+  border-radius: 0.375rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.add-field-btn:hover {
+  background-color: #eff6ff;
+}
+
+.selected-criteria {
+  background-color: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.5rem;
+}
+
+.criteria-header {
+  padding: 1rem;
+  border-bottom: 1px solid #e5e7eb;
+  font-weight: 500;
+}
+
+.criteria-card {
+  border: 1px solid #e5e7eb;
+  border-radius: 0.5rem;
+  margin-bottom: 1rem;
+  overflow: hidden;
+}
+
+.criteria-card-header {
+  background-color: #f9fafb;
+  padding: 0.75rem 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.criteria-card-title {
+  font-weight: 500;
+}
+
+.delete-btn {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #ef4444;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+.criteria-card-content {
+  padding: 1rem;
+}
+
+.criteria-type {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.criteria-type-label {
+  color: #6b7280;
+  font-size: 0.875rem;
+}
+
+.criteria-type-value {
+  font-weight: 500;
+  font-size: 0.875rem;
+}
+
+.required-checkbox {
+  display: flex;
+  align-items: center;
+}
+
+.required-checkbox input[type="checkbox"] {
+  appearance: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 2px solid #d1d5db;
+  border-radius: 0.25rem;
+  margin-right: 0.5rem;
+  position: relative;
+  cursor: pointer;
+}
+
+.required-checkbox input[type="checkbox"]:checked {
+  background-color: #22c55e;
+  border-color: #22c55e;
+}
+
+.required-checkbox input[type="checkbox"]:checked::before {
+  content: "✓";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: white;
+  font-size: 0.75rem;
+}
+
+.criteria-input-group {
+  margin-top: 1rem;
+}
+
+.criteria-input-label {
+  display: block;
+  font-size: 0.875rem;
+  color: #6b7280;
+  margin-bottom: 0.25rem;
+}
+
+.criteria-input {
+  width: 100%;
+  padding: 0.5rem;
+  border: 1px solid #d1d5db;
+  border-radius: 0.25rem;
+}
+
+/* Styles for phases */
+.phase-card {
+  position: relative;
+  border-radius: 0.375rem;
+  padding: 1rem;
+  color: white;
+}
+
+/* Phase 1 - dark blue */
+.phase-card:nth-of-type(1) {
+  background-color: #2a3f8f;
+}
+
+/* Phase 2 - medium blue */
+.phase-card:nth-of-type(2) {
+  background-color: #4c6ef5;
+}
+
+.phase-title {
+  font-weight: 600;
+  margin-bottom: 1rem;
+  padding-left: 1.5rem;
+}
+
+/* Numbered badge for phases */
+.phase-card::before {
+  content: attr(data-phase);
+  position: absolute;
+  top: -10px;
+  left: -10px;
+  width: 30px;
+  height: 30px;
+  background-color: white;
+  color: #1e40af;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 16px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* Steps of phases with blue border on the left */
+.step-container {
+  border-left: 4px solid #3b82f6;
+  background-color: #f1f7ff;
+  border-radius: 0.375rem;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+.step-title {
+  color: #3b82f6;
+  font-size: 0.875rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+.date-input-container {
+  position: relative;
+}
+
+.date-input {
+  width: 100%;
+  padding: 0.5rem;
+  padding-right: 2rem;
+  background-color: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.25rem;
+}
+
+.date-icon {
+  position: absolute;
+  right: 0.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #64748b;
+}
+
+/* Date labels */
+.date-label {
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.8);
+  margin-bottom: 0.25rem;
+}
+
+/* Styles for importance criteria */
+.importance-scale {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0.5rem 0;
+  margin-bottom: 1rem;
+}
+
+.radio-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.form-radio {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 2px solid #d1d5db;
+  border-radius: 50%;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+}
+
+.form-radio:checked {
+  border-color: #4646b3;
+  background-color: white;
+}
+
+.form-radio:checked::after {
+  content: "";
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background-color: #4646b3;
+  border-radius: 50%;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.form-radio:hover {
+  border-color: #4646b3;
+}
+
+/* Styles for the summary */
+.summary-section {
+  margin-bottom: 2rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.summary-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: #1e40af;
+  margin-bottom: 1rem;
+}
+
+.summary-grid {
+  display: grid;
+  grid-gap: 1rem;
+}
+
+.summary-container {
+  background-color: #f8fafc;
+  border-radius: 0.5rem;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+.summary-item {
+  background-color: #f8fafc;
+  border: 1px solid #93c5fd;
+  border-radius: 0.375rem;
+  padding: 0.75rem;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.summary-label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #6b7280;
+  margin-bottom: 0.25rem;
+}
+
+.summary-value {
+  display: block;
+  font-size: 0.95rem;
+  color: #1f2937;
+}
+
+.summary-description {
+  font-size: 0.95rem;
+  color: #4b5563;
+  margin-bottom: 1.5rem;
+  line-height: 1.5;
+}
+
+.summary-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.summary-table td {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.summary-criteria-item {
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.summary-logo {
+  width: 120px;
+  height: 120px;
+  border: 1px solid #93c5fd;
+  border-radius: 0.375rem;
+  padding: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #f8fafc;
+}
+
+.summary-logo img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.summary-multi-line {
+  background-color: #f8fafc;
+  border: 1px solid #93c5fd;
+  border-radius: 0.375rem;
+  padding: 1rem;
+  margin-top: 1rem;
+}
+
+.summary-tag {
+  display: inline-block;
+  background-color: #bfdbfe;
+  color: #1e40af;
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 0.25rem 0.5rem;
+  border-radius: 9999px;
+}
+
+/* Styles for the table in the phases section */
+.summary-multi-line table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.summary-multi-line th {
+  font-weight: 500;
+  text-align: left;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid #dbeafe;
+}
+
+.summary-multi-line td {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid #f1f5f9;
+  vertical-align: top;
+}
+
+.summary-multi-line tr:last-child td {
+  border-bottom: none;
+}
+
+/* General styles */
+.form-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: #1e40af;
+}
+
+.bg-light-blue {
+  background-color: #edf3f6;
+  min-height: 100vh;
+}
+
+/* Styles for importance badges */
+.importance-badge {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.importance-not {
+  background-color: #e5e7eb;
+  color: #4b5563;
+}
+
+.importance-slightly {
+  background-color: #dbeafe;
+  color: #1e40af;
+}
+
+.importance-moderately {
+  background-color: #bfdbfe;
+  color: #1e40af;
+}
+
+.importance-important {
+  background-color: #93c5fd;
+  color: #1e3a8a;
+}
+
+.importance-extremely {
+  background-color: #3b82f6;
+  color: #ffffff;
+}
+
+.checkbox-custom {
+  width: 24px;
+  height: 24px;
+  background-color: #4646b3; /* Blue color for unchecked */
+  border-radius: 50%;
+  border: 2px solid #4646b3;
+  transition: background-color 0.3s;
+  position: relative;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.checkbox-custom::before {
+  content: "+";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: white;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.checkbox-custom:checked {
+  background-color: #4caf50; /* Green color when checked */
+  border-color: #4caf50;
+}
+
+.checkbox-custom:checked::before {
+  content: "✓";
+  font-size: 14px;
+}
+
+/* Styles for button alignments at the bottom of the screen */
+.step-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem;
+  border-top: 1px solid #e5e7eb;
+}
+
+.step-footer-buttons {
+  display: flex;
+  gap: 1rem;
+}
+
+/* Style for the add criteria button inspired by the image */
+.criteria-add-button {
+  display: flex;
+  align-items: center;
+  background-color: #4646b3;
+  color: white;
+  border-radius: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  gap: 0.5rem;
+}
+
+.criteria-add-button:hover {
+  background-color: #3d3d9d;
+}
+
+/* Styles for Preview and Next buttons */
+.preview-button {
+  background-color: white;
+  color: #4646b3;
+  border: 1px solid #4646b3;
+  border-radius: 0.5rem;
+  padding: 0.75rem 2rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.preview-button:hover {
+  background-color: #f5f3ff;
+}
+
+.next-button {
+  background-color: #36a66c;
+  color: white;
+  border-radius: 0.5rem;
+  padding: 0.75rem 2rem;
+  font-weight: 500;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.next-button:hover {
+  background-color: #2f8f5d;
+}

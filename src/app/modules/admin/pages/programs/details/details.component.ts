@@ -61,7 +61,7 @@ export class DetailsComponent implements OnInit, AfterViewInit{
     programId: string = "";
     isLoadingParticipants: boolean = true;
     private _unsubscribeAll: Subject<any> = new Subject<any>();
-    skeletonArray = Array(10);  // Utilisé pour afficher 10 skeletons pendant le chargement
+    skeletonArray = Array(10);
     snapshot: ActivatedRouteSnapshot;
 
     constructor(
@@ -96,11 +96,11 @@ export class DetailsComponent implements OnInit, AfterViewInit{
                 takeUntil(this._unsubscribeAll),
                 switchMap(query =>
                     // Search
-                    this._programService.getProgramsParticipants(0, 10, 'creation_date', 'asc', query, this.programId),
+                    this._programService.getProgramsParticipants(this.programId, 0, 10, 'creation_date', 'asc', query),
                 ),
             )
             .subscribe();
-        this._programService.getProgramsParticipants(0, 10,'creation_date', 'asc', '', this.programId).subscribe(value => {
+        this._programService.getProgramsParticipants(this.programId, 0, 10,'creation_date', 'asc', '').subscribe(value => {
             this.participants$ = this._programService.participants$;
             console.log(value)
         })
@@ -108,35 +108,7 @@ export class DetailsComponent implements OnInit, AfterViewInit{
     }
 
     ngAfterViewInit(): void {
-        if (this._sort && this._paginator) {
-
-            // Set the initial sort
-            this._sort.sort({
-                id: 'company_name',
-                start: 'asc',
-                disableClear: true
-            });
-
-            this._changeDetectorRef.markForCheck();
-
-            this._sort.sortChange
-                .pipe(takeUntil(this._unsubscribeAll))
-                .subscribe(() => {
-                    // Reset back to the first page
-                    this._paginator.pageIndex = 1;
-                });
-            merge(this._sort.sortChange, this._paginator.page).pipe(
-                switchMap(() => {
-                    this.isLoading = true;
-
-                    return this._programService.getProgramsParticipants(this._paginator.pageIndex, this._paginator.pageSize, this._sort.active, this._sort.direction, '', this.programId);
-                }),
-                map(() => {
-                    //this.showFlashMessage('success');
-                    this.isLoading = false;
-                })
-            ).subscribe();
-        }
+        
 
     }
 
