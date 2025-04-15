@@ -795,8 +795,8 @@ export class CreateProgramComponent implements OnInit {
       }),
       
       assessmentCriteria: this.criteria.map(criterion => ({
-        title: criterion.title,
-        optionId: criterion.importanceId
+        optionId: criterion.importanceId,
+        description: criterion.title,
       })),
       
       phases: this.phases.map(phase => ({
@@ -828,13 +828,35 @@ export class CreateProgramComponent implements OnInit {
 
   // Functions to display success/error messages
   showSuccessMessage(): void {
-    // Implement according to the notification system used in the application
-    alert('Program created successfully!');
+    // Create a lightweight success notification
+    const successMessageElement = document.createElement('div');
+    successMessageElement.textContent = 'Les critères ont été sauvegardés avec succès.';
+    successMessageElement.style.cssText = 'position: fixed; top: 20px; right: 20px; background-color: #4CAF50; color: white; padding: 16px; border-radius: 4px; z-index: 1000; box-shadow: 0 2px 4px rgba(0,0,0,0.2);';
+    
+    document.body.appendChild(successMessageElement);
+    
+    // Remove the message after 3 seconds
+    setTimeout(() => {
+      if (document.body.contains(successMessageElement)) {
+        document.body.removeChild(successMessageElement);
+      }
+    }, 3000);
   }
 
   showErrorMessage(message: string): void {
-    // Implement according to the notification system used in the application
-    alert(`Error: ${message}`);
+    // Create a lightweight error notification
+    const errorMessageElement = document.createElement('div');
+    errorMessageElement.textContent = message || 'Une erreur est survenue.';
+    errorMessageElement.style.cssText = 'position: fixed; top: 20px; right: 20px; background-color: #F44336; color: white; padding: 16px; border-radius: 4px; z-index: 1000; box-shadow: 0 2px 4px rgba(0,0,0,0.2);';
+    
+    document.body.appendChild(errorMessageElement);
+    
+    // Remove the message after 5 seconds
+    setTimeout(() => {
+      if (document.body.contains(errorMessageElement)) {
+        document.body.removeChild(errorMessageElement);
+      }
+    }, 5000);
   }
 
   /**
@@ -1154,6 +1176,38 @@ export class CreateProgramComponent implements OnInit {
       this.fieldConfigurations[fieldId] = {};
     }
     this.fieldConfigurations[fieldId].isRequired = isRequired;
+  }
+
+  /**
+   * Save assessment criteria to the assessmentCriteriaFormGroup
+   * This method checks that each criterion has a valid title and importance
+   * and saves them in the format the system expects.
+   */
+  saveAssessmentCriteria(): void {
+    // Validate each criterion
+    const isValid = this.criteria.every(criterion => 
+      criterion.title && criterion.title.trim() !== '' && 
+      criterion.importanceId && criterion.importanceId.trim() !== ''
+    );
+
+    if (!isValid) {
+      this.showErrorMessage('Tous les critères doivent avoir un titre et un niveau d\'importance.');
+      return;
+    }
+
+    // Format criteria according to the expected format: { optionId, description }
+    const formattedCriteria = this.criteria.map(criterion => ({
+      optionId: criterion.importanceId,
+      description: criterion.title
+    }));
+
+    // Save to the form group
+    this.assessmentCriteriaFormGroup.patchValue({
+      evaluationCriteria: formattedCriteria
+    });
+
+    // Provide user feedback
+    this.showSuccessMessage();
   }
 
 }

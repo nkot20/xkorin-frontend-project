@@ -1,4 +1,4 @@
-<div class="bg-light-blue w-full">
+<div class="bg-light-blue w-full bg-blue-50">
   <!-- Breadcrumbs -->
   <div class="p-4 bg-white border-b">
     <div class="flex items-center text-sm text-gray-600">
@@ -7,7 +7,7 @@
       <a href="#" class="hover:text-primary">Programs list</a>
       <span class="mx-2">›</span>
       <span class="font-medium">Create program form</span>
-    </div>
+    </div>  
   </div>
 
   <!-- Stepper Header -->
@@ -342,8 +342,10 @@
           </div>
           
           <div class="mb-4">
-            <label class="block text-sm font-medium text-gray-700 mb-1">Titre du critère</label>
-            <input type="text" class="w-full p-2 border rounded-lg" [(ngModel)]="criterion.title">
+            <mat-form-field appearance="outline" class="w-full">
+              <mat-label>Titre du critère</mat-label>
+              <input matInput [value]="criterion.title" (input)="criterion.title = $event.target.value" class="p-2">
+            </mat-form-field>
           </div>
 
           <div>
@@ -381,7 +383,7 @@
         <div class="flex justify-end mb-6">
           <div class="flex space-x-4">
             <button class="btn-secondary" (click)="onCancel()">Cancel</button>
-            <button type="button" class="btn-primary">Save</button>
+            <button type="button" class="btn-primary" (click)="saveAssessmentCriteria()">Save</button>
           </div>
         </div>
         
@@ -516,7 +518,7 @@
         <h2 class="form-title">STEP 5 : Summary</h2>
       </div>
 
-      <div class="p-6 bg-blue-50">
+      <div class="p-6 bg-white-50">
         <!-- Synthetic view of the program -->
         <div class="mb-8 max-w-5xl mx-auto">
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
