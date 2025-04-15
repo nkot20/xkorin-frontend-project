@@ -56,6 +56,17 @@ export const defaultNavigation: FuseNavigationItem[] = [
         },
         // role : UserRoles.COMPANY_ADMIN
     },
+    {
+        id: 'program institution',
+        title: 'Programs Institution',
+        type: 'basic',
+        icon: 'heroicons_outline:document',
+        link: '/programs/list',
+        classes: {
+            wrapper: 'text-white hover:bg-white/10 nav-item-active:bg-white ',
+        },
+        // role : UserRoles.COMPANY_ADMIN
+    },
     // {
     //     id: 'assessments',
     //     title: 'Assessments',

@@ -7,4 +7,5 @@ export interface Exam {
     createdAt?: Date;
     audited: boolean;
     status: string;
+    progress?: number;
 }

@@ -9,23 +9,27 @@ import {
     tap,
 } from 'rxjs';
 import { environment } from 'environments/environment';
+import { Program } from './program-sme.types';
+import { EligibilityCriteria } from '../eligibility-criteria/eligibility-criteria.types';
+import { AssessmentCriteria } from '../assessment-criteria/assessment-criteria.types';
+import { Phase } from '../phase/phase.types';
 
-export interface Program {
-    id: string;
-    name: string;
-    status: string;
-    acronym: string;
-    description: string;
-    numberOfParticipants: number;
-    amount: number;
-    endDate: string;
-    logoProgram?: string;
-    sectors?: string[]; // Ajouté pour compatibilité avec l'interface existante
+export interface ProgramDetails {
+    program: Program;
+    eligibilityCriteria: EligibilityCriteria[];
+    assessmentCriteria: AssessmentCriteria[];
+    phases: Phase[];
+    imprints: any[];
+    institution: any;
+    targetInstitution: any;
 }
 
+// program-sme.service.ts
 export interface ProgramState {
     programs: Program[];
-    loading: boolean;
+    programDetails: ProgramDetails | null;
+    listLoading: boolean; // ← Changé
+    detailsLoading: boolean; // ← Nouveau
     error: string | null;
 }
 
@@ -38,7 +42,9 @@ export class ProgramSmeService {
     // État initial
     private initialState: ProgramState = {
         programs: [],
-        loading: false,
+        programDetails: null,
+        listLoading: false,
+        detailsLoading: false,
         error: null,
     };
 
@@ -53,25 +59,59 @@ export class ProgramSmeService {
     // Récupérer les programmes ouverts
     getOpenPrograms(): void {
         // Mettre à jour l'état loading
-        this.updateState({ loading: true });
+        this.updateState({ listLoading: true });
 
         this.http
             .get<Program[]>(`${this.apiUrl}program/open-programs`)
             .pipe(
                 tap((programs) => {
-                    this.updateState({ programs, loading: false, error: null });
+                    this.updateState({
+                        programs,
+                        listLoading: false,
+                        error: null,
+                    });
                 }),
                 catchError((error) => {
                     console.error('Error fetching programs:', error);
                     this.updateState({
                         error: 'Failed to load programs',
-                        loading: false,
+                        listLoading: false,
                     });
                     return of([]);
                 }),
                 finalize(() => {
                     // Garantir que loading est terminé même en cas d'erreur
-                    this.updateState({ loading: false });
+                    this.updateState({ listLoading: false });
+                })
+            )
+            .subscribe();
+    }
+
+    // Récupérer les détails d'un programme spécifique
+    getProgramDetails(programId: string): void {
+        // Réinitialiser les détails et activer le chargement
+        this.updateState({ programDetails: null, detailsLoading: true });
+
+        this.http
+            .get<ProgramDetails>(`${this.apiUrl}program/details/${programId}`)
+            .pipe(
+                tap((programDetails) => {
+                    this.updateState({
+                        programDetails,
+                        detailsLoading: false,
+                        error: null,
+                    });
+                }),
+                catchError((error) => {
+                    console.error('Error fetching program details:', error);
+                    this.updateState({
+                        error: 'Failed to load program details',
+                        detailsLoading: false,
+                    });
+                    return of(null);
+                }),
+                finalize(() => {
+                    this.updateState({ detailsLoading: false });
                 })
             )
             .subscribe();
@@ -85,3 +125,5 @@ export class ProgramSmeService {
         });
     }
 }
+
+export { Program };

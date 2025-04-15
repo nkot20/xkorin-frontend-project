@@ -6,10 +6,9 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
-import { RouterModule } from '@angular/router';
+import { Route, Router, RouterModule } from '@angular/router';
 import { Observable } from 'rxjs';
 import {
-    Program,
     ProgramSmeService,
     ProgramState,
 } from 'app/core/program-sme/program-sme.service';
@@ -37,7 +36,10 @@ export class ProgramListComponent implements OnInit {
 
     programState$: Observable<ProgramState>;
 
-    constructor(private programService: ProgramSmeService) {
+    constructor(
+        private programService: ProgramSmeService,
+        private router: Router
+    ) {
         this.programState$ = this.programService.programState$;
     }
 
@@ -45,11 +47,16 @@ export class ProgramListComponent implements OnInit {
         // Charger les programmes ouverts au démarrage
         this.programService.getOpenPrograms();
     }
-
-    openApplicationModal(program: Program): void {
-        console.log('Opening application form for program:', program);
-        // Implémenter la logique pour ouvrir le modal
+    // Méthode pour naviguer vers la page de détail du programme
+    goToProgramDetail(programId: string): void {
+        console.log('ID du programme:', programId);
+        this.router.navigate(['program/detail', programId]);
     }
+
+    // openApplicationModal(program: Program): void {
+    //     console.log('Opening application form for program:', program);
+    //     // Implémenter la logique pour ouvrir le modal
+    // }
 
     // Méthode pour formater la date
     formatDate(dateString: string): string {

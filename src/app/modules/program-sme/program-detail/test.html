@@ -1,0 +1,1242 @@
+<div class="min-h-screen bg-gray-50">
+    <!-- Breadcrumb and navigation -->
+    <!-- <div class="bg-white border-b border-gray-200">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex items-center gap-2 text-sm">
+                <button
+                    (click)="goBack()"
+                    class="flex items-center gap-1 text-gray-600 hover:text-xkorin-blue"
+                >
+                    <mat-icon class="text-lg">arrow_back</mat-icon>
+                </button>
+                <span class="text-gray-400">/</span>
+                <a
+                    routerLink="/dashboard"
+                    class="text-gray-600 hover:text-xkorin-blue"
+                    >Dashboard</a
+                >
+                <span class="text-gray-400">/</span>
+                <a
+                    routerLink="/program/list"
+                    class="text-gray-600 hover:text-xkorin-blue"
+                    >Programs list</a
+                >
+                <span class="text-gray-400">/</span>
+                <span class="text-xkorin-blue">
+                    <ng-container
+                        *ngIf="!loading && programDetails; else loadingTitle"
+                    >
+                        {{ programDetails.program.name }}
+                    </ng-container>
+                    <ng-template #loadingTitle>
+                        <div
+                            class="h-4 w-24 bg-gray-200 animate-pulse rounded"
+                        ></div>
+                    </ng-template>
+                </span>
+            </div>
+        </div>
+    </div> -->
+
+    <!-- Error message -->
+    <div
+        *ngIf="error"
+        class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mx-auto my-4 max-w-full"
+    >
+        <p>{{ error }}</p>
+    </div>
+
+    <div class="p-4">
+        <!-- Carte 1: En-tête du programme (pleine largeur) -->
+        <div class="max-w-full mx-auto mb-6">
+            <div
+                class="bg-white rounded-lg shadow-sm border border-gray-100 p-4"
+            >
+                <div class="flex justify-between items-center">
+                    <!-- Logo et titre -->
+                    <div class="flex items-center gap-4">
+                        <div
+                            class="w-14 h-14 bg-white border border-gray-200 rounded-lg p-2 flex items-center justify-center"
+                        >
+                            <ng-container
+                                *ngIf="
+                                    !loading &&
+                                        programDetails?.institution
+                                            ?.customization?.logo;
+                                    else defaultLogo
+                                "
+                            >
+                                <img
+                                    [src]="
+                                        programDetails.institution.customization
+                                            .logo
+                                    "
+                                    [alt]="programDetails.institution.name"
+                                    class="w-full h-full object-contain"
+                                />
+                            </ng-container>
+                            <ng-template #defaultLogo>
+                                <div
+                                    *ngIf="loading"
+                                    class="w-full h-full bg-gray-200 animate-pulse rounded"
+                                ></div>
+                                <img
+                                    *ngIf="!loading"
+                                    src="assets/unep-logo.png"
+                                    alt="Default Logo"
+                                    class="w-full h-full object-contain"
+                                />
+                            </ng-template>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h1 class="text-xl font-bold text-xkorin-blue">
+                                    <ng-container
+                                        *ngIf="
+                                            !loading && programDetails;
+                                            else loadingProgramName
+                                        "
+                                    >
+                                        {{ programDetails.program.name }}
+                                    </ng-container>
+                                    <ng-template #loadingProgramName>
+                                        <div
+                                            class="h-6 w-48 bg-gray-200 animate-pulse rounded"
+                                        ></div>
+                                    </ng-template>
+                                </h1>
+                                <span
+                                    class="px-2 py-1 bg-blue-100 text-blue-800 rounded text-sm"
+                                >
+                                    <ng-container
+                                        *ngIf="
+                                            !loading && programDetails;
+                                            else loadingAcronym
+                                        "
+                                    >
+                                        {{ programDetails.program.acronym }}
+                                    </ng-container>
+                                    <ng-template #loadingAcronym>
+                                        <div
+                                            class="h-4 w-12 bg-gray-200 animate-pulse rounded"
+                                        ></div>
+                                    </ng-template>
+                                </span>
+                            </div>
+                            <p class="text-gray-600 text-sm">
+                                <ng-container
+                                    *ngIf="
+                                        !loading && programDetails?.institution;
+                                        else loadingInstitution
+                                    "
+                                >
+                                    {{ programDetails.institution.name }}
+                                </ng-container>
+                                <ng-template #loadingInstitution>
+                                    <div
+                                        class="h-4 w-36 bg-gray-200 animate-pulse rounded"
+                                    ></div>
+                                </ng-template>
+                            </p>
+
+                            <!-- Informations supplémentaires à côté du titre -->
+                            <div class="flex flex-wrap gap-6 mt-2">
+                                <div class="flex items-center gap-2">
+                                    <mat-icon class="text-gray-400 text-sm"
+                                        >calendar_today</mat-icon
+                                    >
+                                    <span class="text-sm text-gray-600">
+                                        <ng-container
+                                            *ngIf="
+                                                !loading && programDetails;
+                                                else loadingDeadline
+                                            "
+                                        >
+                                            Deadline: {{ formatDate(
+                                            programDetails.program .endDate ) }}
+                                        </ng-container>
+                                        <ng-template #loadingDeadline>
+                                            <div
+                                                class="h-4 w-24 bg-gray-200 animate-pulse rounded"
+                                            ></div>
+                                        </ng-template>
+                                    </span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <mat-icon class="text-gray-400 text-sm"
+                                        >account_balance_wallet</mat-icon
+                                    >
+                                    <span class="text-sm text-gray-600">
+                                        <ng-container
+                                            *ngIf="
+                                                !loading && programDetails;
+                                                else loadingFinancing
+                                            "
+                                        >
+                                            Financing: {{
+                                            programDetails.program.amount |
+                                            number }} CFA
+                                        </ng-container>
+                                        <ng-template #loadingFinancing>
+                                            <div
+                                                class="h-4 w-28 bg-gray-200 animate-pulse rounded"
+                                            ></div>
+                                        </ng-template>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Statut et bouton -->
+                    <div class="flex flex-col items-end gap-3">
+                        <span
+                            class="px-3 py-1 bg-green-100 text-xkorin-green rounded-full text-sm"
+                        >
+                            <ng-container
+                                *ngIf="
+                                    !loading && programDetails;
+                                    else loadingStatus
+                                "
+                            >
+                                {{ programDetails.program.status }}
+                            </ng-container>
+                            <ng-template #loadingStatus>
+                                <div
+                                    class="h-4 w-16 bg-gray-200 animate-pulse rounded"
+                                ></div>
+                            </ng-template>
+                        </span>
+                        <div class="flex items-center gap-2 text-amber-600">
+                            <mat-icon class="text-sm">schedule</mat-icon>
+                            <span class="text-sm">
+                                <ng-container
+                                    *ngIf="
+                                        !loading && programDetails;
+                                        else loadingDate
+                                    "
+                                >
+                                    Deadline: {{ formatDate(
+                                    programDetails.program.endDate ) }}
+                                </ng-container>
+                                <ng-template #loadingDate>
+                                    <div
+                                        class="h-4 w-24 bg-gray-200 animate-pulse rounded"
+                                    ></div>
+                                </ng-template>
+                            </span>
+                        </div>
+                        <button
+                            (click)="applyNow()"
+                            class="px-5 py-2 bg-xkorin-green text-white rounded-lg text-sm font-medium hover:bg-opacity-90 transition-colors flex items-center gap-2"
+                            [disabled]="loading"
+                        >
+                            <mat-icon class="text-sm">check_circle</mat-icon>
+                            Apply Now
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Conteneur pour les cartes 2 et 3 (côte à côte en desktop, empilées en mobile) -->
+        <div class="max-w-full mx-auto flex flex-col lg:flex-row gap-6">
+            <!-- Carte 2: Contenu principal avec onglets -->
+            <div class="w-full lg:w-3/4">
+                <div
+                    class="bg-white rounded-lg shadow-sm border border-gray-100"
+                >
+                    <!-- Onglets -->
+                    <div class="border-b border-gray-200">
+                        <div class="flex">
+                            <button
+                                (click)="activeTab = 0"
+                                class="px-4 py-3 text-base border-b-2 relative"
+                                [ngClass]="
+                                    activeTab === 0
+                                        ? 'border-xkorin-blue text-xkorin-blue'
+                                        : 'border-transparent text-gray-600'
+                                "
+                            >
+                                General Information
+                            </button>
+                            <button
+                                (click)="activeTab = 1"
+                                class="px-4 py-3 text-base border-b-2 relative"
+                                [ngClass]="
+                                    activeTab === 1
+                                        ? 'border-xkorin-blue text-xkorin-blue'
+                                        : 'border-transparent text-gray-600'
+                                "
+                            >
+                                Criteria
+                            </button>
+                            <button
+                                (click)="activeTab = 2"
+                                class="px-4 py-3 text-base border-b-2 relative"
+                                [ngClass]="
+                                    activeTab === 2
+                                        ? 'border-xkorin-blue text-xkorin-blue'
+                                        : 'border-transparent text-gray-600'
+                                "
+                            >
+                                Program Phases
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Contenu des onglets -->
+                    <div class="p-6">
+                        <!-- General Information Tab -->
+                        <div *ngIf="activeTab === 0">
+                            <!-- Skeletons for loading state -->
+                            <ng-container *ngIf="loading">
+                                <div class="mb-8">
+                                    <div class="flex items-center gap-2 mb-4">
+                                        <div
+                                            class="w-6 h-6 bg-gray-200 animate-pulse rounded-full"
+                                        ></div>
+                                        <div
+                                            class="h-6 w-48 bg-gray-200 animate-pulse rounded"
+                                        ></div>
+                                    </div>
+                                    <div class="space-y-2">
+                                        <div
+                                            class="h-4 w-full bg-gray-200 animate-pulse rounded"
+                                        ></div>
+                                        <div
+                                            class="h-4 w-full bg-gray-200 animate-pulse rounded"
+                                        ></div>
+                                        <div
+                                            class="h-4 w-3/4 bg-gray-200 animate-pulse rounded"
+                                        ></div>
+                                    </div>
+                                </div>
+
+                                <div class="mb-8">
+                                    <div class="flex items-center gap-2 mb-4">
+                                        <div
+                                            class="w-6 h-6 bg-gray-200 animate-pulse rounded-full"
+                                        ></div>
+                                        <div
+                                            class="h-6 w-36 bg-gray-200 animate-pulse rounded"
+                                        ></div>
+                                    </div>
+                                    <div class="space-y-2">
+                                        <div
+                                            class="h-4 w-full bg-gray-200 animate-pulse rounded"
+                                        ></div>
+                                        <div
+                                            class="h-4 w-full bg-gray-200 animate-pulse rounded"
+                                        ></div>
+                                        <div
+                                            class="h-4 w-1/2 bg-gray-200 animate-pulse rounded"
+                                        ></div>
+                                    </div>
+                                </div>
+
+                                <div class="mb-8">
+                                    <div class="flex items-center gap-2 mb-4">
+                                        <div
+                                            class="w-6 h-6 bg-gray-200 animate-pulse rounded-full"
+                                        ></div>
+                                        <div
+                                            class="h-6 w-40 bg-gray-200 animate-pulse rounded"
+                                        ></div>
+                                    </div>
+                                    <div class="space-y-3">
+                                        <div class="flex items-start gap-2">
+                                            <div
+                                                class="w-5 h-5 mt-1 bg-gray-200 animate-pulse rounded-full"
+                                            ></div>
+                                            <div
+                                                class="h-4 w-full bg-gray-200 animate-pulse rounded"
+                                            ></div>
+                                        </div>
+                                        <div class="flex items-start gap-2">
+                                            <div
+                                                class="w-5 h-5 mt-1 bg-gray-200 animate-pulse rounded-full"
+                                            ></div>
+                                            <div
+                                                class="h-4 w-full bg-gray-200 animate-pulse rounded"
+                                            ></div>
+                                        </div>
+                                        <div class="flex items-start gap-2">
+                                            <div
+                                                class="w-5 h-5 mt-1 bg-gray-200 animate-pulse rounded-full"
+                                            ></div>
+                                            <div
+                                                class="h-4 w-3/4 bg-gray-200 animate-pulse rounded"
+                                            ></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </ng-container>
+
+                            <!-- Real content when loaded -->
+                            <ng-container *ngIf="!loading && programDetails">
+                                <!-- Program description -->
+                                <div class="mb-8">
+                                    <h2
+                                        class="flex items-center gap-2 text-lg font-semibold text-xkorin-blue mb-4"
+                                    >
+                                        <mat-icon>description</mat-icon>
+                                        Program description
+                                    </h2>
+                                    <p class="text-gray-600">
+                                        {{ programDetails.program.description }}
+                                    </p>
+                                </div>
+
+                                <!-- General Objective -->
+                                <div class="mb-8">
+                                    <h2
+                                        class="flex items-center gap-2 text-lg font-semibold text-xkorin-blue mb-4"
+                                    >
+                                        <mat-icon>track_changes</mat-icon>
+                                        General Objective
+                                    </h2>
+                                    <p class="text-gray-600">
+                                        {{ programDetails.program
+                                        .generalObjectives }}
+                                    </p>
+                                </div>
+
+                                <!-- Specific Objective -->
+                                <div class="mb-8">
+                                    <h2
+                                        class="flex items-center gap-2 text-lg font-semibold text-xkorin-blue mb-4"
+                                    >
+                                        <mat-icon>list</mat-icon>
+                                        Specific Objective
+                                    </h2>
+                                    <ul class="space-y-2">
+                                        <li
+                                            *ngFor="
+                                            let objective of programDetails.program.specificObjectives
+                                        "
+                                            class="flex items-start gap-2"
+                                        >
+                                            <mat-icon
+                                                class="text-xkorin-blue text-base"
+                                                >check</mat-icon
+                                            >
+                                            <span class="text-gray-600"
+                                                >{{ objective }}</span
+                                            >
+                                        </li>
+                                    </ul>
+                                </div>
+
+                                <!-- Imprints as sectors -->
+                                <div class="mb-8">
+                                    <h2
+                                        class="flex items-center gap-2 text-lg font-semibold text-xkorin-blue mb-4"
+                                    >
+                                        <mat-icon>business</mat-icon>
+                                        Program Imprints
+                                    </h2>
+                                    <div class="flex flex-wrap gap-2">
+                                        <span
+                                            *ngFor="
+                                                let imprint of programDetails.imprints
+                                            "
+                                            class="px-3 py-1 bg-[#E8F5E9] text-[#1B5E20] rounded-md text-sm"
+                                            [style.background-color]="
+                                                imprint.color
+                                                    ? imprint.color + '20'
+                                                    : '#E8F5E9'
+                                            "
+                                            [style.color]="
+                                                imprint.color || '#1B5E20'
+                                            "
+                                        >
+                                            {{ imprint.name }}
+                                        </span>
+                                    </div>
+                                </div>
+                            </ng-container>
+                        </div>
+
+                        <!-- Criteria Tab -->
+                        <div *ngIf="activeTab === 1" class="w-full">
+                            <!-- Skeletons for loading state -->
+                            <ng-container *ngIf="loading">
+                                <div class="mb-8 w-full">
+                                    <div class="flex items-center gap-2 mb-4">
+                                        <div
+                                            class="w-6 h-6 bg-gray-200 animate-pulse rounded-full"
+                                        ></div>
+                                        <div
+                                            class="h-6 w-64 bg-gray-200 animate-pulse rounded"
+                                        ></div>
+                                    </div>
+                                    <div class="space-y-3">
+                                        <div class="flex items-start gap-2">
+                                            <div
+                                                class="w-5 h-5 mt-1 bg-gray-200 animate-pulse rounded-full shrink-0"
+                                            ></div>
+                                            <div
+                                                class="h-4 w-full bg-gray-200 animate-pulse rounded"
+                                            ></div>
+                                        </div>
+                                        <div class="flex items-start gap-2">
+                                            <div
+                                                class="w-5 h-5 mt-1 bg-gray-200 animate-pulse rounded-full shrink-0"
+                                            ></div>
+                                            <div
+                                                class="h-4 w-full bg-gray-200 animate-pulse rounded"
+                                            ></div>
+                                        </div>
+                                        <div class="flex items-start gap-2">
+                                            <div
+                                                class="w-5 h-5 mt-1 bg-gray-200 animate-pulse rounded-full shrink-0"
+                                            ></div>
+                                            <div
+                                                class="h-4 w-full bg-gray-200 animate-pulse rounded"
+                                            ></div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="mb-8 w-full">
+                                    <div class="flex items-center gap-2 mb-4">
+                                        <div
+                                            class="w-6 h-6 bg-gray-200 animate-pulse rounded-full"
+                                        ></div>
+                                        <div
+                                            class="h-6 w-64 bg-gray-200 animate-pulse rounded"
+                                        ></div>
+                                    </div>
+                                    <div class="space-y-3">
+                                        <div class="flex items-start gap-2">
+                                            <div
+                                                class="w-5 h-5 mt-1 bg-gray-200 animate-pulse rounded-full shrink-0"
+                                            ></div>
+                                            <div
+                                                class="h-4 w-full bg-gray-200 animate-pulse rounded"
+                                            ></div>
+                                        </div>
+                                        <div class="flex items-start gap-2">
+                                            <div
+                                                class="w-5 h-5 mt-1 bg-gray-200 animate-pulse rounded-full shrink-0"
+                                            ></div>
+                                            <div
+                                                class="h-4 w-full bg-gray-200 animate-pulse rounded"
+                                            ></div>
+                                        </div>
+                                        <div class="flex items-start gap-2">
+                                            <div
+                                                class="w-5 h-5 mt-1 bg-gray-200 animate-pulse rounded-full shrink-0"
+                                            ></div>
+                                            <div
+                                                class="h-4 w-full bg-gray-200 animate-pulse rounded"
+                                            ></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </ng-container>
+
+                            <!-- Real content when loaded -->
+                            <ng-container *ngIf="!loading && programDetails">
+                                <!-- Eligibility Criteria -->
+                                <div class="mb-8 w-full">
+                                    <h2
+                                        class="flex items-center gap-2 text-lg font-semibold text-xkorin-blue mb-4 w-full"
+                                    >
+                                        <mat-icon>fact_check</mat-icon>
+                                        Eligibility Criteria (Application phase)
+                                    </h2>
+                                    <div class="w-full">
+                                        <ul class="space-y-2 w-full">
+                                            <li
+                                                *ngFor="
+                                                    let criteria of programDetails.eligibilityCriteria
+                                                "
+                                                class="flex items-start gap-2 w-full"
+                                            >
+                                                <mat-icon
+                                                    class="text-xkorin-blue text-base shrink-0"
+                                                    >check</mat-icon
+                                                >
+                                                <span
+                                                    class="text-gray-600 flex-1 w-full"
+                                                >
+                                                    {{ criteria.name }}: {{
+                                                    criteria.description }}
+                                                </span>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+
+                                <!-- Assessment Criteria -->
+                                <div class="mb-8 w-full">
+                                    <h2
+                                        class="flex items-center gap-2 text-lg font-semibold text-xkorin-blue mb-4 w-full"
+                                    >
+                                        <mat-icon>stars</mat-icon>
+                                        Assessment Criteria (Selection phase)
+                                    </h2>
+                                    <div class="w-full">
+                                        <ul class="space-y-2 w-full">
+                                            <li
+                                                *ngFor="
+                                                    let criteria of programDetails.assessmentCriteria
+                                                "
+                                                class="flex items-start gap-2 w-full"
+                                            >
+                                                <mat-icon
+                                                    class="text-xkorin-blue text-base shrink-0"
+                                                    >check</mat-icon
+                                                >
+                                                <span
+                                                    class="text-gray-600 flex-1 w-full"
+                                                >
+                                                    {{ criteria.description }}
+                                                    (Scoring: {{
+                                                    criteria.optionId.value }} -
+                                                    {{ criteria.optionId.fr }})
+                                                </span>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </ng-container>
+                        </div>
+
+                        <!-- Program Phases Tab -->
+                        <div *ngIf="activeTab === 2">
+                            <!-- Skeletons for loading state -->
+                            <ng-container *ngIf="loading">
+                                <div class="relative">
+                                    <div
+                                        class="absolute left-6 top-0 bottom-0 w-0.5 bg-gray-200"
+                                    ></div>
+                                    <div class="space-y-8">
+                                        <div
+                                            class="relative"
+                                            *ngFor="let i of [1, 2, 3, 4]"
+                                        >
+                                            <div
+                                                class="flex items-center gap-4 mb-4"
+                                            >
+                                                <div
+                                                    class="w-12 h-12 rounded-full bg-gray-200 animate-pulse z-10"
+                                                ></div>
+                                                <div class="flex-1">
+                                                    <div
+                                                        class="flex items-center justify-between"
+                                                    >
+                                                        <div
+                                                            class="h-6 w-36 bg-gray-200 animate-pulse rounded"
+                                                        ></div>
+                                                        <div
+                                                            class="h-5 w-24 bg-gray-200 animate-pulse rounded-full"
+                                                        ></div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div
+                                                class="ml-16 space-y-4"
+                                                *ngIf="i === 1"
+                                            >
+                                                <div
+                                                    class="p-4 border border-gray-200 rounded-lg"
+                                                >
+                                                    <div
+                                                        class="flex items-center justify-between mb-2"
+                                                    >
+                                                        <div
+                                                            class="h-5 w-32 bg-gray-200 animate-pulse rounded"
+                                                        ></div>
+                                                        <div
+                                                            class="h-5 w-20 bg-gray-200 animate-pulse rounded-full"
+                                                        ></div>
+                                                    </div>
+                                                    <div
+                                                        class="h-4 w-full bg-gray-200 animate-pulse rounded mt-2"
+                                                    ></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </ng-container>
+
+                            <!-- Real content when loaded -->
+                            <ng-container *ngIf="!loading && programDetails">
+                                <!-- Timeline -->
+                                <div class="relative">
+                                    <!-- Progress line -->
+                                    <div
+                                        class="absolute left-6 top-0 bottom-0 w-0.5 bg-gray-200"
+                                    ></div>
+                                    <div class="space-y-8">
+                                        <!-- Phase 1: Application -->
+                                        <div class="relative">
+                                            <div
+                                                class="flex items-center gap-4 mb-4"
+                                            >
+                                                <div
+                                                    class="w-12 h-12 rounded-full bg-blue-100 text-xkorin-blue flex items-center justify-center z-10"
+                                                >
+                                                    <mat-icon
+                                                        >edit_note</mat-icon
+                                                    >
+                                                </div>
+                                                <div class="flex-1">
+                                                    <div
+                                                        class="flex items-center justify-between"
+                                                    >
+                                                        <h3
+                                                            class="text-lg font-medium text-xkorin-blue"
+                                                        >
+                                                            Application Phase
+                                                        </h3>
+                                                        <span
+                                                            class="px-3 py-1 rounded-full text-sm"
+                                                            [ngClass]="
+                                                                isPastDate(
+                                                                    programDetails
+                                                                        .program
+                                                                        .applicationEndDate
+                                                                )
+                                                                    ? 'bg-gray-100 text-gray-600'
+                                                                    : 'bg-blue-100 text-blue-800'
+                                                            "
+                                                        >
+                                                            {{ isPastDate(
+                                                            programDetails
+                                                            .program
+                                                            .applicationEndDate
+                                                            ) ? "Closed" :
+                                                            "Active" }}
+                                                        </span>
+                                                    </div>
+                                                    <p
+                                                        class="text-sm text-gray-500"
+                                                    >
+                                                        {{ formatDate(
+                                                        programDetails .program
+                                                        .startDate ) }} - {{
+                                                        formatDate(
+                                                        programDetails .program
+                                                        .applicationEndDate ) }}
+                                                    </p>
+                                                </div>
+                                            </div>
+
+                                            <!-- Current application step -->
+                                            <div
+                                                class="ml-16 space-y-4"
+                                                *ngIf="
+                                                    !isPastDate(
+                                                        programDetails.program
+                                                            .applicationEndDate
+                                                    )
+                                                "
+                                            >
+                                                <div
+                                                    class="p-4 border border-blue-200 rounded-lg bg-blue-50"
+                                                >
+                                                    <div
+                                                        class="flex items-center justify-between mb-2"
+                                                    >
+                                                        <h4
+                                                            class="font-medium text-xkorin-blue"
+                                                        >
+                                                            Submit your
+                                                            application
+                                                        </h4>
+                                                        <span
+                                                            class="px-2 py-0.5 bg-blue-100 text-blue-800 rounded-full text-xs"
+                                                            >Current Step</span
+                                                        >
+                                                    </div>
+                                                    <p
+                                                        class="text-sm text-gray-600"
+                                                    >
+                                                        Complete and submit the
+                                                        application form with
+                                                        all required documents
+                                                        before the deadline.
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Phase 2: Pre-Selection -->
+                                        <div class="relative">
+                                            <div
+                                                class="flex items-center gap-4 mb-4"
+                                            >
+                                                <div
+                                                    class="w-12 h-12 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center z-10"
+                                                >
+                                                    <mat-icon
+                                                        >filter_list</mat-icon
+                                                    >
+                                                </div>
+                                                <div class="flex-1">
+                                                    <div
+                                                        class="flex items-center justify-between"
+                                                    >
+                                                        <h3
+                                                            class="text-lg font-medium text-gray-700"
+                                                        >
+                                                            Pre-Selection Phase
+                                                        </h3>
+                                                        <span
+                                                            class="px-3 py-1 rounded-full text-sm"
+                                                            [ngClass]="
+                                                                isActivePhase(
+                                                                    programDetails
+                                                                        .program
+                                                                        .applicationEndDate,
+                                                                    programDetails
+                                                                        .program
+                                                                        .preSelectionEndDate
+                                                                )
+                                                                    ? 'bg-amber-100 text-amber-800'
+                                                                    : 'bg-gray-100 text-gray-600'
+                                                            "
+                                                        >
+                                                            {{ isActivePhase(
+                                                            programDetails
+                                                            .program
+                                                            .applicationEndDate,
+                                                            programDetails
+                                                            .program
+                                                            .preSelectionEndDate
+                                                            ) ? "Active" :
+                                                            "Pending" }}
+                                                        </span>
+                                                    </div>
+                                                    <p
+                                                        class="text-sm text-gray-500"
+                                                    >
+                                                        {{ formatDate(
+                                                        programDetails .program
+                                                        .applicationEndDate ) }}
+                                                        - {{ formatDate(
+                                                        programDetails .program
+                                                        .preSelectionEndDate )
+                                                        }}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Phase 3: Selection -->
+                                        <div class="relative">
+                                            <div
+                                                class="flex items-center gap-4 mb-4"
+                                            >
+                                                <div
+                                                    class="w-12 h-12 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center z-10"
+                                                >
+                                                    <mat-icon
+                                                        >how_to_vote</mat-icon
+                                                    >
+                                                </div>
+                                                <div class="flex-1">
+                                                    <div
+                                                        class="flex items-center justify-between"
+                                                    >
+                                                        <h3
+                                                            class="text-lg font-medium text-gray-700"
+                                                        >
+                                                            Selection Phase
+                                                        </h3>
+                                                        <span
+                                                            class="px-3 py-1 rounded-full text-sm bg-gray-100 text-gray-600"
+                                                        >
+                                                            Pending
+                                                        </span>
+                                                    </div>
+                                                    <p
+                                                        class="text-sm text-gray-500"
+                                                    >
+                                                        {{ formatDate(
+                                                        programDetails .program
+                                                        .preSelectionEndDate )
+                                                        }} - {{ formatDate(
+                                                        programDetails .program
+                                                        .selectionEndDate ) }}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Phase 4: Results -->
+                                        <div class="relative">
+                                            <div
+                                                class="flex items-center gap-4 mb-4"
+                                            >
+                                                <div
+                                                    class="w-12 h-12 rounded-full bg-green-100 text-xkorin-green flex items-center justify-center z-10"
+                                                >
+                                                    <mat-icon
+                                                        >emoji_events</mat-icon
+                                                    >
+                                                </div>
+                                                <div class="flex-1">
+                                                    <div
+                                                        class="flex items-center justify-between"
+                                                    >
+                                                        <h3
+                                                            class="text-lg font-medium text-gray-700"
+                                                        >
+                                                            Results Announcement
+                                                        </h3>
+                                                        <span
+                                                            class="px-3 py-1 rounded-full text-sm bg-gray-100 text-gray-600"
+                                                        >
+                                                            Pending
+                                                        </span>
+                                                    </div>
+                                                    <p
+                                                        class="text-sm text-gray-500"
+                                                    >
+                                                        {{ formatDate(
+                                                        programDetails .program
+                                                        .selectionEndDate ) }} -
+                                                        {{ formatDate(
+                                                        programDetails .program
+                                                        .endDate ) }}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </ng-container>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Carte 3: Barre latérale complémentaire -->
+            <div class="w-full lg:w-1/4">
+                <!-- Card 1: Quick Apply -->
+                <div
+                    class="bg-white rounded-lg shadow-sm border border-gray-100 p-4 mb-4"
+                >
+                    <h3 class="text-lg font-semibold text-xkorin-blue mb-4">
+                        Apply Now
+                    </h3>
+                    <p class="text-gray-600 text-sm mb-4">
+                        <ng-container
+                            *ngIf="
+                                !loading && programDetails;
+                                else loadingSidebarText
+                            "
+                        >
+                            Don't miss your chance to be part of the {{
+                            programDetails.program.name }} program!
+                        </ng-container>
+                        <ng-template #loadingSidebarText>
+                            <div
+                                class="h-4 w-full bg-gray-200 animate-pulse rounded mb-2"
+                            ></div>
+                            <div
+                                class="h-4 w-2/3 bg-gray-200 animate-pulse rounded"
+                            ></div>
+                        </ng-template>
+                    </p>
+                    <div class="flex items-center gap-2 mb-4">
+                        <mat-icon class="text-amber-500">timer</mat-icon>
+                        <span class="text-sm text-gray-600">
+                            <ng-container
+                                *ngIf="
+                                    !loading && programDetails;
+                                    else loadingCountdown
+                                "
+                            >
+                                {{ getRemainingDays(
+                                programDetails.program.endDate ) }} days left to
+                                apply
+                            </ng-container>
+                            <ng-template #loadingCountdown>
+                                <div
+                                    class="h-4 w-32 bg-gray-200 animate-pulse rounded"
+                                ></div>
+                            </ng-template>
+                        </span>
+                    </div>
+                    <button
+                        (click)="applyNow()"
+                        class="w-full py-2 bg-xkorin-green text-white rounded-lg text-sm font-medium hover:bg-opacity-90 transition-colors"
+                        [disabled]="loading"
+                    >
+                        Apply Now
+                    </button>
+                </div>
+
+                <!-- Card 2: Key Information -->
+                <div
+                    class="bg-white rounded-lg shadow-sm border border-gray-100 p-4 mb-4"
+                >
+                    <h3 class="text-lg font-semibold text-xkorin-blue mb-4">
+                        Key Information
+                    </h3>
+
+                    <!-- Loading skeleton -->
+                    <ng-container *ngIf="loading">
+                        <div class="space-y-4">
+                            <div class="flex items-start gap-3">
+                                <div
+                                    class="w-8 h-8 bg-gray-200 animate-pulse rounded-full shrink-0"
+                                ></div>
+                                <div class="flex-1">
+                                    <div
+                                        class="h-4 w-24 bg-gray-200 animate-pulse rounded mb-1"
+                                    ></div>
+                                    <div
+                                        class="h-4 w-36 bg-gray-200 animate-pulse rounded"
+                                    ></div>
+                                </div>
+                            </div>
+
+                            <div class="flex items-start gap-3">
+                                <div
+                                    class="w-8 h-8 bg-gray-200 animate-pulse rounded-full shrink-0"
+                                ></div>
+                                <div class="flex-1">
+                                    <div
+                                        class="h-4 w-24 bg-gray-200 animate-pulse rounded mb-1"
+                                    ></div>
+                                    <div
+                                        class="h-4 w-32 bg-gray-200 animate-pulse rounded"
+                                    ></div>
+                                </div>
+                            </div>
+
+                            <div class="flex items-start gap-3">
+                                <div
+                                    class="w-8 h-8 bg-gray-200 animate-pulse rounded-full shrink-0"
+                                ></div>
+                                <div class="flex-1">
+                                    <div
+                                        class="h-4 w-24 bg-gray-200 animate-pulse rounded mb-1"
+                                    ></div>
+                                    <div
+                                        class="h-4 w-28 bg-gray-200 animate-pulse rounded"
+                                    ></div>
+                                </div>
+                            </div>
+
+                            <div class="flex items-start gap-3">
+                                <div
+                                    class="w-8 h-8 bg-gray-200 animate-pulse rounded-full shrink-0"
+                                ></div>
+                                <div class="flex-1">
+                                    <div
+                                        class="h-4 w-24 bg-gray-200 animate-pulse rounded mb-1"
+                                    ></div>
+                                    <div
+                                        class="h-4 w-40 bg-gray-200 animate-pulse rounded"
+                                    ></div>
+                                </div>
+                            </div>
+                        </div>
+                    </ng-container>
+
+                    <!-- Real content -->
+                    <ng-container *ngIf="!loading && programDetails">
+                        <div class="space-y-4">
+                            <div class="flex items-start gap-3">
+                                <div
+                                    class="w-8 h-8 bg-blue-100 text-xkorin-blue rounded-full flex items-center justify-center shrink-0"
+                                >
+                                    <mat-icon class="text-base"
+                                        >calendar_today</mat-icon
+                                    >
+                                </div>
+                                <div>
+                                    <p class="text-gray-500 text-xs">
+                                        Application period
+                                    </p>
+                                    <p class="text-sm text-gray-700">
+                                        {{ formatDate(
+                                        programDetails.program.startDate ) }} -
+                                        {{ formatDate( programDetails.program
+                                        .applicationEndDate ) }}
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-start gap-3">
+                                <div
+                                    class="w-8 h-8 bg-green-100 text-xkorin-green rounded-full flex items-center justify-center shrink-0"
+                                >
+                                    <mat-icon class="text-base"
+                                        >account_balance_wallet</mat-icon
+                                    >
+                                </div>
+                                <div>
+                                    <p class="text-gray-500 text-xs">
+                                        Financing
+                                    </p>
+                                    <p class="text-sm text-gray-700">
+                                        {{ programDetails.program.amount |
+                                        number }} CFA
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-start gap-3">
+                                <div
+                                    class="w-8 h-8 bg-purple-100 text-purple-600 rounded-full flex items-center justify-center shrink-0"
+                                >
+                                    <mat-icon class="text-base">group</mat-icon>
+                                </div>
+                                <div>
+                                    <p class="text-gray-500 text-xs">
+                                        Available spots
+                                    </p>
+                                    <p class="text-sm text-gray-700">
+                                        {{ programDetails.program
+                                        .availableSpots }}
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-start gap-3">
+                                <div
+                                    class="w-8 h-8 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center shrink-0"
+                                >
+                                    <mat-icon class="text-base"
+                                        >public</mat-icon
+                                    >
+                                </div>
+                                <div>
+                                    <p class="text-gray-500 text-xs">
+                                        Location
+                                    </p>
+                                    <p class="text-sm text-gray-700">
+                                        {{ programDetails.program.location }}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </ng-container>
+                </div>
+
+                <!-- Card 3: Contact Information -->
+                <div
+                    class="bg-white rounded-lg shadow-sm border border-gray-100 p-4"
+                >
+                    <h3 class="text-lg font-semibold text-xkorin-blue mb-4">
+                        Contact Information
+                    </h3>
+
+                    <!-- Loading skeleton -->
+                    <ng-container *ngIf="loading">
+                        <div class="space-y-4">
+                            <div class="flex items-start gap-3">
+                                <div
+                                    class="w-8 h-8 bg-gray-200 animate-pulse rounded-full shrink-0"
+                                ></div>
+                                <div class="flex-1">
+                                    <div
+                                        class="h-4 w-24 bg-gray-200 animate-pulse rounded mb-1"
+                                    ></div>
+                                    <div
+                                        class="h-4 w-40 bg-gray-200 animate-pulse rounded"
+                                    ></div>
+                                </div>
+                            </div>
+
+                            <div class="flex items-start gap-3">
+                                <div
+                                    class="w-8 h-8 bg-gray-200 animate-pulse rounded-full shrink-0"
+                                ></div>
+                                <div class="flex-1">
+                                    <div
+                                        class="h-4 w-24 bg-gray-200 animate-pulse rounded mb-1"
+                                    ></div>
+                                    <div
+                                        class="h-4 w-36 bg-gray-200 animate-pulse rounded"
+                                    ></div>
+                                </div>
+                            </div>
+                        </div>
+                    </ng-container>
+
+                    <!-- Real content -->
+                    <ng-container
+                        *ngIf="!loading && programDetails?.institution"
+                    >
+                        <div class="space-y-4">
+                            <div class="flex items-start gap-3">
+                                <div
+                                    class="w-8 h-8 bg-blue-100 text-xkorin-blue rounded-full flex items-center justify-center shrink-0"
+                                >
+                                    <mat-icon class="text-base">email</mat-icon>
+                                </div>
+                                <div>
+                                    <p class="text-gray-500 text-xs">Email</p>
+                                    <a
+                                        href="mailto:{{
+                                            programDetails.institution.email
+                                        }}"
+                                        class="text-sm text-xkorin-blue hover:underline"
+                                    >
+                                        {{ programDetails.institution.email }}
+                                    </a>
+                                </div>
+                            </div>
+
+                            <div class="flex items-start gap-3">
+                                <div
+                                    class="w-8 h-8 bg-blue-100 text-xkorin-blue rounded-full flex items-center justify-center shrink-0"
+                                >
+                                    <mat-icon class="text-base">phone</mat-icon>
+                                </div>
+                                <div>
+                                    <p class="text-gray-500 text-xs">Phone</p>
+                                    <a
+                                        href="tel:{{
+                                            programDetails.institution.phone
+                                        }}"
+                                        class="text-sm text-xkorin-blue hover:underline"
+                                    >
+                                        {{ programDetails.institution.phone }}
+                                    </a>
+                                </div>
+                            </div>
+
+                            <div
+                                class="flex items-start gap-3"
+                                *ngIf="programDetails.institution.website"
+                            >
+                                <div
+                                    class="w-8 h-8 bg-blue-100 text-xkorin-blue rounded-full flex items-center justify-center shrink-0"
+                                >
+                                    <mat-icon class="text-base"
+                                        >language</mat-icon
+                                    >
+                                </div>
+                                <div>
+                                    <p class="text-gray-500 text-xs">Website</p>
+                                    <a
+                                        [href]="
+                                            programDetails.institution.website
+                                        "
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        class="text-sm text-xkorin-blue hover:underline"
+                                    >
+                                        Visit website
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </ng-container>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

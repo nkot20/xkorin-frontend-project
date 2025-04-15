@@ -1,4 +1,3 @@
-// assessment-quiz.component.ts
 import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
@@ -21,8 +20,8 @@ import { MatDialog } from '@angular/material/dialog';
 import { ExamService } from 'app/core/exam/exam.service';
 import { Exam } from 'app/core/exam/exam.types';
 import { ProgramService } from 'app/core/program/program.service';
-import { ProjetsService } from 'app/core/projects/project.service';
 import { ActivatedRoute } from '@angular/router';
+import { ProjectService } from 'app/modules/admin/dashboards/project/project.service';
 
 @Component({
     selector: 'app-assessment-quiz',
@@ -53,7 +52,7 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
     protected readonly Math = Math;
 
     /**
-     * Assessment information object containing project details
+     * Assessment information object containing business details
      */
     assessmentInfo = {
         _id: '',
@@ -83,9 +82,9 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
         private _dialog: MatDialog,
         private examService: ExamService,
         private programService: ProgramService,
-        private projectService: ProjetsService,
         private route: ActivatedRoute,
-        private _cdr: ChangeDetectorRef
+        private _cdr: ChangeDetectorRef,
+        private projectService: ProjectService
     ) {}
 
     /**
@@ -216,25 +215,25 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
 
         // Si pas de projet dans le localStorage ou si ce n'est pas le bon projet,
         // récupérer les informations via l'API
-        this.projectService.getProjectById(projectId).subscribe({
-            next: (project) => {
-                if (project) {
-                    // Mettre à jour les informations du projet
-                    this.updateProjectInfo(project);
+        // this.projectService.getProjectById(projectId).subscribe({
+        //     next: (project) => {
+        //         if (project) {
+        //             // Mettre à jour les informations du projet
+        //             this.updateProjectInfo(project);
 
-                    // Stocker le projet dans le localStorage
-                    localStorage.setItem(
-                        'currentProject',
-                        JSON.stringify(project)
-                    );
-                } else {
-                    console.error('Project not found:', projectId);
-                }
-            },
-            error: (error) => {
-                console.error('Error fetching project:', error);
-            },
-        });
+        //             // Stocker le projet dans le localStorage
+        //             localStorage.setItem(
+        //                 'currentProject',
+        //                 JSON.stringify(project)
+        //             );
+        //         } else {
+        //             console.error('Project not found:', projectId);
+        //         }
+        //     },
+        //     error: (error) => {
+        //         console.error('Error fetching project:', error);
+        //     },
+        // });
     }
 
     /**

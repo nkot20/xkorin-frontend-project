@@ -3,6 +3,20 @@ import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { ProjetsService } from 'app/core/projects/project.service';
 import { Subscription } from 'rxjs';
+import { Router } from '@angular/router';
+import { Exam } from 'app/core/exam/exam.types';
+
+export interface Assessment {
+    id: string;
+    date: string;
+    objective: string;
+    institution: string;
+    program: string;
+    programId: string;
+    amount: number;
+    status: 'todo' | 'in_progress' | 'completed';
+    progress: number;
+}
 
 /**
  * Interface representing a project in the system
@@ -41,9 +55,6 @@ interface RelatedProgram {
     styleUrls: ['./project-list.component.scss'],
 })
 export class ProjectListComponent implements OnInit, OnDestroy {
-    // User information (to be replaced with actual user data)
-    userName: string = 'Nguessong Donfack';
-    userEmail: string = 'marienge@gmail.com';
     usagerId: string = '679917d59a6df9f8e491f65e'; // To be replaced with the actual user ID
 
     // Component state
@@ -59,7 +70,10 @@ export class ProjectListComponent implements OnInit, OnDestroy {
     private subscriptions: Subscription[] = [];
     private dataVersion: string = '';
 
-    constructor(private projetService: ProjetsService) {}
+    constructor(
+        private projetService: ProjetsService,
+        private router: Router
+    ) {}
 
     /**
      * Initialize the component by loading projects
@@ -226,5 +240,33 @@ export class ProjectListComponent implements OnInit, OnDestroy {
             month: 'short',
             day: 'numeric',
         });
+    }
+
+    /**
+     * start uproject assessment
+     * @param exam exam to do
+     */
+    startAssessment(exam: Exam) {
+        this.router.navigate(['/assessment/quiz', exam._id]);
+    }
+
+    /**
+     * Continue une évaluation existante
+     * @param exam L'évaluation à continuer
+     */
+    continueAssessment(exam: Exam) {
+        // Sauvegarder les informations de l'examen dans le localStorage
+        localStorage.setItem(
+            'currentExam',
+            JSON.stringify({
+                _id: exam._id,
+                projectId: exam.projectId,
+                audited: exam.progress === 100,
+                status: exam.status,
+            })
+        );
+
+        // Rediriger vers la page du quiz avec le bon chemin
+        this.router.navigate(['/assessment/quiz', exam._id]);
     }
 }

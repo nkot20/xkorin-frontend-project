@@ -22,31 +22,6 @@ export const appRoutes: Route[] = [
         redirectTo: 'dashboards/project',
     },
 
-    // Auth routes for guests
-    {
-        path: 'assessment',
-        canActivate: [NoAuthGuard],
-        canActivateChild: [NoAuthGuard],
-        component: LayoutComponent,
-        data: {
-            layout: 'empty',
-        },
-        children: [
-            {
-                path: 'new',
-                loadChildren: () =>
-                    import('app/modules/entity/exam/exam.routes'),
-            },
-            {
-                path: 'complete',
-                loadChildren: () =>
-                    import(
-                        'app/modules/entity/continue-exam/continue-exam.routes'
-                    ),
-            },
-        ],
-    },
-
     // Auth routes
 
     {
@@ -331,7 +306,7 @@ export const appRoutes: Route[] = [
                 ],
             },
 
-            //Programs Routes
+            //Institutions Programs Routes
             {
                 path: 'programs',
                 canActivate: [AuthGuard],
@@ -340,24 +315,30 @@ export const appRoutes: Route[] = [
                     {
                         path: '',
                         redirectTo: 'list',
-                        pathMatch: 'full'
+                        pathMatch: 'full',
                     },
                     {
                         path: 'list',
-                        loadChildren: () => import('app/modules/program/list-program/list-program.routes')
-                            .then(m => m.default)
+                        loadChildren: () =>
+                            import(
+                                'app/modules/program/list-program/list-program.routes'
+                            ).then((m) => m.default),
                     },
                     {
                         path: 'no-programs',
-                        loadChildren: () => import('app/modules/program/empty-program/empty-program.routes')
-                            .then(m => m.default)
+                        loadChildren: () =>
+                            import(
+                                'app/modules/program/empty-program/empty-program.routes'
+                            ).then((m) => m.default),
                     },
                     {
                         path: 'create-programs',
-                        loadChildren: () => import('app/modules/program/create-program/create-program.routes')
-                            .then(m => m.CreateProgramRoutes)
+                        loadChildren: () =>
+                            import(
+                                'app/modules/program/create-program/create-program.routes'
+                            ).then((m) => m.CreateProgramRoutes),
                     },
-                ]
+                ],
             },
 
             // 404 & Catch all

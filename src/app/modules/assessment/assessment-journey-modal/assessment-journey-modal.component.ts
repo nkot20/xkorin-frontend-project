@@ -27,6 +27,7 @@ import { Router } from '@angular/router';
     styleUrls: ['./assessment-journey-modal.component.scss'],
 })
 export class AssessmentJourneyModalComponent implements OnInit {
+    isLoading: boolean = true;
     imprintsSorted: Imprint[] = [];
     activeImprint: Imprint | null = null;
     nextImprint: Imprint | null = null;
@@ -47,6 +48,7 @@ export class AssessmentJourneyModalComponent implements OnInit {
     ) {}
 
     ngOnInit(): void {
+        this.isLoading = true;
         // Retrieve the examId from localStorage
         const storedExam = localStorage.getItem('currentExam');
         if (storedExam) {
@@ -61,9 +63,7 @@ export class AssessmentJourneyModalComponent implements OnInit {
         // Combine the quiz and imprint loading to ensure both are available
         combineLatest([
             this.quizService.quiz$,
-            this.programService.currentProgramId$.pipe(
-                filter((id) => !!id),
-                switchMap((id) => this.imprintService.getImprintsProgram(id)),
+            this.imprintService.getImprints().pipe(
                 map((imprints) => {
                     // Assurez-vous que chaque imprint a une propriété status par défaut
                     return imprints
@@ -97,6 +97,7 @@ export class AssessmentJourneyModalComponent implements OnInit {
                 this.activeImprint = null;
                 this.nextImprint = this.imprintsSorted[0];
             }
+            this.isLoading = false;
 
             // Force la détection des changements après avoir mis à jour les données
             this.cd.detectChanges();

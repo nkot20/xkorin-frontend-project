@@ -544,10 +544,21 @@
                                 >
                                     <button
                                         class="flex items-center gap-3 p-3 w-full h-10 rounded-lg border transition-colors text-left hover:border-[#324894]"
+                                        [style.borderColor]="
+                                            isOptionSelected(option)
+                                                ? quiz?.currentImprint?.color
+                                                : ''
+                                        "
                                         (click)="selectOption(option)"
                                     >
                                         <svg
                                             class="w-5 h-5 shrink-0"
+                                            [style.color]="
+                                                isOptionSelected(option)
+                                                    ? quiz?.currentImprint
+                                                          ?.color
+                                                    : '#D1D5DB'
+                                            "
                                             viewBox="0 0 24 24"
                                         >
                                             <path
@@ -566,10 +577,21 @@
                                 >
                                     <button
                                         class="flex items-center gap-3 p-3 w-full h-10 rounded-lg border transition-colors text-left hover:border-[#324894]"
+                                        [style.borderColor]="
+                                            isOptionSelected(option)
+                                                ? quiz?.currentImprint?.color
+                                                : ''
+                                        "
                                         (click)="selectOption(option)"
                                     >
                                         <svg
                                             class="w-5 h-5 shrink-0"
+                                            [style.color]="
+                                                isOptionSelected(option)
+                                                    ? quiz?.currentImprint
+                                                          ?.color
+                                                    : '#D1D5DB'
+                                            "
                                             viewBox="0 0 24 24"
                                         >
                                             <path
@@ -588,10 +610,21 @@
                                 >
                                     <button
                                         class="flex items-center gap-3 p-3 w-full h-10 rounded-lg border transition-colors text-left hover:border-[#324894]"
+                                        [style.borderColor]="
+                                            isOptionSelected(option)
+                                                ? quiz?.currentImprint?.color
+                                                : ''
+                                        "
                                         (click)="selectOption(option)"
                                     >
                                         <svg
                                             class="w-5 h-5 shrink-0"
+                                            [style.color]="
+                                                isOptionSelected(option)
+                                                    ? quiz?.currentImprint
+                                                          ?.color
+                                                    : '#D1D5DB'
+                                            "
                                             viewBox="0 0 24 24"
                                         >
                                             <path
@@ -618,7 +651,7 @@
                                 "
                                 class="px-6 py-2 border border-1 rounded-lg hover:bg-gray-50"
                                 [style.borderColor]="
-                                    quiz.currentImprint.imprintId.color
+                                    quiz.currentImprint.color
                                 "
                             >
                                 Previous
