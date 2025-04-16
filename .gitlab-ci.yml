@@ -1,8 +1,8 @@
 stages:
     - code_quality
-    - build-test
-    - build-prod
-    - deploy
+    # - build-test
+    # - build-prod
+    # - deploy
 
 variables:
     NODE_VERSION: "20"
