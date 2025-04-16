@@ -4,6 +4,7 @@ import { CreateProjectComponent } from 'app/modules/project/create-project/creat
 import { Observable, BehaviorSubject } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'environments/environment';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 
 @Injectable({
     providedIn: 'root',
@@ -62,7 +63,7 @@ export class ProjetsService {
     }
 
     /**
-     * Récupère tous les projets d'un usager
+     * Fetch usager projects
      */
     getUserProjects(usagerId: string): void {
         this._loading.next(true);
@@ -80,7 +81,6 @@ export class ProjetsService {
                     this.dataVersion = this.generateVersionHash(projects);
                 },
                 error: (error) => {
-                    this._error.next('Erreur lors du chargement des projets');
                     this._loading.next(false);
                     console.error('Erreur:', error);
                 },
@@ -108,7 +108,7 @@ export class ProjetsService {
     }
 
     /**
-     * Récupère les programmes associés à un projet
+     * Fetch programs associated with a project
      */
     getProjectPrograms(usagerId: string, projectId: string): Observable<any> {
         return this.http.get(
@@ -117,8 +117,8 @@ export class ProjetsService {
     }
 
     /**
-     * Ouvre la modal de création de projet
-     * @returns Observable contenant les données du projet créé ou undefined si annulé
+     * Opens the project creation modal
+     * @returns Observable containing the data of the created project or undefined if canceled
      */
     openProjetCreationModal(): Observable<any> {
         const dialogRef = this.dialog.open(CreateProjectComponent, {
@@ -142,10 +142,86 @@ export class ProjetsService {
         return this.http.post(url, projectData);
     }
 
+    // utils for CREATEPROJECT----------------------------------
+    // Create a standard project form
+    createProjectFormGroup(fb: FormBuilder): FormGroup {
+        return fb.group({
+            title: ['', Validators.required],
+            description: ['', Validators.required],
+            activitySector: ['', Validators.required],
+            location: fb.group({
+                cities: fb.array([fb.control('')]),
+                departments: fb.array([fb.control('')]),
+                regions: fb.array([fb.control('')]),
+                countries: fb.array([fb.control('')]),
+                installationSites: fb.array([fb.control('')]),
+            }),
+            marketAvailability: fb.group({
+                local: [false],
+                departmental: [false],
+                regional: [false],
+                national: [false],
+                international: [false],
+            }),
+            hasBusinessPlan: [false],
+            financingNeeds: [null],
+        });
+    }
+
+    // Prepare project data for submission
+    prepareProjectData(formValue: any): any {
+        // Transform location data
+        const transformedLocation = {
+            city: (formValue.location?.cities || []).filter(
+                (item: string) => item.trim() !== ''
+            ),
+            department: (formValue.location?.departments || []).filter(
+                (item: string) => item.trim() !== ''
+            ),
+            region: (formValue.location?.regions || []).filter(
+                (item: string) => item.trim() !== ''
+            ),
+            country: (formValue.location?.countries || []).filter(
+                (item: string) => item.trim() !== ''
+            ),
+            installationSites: (
+                formValue.location?.installationSites || []
+            ).filter((item: string) => item.trim() !== ''),
+        };
+
+        // Prepare full project data
+        return {
+            title: formValue.title,
+            description: formValue.description,
+            activitySector: formValue.activitySector,
+            location: transformedLocation,
+            marketAvailability: formValue.marketAvailability,
+            hasBusinessPlan: formValue.hasBusinessPlan,
+            financingNeeds: formValue.financingNeeds,
+        };
+    }
+
+    // Validate a project form
+    validateProjectForm(formGroup: FormGroup): boolean {
+        if (formGroup.invalid) {
+            // Mark all fields as affected to display errors
+            Object.keys(formGroup.controls).forEach((key) => {
+                const control = formGroup.get(key);
+                if (control instanceof FormGroup) {
+                    this.validateProjectForm(control);
+                } else {
+                    control?.markAsTouched();
+                }
+            });
+            return false;
+        }
+        return true;
+    }
+
     /**
-     * Récupère un projet par son ID
-     * @param projectId L'ID du projet à récupérer
-     * @returns Observable contenant les données du projet
+     * Retrieves a project by its ID
+     * @param projectId The ID of the project to retrieve
+     * @returns An Observable containing the project data
      */
     getProjectById(projectId: string): Observable<any> {
         const url = `${this.apiUrl}project/${projectId}`;

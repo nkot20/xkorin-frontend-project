@@ -194,7 +194,7 @@ export class CreateProjectComponent {
                     this.creationState = ProjectCreationState.SUCCESS;
                     this.createdProject = response;
 
-                    // Nettoyer le localStorage avant de sauvegarder le nouveau projet
+                    // clean localStorage
                     this.clearLocalStorage();
 
                     // save project on the local storage
@@ -230,7 +230,7 @@ export class CreateProjectComponent {
                         // close modal
                         this.onCancel();
 
-                        // Nettoyer le localStorage avant de sauvegarder le nouvel examen
+                        // clear localStorage
                         this.clearLocalStorage();
 
                         // set de current exam
@@ -321,12 +321,8 @@ export class CreateProjectComponent {
         this.creationError = null;
     }
 
-    // Nettoyer le localStorage pour éviter les conflits
+    // clear localStorage
     private clearLocalStorage(): void {
-        // Supprimer les données d'examen précédentes
         localStorage.removeItem('currentExam');
-
-        // Note: On ne supprime pas 'currentProject' ici car on vient de le créer
-        // et on en a besoin pour l'évaluation
     }
 }

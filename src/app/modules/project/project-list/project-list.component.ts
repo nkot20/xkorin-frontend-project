@@ -63,7 +63,7 @@ export class ProjectListComponent implements OnInit, OnDestroy {
     loading: boolean = false; // Loading state indicator
     error: string | null = null; // Error message if any
     private loadingPrograms: { [key: string]: boolean } = {}; // Loading state for each project's programs
-    isEmpty: boolean = false; // Indique si la liste des projets est vide
+    isEmpty: boolean = false;
 
     // For tracking data changes and subscriptions
     private lastLoadTime: number = 0;
@@ -251,11 +251,10 @@ export class ProjectListComponent implements OnInit, OnDestroy {
     }
 
     /**
-     * Continue une évaluation existante
-     * @param exam L'évaluation à continuer
+     * Continue assessment
+     * @param exam The assessment to continue
      */
     continueAssessment(exam: Exam) {
-        // Sauvegarder les informations de l'examen dans le localStorage
         localStorage.setItem(
             'currentExam',
             JSON.stringify({
@@ -266,7 +265,6 @@ export class ProjectListComponent implements OnInit, OnDestroy {
             })
         );
 
-        // Rediriger vers la page du quiz avec le bon chemin
         this.router.navigate(['/assessment/quiz', exam._id]);
     }
 }

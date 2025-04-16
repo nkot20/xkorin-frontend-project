@@ -9,29 +9,12 @@ import {
     tap,
 } from 'rxjs';
 import { environment } from 'environments/environment';
-import { Program } from './program-sme.types';
-import { EligibilityCriteria } from '../eligibility-criteria/eligibility-criteria.types';
-import { AssessmentCriteria } from '../assessment-criteria/assessment-criteria.types';
-import { Phase } from '../phase/phase.types';
-
-export interface ProgramDetails {
-    program: Program;
-    eligibilityCriteria: EligibilityCriteria[];
-    assessmentCriteria: AssessmentCriteria[];
-    phases: Phase[];
-    imprints: any[];
-    institution: any;
-    targetInstitution: any;
-}
-
-// program-sme.service.ts
-export interface ProgramState {
-    programs: Program[];
-    programDetails: ProgramDetails | null;
-    listLoading: boolean; // ← Changé
-    detailsLoading: boolean; // ← Nouveau
-    error: string | null;
-}
+import {
+    ApplicationPayload,
+    Program,
+    ProgramDetails,
+    ProgramState,
+} from './program-sme.types';
 
 @Injectable({
     providedIn: 'root',
@@ -39,26 +22,33 @@ export interface ProgramState {
 export class ProgramSmeService {
     private apiUrl = environment.api;
 
-    // État initial
+    // initial state
     private initialState: ProgramState = {
         programs: [],
-        programDetails: null,
         listLoading: false,
+
+        programDetails: null,
         detailsLoading: false,
+
         error: null,
+
+        eligibilityCriteria: null,
+        criteriaLoading: false,
     };
 
-    // BehaviorSubject pour gérer l'état
+    // BehaviorSubject to manage the state
     private programState = new BehaviorSubject<ProgramState>(this.initialState);
 
-    // Observable public pour les composants
+    // public Observable for components
     public programState$ = this.programState.asObservable();
 
     constructor(private http: HttpClient) {}
 
-    // Récupérer les programmes ouverts
+    /**
+     * Fetch opened programs
+     */
     getOpenPrograms(): void {
-        // Mettre à jour l'état loading
+        // update loading state
         this.updateState({ listLoading: true });
 
         this.http
@@ -72,24 +62,25 @@ export class ProgramSmeService {
                     });
                 }),
                 catchError((error) => {
-                    console.error('Error fetching programs:', error);
                     this.updateState({
-                        error: 'Failed to load programs',
+                        error: error || 'Failed to load programs',
                         listLoading: false,
                     });
                     return of([]);
                 }),
                 finalize(() => {
-                    // Garantir que loading est terminé même en cas d'erreur
+                    // Ensure that loading is complete even in case of error
                     this.updateState({ listLoading: false });
                 })
             )
             .subscribe();
     }
 
-    // Récupérer les détails d'un programme spécifique
+    /**
+     * Fetch details of a specific program
+     */
     getProgramDetails(programId: string): void {
-        // Réinitialiser les détails et activer le chargement
+        // initialize state
         this.updateState({ programDetails: null, detailsLoading: true });
 
         this.http
@@ -103,9 +94,8 @@ export class ProgramSmeService {
                     });
                 }),
                 catchError((error) => {
-                    console.error('Error fetching program details:', error);
                     this.updateState({
-                        error: 'Failed to load program details',
+                        error: error || 'Failed to load program details',
                         detailsLoading: false,
                     });
                     return of(null);
@@ -117,7 +107,62 @@ export class ProgramSmeService {
             .subscribe();
     }
 
-    // Mettre à jour l'état
+    /**
+     * Fetch the eligibility criteria of a program for a user
+     */
+    getEligibilityCriteria(programId: string, userId: string): void {
+        this.updateState({ eligibilityCriteria: null, criteriaLoading: true });
+
+        this.http
+            .get<any>(
+                `${this.apiUrl}program/${programId}/eligibility-criteria?userId=${userId}`
+            )
+            .pipe(
+                tap((response) => {
+                    this.updateState({
+                        eligibilityCriteria: response.criteria,
+                        criteriaLoading: false,
+                        error: null,
+                    });
+                }),
+                catchError((error) => {
+                    this.updateState({
+                        error: error || 'Failed to load criteria',
+                        criteriaLoading: false,
+                    });
+                    return of(null);
+                }),
+                finalize(() => {
+                    this.updateState({ criteriaLoading: false });
+                })
+            )
+            .subscribe();
+    }
+
+    /**
+     * Submit program application
+     */
+    submitApplication(
+        programId: string,
+        userId: string,
+        payload: ApplicationPayload
+    ): Observable<any> {
+        return this.http
+            .post<any>(
+                `${this.apiUrl}program/${programId}/candidater/${userId}`,
+                payload
+            )
+            .pipe(
+                catchError((error) => {
+                    return of({
+                        success: false,
+                        error: error.message,
+                    });
+                })
+            );
+    }
+
+    // Update state
     private updateState(newState: Partial<ProgramState>): void {
         this.programState.next({
             ...this.programState.value,

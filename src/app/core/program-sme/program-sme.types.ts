@@ -34,3 +34,29 @@ export interface ProgramDetails {
     phases: Phase[];
     institution: Institution;
 }
+
+// Manage the state
+export interface ProgramState {
+    // opened program list
+    programs: Program[];
+    listLoading: boolean;
+
+    // opened program detail
+    programDetails: ProgramDetails | null;
+    detailsLoading: boolean;
+
+    // eligibility criteria list
+    eligibilityCriteria: any[] | null;
+    criteriaLoading: boolean;
+
+    // application submit
+
+    error: string | null;
+}
+
+// apllication form data
+export interface ApplicationPayload {
+    projectId: string;
+    formData: any;
+    requestedAmount: number;
+}

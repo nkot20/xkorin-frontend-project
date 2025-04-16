@@ -218,7 +218,9 @@
                             </div>
                             <!-- button -->
                             <button
-                                (click)="applyNow()"
+                                (click)="
+                                    openCandidatureModal(programDetails.program)
+                                "
                                 class="px-5 py-2 bg-xkorin-green text-white rounded-lg text-sm font-medium hover:bg-opacity-90 transition-colors flex items-center gap-2"
                             >
                                 <mat-icon class="text-sm text-white"

@@ -4,8 +4,13 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { Router, RouterModule, ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
-import { ProgramDetails } from 'app/core/program-sme/program-sme.types';
+import {
+    Program,
+    ProgramDetails,
+} from 'app/core/program-sme/program-sme.types';
 import { ProgramSmeService } from 'app/core/program-sme/program-sme.service';
+import { ApplicationFormComponent } from '../application-form/application-form.component';
+import { MatDialog } from '@angular/material/dialog';
 
 @Component({
     selector: 'app-program-detail',
@@ -19,40 +24,41 @@ export class ProgramDetailComponent implements OnInit, OnDestroy {
     isLoading = false;
     error: string | null = null;
     activeTab = 0;
+    currentProgram: Program | null = null;
 
-    // Variables pour l'affichage dans le template
-    program: any = {}; // Pour stocker les données temporaires pour le template
-
+    // Variables for display in the template
+    program: any = {};
     private subscription: Subscription = new Subscription();
 
     constructor(
         private router: Router,
         private route: ActivatedRoute,
-        private programService: ProgramSmeService
+        private programService: ProgramSmeService,
+        private dialog: MatDialog
     ) {}
 
     ngOnInit(): void {
-        // S'abonner aux changements d'état
+        // Subscribe to state changes
         this.subscription.add(
             this.programService.programState$.subscribe((state) => {
                 this.programDetails = state.programDetails;
                 this.isLoading = state.detailsLoading;
                 this.error = state.error;
 
-                // Préparer les données pour l'affichage
+                // Prepare data for display
                 if (this.programDetails) {
                     this.setupProgramData();
                 }
             })
         );
 
-        // Récupérer l'ID du programme depuis l'URL et charger les détails
+        // Retrieve the program ID from the URL and load the details
         this.subscription.add(
             this.route.params.subscribe((params) => {
                 const programId = params['id'];
                 console.log('ID reçu dans le détail:', programId);
                 if (programId) {
-                    this.isLoading = true; // Marquer comme en cours de chargement
+                    this.isLoading = true; // Mark as loading
                     this.programService.getProgramDetails(programId);
                 }
             })
@@ -60,15 +66,15 @@ export class ProgramDetailComponent implements OnInit, OnDestroy {
     }
 
     ngOnDestroy(): void {
-        // Se désabonner pour éviter les fuites mémoire
+        // Unsubscribe to avoid memory leaks
         this.subscription.unsubscribe();
     }
 
-    // Configure les données du programme pour l'affichage
+    // Configure the program data for display
     private setupProgramData(): void {
         if (!this.programDetails) return;
 
-        // Configuration des données pour le template
+        // Data configuration for the template
         this.program = {
             title: this.programDetails.program.name,
             openingDate: this.formatDate(this.programDetails.program.startDate),
@@ -83,7 +89,7 @@ export class ProgramDetailComponent implements OnInit, OnDestroy {
                 coordinator:
                     this.programDetails.program.coordinatorName ||
                     'Non spécifié',
-                projectManager: 'Non spécifié', // Ajouter si disponible
+                projectManager: 'Non spécifié',
             },
         };
     }
@@ -93,8 +99,7 @@ export class ProgramDetailComponent implements OnInit, OnDestroy {
     }
 
     applyNow(): void {
-        // À implémenter pour la logique de candidature
-        console.log('Postuler au programme');
+        // To be implemented for application logic
     }
 
     // Helper pour formater la date
@@ -108,7 +113,7 @@ export class ProgramDetailComponent implements OnInit, OnDestroy {
         });
     }
 
-    // Helper pour calculer la durée entre deux dates en mois
+    // Helper to calculate the duration between two dates in months
     calculateDuration(startDate: string, endDate: string): string {
         if (!startDate || !endDate) return '';
 
@@ -126,5 +131,31 @@ export class ProgramDetailComponent implements OnInit, OnDestroy {
         return this.programDetails.eligibilityCriteria.find(
             (item: any) => item.standardFieldId?.name === "Secteur d'activité"
         );
+    }
+
+    openCandidatureModal(program: Program): void {
+        this.currentProgram = program;
+
+        const dialogRef = this.dialog.open(ApplicationFormComponent, {
+            width: '800px',
+            maxHeight: '90vh',
+            data: {
+                program: program,
+                programDetails: this.programDetails,
+            },
+        });
+
+        dialogRef.afterClosed().subscribe((result) => {
+            if (result === 'success') {
+                // Rafraîchir les données si nécessaire
+                if (this.programDetails?.program._id) {
+                    this.programService.getProgramDetails(
+                        this.programDetails.program._id
+                    );
+                } else {
+                    this.programService.getOpenPrograms();
+                }
+            }
+        });
     }
 }

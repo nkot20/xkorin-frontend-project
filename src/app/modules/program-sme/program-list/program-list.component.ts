@@ -9,9 +9,10 @@ import { MatSelectModule } from '@angular/material/select';
 import { Route, Router, RouterModule } from '@angular/router';
 import { Observable } from 'rxjs';
 import {
+    Program,
     ProgramSmeService,
-    ProgramState,
 } from 'app/core/program-sme/program-sme.service';
+import { ProgramState } from 'app/core/program-sme/program-sme.types';
 
 @Component({
     selector: 'app-program-list',
@@ -44,19 +45,38 @@ export class ProgramListComponent implements OnInit {
     }
 
     ngOnInit(): void {
-        // Charger les programmes ouverts au démarrage
+        //    Fetch opened program
         this.programService.getOpenPrograms();
     }
-    // Méthode pour naviguer vers la page de détail du programme
+    // Navigate to detail page
     goToProgramDetail(programId: string): void {
         console.log('ID du programme:', programId);
         this.router.navigate(['program/detail', programId]);
     }
 
-    // openApplicationModal(program: Program): void {
-    //     console.log('Opening application form for program:', program);
-    //     // Implémenter la logique pour ouvrir le modal
-    // }
+    // openCandidatureModal(program: Program): void {
+    //     this.currentProgram = program;
+
+    //     const dialogRef = this.dialog.open(CandidatureDialogComponent, {
+    //       width: '800px',
+    //       maxHeight: '90vh',
+    //       data: {
+    //         program: program,
+    //         programDetails: this.programDetails
+    //       }
+    //     });
+
+    //     dialogRef.afterClosed().subscribe(result => {
+    //       if (result === 'success') {
+    //         // Rafraîchir les données si nécessaire
+    //         if (this.programDetails?.program.id) {
+    //           this.programService.getProgramDetails(this.programDetails.program.id);
+    //         } else {
+    //           this.programService.getOpenPrograms();
+    //         }
+    //       }
+    //     });
+    //   }
 
     // Méthode pour formater la date
     formatDate(dateString: string): string {

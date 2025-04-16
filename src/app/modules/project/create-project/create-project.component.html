@@ -19,7 +19,7 @@
             </div>
 
             <!-- Success State -->
-            <div
+            <!-- <div
                 *ngIf="creationState === ProjectCreationState.SUCCESS"
                 class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative"
                 role="alert"
@@ -41,6 +41,37 @@
                     >
                         Evaluate Later
                     </button>
+                </div>
+            </div> -->
+
+            <div
+                *ngIf="creationState === ProjectCreationState.SUCCESS"
+                class="fixed inset-0 z-50 overflow-y-auto bg-black bg-opacity-50 flex items-center justify-center"
+            >
+                <div class="bg-white rounded-lg shadow-xl w-full max-w-md p-6">
+                    <h2 class="text-xl font-semibold mb-4">
+                        Project Created Successfully!
+                    </h2>
+                    <p class="mb-6">
+                        Your project "{{ createdProject.title }}" has been
+                        saved.
+                    </p>
+
+                    <div class="flex justify-between">
+                        <button
+                            (click)="handlePostCreationAction('evaluate_now')"
+                            class="btn btn-primary bg-xkorin-green text-white px-4 py-2 rounded mr-2"
+                        >
+                            Start Evaluation Now
+                        </button>
+
+                        <button
+                            (click)="handlePostCreationAction('evaluate_later')"
+                            class="btn btn-secondary bg-gray-200 text-gray-800 px-4 py-2 rounded"
+                        >
+                            Evaluate Later
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -578,34 +609,3 @@
         </div>
     </div>
 </div>
-
-<!-- Project Creation Confirmation Dialog -->
-<!-- <div
-    *ngIf="isProjectCreationDialogVisible"
-    class="fixed inset-0 z-50 overflow-y-auto bg-black bg-opacity-50 flex items-center justify-center"
->
-    <div class="bg-white rounded-lg shadow-xl w-full max-w-md p-6">
-        <h2 class="text-xl font-semibold mb-4">
-            Project Created Successfully!
-        </h2>
-        <p class="mb-6">
-            Your project "{{ createdProject.title }}" has been saved.
-        </p>
-
-        <div class="flex justify-between">
-            <button
-                (click)="handlePostCreationAction('evaluate_now')"
-                class="btn btn-primary bg-xkorin-green text-white px-4 py-2 rounded mr-2"
-            >
-                Start Evaluation Now
-            </button>
-
-            <button
-                (click)="handlePostCreationAction('evaluate_later')"
-                class="btn btn-secondary bg-gray-200 text-gray-800 px-4 py-2 rounded"
-            >
-                Evaluate Later
-            </button>
-        </div>
-    </div>
-</div> -->
