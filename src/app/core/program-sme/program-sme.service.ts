@@ -32,8 +32,15 @@ export class ProgramSmeService {
 
         error: null,
 
+        // eligibility criteria list
         eligibilityCriteria: null,
         criteriaLoading: false,
+
+        // application
+        applicationSubmitting: false,
+        applicationSuccess: false,
+        applicationError: null,
+        applicationResponse: null,
     };
 
     // BehaviorSubject to manage the state
@@ -142,22 +149,57 @@ export class ProgramSmeService {
     /**
      * Submit program application
      */
+    /**
+     * Submit program application
+     */
     submitApplication(
         programId: string,
         userId: string,
         payload: ApplicationPayload
     ): Observable<any> {
+        // Mettre à jour l'état pour indiquer que la soumission est en cours
+        this.updateState({
+            applicationSubmitting: true,
+            applicationSuccess: false,
+            applicationError: null,
+            applicationResponse: null,
+        });
+
         return this.http
             .post<any>(
                 `${this.apiUrl}program/${programId}/candidater/${userId}`,
                 payload
             )
             .pipe(
+                tap((response) => {
+                    // Mettre à jour l'état en cas de succès
+                    this.updateState({
+                        applicationSubmitting: false,
+                        applicationSuccess: true,
+                        applicationResponse: response,
+                        applicationError: null,
+                    });
+                }),
                 catchError((error) => {
+                    // Mettre à jour l'état en cas d'erreur
+                    const errorMessage =
+                        error?.error?.message ||
+                        error?.message ||
+                        'Failed to submit application';
+                    this.updateState({
+                        applicationSubmitting: false,
+                        applicationSuccess: false,
+                        applicationError: errorMessage,
+                        applicationResponse: null,
+                    });
                     return of({
                         success: false,
-                        error: error.message,
+                        error: errorMessage,
                     });
+                }),
+                finalize(() => {
+                    // S'assurer que l'état de chargement est réinitialisé même en cas d'erreur
+                    this.updateState({ applicationSubmitting: false });
                 })
             );
     }

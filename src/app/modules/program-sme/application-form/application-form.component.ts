@@ -1,4 +1,11 @@
-import { Component, Inject, OnInit, OnDestroy } from '@angular/core';
+import {
+    Component,
+    Inject,
+    OnInit,
+    OnDestroy,
+    ViewChild,
+    TemplateRef,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
     FormBuilder,
@@ -7,7 +14,11 @@ import {
     ReactiveFormsModule,
     FormArray,
 } from '@angular/forms';
-import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import {
+    MatDialogRef,
+    MAT_DIALOG_DATA,
+    MatDialog,
+} from '@angular/material/dialog';
 import { Program } from 'app/core/program/program.types';
 import { ProgramSmeService } from 'app/core/program-sme/program-sme.service';
 import { Subject, takeUntil } from 'rxjs';
@@ -24,6 +35,7 @@ import {
     ApplicationPayload,
     ProgramDetails,
 } from 'app/core/program-sme/program-sme.types';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 
 interface Project {
     id: string;
@@ -45,11 +57,14 @@ interface Project {
         MatButtonModule,
         MatProgressSpinnerModule,
         MatIconModule,
+        MatSnackBarModule,
     ],
     templateUrl: './application-form.component.html',
     styleUrls: ['./application-form.component.scss'],
 })
 export class ApplicationFormComponent implements OnInit, OnDestroy {
+    @ViewChild('successModal') successModalTemplate!: TemplateRef<any>;
+    @ViewChild('errorModal') errorModalTemplate!: TemplateRef<any>;
     currentStep = 0;
     totalSteps = 2; // Total number of steps
     criteriaForm: FormGroup;
@@ -90,11 +105,24 @@ export class ApplicationFormComponent implements OnInit, OnDestroy {
     private destroy$ = new Subject<void>();
     isCreatingNewProject: boolean = false;
 
+    savedCriteriaFormValues: any = null;
+
+    // application state
+    submitting: boolean = false;
+    applicationSuccess: boolean = false;
+    applicationError: string | null = null;
+
+    successMessage: string | null = null;
+    errorMessage: string | null = null;
+    responseTime: string | null = null;
+
     constructor(
         private fb: FormBuilder,
         private projectsService: ProjetsService,
         private programSmeService: ProgramSmeService,
         public dialogRef: MatDialogRef<ApplicationFormComponent>,
+        private dialog: MatDialog,
+        private snackBar: MatSnackBar,
         @Inject(MAT_DIALOG_DATA)
         public data: { program: Program; programDetails: ProgramDetails | null }
     ) {
@@ -129,9 +157,15 @@ export class ApplicationFormComponent implements OnInit, OnDestroy {
 
             hasBusinessPlan: [false],
             financingNeeds: [null],
-
-            amount: ['', [Validators.required, Validators.min(100000)]],
         });
+
+        // this.criteriaForm = this.fb.group({});
+        // this.initProjectForm();
+
+        // // Add listener for dialog closing
+        // this.dialogRef.backdropClick().subscribe(() => {
+        //     this.resetForm();
+        // });
     }
 
     ngOnInit(): void {
@@ -152,6 +186,19 @@ export class ApplicationFormComponent implements OnInit, OnDestroy {
         this.programSmeService.programState$
             .pipe(takeUntil(this.destroy$))
             .subscribe((state) => {
+                // update local proprieties
+                this.submitting = state.applicationSubmitting;
+                this.applicationSuccess = state.applicationSuccess;
+                this.applicationError = state.applicationError;
+
+                // Gérer les popups
+                if (state.applicationSuccess) {
+                    this.showSuccessModal(state.applicationResponse);
+                }
+
+                if (state.applicationError) {
+                    this.showErrorModal(state.applicationError);
+                }
                 // update criteria
                 if (state.eligibilityCriteria) {
                     this.eligibilityCriteria = state.eligibilityCriteria;
@@ -173,9 +220,106 @@ export class ApplicationFormComponent implements OnInit, OnDestroy {
         this.destroy$.complete();
     }
 
+    resetForm(): void {
+        // Reset both forms
+        this.criteriaForm.reset();
+        this.projectForm.reset();
+
+        // Reset steps
+        this.currentStep = 0;
+
+        // Reset any saved form values
+        this.savedCriteriaFormValues = null;
+
+        // Reset any loading/submitting states
+        this.isLoading = false;
+        this.submitting = false;
+
+        // Reset any error/success messages
+        this.errorMessage = null;
+        this.successMessage = null;
+
+        // Reinitialize the project form with default values
+        this.initProjectForm();
+    }
+
+    // Update closeDialog method
     closeDialog(): void {
+        this.resetForm();
         this.dialogRef.close();
     }
+
+    showSuccessModal(response: any): void {
+        // Extract messages from the response
+        this.successMessage =
+            response.message ||
+            'Your application has been successfully submitted.';
+        this.responseTime = response.responseTime || null;
+
+        const dialogRef = this.dialog.open(this.successModalTemplate, {
+            width: '400px',
+            disableClose: true,
+        });
+
+        dialogRef.afterClosed().subscribe(() => {
+            // First reset the form
+            this.resetForm();
+
+            // Then close the main dialog with success info
+            this.dialogRef.close({
+                success: true,
+                applicationId: response.id || response._id,
+                message:
+                    response.message ||
+                    'Your application has been successfully submitted.',
+            });
+        });
+    }
+
+    showErrorModal(error: string): void {
+        this.errorMessage =
+            error || 'An error occurred while submitting your application.';
+
+        const dialogRef = this.dialog.open(this.errorModalTemplate, {
+            width: '400px',
+            disableClose: false,
+        });
+
+        dialogRef.afterClosed().subscribe((retry) => {
+            if (retry === true) {
+                // User clicked "Retry"
+                // Reset the submitting state so they can try again
+                this.submitting = false;
+            } else if (retry === false) {
+                // User clicked "Cancel" - close both modals
+                this.dialogRef.close();
+            }
+        });
+    }
+
+    // showSuccessPopup(response: any): void {
+    //     this.snackBar.open('Application submitted successfully!', 'Close', {
+    //         duration: 5000,
+    //         panelClass: ['success-snackbar'],
+    //     });
+
+    //     // Fermer le dialogue avec les données de réponse après un court délai
+    //     setTimeout(() => {
+    //         this.dialogRef.close({
+    //             success: true,
+    //             applicationId: response.id || response._id,
+    //             message:
+    //                 response.message || 'Application submitted successfully',
+    //         });
+    //     }, 3000);
+    // }
+
+    // showErrorPopup(error: string): void {
+    //     this.snackBar.open(error || 'Failed to submit application', 'Close', {
+    //         duration: 7000,
+    //         panelClass: ['error-snackbar'],
+    //     });
+    // }
 
     loadEligibilityCriteria(): void {
         if (!this.data.program._id) {
@@ -281,6 +425,8 @@ export class ApplicationFormComponent implements OnInit, OnDestroy {
         // Validate the form of the current step
         if (this.currentStep === 0) {
             if (this.criteriaForm.valid) {
+                // Store the current form values before moving to next step
+                this.savedCriteriaFormValues = { ...this.criteriaForm.value };
                 this.currentStep++;
             } else {
                 // Mark all fields as touched to display errors
@@ -294,35 +440,31 @@ export class ApplicationFormComponent implements OnInit, OnDestroy {
             } else {
                 // Mark all fields as touched to display errors
                 Object.keys(this.projectForm.controls).forEach((key) => {
-                    const control = this.projectForm.get(key);
-                    if (control instanceof FormGroup) {
-                        Object.keys(control.controls).forEach((nestedKey) => {
-                            const nestedControl = control.get(nestedKey);
-                            if (nestedControl instanceof FormArray) {
-                                for (let i = 0; i < nestedControl.length; i++) {
-                                    nestedControl.at(i).markAsTouched();
-                                }
-                            } else if (nestedControl) {
-                                nestedControl.markAsTouched();
-                            }
-                        });
-                    } else if (control) {
-                        control.markAsTouched();
-                    }
+                    // Rest of your validation code
                 });
             }
         }
     }
 
+    // Update previousStep() method to restore the form data
     previousStep(): void {
         if (this.currentStep > 0) {
             this.currentStep--;
+
+            // If going back to Step 1, restore the form values
+            if (this.currentStep === 0 && this.savedCriteriaFormValues) {
+                // Restore values to form controls
+                Object.keys(this.savedCriteriaFormValues).forEach((key) => {
+                    const control = this.criteriaForm.get(key);
+                    if (control) {
+                        control.setValue(this.savedCriteriaFormValues[key]);
+                    }
+                });
+            }
         }
     }
-
     async submitCandidature(): Promise<void> {
-        this.isLoading = true;
-
+        // Ne pas gérer le loading ici, car c'est maintenant géré par le service
         try {
             // Prepare the eligibility form data
             const formData: any = {};
@@ -347,27 +489,16 @@ export class ApplicationFormComponent implements OnInit, OnDestroy {
             };
 
             // Submit the application via the service
+            // Pas besoin de gérer les abonnements, car l'état est géré par le service
             this.programSmeService
                 .submitApplication(this.data.program._id, this.userId, payload)
                 .pipe(takeUntil(this.destroy$))
-                .subscribe({
-                    next: (response) => {
-                        this.isLoading = false;
-                        if (response.success) {
-                            this.dialogRef.close({
-                                success: true,
-                                applicationId: response.id,
-                            });
-                        }
-                    },
-                    error: (error) => {
-                        error = error;
-                        this.isLoading = false;
-                    },
-                });
+                .subscribe(); // Laisser le service gérer l'état
         } catch (error) {
-            error = error;
-            this.isLoading = false;
+            // Gérer les erreurs qui ne sont pas liées à la requête HTTP
+            this.showErrorModal(
+                error?.message || 'An unexpected error occurred'
+            );
         }
     }
 

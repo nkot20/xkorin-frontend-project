@@ -200,42 +200,15 @@
                                 >
                                 <mat-option
                                     *ngFor="let project of userProjects"
-                                    [value]="project.description"
+                                    [value]="project._id"
                                 >
-                                    {{ project.description }}
+                                    {{ project.title }}
                                 </mat-option>
                             </mat-select>
                         </mat-form-field>
 
                         <!-- New project -->
-                        <div
-                            class="form-group mb-6"
-                            *ngIf="
-                                isCreatingNewProject || !isCreatingNewProject
-                            "
-                        >
-                            <label for="amount" class="block mb-2 font-bold"
-                                >Requested Amount (CFA) *</label
-                            >
-                            <input
-                                type="number"
-                                id="amount"
-                                formControlName="amount"
-                                placeholder="Enter amount in CFA"
-                                class="w-full p-2 border border-gray-300 rounded"
-                                min="100000"
-                            />
-                            <mat-error
-                                *ngIf="
-                                    projectForm.get('amount')?.invalid &&
-                                    projectForm.get('amount')?.touched
-                                "
-                                class="text-red-500 text-sm mt-1"
-                            >
-                                The requested amount must be at least 100,000
-                                CFA
-                            </mat-error>
-                        </div>
+
                         <div
                             *ngIf="
                                 projectForm.get('projectOption')?.value ===
@@ -837,13 +810,89 @@
                     [disabled]="
                         (currentStep === 0 && criteriaForm.invalid) ||
                         (currentStep === 1 && projectForm.invalid) ||
-                        isLoading
+                        isLoading ||
+                        submitting
                     "
                     class="px-6"
                 >
-                    {{ isLastStep() ? "Submit" : "Next" }}
+                    <span *ngIf="submitting && isLastStep()">
+                        <mat-spinner
+                            diameter="20"
+                            class="inline-block mr-2"
+                        ></mat-spinner>
+                        Submitting...
+                    </span>
+                    <span *ngIf="!submitting || !isLastStep()">
+                        {{ isLastStep() ? "Submit" : "Next" }}
+                    </span>
                 </button>
             </div>
         </div>
     </div>
 </div>
+
+<!-- Success Modal Template -->
+<ng-template #successModal>
+    <div class="p-6 max-w-md">
+        <div class="text-center mb-4">
+            <div class="bg-green-100 rounded-full p-3 inline-flex mb-3">
+                <mat-icon class="text-green-600">check_circle</mat-icon>
+            </div>
+            <h2 class="text-xl font-semibold text-gray-900">
+                Application Submitted Successfully
+            </h2>
+        </div>
+
+        <div class="mb-6 text-center text-gray-600">
+            <p>
+                {{
+                    successMessage ||
+                        "Your application has been successfully submitted."
+                }}
+            </p>
+            <p class="mt-2" *ngIf="responseTime">
+                You will receive a response within
+                <span class="font-medium">{{ responseTime }}</span
+                >.
+            </p>
+        </div>
+
+        <div class="flex justify-center">
+            <button mat-flat-button color="primary" [mat-dialog-close]="true">
+                Understood
+            </button>
+        </div>
+    </div>
+</ng-template>
+
+<!-- Error Modal Template -->
+<ng-template #errorModal>
+    <div class="p-6 max-w-md">
+        <div class="text-center mb-4">
+            <div class="bg-red-100 rounded-full p-3 inline-flex mb-3">
+                <mat-icon class="text-red-600">error_outline</mat-icon>
+            </div>
+            <h2 class="text-xl font-semibold text-gray-900">
+                Application Error
+            </h2>
+        </div>
+
+        <div class="mb-6 text-center text-gray-600">
+            <p>
+                {{
+                    errorMessage ||
+                        "An error occurred while submitting your application."
+                }}
+            </p>
+        </div>
+
+        <div class="flex justify-center space-x-3">
+            <button mat-stroked-button [mat-dialog-close]="false">
+                Cancel
+            </button>
+            <button mat-flat-button color="primary" [mat-dialog-close]="true">
+                Retry
+            </button>
+        </div>
+    </div>
+</ng-template>

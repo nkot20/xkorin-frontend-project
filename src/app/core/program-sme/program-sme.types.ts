@@ -50,6 +50,10 @@ export interface ProgramState {
     criteriaLoading: boolean;
 
     // application submit
+    applicationSubmitting: boolean;
+    applicationSuccess: boolean;
+    applicationError: string | null;
+    applicationResponse: any | null;
 
     error: string | null;
 }
