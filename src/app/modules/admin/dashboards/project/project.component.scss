@@ -111,6 +111,10 @@
 }
 
 .rounded-full {
+  width: 41.07615280151367;
+  height: 21.07615089416504;
+  top: 450px;
+  left: 1430px;
   border-radius: 9999px;
 }
 
@@ -355,10 +359,28 @@ div.ml-auto.px-2\.5.py-0\.5.bg-white.rounded-full {
 
 .text-green-500 {
   color: #10b981;
+  width: 14.999999294088754;
+  height: 14.999999294088754;
+  top: 459.33px;
+  left: 1450px;
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(38.48deg); }
+  }
+
 }
 
 .text-red-500 {
   color: #ef4444;
+  width: 14.999999294088754;
+  height: 14.999999294088754;
+  top: 462.74px;
+  left: 1818px;
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(-38.48deg); }
+  }
+
 }
 
 mat-icon.text-xs {

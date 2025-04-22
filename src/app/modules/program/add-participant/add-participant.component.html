@@ -1,0 +1,69 @@
+
+<div class="modal-container" *ngIf="isOpen">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Add an new participant</h2>
+        <button class="close-button" (click)="onClose()">
+          <span class="close-icon">×</span>
+        </button>
+      </div>
+      
+      <div class="modal-divider"></div>
+      
+      <!-- Form Mode -->
+      <div class="form-content">
+        <form [formGroup]="participantForm" (ngSubmit)="onSubmit()">
+          <div class="form-group">
+            <input 
+              type="text" 
+              formControlName="name" 
+              placeholder="Name *" 
+              [ngClass]="{'invalid': participantForm.get('name')?.invalid && participantForm.get('name')?.touched}"
+            >
+          </div>
+          
+          <div class="form-group">
+            <input 
+              type="email" 
+              formControlName="email" 
+              placeholder="Email *"
+              [ngClass]="{'invalid': participantForm.get('email')?.invalid && participantForm.get('email')?.touched}"
+            >
+          </div>
+          
+          <div class="form-group">
+            <input 
+              type="tel" 
+              formControlName="phoneNumber" 
+              placeholder="Phone Number *"
+              [ngClass]="{'invalid': participantForm.get('phoneNumber')?.invalid && participantForm.get('phoneNumber')?.touched}"
+            >
+          </div>
+          
+          <div class="form-group">
+            <input 
+              type="text" 
+              formControlName="companyName" 
+              placeholder="Company Name *"
+              [ngClass]="{'invalid': participantForm.get('companyName')?.invalid && participantForm.get('companyName')?.touched}"
+            >
+          </div>
+          
+          <div class="form-group">
+            <input 
+              type="text" 
+              formControlName="promoterName" 
+              placeholder="Promoter Name *"
+              [ngClass]="{'invalid': participantForm.get('promoterName')?.invalid && participantForm.get('promoterName')?.touched}"
+            >
+          </div>
+          
+          <div class="form-actions">
+            <button type="button" class="btn-cancel" (click)="onClose()">Cancel</button>
+            <button type="submit" class="btn-submit" [disabled]="participantForm.invalid">Submit</button>
+          </div>
+        </form>
+      </div>
+      
+    </div>
+</div>

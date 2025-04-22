@@ -83,6 +83,8 @@ export class AuthService {
                     // Store the user on the user service
                     this._userService.user = response.user;
 
+                    
+                    localStorage.setItem('usagerId', response.user.usagerId)
                     // Return a new observable with the response
                     return of(response);
                 })
@@ -134,6 +136,7 @@ export class AuthService {
         localStorage.removeItem('dfsmlmjlk');
         localStorage.removeItem('fskflsqfdsf');
         localStorage.removeItem('exam');
+        localStorage.removeItem('usagerId');
         localStorage.removeItem('smfjskflsssf5489oop');
         // Set the authenticated flag to false
         this._authenticated = false;

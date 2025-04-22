@@ -23,28 +23,33 @@
                             <mat-icon class="text-gray-500 text-sm mr-1">person</mat-icon>
                             <span class="text-sm text-gray-500">Me</span>
                         </div>
-                        <h3 class="text-2xl font-bold mb-2 text-center">3</h3>
+                        <h3 class="text-2xl font-bold mb-2 text-center">{{ assessmentData.you.total }}</h3>
                         
                         <!-- Progress bar with exact colors and thickness -->
                         <div class="w-full flex h-2 rounded-full overflow-hidden mb-1">
-                            <div class="bg-green-600 h-2" style="width: 10%"></div>
-                            <div class="bg-blue-600 h-2" style="width: 75%"></div>
-                            <div class="bg-red-500 h-2" style="width: 15%"></div>
+                            <div class="bg-green-600 h-2" [style.width.%]="assessmentData.you.audited"></div>
+                            <div class="bg-blue-600 h-2" [style.width.%]="assessmentData.you.noAudited"></div>
+                            <div class="bg-red-500 h-2" [style.width.%]="assessmentData.you.inProgress"></div>
+                            <div class="bg-yellow-500 h-2" [style.width.%]="assessmentData.you.todo"></div>
                         </div>
                         
                         <!-- Percentages -->
-                        <div class="grid grid-cols-3 w-full text-xs">
+                        <div class="grid grid-cols-4 w-full text-xs">
                             <div class="text-center">
-                                <div class="text-green-600 font-medium">10 %</div>
+                                <div class="text-green-600 font-medium">{{ assessmentData.you.audited }} %</div>
                                 <div class="text-gray-500">Audited</div>
                             </div>
                             <div class="text-center">
-                                <div class="text-blue-600 font-medium">75 %</div>
+                                <div class="text-blue-600 font-medium">{{ assessmentData.you.noAudited }} %</div>
                                 <div class="text-gray-500">Completed</div>
                             </div>
                             <div class="text-center">
-                                <div class="text-red-500 font-medium">15 %</div>
+                                <div class="text-red-500 font-medium">{{ assessmentData.you.inProgress }} %</div>
                                 <div class="text-gray-500">In progress</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-yellow-500 font-medium">{{ assessmentData.you.todo }} %</div>
+                                <div class="text-gray-500">Todo</div>
                             </div>
                         </div>
                     </div>
@@ -55,28 +60,33 @@
                             <mat-icon class="text-gray-500 text-sm mr-1">people</mat-icon>
                             <span class="text-sm text-gray-500">Community</span>
                         </div>
-                        <h3 class="text-2xl font-bold mb-2 text-center">6</h3>
+                        <h3 class="text-2xl font-bold mb-2 text-center">{{ assessmentData.community.total }}</h3>
                         
                         <!-- Progress bar -->
                         <div class="w-full flex h-2 rounded-full overflow-hidden mb-1">
-                            <div class="bg-green-600 h-2" style="width: 35%"></div>
-                            <div class="bg-blue-600 h-2" style="width: 55%"></div>
-                            <div class="bg-red-500 h-2" style="width: 10%"></div>
+                            <div class="bg-green-600 h-2" [style.width.%]="assessmentData.community.audited"></div>
+                            <div class="bg-blue-600 h-2" [style.width.%]="assessmentData.community.noAudited"></div>
+                            <div class="bg-red-500 h-2" [style.width.%]="assessmentData.community.inProgress"></div>
+                            <div class="bg-yellow-500 h-2" [style.width.%]="assessmentData.community.todo"></div>
                         </div>
                         
                         <!-- Percentages -->
-                        <div class="grid grid-cols-3 w-full text-xs">
+                        <div class="grid grid-cols-4 w-full text-xs">
                             <div class="text-center">
-                                <div class="text-green-600 font-medium">35 %</div>
+                                <div class="text-green-600 font-medium">{{ assessmentData.community.audited }} %</div>
                                 <div class="text-gray-500">Audited</div>
                             </div>
                             <div class="text-center">
-                                <div class="text-blue-600 font-medium">55 %</div>
+                                <div class="text-blue-600 font-medium">{{ assessmentData.community.noAudited }} %</div>
                                 <div class="text-gray-500">Completed</div>
                             </div>
                             <div class="text-center">
-                                <div class="text-red-500 font-medium">10 %</div>
+                                <div class="text-red-500 font-medium">{{ assessmentData.community.inProgress }} %</div>
                                 <div class="text-gray-500">In progress</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-yellow-500 font-medium">{{ assessmentData.community.todo }} %</div>
+                                <div class="text-gray-500">Todo</div>
                             </div>
                         </div>
                     </div>
@@ -94,11 +104,40 @@
                         </div>
                         <h2 class="font-medium text-gray-800">Inclusive Confidence Index (ICI)</h2>
                     </div>
-                    <div class="text-xs text-gray-400">Program A <mat-icon class="text-gray-400 text-sm ml-1">more_vert</mat-icon></div>
+                    <div class="text-xs text-gray-400 relative">
+                        <button (click)="toggleProgramsList()" class="flex items-center px-3 py-1 border border-gray-300 rounded hover:bg-gray-50">
+                            <span class="mr-1">{{ selectedProgramId ? 'Programme sélectionné' : 'Sélectionner un programme' }}</span>
+                            <mat-icon class="text-gray-400 text-sm">arrow_drop_down</mat-icon>
+                        </button>
+                        
+                        <!-- Menu déroulant de programmes -->
+                        <div *ngIf="showProgramsList" class="absolute right-0 top-8 bg-white shadow-lg rounded-md z-10 w-64 max-h-80 overflow-y-auto">
+                            <div class="p-2 text-gray-600 border-b">Sélectionnez un programme</div>
+                            <div *ngFor="let statusGroup of affiliatedPrograms | keyvalue">
+                                <div class="p-2 bg-gray-100 text-xs font-medium">{{ statusGroup.key }}</div>
+                                <div *ngFor="let program of statusGroup.value" 
+                                     class="p-2 hover:bg-blue-50 cursor-pointer text-sm"
+                                     (click)="selectProgram(program._id)">
+                                    {{ program.name }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
-                <!-- Horizontal layout for Me and Community sections -->
-                <div class="flex">
+                <!-- Loading indicator -->
+                <div *ngIf="isLoading" class="flex justify-center items-center p-6">
+                    <div class="w-8 h-8 border-t-2 border-b-2 border-blue-500 rounded-full animate-spin"></div>
+                </div>
+
+                <!-- Message si aucun programme n'est sélectionné -->
+                <div *ngIf="!selectedProgramId && !isLoading" class="text-center py-6 text-gray-500">
+                    <mat-icon class="text-gray-400 text-3xl mb-2">info</mat-icon>
+                    <p>Veuillez sélectionner un programme pour voir les données</p>
+                </div>
+
+                <!-- Contenu lorsque les données sont chargées -->
+                <div *ngIf="selectedProgramId && !isLoading" class="flex">
                     <!-- Left section - Me -->
                     <div class="flex-1 pr-6 border-r border-gray-100">
                         <div class="flex items-center mb-3">
@@ -109,17 +148,20 @@
                         <div class="grid grid-cols-2 gap-4">
                             <!-- Initial value -->
                             <div class="bg-gray-100 rounded-lg p-3">
-                                <div class="text-2xl font-bold text-gray-900 text-center">3567<span class="text-xs font-normal text-gray-500 ml-1">pts</span></div>
+                                <div class="text-2xl font-bold text-gray-900 text-center">{{ inclusiveIndexData.you.initialIndex }}<span class="text-xs font-normal text-gray-500 ml-1">pts</span></div>
                                 <div class="text-xs text-gray-500 text-center">Initial</div>
                             </div>
                             
                             <!-- Audited value -->
                             <div class="bg-green-100 rounded-lg p-3 relative">
-                                <div class="text-2xl font-bold text-gray-900 text-center">3843<span class="text-xs font-normal text-gray-500 ml-1">pts</span></div>
+                                <div class="text-2xl font-bold text-gray-900 text-center">{{ inclusiveIndexData.you.auditedIndex }}<span class="text-xs font-normal text-gray-500 ml-1">pts</span></div>
                                 <div class="text-xs text-gray-500 text-center">Audited</div>
-                                <div class="absolute bottom-2 right-2 px-2 py-0.5 bg-green-50 text-green-500 text-xs rounded-full font-medium flex items-center">
-                                    <span>+25</span>
-                                    <mat-icon class="text-green-500 ml-0.5 text-xs">arrow_upward</mat-icon>
+                                <div class="absolute bottom-2 px-2 py-0.5" 
+                                     [ngClass]="inclusiveIndexData.you.isPositive ? 'bg-green-50 text-green-500' : 'bg-red-50 text-red-500'" 
+                                     class="text-xs rounded-full font-medium flex items-center">
+                                    <span>{{ inclusiveIndexData.you.isPositive ? '+' : '' }}{{ inclusiveIndexData.you.graduated }}</span>
+                                    <mat-icon *ngIf="inclusiveIndexData.you.isPositive" class="text-green-500 ml-0.5 text-xs">arrow_upward</mat-icon>
+                                    <mat-icon *ngIf="!inclusiveIndexData.you.isPositive" class="text-red-500 ml-0.5 text-xs">arrow_downward</mat-icon>
                                 </div>
                             </div>
                         </div>
@@ -135,17 +177,20 @@
                         <div class="grid grid-cols-2 gap-4">
                             <!-- Initial value -->
                             <div class="bg-gray-100 rounded-lg p-3">
-                                <div class="text-2xl font-bold text-gray-900 text-center">2560<span class="text-xs font-normal text-gray-500 ml-1">pts</span></div>
+                                <div class="text-2xl font-bold text-gray-900 text-center">{{ inclusiveIndexData.community.initialIndex }}<span class="text-xs font-normal text-gray-500 ml-1">pts</span></div>
                                 <div class="text-xs text-gray-500 text-center">Initial</div>
                             </div>
                             
                             <!-- Audited value -->
                             <div class="bg-green-100 rounded-lg p-3 relative">
-                                <div class="text-2xl font-bold text-gray-900 text-center">2500<span class="text-xs font-normal text-gray-500 ml-1">pts</span></div>
+                                <div class="text-2xl font-bold text-gray-900 text-center">{{ inclusiveIndexData.community.auditedIndex }}<span class="text-xs font-normal text-gray-500 ml-1">pts</span></div>
                                 <div class="text-xs text-gray-500 text-center">Audited</div>
-                                <div class="absolute bottom-2 right-2 px-2 py-0.5 bg-red-50 text-red-500 text-xs rounded-full font-medium flex items-center">
-                                    <span>-60</span>
-                                    <mat-icon class="text-red-500 ml-0.5 text-xs">arrow_downward</mat-icon>
+                                <div class="absolute bottom-2 right-2 px-2 py-0.5"
+                                     [ngClass]="inclusiveIndexData.community.isPositive ? 'bg-green-50 text-green-500' : 'bg-red-50 text-red-500'"
+                                     class="text-xs rounded-full font-medium flex items-center">
+                                    <span>{{ inclusiveIndexData.community.isPositive ? '+' : '' }}{{ inclusiveIndexData.community.graduated }}</span>
+                                    <mat-icon *ngIf="inclusiveIndexData.community.isPositive" class="text-green-500 ml-0.5 text-xs">arrow_upward</mat-icon>
+                                    <mat-icon *ngIf="!inclusiveIndexData.community.isPositive" class="text-red-500 ml-0.5 text-xs">arrow_downward</mat-icon>
                                 </div>
                             </div>
                         </div>
@@ -170,71 +215,57 @@
                     </div>
                 </div>
 
-                <p class="text-xs text-gray-600 mb-4">Total : 07</p>
-
-                <!-- Applications list -->
-                <div class="space-y-4">
-                    <!-- Application item 1 -->
-                    <div class="flex items-center">
-                        <div class="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center mr-3">
-                            <mat-icon class="text-gray-500">business</mat-icon>
-                        </div>
-                        <div class="flex-1 text-sm">
-                            <p>Programs of Diaspora Kitchen (PDK)</p>
-                        </div>
-                        <div class="flex space-x-2">
-                            <div class="px-3 py-1.5 bg-gray-200 text-gray-700 text-xs rounded-full">
-                                Selection
-                            </div>
-                            <div class="px-3 py-1.5 bg-yellow-100 text-yellow-800 text-xs rounded-full">
-                                In progress
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <!-- Application item 2 -->
-                    <div class="flex items-center">
-                        <div class="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center mr-3">
-                            <mat-icon class="text-gray-500">business</mat-icon>
-                        </div>
-                        <div class="flex-1 text-sm">
-                            <p>Programs of Diaspora Kitchen (PDK)</p>
-                        </div>
-                        <div class="flex space-x-2">
-                            <div class="px-3 py-1.5 bg-gray-200 text-gray-700 text-xs rounded-full">
-                                Candidacy
-                            </div>
-                            <div class="px-3 py-1.5 bg-red-100 text-red-800 text-xs rounded-full">
-                                Rejected
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <!-- Application item 3 -->
-                    <div class="flex items-center">
-                        <div class="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center mr-3">
-                            <mat-icon class="text-gray-500">business</mat-icon>
-                        </div>
-                        <div class="flex-1 text-sm">
-                            <p>Programs of Diaspora Kitchen (PDK)</p>
-                        </div>
-                        <div class="flex space-x-2">
-                            <div class="px-3 py-1.5 bg-gray-200 text-gray-700 text-xs rounded-full">
-                                Candidacy
-                            </div>
-                            <div class="px-3 py-1.5 bg-green-100 text-green-800 text-xs rounded-full">
-                                Eligible
-                            </div>
-                        </div>
-                    </div>
+                <!-- Loading spinner -->
+                <div *ngIf="isLoading" class="flex justify-center items-center p-6">
+                    <div class="w-8 h-8 border-t-2 border-b-2 border-blue-500 rounded-full animate-spin"></div>
                 </div>
 
-                <!-- See all button -->
-                <div class="mt-4 flex justify-center">
-                    <button class="px-4 py-1 border border-gray-300 rounded text-sm text-gray-700 hover:bg-gray-50">
-                        See All
-                    </button>
+                <!-- No programs message -->
+                <div *ngIf="!isLoading && totalPrograms === 0" class="text-center py-8 text-gray-500">
+                    <mat-icon class="text-gray-400 text-3xl mb-2">info</mat-icon>
+                    <p>No programs found</p>
                 </div>
+
+                <ng-container *ngIf="!isLoading && totalPrograms > 0">
+                    <p class="text-xs text-gray-600 mb-4">Total : {{ totalPrograms }}</p>
+
+                    <!-- Applications list -->
+                    <div class="space-y-4">
+                        <ng-container *ngFor="let statusGroup of affiliatedPrograms | keyvalue">
+                            <ng-container *ngFor="let program of statusGroup.value | slice:0:3">
+                                <div class="flex items-center">
+                                    <div class="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center mr-3">
+                                        <mat-icon class="text-gray-500">business</mat-icon>
+                                    </div>
+                                    <div class="flex-1 text-sm">
+                                        <p>{{ program.name }}</p>
+                                    </div>
+                                    <div class="flex space-x-2">
+                                        <div class="px-3 py-1.5 bg-gray-200 text-gray-700 text-xs rounded-full">
+                                            {{ program.aim || 'Program' }}
+                                        </div>
+                                        <div class="px-3 py-1.5 text-xs rounded-full"
+                                            [ngClass]="{
+                                                'bg-green-100 text-green-800': statusGroup.key === 'Open',
+                                                'bg-yellow-100 text-yellow-800': statusGroup.key === 'Identification of the beneficiaries',
+                                                'bg-red-100 text-red-800': statusGroup.key === 'Not open',
+                                                'bg-blue-100 text-blue-800': statusGroup.key === 'Selection'
+                                            }">
+                                            {{ statusGroup.key }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </ng-container>
+                        </ng-container>
+                    </div>
+
+                    <!-- See all button -->
+                    <div class="mt-4 flex justify-center">
+                        <button class="px-4 py-1 border border-gray-300 rounded text-sm text-gray-700 hover:bg-gray-50">
+                            See All
+                        </button>
+                    </div>
+                </ng-container>
             </div>
         </div>
 
@@ -244,19 +275,56 @@
                 <div class="flex items-center justify-between mb-4">
                     <h2 class="font-medium text-gray-800">Evolution of my index over the time</h2>
                     <div class="flex space-x-2">
-                        <select class="text-xs border rounded px-2 py-1 bg-white">
-                            <option>Project</option>
-                        </select>
-                        <select class="text-xs border rounded px-2 py-1 bg-white">
-                            <option>Program</option>
-                        </select>
+                        <div class="relative">
+                            <select class="text-xs border rounded px-3 py-1.5 bg-white pr-8 appearance-none cursor-pointer"
+                                    [disabled]="!userProjects || userProjects.length === 0"
+                                    (change)="selectProject($any($event.target).value)">
+                                <option *ngIf="!userProjects || userProjects.length === 0" value="">No projects</option>
+                                <option *ngFor="let project of userProjects" [value]="project._id" [selected]="project._id === selectedProjectId">
+                                    {{ project.title }}
+                                </option>
+                            </select>
+                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
+                                <mat-icon class="text-gray-400 text-sm">arrow_drop_down</mat-icon>
+                            </div>
+                        </div>
+                        
+                        <div class="relative">
+                            <button (click)="toggleProgramsList()" class="text-xs border rounded px-3 py-1.5 bg-white flex items-center min-w-[100px]">
+                                <span class="mr-1">{{ selectedProgramId ? 'Programme' : 'Sélectionner' }}</span>
+                                <mat-icon class="text-gray-400 text-sm">arrow_drop_down</mat-icon>
+                            </button>
+                            <!-- Dropdown for programs -->
+                            <div *ngIf="showProgramsList" class="absolute right-0 top-8 bg-white shadow-lg rounded-md z-10 w-64 max-h-60 overflow-y-auto">
+                                <div class="p-2 text-gray-600 border-b">Sélectionnez un programme</div>
+                                <div *ngFor="let statusGroup of affiliatedPrograms | keyvalue">
+                                    <div class="p-2 bg-gray-100 text-xs font-medium">{{ statusGroup.key }}</div>
+                                    <div *ngFor="let program of statusGroup.value" 
+                                        class="p-2 hover:bg-blue-50 cursor-pointer text-sm"
+                                        (click)="selectProgram(program._id)">
+                                        {{ program.name }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
-                <!-- Chart container with canvas reference -->
-                <div class="h-64 w-full">
-                    <canvas #chartCanvas id="chartCanvas"></canvas>
+                <!-- Loading spinner -->
+                <div *ngIf="isLoading" class="flex justify-center items-center h-64">
+                    <div class="w-8 h-8 border-t-2 border-b-2 border-blue-500 rounded-full animate-spin"></div>
                 </div>
+
+                <!-- Message si aucun programme/projet n'est sélectionné -->
+                <div *ngIf="(!selectedProgramId || !selectedProjectId) && !isLoading" #chartContainer class="h-64 w-full relative">
+                    <canvas #chartCanvas id="lifecycleChart"></canvas>
+                </div>
+
+                <!-- Chart container with canvas reference -->
+                <div *ngIf="selectedProgramId && selectedProjectId && !isLoading" #chartContainer class="h-64 w-full relative">
+                    <canvas #chartCanvas id="lifecycleChart"></canvas>
+                </div>
+
             </div>
         </div>
     </div>

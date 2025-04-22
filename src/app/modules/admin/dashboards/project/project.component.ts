@@ -79,7 +79,7 @@ export class ProjectComponent implements OnInit, AfterViewInit, OnDestroy {
     user$: Observable<any>;
     user: User;
     exams: any[];
-    affiliatedPrograms: any[] = [];
+    affiliatedPrograms: Record<string, any[]> = {};
     isLoading: boolean = true;
     isLoadingInfosDetails = true;
     totalAmount: number = 0;
@@ -101,28 +101,39 @@ export class ProjectComponent implements OnInit, AfterViewInit, OnDestroy {
         audited: 0,
         noAudited: 0,
         inProgress: 0,
+        todo: 0
     },
     community: {
         total: 0,
         audited: 0,
         noAudited: 0,
         inProgress: 0,
+        todo: 0
     }
   };
 
   inclusiveIndexData = {
     you: {
-        value: 0,
-        change: 0,
+        initialIndex: 0,
+        auditedIndex: 0,
+        lastIndex: 0,
+        graduated: 0,
         isPositive: true
     },
     community: {
-        value: 0,
-        change: 0,
+        initialIndex: 0,
+        auditedIndex: 0,
+        lastIndex: 0,
+        graduated: 0,
         isPositive: true
     }
   };
   selectedProgramId: string | null = null;
+  selectedICIProgramId: string | null = null;
+  selectedEvolutionProgramId: string | null = null;
+  showProgramsList: boolean = false;
+  showICIProgramsList: boolean = false;  // Pour la section Inclusive Confidence Index
+  showEvolutionProgramsList: boolean = false;  // Pour la section Evolution
 
   totalPrograms: number = 0;
   currentPage: number = 1;
@@ -165,15 +176,12 @@ export class ProjectComponent implements OnInit, AfterViewInit, OnDestroy {
     this.loadAffiliatedPrograms();
     this.loadDashboardData();
     this.loadInclusiveIndexData();
+    this.loadUserProjects();
   }
 
 
   ngAfterViewInit(): void {
     this.fetchChartData();
-    // Chart initialization
-    setTimeout(() => {
-      this.initChart();
-    }, 50);
   }
 
   fetchChartData(): void {
@@ -291,14 +299,15 @@ export class ProjectComponent implements OnInit, AfterViewInit, OnDestroy {
   // To close the menu after a click outside of this zone
   @HostListener('document:click', ['$event'])
   onClick(event: MouseEvent) {
-      const target = event.target as HTMLElement;
-      if (!target.closest('.menu-button')) {
-      this.isMenuOpen = false;
-      }
+    const target = event.target as HTMLElement;
+    if (!target.closest('.text-gray-400') && this.showProgramsList) {
+      this.showProgramsList = false;
+      this.cdr.detectChanges();
+    }
   }
 
   loadAffiliatedPrograms(): void {
-    //this.isLoading = true;
+    this.isLoading = true;
 
     this._programService.getAffiliatedProgramsByUsagerId(this.usagerId).pipe(
         finalize(() => {
@@ -307,25 +316,39 @@ export class ProjectComponent implements OnInit, AfterViewInit, OnDestroy {
         })
     ).subscribe({
         next: (response) => {
+            // Ici, response est un objet avec les clés qui sont les statuts et 
+            // les valeurs qui sont des tableaux de programmes
+            this.affiliatedPrograms = response || {};
             
-            this.affiliatedPrograms = Object.values(response || {}).flat().map((program: any) => ({
-                id: program._id,
-                name: program.name || 'Unknown Program',
-                icon: program.logoProgram || 'help',
-                status: program.status
-            }));
-            this.totalPrograms = this.affiliatedPrograms.length;
+            // Calculer le nombre total de programmes
+            let total = 0;
+            Object.values(this.affiliatedPrograms).forEach(programs => {
+                total += Array.isArray(programs) ? programs.length : 0;
+            });
+            this.totalPrograms = total;
             this.totalPages = Math.ceil(this.totalPrograms / this.itemsPerPage);
+            this.cdr.detectChanges();
         },
         error: (error) => {
-            
+            console.error('Erreur lors du chargement des programmes affiliés:', error);
+            this.affiliatedPrograms = {};
+            this.totalPrograms = 0;
+            this.cdr.detectChanges();
         }
     });
   }
 
   paginatedPrograms(): any[] {
-      const startIndex = (this.currentPage - 1) * this.itemsPerPage;
-      return this.affiliatedPrograms.slice(startIndex, startIndex + this.itemsPerPage);
+    // Avec la nouvelle structure, cette méthode convertit l'objet en tableau plat
+    const allPrograms: any[] = [];
+    Object.values(this.affiliatedPrograms).forEach(programGroup => {
+      if (Array.isArray(programGroup)) {
+        allPrograms.push(...programGroup);
+      }
+    });
+    
+    const startIndex = (this.currentPage - 1) * this.itemsPerPage;
+    return allPrograms.slice(startIndex, startIndex + this.itemsPerPage);
   }
 
   getPageNumbers(): number[] {
@@ -345,101 +368,226 @@ export class ProjectComponent implements OnInit, AfterViewInit, OnDestroy {
       }
   }
 
+  // Configurer ici pour le programme sélectionné
   selectProgram(programId: string): void {
     this.selectedProgramId = programId;
-    this.loadInclusiveIndexData();
+    this.showProgramsList = false;
+    this.loadUserProjects();
+    this.loadEvolutionData();
+  }
+
+  toggleProgramsList(): void {
+    this.showProgramsList = !this.showProgramsList;
+    // Fermer les autres listes lorsqu'on ouvre celle-ci
+    if (this.showProgramsList) {
+      this.showICIProgramsList = false;
+      this.showEvolutionProgramsList = false;
+    }
+  }
+
+  toggleICIProgramsList(): void {
+    this.showICIProgramsList = !this.showICIProgramsList;
+    // Fermer les autres listes lorsqu'on ouvre celle-ci
+    if (this.showICIProgramsList) {
+      this.showProgramsList = false;
+      this.showEvolutionProgramsList = false;
+    }
+  }
+
+  toggleEvolutionProgramsList(): void {
+    this.showEvolutionProgramsList = !this.showEvolutionProgramsList;
+    // Fermer les autres listes lorsqu'on ouvre celle-ci
+    if (this.showEvolutionProgramsList) {
+      this.showProgramsList = false;
+      this.showICIProgramsList = false;
+    }
   }
 
   loadDashboardData(): void {
         
     this.isLoading = true;
-
-    forkJoin({
-        totalUsager: this._examService.getTotalExamForUsager(this.usagerId),
-        totalPopulation: this._examService.getTotalCountExamForPopulation(),
-        auditPercentage: this._examService.getAuditPercentage(),
-        usagerAudit: this._examService.getUsagerAuditPercentage(this.usagerId)
-    }).pipe(
+    
+    this._examService.getBlock1Dashboard(this.usagerId)
+      .pipe(
         finalize(() => {
-            this.isLoading = false;
-            this.cdr.detectChanges();
+          this.isLoading = false;
+          this.cdr.detectChanges();
         })
-    ).subscribe({
-        next: ({ totalUsager, totalPopulation, auditPercentage, usagerAudit }) => {
-            this.assessmentData.you.total = totalUsager.count ?? 0;
-            this.assessmentData.community.total = totalPopulation.totalEvaluations ?? 0;
-            
-            this.assessmentData.community.audited = auditPercentage.auditedPercentage;
-            this.assessmentData.community.noAudited = auditPercentage.nonAuditedPercentage;
-            this.assessmentData.community.inProgress = 100 - (auditPercentage.auditedPercentage + auditPercentage.nonAuditedPercentage);
-            
-            this.assessmentData.you.audited = usagerAudit.auditedPercentage;
-            this.assessmentData.you.noAudited = usagerAudit.nonAuditedPercentage;
-            this.assessmentData.you.inProgress = 100 - (usagerAudit.auditedPercentage + usagerAudit.nonAuditedPercentage);
+      )
+      .subscribe({
+        next: (response) => {
+          // Mettre à jour les données utilisateur
+          this.assessmentData.you.total = response.user.totalProjects;
+          
+          // Trouver les pourcentages pour les différents statuts (utilisateur)
+          const userAudited = response.user.statusDistribution.find(item => item.status === 'audited') || { percentage: 0 };
+          const userCompleted = response.user.statusDistribution.find(item => item.status === 'completed') || { percentage: 0 };
+          const userInProgress = response.user.statusDistribution.find(item => item.status === 'in_progress') || { percentage: 0 };
+          const userTodo = response.user.statusDistribution.find(item => item.status === 'todo') || { percentage: 0 };
+          
+          this.assessmentData.you.audited = userAudited.percentage;
+          this.assessmentData.you.noAudited = userCompleted.percentage;
+          this.assessmentData.you.inProgress = userInProgress.percentage;
+          this.assessmentData.you.todo = userTodo.percentage;
+          
+          // Mettre à jour les données de la communauté
+          this.assessmentData.community.total = response.global.totalProjects;
+          
+          // Trouver les pourcentages pour les différents statuts (global)
+          const globalAudited = response.global.statusDistribution.find(item => item.status === 'audited') || { percentage: 0 };
+          const globalCompleted = response.global.statusDistribution.find(item => item.status === 'completed') || { percentage: 0 };
+          const globalInProgress = response.global.statusDistribution.find(item => item.status === 'in_progress') || { percentage: 0 };
+          const globalTodo = response.global.statusDistribution.find(item => item.status === 'todo') || { percentage: 0 };
+          
+          this.assessmentData.community.audited = globalAudited.percentage;
+          this.assessmentData.community.noAudited = globalCompleted.percentage;
+          this.assessmentData.community.inProgress = globalInProgress.percentage;
+          this.assessmentData.community.todo = globalTodo.percentage;
         },
         error: (error) => {
-           
+          console.error('Erreur lors du chargement des données du dashboard:', error);
         }
-    });
+      });
   }
 
   loadInclusiveIndexData(): void {
     if (!this.selectedProgramId) {
-       
-        return;
+      return;
     }
 
     this.isLoading = true;
 
-    forkJoin({
-        usagerIndice: this._examService.getValueIndiceUsagerByProgram(this.usagerId, this.selectedProgramId),
-        populationIndice: this._examService.getValueIndicePopulationByProgram(this.selectedProgramId)
-    }).pipe(
+    this._examService.getBlock2Dashboard(this.selectedProgramId, this.usagerId)
+      .pipe(
         finalize(() => {
-            this.isLoading = false;
-            this.cdr.detectChanges();
+          this.isLoading = false;
+          this.cdr.detectChanges();
         })
-    ).subscribe({
-        next: ({ usagerIndice, populationIndice }) => {
-            this.inclusiveIndexData.you.value = usagerIndice.totalCci ?? 0;
-            this.inclusiveIndexData.you.change = usagerIndice.averageCci ?? 0;
-            this.inclusiveIndexData.you.isPositive = usagerIndice.averageCci >= 0;
-
-            this.inclusiveIndexData.community.value = populationIndice.indice ?? 0;
-            this.inclusiveIndexData.community.change = 0; 
-            this.inclusiveIndexData.community.isPositive = populationIndice.indice >= 0;
+      )
+      .subscribe({
+        next: (response) => {
+          // Mettre à jour les données utilisateur (project)
+          this.inclusiveIndexData.you.initialIndex = response.project.initialIndex;
+          this.inclusiveIndexData.you.auditedIndex = response.project.auditedIndex;
+          this.inclusiveIndexData.you.lastIndex = response.project.lastIndex;
+          this.inclusiveIndexData.you.graduated = response.project.graduated;
+          this.inclusiveIndexData.you.isPositive = response.project.graduated >= 0;
+          
+          // Mettre à jour les données de la communauté (global)
+          this.inclusiveIndexData.community.initialIndex = response.global.initialIndex;
+          this.inclusiveIndexData.community.auditedIndex = response.global.auditedIndex;
+          this.inclusiveIndexData.community.lastIndex = response.global.lastIndex;
+          this.inclusiveIndexData.community.graduated = response.global.graduated;
+          this.inclusiveIndexData.community.isPositive = response.global.graduated >= 0;
         },
         error: (error) => {
-            
+          console.error('Erreur lors du chargement des données d\'index de confiance:', error);
         }
+      });
+  }
+
+  // Méthode pour charger les projets de l'utilisateur
+  loadUserProjects(): void {
+    this._examService.getProjectByUsager(this.usagerId).pipe(
+      finalize(() => {
+        this.cdr.detectChanges();
+      })
+    ).subscribe({
+      next: (response) => {
+        this.userProjects = response || [];
+        if (this.userProjects.length > 0) {
+          this.selectedProjectId = this.userProjects[0]._id; // Sélectionner le premier projet par défaut
+        }
+        this.cdr.detectChanges();
+      },
+      error: (error) => {
+        console.error('Erreur lors du chargement des projets:', error);
+      }
     });
   }
 
+  
+  // Méthode pour charger les données d'évolution
+  loadEvolutionData(): void {
+    if (!this.selectedProgramId || !this.selectedProjectId) {
+      // Appeler fetchChartData pour afficher les données globales quand aucun programme/projet n'est sélectionné
+      this.fetchChartData();
 
-  // Method to initialize the chart with static data
-  initChart(): void { 
-    // Static data for the chart - months of the year
-    const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
-    
-    // Data for different lines based on the image
-    const purpleValues = [10, 10, 10, 15, 25, 15, 40, 45, 40, 40, 90, 95]; // Purple line (starts low, ends high)
-    const greenValues = [10, 20, 25, 30, 30, 40, 35, 85, 80, 75, 70, 72];  // Green line (rises in the middle)
-    const blueValues = [10, 30, 60, 30, 60, 30, 75, 30, 75, 50, 55, 75];   // Blue line (zigzag)
-    const redValues = [5, 5, 12, 8, 15, 10, 20, 25, 20, 25, 35, 30];       // Red line (Min, lower values)
-    
-    // Exact colors as in the image
-    const purpleColor = '#d946ef';  // Lighter purple color
-    const greenColor = '#10b981';   // Green similar to the one in the image
-    const blueColor = '#4f46e5';    // Darker blue
-    const redColor = '#ef4444';     // Red for the Min line
-    
-    // Create the chart
-    const ctx = document.getElementById('chartCanvas') as HTMLCanvasElement;
-    if (!ctx) {
       
-      return;
     }
+      else if (this.selectedProgramId && this.selectedProjectId) {
+      this._examService.getBlock4Dashboard(this.selectedProgramId, this.selectedProjectId, this.usagerId)
+        .pipe(
+          finalize(() => {
+            this.isLoading = false;
+            this.cdr.detectChanges();
+          })
+        )
+        .subscribe({
+          next: (response) => {
+            
+            this.updateEvolutionChart();
+          },
+          error: (error) => {
+            
+            this.updateEvolutionChart();
+            console.error('Erreur lors du chargement des données d\'évolution:', error);
+          }
+        });
+
+    }
+
+    this.isLoading = true;
+
+  }
+
+  // Méthode pour mettre à jour le graphique d'évolution
+  updateEvolutionChart(): void {
+    // Détruire le graphique existant s'il existe
+    if (this.chart) {
+      this.chart.destroy();
+    }
+
+    // Définir les mois par défaut
+    const allMonths = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
     
+    // Initialiser les données avec des zéros pour tous les mois si aucune donnée n'est disponible
+    let months = allMonths;
+    let userValues = Array(12).fill(0);
+    let maxValues = Array(12).fill(0);
+    let minValues = Array(12).fill(0);
+    let avgValues = Array(12).fill(0);
+
+    // Si des données sont disponibles, utiliser ces données
+    if (this.evolutionData.monthly && this.evolutionData.monthly.length > 0) {
+      // Créer un objet pour stocker les valeurs par mois
+      const monthData = {};
+      allMonths.forEach(month => {
+        monthData[month] = { user: 0, max: 0, min: 0, avg: 0 };
+      });
+
+      // Remplir avec les données réelles
+      this.evolutionData.monthly.forEach(item => {
+        if (allMonths.includes(item.month)) {
+          monthData[item.month] = {
+            user: item.user || 0,
+            max: item.max || 0,
+            min: item.min || 0,
+            avg: item.avg || 0
+          };
+        }
+      });
+
+      // Convertir l'objet en tableaux pour le graphique
+      userValues = allMonths.map(month => monthData[month].user);
+      maxValues = allMonths.map(month => monthData[month].max);
+      minValues = allMonths.map(month => monthData[month].min);
+      avgValues = allMonths.map(month => monthData[month].avg);
+    }
+
+    const ctx = document.getElementById('chartCanvas') as HTMLCanvasElement;
+
+    // Créer le nouveau graphique avec les données
     this.chart = new Chart(ctx, {
       type: 'line',
       data: {
@@ -447,53 +595,53 @@ export class ProjectComponent implements OnInit, AfterViewInit, OnDestroy {
         datasets: [
           {
             label: 'Moi',
-            data: purpleValues,
-            borderColor: purpleColor,
+            data: userValues,
+            borderColor: '#d946ef', // Purple
             backgroundColor: 'rgba(217, 70, 239, 0.1)',
             borderWidth: 3,
             tension: 0.4,
             pointRadius: 3,
-            pointBorderColor: purpleColor,
+            pointBorderColor: '#d946ef',
             pointBackgroundColor: '#fff',
             fill: false,
             cubicInterpolationMode: 'monotone'
           },
           {
             label: 'Max',
-            data: greenValues,
-            borderColor: greenColor,
+            data: maxValues,
+            borderColor: '#10b981', // Green
             backgroundColor: 'rgba(16, 185, 129, 0.1)',
             borderWidth: 3,
             tension: 0.4,
             pointRadius: 3,
-            pointBorderColor: greenColor,
+            pointBorderColor: '#10b981',
             pointBackgroundColor: '#fff',
             fill: false,
             cubicInterpolationMode: 'monotone'
           },
           {
             label: 'Min',
-            data: redValues,
-            borderColor: redColor,
+            data: minValues,
+            borderColor: '#ef4444', // Red
             backgroundColor: 'rgba(239, 68, 68, 0.1)',
             borderWidth: 3,
             tension: 0.4,
             pointRadius: 3,
-            pointBorderColor: redColor,
+            pointBorderColor: '#ef4444',
             pointBackgroundColor: '#fff',
             fill: false,
             cubicInterpolationMode: 'monotone',
             order: 4
           },
           {
-            label: 'Communauté',
-            data: blueValues,
-            borderColor: blueColor,
+            label: 'Moyenne',
+            data: avgValues,
+            borderColor: '#4f46e5', // Blue
             backgroundColor: 'rgba(79, 70, 229, 0.1)',
             borderWidth: 3,
             tension: 0.4,
             pointRadius: 3,
-            pointBorderColor: blueColor,
+            pointBorderColor: '#4f46e5',
             pointBackgroundColor: '#fff',
             fill: false,
             cubicInterpolationMode: 'monotone'
@@ -557,8 +705,16 @@ export class ProjectComponent implements OnInit, AfterViewInit, OnDestroy {
         animation: {
           duration: 1000
         }
-      } as ChartConfiguration['options']
+      }
     });
+
+    this.cdr.detectChanges();
+  }
+
+  // Méthode pour sélectionner un projet
+  selectProject(projectId: string): void {
+    this.selectedProjectId = projectId;
+    this.loadEvolutionData();
   }
 
   ngOnDestroy(): void {
@@ -570,4 +726,18 @@ export class ProjectComponent implements OnInit, AfterViewInit, OnDestroy {
         }
   }
 
+
+  
+  // Projets de l'utilisateur pour le filtrage
+  userProjects: any[] = [];
+  selectedProjectId: string | null = null;
+
+  // Structure des données d'évolution
+  evolutionData: {
+    monthly: any[];
+    current: { initial: number; audited: number; last: number; };
+  } = {
+    monthly: [],
+    current: { initial: 0, audited: 0, last: 0 }
+  };
 }

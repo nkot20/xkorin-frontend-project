@@ -307,12 +307,23 @@ export class ExamService {
 
     
     //Block4
-    getBlock4Dashboard(programId: string, projectId: string, usagerId: String): Observable<any> {
+    getBlock4Dashboard(programId: String, projectId: String, usagerId: String): Observable<any> {
         return this._httpClient
-            .get<any>(environment.api + this.pathExam + '/programs/' + programId + projectId + usagerId)
+            .get<any>(environment.api + this.pathExam + '/programs/' + programId + '/projects/' + projectId + '/users/' + usagerId)
             .pipe(
                 tap((response) => {
                     this._exams.next(response);
+                })
+            );
+    }
+
+    // Récupérer les projets d'un utilisateur
+    getProjectByUsager(usagerId: string): Observable<any> {
+        return this._httpClient
+            .get<any>(environment.api + 'project/usager/' + usagerId)
+            .pipe(
+                tap((response) => {
+                    // Pas besoin de stocker dans le BehaviorSubject car c'est une requête spécifique
                 })
             );
     }
