@@ -1,4 +1,4 @@
-// Styles pour les onglets personnalisés
+// Styles for custom tabs
 .border-primary-600 {
     border-color: #4052b4;
 }
@@ -7,7 +7,7 @@
     color: #4052b4;
 }
 
-// Styles pour le bouton Apply Now
+// Styles for the Apply Now button
 .bg-green-600 {
     background-color: #40b43c;
 }
@@ -16,12 +16,12 @@
     background-color: #369633;
 }
 
-// Animation pour les transitions d'onglets
+// Animation for tab transitions
 [class*="activeTab"] {
     transition: all 0.3s ease;
 }
 
-// Style pour les phases de programme
+// Style for program phases
 .rounded-full {
     position: relative;
     z-index: 1;

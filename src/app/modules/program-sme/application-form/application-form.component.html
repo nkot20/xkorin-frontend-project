@@ -129,7 +129,7 @@
                                     criterion.description
                                 }}</mat-hint>
 
-                                <!-- Messages d'erreur -->
+                                <!-- Rrror message -->
                                 <mat-error
                                     *ngFor="
                                         let rule of criterion.validationRules
@@ -218,9 +218,9 @@
                         >
                             <!-- Basic Information -->
                             <div class="form-group mb-6">
-                                <!-- Titre du projet -->
+                                <!-- Project titlt -->
                                 <label for="title" class="block mb-2 font-bold"
-                                    >Titre du projet *</label
+                                    >Project Title *</label
                                 >
                                 <input
                                     matInput
@@ -236,23 +236,23 @@
                                     "
                                     class="text-red-500 text-sm mt-1"
                                 >
-                                    Le titre du projet est requis
+                                    Project title is required
                                 </mat-error>
                             </div>
 
-                            <!-- Description du projet -->
+                            <!-- Project description -->
                             <div class="form-group mb-6">
                                 <label
                                     for="description"
                                     class="block mb-2 font-bold"
-                                    >Description du projet *</label
+                                    >Project description *</label
                                 >
                                 <textarea
                                     matInput
                                     formControlName="description"
                                     id="description"
                                     rows="4"
-                                    placeholder="Décrivez votre projet en quelques lignes"
+                                    placeholder="Describe your project in a few lines"
                                     class="w-full p-2 border border-gray-300 rounded resize-vertical"
                                 ></textarea>
                                 <mat-error
@@ -263,25 +263,23 @@
                                     "
                                     class="text-red-500 text-sm mt-1"
                                 >
-                                    La description du projet est requise
+                                    Project description is required
                                 </mat-error>
                             </div>
 
-                            <!-- Secteur d'activité -->
+                            <!-- Activity sector -->
                             <div class="form-group mb-6">
                                 <label
                                     for="activitySector"
                                     class="block mb-2 font-bold"
-                                    >Secteur d'activité *</label
+                                    >Activity Sector *</label
                                 >
                                 <select
                                     formControlName="activitySector"
                                     id="activitySector"
                                     class="w-full p-2 border border-gray-300 rounded"
                                 >
-                                    <option value="">
-                                        Sélectionnez un secteur
-                                    </option>
+                                    <option value="">Select a sector</option>
                                     <option
                                         *ngFor="let sector of activitySectors"
                                         [value]="sector.id"
@@ -298,7 +296,7 @@
                                     "
                                     class="text-red-500 text-sm mt-1"
                                 >
-                                    Le secteur d'activité est requis
+                                    Activity sector is required
                                 </mat-error>
                             </div>
 
@@ -583,14 +581,14 @@
                                 formGroupName="marketAvailability"
                             >
                                 <label class="block mb-3 text-lg font-medium"
-                                    >Disponibilité sur le marché</label
+                                    >Market availability</label
                                 >
                                 <div
                                     class="market-availability border border-gray-200 rounded p-4 bg-gray-50"
                                 >
                                     <div class="market-title font-medium mb-3">
-                                        Sélectionnez les marchés où votre projet
-                                        sera disponible:
+                                        Select the markets where your project
+                                        will be available:
                                     </div>
 
                                     <div
@@ -616,8 +614,8 @@
                                         <div
                                             class="market-description text-gray-600 text-sm ml-6"
                                         >
-                                            Disponible uniquement dans une ville
-                                            ou municipalité spécifique
+                                            Only available in a specific city or
+                                            municipality
                                         </div>
                                     </div>
 
@@ -644,8 +642,7 @@
                                         <div
                                             class="market-description text-gray-600 text-sm ml-6"
                                         >
-                                            Disponible dans un ou plusieurs
-                                            départements
+                                            Available in one or more departments
                                         </div>
                                     </div>
 
@@ -672,8 +669,8 @@
                                         <div
                                             class="market-description text-gray-600 text-sm ml-6"
                                         >
-                                            Disponible dans une ou plusieurs
-                                            régions du pays
+                                            Available in one or more regions of
+                                            the country
                                         </div>
                                     </div>
 
@@ -700,7 +697,7 @@
                                         <div
                                             class="market-description text-gray-600 text-sm ml-6"
                                         >
-                                            Disponible dans tout le pays
+                                            Available nationwide
                                         </div>
                                     </div>
 
@@ -727,8 +724,8 @@
                                         <div
                                             class="market-description text-gray-600 text-sm ml-6"
                                         >
-                                            Disponible dans plusieurs pays ou à
-                                            l'échelle mondiale
+                                            Available in multiple countries or
+                                            worldwide
                                         </div>
                                     </div>
                                 </div>
@@ -737,7 +734,7 @@
                             <!-- Business Plan and Financing -->
                             <div class="form-group mb-6">
                                 <h3 class="text-lg font-medium mb-3">
-                                    Business Plan et Financement
+                                    Business Plan and Financing
                                 </h3>
 
                                 <div
@@ -754,33 +751,13 @@
                                             for="hasBusinessPlan"
                                             class="flex-grow"
                                         >
-                                            Le projet possède un business plan
+                                            The project has a business plan ?
                                         </label>
                                     </div>
                                     <div class="text-gray-600 text-sm ml-6">
-                                        Cochez cette case si vous avez déjà
-                                        développé un business plan pour votre
-                                        projet
-                                    </div>
-                                </div>
-
-                                <div class="">
-                                    <div>
-                                        <label
-                                            for="financingNeeds"
-                                            class="block mb-2 font-bold"
-                                            >Besoins financiers globaux
-                                            (CFA)</label
-                                        >
-                                        <input
-                                            type="number"
-                                            id="financingNeeds"
-                                            formControlName="financingNeeds"
-                                            placeholder="Montant en euros"
-                                            class="w-full p-2 border border-gray-300 rounded"
-                                            min="0"
-                                            step="1000"
-                                        />
+                                        Check this box if you have already
+                                        developed a business plan for your
+                                        project
                                     </div>
                                 </div>
                             </div>

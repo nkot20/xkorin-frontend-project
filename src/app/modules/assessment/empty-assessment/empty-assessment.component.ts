@@ -70,8 +70,6 @@ export class EmptyAssessmentComponent {
     openProjetModal(): void {
         this.projetService.openProjetCreationModal().subscribe((result) => {
             if (result) {
-                console.log('Projet créé:', result);
-                // Traiter les données du projet
             }
         });
     }

@@ -65,7 +65,7 @@ export class AssessmentJourneyModalComponent implements OnInit {
             this.quizService.quiz$,
             this.imprintService.getImprints().pipe(
                 map((imprints) => {
-                    // Assurez-vous que chaque imprint a une propriété status par défaut
+                    // Make sure the each imprint have default status propriety
                     return imprints
                         .map((imprint) => ({
                             ...imprint,
@@ -75,9 +75,6 @@ export class AssessmentJourneyModalComponent implements OnInit {
                 })
             ),
         ]).subscribe(([quiz, sortedImprints]) => {
-            // Debug log pour vérifier les imprints
-            console.log('Imprints récupérés:', sortedImprints);
-
             this.imprintsSorted = sortedImprints;
             if (quiz?.currentImprint) {
                 // If it's the first imprint and the quiz hasn't started yet (progress = 0),
@@ -99,7 +96,7 @@ export class AssessmentJourneyModalComponent implements OnInit {
             }
             this.isLoading = false;
 
-            // Force la détection des changements après avoir mis à jour les données
+            // Force detection of update
             this.cd.detectChanges();
         });
     }
@@ -234,7 +231,7 @@ export class AssessmentJourneyModalComponent implements OnInit {
     }
 
     /**
-     * Annule l'opération en cours et ferme la modal
+     * close modal
      */
     cancel(): void {
         this.close();
@@ -316,7 +313,7 @@ export class AssessmentJourneyModalComponent implements OnInit {
             return `${baseClasses} bg-green-500`;
         }
 
-        // Si c'est le premier imprint ou l'imprint actif
+        // if it is a first imprint or active imprint
         if (this.activeImprint && imprint._id === this.activeImprint._id) {
             return `${baseClasses} bg-blue-500 ring-4 ring-blue-200`;
         }

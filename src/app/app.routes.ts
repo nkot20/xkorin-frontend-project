@@ -78,21 +78,6 @@ export const appRoutes: Route[] = [
                         'app/modules/auth/confirm-email/confirm-email.routes'
                     ),
             },
-            // SME Program
-            // {
-            //     path: 'program/list',
-            //     loadChildren: () =>
-            //         import(
-            //             'app/modules/program-sme/program-list/program-list.routes'
-            //         ),
-            // },
-            // {
-            //     path: 'program/detail',
-            //     loadChildren: () =>
-            //         import(
-            //             'app/modules/program-sme/program-detail/program-detail.routes'
-            //         ),
-            // },
         ],
     },
 

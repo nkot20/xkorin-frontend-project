@@ -157,7 +157,7 @@ export class ProgramSmeService {
         userId: string,
         payload: ApplicationPayload
     ): Observable<any> {
-        // Mettre à jour l'état pour indiquer que la soumission est en cours
+        // Update the status to indicate that the submission is in progress
         this.updateState({
             applicationSubmitting: true,
             applicationSuccess: false,
@@ -172,7 +172,7 @@ export class ProgramSmeService {
             )
             .pipe(
                 tap((response) => {
-                    // Mettre à jour l'état en cas de succès
+                    // Update status on success
                     this.updateState({
                         applicationSubmitting: false,
                         applicationSuccess: true,
@@ -181,7 +181,7 @@ export class ProgramSmeService {
                     });
                 }),
                 catchError((error) => {
-                    // Mettre à jour l'état en cas d'erreur
+                    // Update status on error
                     const errorMessage =
                         error?.error?.message ||
                         error?.message ||
@@ -198,7 +198,7 @@ export class ProgramSmeService {
                     });
                 }),
                 finalize(() => {
-                    // S'assurer que l'état de chargement est réinitialisé même en cas d'erreur
+                    // Ensure that the loading state is reset even on error
                     this.updateState({ applicationSubmitting: false });
                 })
             );

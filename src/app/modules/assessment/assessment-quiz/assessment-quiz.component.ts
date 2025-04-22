@@ -139,7 +139,7 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
                                 JSON.stringify(examData)
                             );
 
-                            // Récupérer les informations du projet associé à l'examen
+                            // fetch the project of this exam
                             this.loadProjectInfo(examDetails.exam.projectId);
 
                             // Initialize or continue the quiz based on exam status
@@ -193,17 +193,17 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
     }
 
     /**
-     * Charge les informations du projet associé à l'examen
-     * @param projectId - ID du projet à charger
+     * load project information
+     * @param projectId - project id to load
      */
     private loadProjectInfo(projectId: string): void {
-        // Vérifier d'abord si les informations du projet sont dans le localStorage
+        // verify if we have project information in localstorage
         const storedProject = localStorage.getItem('currentProject');
 
         if (storedProject) {
             try {
                 const projectData = JSON.parse(storedProject);
-                // Vérifier si le projet stocké correspond à celui de l'examen
+                // verify if storage project have a correspondance with the exam
                 if (projectData._id === projectId) {
                     this.updateProjectInfo(projectData);
                     return;
@@ -237,14 +237,14 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
     }
 
     /**
-     * Met à jour les informations du projet dans l'objet assessmentInfo
-     * @param project - Données du projet
+     * Update project information
+     * @param project - project data
      */
     private updateProjectInfo(project: any): void {
         this.assessmentInfo.projectTitle = project.title || '';
         this.assessmentInfo.projectSector = project.activitySector || '';
 
-        // Extraire les informations de localisation
+        // Extract location information
         if (project.location) {
             this.assessmentInfo.projectLocation.country =
                 project.location.country && project.location.country.length > 0

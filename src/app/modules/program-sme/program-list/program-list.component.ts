@@ -78,7 +78,7 @@ export class ProgramListComponent implements OnInit {
     //     });
     //   }
 
-    // Méthode pour formater la date
+    // Method to format the date
     formatDate(dateString: string): string {
         const date = new Date(dateString);
         return date.toLocaleDateString('fr-FR', {

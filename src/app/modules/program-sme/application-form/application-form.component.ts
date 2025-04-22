@@ -73,18 +73,7 @@ export class ApplicationFormComponent implements OnInit, OnDestroy {
     userProjects: Project[] = [];
     isLoading = false;
     userId = '67e51550f7e8a27498ef0cef';
-    // activitySectors: string[] = [
-    //     'Technology',
-    //     'Healthcare',
-    //     'Finance',
-    //     'Education',
-    //     'Manufacturing',
-    //     'Retail',
-    //     'Energy',
-    //     'Transportation',
-    //     'Agriculture',
-    //     'Other',
-    // ];
+
     activitySectors = [
         {
             id: '60d1b3f4b45e8b2f28b3d7f1',
@@ -464,7 +453,7 @@ export class ApplicationFormComponent implements OnInit, OnDestroy {
         }
     }
     async submitCandidature(): Promise<void> {
-        // Ne pas gérer le loading ici, car c'est maintenant géré par le service
+        // Do not handle loading here, as it is now handled by the service
         try {
             // Prepare the eligibility form data
             const formData: any = {};
@@ -489,13 +478,13 @@ export class ApplicationFormComponent implements OnInit, OnDestroy {
             };
 
             // Submit the application via the service
-            // Pas besoin de gérer les abonnements, car l'état est géré par le service
+
             this.programSmeService
                 .submitApplication(this.data.program._id, this.userId, payload)
                 .pipe(takeUntil(this.destroy$))
-                .subscribe(); // Laisser le service gérer l'état
+                .subscribe();
         } catch (error) {
-            // Gérer les erreurs qui ne sont pas liées à la requête HTTP
+            // Handle errors that are not related to the HTTP request
             this.showErrorModal(
                 error?.message || 'An unexpected error occurred'
             );
