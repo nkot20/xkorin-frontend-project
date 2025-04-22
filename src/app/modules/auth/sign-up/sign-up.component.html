@@ -225,6 +225,11 @@
                         formControlName="company"
                         placeholder="Enter your company name"
                     />
+                    <mat-error
+                        *ngIf="signUpForm.get('company').hasError('required')"
+                    >
+                        Company is required
+                    </mat-error>
                 </mat-form-field>
 
                 <!-- Subcategory field -->

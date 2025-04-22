@@ -55,10 +55,8 @@ export class ExamService {
      * @returns Observable<Exam>
      */
     createExam(examData: {
-        aim: string;
-        amount?: number;
-        programId?: string;
-        userId?: string;
+        projectId?: string;
+        usagerId?: string;
     }): Observable<Exam> {
         return this._httpClient
             .post<Exam>(`${environment.api}${this.pathExam}/create`, examData)
@@ -147,20 +145,37 @@ export class ExamService {
                 })
             );
     }
-    
-    getConfidenceIndexByUsagerAndProgram(usagerId: string, programId: string): Observable<any[]> {
+
+    getConfidenceIndexByUsagerAndProgram(
+        usagerId: string,
+        programId: string
+    ): Observable<any[]> {
         return this._httpClient
-            .get<any>(environment.api + this.pathExam + '/usagers/' + usagerId + '/programs/' + programId + 'confidence-index')
+            .get<any>(
+                environment.api +
+                    this.pathExam +
+                    '/usagers/' +
+                    usagerId +
+                    '/programs/' +
+                    programId +
+                    'confidence-index'
+            )
             .pipe(
                 tap((response) => {
                     this._exams.next(response);
                 })
             );
     }
-    
+
     getConfidenceIndexByProgram(programId: string): Observable<any[]> {
         return this._httpClient
-            .get<any>(environment.api + this.pathExam + '/programs/' + programId + '/users/confidence-index')
+            .get<any>(
+                environment.api +
+                    this.pathExam +
+                    '/programs/' +
+                    programId +
+                    '/users/confidence-index'
+            )
             .pipe(
                 tap((response) => {
                     this._exams.next(response);
@@ -177,18 +192,28 @@ export class ExamService {
                 })
             );
     }
-    
+
     getTotalExamForUsager(usagerId: string): Observable<{ count: number }> {
         return this._httpClient
-            .get<any>(environment.api + this.pathExam + '/usagers/' + usagerId + '/exams/count')
+            .get<any>(
+                environment.api +
+                    this.pathExam +
+                    '/usagers/' +
+                    usagerId +
+                    '/exams/count'
+            )
             .pipe(
                 tap((response) => {
                     this._exams.next(response);
                 })
             );
     }
-        
-    getAuditPercentage(): Observable<{ totalExams: number, auditedPercentage: number, nonAuditedPercentage: number }> {
+
+    getAuditPercentage(): Observable<{
+        totalExams: number;
+        auditedPercentage: number;
+        nonAuditedPercentage: number;
+    }> {
         return this._httpClient
             .get<any>(environment.api + this.pathExam + '/audit-percentage')
             .pipe(
@@ -198,21 +223,38 @@ export class ExamService {
             );
     }
 
-    getUsagerAuditPercentage(usagerId: String): Observable<{ totalExams: number, auditedPercentage: number, nonAuditedPercentage: number }> {
+    getUsagerAuditPercentage(
+        usagerId: String
+    ): Observable<{
+        totalExams: number;
+        auditedPercentage: number;
+        nonAuditedPercentage: number;
+    }> {
         return this._httpClient
-            .get<any>(environment.api + this.pathExam + '/audit-percentage/' + usagerId)
+            .get<any>(
+                environment.api +
+                    this.pathExam +
+                    '/audit-percentage/' +
+                    usagerId
+            )
             .pipe(
                 tap((response) => {
                     this._exams.next(response);
                 })
             );
     }
-            
 
-
-    getValueIndicePopulationByProgram(programId: String): Observable< {indice: number} > {
+    getValueIndicePopulationByProgram(
+        programId: String
+    ): Observable<{ indice: number }> {
         return this._httpClient
-            .get<any>(environment.api + this.pathExam + '/programs/' + programId + '/users/confidence-index')
+            .get<any>(
+                environment.api +
+                    this.pathExam +
+                    '/programs/' +
+                    programId +
+                    '/users/confidence-index'
+            )
             .pipe(
                 tap((response) => {
                     this._exams.next(response);
@@ -220,9 +262,24 @@ export class ExamService {
             );
     }
 
-    getValueIndiceUsagerByProgram(usagerId: String, programId: String): Observable< { totalCci: number, averageCci: number, examsCount: number } > {
+    getValueIndiceUsagerByProgram(
+        usagerId: String,
+        programId: String
+    ): Observable<{
+        totalCci: number;
+        averageCci: number;
+        examsCount: number;
+    }> {
         return this._httpClient
-            .get<any>(environment.api + this.pathExam + '/usagers/' + usagerId + '/programs/' + programId + '/confidence-index')
+            .get<any>(
+                environment.api +
+                    this.pathExam +
+                    '/usagers/' +
+                    usagerId +
+                    '/programs/' +
+                    programId +
+                    '/confidence-index'
+            )
             .pipe(
                 tap((response) => {
                     this._exams.next(response);
@@ -232,7 +289,9 @@ export class ExamService {
 
     getGlobalMonthlyMaxCci(): Observable<any> {
         return this._httpClient
-            .get<any>(environment.api + this.pathExam + '/global-monthly-max-cci')
+            .get<any>(
+                environment.api + this.pathExam + '/global-monthly-max-cci'
+            )
             .pipe(
                 tap((response) => {
                     this._exams.next(response);
@@ -242,17 +301,24 @@ export class ExamService {
 
     getGlobalMonthlyMinCci(): Observable<any> {
         return this._httpClient
-            .get<any>(environment.api + this.pathExam + '/global-monthly-min-cci')
+            .get<any>(
+                environment.api + this.pathExam + '/global-monthly-min-cci'
+            )
             .pipe(
                 tap((response) => {
                     this._exams.next(response);
                 })
             );
     }
-    
+
     getGlobalMonthlyUsagerCci(usagerId: String): Observable<any> {
         return this._httpClient
-            .get<any>(environment.api + this.pathExam + '/user-monthly-cci/' + usagerId)
+            .get<any>(
+                environment.api +
+                    this.pathExam +
+                    '/user-monthly-cci/' +
+                    usagerId
+            )
             .pipe(
                 tap((response) => {
                     this._exams.next(response);
@@ -262,7 +328,9 @@ export class ExamService {
 
     getGlobalMonthlyAvgCci(): Observable<any> {
         return this._httpClient
-            .get<any>(environment.api + this.pathExam + '/global-monthly-avg-cci')
+            .get<any>(
+                environment.api + this.pathExam + '/global-monthly-avg-cci'
+            )
             .pipe(
                 tap((response) => {
                     this._exams.next(response);
@@ -274,18 +342,27 @@ export class ExamService {
     //Block1
     getBlock1Dashboard(usagerId: String): Observable<any> {
         return this._httpClient
-            .get<any>(environment.api + this.pathExam + '/project-stats/' + usagerId)
+            .get<any>(
+                environment.api + this.pathExam + '/project-stats/' + usagerId
+            )
             .pipe(
                 tap((response) => {
                     this._exams.next(response);
                 })
             );
     }
-    
+
     //Block2
     getBlock2Dashboard(programId: String, usagerId: String): Observable<any> {
         return this._httpClient
-            .get<any>(environment.api + this.pathExam + '/programs/' + programId + '/confidenceIndices/' + usagerId)
+            .get<any>(
+                environment.api +
+                    this.pathExam +
+                    '/programs/' +
+                    programId +
+                    '/confidenceIndices/' +
+                    usagerId
+            )
             .pipe(
                 tap((response) => {
                     this._exams.next(response);
@@ -293,11 +370,12 @@ export class ExamService {
             );
     }
 
-    
     //Block3: Incompleted.
     getBlock3Dashboard(usagerId: String): Observable<any> {
         return this._httpClient
-            .get<any>(environment.api + this.pathExam + '/global-monthly-avg-cci')
+            .get<any>(
+                environment.api + this.pathExam + '/global-monthly-avg-cci'
+            )
             .pipe(
                 tap((response) => {
                     this._exams.next(response);
@@ -305,11 +383,21 @@ export class ExamService {
             );
     }
 
-    
     //Block4
-    getBlock4Dashboard(programId: string, projectId: string, usagerId: String): Observable<any> {
+    getBlock4Dashboard(
+        programId: string,
+        projectId: string,
+        usagerId: String
+    ): Observable<any> {
         return this._httpClient
-            .get<any>(environment.api + this.pathExam + '/programs/' + programId + projectId + usagerId)
+            .get<any>(
+                environment.api +
+                    this.pathExam +
+                    '/programs/' +
+                    programId +
+                    projectId +
+                    usagerId
+            )
             .pipe(
                 tap((response) => {
                     this._exams.next(response);

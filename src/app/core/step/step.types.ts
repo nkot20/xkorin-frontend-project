@@ -9,6 +9,10 @@ export interface Step {
     phaseId: string;
     createdAt?: Date;
     updatedAt?: Date;
+    startDate?: string;
+    endDate?: string;
+    status?: string;
+    description?: string;
 }
 
 /**
@@ -22,5 +26,5 @@ export enum StepType {
     EVALUATION = 'EVALUATION',
     IMPLEMENTATION = 'IMPLEMENTATION',
     MONITORING = 'MONITORING',
-    CLOSURE = 'CLOSURE'
+    CLOSURE = 'CLOSURE',
 }

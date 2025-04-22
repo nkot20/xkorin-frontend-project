@@ -39,7 +39,9 @@ export class OptionService {
             .get<any>(environment.api + this.pathOption + '')
             .pipe(
                 tap((response: any) => {
-                    this._optionsNotImportant.next(response.optionsNotImportant);
+                    this._optionsNotImportant.next(
+                        response.optionsNotImportant
+                    );
                     this._optionsImportant.next(response.optionsImportant);
                 })
             );
@@ -48,15 +50,15 @@ export class OptionService {
     loadOptions(): void {
         this.getOptions().subscribe({
             next: (response) => {
-                this._optionsImportant.next(response.Importance.map(option => ({
-                    ...option,
-                    description: '',
-                    selectedImportance: null
-                })));
+                this._optionsImportant.next(
+                    response.Importance.map((option) => ({
+                        ...option,
+                        description: '',
+                        selectedImportance: null,
+                    }))
+                );
             },
-            error: (error) => {
-            }
+            error: (error) => {},
         });
     }
-
 }

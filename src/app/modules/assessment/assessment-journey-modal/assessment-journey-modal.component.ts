@@ -27,6 +27,7 @@ import { Router } from '@angular/router';
     styleUrls: ['./assessment-journey-modal.component.scss'],
 })
 export class AssessmentJourneyModalComponent implements OnInit {
+    isLoading: boolean = true;
     imprintsSorted: Imprint[] = [];
     activeImprint: Imprint | null = null;
     nextImprint: Imprint | null = null;
@@ -47,6 +48,7 @@ export class AssessmentJourneyModalComponent implements OnInit {
     ) {}
 
     ngOnInit(): void {
+        this.isLoading = true;
         // Retrieve the examId from localStorage
         const storedExam = localStorage.getItem('currentExam');
         if (storedExam) {
@@ -61,14 +63,16 @@ export class AssessmentJourneyModalComponent implements OnInit {
         // Combine the quiz and imprint loading to ensure both are available
         combineLatest([
             this.quizService.quiz$,
-            this.programService.currentProgramId$.pipe(
-                filter((id) => !!id),
-                switchMap((id) => this.imprintService.getImprintsProgram(id)),
-                map((imprints) =>
-                    imprints.sort(
-                        (a, b) => a.imprintId.number - b.imprintId.number
-                    )
-                )
+            this.imprintService.getImprints().pipe(
+                map((imprints) => {
+                    // Make sure the each imprint have default status propriety
+                    return imprints
+                        .map((imprint) => ({
+                            ...imprint,
+                            status: imprint.status || 'not-started',
+                        }))
+                        .sort((a, b) => a.number - b.number);
+                })
             ),
         ]).subscribe(([quiz, sortedImprints]) => {
             this.imprintsSorted = sortedImprints;
@@ -76,7 +80,7 @@ export class AssessmentJourneyModalComponent implements OnInit {
                 // If it's the first imprint and the quiz hasn't started yet (progress = 0),
                 // we don't consider this imprint as active.
                 if (
-                    quiz.currentImprint.imprintId.number === 1 &&
+                    quiz.currentImprint.number === 1 &&
                     quiz.currentImprint.progress === 0
                 ) {
                     this.activeImprint = null;
@@ -90,6 +94,10 @@ export class AssessmentJourneyModalComponent implements OnInit {
                 this.activeImprint = null;
                 this.nextImprint = this.imprintsSorted[0];
             }
+            this.isLoading = false;
+
+            // Force detection of update
+            this.cd.detectChanges();
         });
     }
 
@@ -157,7 +165,7 @@ export class AssessmentJourneyModalComponent implements OnInit {
 
         // Find the index of the active imprint in the sorted array
         this.currentImprintIndex = this.imprintsSorted.findIndex(
-            (imp) => imp.imprintId._id === activeImprint.imprintId._id
+            (imp) => imp._id === activeImprint._id
         );
 
         // Mark all previous imprints as completed
@@ -169,7 +177,7 @@ export class AssessmentJourneyModalComponent implements OnInit {
         this.activeImprint = activeImprint;
 
         // Fetch the score
-        this.fetchImprintScore(activeImprint.imprintId._id, this.examId);
+        this.fetchImprintScore(activeImprint._id, this.examId);
 
         // Fetch exam score when imprint is finished
         this.fetchIndexScore(this.examId);
@@ -223,6 +231,13 @@ export class AssessmentJourneyModalComponent implements OnInit {
     }
 
     /**
+     * close modal
+     */
+    cancel(): void {
+        this.close();
+    }
+
+    /**
      * Starts the imprint process and closes the current dialog
      */
     startImprint(): void {
@@ -238,17 +253,14 @@ export class AssessmentJourneyModalComponent implements OnInit {
     isNextImprint(imprint: Imprint, activeImprint: Imprint | null): boolean {
         if (!activeImprint || !this.imprintsSorted.length) return false;
         const currentIndex = this.imprintsSorted.findIndex(
-            (imp) => imp.imprintId._id === activeImprint.imprintId._id
+            (imp) => imp._id === activeImprint._id
         );
         if (
             currentIndex === -1 ||
             currentIndex >= this.imprintsSorted.length - 1
         )
             return false;
-        return (
-            this.imprintsSorted[currentIndex + 1].imprintId._id ===
-            imprint.imprintId._id
-        );
+        return this.imprintsSorted[currentIndex + 1]._id === imprint._id;
     }
 
     /**
@@ -257,7 +269,7 @@ export class AssessmentJourneyModalComponent implements OnInit {
      * @returns The description of the imprint
      */
     getImprintDescription(imprint: Imprint): string {
-        if (!this.activeImprint && imprint.imprintId.number === 1) {
+        if (!this.activeImprint && imprint.number === 1) {
             return 'Start your journey here.';
         }
         if (imprint.status === 'completed') {
@@ -279,12 +291,12 @@ export class AssessmentJourneyModalComponent implements OnInit {
     getButtonText(): string {
         if (!this.activeImprint) {
             // Case where the quiz has not started yet: we begin with the first imprint
-            return `Begin with ${this.imprintsSorted[0]?.imprintId.name}`;
+            return `Begin with ${this.imprintsSorted[0]?.name}`;
         } else if (this.nextImprint) {
-            return `Continue with ${this.nextImprint.imprintId.name}`;
+            return `Continue with ${this.nextImprint.name}`;
         } else {
             // If no next imprint is defined, we continue with the active imprint
-            return `Continue with ${this.activeImprint.imprintId.name}`;
+            return `Continue with ${this.activeImprint.name}`;
         }
     }
 
@@ -300,19 +312,12 @@ export class AssessmentJourneyModalComponent implements OnInit {
         if (imprint.status === 'completed') {
             return `${baseClasses} bg-green-500`;
         }
-        if (imprint.imprintId.number === 1) {
-            return baseClasses;
-        }
-        if (
-            this.activeImprint &&
-            imprint.imprintId._id === this.activeImprint.imprintId._id
-        ) {
+
+        // if it is a first imprint or active imprint
+        if (this.activeImprint && imprint._id === this.activeImprint._id) {
             return `${baseClasses} bg-blue-500 ring-4 ring-blue-200`;
         }
-        if (
-            this.nextImprint &&
-            imprint.imprintId._id === this.nextImprint.imprintId._id
-        ) {
+        if (this.nextImprint && imprint._id === this.nextImprint._id) {
             return `${baseClasses} bg-yellow-500 ring-4 ring-yellow-200`;
         }
         return `${baseClasses} bg-gray-300`;
@@ -332,10 +337,7 @@ export class AssessmentJourneyModalComponent implements OnInit {
         }
 
         // 2 If the imprint is in progress (active), it is displayed in blue
-        if (
-            this.activeImprint &&
-            imprint.imprintId._id === this.activeImprint.imprintId._id
-        ) {
+        if (this.activeImprint && imprint._id === this.activeImprint._id) {
             return `${baseClasses} text-blue-500`;
         }
 
@@ -343,9 +345,7 @@ export class AssessmentJourneyModalComponent implements OnInit {
         const firstImprint =
             this.imprintsSorted.length > 0
                 ? this.imprintsSorted.reduce((prev, current) =>
-                      prev.imprintId.number < current.imprintId.number
-                          ? prev
-                          : current
+                      prev.number < current.number ? prev : current
                   )
                 : null;
 
@@ -353,16 +353,13 @@ export class AssessmentJourneyModalComponent implements OnInit {
         if (
             !this.activeImprint &&
             firstImprint &&
-            imprint.imprintId._id === firstImprint.imprintId._id
+            imprint._id === firstImprint._id
         ) {
             return `${baseClasses} text-blue-500`;
         }
 
         // 5 If it's the next imprint to complete, it is displayed in yellow
-        if (
-            this.nextImprint &&
-            imprint.imprintId._id === this.nextImprint.imprintId._id
-        ) {
+        if (this.nextImprint && imprint._id === this.nextImprint._id) {
             return `${baseClasses} text-yellow-600`;
         }
 

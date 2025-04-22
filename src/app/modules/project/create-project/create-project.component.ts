@@ -1,0 +1,328 @@
+import { Component, Inject } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import {
+    ReactiveFormsModule,
+    FormBuilder,
+    FormGroup,
+    FormArray,
+    Validators,
+} from '@angular/forms';
+import {
+    MatDialogRef,
+    MatDialogModule,
+    MAT_DIALOG_DATA,
+} from '@angular/material/dialog';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+
+import { finalize } from 'rxjs/operators';
+import { ProjetsService } from 'app/core/projects/project.service';
+
+import { MatSnackBarModule } from '@angular/material/snack-bar';
+import { Router } from '@angular/router';
+import { ExamService } from 'app/core/exam/exam.service';
+
+// Enum for project creation states
+enum ProjectCreationState {
+    INITIAL = 'INITIAL',
+    LOADING = 'LOADING',
+    SUCCESS = 'SUCCESS',
+    ERROR = 'ERROR',
+}
+
+// Interface for project creation error
+interface ProjectCreationError {
+    message: string;
+    details?: string;
+}
+
+@Component({
+    selector: 'app-create-project',
+    standalone: true,
+    imports: [
+        CommonModule,
+        ReactiveFormsModule,
+        MatDialogModule,
+        MatFormFieldModule,
+        MatInputModule,
+        MatSelectModule,
+        MatCheckboxModule,
+        MatButtonModule,
+        MatIconModule,
+        MatSnackBarModule,
+        MatProgressSpinnerModule,
+    ],
+    templateUrl: './create-project.component.html',
+    styleUrls: ['./create-project.component.scss'],
+})
+export class CreateProjectComponent {
+    // Project form group
+    projectForm: FormGroup;
+
+    // Project creation state management
+    creationState: ProjectCreationState = ProjectCreationState.INITIAL;
+    ProjectCreationState = ProjectCreationState;
+
+    // Project and error tracking
+    createdProject: any = null;
+    creationError: ProjectCreationError | null = null;
+
+    // Predefined sectors list
+    sectors = [
+        {
+            id: '60d1b3f4b45e8b2f28b3d7f1',
+            name: 'Agriculture et agroalimentaire',
+        },
+        { id: '60d1b3f4b45e8b2f28b3d7f2', name: 'Technologie' },
+        { id: '60d1b3f4b45e8b2f28b3d7f3', name: 'Santé et bien-être' },
+        { id: '60d1b3f4b45e8b2f28b3d7f4', name: 'Énergie et environnement' },
+        { id: '60d1b3f4b45e8b2f28b3d7f5', name: 'Transport et logistique' },
+        { id: '60d1b3f4b45e8b2f28b3d7f6', name: 'Éducation et formation' },
+        { id: '60d1b3f4b45e8b2f28b3d7f7', name: 'Construction et immobilier' },
+        { id: '60d1b3f4b45e8b2f28b3d7f8', name: 'Tourisme et loisirs' },
+        { id: '60d1b3f4b45e8b2f28b3d7f9', name: 'Commerce et distribution' },
+        { id: '60d1b3f4b45e8b2f28b3d7fa', name: 'Services aux entreprises' },
+        { id: '60d1b3f4b45e8b2f28b3d7fb', name: 'Autre' },
+    ];
+
+    constructor(
+        private fb: FormBuilder,
+        private dialogRef: MatDialogRef<CreateProjectComponent>,
+        private projectService: ProjetsService,
+        private examService: ExamService,
+        private snackBar: MatSnackBar,
+        @Inject(MAT_DIALOG_DATA) private data: { moduleId: string },
+        private router: Router
+    ) {
+        this.createForm();
+    }
+
+    // Create reactive form with validators
+    private createForm(): void {
+        this.projectForm = this.fb.group({
+            title: ['', Validators.required],
+            activitySector: ['', Validators.required],
+            description: ['', Validators.required],
+            location: this.fb.group({
+                cities: this.fb.array([this.createLocationField()]),
+                departments: this.fb.array([this.createLocationField()]),
+                regions: this.fb.array([this.createLocationField()]),
+                countries: this.fb.array([this.createLocationField()]),
+                installationSites: this.fb.array([this.createLocationField()]),
+            }),
+            marketAvailability: this.fb.group({
+                local: [false],
+                departmental: [false],
+                regional: [false],
+                national: [false],
+                international: [false],
+            }),
+            hasBusinessPlan: [false],
+            financingNeeds: [null],
+        });
+    }
+
+    // Create a new location input field
+    private createLocationField() {
+        return this.fb.control('');
+    }
+
+    // Getter methods for location form arrays (remain the same)
+    get cities(): FormArray {
+        return this.projectForm.get('location.cities') as FormArray;
+    }
+    get departments(): FormArray {
+        return this.projectForm.get('location.departments') as FormArray;
+    }
+    get regions(): FormArray {
+        return this.projectForm.get('location.regions') as FormArray;
+    }
+    get countries(): FormArray {
+        return this.projectForm.get('location.countries') as FormArray;
+    }
+    get installationSites(): FormArray {
+        return this.projectForm.get('location.installationSites') as FormArray;
+    }
+
+    // Add a new location input field to the specified array
+    addLocation(locationArray: FormArray): void {
+        locationArray.push(this.createLocationField());
+    }
+
+    // Remove a location input field from the specified array
+    removeLocation(locationArray: FormArray, index: number): void {
+        locationArray.removeAt(index);
+    }
+
+    // Cancel project creation and close the dialog
+    onCancel(): void {
+        this.dialogRef.close();
+    }
+
+    // Submit project creation form
+    onSubmit(): void {
+        if (this.projectForm.invalid) {
+            this.markFormGroupTouched(this.projectForm);
+            return;
+        }
+
+        // Reset state before submission
+        this.creationState = ProjectCreationState.LOADING;
+        this.createdProject = null;
+        this.creationError = null;
+
+        // Prepare project data
+        const projectData = this.prepareProjectData();
+        const usagerId = '679917d59a6df9f8e491f65e';
+
+        // Submit project
+        this.projectService
+            .createProject(projectData, usagerId)
+            .pipe(
+                finalize(() => {
+                    // Ensure loading state is handled
+                })
+            )
+            .subscribe({
+                next: (response) => {
+                    this.creationState = ProjectCreationState.SUCCESS;
+                    this.createdProject = response;
+
+                    // clean localStorage
+                    this.clearLocalStorage();
+
+                    // save project on the local storage
+                    localStorage.setItem(
+                        'currentProject',
+                        JSON.stringify(this.createdProject)
+                    );
+                },
+                error: (error) => {
+                    this.creationState = ProjectCreationState.ERROR;
+                    this.creationError = {
+                        message:
+                            error.error.message || 'Project creation failed',
+                    };
+                },
+            });
+    }
+
+    // Handle post-creation actions
+    handlePostCreationAction(action: 'evaluate_now' | 'evaluate_later') {
+        this.creationState = ProjectCreationState.INITIAL;
+        const usagerId = '679917d59a6df9f8e491f65e';
+
+        if (action === 'evaluate_now') {
+            // Create exam with project ID and user ID
+            this.examService
+                .createExam({
+                    projectId: this.createdProject._id,
+                    usagerId: usagerId,
+                })
+                .subscribe({
+                    next: (exam) => {
+                        // close modal
+                        this.onCancel();
+
+                        // clear localStorage
+                        this.clearLocalStorage();
+
+                        // set de current exam
+                        localStorage.setItem(
+                            'currentExam',
+                            JSON.stringify(exam)
+                        );
+
+                        // Navigate to project evaluation page
+                        this.router.navigate(['assessment/quiz', exam._id]);
+                    },
+                    error: (error) => {
+                        console.error('Error creating exam:', error);
+                        this.snackBar.open('Could not create exam', 'Close', {
+                            duration: 3000,
+                        });
+                    },
+                });
+        } else {
+            // Close the dialog and return created project
+            this.dialogRef.close(this.createdProject);
+        }
+    }
+
+    // Prepare project data for submission
+    private prepareProjectData(): any {
+        const formValue = this.projectForm.value;
+
+        // Transform location data
+        const transformedLocation = {
+            city: formValue.location.cities.filter(
+                (item: string) => item.trim() !== ''
+            ),
+            department: formValue.location.departments.filter(
+                (item: string) => item.trim() !== ''
+            ),
+            region: formValue.location.regions.filter(
+                (item: string) => item.trim() !== ''
+            ),
+            country: formValue.location.countries.filter(
+                (item: string) => item.trim() !== ''
+            ),
+            installationSites: formValue.location.installationSites.filter(
+                (item: string) => item.trim() !== ''
+            ),
+        };
+
+        // Prepare full project data
+        const projectData = {
+            title: formValue.title,
+            description: formValue.description,
+            activitySector: formValue.activitySector,
+            location: transformedLocation,
+            marketAvailability: formValue.marketAvailability,
+            hasBusinessPlan: formValue.hasBusinessPlan,
+            financingNeeds: formValue.financingNeeds,
+        };
+
+        // Detailed log for debugging
+        console.log(
+            'Project data to send:',
+            JSON.stringify(projectData, null, 2)
+        );
+
+        return projectData;
+    }
+
+    // Mark all form controls as touched to trigger validation
+    private markFormGroupTouched(formGroup: FormGroup): void {
+        Object.values(formGroup.controls).forEach((control) => {
+            control.markAsTouched();
+
+            if (control instanceof FormGroup) {
+                this.markFormGroupTouched(control);
+            }
+        });
+    }
+
+    // Reset form to initial state
+    resetForm() {
+        this.projectForm.reset();
+        this.creationState = ProjectCreationState.INITIAL;
+    }
+
+    // Retry project creation
+    retryCreation() {
+        this.creationState = ProjectCreationState.INITIAL;
+        this.creationError = null;
+    }
+
+    // clear localStorage
+    private clearLocalStorage(): void {
+        localStorage.removeItem('currentExam');
+    }
+}
