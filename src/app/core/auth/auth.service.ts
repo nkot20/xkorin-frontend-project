@@ -74,8 +74,10 @@ export class AuthService {
             .post(environment.apiAuth + 'auth/signin', credentials)
             .pipe(
                 switchMap((response: any) => {
-                    // Store the access token in the local storage
-                    this.accessToken = response.access_token;
+                    // Store the user information in local storage
+                    localStorage.setItem('user', JSON.stringify(response.user));
+                    localStorage.setItem('usagerId', response.user.usagerId);
+                    localStorage.setItem('accessToken', response.access_token);
 
                     // Set the authenticated flag to true
                     this._authenticated = true;

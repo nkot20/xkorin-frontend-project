@@ -9,6 +9,7 @@ export interface StandardField {
     options?: string[];
     createdAt?: Date;
     updatedAt?: Date;
+    __v?: number;
 }
 
 /**
@@ -24,5 +25,5 @@ export enum FieldType {
     RANGE = 'RANGE',
     EMAIL = 'EMAIL',
     PHONE = 'PHONE',
-    URL = 'URL'
+    URL = 'URL',
 }

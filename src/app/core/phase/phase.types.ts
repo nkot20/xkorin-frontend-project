@@ -14,6 +14,10 @@ export interface Phase {
     steps?: Step[];
     createdAt?: Date;
     updatedAt?: Date;
+
+    status?: string;
+    order?: number;
+    __v?: number;
 }
 
 /**
@@ -25,7 +29,7 @@ export enum PhaseType {
     PRE_FINANCING_SUPPORT = 'PRE_FINANCING_SUPPORT',
     FINANCING = 'FINANCING',
     POST_FINANCING_SUPPORT = 'POST_FINANCING_SUPPORT',
-    COMPLETED = 'COMPLETED'
+    COMPLETED = 'COMPLETED',
 }
 
 /**
@@ -36,5 +40,5 @@ export enum PhaseAcronym {
     PRE_FINANCING_SUPPORT = 'PrFS',
     FINANCING = 'F',
     POST_FINANCING_SUPPORT = 'PoFS',
-    COMPLETED = 'C'
+    COMPLETED = 'C',
 }

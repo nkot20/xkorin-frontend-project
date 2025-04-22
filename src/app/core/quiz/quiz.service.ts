@@ -37,7 +37,6 @@ export class QuizService {
     constructor(
         private _imprintService: ImprintService,
         private _dialog: MatDialog,
-        private programService: ProgramService,
         private _optionService: OptionService,
         private examService: ExamService,
         private answerService: AnswerService
@@ -88,15 +87,14 @@ export class QuizService {
      */
     initializeQuiz(examId: string): void {
         this.clearExamState();
-        this.programService.currentProgramId$
+        this._imprintService
+            .getImprints()
             .pipe(
-                filter((id) => !!id),
-                switchMap((id) => this._imprintService.getImprintsProgram(id)),
                 tap((imprints: any[]) => {
                     if (imprints?.length) {
-                        // sort  imprints by imprintId.number
+                        // sort imprints by imprint.number
                         const sortedImprints = imprints.sort(
-                            (a, b) => a.imprintId.number - b.imprintId.number
+                            (a, b) => a.number - b.number
                         );
                         const firstImprint = sortedImprints[0];
 
@@ -129,14 +127,9 @@ export class QuizService {
         isFirstImprint: boolean
     ): void {
         this.clearExamState();
-        const imprintIdParam = (imprint as any).imprintId
-            ? (imprint as any).imprintId._id
-            : imprint._id;
+
         this._imprintService
-            .getImprintsWithVariables(
-                '66a4f56afdf0aad5017efe61',
-                imprintIdParam
-            )
+            .getImprintsWithVariables('66a4f56afdf0aad5017efe61', imprint._id)
             .subscribe((data: any) => {
                 // Ensure that the first dimension is always expanded
                 const formattedVariables = data.variables.map(
@@ -514,7 +507,7 @@ export class QuizService {
      */
     private navigateToNextImprint(quiz: any): void {
         const currentImprintIndex = quiz.allImprints.findIndex(
-            (imp) => imp.imprintId._id === quiz.currentImprint.imprintId._id
+            (imp) => imp._id === quiz.currentImprint._id
         );
 
         if (currentImprintIndex < quiz.allImprints.length - 1) {
@@ -865,16 +858,15 @@ export class QuizService {
             return;
         }
 
-        // First, retrieve all imprints of the program
-        this.programService.currentProgramId$
+        // First, retrieve all imprints
+        this._imprintService
+            .getImprints()
             .pipe(
-                filter((id) => !!id),
-                switchMap((id) => this._imprintService.getImprintsProgram(id)),
                 tap((imprints: any[]) => {
                     if (imprints?.length) {
                         // Sort the imprints by number
                         const sortedImprints = imprints.sort(
-                            (a, b) => a.imprintId.number - b.imprintId.number
+                            (a, b) => a.number - b.number
                         );
 
                         // Create the quiz object with all imprints
@@ -950,7 +942,7 @@ export class QuizService {
             }
 
             const currentImprint = imprints[index];
-            const imprintId = currentImprint.imprintId._id;
+            const imprintId = currentImprint._id;
 
             // Check if this imprint is complete or not
             this._imprintService
