@@ -1,0 +1,402 @@
+{
+  "stats": {
+    "suites": 1,
+    "tests": 1,
+    "passes": 0,
+    "pending": 0,
+    "failures": 1,
+    "start": "2025-04-23T15:14:25.443Z",
+    "end": "2025-04-23T15:14:27.912Z",
+    "duration": 2469,
+    "testsRegistered": 11,
+    "passPercent": 0,
+    "pendingPercent": 0,
+    "other": 0,
+    "hasOther": false,
+    "skipped": 10,
+    "hasSkipped": true
+  },
+  "results": [
+    {
+      "uuid": "6fc4906f-f46a-43b8-ae59-1413102e1eb4",
+      "title": "",
+      "fullFile": "cypress\\component\\program\\create-program.component.cy.ts",
+      "file": "cypress\\component\\program\\create-program.component.cy.ts",
+      "beforeHooks": [],
+      "afterHooks": [],
+      "tests": [],
+      "suites": [
+        {
+          "uuid": "e316902f-b34b-47c2-884f-6f06d55ef574",
+          "title": "Create Program Form - Multi-step Workflow",
+          "fullFile": "",
+          "file": "",
+          "beforeHooks": [],
+          "afterHooks": [],
+          "tests": [
+            {
+              "title": "should display the correct initial state",
+              "fullTitle": "Create Program Form - Multi-step Workflow should display the correct initial state",
+              "timedOut": null,
+              "duration": 1794,
+              "state": "failed",
+              "speed": null,
+              "pass": false,
+              "fail": true,
+              "pending": false,
+              "context": null,
+              "code": "// Verify breadcrumb\ncy.contains('Dashboard').should('exist');\ncy.contains('Programs list').should('exist');\ncy.contains('Create program form').should('exist');\n// Verify stepper\ncy.get('.step-circle').should('have.length', 5);\ncy.get('.step-circle').first().should('have.class', 'step-active');\ncy.get('.step-label').first().should('contain', 'General Information');",
+              "err": {
+                "message": "Error: cy.visit from a component spec is not allowed\n\nBecause this error occurred during a `before each` hook we are skipping the remaining tests in the current suite: `Create Program Form - Multi...`",
+                "estack": "Error: cy.visit from a component spec is not allowed\n\nBecause this error occurred during a `before each` hook we are skipping the remaining tests in the current suite: `Create Program Form - Multi...`\n    at Context.<anonymous> (webpack://angular/./node_modules/cypress/angular/dist/index.js:879:14)\n    at overridden.fn (http://localhost:8080/__cypress/runner/cypress_runner.js:112167:21)\n    at wrapped (http://localhost:8080/__cypress/runner/cypress_runner.js:140147:43)\n    at <unknown> (http://localhost:8080/__cypress/runner/cypress_runner.js:146100:15)\n    at tryCatcher (http://localhost:8080/__cypress/runner/cypress_runner.js:1777:23)\n    at Promise._settlePromiseFromHandler (http://localhost:8080/__cypress/runner/cypress_runner.js:1489:31)\n    at Promise._settlePromise (http://localhost:8080/__cypress/runner/cypress_runner.js:1546:18)\n    at Promise._settlePromiseCtx (http://localhost:8080/__cypress/runner/cypress_runner.js:1583:10)\n    at _drainQueueStep (http://localhost:8080/__cypress/runner/cypress_runner.js:2381:12)",
+                "diff": null
+              },
+              "uuid": "54f55fbf-d953-4061-8d38-3a91a7725dfe",
+              "parentUUID": "e316902f-b34b-47c2-884f-6f06d55ef574",
+              "isHook": false,
+              "skipped": false
+            }
+          ],
+          "suites": [
+            {
+              "uuid": "2dad0def-862e-453a-a9b8-8e44c0b2634e",
+              "title": "Step 1: General Information",
+              "fullFile": "",
+              "file": "",
+              "beforeHooks": [],
+              "afterHooks": [],
+              "tests": [
+                {
+                  "title": "should validate required fields",
+                  "fullTitle": "Create Program Form - Multi-step Workflow Step 1: General Information should validate required fields",
+                  "timedOut": null,
+                  "duration": 0,
+                  "state": "skipped",
+                  "speed": null,
+                  "pass": false,
+                  "fail": false,
+                  "pending": false,
+                  "context": null,
+                  "code": "cy.get('button').contains('Next').click();\ncy.get('mat-error').should('have.length.at.least', 1);",
+                  "err": {},
+                  "uuid": "1ad082c1-f42d-4a63-a7d0-c87071c6f31e",
+                  "parentUUID": null,
+                  "isHook": false,
+                  "skipped": true
+                },
+                {
+                  "title": "should fill and preserve general information",
+                  "fullTitle": "Create Program Form - Multi-step Workflow Step 1: General Information should fill and preserve general information",
+                  "timedOut": null,
+                  "duration": 0,
+                  "state": "skipped",
+                  "speed": null,
+                  "pass": false,
+                  "fail": false,
+                  "pending": false,
+                  "context": null,
+                  "code": "// Importants fields\ncy.get('[formControlName=\"name\"]').type('Programme Test');\ncy.get('[formControlName=\"acronym\"]').type('PT');\ncy.get('[formControlName=\"generalObjectives\"]').click();\ncy.get('mat-option').first().click();\ncy.get('[formControlName=\"coordinatorName\"]').type('John Doe');\n// Test the field file\ncy.get('input[type=\"file\"]').selectFile('cypress/fixtures/test-image.png', {\n  force: true\n});\ncy.get('img').should('exist');\n// Select imprints\ncy.get('button').contains('Empreinte 1').click();\ncy.get('button').contains('Empreinte 2').click();\n// Pass to the next step\ncy.get('button').contains('Next').click();\n// Come back and check saved data\ncy.get('button').contains('Preview').click();\ncy.get('[formControlName=\"name\"]').should('have.value', 'Programme Test');\ncy.get('img').should('exist');\ncy.get('button').contains('Empreinte 1').should('have.class', 'border-blue-600');",
+                  "err": {},
+                  "uuid": "f23ca1be-63b5-478d-966b-a92fdda268c7",
+                  "parentUUID": null,
+                  "isHook": false,
+                  "skipped": true
+                }
+              ],
+              "suites": [],
+              "passes": [],
+              "failures": [],
+              "pending": [],
+              "skipped": [
+                "1ad082c1-f42d-4a63-a7d0-c87071c6f31e",
+                "f23ca1be-63b5-478d-966b-a92fdda268c7"
+              ],
+              "duration": 0,
+              "root": false,
+              "rootEmpty": false,
+              "_timeout": 2000
+            },
+            {
+              "uuid": "99292810-3def-42c2-bdbe-96b474291e61",
+              "title": "Step 2: Eligibility Criteria",
+              "fullFile": "",
+              "file": "",
+              "beforeHooks": [],
+              "afterHooks": [],
+              "tests": [
+                {
+                  "title": "should display criteria selection interface",
+                  "fullTitle": "Create Program Form - Multi-step Workflow Step 2: Eligibility Criteria should display criteria selection interface",
+                  "timedOut": null,
+                  "duration": 0,
+                  "state": "skipped",
+                  "speed": null,
+                  "pass": false,
+                  "fail": false,
+                  "pending": false,
+                  "context": null,
+                  "code": "cy.contains('Search field').should('exist');\ncy.contains('General Informations').should('exist');\ncy.get('.checkbox-custom').should('exist');",
+                  "err": {},
+                  "uuid": "a4343649-04cf-436f-a47c-39ef16c7cc90",
+                  "parentUUID": null,
+                  "isHook": false,
+                  "skipped": true
+                },
+                {
+                  "title": "should add and configure criteria",
+                  "fullTitle": "Create Program Form - Multi-step Workflow Step 2: Eligibility Criteria should add and configure criteria",
+                  "timedOut": null,
+                  "duration": 0,
+                  "state": "skipped",
+                  "speed": null,
+                  "pass": false,
+                  "fail": false,
+                  "pending": false,
+                  "context": null,
+                  "code": "// Select un criteria\ncy.get('.checkbox-custom').first().check();\ncy.contains('Selected eligibility criteria').should('exist');\ncy.get('.selected-fields-list').should('contain', 'Age');\n// Configure criteria on type RANGE\ncy.get('input[placeholder=\"Min\"]').type('18');\ncy.get('input[placeholder=\"Max\"]').type('65');\n// Pass to the next and come back\ncy.get('button').contains('Next').click();\ncy.get('button').contains('Preview').click();\n// Verify the conservation of data\ncy.get('input[placeholder=\"Min\"]').should('have.value', '18');\ncy.get('.selected-fields-list').should('contain', 'Age');",
+                  "err": {},
+                  "uuid": "4cfa06f9-3b40-498f-8c4a-d98d067d4fab",
+                  "parentUUID": null,
+                  "isHook": false,
+                  "skipped": true
+                }
+              ],
+              "suites": [],
+              "passes": [],
+              "failures": [],
+              "pending": [],
+              "skipped": [
+                "a4343649-04cf-436f-a47c-39ef16c7cc90",
+                "4cfa06f9-3b40-498f-8c4a-d98d067d4fab"
+              ],
+              "duration": 0,
+              "root": false,
+              "rootEmpty": false,
+              "_timeout": 2000
+            },
+            {
+              "uuid": "2df95b38-2994-4217-a07d-42cdd5df1dc2",
+              "title": "Step 3: Evaluation Criteria",
+              "fullFile": "",
+              "file": "",
+              "beforeHooks": [],
+              "afterHooks": [],
+              "tests": [
+                {
+                  "title": "should allow adding and removing criteria",
+                  "fullTitle": "Create Program Form - Multi-step Workflow Step 3: Evaluation Criteria should allow adding and removing criteria",
+                  "timedOut": null,
+                  "duration": 0,
+                  "state": "skipped",
+                  "speed": null,
+                  "pass": false,
+                  "fail": false,
+                  "pending": false,
+                  "context": null,
+                  "code": "cy.get('button').contains('Add a new criteria').click();\ncy.get('.criterion-item').should('have.length', 1);\ncy.get('[placeholder=\"Titre du criteria\"]').type('Expérience professionnelle');\ncy.get('.form-radio').first().check();\n// Add second criteria\ncy.get('button').contains('Add a new criteria').click();\ncy.get('.criterion-item').should('have.length', 2);\n// Delete criteria\ncy.get('.delete-criterion-button').first().click();\ncy.get('.criterion-item').should('have.length', 1);",
+                  "err": {},
+                  "uuid": "e0558180-8ccf-45e3-a578-dd9520b35763",
+                  "parentUUID": null,
+                  "isHook": false,
+                  "skipped": true
+                },
+                {
+                  "title": "should preserve criteria when navigating back",
+                  "fullTitle": "Create Program Form - Multi-step Workflow Step 3: Evaluation Criteria should preserve criteria when navigating back",
+                  "timedOut": null,
+                  "duration": 0,
+                  "state": "skipped",
+                  "speed": null,
+                  "pass": false,
+                  "fail": false,
+                  "pending": false,
+                  "context": null,
+                  "code": "cy.get('button').contains('Add a new criteria').click();\ncy.get('[placeholder=\"Titre du criteria\"]').type('Compétences techniques');\ncy.get('.form-radio').eq(1).check();\ncy.get('button').contains('Next').click();\ncy.get('button').contains('Preview').click();\ncy.get('.criterion-item').should('contain', 'Compétences techniques');",
+                  "err": {},
+                  "uuid": "b427de27-e826-413e-b355-65eda94c8770",
+                  "parentUUID": null,
+                  "isHook": false,
+                  "skipped": true
+                }
+              ],
+              "suites": [],
+              "passes": [],
+              "failures": [],
+              "pending": [],
+              "skipped": [
+                "e0558180-8ccf-45e3-a578-dd9520b35763",
+                "b427de27-e826-413e-b355-65eda94c8770"
+              ],
+              "duration": 0,
+              "root": false,
+              "rootEmpty": false,
+              "_timeout": 2000
+            },
+            {
+              "uuid": "3b6cf1dc-0814-48b9-9024-7738370eb630",
+              "title": "Step 4: Program Phases",
+              "fullFile": "",
+              "file": "",
+              "beforeHooks": [],
+              "afterHooks": [],
+              "tests": [
+                {
+                  "title": "should display phase timeline",
+                  "fullTitle": "Create Program Form - Multi-step Workflow Step 4: Program Phases should display phase timeline",
+                  "timedOut": null,
+                  "duration": 0,
+                  "state": "skipped",
+                  "speed": null,
+                  "pass": false,
+                  "fail": false,
+                  "pending": false,
+                  "context": null,
+                  "code": "cy.get('.phase-item').should('have.length.at.least', 3);\ncy.contains('Phase 1').should('exist');\ncy.contains('Phase 2').should('exist');",
+                  "err": {},
+                  "uuid": "462a7985-4aca-47cf-a885-707cbb2eb931",
+                  "parentUUID": null,
+                  "isHook": false,
+                  "skipped": true
+                },
+                {
+                  "title": "should allow setting phase dates",
+                  "fullTitle": "Create Program Form - Multi-step Workflow Step 4: Program Phases should allow setting phase dates",
+                  "timedOut": null,
+                  "duration": 0,
+                  "state": "skipped",
+                  "speed": null,
+                  "pass": false,
+                  "fail": false,
+                  "pending": false,
+                  "context": null,
+                  "code": "cy.get('input[type=\"date\"]').first().type('2025-01-01');\ncy.get('input[type=\"date\"]').eq(1).type('2025-01-31');\n// Verify les sub tasks\ncy.get('.step-item').should('exist');\ncy.get('input[type=\"date\"]').eq(2).type('2025-01-01');\ncy.get('input[type=\"date\"]').eq(3).type('2025-01-15');",
+                  "err": {},
+                  "uuid": "f6be05ae-52ed-49e6-a0c7-e1511eef2410",
+                  "parentUUID": null,
+                  "isHook": false,
+                  "skipped": true
+                }
+              ],
+              "suites": [],
+              "passes": [],
+              "failures": [],
+              "pending": [],
+              "skipped": [
+                "462a7985-4aca-47cf-a885-707cbb2eb931",
+                "f6be05ae-52ed-49e6-a0c7-e1511eef2410"
+              ],
+              "duration": 0,
+              "root": false,
+              "rootEmpty": false,
+              "_timeout": 2000
+            },
+            {
+              "uuid": "3457e1db-4269-4c95-953b-6255d63d6833",
+              "title": "Step 5: Summary",
+              "fullFile": "",
+              "file": "",
+              "beforeHooks": [],
+              "afterHooks": [],
+              "tests": [
+                {
+                  "title": "should display all entered information",
+                  "fullTitle": "Create Program Form - Multi-step Workflow Step 5: Summary should display all entered information",
+                  "timedOut": null,
+                  "duration": 0,
+                  "state": "skipped",
+                  "speed": null,
+                  "pass": false,
+                  "fail": false,
+                  "pending": false,
+                  "context": null,
+                  "code": "// Verify general data\ncy.contains('Programme Test').should('exist');\ncy.contains('PT').should('exist');\ncy.contains('John Doe').should('exist');\n// Verify criterias eligibility\ncy.contains('Eligibility Criteria').should('exist');\ncy.contains('Age').should('exist');\ncy.contains('18 - 65').should('exist');\n// Verify criterias evaluation\ncy.contains('Evaluation Criteria').should('exist');\ncy.contains('Compétences techniques').should('exist');\n// Verify phases\ncy.contains('Program Phases').should('exist');\ncy.contains('Phase 1').should('exist');\ncy.contains('01/01/2025').should('exist');",
+                  "err": {},
+                  "uuid": "a21c1885-5e62-4da5-afc4-5eb12e484857",
+                  "parentUUID": null,
+                  "isHook": false,
+                  "skipped": true
+                },
+                {
+                  "title": "should not test the final submission",
+                  "fullTitle": "Create Program Form - Multi-step Workflow Step 5: Summary should not test the final submission",
+                  "timedOut": null,
+                  "duration": 0,
+                  "state": "skipped",
+                  "speed": null,
+                  "pass": false,
+                  "fail": false,
+                  "pending": false,
+                  "context": null,
+                  "code": "cy.get('button').contains('Submit').should('exist');\n// Explicitly not testing the submit action as per requirements",
+                  "err": {},
+                  "uuid": "657ae6a4-16c0-4ce5-bf09-7ce93629b229",
+                  "parentUUID": null,
+                  "isHook": false,
+                  "skipped": true
+                }
+              ],
+              "suites": [],
+              "passes": [],
+              "failures": [],
+              "pending": [],
+              "skipped": [
+                "a21c1885-5e62-4da5-afc4-5eb12e484857",
+                "657ae6a4-16c0-4ce5-bf09-7ce93629b229"
+              ],
+              "duration": 0,
+              "root": false,
+              "rootEmpty": false,
+              "_timeout": 2000
+            }
+          ],
+          "passes": [],
+          "failures": [
+            "54f55fbf-d953-4061-8d38-3a91a7725dfe"
+          ],
+          "pending": [],
+          "skipped": [],
+          "duration": 1794,
+          "root": false,
+          "rootEmpty": false,
+          "_timeout": 2000
+        }
+      ],
+      "passes": [],
+      "failures": [],
+      "pending": [],
+      "skipped": [],
+      "duration": 0,
+      "root": true,
+      "rootEmpty": true,
+      "_timeout": 2000
+    }
+  ],
+  "meta": {
+    "mocha": {
+      "version": "7.2.0"
+    },
+    "mochawesome": {
+      "options": {
+        "quiet": false,
+        "reportFilename": "reports",
+        "saveHtml": true,
+        "saveJson": true,
+        "consoleReporter": "spec",
+        "useInlineDiffs": false,
+        "code": true
+      },
+      "version": "7.1.3"
+    },
+    "marge": {
+      "options": {
+        "reportDir": "cypress/reports",
+        "reportFilename": "reports",
+        "charts": true,
+        "reportPageTitle": "Component Tests Report",
+        "embeddedScreenshots": true,
+        "inlineAssets": true
+      },
+      "version": "6.2.0"
+    }
+  }
+}
