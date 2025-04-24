@@ -10,6 +10,7 @@ import {
 } from 'rxjs';
 import { environment } from 'environments/environment';
 import {
+    Application,
     ApplicationPayload,
     Program,
     ProgramDetails,
@@ -20,6 +21,38 @@ import {
     providedIn: 'root',
 })
 export class ProgramSmeService {
+    // Mock data for development
+    private mockApplications: Application[] = [
+        {
+            id: 1,
+            logo: 'assets/images/unep-logo.png',
+            programName: 'PROGRAM OF FINANCING ACESS',
+            programType: 'PFA',
+            ministry: 'Ministry Of Economy And Finance',
+            progression: 2,
+            currentPhase:
+                'Identification Of Beneficiary ( Step 1/3 : Application )',
+            project: 'AGRICO',
+            submittedDate: '22 April, 2025',
+            supportAmount: '25, 000,000 XFA',
+            status: 'Under Study',
+        },
+        {
+            id: 2,
+            logo: 'assets/images/unep-logo.png',
+            programName: 'PROGRAM OF FINANCING ACESS',
+            programType: 'PFA',
+            ministry: 'Ministry Of Economy And Finance',
+            progression: 2,
+            currentPhase:
+                'Identification Of Beneficiary ( Step 1/3 : Application )',
+            project: 'AGRICO',
+            submittedDate: '22 April, 2025',
+            supportAmount: '25, 000,000 XFA',
+            status: 'Under Study',
+        },
+    ];
+
     private apiUrl = environment.api;
 
     // initial state
@@ -149,9 +182,6 @@ export class ProgramSmeService {
     /**
      * Submit program application
      */
-    /**
-     * Submit program application
-     */
     submitApplication(
         programId: string,
         userId: string,
@@ -202,6 +232,20 @@ export class ProgramSmeService {
                     this.updateState({ applicationSubmitting: false });
                 })
             );
+    }
+
+    /**
+     * Get application
+     */
+    getApplications(): Observable<Application[]> {
+        // When backend is ready, use this:
+        // return this.http.get<Application[]>(this.apiUrl)
+        //   .pipe(
+        //     catchError(this.handleError<Application[]>('getApplications', []))
+        //   );
+
+        // For development, return mock data
+        return of(this.mockApplications);
     }
 
     // Update state

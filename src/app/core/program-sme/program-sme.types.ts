@@ -64,3 +64,17 @@ export interface ApplicationPayload {
     formData: any;
     requestedAmount: number;
 }
+
+export interface Application {
+    id: number;
+    logo: string;
+    programName: string;
+    programType: string;
+    ministry: string;
+    progression: number;
+    currentPhase: string;
+    project: string;
+    submittedDate: string;
+    supportAmount: string;
+    status: string;
+}
