@@ -2,11 +2,10 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { User } from 'app/core/user/user.types';
 import { map, Observable, ReplaySubject, tap } from 'rxjs';
-import {environment} from "../../../environments/environment";
+import { environment } from '../../../environments/environment';
 
-@Injectable({providedIn: 'root'})
-export class UserService
-{
+@Injectable({ providedIn: 'root' })
+export class UserService {
     private _user: ReplaySubject<User> = new ReplaySubject<User>(1);
     pathUser = '/user';
     private _userValue: User;
@@ -14,9 +13,7 @@ export class UserService
     /**
      * Constructor
      */
-    constructor(private _httpClient: HttpClient)
-    {
-    }
+    constructor(private _httpClient: HttpClient) {}
 
     // -----------------------------------------------------------------------------------------------------
     // @ Accessors
@@ -27,18 +24,15 @@ export class UserService
      *
      * @param value
      */
-    set user(value: User)
-    {
+    set user(value: User) {
         this.userValue = value;
         // Store the value
         this._user.next(value);
     }
 
-    get user$(): Observable<User>
-    {
+    get user$(): Observable<User> {
         return this._user.asObservable();
     }
-
 
     get userValue(): User {
         return this._userValue;
@@ -48,20 +42,18 @@ export class UserService
         this._userValue = value;
     }
 
-// -----------------------------------------------------------------------------------------------------
+    // -----------------------------------------------------------------------------------------------------
     // @ Public methods
     // -----------------------------------------------------------------------------------------------------
 
     /**
      * Get the current logged in user data
      */
-    get(): Observable<User>
-    {
+    get(): Observable<User> {
         return this._httpClient.get<User>('api/common/user').pipe(
-            tap((user) =>
-            {
+            tap((user) => {
                 this._user.next(user);
-            }),
+            })
         );
     }
 
@@ -71,13 +63,16 @@ export class UserService
      * @param userId
      * @param datas
      */
-    update(userId, datas): Observable<any>
-    {
-        return this._httpClient.patch<User>( environment.api + this.pathUser + '/update/' + userId, datas).pipe(
-            map((response) =>
-            {
-                this._user.next(response);
-            }),
-        );
+    update(userId, datas): Observable<any> {
+        return this._httpClient
+            .patch<User>(
+                environment.api + this.pathUser + '/update/' + userId,
+                datas
+            )
+            .pipe(
+                map((response) => {
+                    this._user.next(response);
+                })
+            );
     }
 }

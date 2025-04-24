@@ -3,10 +3,8 @@ import { initialDataResolver } from 'app/app.resolvers';
 import { AuthGuard } from 'app/core/auth/guards/auth.guard';
 import { NoAuthGuard } from 'app/core/auth/guards/noAuth.guard';
 import { LayoutComponent } from 'app/layout/layout.component';
+import { UserRoles } from './core/role/role.types';
 
-// @formatter:off
-/* eslint-disable max-len */
-/* eslint-disable @typescript-eslint/explicit-function-return-type */
 export const appRoutes: Route[] = [
     // Redirect empty path to '/home'
     { path: '', pathMatch: 'full', redirectTo: 'home' },
@@ -128,12 +126,16 @@ export const appRoutes: Route[] = [
         ],
     },
 
-    // Admin routes
+    // App routes for user SME
     {
         path: '',
         canActivate: [AuthGuard],
         canActivateChild: [AuthGuard],
         component: LayoutComponent,
+        // SME role
+        data: {
+            roles: [UserRoles.COMPANY_EMPLOYEE],
+        },
         resolve: {
             initialData: initialDataResolver,
         },
@@ -147,27 +149,6 @@ export const appRoutes: Route[] = [
                         loadChildren: () =>
                             import(
                                 'app/modules/admin/dashboards/project/project.routes'
-                            ),
-                    },
-                    {
-                        path: 'institution',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/dashboards/analytics/analytics.routes'
-                            ),
-                    },
-                    {
-                        path: 'finance',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/dashboards/finance/finance.routes'
-                            ),
-                    },
-                    {
-                        path: 'crypto',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/dashboards/crypto/crypto.routes'
                             ),
                     },
                 ],
@@ -250,6 +231,104 @@ export const appRoutes: Route[] = [
                     },
                 ],
             },
+        ],
+    },
+
+    // App routes for user Institution
+    {
+        path: '',
+        canActivate: [AuthGuard],
+        canActivateChild: [AuthGuard],
+        component: LayoutComponent,
+        // institution role
+        data: {
+            roles: [UserRoles.INSTITUTION_ADMIN],
+        },
+        resolve: {
+            initialData: initialDataResolver,
+        },
+        children: [
+            // Dashboards
+            {
+                path: 'dashboards',
+                children: [
+                    {
+                        path: 'institution',
+                        loadChildren: () =>
+                            import(
+                                'app/modules/admin/dashboards/analytics/analytics.routes'
+                            ),
+                    },
+                ],
+            },
+
+            //Institutions Programs Routes
+            {
+                path: 'programs',
+                canActivate: [AuthGuard],
+                canActivateChild: [AuthGuard],
+                children: [
+                    {
+                        path: '',
+                        redirectTo: 'list',
+                        pathMatch: 'full',
+                    },
+                    {
+                        path: 'list',
+                        loadChildren: () =>
+                            import(
+                                'app/modules/program/list-program/list-program.routes'
+                            ).then((m) => m.default),
+                    },
+                    {
+                        path: 'no-programs',
+                        loadChildren: () =>
+                            import(
+                                'app/modules/program/empty-program/empty-program.routes'
+                            ).then((m) => m.default),
+                    },
+                    {
+                        path: 'create-programs',
+                        loadChildren: () =>
+                            import(
+                                'app/modules/program/create-program/create-program.routes'
+                            ).then((m) => m.CreateProgramRoutes),
+                    },
+                ],
+            },
+        ],
+    },
+
+    //App Routes for all user
+    {
+        path: '',
+        canActivate: [AuthGuard],
+        canActivateChild: [AuthGuard],
+        component: LayoutComponent,
+        resolve: {
+            initialData: initialDataResolver,
+        },
+        children: [
+            // Dashboards
+            {
+                path: 'dashboards',
+                children: [
+                    {
+                        path: 'finance',
+                        loadChildren: () =>
+                            import(
+                                'app/modules/admin/dashboards/finance/finance.routes'
+                            ),
+                    },
+                    {
+                        path: 'crypto',
+                        loadChildren: () =>
+                            import(
+                                'app/modules/admin/dashboards/crypto/crypto.routes'
+                            ),
+                    },
+                ],
+            },
 
             // Apps
             {
@@ -290,42 +369,6 @@ export const appRoutes: Route[] = [
                     },
                 ],
             },
-
-            //Institutions Programs Routes
-            {
-                path: 'programs',
-                canActivate: [AuthGuard],
-                canActivateChild: [AuthGuard],
-                children: [
-                    {
-                        path: '',
-                        redirectTo: 'list',
-                        pathMatch: 'full',
-                    },
-                    {
-                        path: 'list',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/program/list-program/list-program.routes'
-                            ).then((m) => m.default),
-                    },
-                    {
-                        path: 'no-programs',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/program/empty-program/empty-program.routes'
-                            ).then((m) => m.default),
-                    },
-                    {
-                        path: 'create-programs',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/program/create-program/create-program.routes'
-                            ).then((m) => m.CreateProgramRoutes),
-                    },
-                ],
-            },
-
             // 404 & Catch all
             {
                 path: '404-not-found',
