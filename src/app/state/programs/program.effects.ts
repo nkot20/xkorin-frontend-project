@@ -12,13 +12,11 @@ export class ProgramEffects {
   loadPrograms$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ProgramActions.loadPrograms),
-      tap(() => console.log('Dispatching load programs')), // Log de débogage
       mergeMap(({ institutionId }) =>
         this.programService.getProgramsByInstitutionIdWithoutPagination(institutionId).pipe(
-          tap(response => console.log('API Response:', response)), // Log de la réponse
           map((programs) => ProgramActions.loadProgramsSuccess({ programs })),
           catchError((error) => {
-            console.error('API Error:', error);
+            
             return of(ProgramActions.loadProgramsFailure({ error }));
           })
         )

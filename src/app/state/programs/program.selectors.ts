@@ -40,6 +40,6 @@ export const selectFilteredPrograms = createSelector(
   selectAllPrograms,
   (programs: Program[]) => {
     console.log('Selector: filtered programs', programs);
-    return programs; // Ajoutez votre logique de filtrage ici si nécessaire
+    return programs;
   }
 );
