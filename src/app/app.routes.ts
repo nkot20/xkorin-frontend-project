@@ -323,6 +323,21 @@ export const appRoutes: Route[] = [
                                 'app/modules/program/create-program/create-program.routes'
                             ).then((m) => m.CreateProgramRoutes),
                     },
+                    {
+                        path: 'list-participants/:programId',
+                        loadChildren: () => import('app/modules/program/list-participants/list-participants.routes')
+                            .then(m => m.ListParticipantsRoutes)
+                    },
+                    {
+                        path: 'add-participant',
+                        loadChildren: () => import('app/modules/program/add-participant-modal/add-participant-modal.routes')
+                            .then(m => m.AddParticipantModalRoutes)
+                    },
+                    {
+                        path: 'upload-list-participants',
+                        loadChildren: () => import('app/modules/program/upload-participants-list-modal/upload-participants-list-modal.routes')
+                            .then(m => m.UploadParticipantsModalRoutes)
+                    },
                 ],
             },
 

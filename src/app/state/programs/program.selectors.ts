@@ -1,5 +1,6 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { ProgramState } from './program.reducer';
+import { Program } from '../../core/program/program.types';
 
 // Select global state of programs
 export const selectProgramState = createFeatureSelector<ProgramState>('programs');
@@ -37,12 +38,8 @@ export const selectProgramFilters = createSelector(
 // Select programs filtered
 export const selectFilteredPrograms = createSelector(
   selectAllPrograms,
-  selectProgramFilters,
-  (programs, filters) => {
-    return programs.filter(program =>
-      program.name.toLowerCase().includes(filters.search.toLowerCase()) &&
-      program.status === filters.status &&
-      program.generalObjectives.includes(filters.objective)
-    );
+  (programs: Program[]) => {
+    console.log('Selector: filtered programs', programs);
+    return programs; // Ajoutez votre logique de filtrage ici si nécessaire
   }
 );
