@@ -13,6 +13,7 @@ import { MatChipsModule } from '@angular/material/chips';
 import { Observable } from 'rxjs';
 import { ProgramSmeService } from 'app/core/program-sme/program-sme.service';
 import { Application } from 'app/core/program-sme/program-sme.types';
+import { Router } from '@angular/router';
 
 @Component({
     selector: 'app-application-list',
@@ -53,7 +54,10 @@ export class ApplicationListComponent implements OnInit {
         'This Year',
     ];
 
-    constructor(private programSmeService: ProgramSmeService) {}
+    constructor(
+        private programSmeService: ProgramSmeService,
+        private router: Router
+    ) {}
 
     ngOnInit(): void {
         this.loadApplications();
@@ -72,9 +76,10 @@ export class ApplicationListComponent implements OnInit {
         // );
     }
 
-    viewDetails(applicationId: number): void {
+    viewDetails(applicationId: string): void {
         // Navigate to details or open a dialog
         console.log(`Viewing details for application: ${applicationId}`);
+        this.router.navigate(['application/detail', applicationId]);
     }
 
     getProgressColor(progression: number): string {

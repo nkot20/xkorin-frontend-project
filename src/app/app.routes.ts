@@ -231,6 +231,21 @@ export const appRoutes: Route[] = [
                     },
                 ],
             },
+
+            // SME Application
+            {
+                path: 'application',
+                data: { breadcrumb: 'Applications' },
+                children: [
+                    {
+                        path: 'detail',
+                        loadChildren: () =>
+                            import(
+                                'app/modules/program-sme/application-details/application-details.routes'
+                            ),
+                    },
+                ],
+            },
         ],
     },
 

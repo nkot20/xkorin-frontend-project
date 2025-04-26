@@ -24,7 +24,7 @@ export class ProgramSmeService {
     // Mock data for development
     private mockApplications: Application[] = [
         {
-            id: 1,
+            id: '1',
             logo: 'assets/images/unep-logo.png',
             programName: 'PROGRAM OF FINANCING ACESS',
             programType: 'PFA',
@@ -38,7 +38,7 @@ export class ProgramSmeService {
             status: 'Under Study',
         },
         {
-            id: 2,
+            id: '2',
             logo: 'assets/images/unep-logo.png',
             programName: 'PROGRAM OF FINANCING ACESS',
             programType: 'PFA',
@@ -246,6 +246,240 @@ export class ProgramSmeService {
 
         // For development, return mock data
         return of(this.mockApplications);
+    }
+
+    /**
+     * Get application details
+     */
+    getApplicationDetails(applicationId: string): void {
+        // Update loading state
+        this.updateState({
+            applicationSubmitting: false,
+            applicationSuccess: false,
+            applicationError: null,
+            applicationResponse: null,
+            detailsLoading: true,
+        });
+
+        // When backend is ready, use this:
+        // this.http.get<ApplicationDetails>(`${this.apiUrl}applications/${applicationId}`)
+        //   .pipe(
+        //     tap((response) => {
+        //       this.updateState({
+        //         applicationResponse: response,
+        //         detailsLoading: false,
+        //         error: null,
+        //       });
+        //     }),
+        //     catchError((error) => {
+        //       this.updateState({
+        //         applicationError: error?.message || 'Failed to load application details',
+        //         detailsLoading: false,
+        //       });
+        //       return of(null);
+        //     }),
+        //     finalize(() => {
+        //       this.updateState({ detailsLoading: false });
+        //     })
+        //   )
+        //   .subscribe();
+
+        // For development, use mock data
+        setTimeout(() => {
+            const mockApplicationDetails =
+                this.getMockApplicationDetails(applicationId);
+            this.updateState({
+                applicationResponse: mockApplicationDetails,
+                detailsLoading: false,
+                error: null,
+            });
+        }, 800); // Simulate network delay
+    }
+
+    /**
+     * Mock application details data
+     */
+    private getMockApplicationDetails(applicationId: string): any {
+        return {
+            id: applicationId,
+            logo: 'assets/images/unep-logo.png',
+            programName: 'PROGRAM OF FINANCING ACESS',
+            programType: 'PFA',
+            ministry: 'Ministry Of Economy And Finance',
+            progression: 2,
+            currentPhase: 'IDENTIFICATION OF BENEFICIARY',
+            project: 'AGRICO',
+            submittedDate: 'March 12, 2025',
+            supportAmount: '3 000 000 000 CFA',
+            status: 'Application Under Study',
+
+            // Phase details
+            phases: [
+                {
+                    id: 1,
+                    name: 'IDENTIFICATION OF BENEFICIARY',
+                    status: 'in-progress',
+                    steps: [
+                        {
+                            id: 1,
+                            name: 'APPLICATION',
+                            description:
+                                'your application has been successfully submitted. you will receive a response within a few days.',
+                            status: 'completed',
+                        },
+                        {
+                            id: 2,
+                            name: 'PRESELECTION',
+                            description:
+                                'for this sub-phase, you will need to complete an assessment to obtain your inclusive trust index or submit it if it already exists. you will have the option to renew it or submit it as is. you will validate this step based on the value of your index.',
+                            status: 'in-progress',
+                        },
+                        {
+                            id: 3,
+                            name: 'SELECTION',
+                            description:
+                                'for this sub-phase, you will need to enter your requirements into the application and appear before a physical panel. the panel will decide whether or not you pass this step and will provide the information in the application.',
+                            status: 'pending',
+                        },
+                    ],
+                },
+                {
+                    id: 2,
+                    name: 'PREFINANCING',
+                    status: 'pending',
+                    steps: [],
+                },
+                {
+                    id: 3,
+                    name: 'FINANCING',
+                    status: 'pending',
+                    steps: [],
+                },
+                {
+                    id: 4,
+                    name: 'EQUIPEMENT',
+                    status: 'pending',
+                    steps: [],
+                },
+            ],
+
+            // Documents
+            documents: [
+                {
+                    id: '1',
+                    name: 'Business Plan',
+                    date: '22 April, 2025',
+                    type: 'pdf',
+                },
+                {
+                    id: '2',
+                    name: 'Application Summary',
+                    date: '22 April, 2025',
+                    type: 'pdf',
+                },
+                {
+                    id: '3',
+                    name: 'Project Summary',
+                    date: '22 April, 2025',
+                    type: 'pdf',
+                },
+            ],
+
+            // Key information
+            keyInformation: {
+                submissionDate: 'March 12, 2025',
+                closingDate: 'April 30, 2025',
+                supportRequested: '3 000 000 000 CFA',
+                participantsSought: 200,
+                programDuration: '11 Months',
+            },
+
+            // Program details
+            programDescription:
+                'The Innovation Support Initiative (ISI) is a program designed to provide financial and technical support to innovative startups and SMEs in their early stages of development. The program aims to stimulate the entrepreneurial ecosystem by providing essential resources to promising companies that have the potential to generate sustainable economic growth.',
+            generalObjective:
+                'Supporting SMEs in their digital transition to improve their productivity, resilience and environmental impact.',
+            specificObjectives: [
+                'Promote the adoption of digital tools adapted to the specific needs of SMEs',
+                'Promote the adoption of digital tools adapted to the specific needs of SMEs',
+                'Promote the adoption of digital tools adapted to the specific needs of SMEs',
+                'Promote the adoption of digital tools adapted to the specific needs of SMEs',
+                'Promote the adoption of digital tools adapted to the specific needs of SMEs',
+            ],
+
+            // Criteria
+            eligibilityCriteria: [
+                {
+                    id: 1,
+                    description:
+                        'Location: The business must be based and operating in Cameroon.',
+                    checked: true,
+                },
+                {
+                    id: 2,
+                    description:
+                        'Business Age: The SME must have been in existence for at least 3 years.',
+                    checked: true,
+                },
+                {
+                    id: 3,
+                    description:
+                        'Number of Employees: The company must have between 5 and 1 employees at the time of application.',
+                    checked: true,
+                },
+                {
+                    id: 4,
+                    description:
+                        "Annual Revenue: The company's annual turnover must not exceed 5 CFA or must be between 3 and 1 CFA.",
+                    checked: true,
+                },
+                {
+                    id: 5,
+                    description:
+                        "Commitment: The SME must agree to comply with the program's conditions, including reporting and follow-up obligations.",
+                    checked: true,
+                },
+                {
+                    id: 6,
+                    description:
+                        "Commitment: The SME must agree to comply with the program's conditions, including reporting and follow-up obligations.",
+                    checked: true,
+                },
+                {
+                    id: 7,
+                    description:
+                        "Commitment: The SME must agree to comply with the program's conditions, including reporting and follow-up obligations.",
+                    checked: true,
+                },
+            ],
+            evaluationCriteria: [
+                { id: 1, description: 'Quality of the Business Plan' },
+                { id: 2, description: 'Innovation Capability' },
+                { id: 3, description: 'Economic Viability of the Project' },
+                { id: 4, description: 'Skills and Experience of the Team' },
+                { id: 5, description: 'Target Market and Demand Analysis' },
+                { id: 6, description: 'Economic and Social Impact' },
+                {
+                    id: 7,
+                    description: 'Production and Implementation Capacity',
+                },
+                { id: 8, description: 'Marketing and Distribution Strategy' },
+                {
+                    id: 9,
+                    description: 'Sustainability and Environmental Impact',
+                },
+                { id: 10, description: 'Risk Management' },
+            ],
+
+            // Managers
+            programManagers: [
+                { role: 'Coordinator', name: 'M. MBIMO André' },
+                { role: 'Project Manager', name: 'Ing NGUESSONG' },
+            ],
+
+            // Sectors
+            sectors: ['Technology', 'Agriculture', 'Business', 'Health'],
+        };
     }
 
     // Update state
