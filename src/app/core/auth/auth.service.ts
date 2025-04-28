@@ -77,6 +77,7 @@ export class AuthService {
                     // Store the user information in local storage
                     localStorage.setItem('user', JSON.stringify(response.user));
                     localStorage.setItem('usagerId', response.user.usagerId);
+                    localStorage.setItem('institutionId', response.user.institutionId);
                     localStorage.setItem('accessToken', response.access_token);
 
                     // Set the authenticated flag to true
@@ -132,6 +133,8 @@ export class AuthService {
     signOut(): Observable<any> {
         // Remove the access token from the local storage
         localStorage.removeItem('accessToken');
+        localStorage.removeItem('institutionId');
+        localStorage.removeItem('usagerId');
         localStorage.removeItem('%institution%');
         localStorage.removeItem('dfsmlmjlk');
         localStorage.removeItem('fskflsqfdsf');

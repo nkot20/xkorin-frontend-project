@@ -26,7 +26,12 @@ export default defineConfig({
         },
       })
     },
-    specPattern: 'cypress/component/program/create-program.component.cy.ts',
+    specPattern: [
+      'cypress/component/program/create-program.component.cy.ts',
+      'cypress/component/program/list-participants.component.cy.ts',
+      'cypress/component/participant/add-participant-modal.component.cy.ts'
+
+    ],
     supportFile: 'cypress/support/component.ts',
     fixturesFolder: 'cypress/fixtures',
     videosFolder: 'cypress/videos',

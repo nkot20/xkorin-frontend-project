@@ -6,7 +6,9 @@
         "start": "ng serve",
         "build": "ng build --configuration=production",
         "watch": "ng build --watch --configuration development",
-        "test": "ng test"
+        "test": "ng test",
+        "test:component": "cypress run --component --browser edge --reporter mochawesome",
+        "test:participants": "cypress run --spec \"cypress/component/program/list-participants.component.cy.ts\""
     },
     "dependencies": {
         "@angular/animations": "16.0.3",
