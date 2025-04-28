@@ -82,13 +82,11 @@ export class ApplicationDetailsComponent implements OnInit, OnDestroy {
 
     downloadDocument(documentName: string): void {
         // This would be implemented when backend is available
-        console.log(`Downloading document: ${documentName}`);
         // Eventually this will call a service method
     }
 
     viewDocument(documentName: string): void {
         // This would be implemented when backend is available
-        console.log(`Viewing document: ${documentName}`);
         // Eventually this will call a service method or navigate to a document viewer
     }
 }

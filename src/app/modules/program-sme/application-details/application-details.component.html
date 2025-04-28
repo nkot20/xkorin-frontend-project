@@ -54,7 +54,7 @@
         <!-- Progress phase -->
         <div class="py-6 px-4 border-t">
             <div class="relative flex items-center justify-between">
-                <!-- Ligne de connexion entre les cercles -->
+                <!-- Connexion line between cercles -->
                 <div
                     class="absolute top-5 left-[12.5%] w-[75%] h-0.5 bg-gray-300 z-0"
                 ></div>
@@ -67,7 +67,7 @@
                     "
                 >
                     <div class="flex flex-col items-center relative z-10 w-1/4">
-                        <!-- Cercle numéroté -->
+                        <!-- cercle number -->
                         <div
                             [ngClass]="{
                                 'bg-blue-500':
@@ -80,7 +80,7 @@
                             {{ i + 1 }}
                         </div>
 
-                        <!-- Nom de la phase -->
+                        <!-- phase name -->
                         <div
                             class="mt-2 text-center text-sm text-gray-700 font-medium"
                         >
@@ -92,7 +92,7 @@
                             *ngIf="i + 1 === applicationDetails.progression"
                             class="mt-1 text-xs bg-blue-100 text-blue-800 px-2 py-0.5 rounded"
                         >
-                            En cours
+                            In progress
                         </div> -->
                     </div>
                 </ng-container>
@@ -227,7 +227,7 @@
                         <h2
                             class="ttext-lg font-semibold text-xkorin-blue mb-4"
                         >
-                            Document De Candidature
+                            Application documents
                         </h2>
                         <div class="space-y-4">
                             <div
