@@ -109,7 +109,6 @@ export class ListParticipantsComponent implements OnInit {
       programId: this.programId
     };
   
-    console.log('Submitting:', submissionData); // Pour débogage
   
     this._participantService.createParticipantsOnProgram(submissionData).subscribe({
       next: (response) => {
@@ -118,7 +117,7 @@ export class ListParticipantsComponent implements OnInit {
         window.location.reload();
       },
       error: (error) => {
-        console.error('Error:', error);
+        
       }
     });
   }
