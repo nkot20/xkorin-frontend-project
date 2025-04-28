@@ -64,3 +64,82 @@ export interface ApplicationPayload {
     formData: any;
     requestedAmount: number;
 }
+
+export interface Application {
+    id: string;
+    logo: string;
+    programName: string;
+    programType: string;
+    ministry: string;
+    progression: number;
+    currentPhase: string;
+    project: string;
+    submittedDate: string;
+    supportAmount: string;
+    status: string;
+}
+
+export interface ApplicationDetails {
+    id: string;
+    logo: string;
+    programName: string;
+    programType: string;
+    ministry: string;
+    progression: number;
+    currentPhase: string;
+    project: string;
+    submittedDate: string;
+    supportAmount: string;
+    status: string;
+
+    // Phase details
+    phases: Phase[];
+
+    // Documents
+    documents: Document[];
+
+    // Key information
+    keyInformation: KeyInformation;
+
+    // Program details
+    programDescription: string;
+    generalObjective: string;
+    specificObjectives: string[];
+
+    // Criteria
+    eligibilityCriteria: Criterion[];
+    evaluationCriteria: Criterion[];
+
+    // Managers
+    programManagers: ProgramManager[];
+
+    // Sectors
+    sectors: string[];
+}
+
+export interface Document {
+    id: string;
+    name: string;
+    date: string;
+    type: string;
+    url?: string;
+}
+
+export interface KeyInformation {
+    submissionDate: string;
+    closingDate: string;
+    supportRequested: string;
+    participantsSought: number;
+    programDuration: string;
+}
+
+export interface Criterion {
+    id: number;
+    description: string;
+    checked?: boolean;
+}
+
+export interface ProgramManager {
+    role: string;
+    name: string;
+}

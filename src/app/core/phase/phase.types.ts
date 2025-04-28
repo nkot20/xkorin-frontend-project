@@ -15,7 +15,7 @@ export interface Phase {
     createdAt?: Date;
     updatedAt?: Date;
 
-    status?: string;
+    status?: 'completed' | 'in-progress' | 'pending';
     order?: number;
     __v?: number;
 }

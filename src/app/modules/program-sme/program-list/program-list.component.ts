@@ -13,6 +13,7 @@ import {
     ProgramSmeService,
 } from 'app/core/program-sme/program-sme.service';
 import { ProgramState } from 'app/core/program-sme/program-sme.types';
+import { ApplicationListComponent } from '../application-list/application-list.component';
 
 @Component({
     selector: 'app-program-list',
@@ -26,11 +27,15 @@ import { ProgramState } from 'app/core/program-sme/program-sme.types';
         MatFormFieldModule,
         MatSelectModule,
         RouterModule,
+        ApplicationListComponent,
     ],
     templateUrl: './program-list.component.html',
     styles: [],
 })
 export class ProgramListComponent implements OnInit {
+    // default tab
+    activeTab: string = 'open-programs';
+
     searchQuery: string = '';
     selectedSector: string = 'All Activity Sector';
     selectedObjective: string = 'All Objectives';

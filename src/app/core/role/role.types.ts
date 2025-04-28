@@ -1,10 +1,9 @@
 export enum UserRoles {
-
-    COMPANY_ADMIN= 3,
+    COMPANY_ADMIN = 3,
     COMPANY_EMPLOYEE = 4,
     INSTITUTION_ADMIN = 5,
     INSTITUTION_EMPLOYEE = 6,
-    AUDITOR= 7,
+    AUDITOR = 7,
 }
 
 export const UserRoleNames = {
@@ -13,5 +12,4 @@ export const UserRoleNames = {
     [UserRoles.COMPANY_ADMIN]: 'Company Admin',
     [UserRoles.COMPANY_EMPLOYEE]: 'Company Employee',
     [UserRoles.AUDITOR]: 'Auditor',
-
 };
