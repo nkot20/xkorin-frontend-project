@@ -103,13 +103,17 @@ export class AuthSignInComponent implements OnInit {
         this._authService.signIn(credentials).subscribe({
             next: (user) => {
                 if (user) {
-                    console.log(user);
                     this.showSuccessAlert = true;
                     this.alert = {
                         type: 'success',
                         message: this.successMessage,
                     };
-                    this._router.navigate(['/dashboards/sme']);
+                    if (this.hasRole(user.user.role, 4)) {
+                        console.log(user.user.role);
+                        this._router.navigate(['/dashboards/sme']);
+                    } else if (this.hasRole(user.user.role, 5)) {
+                        this._router.navigate(['/dashboards/institution']);
+                    }
                 }
             },
             error: (error) => {
@@ -124,5 +128,14 @@ export class AuthSignInComponent implements OnInit {
                 }
             },
         });
+    }
+
+    hasRole(roles, role) {
+        // Verify if role is an array
+        if (!Array.isArray(roles)) {
+            throw new Error('The first argument must be an array');
+        }
+        // Use includes() method to verify if the role is present in the array
+        return roles.includes(role);
     }
 }

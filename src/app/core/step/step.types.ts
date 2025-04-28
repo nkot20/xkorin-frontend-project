@@ -11,7 +11,7 @@ export interface Step {
     updatedAt?: Date;
     startDate?: string;
     endDate?: string;
-    status?: string;
+    status?: 'completed' | 'in-progress' | 'pending';
     description?: string;
 }
 

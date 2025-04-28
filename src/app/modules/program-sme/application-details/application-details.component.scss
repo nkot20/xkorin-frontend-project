@@ -1,0 +1,28 @@
+// application-details.component.scss
+.mat-tab-group {
+    @apply rounded overflow-hidden;
+}
+
+// Custom styles for the progress bar
+.progress-line {
+    height: 2px;
+    @apply bg-gray-300;
+}
+
+.progress-step {
+    @apply relative flex items-center justify-center;
+}
+
+.progress-step.active .step-number {
+    @apply bg-blue-500 text-white;
+}
+
+.step-number {
+    width: 2.5rem;
+    height: 2.5rem;
+    @apply rounded-full flex items-center justify-center bg-gray-200 text-gray-700 font-bold;
+}
+
+.step-label {
+    @apply mt-2 text-xs text-center;
+}

@@ -3,10 +3,8 @@ import { initialDataResolver } from 'app/app.resolvers';
 import { AuthGuard } from 'app/core/auth/guards/auth.guard';
 import { NoAuthGuard } from 'app/core/auth/guards/noAuth.guard';
 import { LayoutComponent } from 'app/layout/layout.component';
+import { UserRoles } from './core/role/role.types';
 
-// @formatter:off
-/* eslint-disable max-len */
-/* eslint-disable @typescript-eslint/explicit-function-return-type */
 export const appRoutes: Route[] = [
     // Redirect empty path to '/home'
     { path: '', pathMatch: 'full', redirectTo: 'home' },
@@ -128,12 +126,16 @@ export const appRoutes: Route[] = [
         ],
     },
 
-    // Admin routes
+    // App routes for user SME
     {
         path: '',
         canActivate: [AuthGuard],
         canActivateChild: [AuthGuard],
         component: LayoutComponent,
+        // SME role
+        data: {
+            roles: [UserRoles.COMPANY_EMPLOYEE],
+        },
         resolve: {
             initialData: initialDataResolver,
         },
@@ -147,27 +149,6 @@ export const appRoutes: Route[] = [
                         loadChildren: () =>
                             import(
                                 'app/modules/admin/dashboards/project/project.routes'
-                            ),
-                    },
-                    {
-                        path: 'institution',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/dashboards/analytics/analytics.routes'
-                            ),
-                    },
-                    {
-                        path: 'finance',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/dashboards/finance/finance.routes'
-                            ),
-                    },
-                    {
-                        path: 'crypto',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/dashboards/crypto/crypto.routes'
                             ),
                     },
                 ],
@@ -251,42 +232,47 @@ export const appRoutes: Route[] = [
                 ],
             },
 
-            // Apps
+            // SME Application
             {
-                path: 'apps',
-
+                path: 'application',
+                data: { breadcrumb: 'Applications' },
                 children: [
                     {
-                        path: 'assessments',
+                        path: 'detail',
+                        loadChildren: () =>
+                            import(
+                                'app/modules/program-sme/application-details/application-details.routes'
+                            ),
+                    },
+                ],
+            },
+        ],
+    },
 
-                        loadChildren: () =>
-                            import('app/modules/admin/pages/exam/exam.routes'),
-                    },
+    // App routes for user Institution
+    {
+        path: '',
+        canActivate: [AuthGuard],
+        canActivateChild: [AuthGuard],
+        component: LayoutComponent,
+        // institution role
+        data: {
+            roles: [UserRoles.INSTITUTION_ADMIN],
+        },
+        resolve: {
+            initialData: initialDataResolver,
+        },
+        children: [
+            // Dashboards
+            {
+                path: 'dashboards',
+                children: [
                     {
-                        path: 'companies',
+                        path: 'institution',
                         loadChildren: () =>
                             import(
-                                'app/modules/admin/pages/companies/companies.routes'
+                                'app/modules/admin/dashboards/analytics/analytics.routes'
                             ),
-                    },
-                    {
-                        path: 'programs',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/pages/programs/programs.routes'
-                            ),
-                    },
-                    {
-                        path: 'probes',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/pages/probes/probes.routes'
-                            ),
-                    },
-                    {
-                        path: 'tasks',
-                        loadChildren: () =>
-                            import('app/modules/admin/apps/tasks/tasks.routes'),
                     },
                 ],
             },
@@ -325,18 +311,97 @@ export const appRoutes: Route[] = [
                     },
                     {
                         path: 'list-participants/:programId',
-                        loadChildren: () => import('app/modules/program/list-participants/list-participants.routes')
-                            .then(m => m.ListParticipantsRoutes)
+                        loadChildren: () =>
+                            import(
+                                'app/modules/program/list-participants/list-participants.routes'
+                            ).then((m) => m.ListParticipantsRoutes),
                     },
                     {
                         path: 'add-participant',
-                        loadChildren: () => import('app/modules/program/add-participant-modal/add-participant-modal.routes')
-                            .then(m => m.AddParticipantModalRoutes)
+                        loadChildren: () =>
+                            import(
+                                'app/modules/program/add-participant-modal/add-participant-modal.routes'
+                            ).then((m) => m.AddParticipantModalRoutes),
                     },
                     {
                         path: 'upload-list-participants',
-                        loadChildren: () => import('app/modules/program/upload-participants-list-modal/upload-participants-list-modal.routes')
-                            .then(m => m.UploadParticipantsModalRoutes)
+                        loadChildren: () =>
+                            import(
+                                'app/modules/program/upload-participants-list-modal/upload-participants-list-modal.routes'
+                            ).then((m) => m.UploadParticipantsModalRoutes),
+                    },
+                ],
+            },
+        ],
+    },
+
+    //App Routes for all user
+    {
+        path: '',
+        canActivate: [AuthGuard],
+        canActivateChild: [AuthGuard],
+        component: LayoutComponent,
+        resolve: {
+            initialData: initialDataResolver,
+        },
+        children: [
+            // Dashboards
+            {
+                path: 'dashboards',
+                children: [
+                    {
+                        path: 'finance',
+                        loadChildren: () =>
+                            import(
+                                'app/modules/admin/dashboards/finance/finance.routes'
+                            ),
+                    },
+                    {
+                        path: 'crypto',
+                        loadChildren: () =>
+                            import(
+                                'app/modules/admin/dashboards/crypto/crypto.routes'
+                            ),
+                    },
+                ],
+            },
+
+            // Apps
+            {
+                path: 'apps',
+
+                children: [
+                    {
+                        path: 'assessments',
+
+                        loadChildren: () =>
+                            import('app/modules/admin/pages/exam/exam.routes'),
+                    },
+                    {
+                        path: 'companies',
+                        loadChildren: () =>
+                            import(
+                                'app/modules/admin/pages/companies/companies.routes'
+                            ),
+                    },
+                    {
+                        path: 'programs',
+                        loadChildren: () =>
+                            import(
+                                'app/modules/admin/pages/programs/programs.routes'
+                            ),
+                    },
+                    {
+                        path: 'probes',
+                        loadChildren: () =>
+                            import(
+                                'app/modules/admin/pages/probes/probes.routes'
+                            ),
+                    },
+                    {
+                        path: 'tasks',
+                        loadChildren: () =>
+                            import('app/modules/admin/apps/tasks/tasks.routes'),
                     },
                 ],
             },

@@ -8,10 +8,13 @@ export interface User {
     email: string;
     avatar?: string;
     status?: string;
-    roles?: number[];
+    role?: number[];
     company?: Company;
     person?: Person;
     institution?: Institution;
     langage?: string;
     alreadyLogin?: boolean;
+    usagerId?: boolean;
+    institutionId?: boolean;
+    employeeId?: boolean;
 }

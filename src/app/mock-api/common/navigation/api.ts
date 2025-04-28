@@ -31,7 +31,7 @@ export class NavigationMockApi {
         // Register Mock API handlers
         this.registerHandlers();
         this._userService.user$.subscribe((value) => {
-            this.roles = value.roles;
+            this.roles = value.role;
         });
     }
 
@@ -45,54 +45,41 @@ export class NavigationMockApi {
 
     registerHandlers(): void {
         this._fuseMockApiService.onGet('api/common/navigation').reply(() => {
+            // Verify that `this.roles` is defined
+            if (!this.roles) {
+                console.warn('Roles is undefined or null');
+                return [200, {}];
+            }
+
+            // Filter navigations based on roles
+            this._defaultNavigation.forEach((defaultNavItem) => {
+                if (
+                    defaultNavItem.role && // Check that the role exists
+                    this.roles.includes(defaultNavItem.role) // Check if the role is included
+                ) {
+                    this._horizontalNavigation.push(defaultNavItem);
+                    this._futuristicNavigation.push(defaultNavItem);
+                    this._compactNavigation.push(defaultNavItem);
+                }
+            });
+
+            // Filter default navigation
+            this._defaultNavigation = this._defaultNavigation.filter(
+                (defaultNavItem) =>
+                    defaultNavItem.role &&
+                    this.roles.includes(defaultNavItem.role)
+            );
+
+            // Return the response
             return [
                 200,
                 {
-                    compact: cloneDeep(this._defaultNavigation),
+                    compact: cloneDeep(this._compactNavigation),
                     default: cloneDeep(this._defaultNavigation),
-                    futuristic: cloneDeep(this._defaultNavigation),
-                    horizontal: cloneDeep(this._defaultNavigation),
+                    futuristic: cloneDeep(this._futuristicNavigation),
+                    horizontal: cloneDeep(this._horizontalNavigation),
                 },
             ];
         });
     }
-    // registerHandlers(): void {
-    //     this._fuseMockApiService.onGet('api/common/navigation').reply(() => {
-    //         // Vérifier que `this.roles` est bien défini
-    //         if (!this.roles) {
-    //             console.warn('Roles is undefined or null');
-    //             return [200, {}];
-    //         }
-
-    //         // Filtrer les navigations en fonction des rôles
-    //         this._defaultNavigation.forEach((defaultNavItem) => {
-    //             if (
-    //                 defaultNavItem.role && // Vérifie que le rôle existe
-    //                 this.roles.includes(defaultNavItem.role) // Vérifie si le rôle est inclus
-    //             ) {
-    //                 this._horizontalNavigation.push(defaultNavItem);
-    //                 this._futuristicNavigation.push(defaultNavItem);
-    //                 this._compactNavigation.push(defaultNavItem);
-    //             }
-    //         });
-
-    //         // Filtrer la navigation par défaut
-    //         this._defaultNavigation = this._defaultNavigation.filter(
-    //             (defaultNavItem) =>
-    //                 defaultNavItem.role &&
-    //                 this.roles.includes(defaultNavItem.role)
-    //         );
-
-    //         // Retourner la réponse
-    //         return [
-    //             200,
-    //             {
-    //                 compact: cloneDeep(this._compactNavigation),
-    //                 default: cloneDeep(this._defaultNavigation),
-    //                 futuristic: cloneDeep(this._futuristicNavigation),
-    //                 horizontal: cloneDeep(this._horizontalNavigation),
-    //             },
-    //         ];
-    //     });
-    // }
 }
