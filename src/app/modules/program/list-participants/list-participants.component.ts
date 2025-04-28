@@ -98,32 +98,37 @@ export class ListParticipantsComponent implements OnInit {
 
   //For add participants
   openAddParticipantModal(): void {
-    
+    this.showAddParticipantModal = true;
   }
   closeAddParticipantModal(): void {
-    
+    this.showAddParticipantModal = false;
   }
-  handleParticipantSubmit(): void {
-    //TODO
-  }
-
-  //For upload List participants
-  openUploadParticipantsModal(): void {
-    
-  }
-  closeUploadParticipantsModal(): void {
-    
-  }
-  handleUploadParticipantsSubmit(): void {
-    //TODO
+  handleParticipantSubmit(participantData: any): void {
+    const submissionData = {
+      ...participantData,
+      programId: this.programId
+    };
+  
+    console.log('Submitting:', submissionData); // Pour débogage
+  
+    this._participantService.createParticipantsOnProgram(submissionData).subscribe({
+      next: (response) => {
+        this.participants.push(response);
+        this.closeAddParticipantModal();
+        window.location.reload();
+      },
+      error: (error) => {
+        console.error('Error:', error);
+      }
+    });
   }
 
   ngOnDestroy(): void {
-    // Unsubscribe de tous les observables
+    // Unsubscribe all the observables
     this._unsubscribeAll.next(null);
     this._unsubscribeAll.complete();
   }
-  
+
   loadParticipants(): void {
     this.isLoading = true;
     this._participantService.getParticipantsByProgram(this.programId)
@@ -152,6 +157,18 @@ export class ListParticipantsComponent implements OnInit {
       });
   }
 
+  //For upload List participants
+  openUploadParticipantsModal(): void {
+    
+  }
+  closeUploadParticipantsModal(): void {
+    
+  }
+  handleUploadParticipantsSubmit(): void {
+    //TODO
+  }
+
+  
   mapParticipantsData(responseData: ParticipantResponse[]): Participant[] {
     return responseData.map(item => ({
       id: item._id,

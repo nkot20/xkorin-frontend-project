@@ -51,6 +51,12 @@
           <button class="add-participant-btn" (click)="openAddParticipantModal()">
             <span class="plus-icon">+</span> Add an participant
           </button>
+          <app-add-participant-modal 
+            [isOpen]="showAddParticipantModal"
+            (close)="closeAddParticipantModal()"
+            (submitForm)="handleParticipantSubmit($event)">
+          </app-add-participant-modal>
+
           <button class="import-list-btn" (click)="openUploadParticipantsModal()">
             <span class="import-icon"></span> Import list
           </button>
