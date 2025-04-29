@@ -35,4 +35,8 @@ export class ParticipantService {
   createParticipantsOnProgram(participantData: any): Observable<any> {
     return this._httpClient.post<Participant>(environment.api + this.pathParticipant + '/' + 'create', participantData);
   }
+  
+  uploadListParticipantsOnProgram(uploadedParticipants: any[]): Observable<any> {
+    return this._httpClient.post<Participant>(environment.api + this.pathParticipant + '/' + 'create-with-list', uploadedParticipants);
+  }
 }
