@@ -31,11 +31,9 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatIconModule } from '@angular/material/icon';
 import { ProjetsService } from 'app/core/projects/project.service';
 import { Criterion } from 'app/core/eligibility-criteria/eligibility-criteria.types';
-import {
-    ApplicationPayload,
-    ProgramDetails,
-} from 'app/core/program-sme/program-sme.types';
+import { ProgramDetails } from 'app/core/program-sme/program-sme.types';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { ApplicationPayload } from 'app/core/program-application/program-application.types';
 
 interface Project {
     id: string;

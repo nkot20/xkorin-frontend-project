@@ -9,57 +9,28 @@ import {
     tap,
 } from 'rxjs';
 import { environment } from 'environments/environment';
+import { Program, ProgramDetails, ProgramState } from './program-sme.types';
 import {
-    Application,
     ApplicationPayload,
-    Program,
-    ProgramDetails,
-    ProgramState,
-} from './program-sme.types';
+    ApplicationState,
+    Candidature,
+    CandidatureResponse,
+} from '../program-application/program-application.types';
 
 @Injectable({
     providedIn: 'root',
 })
 export class ProgramSmeService {
-    // Mock data for development
-    private mockApplications: Application[] = [
-        {
-            id: '1',
-            logo: 'assets/images/unep-logo.png',
-            programName: 'PROGRAM OF FINANCING ACESS',
-            programType: 'PFA',
-            ministry: 'Ministry Of Economy And Finance',
-            progression: 2,
-            currentPhase:
-                'Identification Of Beneficiary ( Step 1/3 : Application )',
-            project: 'AGRICO',
-            submittedDate: '22 April, 2025',
-            supportAmount: '25, 000,000 XFA',
-            status: 'Under Study',
-        },
-        {
-            id: '2',
-            logo: 'assets/images/unep-logo.png',
-            programName: 'PROGRAM OF FINANCING ACESS',
-            programType: 'PFA',
-            ministry: 'Ministry Of Economy And Finance',
-            progression: 2,
-            currentPhase:
-                'Identification Of Beneficiary ( Step 1/3 : Application )',
-            project: 'AGRICO',
-            submittedDate: '22 April, 2025',
-            supportAmount: '25, 000,000 XFA',
-            status: 'Under Study',
-        },
-    ];
-
     private apiUrl = environment.api;
 
+    // **************program state******************************
     // initial state
-    private initialState: ProgramState = {
+    private initialProgramState: ProgramState = {
+        // Opened program list
         programs: [],
         listLoading: false,
 
+        // opened program details
         programDetails: null,
         detailsLoading: false,
 
@@ -76,11 +47,29 @@ export class ProgramSmeService {
         applicationResponse: null,
     };
 
-    // BehaviorSubject to manage the state
-    private programState = new BehaviorSubject<ProgramState>(this.initialState);
+    // BehaviorSubject to manage the state of program
+    private programState = new BehaviorSubject<ProgramState>(
+        this.initialProgramState
+    );
 
     // public Observable for components
     public programState$ = this.programState.asObservable();
+
+    // ***************** Application state **************************
+    // State for application
+    private initialCandidatureState: ApplicationState = {
+        candidatures: [],
+        loading: false,
+        error: null,
+    };
+
+    // BehaviorSubject to manage the state of application
+    private candidatureState = new BehaviorSubject<ApplicationState>(
+        this.initialCandidatureState
+    );
+
+    // public Observable for components
+    public candidatureState$ = this.candidatureState.asObservable();
 
     constructor(private http: HttpClient) {}
 
@@ -235,17 +224,51 @@ export class ProgramSmeService {
     }
 
     /**
-     * Get application
+     * Fetch application
      */
-    getApplications(): Observable<Application[]> {
-        // When backend is ready, use this:
-        // return this.http.get<Application[]>(this.apiUrl)
-        //   .pipe(
-        //     catchError(this.handleError<Application[]>('getApplications', []))
-        //   );
+    getUserCandidatures(userId: string): void {
+        // update state to show loading
+        this.updateCandidatureState({
+            loading: true,
+            candidatures: [],
+            error: null,
+        });
 
-        // For development, return mock data
-        return of(this.mockApplications);
+        this.http
+            .get<CandidatureResponse>(
+                `${this.apiUrl}program/application/${userId}`
+            )
+            .pipe(
+                tap((response) => {
+                    this.updateCandidatureState({
+                        candidatures: response.candidatures,
+                        loading: false,
+                        error: null,
+                    });
+                }),
+                catchError((error) => {
+                    this.updateCandidatureState({
+                        error: error?.message || 'Failed to load candidatures',
+                        loading: false,
+                        candidatures: [],
+                    });
+                    return of(null);
+                }),
+                finalize(() => {
+                    this.updateCandidatureState({ loading: false });
+                })
+            )
+            .subscribe();
+    }
+
+    /**
+     * update application state
+     */
+    private updateCandidatureState(newState: Partial<ApplicationState>): void {
+        this.candidatureState.next({
+            ...this.candidatureState.value,
+            ...newState,
+        });
     }
 
     /**
