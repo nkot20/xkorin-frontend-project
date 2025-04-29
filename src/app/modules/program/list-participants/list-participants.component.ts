@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ProgramService } from 'app/core/program/program.service';
+import { ParticipantService } from 'app/core/participant/participant.service';
 import { ActivatedRoute } from '@angular/router';
 import { Observable, Subject, takeUntil } from 'rxjs';
 import { UploadParticipantsListComponent } from '../upload-participants-list/upload-participants-list.component';
@@ -61,17 +62,18 @@ export class ListParticipantsComponent implements OnInit {
   isLoading: boolean = false;
   errorMessage: string = '';
   
-  programId: string = '6696a95f42adf013680fca3d'; // Static ID
+  programId: any;
   private _unsubscribeAll: Subject<any> = new Subject<any>();
 
   constructor(
     private _programService: ProgramService,
+    private _participantService: ParticipantService,
     private _route: ActivatedRoute
   ) { }
 
   ngOnInit(): void {
     // Get ID on the URL
-    //this.programId = +this.route.snapshot.paramMap.get('id');
+    this.programId = this._route.snapshot.paramMap.get('id');
 
     this._route.params.pipe(
       takeUntil(this._unsubscribeAll)
@@ -102,9 +104,22 @@ export class ListParticipantsComponent implements OnInit {
     this.showAddParticipantModal = false;
   }
   handleParticipantSubmit(participantData: any): void {
-    this.participants.push(participantData);// Ajoutez le nouveau participant à votre liste
-    this.closeAddParticipantModal();// Fermez le modal
-    console.log('Nouveau participant:', participantData);// Vous pourriez aussi faire un appel API ici pour sauvegarder les données
+    const submissionData = {
+      ...participantData,
+      programId: this.programId
+    };
+  
+    console.log('Submitting:', submissionData);
+  
+    this._participantService.createParticipantsOnProgram(submissionData).subscribe({
+      next: (response) => {
+        this.participants.push(response);
+        this.closeAddParticipantModal();
+      },
+      error: (error) => {
+        console.error('Error:', error);
+      }
+    });
   }
 
   //For upload List participants
@@ -154,12 +169,12 @@ export class ListParticipantsComponent implements OnInit {
       });
   }
 
-  mapParticipantsData(responseData: ParticipantResponse[]): Participant[] {
+  mapParticipantsData(responseData: any[]): Participant[] {
     return responseData.map(item => ({
       id: item._id,
       name: item.email.split('@')[0],
       email: item.email,
-      phone: item.tel || 'N/A',
+      phone: item.phoneNumber || 'N/A',
       company: item.companyName || 'N/A',
       promoter: item.promoterName || 'N/A',
       status: this.mapStatus(item.status),

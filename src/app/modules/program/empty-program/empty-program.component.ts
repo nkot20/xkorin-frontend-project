@@ -28,6 +28,6 @@ export class EmptyProgramComponent {
   }
 
   createProgram(): void {
-    this.router.navigate(['/create-programs']);
+    this.router.navigate(['/programs/create-programs']);
   }
 }

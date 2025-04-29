@@ -306,7 +306,7 @@ export const appRoutes: Route[] = [
                             .then(m => m.CreateProgramRoutes)
                     },
                     {
-                        path: 'list-participants',
+                        path: 'list-participants/:programId',
                         loadChildren: () => import('app/modules/program/list-participants/list-participants.routes')
                             .then(m => m.LIST_PARTICIPANTS_ROUTES)
                     },
@@ -316,7 +316,7 @@ export const appRoutes: Route[] = [
                             .then(m => m.AddParticipantRoutes)
                     },
                     {
-                        path: 'upload-list-participants',
+                        path: 'upload-list-participants/:programId',
                         loadChildren: () => import('app/modules/program/upload-participants-list/upload-participants-list.routes')
                             .then(m => m.UploadParticipantsRoutes)
                     },

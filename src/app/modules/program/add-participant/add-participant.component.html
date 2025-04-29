@@ -9,58 +9,81 @@
       </div>
       
       <div class="modal-divider"></div>
-      
       <!-- Form Mode -->
       <div class="form-content">
         <form [formGroup]="participantForm" (ngSubmit)="onSubmit()">
+          
           <div class="form-group">
-            <input 
-              type="text" 
-              formControlName="name" 
-              placeholder="Name *" 
-              [ngClass]="{'invalid': participantForm.get('name')?.invalid && participantForm.get('name')?.touched}"
-            >
+            <mat-form-field appearance="outline" class="w-full">
+              <input 
+                matInput
+                type="email" 
+                formControlName="email" 
+                placeholder="Email *"
+                required
+              >
+              <mat-error *ngIf="participantForm.get('email')?.hasError('required')">
+                Email is required
+              </mat-error>
+            </mat-form-field>
           </div>
           
           <div class="form-group">
-            <input 
-              type="email" 
-              formControlName="email" 
-              placeholder="Email *"
-              [ngClass]="{'invalid': participantForm.get('email')?.invalid && participantForm.get('email')?.touched}"
-            >
+            <mat-form-field appearance="outline" class="w-full">
+              <input 
+                matInput
+                type="tel" 
+                formControlName="tel" 
+                placeholder="Phone Number *"
+                required
+              >
+              <mat-error *ngIf="participantForm.get('tel')?.invalid && participantForm.get('tel')?.touched">
+                Phone number is required
+              </mat-error>
+            </mat-form-field>
           </div>
           
           <div class="form-group">
-            <input 
-              type="tel" 
-              formControlName="phoneNumber" 
-              placeholder="Phone Number *"
-              [ngClass]="{'invalid': participantForm.get('phoneNumber')?.invalid && participantForm.get('phoneNumber')?.touched}"
-            >
+            <mat-form-field appearance="outline" class="w-full">
+              <input 
+                matInput
+                type="text" 
+                formControlName="companyName" 
+                placeholder="Company Name *"
+                required
+              >
+              <mat-error *ngIf="participantForm.get('companyName')?.invalid && participantForm.get('companyName')?.touched">
+                Company name is required
+              </mat-error>
+            </mat-form-field>
           </div>
           
           <div class="form-group">
-            <input 
-              type="text" 
-              formControlName="companyName" 
-              placeholder="Company Name *"
-              [ngClass]="{'invalid': participantForm.get('companyName')?.invalid && participantForm.get('companyName')?.touched}"
-            >
-          </div>
-          
-          <div class="form-group">
-            <input 
-              type="text" 
-              formControlName="promoterName" 
-              placeholder="Promoter Name *"
-              [ngClass]="{'invalid': participantForm.get('promoterName')?.invalid && participantForm.get('promoterName')?.touched}"
-            >
+            <mat-form-field appearance="outline" class="w-full">
+              <input 
+                matInput
+                type="text" 
+                formControlName="promoterName" 
+                placeholder="Promoter Name *"
+                required
+              >
+              <mat-error *ngIf="participantForm.get('promoterName')?.invalid && participantForm.get('promoterName')?.touched">
+                Promoter name is required
+              </mat-error>
+            </mat-form-field>
           </div>
           
           <div class="form-actions">
-            <button type="button" class="btn-cancel" (click)="onClose()">Cancel</button>
-            <button type="submit" class="btn-submit" [disabled]="participantForm.invalid">Submit</button>
+            <button type="button" mat-stroked-button class="btn-cancel" (click)="onClose()">Cancel</button>
+            <button 
+              type="submit" 
+              mat-raised-button 
+              color="primary" 
+              class="btn-submit" 
+              [disabled]="participantForm.invalid"
+            >
+              Submit
+            </button>
           </div>
         </form>
       </div>

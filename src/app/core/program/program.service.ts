@@ -190,4 +190,10 @@ export class ProgramService {
         return this._httpClient.get<Program>(environment.api + 'participant/' + this.pathProgram + '/' + programId);
     }
 
+    createParticipantsOnProgram(participantData: any): Observable<any> {
+        return this._httpClient.post<any>(environment.api + 'participant/' + 'create', participantData);
+    }
+
+    
+
 }

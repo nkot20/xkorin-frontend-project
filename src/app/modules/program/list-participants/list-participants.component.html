@@ -61,6 +61,7 @@
         </button>
         <app-upload-participants-list 
           [isOpen]="showUploadParticipantsModal"
+          [programId]="programId"
           (close)="closeUploadParticipantsModal()"
           (submitForm)="handleUploadParticipantsSubmit($event)">
         </app-upload-participants-list>
