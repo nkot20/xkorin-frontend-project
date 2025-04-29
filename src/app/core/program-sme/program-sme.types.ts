@@ -2,7 +2,8 @@ import { AssessmentCriteria } from '../assessment-criteria/assessment-criteria.t
 import { EligibilityCriteria } from '../eligibility-criteria/eligibility-criteria.types';
 import { Institution } from '../institution/institution.type';
 import { Phase } from '../phase/phase.types';
-
+import { Step } from '../step/step.types';
+// ****************************************** Program *****************************************************
 export interface Program {
     _id: string;
     institutionId: string;
@@ -27,6 +28,7 @@ export interface Program {
     __v: number;
 }
 
+// program details
 export interface ProgramDetails {
     program: Program;
     eligibilityCriteria: EligibilityCriteria[];
@@ -35,7 +37,7 @@ export interface ProgramDetails {
     institution: Institution;
 }
 
-// Manage the state
+// Manage the state of the program
 export interface ProgramState {
     // opened program list
     programs: Program[];
@@ -58,13 +60,7 @@ export interface ProgramState {
     error: string | null;
 }
 
-// apllication form data
-export interface ApplicationPayload {
-    projectId: string;
-    formData: any;
-    requestedAmount: number;
-}
-
+// to remove when we will have backend connection
 export interface Application {
     id: string;
     logo: string;

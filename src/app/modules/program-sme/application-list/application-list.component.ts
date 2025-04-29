@@ -10,10 +10,11 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatChipsModule } from '@angular/material/chips';
-import { Observable } from 'rxjs';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { Observable, BehaviorSubject, combineLatest, map } from 'rxjs';
 import { ProgramSmeService } from 'app/core/program-sme/program-sme.service';
-import { Application } from 'app/core/program-sme/program-sme.types';
 import { Router } from '@angular/router';
+import { Candidature } from 'app/core/program-application/program-application.types';
 
 @Component({
     selector: 'app-application-list',
@@ -30,21 +31,32 @@ import { Router } from '@angular/router';
         MatButtonModule,
         MatProgressBarModule,
         MatChipsModule,
+        MatProgressSpinnerModule,
     ],
     templateUrl: './application-list.component.html',
     styleUrls: ['./application-list.component.scss'],
 })
 export class ApplicationListComponent implements OnInit {
-    applications$: Observable<Application[]>;
+    candidatures$: Observable<Candidature[]>;
+    filteredCandidatures$: Observable<Candidature[]>;
     selectedStatus: string = 'All Statuses';
     selectedDate: string = 'All Date';
     searchText: string = '';
 
+    // Array for skeleton loader
+    skeletonArray = Array(3).fill(0);
+
+    // Subject for filtering
+    private searchTextSubject = new BehaviorSubject<string>('');
+    private statusFilterSubject = new BehaviorSubject<string>('All Statuses');
+    private dateFilterSubject = new BehaviorSubject<string>('All Date');
+
+    // Filtet options
     statusOptions: string[] = [
         'All Statuses',
-        'Under Study',
-        'Approved',
-        'Rejected',
+        'in_progress',
+        'completed',
+        'pending',
     ];
     dateOptions: string[] = [
         'All Date',
@@ -54,37 +66,173 @@ export class ApplicationListComponent implements OnInit {
         'This Year',
     ];
 
+    // Loading state
+    loading$: Observable<boolean>;
+    error$: Observable<string | null>;
+
     constructor(
         private programSmeService: ProgramSmeService,
         private router: Router
     ) {}
 
     ngOnInit(): void {
-        this.loadApplications();
+        // Fetch state
+        this.loading$ = this.programSmeService.candidatureState$.pipe(
+            map((state) => state.loading)
+        );
+
+        this.error$ = this.programSmeService.candidatureState$.pipe(
+            map((state) => state.error)
+        );
+
+        // Fetch candidature
+        this.candidatures$ = this.programSmeService.candidatureState$.pipe(
+            map((state) => state.candidatures)
+        );
+
+        // Filter config
+        this.setupFiltering();
+
+        // Load data
+        this.loadCandidatures();
     }
 
-    loadApplications(): void {
-        this.applications$ = this.programSmeService.getApplications();
+    loadCandidatures(): void {
+        // Retrieve the user ID (to be adapted according to your authentication system)
+        const userId = '67e51550f7e8a27498ef0cef'; // ID de test
+
+        // load candidature
+        this.programSmeService.getUserCandidatures(userId);
     }
 
-    filterApplications(): void {
-        // Implement filtering logic that would call the service with appropriate parameters
-        // this.applications$ = this.programSmeService.getFilteredApplications(
-        //   this.searchText,
-        //   this.selectedStatus === 'All Statuses' ? null : this.selectedStatus,
-        //   this.selectedDate === 'All Date' ? null : this.selectedDate
-        // );
+    setupFiltering(): void {
+        // Combine filters and applications
+        this.filteredCandidatures$ = combineLatest([
+            this.candidatures$,
+            this.searchTextSubject,
+            this.statusFilterSubject,
+            this.dateFilterSubject,
+        ]).pipe(
+            map(([candidatures, searchText, statusFilter, dateFilter]) => {
+                return candidatures.filter((candidature) => {
+                    // Filter by search text
+                    const matchesSearch =
+                        searchText === '' ||
+                        candidature.program.name
+                            .toLowerCase()
+                            .includes(searchText.toLowerCase()) ||
+                        candidature.project.title
+                            .toLowerCase()
+                            .includes(searchText.toLowerCase()) ||
+                        candidature.program.name
+                            .toLowerCase()
+                            .includes(searchText.toLowerCase());
+
+                    // Filter by statuse
+                    const matchesStatus =
+                        statusFilter === 'All Statuses' ||
+                        candidature.currentPhase?.status === statusFilter;
+
+                    // Filter by date
+                    const matchesDate = this.applyDateFilter(
+                        candidature,
+                        dateFilter
+                    );
+
+                    return matchesSearch && matchesStatus && matchesDate;
+                });
+            })
+        );
+    }
+
+    filterCandidatures(): void {
+        // Update filter topics
+        this.searchTextSubject.next(this.searchText);
+        this.statusFilterSubject.next(this.selectedStatus);
+        this.dateFilterSubject.next(this.selectedDate);
+    }
+
+    applyDateFilter(candidature: Candidature, dateFilter: string): boolean {
+        if (dateFilter === 'All Date') return true;
+
+        const now = new Date();
+        const candidatureDate = new Date(candidature.project.createdAt);
+
+        switch (dateFilter) {
+            case 'Today':
+                return candidatureDate.toDateString() === now.toDateString();
+            case 'This Week':
+                const weekStart = new Date(now);
+                weekStart.setDate(now.getDate() - now.getDay());
+                return candidatureDate >= weekStart;
+            case 'This Month':
+                return (
+                    candidatureDate.getMonth() === now.getMonth() &&
+                    candidatureDate.getFullYear() === now.getFullYear()
+                );
+            case 'This Year':
+                return candidatureDate.getFullYear() === now.getFullYear();
+            default:
+                return true;
+        }
     }
 
     viewDetails(applicationId: string): void {
-        // Navigate to details or open a dialog
-        console.log(`Viewing details for application: ${applicationId}`);
         this.router.navigate(['application/detail', applicationId]);
     }
 
-    getProgressColor(progression: number): string {
-        if (progression < 50) return '#F97316'; // orange-500
-        if (progression < 75) return '#3B82F6'; // blue-500
+    getProgressColor(candidature: Candidature): string {
+        // Approximate calculation of progression based on phase
+        const progression = this.calculateProgression(candidature);
+
+        if (progression < 33) return '#F97316'; // orange-500
+        if (progression < 66) return '#3B82F6'; // blue-500
         return '#10B981'; // green-500
+    }
+
+    calculateProgression(candidature: Candidature): number {
+        // determine progression based on phase
+        if (!candidature.currentPhase) return 10;
+
+        switch (candidature.currentPhase.name) {
+            case 'Pre Financing Support':
+                return 25;
+            case 'Financing Support':
+                return 50;
+            case 'Post Financing Support':
+                return 75;
+            default:
+                return 10;
+        }
+    }
+
+    // Format the financial amount
+    formatAmount(amount: number): string {
+        return new Intl.NumberFormat('fr-FR').format(amount) + ' XAF';
+    }
+
+    // Format the date
+    formatDate(dateString: string): string {
+        const date = new Date(dateString);
+        return date.toLocaleDateString('fr-FR', {
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric',
+        });
+    }
+
+    getStatusClass(status: string | undefined): string {
+        if (!status) return 'bg-gray-100 text-gray-700';
+
+        switch (status) {
+            case 'in_progress':
+                return 'bg-amber-100 text-amber-700';
+            case 'completed':
+                return 'bg-green-100 text-green-700';
+            case 'pending':
+                return 'bg-blue-100 text-blue-700';
+            default:
+                return 'bg-gray-100 text-gray-700';
+        }
     }
 }
