@@ -60,6 +60,12 @@
           <button class="import-list-btn" (click)="openUploadParticipantsModal()">
             <span class="import-icon"></span> Import list
           </button>
+          <app-upload-participants-list-modal
+          [isOpen]="showUploadParticipantsModal"
+          [programId]="programId"
+          (close)="closeUploadParticipantsModal()"
+          (submitForm)="handleUploadParticipantsSubmit($event)">
+          </app-upload-participants-list-modal>
           <button class="refresh-btn" (click)="refreshParticipants()" title="Refresh">
             <span class="refresh-icon"></span>
           </button>

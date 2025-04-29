@@ -1,16 +1,14 @@
-import { RouterModule, Routes } from '@angular/router';
+import { Routes } from '@angular/router';
 import { UploadParticipantsListModalComponent } from './upload-participants-list-modal.component';
-import { NgModule } from '@angular/core';
 
-const routes: Routes = [
-    { path: '', component: UploadParticipantsListModalComponent },
+
+export const UploadParticipantsModalRoutes: Routes = [
+    { 
+        path: '', component: UploadParticipantsListModalComponent, 
+        runGuardsAndResolvers: 'always' 
+    },
 ];
 
-@NgModule({
-    imports: [RouterModule.forChild(routes)],
-    exports: [RouterModule],
-})
 
-export class UploadParticipantsModalRoutes { }
 
 export { UploadParticipantsListModalComponent };

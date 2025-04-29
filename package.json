@@ -44,6 +44,7 @@
         "rxjs": "7.8.1",
         "signature_pad": "^5.0.2",
         "tslib": "2.5.2",
+        "xlsx": "^0.18.5",
         "zone.js": "0.13.0"
     },
     "devDependencies": {
