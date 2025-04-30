@@ -53,7 +53,7 @@ export interface CandidatureDetail {
     programDetail: ProgramDetails;
 }
 
-// beacause the back dont want to understand that return structure must be respect model!!!!!!!!!!!!!!!!!!
+// because the back dont want to understand that return structure must be respect model!!!!!!!!!!!!!!!!!!
 export interface ProgramPhase {
     phaseId: string;
     phaseName: string;

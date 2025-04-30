@@ -290,7 +290,6 @@ export class ApplicationFormComponent implements OnInit, OnDestroy {
             panelClass: ['success-snackbar'],
         });
 
-        // Fermer le dialogue avec les données de réponse après un court délai
         setTimeout(() => {
             this.dialogRef.close({
                 success: true,
