@@ -180,11 +180,11 @@ export class ApplicationFormComponent implements OnInit, OnDestroy {
 
                 // Gérer les popups
                 if (state.applicationSuccess) {
-                    this.showSuccessModal(state.applicationResponse);
+                    this.showSuccessPopup(state.applicationResponse);
                 }
 
                 if (state.applicationError) {
-                    this.showErrorModal(state.applicationError);
+                    this.showErrorPopup(state.applicationError);
                 }
                 // update criteria
                 if (state.eligibilityCriteria) {
@@ -236,77 +236,76 @@ export class ApplicationFormComponent implements OnInit, OnDestroy {
         this.dialogRef.close();
     }
 
-    showSuccessModal(response: any): void {
-        // Extract messages from the response
-        this.successMessage =
-            response.message ||
-            'Your application has been successfully submitted.';
-        this.responseTime = response.responseTime || null;
+    // showSuccessModal(response: any): void {
+    //     // Extract messages from the response
+    //     this.successMessage =
+    //         response.message ||
+    //         'Your application has been successfully submitted.';
+    //     this.responseTime = response.responseTime || null;
 
-        const dialogRef = this.dialog.open(this.successModalTemplate, {
-            width: '400px',
-            disableClose: true,
-        });
-
-        dialogRef.afterClosed().subscribe(() => {
-            // First reset the form
-            this.resetForm();
-
-            // Then close the main dialog with success info
-            this.dialogRef.close({
-                success: true,
-                applicationId: response.id || response._id,
-                message:
-                    response.message ||
-                    'Your application has been successfully submitted.',
-            });
-        });
-    }
-
-    showErrorModal(error: string): void {
-        this.errorMessage =
-            error || 'An error occurred while submitting your application.';
-
-        const dialogRef = this.dialog.open(this.errorModalTemplate, {
-            width: '400px',
-            disableClose: false,
-        });
-
-        dialogRef.afterClosed().subscribe((retry) => {
-            if (retry === true) {
-                // User clicked "Retry"
-                // Reset the submitting state so they can try again
-                this.submitting = false;
-            } else if (retry === false) {
-                // User clicked "Cancel" - close both modals
-                this.dialogRef.close();
-            }
-        });
-    }
-
-    // showSuccessPopup(response: any): void {
-    //     this.snackBar.open('Application submitted successfully!', 'Close', {
-    //         duration: 5000,
-    //         panelClass: ['success-snackbar'],
+    //     const dialogRef = this.dialog.open(this.successModalTemplate, {
+    //         width: '400px',
+    //         disableClose: true,
     //     });
 
-    //     // Fermer le dialogue avec les données de réponse après un court délai
-    //     setTimeout(() => {
+    //     dialogRef.afterClosed().subscribe(() => {
+    //         // First reset the form
+    //         this.resetForm();
+
+    //         // Then close the main dialog with success info
     //         this.dialogRef.close({
     //             success: true,
     //             applicationId: response.id || response._id,
     //             message:
-    //                 response.message || 'Application submitted successfully',
+    //                 response.message ||
+    //                 'Your application has been successfully submitted.',
     //         });
-    //     }, 3000);
-    // }
-
-    // showErrorPopup(error: string): void {
-    //     this.snackBar.open(error || 'Failed to submit application', 'Close', {
-    //         duration: 7000,
-    //         panelClass: ['error-snackbar'],
     //     });
     // }
+
+    // showErrorModal(error: string): void {
+    //     this.errorMessage =
+    //         error || 'An error occurred while submitting your application.';
+
+    //     const dialogRef = this.dialog.open(this.errorModalTemplate, {
+    //         width: '400px',
+    //         disableClose: false,
+    //     });
+
+    //     dialogRef.afterClosed().subscribe((retry) => {
+    //         if (retry === true) {
+    //             // User clicked "Retry"
+    //             // Reset the submitting state so they can try again
+    //             this.submitting = false;
+    //         } else if (retry === false) {
+    //             // User clicked "Cancel" - close both modals
+    //             this.dialogRef.close();
+    //         }
+    //     });
+    // }
+
+    showSuccessPopup(response: any): void {
+        this.snackBar.open('Application submitted successfully!', 'Close', {
+            duration: 5000,
+            panelClass: ['success-snackbar'],
+        });
+
+        setTimeout(() => {
+            this.dialogRef.close({
+                success: true,
+                applicationId: response.id || response._id,
+                message:
+                    response.message || 'Application submitted successfully',
+            });
+        }, 3000);
+    }
+
+    showErrorPopup(error: string): void {
+        this.snackBar.open(error || 'Failed to submit application', 'Close', {
+            duration: 7000,
+            panelClass: ['error-snackbar'],
+        });
+    }
 
     loadEligibilityCriteria(): void {
         if (!this.data.program._id) {
@@ -483,7 +482,7 @@ export class ApplicationFormComponent implements OnInit, OnDestroy {
                 .subscribe();
         } catch (error) {
             // Handle errors that are not related to the HTTP request
-            this.showErrorModal(
+            this.showErrorPopup(
                 error?.message || 'An unexpected error occurred'
             );
         }
