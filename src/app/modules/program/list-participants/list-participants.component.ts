@@ -63,7 +63,7 @@ export class ListParticipantsComponent implements OnInit {
   isLoading: boolean = false;
   errorMessage: string = '';
   
-  programId: any; // Static ID
+  programId: any;
   private _unsubscribeAll: Subject<any> = new Subject<any>();
 
   constructor(
@@ -74,7 +74,7 @@ export class ListParticipantsComponent implements OnInit {
 
   ngOnInit(): void {
     // Get ID on the URL
-    this.programId = +this._route.snapshot.paramMap.get('_id');
+    this.programId = this._route.snapshot.paramMap.get('_id');
 
     this._route.params.pipe(
       takeUntil(this._unsubscribeAll)
@@ -158,22 +158,23 @@ export class ListParticipantsComponent implements OnInit {
 
   //For upload List participants
   openUploadParticipantsModal(): void {
-    
+    this.showUploadParticipantsModal = true;
   }
   closeUploadParticipantsModal(): void {
+    this.showUploadParticipantsModal = false;
+  }
+  handleUploadParticipantsSubmit(participantData: any): void {
+    this.participants.push(participantData);
+    this.closeUploadParticipantsModal();
     
   }
-  handleUploadParticipantsSubmit(): void {
-    //TODO
-  }
 
-  
-  mapParticipantsData(responseData: ParticipantResponse[]): Participant[] {
+  mapParticipantsData(responseData: any[]): Participant[] {
     return responseData.map(item => ({
       id: item._id,
       name: item.email.split('@')[0],
       email: item.email,
-      phone: item.tel || 'N/A',
+      phone: item.phoneNumber || 'N/A',
       company: item.companyName || 'N/A',
       promoter: item.promoterName || 'N/A',
       status: this.mapStatus(item.status),

@@ -324,7 +324,7 @@ export const appRoutes: Route[] = [
                             ).then((m) => m.AddParticipantModalRoutes),
                     },
                     {
-                        path: 'upload-list-participants',
+                        path: 'upload-list-participants/:programId',
                         loadChildren: () =>
                             import(
                                 'app/modules/program/upload-participants-list-modal/upload-participants-list-modal.routes'
