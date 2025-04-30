@@ -760,6 +760,27 @@
                                         project
                                     </div>
                                 </div>
+
+                                <div
+                                    class="mb-4 p-3 rounded border border-gray-100 hover:bg-gray-100 transition-colors"
+                                >
+                                    <div>
+                                        <label
+                                            for="financingNeeds"
+                                            class="block mb-2 font-bold"
+                                            >Financing Needs (FCFA)</label
+                                        >
+                                        <input
+                                            type="number"
+                                            id="financingNeeds"
+                                            formControlName="financingNeeds"
+                                            placeholder="Amount in euros"
+                                            class="w-full p-2 border border-gray-300 rounded"
+                                            min="0"
+                                            step="1000"
+                                        />
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </form>
@@ -809,7 +830,7 @@
 </div>
 
 <!-- Success Modal Template -->
-<ng-template #successModal>
+<!-- <ng-template #successModal>
     <div class="p-6 max-w-md">
         <div class="text-center mb-4">
             <div class="bg-green-100 rounded-full p-3 inline-flex mb-3">
@@ -840,10 +861,10 @@
             </button>
         </div>
     </div>
-</ng-template>
+</ng-template> -->
 
 <!-- Error Modal Template -->
-<ng-template #errorModal>
+<!-- <ng-template #errorModal>
     <div class="p-6 max-w-md">
         <div class="text-center mb-4">
             <div class="bg-red-100 rounded-full p-3 inline-flex mb-3">
@@ -872,4 +893,4 @@
             </button>
         </div>
     </div>
-</ng-template>
+</ng-template> -->
