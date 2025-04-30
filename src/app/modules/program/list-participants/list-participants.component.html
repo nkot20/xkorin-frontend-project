@@ -7,7 +7,7 @@
 <div class="program-header">
   <div class="program-logo">
     <img [src]="programDetails.institution.customization.logo" 
-       alt="Logo de l'institution"
+       alt="Logo's institution"
        *ngIf="programDetails.institution.customization.logo">
   </div>
   <div class="program-title">
@@ -80,13 +80,13 @@
     <!-- Stat of the load -->
     <div class="loading-container" *ngIf="isLoading">
       <div class="loading-spinner"></div>
-      <span>Chargement des participants...</span>
+      <span>Loading of participants...</span>
     </div>
 
     <!-- Message error -->
     <div class="error-message" *ngIf="errorMessage">
       <span>{{ errorMessage }}</span>
-      <button (click)="refreshParticipants()">Réessayer</button>
+      <button (click)="refreshParticipants()">Retry</button>
     </div>
 
     <!-- Participants table -->

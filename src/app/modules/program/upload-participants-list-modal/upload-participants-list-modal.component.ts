@@ -96,7 +96,7 @@ export class UploadParticipantsListModalComponent {
     ];
 
     if (!validTypes.includes(file.type)) {
-      alert('Veuillez sélectionner un fichier CSV ou Excel valide.');
+      alert('Please select a valid CSV or Excel file.');
       return;
     }
 
@@ -126,7 +126,7 @@ export class UploadParticipantsListModalComponent {
             });
   
         } else {
-          // Traitment Excel
+          // Excel
           const data = new Uint8Array(reader.result as ArrayBuffer);
           const workbook = XLSX.read(data, { type: 'array' });
           const sheetName = workbook.SheetNames[0];
