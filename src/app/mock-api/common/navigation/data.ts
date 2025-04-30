@@ -36,7 +36,7 @@ export const defaultNavigation: FuseNavigationItem[] = [
         id: 'project',
         title: "My project's ICI",
         type: 'basic',
-        icon: 'heroicons_outline:document',
+        icon: 'heroicons_outline:briefcase',
         link: '/project/list',
         classes: {
             wrapper: 'text-white hover:bg-white/10 nav-item-active:bg-white ',

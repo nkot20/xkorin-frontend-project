@@ -1,15 +1,348 @@
 <div class="container mx-auto p-4 w-full">
-    <!-- Loading spinner -->
-    <div *ngIf="loading" class="flex justify-center items-center h-64">
-        <mat-spinner diameter="48"></mat-spinner>
-    </div>
-
     <!-- Error message -->
     <div
         *ngIf="error && !loading"
         class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-4"
     >
         <span class="block sm:inline">{{ error }}</span>
+    </div>
+
+    <!-- State loading -->
+    <div *ngIf="loading" class="container mx-auto p-4 w-full">
+        <!-- Skeleton for Back Button -->
+        <div class="flex items-center p-4">
+            <div class="bg-gray-200 w-10 h-10 rounded-full animate-pulse"></div>
+        </div>
+
+        <!-- Skeleton for Program Header with logo status and phases -->
+        <div
+            class="p-4 md:p-6 mb-6 bg-white rounded-lg shadow-md animate-pulse"
+        >
+            <!-- program informations skeleton -->
+            <div
+                class="flex flex-col md:flex-row md:justify-between md:items-center mb-2"
+            >
+                <div class="flex items-center mb-4 md:mb-0">
+                    <div
+                        class="bg-gray-200 p-3 rounded-lg mr-4 h-12 w-12"
+                    ></div>
+                    <div>
+                        <div class="bg-gray-200 h-7 w-48 rounded-md mb-2"></div>
+                        <div class="bg-gray-200 h-5 w-32 rounded-md"></div>
+                    </div>
+                    <div
+                        class="ml-4 px-3 py-1 bg-gray-200 h-6 w-16 rounded-md"
+                    ></div>
+                </div>
+                <div class="bg-gray-200 h-8 w-24 rounded-md"></div>
+            </div>
+
+            <!-- Progress phase skeleton -->
+            <div class="py-6 px-4 border-t">
+                <div class="relative flex items-center justify-between">
+                    <!-- Connexion line between circles -->
+                    <div
+                        class="absolute top-5 left-[12.5%] w-[75%] h-0.5 bg-gray-300 z-0"
+                    ></div>
+
+                    <!-- Phases skeletons -->
+                    <div class="flex flex-col items-center relative z-10 w-1/4">
+                        <div
+                            class="flex items-center justify-center w-10 h-10 rounded-full bg-gray-200"
+                        ></div>
+                        <div class="mt-2 bg-gray-200 h-4 w-16 rounded-md"></div>
+                    </div>
+                    <div class="flex flex-col items-center relative z-10 w-1/4">
+                        <div
+                            class="flex items-center justify-center w-10 h-10 rounded-full bg-gray-200"
+                        ></div>
+                        <div class="mt-2 bg-gray-200 h-4 w-16 rounded-md"></div>
+                    </div>
+                    <div class="flex flex-col items-center relative z-10 w-1/4">
+                        <div
+                            class="flex items-center justify-center w-10 h-10 rounded-full bg-gray-200"
+                        ></div>
+                        <div class="mt-2 bg-gray-200 h-4 w-16 rounded-md"></div>
+                    </div>
+                    <div class="flex flex-col items-center relative z-10 w-1/4">
+                        <div
+                            class="flex items-center justify-center w-10 h-10 rounded-full bg-gray-200"
+                        ></div>
+                        <div class="mt-2 bg-gray-200 h-4 w-16 rounded-md"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Wrapper for Two Columns -->
+        <div class="flex flex-col md:flex-row gap-4 mt-4">
+            <!-- Main Content (3/4 width) Skeleton -->
+            <div class="w-full md:w-3/4 bg-white rounded-lg shadow-md">
+                <!-- Tab headers skeleton -->
+                <div class="border-b border-gray-200">
+                    <div class="flex p-4">
+                        <div class="bg-gray-200 h-8 w-32 rounded-md mr-4"></div>
+                        <div class="bg-gray-200 h-8 w-32 rounded-md mr-4"></div>
+                        <div class="bg-gray-200 h-8 w-40 rounded-md mr-4"></div>
+                        <div class="bg-gray-200 h-8 w-36 rounded-md"></div>
+                    </div>
+                </div>
+
+                <!-- Tab content skeleton -->
+                <div class="p-4">
+                    <!-- Program Phases Tab Skeleton -->
+                    <div class="mb-8">
+                        <!-- Phase 1 -->
+                        <div
+                            class="flex items-center justify-between mb-4 w-full"
+                        >
+                            <div class="flex items-center">
+                                <div
+                                    class="bg-gray-200 w-8 h-8 rounded-full mr-3"
+                                ></div>
+                                <div
+                                    class="bg-gray-200 h-6 w-36 rounded-md"
+                                ></div>
+                            </div>
+                            <div
+                                class="bg-gray-200 px-2 py-1 h-6 w-16 rounded"
+                            ></div>
+                        </div>
+
+                        <!-- Steps skeleton -->
+                        <div
+                            class="ml-11 bg-white rounded-lg border-l-8 border border-gray-200 p-5"
+                        >
+                            <div
+                                class="border-l-2 border-gray-300 pl-6 pb-6 relative"
+                            >
+                                <div class="absolute -left-2 top-0">
+                                    <div
+                                        class="w-4 h-4 rounded-full bg-gray-200"
+                                    ></div>
+                                </div>
+                                <div
+                                    class="flex items-center justify-between mb-2 w-full"
+                                >
+                                    <div
+                                        class="bg-gray-200 h-5 w-40 rounded-md"
+                                    ></div>
+                                    <div
+                                        class="bg-gray-200 px-2 py-1 h-5 w-16 rounded"
+                                    ></div>
+                                </div>
+                                <div
+                                    class="bg-gray-200 h-4 w-64 rounded-md"
+                                ></div>
+                            </div>
+
+                            <div
+                                class="border-l-2 border-gray-300 pl-6 pb-6 relative"
+                            >
+                                <div class="absolute -left-2 top-0">
+                                    <div
+                                        class="w-4 h-4 rounded-full bg-gray-200"
+                                    ></div>
+                                </div>
+                                <div
+                                    class="flex items-center justify-between mb-2 w-full"
+                                >
+                                    <div
+                                        class="bg-gray-200 h-5 w-40 rounded-md"
+                                    ></div>
+                                    <div
+                                        class="bg-gray-200 px-2 py-1 h-5 w-16 rounded"
+                                    ></div>
+                                </div>
+                                <div
+                                    class="bg-gray-200 h-4 w-64 rounded-md"
+                                ></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Phase 2 -->
+                    <div class="mb-8">
+                        <div
+                            class="flex items-center justify-between mb-4 w-full"
+                        >
+                            <div class="flex items-center">
+                                <div
+                                    class="bg-gray-200 w-8 h-8 rounded-full mr-3"
+                                ></div>
+                                <div
+                                    class="bg-gray-200 h-6 w-36 rounded-md"
+                                ></div>
+                            </div>
+                            <div
+                                class="bg-gray-200 px-2 py-1 h-6 w-16 rounded"
+                            ></div>
+                        </div>
+
+                        <!-- Steps skeleton -->
+                        <div
+                            class="ml-11 bg-white rounded-lg border-l-8 border border-gray-200 p-5"
+                        >
+                            <div
+                                class="border-l-2 border-gray-300 pl-6 pb-6 relative"
+                            >
+                                <div class="absolute -left-2 top-0">
+                                    <div
+                                        class="w-4 h-4 rounded-full bg-gray-200"
+                                    ></div>
+                                </div>
+                                <div
+                                    class="flex items-center justify-between mb-2 w-full"
+                                >
+                                    <div
+                                        class="bg-gray-200 h-5 w-40 rounded-md"
+                                    ></div>
+                                    <div
+                                        class="bg-gray-200 px-2 py-1 h-5 w-16 rounded"
+                                    ></div>
+                                </div>
+                                <div
+                                    class="bg-gray-200 h-4 w-64 rounded-md"
+                                ></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Key Information Sidebar (1/4 width) Skeleton -->
+            <div class="w-full lg:w-1/4 mt-4 md:mt-0">
+                <div
+                    class="bg-white rounded-xl shadow-md border border-gray-100 p-6 sticky top-6 animate-pulse"
+                >
+                    <div
+                        class="bg-gray-200 h-7 w-40 rounded-md mb-6 pb-3 border-b border-gray-100"
+                    ></div>
+
+                    <div class="space-y-6">
+                        <div class="space-y-3">
+                            <!-- Skeleton for key information items -->
+                            <div class="flex items-center gap-2">
+                                <div
+                                    class="bg-gray-200 w-6 h-6 rounded-full"
+                                ></div>
+                                <div
+                                    class="bg-gray-200 h-5 w-24 rounded-md"
+                                ></div>
+                                <div
+                                    class="bg-gray-200 h-5 w-16 rounded-md"
+                                ></div>
+                            </div>
+
+                            <div class="flex items-center gap-2">
+                                <div
+                                    class="bg-gray-200 w-6 h-6 rounded-full"
+                                ></div>
+                                <div
+                                    class="bg-gray-200 h-5 w-24 rounded-md"
+                                ></div>
+                                <div
+                                    class="bg-gray-200 h-5 w-16 rounded-md"
+                                ></div>
+                            </div>
+
+                            <div class="flex items-center gap-2">
+                                <div
+                                    class="bg-gray-200 w-6 h-6 rounded-full"
+                                ></div>
+                                <div
+                                    class="bg-gray-200 h-5 w-24 rounded-md"
+                                ></div>
+                                <div
+                                    class="bg-gray-200 h-5 w-16 rounded-md"
+                                ></div>
+                            </div>
+
+                            <div class="flex items-center gap-2">
+                                <div
+                                    class="bg-gray-200 w-6 h-6 rounded-full"
+                                ></div>
+                                <div
+                                    class="bg-gray-200 h-5 w-32 rounded-md"
+                                ></div>
+                                <div
+                                    class="bg-gray-200 h-5 w-12 rounded-md"
+                                ></div>
+                            </div>
+
+                            <div class="flex items-center gap-2">
+                                <div
+                                    class="bg-gray-200 w-6 h-6 rounded-full"
+                                ></div>
+                                <div
+                                    class="bg-gray-200 h-5 w-28 rounded-md"
+                                ></div>
+                                <div
+                                    class="bg-gray-200 h-5 w-16 rounded-md"
+                                ></div>
+                            </div>
+                        </div>
+
+                        <div class="border-t border-gray-100"></div>
+
+                        <!-- Program Managers skeleton -->
+                        <div>
+                            <div class="flex items-center gap-2 mb-4">
+                                <div
+                                    class="bg-gray-200 w-6 h-6 rounded-full"
+                                ></div>
+                                <div
+                                    class="bg-gray-200 h-5 w-36 rounded-md"
+                                ></div>
+                            </div>
+
+                            <div class="bg-gray-50 p-3 rounded-lg">
+                                <div class="flex flex-col">
+                                    <div class="flex items-center gap-2 mb-2">
+                                        <div
+                                            class="bg-gray-200 h-4 w-28 rounded-md"
+                                        ></div>
+                                        <div
+                                            class="bg-gray-200 h-4 w-32 rounded-md"
+                                        ></div>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <div
+                                            class="bg-gray-200 h-4 w-24 rounded-md"
+                                        ></div>
+                                        <div
+                                            class="bg-gray-200 h-4 w-32 rounded-md"
+                                        ></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="border-t border-gray-100"></div>
+
+                        <!-- Need Help Section skeleton -->
+                        <div>
+                            <div class="flex items-center gap-2 mb-4">
+                                <div
+                                    class="bg-gray-200 w-6 h-6 rounded-full"
+                                ></div>
+                                <div
+                                    class="bg-gray-200 h-5 w-24 rounded-md"
+                                ></div>
+                            </div>
+                            <div class="space-y-3">
+                                <div
+                                    class="w-full h-12 bg-gray-200 rounded-lg"
+                                ></div>
+                                <div
+                                    class="w-full h-12 bg-gray-200 rounded-lg"
+                                ></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- Application Details Content -->
@@ -74,7 +407,7 @@
                     }"
                     class="px-4 py-2 rounded-md"
                 >
-                    {{ phase.status }}
+                    {{ phase.phaseName }} {{ phase.status }}
                 </div>
             </ng-container>
         </div>
@@ -157,7 +490,9 @@
                                                     phase.status ===
                                                     'completed',
                                                 'bg-gray-300':
-                                                    phase.status === 'pending'
+                                                    phase.status === 'pending',
+                                                'bg-red-300':
+                                                    phase.status === 'failed'
                                             }"
                                             class="flex items-center justify-center w-8 h-8 rounded-full text-white font-bold mr-3"
                                         >
@@ -178,7 +513,9 @@
                                             'bg-green-100 text-green-800':
                                                 phase.status === 'completed',
                                             'bg-gray-100 text-gray-800':
-                                                phase.status === 'pending'
+                                                phase.status === 'pending',
+                                            'bg-red-100 text-red-800':
+                                                phase.status === 'failed'
                                         }"
                                         class="px-2 py-1 rounded text-xs"
                                     >
@@ -191,7 +528,18 @@
                                     *ngIf="
                                         phase.steps && phase.steps.length > 0
                                     "
-                                    class="ml-11 bg-white rounded-lg border-l-8 border border-blue-500 p-5"
+                                    [ngClass]="{
+                                        'border-blue-300':
+                                            phase.status === 'in_progress' ||
+                                            phase.status === 'in-progress',
+                                        'border-green-300':
+                                            phase.status === 'completed',
+                                        'border-gray-300':
+                                            phase.status === 'pending',
+                                        'border-red-300':
+                                            phase.status === 'failed'
+                                    }"
+                                    class="ml-11 bg-white rounded-lg border-l-8 border p-5"
                                 >
                                     <div
                                         *ngFor="
@@ -213,7 +561,9 @@
                                                         'completed',
                                                     'bg-gray-300':
                                                         step.status ===
-                                                        'pending'
+                                                        'pending',
+                                                    'bg-red-300':
+                                                        step.status === 'failed'
                                                 }"
                                                 class="w-4 h-4 rounded-full"
                                             ></div>
@@ -240,7 +590,10 @@
                                                         'completed',
                                                     'bg-gray-100 text-gray-800':
                                                         phase.status ===
-                                                        'pending'
+                                                        'pending',
+                                                    'bg-red-100 text-red-800':
+                                                        phase.status ===
+                                                        'failed'
                                                 }"
                                                 class="px-2 py-1 rounded text-xs"
                                             >
@@ -287,7 +640,7 @@
                                         >
                                         <div>
                                             <p class="font-medium">
-                                                Candidature
+                                                Application detail
                                             </p>
                                             <p class="text-xs text-gray-500">
                                                 ???
@@ -298,7 +651,38 @@
                                         <button
                                             mat-stroked-button
                                             color="primary"
-                                            (click)="downloadDocument(doc.url)"
+                                        >
+                                            <mat-icon class="text-gray-500"
+                                                >visibility</mat-icon
+                                            >
+                                            View
+                                        </button>
+                                    </div>
+                                </div>
+                                <!-- project -->
+                                <div
+                                    class="flex justify-between items-center p-3 border rounded-lg"
+                                >
+                                    <div class="flex items-center">
+                                        <mat-icon class="text-gray-500 mr-3"
+                                            >description</mat-icon
+                                        >
+                                        <div>
+                                            <p class="font-medium">
+                                                {{
+                                                    candidatureDetail?.project
+                                                        ?.title
+                                                }}
+                                            </p>
+                                            <p class="text-xs text-gray-500">
+                                                ???
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div class="flex space-x-2">
+                                        <button
+                                            mat-stroked-button
+                                            color="primary"
                                         >
                                             <mat-icon class="text-gray-500"
                                                 >visibility</mat-icon
@@ -310,10 +694,8 @@
                             </div>
                             <div
                                 *ngIf="
-                                    !candidatureDetail.programDetail
-                                        ?.documents ||
-                                    candidatureDetail.programDetail.documents
-                                        .length === 0
+                                    !candidatureDetail?.candidature ||
+                                    !candidatureDetail?.project
                                 "
                                 class="text-center p-4"
                             >
@@ -533,9 +915,9 @@
                                 <ul
                                     *ngIf="
                                         candidatureDetail.programDetail
-                                            ?.evaluationCriteria &&
+                                            ?.assessmentCriteria &&
                                         candidatureDetail.programDetail
-                                            .evaluationCriteria.length > 0
+                                            .assessmentCriteria.length > 0
                                     "
                                     class="space-y-2 w-full"
                                 >
@@ -561,9 +943,9 @@
                                 <div
                                     *ngIf="
                                         !candidatureDetail.programDetail
-                                            ?.evaluationCriteria ||
+                                            ?.assessmentCriteria ||
                                         candidatureDetail.programDetail
-                                            .evaluationCriteria.length === 0
+                                            .assessmentCriteria.length === 0
                                     "
                                     class="text-gray-600"
                                 >

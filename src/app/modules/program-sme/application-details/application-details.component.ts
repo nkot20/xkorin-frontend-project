@@ -58,26 +58,8 @@ export class ApplicationDetailsComponent implements OnInit, OnDestroy {
         // Subscribe to candidature state changes from the service
         this.subscription.add(
             this.programSmeService.candidatureState$.subscribe((state) => {
-                console.log('Raw state from service:', state);
-
-                // Vérifier si candidatureDetail est présent et extraire les données
                 if (state.candidatureDetail) {
-                    console.log(
-                        'CandidatureDetail structure:',
-                        state.candidatureDetail
-                    );
-
-                    // Si les données sont imbriquées dans un autre objet candidatureDetail
-
                     this.candidatureDetail = state.candidatureDetail;
-
-                    // Déboguer les propriétés importantes
-                    console.log('Program:', this.candidatureDetail?.program);
-                    console.log('Phases:', this.candidatureDetail?.phases);
-                    console.log(
-                        'ProgramDetail:',
-                        this.candidatureDetail?.programDetail
-                    );
                 } else {
                     this.candidatureDetail = null;
                 }
@@ -86,7 +68,6 @@ export class ApplicationDetailsComponent implements OnInit, OnDestroy {
 
                 if (state.detailError) {
                     this.error = state.detailError;
-                    console.error('Error:', state.detailError);
                 }
             })
         );
@@ -107,28 +88,9 @@ export class ApplicationDetailsComponent implements OnInit, OnDestroy {
         this.router.navigate(['program/list']);
     }
 
-    downloadDocument(documentUrl: string): void {
-        if (!documentUrl) {
-            return;
-        }
+    viewApplication(id: string): void {}
 
-        // Create anchor element and trigger download
-        const link = document.createElement('a');
-        link.href = documentUrl;
-        link.download = documentUrl.split('/').pop() || 'document';
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-    }
-
-    viewDocument(documentUrl: string): void {
-        if (!documentUrl) {
-            return;
-        }
-
-        // Open document in new tab
-        window.open(documentUrl, '_blank');
-    }
+    viewProjectdetail() {}
 
     // Helper method to get document status display
     getStatusClass(status: string): string {
