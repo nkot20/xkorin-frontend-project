@@ -14,6 +14,7 @@ import {
 } from 'app/core/program-sme/program-sme.service';
 import { ProgramState } from 'app/core/program-sme/program-sme.types';
 import { ApplicationListComponent } from '../application-list/application-list.component';
+import { TabService } from 'app/core/tab/tab.service';
 
 @Component({
     selector: 'app-program-list',
@@ -44,7 +45,9 @@ export class ProgramListComponent implements OnInit {
 
     constructor(
         private programService: ProgramSmeService,
-        private router: Router
+        private router: Router,
+
+        public tabService: TabService
     ) {
         this.programState$ = this.programService.programState$;
     }
@@ -52,6 +55,10 @@ export class ProgramListComponent implements OnInit {
     ngOnInit(): void {
         //    Fetch opened program
         this.programService.getOpenPrograms();
+        // Subscribe to tab changes
+        this.tabService.activeTab$.subscribe((tab) => {
+            this.activeTab = tab;
+        });
     }
     // Navigate to detail page
     goToProgramDetail(programId: string): void {

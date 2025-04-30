@@ -20,41 +20,68 @@
         </button>
     </div>
 
-    <!-- Program Header with logo  status and phases -->
-    <div class="p-4 md:p-6 mb-6 bg-white rounded-lg shadow-md">
+    <!-- Program Header with logo status and phases -->
+    <div
+        *ngIf="candidatureDetail && !loading"
+        class="p-4 md:p-6 mb-6 bg-white rounded-lg shadow-md"
+    >
+        <!-- program informations -->
         <div
             class="flex flex-col md:flex-row md:justify-between md:items-center mb-2"
         >
             <div class="flex items-center mb-4 md:mb-0">
                 <div class="bg-blue-50 p-3 rounded-lg mr-4">
                     <img
-                        [src]="applicationDetails.logo"
+                        [src]="
+                            candidatureDetail?.program?.logoProgram ||
+                            'assets/images/pages/noProgram.png'
+                        "
                         alt="Program Logo"
                         class="h-12 w-12"
                     />
                 </div>
                 <div>
                     <h1 class="text-xl md:text-2xl font-bold text-gray-900">
-                        {{ applicationDetails.programName }}
+                        {{
+                            candidatureDetail?.program?.name ||
+                                "No Program Name"
+                        }}
                     </h1>
                     <p class="text-gray-600">
-                        {{ applicationDetails.ministry }}
+                        {{
+                            candidatureDetail?.program?.institutionName ||
+                                "No institution name"
+                        }}
                     </p>
                 </div>
                 <div
+                    *ngIf="candidatureDetail?.program?.acronym"
                     class="ml-4 px-3 py-1 bg-blue-100 text-blue-800 rounded-md"
                 >
-                    {{ applicationDetails.programType }}
+                    {{ candidatureDetail?.program?.acronym || "No acronym" }}
                 </div>
             </div>
-            <div class="bg-orange-100 text-orange-800 px-4 py-2 rounded-md">
-                {{ applicationDetails.status }}
-            </div>
+            <ng-container *ngFor="let phase of candidatureDetail.phases">
+                <div
+                    *ngIf="phase.isCurrentPhase"
+                    [ngClass]="{
+                        'bg-blue-100 text-blue-800':
+                            phase.status === 'in_progress' ||
+                            phase.status === 'in-progress',
+                        'bg-green-100 text-green-800':
+                            phase.status === 'completed',
+                        'bg-gray-100 text-gray-800': phase.status === 'pending'
+                    }"
+                    class="px-4 py-2 rounded-md"
+                >
+                    {{ phase.status }}
+                </div>
+            </ng-container>
         </div>
         <!-- Progress phase -->
         <div class="py-6 px-4 border-t">
             <div class="relative flex items-center justify-between">
-                <!-- Connexion line between cercles -->
+                <!-- Connexion line between circles -->
                 <div
                     class="absolute top-5 left-[12.5%] w-[75%] h-0.5 bg-gray-300 z-0"
                 ></div>
@@ -62,18 +89,20 @@
                 <!-- Phases -->
                 <ng-container
                     *ngFor="
-                        let phase of applicationDetails.phases;
+                        let phase of candidatureDetail.phases;
                         let i = index
                     "
                 >
                     <div class="flex flex-col items-center relative z-10 w-1/4">
-                        <!-- cercle number -->
+                        <!-- circle number -->
                         <div
                             [ngClass]="{
                                 'bg-blue-500':
-                                    i + 1 === applicationDetails.progression,
-                                'bg-gray-300':
-                                    i + 1 !== applicationDetails.progression
+                                    phase.status === 'in_progress' ||
+                                    phase.status === 'in-progress',
+                                'bg-green-500': phase.status === 'completed',
+                                'bg-gray-300': phase.status === 'pending',
+                                'bg-red-300': phase.status === 'failed'
                             }"
                             class="flex items-center justify-center w-10 h-10 rounded-full text-white font-bold"
                         >
@@ -84,16 +113,8 @@
                         <div
                             class="mt-2 text-center text-sm text-gray-700 font-medium"
                         >
-                            {{ phase.name }}
+                            {{ phase.phaseName }}
                         </div>
-
-                        <!-- Badge  -->
-                        <!-- <div
-                            *ngIf="i + 1 === applicationDetails.progression"
-                            class="mt-1 text-xs bg-blue-100 text-blue-800 px-2 py-0.5 rounded"
-                        >
-                            In progress
-                        </div> -->
                     </div>
                 </ng-container>
             </div>
@@ -101,23 +122,25 @@
     </div>
 
     <!-- Wrapper for Two Columns -->
-    <div *ngIf="applicationDetails && !loading" class="flex gap-4 mt-4">
-        <!-- Main Content (1/4 width) -->
-        <div class="w-3/4 bg-white rounded-lg shadow-md">
+    <div
+        *ngIf="candidatureDetail && !loading"
+        class="flex flex-col md:flex-row gap-4 mt-4"
+    >
+        <!-- Main Content (3/4 width) -->
+        <div class="w-full md:w-3/4 bg-white rounded-lg shadow-md">
             <!-- Main Content Tabs -->
             <mat-tab-group animationDuration="0ms" class="mt-4">
-                <!-- Program Phases Tab -->
+                <!-- Tab 1 : Program Phases  -->
                 <mat-tab label="Program Phases">
                     <div class="p-4">
                         <ng-container
                             *ngFor="
-                                let phase of applicationDetails.phases;
+                                let phase of candidatureDetail.phases;
                                 let phaseIndex = index
                             "
                         >
                             <div class="mb-8">
                                 <!-- phases -->
-
                                 <div
                                     class="flex items-center justify-between mb-4 w-full"
                                 >
@@ -127,7 +150,9 @@
                                             [ngClass]="{
                                                 'bg-blue-500':
                                                     phase.status ===
-                                                    'in-progress',
+                                                        'in_progress' ||
+                                                    phase.status ===
+                                                        'in-progress',
                                                 'bg-green-500':
                                                     phase.status ===
                                                     'completed',
@@ -139,16 +164,25 @@
                                             {{ phaseIndex + 1 }}
                                         </div>
                                         <h3 class="text-lg font-semibold">
-                                            {{ phase.name }}
+                                            {{ phase.phaseName }}
                                         </h3>
                                     </div>
 
                                     <!-- status (right-aligned) -->
                                     <div
-                                        *ngIf="phase.status === 'in-progress'"
-                                        class="bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs"
+                                        [ngClass]="{
+                                            'bg-blue-100 text-blue-800':
+                                                phase.status ===
+                                                    'in_progress' ||
+                                                phase.status === 'in-progress',
+                                            'bg-green-100 text-green-800':
+                                                phase.status === 'completed',
+                                            'bg-gray-100 text-gray-800':
+                                                phase.status === 'pending'
+                                        }"
+                                        class="px-2 py-1 rounded text-xs"
                                     >
-                                        In Progress
+                                        {{ phase.status }}
                                     </div>
                                 </div>
 
@@ -160,7 +194,10 @@
                                     class="ml-11 bg-white rounded-lg border-l-8 border border-blue-500 p-5"
                                 >
                                     <div
-                                        *ngFor="let step of phase.steps"
+                                        *ngFor="
+                                            let step of phase.steps;
+                                            let i = index
+                                        "
                                         class="border-l-2 border-gray-300 pl-6 pb-6 relative"
                                     >
                                         <div class="absolute -left-2 top-0">
@@ -168,7 +205,9 @@
                                                 [ngClass]="{
                                                     'bg-blue-500':
                                                         step.status ===
-                                                        'in-progress',
+                                                            'in_progress' ||
+                                                        step.status ===
+                                                            'in-progress',
                                                     'bg-green-500':
                                                         step.status ===
                                                         'completed',
@@ -184,24 +223,33 @@
                                         >
                                             <!-- Step number and name (left-aligned) -->
                                             <h4 class="font-medium">
-                                                STEP {{ step.id }} :
-                                                {{ step.name }}
+                                                STEP {{ i + 1 }} :
+                                                {{ step.stepName }}
                                             </h4>
 
                                             <!-- Status (right-aligned) -->
                                             <div
-                                                *ngIf="
-                                                    step.status ===
-                                                    'in-progress'
-                                                "
-                                                class="bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs"
+                                                [ngClass]="{
+                                                    'bg-blue-100 text-blue-800':
+                                                        phase.status ===
+                                                            'in_progress' ||
+                                                        phase.status ===
+                                                            'in-progress',
+                                                    'bg-green-100 text-green-800':
+                                                        phase.status ===
+                                                        'completed',
+                                                    'bg-gray-100 text-gray-800':
+                                                        phase.status ===
+                                                        'pending'
+                                                }"
+                                                class="px-2 py-1 rounded text-xs"
                                             >
-                                                Application Under Study
+                                                {{ step.status }}
                                             </div>
                                         </div>
 
                                         <p class="text-gray-600 text-sm">
-                                            {{ step.description }}
+                                            {{ step.stepName }} description
                                         </p>
                                         <div
                                             *ngIf="step.status === 'completed'"
@@ -221,58 +269,61 @@
                     </div>
                 </mat-tab>
 
-                <!-- Documents Tab -->
+                <!-- Tab 2: Documents  -->
                 <mat-tab label="Documents">
                     <div class="p-4">
-                        <h2
-                            class="ttext-lg font-semibold text-xkorin-blue mb-4"
-                        >
+                        <h2 class="text-lg font-semibold text-xkorin-blue mb-4">
                             Application documents
                         </h2>
                         <div class="space-y-4">
-                            <div
-                                *ngFor="let doc of applicationDetails.documents"
-                                class="flex justify-between items-center p-3 border rounded-lg"
-                            >
-                                <div class="flex items-center">
-                                    <mat-icon class="text-gray-500 mr-3"
-                                        >description</mat-icon
-                                    >
-                                    <div>
-                                        <p class="font-medium">
-                                            {{ doc.name }}
-                                        </p>
-                                        <p class="text-xs text-gray-500">
-                                            {{ doc.date }}
-                                        </p>
+                            <!-- Application -->
+                            <div class="space-y-4">
+                                <div
+                                    class="flex justify-between items-center p-3 border rounded-lg"
+                                >
+                                    <div class="flex items-center">
+                                        <mat-icon class="text-gray-500 mr-3"
+                                            >description</mat-icon
+                                        >
+                                        <div>
+                                            <p class="font-medium">
+                                                Candidature
+                                            </p>
+                                            <p class="text-xs text-gray-500">
+                                                ???
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div class="flex space-x-2">
+                                        <button
+                                            mat-stroked-button
+                                            color="primary"
+                                            (click)="downloadDocument(doc.url)"
+                                        >
+                                            <mat-icon class="text-gray-500"
+                                                >visibility</mat-icon
+                                            >
+                                            View
+                                        </button>
                                     </div>
                                 </div>
-                                <div class="flex space-x-2">
-                                    <button
-                                        mat-icon-button
-                                        (click)="viewDocument(doc.name)"
-                                    >
-                                        <mat-icon class="text-gray-500"
-                                            >visibility</mat-icon
-                                        >
-                                    </button>
-                                    <button
-                                        mat-stroked-button
-                                        color="primary"
-                                        (click)="downloadDocument(doc.name)"
-                                    >
-                                        <mat-icon class="text-sm mr-1"
-                                            >download</mat-icon
-                                        >
-                                        Download
-                                    </button>
-                                </div>
+                            </div>
+                            <div
+                                *ngIf="
+                                    !candidatureDetail.programDetail
+                                        ?.documents ||
+                                    candidatureDetail.programDetail.documents
+                                        .length === 0
+                                "
+                                class="text-center p-4"
+                            >
+                                No documents available
                             </div>
                         </div>
                     </div>
                 </mat-tab>
 
-                <!-- Program Information Tab -->
+                <!--Tab 3: Program Information  -->
                 <mat-tab label="Program Informations">
                     <div class="p-4">
                         <!-- Program description -->
@@ -286,7 +337,13 @@
                                 Program description
                             </h2>
                             <p class="text-gray-600">
-                                {{ applicationDetails.programDescription }}
+                                {{
+                                    candidatureDetail.programDetail
+                                        ?.description ||
+                                        candidatureDetail.program
+                                            ?.description ||
+                                        "No description available"
+                                }}
                             </p>
                         </div>
 
@@ -301,7 +358,13 @@
                                 General Objective
                             </h2>
                             <p class="text-gray-600">
-                                {{ applicationDetails.generalObjective }}
+                                {{
+                                    candidatureDetail.programDetail
+                                        ?.generalObjective ||
+                                        candidatureDetail.program
+                                            ?.generalObjectives ||
+                                        "No general objective available"
+                                }}
                             </p>
                         </div>
 
@@ -315,25 +378,56 @@
                                 >
                                 Specific Objective
                             </h2>
-                            <ul class="space-y-2">
-                                <li
-                                    *ngFor="
-                                        let objective of applicationDetails.specificObjectives
-                                    "
-                                    class="flex items-start gap-2"
-                                >
-                                    <mat-icon class="text-xkorin-blue text-base"
-                                        >check</mat-icon
+                            <div
+                                *ngIf="
+                                    candidatureDetail.programDetail
+                                        ?.specificObjectives &&
+                                    candidatureDetail.programDetail
+                                        .specificObjectives.length > 0
+                                "
+                            >
+                                <ul class="space-y-2">
+                                    <li
+                                        *ngFor="
+                                            let objective of candidatureDetail
+                                                .programDetail
+                                                .specificObjectives
+                                        "
+                                        class="flex items-start gap-2"
                                     >
-                                    <span class="text-gray-600">{{
-                                        objective
-                                    }}</span>
-                                </li>
-                            </ul>
+                                        <mat-icon
+                                            class="text-xkorin-blue text-base"
+                                            >check</mat-icon
+                                        >
+                                        <span class="text-gray-600">{{
+                                            objective
+                                        }}</span>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div
+                                *ngIf="
+                                    !candidatureDetail.programDetail
+                                        ?.specificObjectives ||
+                                    candidatureDetail.programDetail
+                                        .specificObjectives.length === 0
+                                "
+                            >
+                                <p class="text-gray-600">
+                                    {{
+                                        candidatureDetail.program
+                                            ?.specificObjectives ||
+                                            "No specific objectives available"
+                                    }}
+                                </p>
+                            </div>
                         </div>
 
                         <!-- Sector of activity concerned -->
-                        <div class="mb-8">
+                        <div
+                            *ngIf="candidatureDetail.programDetail?.sectors"
+                            class="mb-8"
+                        >
                             <h2
                                 class="flex items-center gap-2 text-lg font-semibold text-xkorin-blue mb-4"
                             >
@@ -345,7 +439,8 @@
                             <div class="flex flex-wrap gap-2">
                                 <div
                                     *ngFor="
-                                        let sector of applicationDetails.sectors
+                                        let sector of candidatureDetail
+                                            .programDetail.sectors
                                     "
                                     class="px-3 py-1 rounded-md text-sm"
                                     [style.background-color]="'#E8F5E9'"
@@ -354,11 +449,21 @@
                                     {{ sector }}
                                 </div>
                             </div>
+                            <div
+                                *ngIf="
+                                    !candidatureDetail.programDetail.sectors ||
+                                    candidatureDetail.programDetail.sectors
+                                        .length === 0
+                                "
+                                class="text-gray-600"
+                            >
+                                No sectors available
+                            </div>
                         </div>
                     </div>
                 </mat-tab>
 
-                <!-- Program Criteria Tab -->
+                <!-- Tab 4: Program Criteria  -->
                 <mat-tab label="Program Criteria">
                     <div class="p-4 w-full">
                         <!-- Eligibility Criteria -->
@@ -375,7 +480,9 @@
                                 <ul class="space-y-2 w-full">
                                     <li
                                         *ngFor="
-                                            let criterion of applicationDetails.eligibilityCriteria
+                                            let criterion of candidatureDetail
+                                                .programDetail
+                                                .eligibilityCriteria
                                         "
                                         class="flex items-start gap-2 w-full"
                                     >
@@ -392,10 +499,23 @@
                                         <span
                                             class="text-gray-600 flex-1 w-full"
                                         >
-                                            {{ criterion.description }}
+                                            {{ criterion.name }}:{{
+                                                criterion.description
+                                            }}
                                         </span>
                                     </li>
                                 </ul>
+                                <div
+                                    *ngIf="
+                                        !candidatureDetail.programDetail
+                                            ?.eligibilityCriteria ||
+                                        candidatureDetail.programDetail
+                                            .eligibilityCriteria.length === 0
+                                    "
+                                    class="text-gray-600"
+                                >
+                                    No eligibility criteria available
+                                </div>
                             </div>
                         </div>
 
@@ -410,10 +530,20 @@
                                 Evaluation Criteria (Selection phase)
                             </h2>
                             <div class="w-full">
-                                <ul class="space-y-2 w-full">
+                                <ul
+                                    *ngIf="
+                                        candidatureDetail.programDetail
+                                            ?.evaluationCriteria &&
+                                        candidatureDetail.programDetail
+                                            .evaluationCriteria.length > 0
+                                    "
+                                    class="space-y-2 w-full"
+                                >
                                     <li
                                         *ngFor="
-                                            let criterion of applicationDetails.evaluationCriteria
+                                            let criterion of candidatureDetail
+                                                .programDetail
+                                                .assessmentCriteria
                                         "
                                         class="flex items-start gap-2 w-full"
                                     >
@@ -428,6 +558,17 @@
                                         </span>
                                     </li>
                                 </ul>
+                                <div
+                                    *ngIf="
+                                        !candidatureDetail.programDetail
+                                            ?.evaluationCriteria ||
+                                        candidatureDetail.programDetail
+                                            .evaluationCriteria.length === 0
+                                    "
+                                    class="text-gray-600"
+                                >
+                                    No evaluation criteria available
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -436,7 +577,7 @@
         </div>
 
         <!-- Key Information Sidebar (1/4 width) -->
-        <div class="w-full lg:w-1/4">
+        <div class="w-full lg:w-1/4 mt-4 md:mt-0">
             <div
                 class="bg-white rounded-xl shadow-md border border-gray-100 p-6 sticky top-6"
             >
@@ -458,8 +599,8 @@
                             </p>
                             <p class="font-medium">
                                 {{
-                                    applicationDetails.keyInformation
-                                        .submissionDate
+                                    candidatureDetail.programDetail
+                                        ?.submissionDate || "N/A"
                                 }}
                             </p>
                         </div>
@@ -472,8 +613,8 @@
                             <p class="text-sm text-gray-500">Closing Date:</p>
                             <p class="font-medium">
                                 {{
-                                    applicationDetails.keyInformation
-                                        .closingDate
+                                    candidatureDetail.programDetail
+                                        ?.closingDate || "N/A"
                                 }}
                             </p>
                         </div>
@@ -486,8 +627,8 @@
                             <p class="text-sm text-gray-500">Requested:</p>
                             <p class="font-medium">
                                 {{
-                                    applicationDetails.keyInformation
-                                        .supportRequested
+                                    candidatureDetail.project?.financingNeeds ||
+                                        "N/A"
                                 }}
                             </p>
                         </div>
@@ -502,8 +643,8 @@
                             </p>
                             <p class="font-medium">
                                 {{
-                                    applicationDetails.keyInformation
-                                        .participantsSought
+                                    candidatureDetail.programDetail?.program
+                                        ?.numberOfParticipants || "N/A"
                                 }}
                             </p>
                         </div>
@@ -518,8 +659,8 @@
                             </p>
                             <p class="font-medium">
                                 {{
-                                    applicationDetails.keyInformation
-                                        .programDuration
+                                    candidatureDetail.programDetail?.duration ||
+                                        "N/A"
                                 }}
                             </p>
                         </div>
@@ -537,16 +678,55 @@
                             >
                             Program Managers
                         </h3>
-                        <div
-                            *ngFor="
-                                let manager of applicationDetails.programManagers
-                            "
-                            class="bg-gray-50 p-3 rounded-lg flex items-center gap-2"
-                        >
-                            <p class="text-sm text-gray-500 mb-0">
-                                {{ manager.role }}:
-                            </p>
-                            <p class="font-medium mb-0">{{ manager.name }}</p>
+
+                        <div class="bg-gray-50 p-3 rounded-lg">
+                            <div class="flex flex-col">
+                                <div
+                                    *ngIf="
+                                        candidatureDetail.programDetail?.program
+                                            ?.projectManagerName
+                                    "
+                                    class="flex items-center gap-2 mb-2"
+                                >
+                                    <p class="text-sm text-gray-500 mb-0">
+                                        Project Manager:
+                                    </p>
+                                    <p class="font-medium mb-0">
+                                        {{
+                                            candidatureDetail.programDetail
+                                                .program.projectManagerName
+                                        }}
+                                    </p>
+                                </div>
+                                <div
+                                    *ngIf="
+                                        candidatureDetail.programDetail?.program
+                                            ?.coordinatorName
+                                    "
+                                    class="flex items-center gap-2"
+                                >
+                                    <p class="text-sm text-gray-500 mb-0">
+                                        Coordinator:
+                                    </p>
+                                    <p class="font-medium mb-0">
+                                        {{
+                                            candidatureDetail.programDetail
+                                                .program.coordinatorName
+                                        }}
+                                    </p>
+                                </div>
+                                <div
+                                    *ngIf="
+                                        !candidatureDetail.programDetail
+                                            ?.program?.projectManagerName &&
+                                        !candidatureDetail.programDetail
+                                            ?.program?.coordinatorName
+                                    "
+                                    class="text-gray-600"
+                                >
+                                    No program managers available
+                                </div>
+                            </div>
                         </div>
                     </div>
 
