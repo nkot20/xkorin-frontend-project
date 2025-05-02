@@ -1,166 +1,161 @@
 <!-- Ariane (breadcrumb) -->
 <div class="breadcrumb">
-  <a href="/dashboard">Dashboard</a> &gt; <a href="/programs/list">Programs List</a> &gt; <span>Program Details - PDLM</span>
-</div>
-
-<!-- Header of program -->
-<div class="program-header">
-  <div class="program-logo">
-    <img [src]="programDetails.institution.customization.logo" 
-       alt="Institution logo"
-       *ngIf="programDetails.institution.customization.logo">
+    <a href="/dashboard">Dashboard</a> &gt; <a href="/programs/list">Programs List</a> &gt; <span>Program Details - PDLM</span>
   </div>
-  <div class="program-title">
-    <h1>{{ programDetails.program.name }}</h1>
-  </div>
-    <div class="program-badge">
-      <span class="badge">IDB</span>
+  
+  <!-- Header of program -->
+  <div class="program-header">
+    <div class="program-logo">
+      <img [src]="programDetails.institution.customization.logo" 
+         alt="Logo de l'institution"
+         *ngIf="programDetails.institution.customization.logo">
     </div>
-</div>
-
-<!-- Layout principal -->
-<div class="participants-container">
-  <!-- Navigation tabs -->
-  <div class="tabs-container">
-    <div class="nav-tabs">
-      <div class="tab" (click)="navigateToTab('general')">General Informations</div>
-      <div class="tab" (click)="navigateToTab('statistics')">Statistics</div>
-      <div class="tab active" (click)="navigateToTab('participants')">Participants</div>
+    <div class="program-title">
+      <h1>{{ programDetails.program.name }}</h1>
     </div>
-  </div>
-
-  <div class="content-container">
-    <!-- Search and filters section -->
-    <div class="participants-controls">
-      <div class="search-filters">
-        <div class="search-container">
-          <input type="text" placeholder="Search Programs..." class="search-input" (input)="onSearch($event)">
-        </div>
-        <div class="status-filter">
-          <select class="status-dropdown" (change)="onStatusChange($event)">
-            <option value="">Status</option>
-            <option value="Active">Active</option>
-            <option value="Pending">Pending</option>
-            <option value="Completed">Completed</option>
-            <option value="Inactive">Inactive</option>
-          </select>
-        </div>
+      <div class="program-badge">
+        <span class="badge">IDB</span>
       </div>
-
-      <div class="action-buttons">
-        <button class="add-participant-btn" (click)="openAddParticipantModal()">
-          <span class="plus-icon">+</span> Add an participant
-        </button>
-        <app-add-participant-modal 
-          [isOpen]="showAddParticipantModal"
-          (close)="closeAddParticipantModal()"
-          (submitForm)="handleParticipantSubmit($event)">
-        </app-add-participant-modal>
-
-        <button class="import-list-btn" (click)="openUploadParticipantsModal()">
-          <span class="import-icon"></span> Import list
-        </button>
-        <app-upload-participants-list-modal
-        [isOpen]="showUploadParticipantsModal"
-        [programId]="programId"
-        (close)="closeUploadParticipantsModal()"
-        (submitForm)="handleUploadParticipantsSubmit($event)">
-        </app-upload-participants-list-modal>
-        <button class="refresh-btn" (click)="refreshParticipants()" title="Refresh">
-          <span class="refresh-icon"></span>
-        </button>
+  </div>
+  
+  <!-- Layout principal -->
+  <div class="participants-container">
+    <!-- Navigation tabs -->
+    <div class="tabs-container">
+      <div class="nav-tabs">
+        <div class="tab" (click)="navigateToTab('general')">General Informations</div>
+        <div class="tab" (click)="navigateToTab('statistics')">Statistics</div>
+        <div class="tab active" (click)="navigateToTab('participants')">Participants</div>
       </div>
     </div>
+  
+    <div class="content-container">
+      <!-- Search and filters section -->
+      <div class="participants-controls">
+        <div class="search-filters">
+          <div class="search-container">
+            <input type="text" placeholder="Search Programs..." class="search-input" (input)="onSearch($event)">
+          </div>
+          <div class="status-filter">
+            <select class="status-dropdown" (change)="onStatusChange($event)">
+              <option value="">Status</option>
+              <option value="Active">Active</option>
+              <option value="Pending">Pending</option>
+              <option value="Completed">Completed</option>
+              <option value="Inactive">Inactive</option>
+            </select>
+          </div>
+        </div>
+  
+        <div class="action-buttons">
+          <button class="add-participant-btn" (click)="openAddParticipantModal()">
+            <span class="plus-icon">+</span> Add an participant
+          </button>
+          <app-add-participant-modal 
+            [isOpen]="showAddParticipantModal"
+            (close)="closeAddParticipantModal()"
+            (submitForm)="handleParticipantSubmit($event)">
+          </app-add-participant-modal>
 
-    <!-- Total count -->
-    <div class="total-container">
-      <span class="total-label">TOATAL : {{ totalParticipants }}</span>
-    </div>
-
-    <!-- Stat of the load -->
-    <div class="loading-container" *ngIf="isLoading">
-      <div class="loading-spinner"></div>
-      <span>Loading of participants...</span>
-    </div>
-
-    <!-- Message error -->
-    <div class="error-message" *ngIf="errorMessage">
-      <span>{{ errorMessage }}</span>
-      <button (click)="refreshParticipants()">Retry</button>
-    </div>
-
-    <!-- Participants table -->
-    <div class="participants-table" *ngIf="!isLoading && !errorMessage">
-      <table>
-        <thead>
-          <tr>
-            <th class="checkbox-col">
-              <input type="checkbox" [checked]="allChecked" (change)="toggleAllChecks($event)">
-            </th>
-            <th>NAME</th>
-            <th>EMAIL</th>
-            <th>PHONE</th>
-            <th>COMPANY</th>
-            <th>PROMOTER</th>
-            <th>CODE</th>
-            <th>STATUS</th>
-            <th>ACTION</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let participant of filteredParticipants">
-            <td class="checkbox-col">
-              <input type="checkbox" [checked]="participant.checked" (change)="toggleParticipantCheck(participant.id, $event)">
-            </td>
-            <td>{{ participant.name }}</td>
-            <td>{{ participant.email }}</td>
-            <td>{{ participant.phone }}</td>
-            <td>{{ participant.company }}</td>
-            <td>{{ participant.promoter }}</td>
-            <td>{{ participant.code }}</td>
-            <td>
-              <span class="px-2 py-1 text-xs font-medium rounded-full bg-green-100 text-green-800" 
-                    [class.active]="participant.status === 'Active'" 
-                    [class.inactive]="participant.status === 'Inactive'"
-                    [class.pending]="participant.status === 'Pending'"
-                    [class.completed]="participant.status === 'Completed'">
-                {{ participant.status }}
-              </span>
-            </td>
-            <td class="px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-              <div class="flex space-x-2">
-                <button (click)="viewParticipant(participant.id)" class="text-gray-500 hover:text-gray-700">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                    <path d="M10 12a2 2 0 100-4 2 2 0 000 4z" />
-                    <path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd" />
-                  </svg>
-                </button>
-                <button (click)="editParticipant(participant.id)" class="text-blue-500 hover:text-blue-700">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                    <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />
-                  </svg>
-                </button>
-                <button (click)="deleteParticipant(participant.id)" class="text-red-500 hover:text-red-700">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                    <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />
-                  </svg>
-                </button>
-              </div>
-            </td>
-          </tr>
-          <tr *ngIf="filteredParticipants.length === 0">
-            <td colspan="9" class="no-data">No participants found</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <!-- Pagination -->
-    <div class="pagination" *ngIf="!isLoading && !errorMessage && filteredParticipants.length > 0">
-      <button class="prev-page" [disabled]="currentPage === 1" (click)="changePage(currentPage - 1)">&lt;</button>
-      <button class="page-number" [class.active]="currentPage === 1" (click)="changePage(1)">1</button>
-      <button class="page-number" [class.active]="currentPage === 2" (click)="changePage(2)" *ngIf="filteredParticipants.length > itemsPerPage">2</button>
-      
+          <button class="import-list-btn" (click)="openUploadParticipantsModal()">
+            <span class="import-icon"></span> Import list
+          </button>
+          <button class="refresh-btn" (click)="refreshParticipants()" title="Refresh">
+            <span class="refresh-icon"></span>
+          </button>
+        </div>
+      </div>
+  
+      <!-- Total count -->
+      <div class="total-container">
+        <span class="total-label">TOATAL : {{ totalParticipants }}</span>
+      </div>
+  
+      <!-- Stat of the load -->
+      <div class="loading-container" *ngIf="isLoading">
+        <div class="loading-spinner"></div>
+        <span>Chargement des participants...</span>
+      </div>
+  
+      <!-- Message error -->
+      <div class="error-message" *ngIf="errorMessage">
+        <span>{{ errorMessage }}</span>
+        <button (click)="refreshParticipants()">Réessayer</button>
+      </div>
+  
+      <!-- Participants table -->
+      <div class="participants-table" *ngIf="!isLoading && !errorMessage">
+        <table>
+          <thead>
+            <tr>
+              <th class="checkbox-col">
+                <input type="checkbox" [checked]="allChecked" (change)="toggleAllChecks($event)">
+              </th>
+              <th>NAME</th>
+              <th>EMAIL</th>
+              <th>PHONE</th>
+              <th>COMPANY</th>
+              <th>PROMOTER</th>
+              <th>CODE</th>
+              <th>STATUS</th>
+              <th>ACTION</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let participant of filteredParticipants">
+              <td class="checkbox-col">
+                <input type="checkbox" [checked]="participant.checked" (change)="toggleParticipantCheck(participant.id, $event)">
+              </td>
+              <td>{{ participant.name }}</td>
+              <td>{{ participant.email }}</td>
+              <td>{{ participant.phone }}</td>
+              <td>{{ participant.company }}</td>
+              <td>{{ participant.promoter }}</td>
+              <td>{{ participant.code }}</td>
+              <td>
+                <span class="px-2 py-1 text-xs font-medium rounded-full bg-green-100 text-green-800" 
+                      [class.active]="participant.status === 'Active'" 
+                      [class.inactive]="participant.status === 'Inactive'"
+                      [class.pending]="participant.status === 'Pending'"
+                      [class.completed]="participant.status === 'Completed'">
+                  {{ participant.status }}
+                </span>
+              </td>
+              <td class="px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                <div class="flex space-x-2">
+                  <button (click)="viewParticipant(participant.id)" class="text-gray-500 hover:text-gray-700">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                      <path d="M10 12a2 2 0 100-4 2 2 0 000 4z" />
+                      <path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd" />
+                    </svg>
+                  </button>
+                  <button (click)="editParticipant(participant.id)" class="text-blue-500 hover:text-blue-700">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                      <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />
+                    </svg>
+                  </button>
+                  <button (click)="deleteParticipant(participant.id)" class="text-red-500 hover:text-red-700">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                      <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />
+                    </svg>
+                  </button>
+                </div>
+              </td>
+            </tr>
+            <tr *ngIf="filteredParticipants.length === 0">
+              <td colspan="9" class="no-data">No participants found</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+  
+      <!-- Pagination -->
+      <div class="pagination" *ngIf="!isLoading && !errorMessage && filteredParticipants.length > 0">
+        <button class="prev-page" [disabled]="currentPage === 1" (click)="changePage(currentPage - 1)">&lt;</button>
+        <button class="page-number" [class.active]="currentPage === 1" (click)="changePage(1)">1</button>
+        <button class="page-number" [class.active]="currentPage === 2" (click)="changePage(2)" *ngIf="filteredParticipants.length > itemsPerPage">2</button>
+        
+      </div>
     </div>
   </div>
-</div>
+  

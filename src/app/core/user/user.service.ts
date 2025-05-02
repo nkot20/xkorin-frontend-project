@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { User } from 'app/core/user/user.types';
-import { map, Observable, ReplaySubject, tap } from 'rxjs';
+import { catchError, map, Observable, ReplaySubject, tap, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
@@ -75,4 +75,48 @@ export class UserService {
                 })
             );
     }
+
+
+
+    /**
+         * Update the user
+         *
+         * @param userId
+         * @param datas
+         */
+    updateUser(userId: string, payload: Record<string, any>): Observable<any> {
+        const url = `${environment.api}user/update/${userId}`;
+        return this._httpClient.put(url, payload).pipe(
+            map((response: any) => {
+                console.log('User updated successfully:', response);
+                return response;
+            }),
+            catchError((error: any) => {
+                console.error('Error updating user:', error);
+                return throwError(() => new Error(error?.error?.message || 'An unexpected error occurred.'));
+            })
+        );
+    }
+
+
+        /**
+         * Update the user
+         *
+         * @param userId
+         * @param datas
+         */
+        getMe(userId: string): Observable<any> {
+            const url = `${environment.api}/user/me/${userId}`;
+            return this._httpClient.get(url).pipe(
+                map((response: any) => {
+                    console.log('User updated successfully:', response);
+                    return response;
+                }),
+                catchError((error: any) => {
+                    console.error('Error updating user:', error);
+                    return throwError(() => new Error(error?.error?.message || 'An unexpected error occurred.'));
+                })
+            );
+        }
+
 }
