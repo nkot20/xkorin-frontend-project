@@ -70,15 +70,15 @@ private initStreams(): void {
   this.error$ = this.store.select(selectProgramsError);
 }
 
-private loadPrograms(): void {
-  this.store.select(selectProgramsLoading).pipe(
-    take(1),
-    filter(loaded => !loaded),
-    tap(() => console.log('Dispatching load action'))
-  ).subscribe(() => {
-    this.store.dispatch(loadPrograms({ institutionId: this.institutionId }));
-  });
-}
+  private loadPrograms(): void {
+    this.store.select(selectProgramsLoading).pipe(
+      take(1),
+      filter(loaded => !loaded),
+      tap(() => console.log('Dispatching load action'))
+    ).subscribe(() => {
+      this.store.dispatch(loadPrograms({ institutionId: this.institutionId }));
+    });
+  }
 
   ngOnDestroy(): void {
     this._unsubscribeAll.next(null);

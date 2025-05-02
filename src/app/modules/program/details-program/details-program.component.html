@@ -18,7 +18,7 @@
     <!-- Program header -->
     <div class="program-header mx-4 bg-white rounded-lg p-6">
       <div class="badge-container">
-        <div class="application-status-badge">{{ applicationStatus }}</div>
+        <div class="application-status-badge">{{ programDetails.program.status }}</div>
       </div>
       <div class="program-header-content">
         <div class="flex justify-between items-center">
@@ -27,7 +27,7 @@
               <img src="assets/icons/shape-2.png.png" alt="Program Logo" class="w-16 h-16">
             </div>
             <div>
-              <h1 class="text-xl font-bold">{{ programName }}</h1>
+              <h1 class="text-xl font-bold">{{ programDetails.program.name }}</h1>
               <p class="text-gray-600">{{ ministry }}</p>
             </div>
             <div class="ml-4">
@@ -62,7 +62,7 @@
                   class="phase-circle flex items-center justify-center font-medium mb-2">
               {{ i + 1 }}
             </div>
-            <span class="phase-label">{{ phase }}</span>
+            <span class="phase-label">{{ phase.name }}</span>
           </div>
         </ng-container>
       </div>
@@ -88,7 +88,7 @@
                   <h3 class="text-lg font-medium">Program description</h3>
                 </div>
                 <p class="text-gray-700 text-sm pl-8">
-                  {{ programDescription }}
+                  {{ programDetails.program.description }}
                 </p>
               </div>
               
@@ -99,7 +99,7 @@
                   <h3 class="text-lg font-medium">General Objective</h3>
                 </div>
                 <p class="text-gray-700 text-sm pl-8">
-                  {{ generalObjective }}
+                  {{ programDetails.program.aim }}
                 </p>
               </div>
               
@@ -110,7 +110,7 @@
                   <h3 class="text-lg font-medium">Specific Objective</h3>
                 </div>
                 <div class="pl-8">
-                  <div *ngFor="let objective of specificObjectives" class="flex items-center mb-1">
+                  <div *ngFor="let objective of programDetails.program.specificObjectives" class="flex items-center mb-1">
                     <mat-icon class="text-blue-600 text-sm mr-2">check</mat-icon>
                     <span class="text-gray-700 text-sm">{{ objective }}</span>
                   </div>
@@ -210,9 +210,9 @@
                   <h3 class="text-lg font-medium">Eligibility Criteria (Application phase)</h3>
                 </div>
                 <div class="pl-8">
-                  <div *ngFor="let criteria of eligibilityCriteria" class="flex items-center mb-2">
+                  <div *ngFor="let criteria of programDetails.program.eligibilityCriteria" class="flex items-center mb-2">
                     <mat-icon class="text-blue-600 text-sm mr-2">check</mat-icon>
-                    <span class="text-gray-700 text-sm">{{ criteria }}</span>
+                    <span class="text-gray-700 text-sm">{{ criteria.name }}</span>
                   </div>
                 </div>
               </div>
@@ -224,9 +224,9 @@
                   <h3 class="text-lg font-medium">Evaluation Criteria (Selection phase)</h3>
                 </div>
                 <div class="pl-8">
-                  <div *ngFor="let criteria of evaluationCriteria" class="flex items-center mb-2">
+                  <div *ngFor="let criteria of programDetails.program.evaluationCriteria" class="flex items-center mb-2">
                     <mat-icon class="text-blue-600 text-sm mr-2">check</mat-icon>
-                    <span class="text-gray-700 text-sm">{{ criteria }}</span>
+                    <span class="text-gray-700 text-sm">{{ criteria.description }}</span>
                   </div>
                 </div>
               </div>
@@ -239,7 +239,8 @@
               <div class="flex justify-between items-center mb-4">
                 <div class="flex items-center">
                   <div class="relative w-64">
-                    <input type="text" placeholder="Search Programs" class="search-input">
+                    <input type="text" placeholder="Rechercher des participants" class="search-input pl-10 pr-4 py-2 border rounded-md w-full" 
+                          [(ngModel)]="searchTerm" (input)="filterParticipants()">
                     <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                       <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400" viewBox="0 0 20 20" fill="currentColor">
                         <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" />
@@ -247,12 +248,13 @@
                     </div>
                   </div>
                   
-                  <div class="relative ml-2 w-32">
-                    <select class="status-select">
-                      <option value="">Status</option>
-                      <option value="all">All</option>
-                      <option value="active">Active</option>
-                      <option value="inactive">Inactive</option>
+                  <div class="relative ml-2 w-40">
+                    <select class="status-select py-2 border rounded-md w-full" [(ngModel)]="statusFilter" (change)="filterParticipants()">
+                      <option value="">All status</option>
+                      <option value="invited">Invited</option>
+                      <option value="pending">Pending</option>
+                      <option value="registered">Registered</option>
+                      <option value="completed">Completed</option>
                     </select>
                   </div>
                 </div>
@@ -273,11 +275,11 @@
                 </div>
               </div>
               
-              <div class="mb-4 bg-gray-200 rounded-md total-count">
-                <span class="font-medium">TOATAL : 280</span>
+              <div class="mb-4 bg-gray-200 rounded-md total-count p-2">
+                <span class="font-medium">TOTAL : {{filteredParticipants.length}}</span>
               </div>
               
-              <table mat-table [dataSource]="participants" class="w-full">
+              <table mat-table [dataSource]="filteredParticipants" class="w-full">
                 <!-- Checkbox Column -->
                 <ng-container matColumnDef="select">
                   <th mat-header-cell *matHeaderCellDef>
@@ -290,28 +292,43 @@
                 
                 <!-- Name Column -->
                 <ng-container matColumnDef="name">
-                  <th mat-header-cell *matHeaderCellDef> NAME </th>
-                  <td mat-cell *matCellDef="let element"> {{element.name}} </td>
+                  <th mat-header-cell *matHeaderCellDef> NOM </th>
+                  <td mat-cell *matCellDef="let element"> {{ element.promoterName }} </td>
+                </ng-container>
+                
+                <!-- Email Column -->
+                <ng-container matColumnDef="email">
+                  <th mat-header-cell *matHeaderCellDef> EMAIL </th>
+                  <td mat-cell *matCellDef="let element"> {{ element.email }} </td>
+                </ng-container>
+                
+                <!-- Code Column -->
+                <ng-container matColumnDef="code">
+                  <th mat-header-cell *matHeaderCellDef> CODE </th>
+                  <td mat-cell *matCellDef="let element"> {{ element.code }} </td>
                 </ng-container>
                 
                 <!-- Company Column -->
                 <ng-container matColumnDef="company">
-                  <th mat-header-cell *matHeaderCellDef> COMPANY </th>
-                  <td mat-cell *matCellDef="let element"> {{element.company}} </td>
+                  <th mat-header-cell *matHeaderCellDef> ENTREPRISE </th>
+                  <td mat-cell *matCellDef="let element"> {{ element.companyName }} </td>
                 </ng-container>
                 
                 <!-- Sector Column -->
                 <ng-container matColumnDef="sector">
-                  <th mat-header-cell *matHeaderCellDef> SECTOR </th>
-                  <td mat-cell *matCellDef="let element"> {{element.sector}} </td>
+                  <th mat-header-cell *matHeaderCellDef> SECTEUR </th>
+                  <td mat-cell *matCellDef="let element"> {{ element.sector || '-' }} </td>
                 </ng-container>
                 
                 <!-- Status Column -->
                 <ng-container matColumnDef="status">
-                  <th mat-header-cell *matHeaderCellDef> STATUS </th>
+                  <th mat-header-cell *matHeaderCellDef> STATUT </th>
                   <td mat-cell *matCellDef="let element"> 
-                    <span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-medium">
-                      {{element.status}}
+                    <span [ngClass]="{'bg-green-100 text-green-700': element.status === 'invited', 
+                                      'bg-yellow-100 text-yellow-700': element.status === 'pending',
+                                      'bg-blue-100 text-blue-700': element.status === 'registered'}" 
+                          class="px-3 py-1 rounded-full text-xs font-medium">
+                      {{ element.status }}
                     </span>
                   </td>
                 </ng-container>
@@ -321,13 +338,13 @@
                   <th mat-header-cell *matHeaderCellDef> ACTION </th>
                   <td mat-cell *matCellDef="let element">
                     <div class="flex">
-                      <button mat-icon-button color="primary">
+                      <button mat-icon-button color="primary" matTooltip="Voir les détails">
                         <mat-icon>visibility</mat-icon>
                       </button>
-                      <button mat-icon-button color="accent">
+                      <button mat-icon-button color="accent" matTooltip="Modifier">
                         <mat-icon>edit</mat-icon>
                       </button>
-                      <button mat-icon-button color="warn">
+                      <button mat-icon-button color="warn" matTooltip="Supprimer">
                         <mat-icon>delete</mat-icon>
                       </button>
                     </div>
@@ -396,7 +413,7 @@
                       
                       <!-- Youth Column -->
                       <div class="chart-column">
-                        <div class="column-label">Youth (18 - 30)</div>
+                        <div class="column-label">Youth(18 - 30)</div>
                         <div class="column-bar">
                           <div class="column-fill youth" [style.height.%]="statisticsData.genderDistribution.youth"></div>
                         </div>
@@ -447,15 +464,15 @@
             <div class="space-y-2">
               <div class="flex justify-between">
                 <span class="text-sm text-gray-600">Opening Date</span>
-                <span class="text-sm font-medium">{{ keyInfo.openingDate }}</span>
+                <span class="text-sm font-medium">{{ programDetails.program.startDate }}</span>
               </div>
               <div class="flex justify-between">
                 <span class="text-sm text-gray-600">Closing Date</span>
-                <span class="text-sm font-medium">{{ keyInfo.closingDate }}</span>
+                <span class="text-sm font-medium">{{ programDetails.program.endDate }}</span>
               </div>
               <div class="flex justify-between">
                 <span class="text-sm text-gray-600">Total Amount</span>
-                <span class="text-sm font-medium">{{ keyInfo.totalAmount }}</span>
+                <span class="text-sm font-medium">{{ programDetails.program.amount }}</span>
               </div>
               <div class="flex justify-between">
                 <span class="text-sm text-gray-600">Participants Sought</span>
@@ -491,11 +508,11 @@
             <div class="space-y-2">
               <div>
                 <div class="text-xs text-gray-600">Coordinator</div>
-                <div class="text-sm font-medium">{{ programManagers.coordinator }}</div>
+                <div class="text-sm font-medium">{{ programDetails.program.coordinatorName }}</div>
               </div>
               <div>
                 <div class="text-xs text-gray-600">Project Manager</div>
-                <div class="text-sm font-medium">{{ programManagers.projectManager }}</div>
+                <div class="text-sm font-medium">{{ programDetails.program.projectManagerName }}</div>
               </div>
             </div>
           </div>
