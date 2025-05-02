@@ -1,0 +1,824 @@
+// Make mat-tabs underline more prominent
+::ng-deep .mat-mdc-tab-header {
+    border-bottom: 1px solid #e5e7eb;
+  }
+  
+  ::ng-deep .mat-mdc-tab:not(.mat-mdc-tab-disabled).mdc-tab--active .mdc-tab__text-label {
+    color: #4f46e5 !important;
+    font-weight: 500;
+  }
+  
+  ::ng-deep .mat-mdc-tab-header .mat-mdc-tab-list .mat-mdc-tab-labels {
+    background-color: white;
+  }
+  
+  ::ng-deep .mat-mdc-tab:not(.mat-mdc-tab-disabled) .mdc-tab-indicator__content--underline {
+    border-color: #4f46e5 !important;
+    border-width: 2px !important;
+  }
+  
+  // Make mat tab labels more compact
+  ::ng-deep .mat-mdc-tab {
+    min-width: auto !important;
+    padding: 0 20px !important;
+    height: 48px !important;
+  }
+  
+  // Green button styling
+  ::ng-deep .mat-mdc-raised-button.mat-primary {
+    background-color: #16a34a !important;
+  }
+  
+  // Table styling
+  ::ng-deep .mat-mdc-table {
+    box-shadow: none !important;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  
+  ::ng-deep .mat-mdc-header-row {
+    background-color: #f3f4f6;
+  }
+  
+  ::ng-deep .mat-mdc-header-cell {
+    color: #6b7280 !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+  }
+  
+  ::ng-deep .mat-mdc-cell {
+    font-size: 13px !important;
+  }
+  
+  // Progress tracker line
+  .progress-line-container {
+    position: absolute;
+    width: 100%;
+    top: 22px;
+    left: 0;
+    z-index: 0;
+  }
+  
+  .progress-line {
+    height: 4px;
+    background-color: #e5e7eb;
+    position: relative;
+    width: 92%;
+    margin: 0 auto;
+  }
+  
+  .progress-line-fill {
+    height: 100%;
+    background-color: #4871ff;
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+  
+  // Form field styling
+  ::ng-deep .mat-mdc-form-field-subscript-wrapper {
+    display: none;
+  }
+  
+  ::ng-deep .mat-mdc-form-field {
+    margin-bottom: 0 !important;
+  }
+  
+  // Pagination styling
+  ::ng-deep .mat-mdc-paginator {
+    background-color: transparent !important;
+    border-top: 1px solid #e5e7eb;
+  }
+  
+  // Progress indicator for active step
+  .active-progress::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 15px;
+    height: 2px;
+    background-color: #3b82f6;
+    z-index: -1;
+    width: 50%;
+  }
+
+  //Main Area for load data
+  .main-area {
+    max-width: 1555px;
+    margin: 0 auto;
+    padding-bottom: 2rem;
+    margin-top: 1rem;
+  }
+
+  .program-header {
+    position: relative;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    margin-bottom: 0;
+    padding: 20px 24px;
+    padding-top: 30px;
+  }
+  
+  .badge-container {
+    position: absolute;
+    top: 0;
+    right: 20px;
+    transform: translateY(-50%);
+    z-index: 20;
+  }
+  
+  .application-status-badge {
+    background-color: #fff2e5;
+    color: #dd6b20;
+    border-radius: 30px;
+    padding: 8px 20px;
+    font-size: 14px;
+    font-weight: 500;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  }
+  
+  .header-buttons-container {
+    display: flex;
+    align-items: center;
+  }
+  
+  .modify-button {
+    background-color: white;
+    border: 1.5px solid #345efd;
+    color: #345efd;
+    border-radius: 8px;
+    padding: 10px 30px;
+    font-size: 14px;
+    font-weight: 500;
+    margin-right: 12px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    min-width: 120px;
+    text-align: center;
+    
+    &:hover {
+      background-color: rgba(52, 94, 253, 0.05);
+    }
+  }
+  
+  .download-button {
+    background-color: #07b254;
+    border: none;
+    color: white;
+    border-radius: 8px;
+    padding: 10px 30px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    min-width: 120px;
+    text-align: center;
+    
+    &:hover {
+      background-color: #069a49;
+    }
+  }
+  
+  .progress-tracker {
+    margin-top: 0;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+    padding-top: 24px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  }
+  
+  .steps-container {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+    margin: 0 auto;
+  }
+  
+  .step-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    z-index: 10;
+    width: 130px;
+    position: relative;
+  }
+  
+  .progress-bar {
+    position: absolute;
+    width: 85%;
+    height: 2px;
+    background-color: #e5e7eb;
+    z-index: 0;
+    top: 23px;
+    left: 7.5%;
+  }
+  
+  .phase-circle {
+    width: 46px;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-weight: 600;
+    font-size: 16px;
+    
+    &.bg-blue-500 {
+      background-color: #4871ff;
+    }
+    
+    &.bg-gray-200 {
+      background-color: #e9ecef;
+    }
+  }
+  
+  .phase-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: #666;
+    margin-top: 8px;
+    max-width: 120px;
+    text-align: center;
+    text-transform: uppercase;
+    line-height: 1.3;
+  }
+  
+  .separation-line {
+    height: 1px;
+    background-color: #D8D8D8;
+    margin-bottom: 0;
+  }
+
+  .separator-line-container {
+    position: relative;
+    height: 1px;
+    margin: 0;
+    padding: 0;
+  }
+  
+  .separator-line {
+    width: 100%;
+    height: 1px;
+    position: relative;
+    border-top: 1px solid #D8D8D8;
+    transform: rotate(-0.04deg);
+  }
+
+  .status-badge-container {
+    display: none;
+  }
+
+  .application-status {
+    background-color: #ffedd5;
+    color: #c2410c;
+    padding: 6px 16px;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    display: inline-block;
+  }
+
+  /* Styles pour le composant de détails du programme */
+
+  /* Assurer que le conteneur principal couvre tout l'écran */
+  .full-screen {
+    min-height: 100vh;
+    height: 100%;
+    width: 100%;
+    background-color: #f0f4f8; /* Couleur de fond légèrement bleutée */
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* Styles pour les boutons */
+  .modify-btn {
+    border: 1px solid #3b82f6;
+    color: #3b82f6;
+  }
+
+  .modify-btn:hover {
+    background-color: rgba(59, 130, 246, 0.05);
+  }
+
+  .download-btn {
+    background-color: #059669;
+    color: white;
+  }
+
+  .download-btn:hover {
+    background-color: #047857;
+  }
+
+  /* Assurer que la zone principale s'étend correctement */
+  .main-area {
+    display: flex;
+    min-height: calc(100vh - 250px); /* Soustraire l'espace pour l'en-tête, etc. */
+    padding-bottom: 2rem;
+  }
+
+  /* Style pour les onglets actifs */
+  ::ng-deep .mat-tab-label-active {
+    color: #3b82f6 !important;
+    font-weight: 500;
+  }
+
+  /* Style pour les barres de progression */
+  .progress-bar-blue {
+    background-color: #3b82f6;
+  }
+
+  /* Style pour les cartes d'information */
+  .info-card {
+    border-radius: 0.5rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  }
+
+  /* Style pour les textes en étiquette */
+  .status-badge {
+    border-radius: 9999px;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+
+  .status-badge-green {
+    background-color: #dcfce7;
+    color: #15803d;
+  }
+
+  .status-badge-blue {
+    background-color: #dbeafe;
+    color: #1d4ed8;
+  }
+
+  .status-badge-orange {
+    background-color: #ffedd5;
+    color: #c2410c;
+  }
+
+  /* Style pour les graphiques */
+  .chart-container {
+    background-color: #f8fafc;
+    border-radius: 0.5rem;
+    padding: 1rem;
+  }
+
+  /* Style pour assurer une bonne présentation sur les petits écrans */
+  @media (max-width: 768px) {
+    .main-area {
+      flex-direction: column;
+    }
+    
+    .sidebar {
+      width: 100%;
+      margin-top: 1rem;
+    }
+  }
+
+  /* Style pour les indicateurs clés */
+  .key-indicator {
+    background-color: #f1f5f9;
+    border-radius: 0.375rem;
+    padding: 0.5rem;
+    text-align: center;
+  }
+
+  .key-indicator-value {
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+
+  .key-indicator-label {
+    font-size: 0.75rem;
+    color: #64748b;
+  }
+
+  /* Styles généraux pour le composant details-program */
+  :host {
+    display: block;
+    width: 100%;
+  }
+
+  .full-screen-container {
+    min-height: 100vh;
+    width: 100%;
+    background-color: #f9fafb;
+    position: relative;
+    overflow-y: visible;
+  }
+
+  // Style spécifique pour les participants
+  .participants-section {
+    .search-input {
+      border: 1px solid #d1d5db;
+      border-radius: 0.375rem;
+      padding: 0.5rem 0.75rem;
+      padding-left: 2.5rem;
+      width: 100%;
+      font-size: 0.875rem;
+      
+      &:focus {
+        outline: none;
+        border-color: #4f46e5;
+        box-shadow: 0 0 0 1px rgba(79, 70, 229, 0.2);
+      }
+    }
+    
+    .status-select {
+      border: 1px solid #d1d5db;
+      border-radius: 0.375rem;
+      padding: 0.5rem 0.75rem;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%236b7280'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+      background-position: right 0.5rem center;
+      background-repeat: no-repeat;
+      background-size: 1.25rem;
+      padding-right: 2.5rem;
+      
+      &:focus {
+        outline: none;
+        border-color: #4f46e5;
+        box-shadow: 0 0 0 1px rgba(79, 70, 229, 0.2);
+      }
+    }
+    
+    .add-participant-btn {
+      background-color: #22c55e;
+      color: white;
+      border-radius: 0.375rem;
+      padding: 0.5rem 1rem;
+      display: flex;
+      align-items: center;
+      font-weight: 500;
+      
+      &:hover {
+        background-color: #16a34a;
+      }
+      
+      svg {
+        margin-right: 0.5rem;
+        width: 1.25rem;
+        height: 1.25rem;
+      }
+    }
+    
+    .import-list-btn {
+      border: 1px solid #d1d5db;
+      border-radius: 0.375rem;
+      padding: 0.5rem 1rem;
+      display: flex;
+      align-items: center;
+      background-color: white;
+      
+      &:hover {
+        background-color: #f9fafb;
+      }
+      
+      svg {
+        margin-right: 0.5rem;
+        width: 1.25rem;
+        height: 1.25rem;
+        color: #4f46e5;
+      }
+    }
+    
+    .total-count {
+      background-color: #e5e7eb;
+      border-radius: 10px;
+      padding: 0;
+      font-weight: 500;
+      width: 212.98675537109375px;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      margin-left: 0;
+      
+      /* 
+      Note: Les positions absolues (top: 785px, left: 362px) ne sont pas appliquées ici
+      car elles perturberaient le layout responsive. Ces valeurs sont probablement
+      relatives à un design figma ou XD et devraient être adaptées au layout actuel.
+      */
+    }
+  }
+
+  // Style pour les secteurs d'activités
+  .sector-item {
+    width: 181px;
+    height: 39px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #f3f4f6 !important;
+    margin-bottom: 8px;
+  }
+
+  // Style pour les graphiques de distribution
+  .distribution-chart {
+    background-color: #f0f7ff;
+    border-radius: 16px;
+    padding: 20px;
+    
+    .chart-title {
+      color: #4338ca;
+      font-size: 18px;
+      font-weight: 500;
+      margin-bottom: 20px;
+    }
+    
+    .chart-container {
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-end;
+      height: 220px;
+    }
+    
+    .chart-column {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100px;
+    }
+    
+    .column-label {
+      font-size: 16px;
+      margin-bottom: 12px;
+      font-weight: 500;
+    }
+    
+    .column-bar {
+      width: 70px;
+      height: 140px;
+      background-color: #e5e7eb;
+      border-radius: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .column-fill {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      border-radius: 8px;
+      
+      &.men {
+        background-color: #4287f5;
+      }
+      
+      &.women {
+        background-color: #ff49b8;
+      }
+      
+      &.youth {
+        background-color: #ffa64d;
+      }
+    }
+    
+    .column-value {
+      font-size: 18px;
+      font-weight: 600;
+      margin-top: 10px;
+    }
+  }
+
+  // Styles pour la section des phases
+  .phases-container {
+    background-color: white;
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  }
+
+  .phase-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+
+  .phase-circle:not(.step-item .phase-circle) {
+    display: none;
+  }
+
+  .phase-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: #4d4d4d;
+    margin-top: 8px;
+    max-width: 120px;
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  // Badge de statut de phase
+  .phase-status-badge {
+    background-color: #e1eaff;
+    color: #345efd;
+    border-radius: 20px;
+    padding: 6px 16px;
+    font-size: 12px;
+    font-weight: 500;
+    margin-top: 16px;
+  }
+
+  .phase-status {
+    background-color: #e5edff;
+    color: #4338ca;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .step-container {
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    margin-bottom: 16px;
+    position: relative;
+  }
+
+  .step-header {
+    display: flex;
+    align-items: center;
+    padding: 16px;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  .step-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background-color: #4287f5;
+    margin-right: 12px;
+    flex-shrink: 0;
+  }
+
+  .step-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: #374151;
+    flex-grow: 1;
+  }
+
+  .step-status {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 500;
+    
+    &.no-start {
+      background-color: #fef3c7;
+      color: #92400e;
+    }
+    
+    &.locked {
+      background-color: #fee2e2;
+      color: #b91c1c;
+    }
+    
+    &.completed {
+      background-color: #d1fae5;
+      color: #065f46;
+    }
+  }
+
+  .step-content {
+    padding: 16px 16px 16px 40px;
+    color: #6b7280;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .step-action {
+    padding: 0 16px 16px 40px;
+  }
+
+  .apply-btn {
+    background-color: #22c55e;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    
+    &:hover {
+      background-color: #16a34a;
+    }
+  }
+
+  // Styles pour le header du programme
+  .program-header-content {
+    position: relative;
+    padding: 0;
+  }
+
+  // Logo du programme
+  .program-logo {
+    width: 62px;
+    height: 62px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    overflow: hidden;
+    background-color: transparent;
+  }
+
+  // Badge PFA
+  .pfa-badge {
+    background-color: #e1e9ff;
+    color: #345efd;
+    border-radius: 20px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  // Conteneur pour le badge de statut
+  .application-status-container {
+    display: none;
+  }
+
+  // Badge de statut d'application
+  .application-status-badge {
+    background-color: #ffedd5;
+    color: #c2410c;
+    border-radius: 20px;
+    padding: 6px 16px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  // Boutons du header
+  .modify-button {
+    background-color: white;
+    border: 1.5px solid #345efd;
+    color: #345efd;
+    border-radius: 8px;
+    padding: 8px 30px;
+    font-size: 14px;
+    font-weight: 500;
+    margin-right: 12px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    
+    &:hover {
+      background-color: rgba(52, 94, 253, 0.05);
+    }
+  }
+
+  .download-button {
+    background-color: #07b254;
+    border: none;
+    color: white;
+    border-radius: 8px;
+    padding: 8px 30px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    
+    &:hover {
+      background-color: #069a49;
+    }
+  }
+
+  // Progress tracker
+  .progress-tracker {
+    margin-top: 0;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+    padding-top: 24px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  }
+
+  // Ligne de séparation
+  .separation-line {
+    height: 1px;
+    background-color: #D8D8D8;
+    margin-bottom: 0;
+  }
+
+  // Suppression des styles inutilisés ou redondants
+  .separator-line-container, .separator-line, .application-status {
+    display: none;
+  }
+
+  // Style pour la barre de progression
+  .bg-blue-500 {
+    background-color: #4871ff !important;
+  }
+
+  .sidebar {
+    width: 290px;
+    flex-shrink: 0;
+  }

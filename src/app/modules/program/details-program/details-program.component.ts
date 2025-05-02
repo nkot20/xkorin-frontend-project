@@ -1,0 +1,219 @@
+import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { MatTabsModule } from '@angular/material/tabs';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatChipsModule } from '@angular/material/chips';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatTableModule } from '@angular/material/table';
+import { MatPaginatorModule } from '@angular/material/paginator';
+import { MatInputModule } from '@angular/material/input';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatSelectModule } from '@angular/material/select';
+import { MatCardModule } from '@angular/material/card';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatDividerModule } from '@angular/material/divider';
+import { FormsModule } from '@angular/forms';
+
+interface KeyInfo {
+  openingDate: string;
+  closingDate: string;
+  totalAmount: string;
+  participantsSought: number;
+  programDuration: string;
+}
+
+interface ProgramManager {
+  coordinator: string;
+  projectManager: string;
+}
+
+interface Participant {
+  name: string;
+  company: string;
+  sector: string;
+  status: string;
+}
+
+interface StatisticsData {
+  applicationsReceived: number;
+  approvedApplications: number;
+  genderDistribution: {
+    men: number;
+    women: number;
+    youth: number;
+  };
+  sectorDistribution: {
+    technology: number;
+    agriculture: number;
+    business: number;
+    health: number;
+  };
+}
+
+@Component({
+  selector: 'app-details-program',
+  standalone: true,
+  imports: [
+    CommonModule,
+    MatTabsModule,
+    MatButtonModule,
+    MatIconModule,
+    MatChipsModule,
+    MatProgressBarModule,
+    MatTableModule,
+    MatPaginatorModule,
+    MatInputModule,
+    MatFormFieldModule,
+    MatSelectModule,
+    MatCardModule,
+    MatCheckboxModule,
+    MatDividerModule,
+    FormsModule
+  ],
+  templateUrl: './details-program.component.html',
+  styleUrls: ['./details-program.component.scss']
+})
+export class DetailsProgramComponent implements OnInit {
+  programName = 'PROGRAM OF FINANCING ACESS';
+  ministry = 'Ministry Of Economy And Finance';
+  applicationStatus = 'Application Under Study';
+  currentPhase = 1;
+  phases = ['IDENTIFICATION OF BENEFICIARY', 'PREFINANCING', 'FINANCING', 'EQUIPMENT'];
+  
+  selectedTabIndex = 0;
+  
+  // Program description
+  programDescription = 'The Innovation Support Initiative (ISI) is a program designed to provide financial and technical support to innovative startups and SMEs in their early stages of development. The program aims to stimulate the entrepreneurial ecosystem by providing essential resources to promising companies that have the potential to generate sustainable economic growth.';
+  
+  // General objective
+  generalObjective = 'Supporting SMEs in their digital transition to improve their productivity, resilience and environmental impact.';
+  
+  // Specific objectives
+  specificObjectives = [
+    'Promote the adoption of digital tools adapted to the specific needs of SMEs',
+    'Promote the adoption of digital tools adapted to the specific needs of SMEs',
+    'Promote the adoption of digital tools adapted to the specific needs of SMEs',
+    'Promote the adoption of digital tools adapted to the specific needs of SMEs',
+    'Promote the adoption of digital tools adapted to the specific needs of SMEs'
+  ];
+  
+  // Sectors of activity
+  sectors = ['Technology', 'Agriculture', 'Business', 'Health'];
+  
+  // Program beneficiaries
+  beneficiaries = ['Women', 'Youth'];
+  
+  // Application phases
+  applicationPhases = [
+    {
+      step: 1,
+      name: 'APPLICATION',
+      status: 'No Start',
+      description: 'For this sub-phase, you must complete a form to apply for the program. you will be approved for this step if you meet the program\'s criteria.'
+    },
+    {
+      step: 2,
+      name: 'PRESELECTION',
+      status: 'Locked',
+      description: 'For this sub-phase, you will need to complete an assessment to obtain your inclusive trust index or submit it if it already exists. you will have the option to renew it or submit it as is. you will validate this step based on the value of your index.'
+    },
+    {
+      step: 3,
+      name: 'SELECTION',
+      status: 'Locked',
+      description: 'For this sub-phase, you will need to enter your requirements into the application and appear before a physical panel. the panel will decide whether or not you pass this step and will provide the information in the application.'
+    }
+  ];
+  
+  // Eligibility criteria
+  eligibilityCriteria = [
+    'Location: The business must be based and operating in Cameroon.',
+    'Business Age: The SME must have been in existence for at least 5 years.',
+    'Number of Employees: The company must have between 5 and 7 employees at the time of application.',
+    'Annual Revenue: The company\'s annual turnover must not exceed 150 million FCFA or must be between 5 and 7 M FCFA.',
+    'Commitment: The SME agrees to comply with the program\'s conditions, including reporting and follow-up obligations.',
+    'Commitment: The SME agrees to comply with the program\'s conditions, including reporting and follow-up obligations.',
+    'Commitment: The SME agrees to comply with the program\'s conditions, including reporting and follow-up obligations.',
+    'Commitment: The SME agrees to comply with the program\'s conditions, including reporting and follow-up obligations.',
+    'Commitment: The SME agrees to comply with the program\'s conditions, including reporting and follow-up obligations.',
+    'Commitment: The SME agrees to comply with the program\'s conditions, including reporting and follow-up obligations.',
+    'Commitment: The SME agrees to comply with the program\'s conditions, including reporting and follow-up obligations.'
+  ];
+  
+  // Evaluation criteria
+  evaluationCriteria = [
+    'Quality of the Business Plan',
+    'Innovation Capability',
+    'Economic Viability of the Project',
+    'Skills and Experience of the Team',
+    'Target Market and Demand Analysis',
+    'Economic and Social Impact',
+    'Production and Implementation Capacity',
+    'Marketing and Distribution Strategy',
+    'Sustainability and Environmental Impact',
+    'Risk Management'
+  ];
+  
+  // Participants data
+  participants: Participant[] = [
+    { name: 'NGUESSONG Dora', company: 'M For M Overalas', sector: 'Technology', status: 'Active' },
+    { name: 'NGUESSONG Dora', company: 'M For M Overalas', sector: 'Technology', status: 'Active' },
+    { name: 'NGUESSONG Dora', company: 'M For M Overalas', sector: 'Technology', status: 'Active' },
+    { name: 'NGUESSONG Dora', company: 'M For M Overalas', sector: 'Technology', status: 'Active' },
+    { name: 'NGUESSONG Dora', company: 'M For M Overalas', sector: 'Technology', status: 'Active' },
+    { name: 'NGUESSONG Dora', company: 'M For M Overalas', sector: 'Technology', status: 'Active' }
+  ];
+  displayedColumns: string[] = ['select', 'name', 'company', 'sector', 'status', 'action'];
+  
+  // Statistics data
+  statisticsData: StatisticsData = {
+    applicationsReceived: 200,
+    approvedApplications: 43,
+    genderDistribution: {
+      men: 10,
+      women: 50,
+      youth: 40
+    },
+    sectorDistribution: {
+      technology: 40,
+      agriculture: 40,
+      business: 40,
+      health: 40
+    }
+  };
+  
+  // Key information
+  keyInfo: KeyInfo = {
+    openingDate: 'March 12, 2025',
+    closingDate: 'April 30, 2025',
+    totalAmount: '3 000 000 000 CFA',
+    participantsSought: 200,
+    programDuration: '11 Months'
+  };
+  
+  // Program managers
+  programManagers: ProgramManager = {
+    coordinator: 'M. MBIMO André',
+    projectManager: 'Ing NGUESSONG'
+  };
+  
+  // Key indicators
+  keyIndicators = {
+    applications: 0,
+    remainingDays: '112/112',
+    budgetUsed: '0 %'
+  };
+  
+  constructor() {}
+  
+  ngOnInit(): void {}
+  
+  changeTab(index: number): void {
+    this.selectedTabIndex = index;
+  }
+  
+  applyNow(): void {
+    
+  }
+}

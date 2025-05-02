@@ -7,7 +7,7 @@
 <div class="program-header">
   <div class="program-logo">
     <img [src]="programDetails.institution.customization.logo" 
-       alt="Institution logo"
+       alt="Logo de l'institution"
        *ngIf="programDetails.institution.customization.logo">
   </div>
   <div class="program-title">
@@ -60,12 +60,6 @@
         <button class="import-list-btn" (click)="openUploadParticipantsModal()">
           <span class="import-icon"></span> Import list
         </button>
-        <app-upload-participants-list-modal
-        [isOpen]="showUploadParticipantsModal"
-        [programId]="programId"
-        (close)="closeUploadParticipantsModal()"
-        (submitForm)="handleUploadParticipantsSubmit($event)">
-        </app-upload-participants-list-modal>
         <button class="refresh-btn" (click)="refreshParticipants()" title="Refresh">
           <span class="refresh-icon"></span>
         </button>
@@ -80,13 +74,13 @@
     <!-- Stat of the load -->
     <div class="loading-container" *ngIf="isLoading">
       <div class="loading-spinner"></div>
-      <span>Loading of participants...</span>
+      <span>Chargement des participants...</span>
     </div>
 
     <!-- Message error -->
     <div class="error-message" *ngIf="errorMessage">
       <span>{{ errorMessage }}</span>
-      <button (click)="refreshParticipants()">Retry</button>
+      <button (click)="refreshParticipants()">Réessayer</button>
     </div>
 
     <!-- Participants table -->
