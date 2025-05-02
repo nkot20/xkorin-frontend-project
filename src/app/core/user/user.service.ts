@@ -86,11 +86,9 @@ export class UserService {
         const url = `${environment.api}user/update/${userId}`;
         return this._httpClient.put(url, payload).pipe(
             map((response: any) => {
-                console.log('User updated successfully:', response);
                 return response;
             }),
             catchError((error: any) => {
-                console.error('Error updating user:', error);
                 return throwError(() => new Error(error?.error?.message || 'An unexpected error occurred.'));
             })
         );
@@ -107,11 +105,9 @@ export class UserService {
             const url = `${environment.api}/user/me/${userId}`;
             return this._httpClient.get(url).pipe(
                 map((response: any) => {
-                    console.log('User updated successfully:', response);
                     return response;
                 }),
                 catchError((error: any) => {
-                    console.error('Error updating user:', error);
                     return throwError(() => new Error(error?.error?.message || 'An unexpected error occurred.'));
                 })
             );

@@ -110,11 +110,9 @@ export class SettingsAccountComponent implements OnInit {
                         .pipe(takeUntil(this._unsubscribeAll))
                         .subscribe({
                             next: (response: User) => {
-                                console.log('User data fetched:', response);
                                 this.initializeForm(response);
                             },
                             error: (error) => {
-                                console.error('Error fetching user data:', error);
                                 this.toastr.error('Error loading user data');
                             }
                         });
@@ -127,7 +125,7 @@ export class SettingsAccountComponent implements OnInit {
         this.usagerInfos = userData.usager;
         this.compagnyInfos= userData.compagny;
         
-        // Recuperation of avatar
+        // avatar recovery
         this.avatarPreview = userData.user.avatar;
 
         this.accountForm = this._formBuilder.group({
@@ -220,14 +218,14 @@ export class SettingsAccountComponent implements OnInit {
         if (file) {
             this.selectedFile = file;
     
-            // Générer un aperçu de l'image
+            
             const reader = new FileReader();
             reader.onload = () => {
                 this.avatarPreview = reader.result;
             };
             reader.readAsDataURL(file);
     
-            // Mettre à jour le champ avatar dans le formulaire
+            
             this.accountForm.get('user.avatar')?.setValue(file);
         }
     }
@@ -235,7 +233,6 @@ export class SettingsAccountComponent implements OnInit {
     onFileSelectedToSignature(event: any): void {
         const file: File = event.target.files[0];
         if (file) {
-            // Vérifier si le fichier est bien une image
             if (!file.type.startsWith('image/')) {
                 console.error("Le fichier sélectionné n'est pas une image.");
                 return;
@@ -243,13 +240,9 @@ export class SettingsAccountComponent implements OnInit {
             Helper.uploadImage(file)
                 .then((base64Image) => {
                     this.signatureSrc = base64Image;
-                    console.log(this.signatureSrc);
                 })
                 .catch((error) => {
-                    console.error(
-                        "Erreur lors de l'upload de l'image :",
-                        error
-                    );
+                    
                 });
         }
     }
