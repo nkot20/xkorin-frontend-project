@@ -103,4 +103,31 @@ export class UserComponent implements OnInit, OnDestroy
     {
         this._router.navigate(['/sign-out']);
     }
+
+
+
+    dashboard(): void
+    {
+        this._router.navigate(['dashboards/sme']);
+    }
+
+    programs(): void
+    {
+        this._router.navigate(['dashboards/programs']);
+    }
+    
+    
+    profile(): void
+    {
+        this._router.navigate(['/pages/profile']);
+    }
+    /**
+     * settings 
+     * [routerLink]="'/pages/profile'" 
+     */
+    settings(): void
+    {
+        this._router.navigate(['/pages/settings']);
+    }
+
 }

@@ -330,6 +330,13 @@ export const appRoutes: Route[] = [
                                 'app/modules/program/upload-participants-list-modal/upload-participants-list-modal.routes'
                             ).then((m) => m.UploadParticipantsModalRoutes),
                     },
+                    {
+                        path: 'details/:programId',
+                        loadChildren: () =>
+                            import(
+                                'app/modules/program/details-program/details-program.routes'
+                            ).then((m) => m.DetailsProgramRoutes),
+                    },
                 ],
             },
         ],
@@ -416,6 +423,22 @@ export const appRoutes: Route[] = [
                     ),
             },
             { path: '**', redirectTo: '404-not-found' },
+        ],
+    },
+
+    // Pages
+    {
+        path: 'pages',
+        children: [
+
+            // Settings
+            {
+                path: 'settings',
+                loadChildren: () =>
+                    import(
+                        'app/modules/admin/pages/settings/settings.routes'
+                    ),
+            },
         ],
     },
 ];
