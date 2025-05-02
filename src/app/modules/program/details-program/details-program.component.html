@@ -1,0 +1,505 @@
+<div class="full-screen-container bg-blue-50">
+    <!-- Breadcrumb -->
+    <div class="p-4 text-sm">
+      <span class="text-gray-500">Dashboard</span>
+      <span class="mx-2">></span>
+      <span class="text-gray-500">Programs list</span>
+      <span class="mx-2">></span>
+      <span class="text-blue-600 font-medium">Programs of Financing Acess</span>
+    </div>
+    
+    <!-- Back button -->
+    <div class="px-4 mb-4">
+      <button mat-icon-button>
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+    </div>
+    
+    <!-- Program header -->
+    <div class="program-header mx-4 bg-white rounded-lg p-6">
+      <div class="badge-container">
+        <div class="application-status-badge">{{ applicationStatus }}</div>
+      </div>
+      <div class="program-header-content">
+        <div class="flex justify-between items-center">
+          <div class="flex items-center">
+            <div class="program-logo mr-4">
+              <img src="assets/icons/shape-2.png.png" alt="Program Logo" class="w-16 h-16">
+            </div>
+            <div>
+              <h1 class="text-xl font-bold">{{ programName }}</h1>
+              <p class="text-gray-600">{{ ministry }}</p>
+            </div>
+            <div class="ml-4">
+              <span class="pfa-badge">PFA</span>
+            </div>
+          </div>
+          <div class="header-buttons-container">
+            <button class="modify-button">Modify</button>
+            <button class="download-button">Download</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Separator Line -->
+    <div class="mx-4 separation-line"></div>
+    
+    <!-- Progress tracker -->
+    <div class="mx-4 progress-tracker bg-white rounded-lg p-6 mb-4">
+      <div class="steps-container flex justify-between items-center relative">
+        <!-- Progress bar -->
+        <div class="progress-line-container">
+          <div class="progress-line bg-gray-200">
+            <div class="progress-line-fill bg-blue-500" style="width: 20%;"></div>
+          </div>
+        </div>
+        
+        <!-- Steps -->
+        <ng-container *ngFor="let phase of phases; let i = index">
+          <div class="step-item flex flex-col items-center z-10">
+            <div [ngClass]="{'bg-blue-500 text-white': i+1 === currentPhase, 'bg-gray-200 text-gray-700': i+1 !== currentPhase}" 
+                  class="phase-circle flex items-center justify-center font-medium mb-2">
+              {{ i + 1 }}
+            </div>
+            <span class="phase-label">{{ phase }}</span>
+          </div>
+        </ng-container>
+      </div>
+      
+      <!-- Current phase status -->
+      <div class="mt-4 flex">
+        <span class="phase-status-badge">In Progress</span>
+      </div>
+    </div>
+    
+    <!-- Main content area with tabs -->
+    <div class="flex mx-4 gap-4 main-area">
+      <!-- Left panel with tabs -->
+      <div class="bg-white rounded-lg flex-grow">
+        <!-- Tabs -->
+        <mat-tab-group [selectedIndex]="selectedTabIndex" (selectedIndexChange)="changeTab($event)" mat-stretch-tabs="false" animationDuration="0ms">
+          <mat-tab label="General Informations">
+            <div class="p-6">
+              <!-- Program description -->
+              <div class="mb-6">
+                <div class="flex items-center mb-2">
+                  <mat-icon class="text-blue-600 mr-2">description</mat-icon>
+                  <h3 class="text-lg font-medium">Program description</h3>
+                </div>
+                <p class="text-gray-700 text-sm pl-8">
+                  {{ programDescription }}
+                </p>
+              </div>
+              
+              <!-- General Objective -->
+              <div class="mb-6">
+                <div class="flex items-center mb-2">
+                  <mat-icon class="text-blue-600 mr-2">gps_fixed</mat-icon>
+                  <h3 class="text-lg font-medium">General Objective</h3>
+                </div>
+                <p class="text-gray-700 text-sm pl-8">
+                  {{ generalObjective }}
+                </p>
+              </div>
+              
+              <!-- Specific Objective -->
+              <div class="mb-6">
+                <div class="flex items-center mb-2">
+                  <mat-icon class="text-blue-600 mr-2">list</mat-icon>
+                  <h3 class="text-lg font-medium">Specific Objective</h3>
+                </div>
+                <div class="pl-8">
+                  <div *ngFor="let objective of specificObjectives" class="flex items-center mb-1">
+                    <mat-icon class="text-blue-600 text-sm mr-2">check</mat-icon>
+                    <span class="text-gray-700 text-sm">{{ objective }}</span>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Sectors of activity concerned -->
+              <div class="mb-6">
+                <div class="flex items-center mb-2">
+                  <mat-icon class="text-blue-600 mr-2">business</mat-icon>
+                  <h3 class="text-lg font-medium">Sectors of activity concerned</h3>
+                </div>
+                <div class="pl-8 flex flex-wrap gap-2">
+                  <div *ngFor="let sector of sectors" class="sector-item p-2 bg-gray-100 rounded-md text-sm">
+                    {{ sector }}
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Program Beneficiaries -->
+              <div class="mb-6">
+                <div class="flex items-center mb-2">
+                  <mat-icon class="text-blue-600 mr-2">people</mat-icon>
+                  <h3 class="text-lg font-medium">Program Beneficiaries</h3>
+                </div>
+                <div class="pl-8 flex flex-wrap gap-2">
+                  <div *ngFor="let beneficiary of beneficiaries" class="p-2 bg-gray-100 rounded-md text-sm">
+                    {{ beneficiary }}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </mat-tab>
+          
+          <!-- Phases -->
+          <mat-tab label="Phases">
+            <div class="p-6">
+              <!-- Phase details -->
+              <div class="phases-container">
+                <div class="phase-header">
+                  <div class="phase-circle">1</div>
+                  <div class="phase-title">PHASE 1: IDENTIFICATION OF BENEFICIARY</div>
+                  <div class="phase-status">In Progress</div>
+                </div>
+                
+                <!-- Steps -->
+                <div>
+                  <!-- Step 1 -->
+                  <div class="step-container">
+                    <div class="step-header">
+                      <div class="step-dot"></div>
+                      <div class="step-title">STEP 1 : APPLICATION</div>
+                      <div class="step-status no-start">No Start</div>
+                    </div>
+                    <div class="step-content">
+                      For this sub-phase, you must complete a form to apply for the program. You will be approved for this step if you meet the program's criteria.
+                    </div>
+                    <div class="step-action">
+                      <button class="apply-btn" (click)="applyNow()">Apply Now</button>
+                    </div>
+                  </div>
+                  
+                  <!-- Step 2 -->
+                  <div class="step-container">
+                    <div class="step-header">
+                      <div class="step-dot"></div>
+                      <div class="step-title">STEP 2 : PRESELECTION</div>
+                      <div class="step-status locked">Locked</div>
+                    </div>
+                    <div class="step-content">
+                      
+                    </div>
+                  </div>
+                  
+                  <!-- Step 3 -->
+                  <div class="step-container">
+                    <div class="step-header">
+                      <div class="step-dot"></div>
+                      <div class="step-title">STEP 2 : SELECTION</div>
+                      <div class="step-status locked">Locked</div>
+                    </div>
+                    <div class="step-content">
+                      for this sub-phase, you will need to enter your requirements into the application and appear before a physical panel. the panel will decide whether or not you pass this step and will provide the information in the application.
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </mat-tab>
+          
+          <mat-tab label="Criteria">
+            <div class="p-6">
+              <!-- Eligibility Criteria -->
+              <div class="mb-6">
+                <div class="flex items-center mb-4">
+                  <mat-icon class="text-blue-600 mr-2">verified</mat-icon>
+                  <h3 class="text-lg font-medium">Eligibility Criteria (Application phase)</h3>
+                </div>
+                <div class="pl-8">
+                  <div *ngFor="let criteria of eligibilityCriteria" class="flex items-center mb-2">
+                    <mat-icon class="text-blue-600 text-sm mr-2">check</mat-icon>
+                    <span class="text-gray-700 text-sm">{{ criteria }}</span>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Evaluation Criteria -->
+              <div class="mb-6">
+                <div class="flex items-center mb-4">
+                  <mat-icon class="text-blue-600 mr-2">stars</mat-icon>
+                  <h3 class="text-lg font-medium">Evaluation Criteria (Selection phase)</h3>
+                </div>
+                <div class="pl-8">
+                  <div *ngFor="let criteria of evaluationCriteria" class="flex items-center mb-2">
+                    <mat-icon class="text-blue-600 text-sm mr-2">check</mat-icon>
+                    <span class="text-gray-700 text-sm">{{ criteria }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </mat-tab>
+          
+          <mat-tab label="Participants">
+            <div class="p-6 participants-section">
+              <!-- Participants table -->
+              <div class="flex justify-between items-center mb-4">
+                <div class="flex items-center">
+                  <div class="relative w-64">
+                    <input type="text" placeholder="Search Programs" class="search-input">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" />
+                      </svg>
+                    </div>
+                  </div>
+                  
+                  <div class="relative ml-2 w-32">
+                    <select class="status-select">
+                      <option value="">Status</option>
+                      <option value="all">All</option>
+                      <option value="active">Active</option>
+                      <option value="inactive">Inactive</option>
+                    </select>
+                  </div>
+                </div>
+                
+                <div class="flex">
+                  <button class="add-participant-btn mr-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                      <path fill-rule="evenodd" d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z" clip-rule="evenodd" />
+                    </svg>
+                    Add a participant
+                  </button>
+                  <button class="import-list-btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                      <path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd" />
+                    </svg>
+                    Import list
+                  </button>
+                </div>
+              </div>
+              
+              <div class="mb-4 bg-gray-200 rounded-md total-count">
+                <span class="font-medium">TOATAL : 280</span>
+              </div>
+              
+              <table mat-table [dataSource]="participants" class="w-full">
+                <!-- Checkbox Column -->
+                <ng-container matColumnDef="select">
+                  <th mat-header-cell *matHeaderCellDef>
+                    <mat-checkbox></mat-checkbox>
+                  </th>
+                  <td mat-cell *matCellDef="let element">
+                    <mat-checkbox></mat-checkbox>
+                  </td>
+                </ng-container>
+                
+                <!-- Name Column -->
+                <ng-container matColumnDef="name">
+                  <th mat-header-cell *matHeaderCellDef> NAME </th>
+                  <td mat-cell *matCellDef="let element"> {{element.name}} </td>
+                </ng-container>
+                
+                <!-- Company Column -->
+                <ng-container matColumnDef="company">
+                  <th mat-header-cell *matHeaderCellDef> COMPANY </th>
+                  <td mat-cell *matCellDef="let element"> {{element.company}} </td>
+                </ng-container>
+                
+                <!-- Sector Column -->
+                <ng-container matColumnDef="sector">
+                  <th mat-header-cell *matHeaderCellDef> SECTOR </th>
+                  <td mat-cell *matCellDef="let element"> {{element.sector}} </td>
+                </ng-container>
+                
+                <!-- Status Column -->
+                <ng-container matColumnDef="status">
+                  <th mat-header-cell *matHeaderCellDef> STATUS </th>
+                  <td mat-cell *matCellDef="let element"> 
+                    <span class="bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs font-medium">
+                      {{element.status}}
+                    </span>
+                  </td>
+                </ng-container>
+                
+                <!-- Action Column -->
+                <ng-container matColumnDef="action">
+                  <th mat-header-cell *matHeaderCellDef> ACTION </th>
+                  <td mat-cell *matCellDef="let element">
+                    <div class="flex">
+                      <button mat-icon-button color="primary">
+                        <mat-icon>visibility</mat-icon>
+                      </button>
+                      <button mat-icon-button color="accent">
+                        <mat-icon>edit</mat-icon>
+                      </button>
+                      <button mat-icon-button color="warn">
+                        <mat-icon>delete</mat-icon>
+                      </button>
+                    </div>
+                  </td>
+                </ng-container>
+                
+                <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+                <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+              </table>
+              
+              <mat-paginator [pageSize]="10" [pageSizeOptions]="[5, 10, 25, 100]"></mat-paginator>
+            </div>
+          </mat-tab>
+          
+          <mat-tab label="Statistics">
+            <div class="p-6">
+              <!-- Statistics cards -->
+              <div class="grid grid-cols-4 gap-4 mb-6">
+                <div class="bg-blue-50 rounded-md p-4">
+                  <div class="text-sm text-gray-600 mb-2">Applications Received</div>
+                  <div class="text-2xl font-bold">{{ statisticsData.applicationsReceived }}</div>
+                </div>
+                <div class="bg-blue-50 rounded-md p-4">
+                  <div class="text-sm text-gray-600 mb-2">Approved Applications</div>
+                  <div class="text-2xl font-bold">{{ statisticsData.approvedApplications }}</div>
+                </div>
+                <div class="bg-blue-50 rounded-md p-4">
+                  <div class="text-sm text-gray-600 mb-2">Applications Received</div>
+                  <div class="text-2xl font-bold">{{ statisticsData.applicationsReceived }}</div>
+                </div>
+                <div class="bg-blue-50 rounded-md p-4">
+                  <div class="text-sm text-gray-600 mb-2">Applications Received</div>
+                  <div class="text-2xl font-bold">{{ statisticsData.applicationsReceived }}</div>
+                </div>
+              </div>
+              
+              <!-- Distribution charts -->
+              <div class="mb-6">
+                <div class="flex items-center mb-4">
+                  <mat-icon class="text-blue-600 mr-2">pie_chart</mat-icon>
+                  <h3 class="text-lg font-medium">Distribution of participants</h3>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-6">
+                  <!-- Sex and Age distribution -->
+                  <div class="distribution-chart">
+                    <div class="chart-title">Distributions By Sex And Age</div>
+                    <div class="chart-container">
+                      <!-- Men Column -->
+                      <div class="chart-column">
+                        <div class="column-label">Men</div>
+                        <div class="column-bar">
+                          <div class="column-fill men" [style.height.%]="statisticsData.genderDistribution.men"></div>
+                        </div>
+                        <div class="column-value">{{ statisticsData.genderDistribution.men }} %</div>
+                      </div>
+                      
+                      <!-- Women Column -->
+                      <div class="chart-column">
+                        <div class="column-label">Women</div>
+                        <div class="column-bar">
+                          <div class="column-fill women" [style.height.%]="statisticsData.genderDistribution.women"></div>
+                        </div>
+                        <div class="column-value">{{ statisticsData.genderDistribution.women }} %</div>
+                      </div>
+                      
+                      <!-- Youth Column -->
+                      <div class="chart-column">
+                        <div class="column-label">Youth (18 - 30)</div>
+                        <div class="column-bar">
+                          <div class="column-fill youth" [style.height.%]="statisticsData.genderDistribution.youth"></div>
+                        </div>
+                        <div class="column-value">{{ statisticsData.genderDistribution.youth }} %</div>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <!-- Activity sector distribution -->
+                  <div>
+                    <div class="mb-2 text-sm font-medium">Distributions By Activity Sector</div>
+                    <div class="space-y-4 bg-gray-100 p-4 rounded-lg">
+                      <div *ngFor="let sector of sectors; let i = index">
+                        <div class="flex justify-between text-xs mb-1">
+                          <span>{{ sector }}</span>
+                          <span>{{ statisticsData.sectorDistribution[sector.toLowerCase()] }}%</span>
+                        </div>
+                        <div class="w-full bg-gray-300 h-2 rounded-full">
+                          <div class="bg-blue-500 h-full rounded-full" [style.width.%]="statisticsData.sectorDistribution[sector.toLowerCase()]"></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </mat-tab>
+        </mat-tab-group>
+      </div>
+      
+      <!-- Right panel with program state -->
+      <div class="sidebar w-72 flex-shrink-0">
+        <div class="bg-white rounded-lg p-4 mb-4">
+          <div class="mb-4">
+            <h3 class="text-sm font-medium mb-2">Program State</h3>
+            <div class="border-l-4 border-blue-500 pl-2 mb-1">
+              <div class="text-xs">PHASE 1</div>
+              <div class="text-sm font-medium">Identification Of Beneficiary</div>
+            </div>
+            <div class="border-l-4 border-blue-500 pl-2">
+              <div class="text-xs">STEP 1</div>
+              <div class="text-sm font-medium">Application</div>
+            </div>
+          </div>
+          
+          <div class="mb-4">
+            <h3 class="text-sm font-medium mb-2">Key Information</h3>
+            <div class="space-y-2">
+              <div class="flex justify-between">
+                <span class="text-sm text-gray-600">Opening Date</span>
+                <span class="text-sm font-medium">{{ keyInfo.openingDate }}</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-sm text-gray-600">Closing Date</span>
+                <span class="text-sm font-medium">{{ keyInfo.closingDate }}</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-sm text-gray-600">Total Amount</span>
+                <span class="text-sm font-medium">{{ keyInfo.totalAmount }}</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-sm text-gray-600">Participants Sought</span>
+                <span class="text-sm font-medium">{{ keyInfo.participantsSought }}</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-sm text-gray-600">Program Duration</span>
+                <span class="text-sm font-medium">{{ keyInfo.programDuration }}</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="mb-4">
+            <h3 class="text-sm font-medium mb-2">Key Indicator</h3>
+            <div class="grid grid-cols-3 gap-2">
+              <div class="bg-gray-100 rounded-md p-2 flex flex-col items-center">
+                <div class="text-xl font-bold">{{ keyIndicators.applications }}</div>
+                <div class="text-xs text-gray-600 text-center">Application</div>
+              </div>
+              <div class="bg-gray-100 rounded-md p-2 flex flex-col items-center">
+                <div class="text-xl font-bold">{{ keyIndicators.remainingDays }}</div>
+                <div class="text-xs text-gray-600 text-center">Remaining Days</div>
+              </div>
+              <div class="bg-gray-100 rounded-md p-2 flex flex-col items-center">
+                <div class="text-xl font-bold">{{ keyIndicators.budgetUsed }}</div>
+                <div class="text-xs text-gray-600 text-center">Budget Used</div>
+              </div>
+            </div>
+          </div>
+          
+          <div>
+            <h3 class="text-sm font-medium mb-2">Program Managers</h3>
+            <div class="space-y-2">
+              <div>
+                <div class="text-xs text-gray-600">Coordinator</div>
+                <div class="text-sm font-medium">{{ programManagers.coordinator }}</div>
+              </div>
+              <div>
+                <div class="text-xs text-gray-600">Project Manager</div>
+                <div class="text-sm font-medium">{{ programManagers.projectManager }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+</div>

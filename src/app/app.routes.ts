@@ -330,6 +330,13 @@ export const appRoutes: Route[] = [
                                 'app/modules/program/upload-participants-list-modal/upload-participants-list-modal.routes'
                             ).then((m) => m.UploadParticipantsModalRoutes),
                     },
+                    {
+                        path: 'details/:programId',
+                        loadChildren: () =>
+                            import(
+                                'app/modules/program/details-program/details-program.routes'
+                            ).then((m) => m.DetailsProgramRoutes),
+                    },
                 ],
             },
         ],
