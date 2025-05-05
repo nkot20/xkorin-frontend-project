@@ -42,9 +42,7 @@ export class SettingsSecurityComponent implements OnInit, OnDestroy
     ) {}
     
 
-    //On init
     ngOnInit(): void {
-        // Créer le formulaire
         this.securityForm = this._formBuilder.group({
             oldPassword: ['', Validators.required],
             newPassword: ['', Validators.required],
@@ -52,36 +50,27 @@ export class SettingsSecurityComponent implements OnInit, OnDestroy
             askPasswordChange: [false]
         });
     
-        // Récupérer l'email avec un meilleur débogage
+        // Get the email
         this._userService.user$
             .pipe(takeUntil(this._unsubscribeAll))
             .subscribe(user => {
-                console.log('Current user:', user); // Déboguer l'utilisateur courant
                 if (user?.id) {
                     this._userService.getMe(user.id)
                         .pipe(takeUntil(this._unsubscribeAll))
                         .subscribe({
                             next: (response: any) => {
-                                console.log('GetMe response:', response); // Déboguer la réponse complète
-                                
-                                // Vérifier la structure et récupérer l'email
                                 if (response?.user?.email) {
                                     this.currentUserEmail = response.user.email;
                                 } else if (response?.email) {
                                     this.currentUserEmail = response.email;
                                 }
                                 
-                                console.log('Retrieved email:', this.currentUserEmail); // Déboguer l'email récupéré
-                                
                                 if (this.currentUserEmail) {
                                     this._changeDetectorRef.markForCheck();
                                 } else {
-                                    this.toastr.error('Impossible de récupérer l\'email de l\'utilisateur');
                                 }
                             },
                             error: (error) => {
-                                console.error('GetMe error:', error); // Déboguer les erreurs
-                                this.toastr.error('Erreur lors de la récupération des données utilisateur');
                             }
                         });
                 }
@@ -97,12 +86,12 @@ export class SettingsSecurityComponent implements OnInit, OnDestroy
      */
     resetPassword(): void {
         if (this.securityForm.invalid) {
-            this.toastr.warning('Veuillez remplir tous les champs obligatoires');
+            this.toastr.warning('Please fill in all required fields.');
             return;
         }
 
         if (!this.currentUserEmail) {
-            this.toastr.error("L'email est introuvable. Veuillez vous reconnecter.");
+            this.toastr.error("The email address could not be found. Please try in again.");
             return;
         }
 
@@ -116,7 +105,7 @@ export class SettingsSecurityComponent implements OnInit, OnDestroy
             .pipe(takeUntil(this._unsubscribeAll))
             .subscribe({
                 next: () => {
-                    this.toastr.success('Mot de passe modifié avec succès');
+                    this.toastr.success('Password changed successfully.');
                     this.securityForm.patchValue({
                         oldPassword: '',
                         newPassword: ''
@@ -124,14 +113,13 @@ export class SettingsSecurityComponent implements OnInit, OnDestroy
                     this._changeDetectorRef.markForCheck();
                 },
                 error: (error) => {
-                    const errorMessage = error.error?.message || 'Erreur lors du changement de mot de passe';
+                    const errorMessage = error.error?.message || 'Error changing password';
                     this.toastr.error(errorMessage);
                     this._changeDetectorRef.markForCheck();
                 }
             });
     }
 
-    // Ajout explicite de ngOnDestroy
     ngOnDestroy(): void {
         // Unsubscribe from all subscriptions
         this._unsubscribeAll.next(undefined);

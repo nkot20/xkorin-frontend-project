@@ -71,11 +71,9 @@ export class AuthService {
         const url = `${environment.apiAuth}/update/${userId}`;
         return this._httpClient.post(url, payload).pipe(
             map((response: any) => {
-                console.log('User updated successfully:', response);
                 return response;
             }),
             catchError((error: any) => {
-                console.error('Error updating user:', error);
                 return throwError(() => new Error(error?.error?.message || 'An unexpected error occurred.'));
             })
         );
@@ -134,7 +132,6 @@ export class AuthService {
             )
             .pipe(
                 catchError((error) => {
-                    console.error('Sign-in using token failed:', error);
                     return of(false); // Return false in case of an error
                 }),
                 switchMap((response: any) => {
@@ -199,11 +196,9 @@ export class AuthService {
             .post(environment.apiAuth + 'auth/confirm-email', {}, { headers })
             .pipe(
                 map((response) => {
-                    console.log('Response from API:', response);
                     return response;
                 }),
                 catchError((error) => {
-                    console.error('Error during email confirmation:', error);
                     return throwError(error);
                 })
             );

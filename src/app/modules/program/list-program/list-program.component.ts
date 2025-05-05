@@ -74,7 +74,7 @@ private initStreams(): void {
     this.store.select(selectProgramsLoading).pipe(
       take(1),
       filter(loaded => !loaded),
-      tap(() => console.log('Dispatching load action'))
+      tap()
     ).subscribe(() => {
       this.store.dispatch(loadPrograms({ institutionId: this.institutionId }));
     });
