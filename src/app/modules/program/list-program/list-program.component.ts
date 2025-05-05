@@ -63,7 +63,7 @@ ngOnInit(): void {
 
 private initStreams(): void {
   this.programs$ = this.store.select(selectFilteredPrograms).pipe(
-    tap(programs => console.log('Component: received programs', programs))
+    tap()
   );
   
   this.loading$ = this.store.select(selectProgramsLoading);
@@ -90,7 +90,7 @@ private initStreams(): void {
   }
   
   viewParticipants(programId: string): void {
-    this.router.navigate(['/programs/list-participants', programId]);
+    this.router.navigate(['/programs/details', programId]);
   }
   
   openCreateProgramDialog(): void {

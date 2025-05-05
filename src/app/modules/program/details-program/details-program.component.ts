@@ -318,13 +318,13 @@ export class DetailsProgramComponent implements OnInit {
   getFormattedStatus(status: string): string {
     switch(status) {
       case 'invited':
-        return 'Invité';
+        return 'Invited';
       case 'pending':
-        return 'En attente';
+        return 'Pending';
       case 'registered':
-        return 'Inscrit';
+        return 'Registered';
       case 'completed':
-        return 'Terminé';
+        return 'Completed';
       default:
         return status.charAt(0).toUpperCase() + status.slice(1);
     }
@@ -336,14 +336,14 @@ export class DetailsProgramComponent implements OnInit {
     }
     
     this.filteredParticipants = this.participants.filter((participant: any) => {
-      // Filtre par terme de recherche
+      // Filter by search term
       const searchMatch = !this.searchTerm || 
         participant.promoterName?.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
         participant.email?.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
         participant.companyName?.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
         participant.code?.toLowerCase().includes(this.searchTerm.toLowerCase());
       
-      // Filtre par statut
+      // Filter by statut
       const statusMatch = !this.statusFilter || participant.status === this.statusFilter;
       
       return searchMatch && statusMatch;

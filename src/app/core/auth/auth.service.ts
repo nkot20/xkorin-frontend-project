@@ -53,12 +53,35 @@ export class AuthService {
      *
      * @param password
      */
-    resetPassword(password: string): Observable<any> {
+    
+    resetPassword(payload: { email: string; oldPassword: string; newPassword: string }): Observable<any> {
         return this._httpClient.post(
             environment.apiAuth + 'auth/reset-password',
-            password
+            payload
         );
     }
+
+    /**
+     * Update the user
+     *
+     * @param userId
+     * @param datas
+     */
+    updateUser(userId: string, payload: Record<string, any>): Observable<any> {
+        const url = `${environment.apiAuth}/update/${userId}`;
+        return this._httpClient.post(url, payload).pipe(
+            map((response: any) => {
+                console.log('User updated successfully:', response);
+                return response;
+            }),
+            catchError((error: any) => {
+                console.error('Error updating user:', error);
+                return throwError(() => new Error(error?.error?.message || 'An unexpected error occurred.'));
+            })
+        );
+    }
+
+
 
     /**
      * Sign in
