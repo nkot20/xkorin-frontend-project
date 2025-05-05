@@ -63,22 +63,22 @@ ngOnInit(): void {
 
 private initStreams(): void {
   this.programs$ = this.store.select(selectFilteredPrograms).pipe(
-    tap(programs => console.log('Component: received programs', programs))
+    tap()
   );
   
   this.loading$ = this.store.select(selectProgramsLoading);
   this.error$ = this.store.select(selectProgramsError);
 }
 
-private loadPrograms(): void {
-  this.store.select(selectProgramsLoading).pipe(
-    take(1),
-    filter(loaded => !loaded),
-    tap(() => console.log('Dispatching load action'))
-  ).subscribe(() => {
-    this.store.dispatch(loadPrograms({ institutionId: this.institutionId }));
-  });
-}
+  private loadPrograms(): void {
+    this.store.select(selectProgramsLoading).pipe(
+      take(1),
+      filter(loaded => !loaded),
+      tap()
+    ).subscribe(() => {
+      this.store.dispatch(loadPrograms({ institutionId: this.institutionId }));
+    });
+  }
 
   ngOnDestroy(): void {
     this._unsubscribeAll.next(null);
@@ -90,7 +90,7 @@ private loadPrograms(): void {
   }
   
   viewParticipants(programId: string): void {
-    this.router.navigate(['/programs/list-participants', programId]);
+    this.router.navigate(['/programs/details', programId]);
   }
   
   openCreateProgramDialog(): void {
