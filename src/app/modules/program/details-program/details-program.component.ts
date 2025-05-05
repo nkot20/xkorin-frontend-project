@@ -14,6 +14,15 @@ import { MatCardModule } from '@angular/material/card';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatDividerModule } from '@angular/material/divider';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
+import { Subject, takeUntil } from 'rxjs';
+// service
+import { ProgramService } from 'app/core/program/program.service';
+import { ParticipantService } from 'app/core/participant/participant.service';
+import { Participant, ParticipantStatus } from 'app/core/participant/participant.types';
+import { Option } from 'app/core/option/option.types';
+import { Phase } from 'app/core/phase/phase.types';
+import { PhaseService } from 'app/core/phase/phase.service';
 
 interface KeyInfo {
   openingDate: string;
@@ -28,12 +37,6 @@ interface ProgramManager {
   projectManager: string;
 }
 
-interface Participant {
-  name: string;
-  company: string;
-  sector: string;
-  status: string;
-}
 
 interface StatisticsData {
   applicationsReceived: number;
@@ -75,11 +78,26 @@ interface StatisticsData {
   styleUrls: ['./details-program.component.scss']
 })
 export class DetailsProgramComponent implements OnInit {
+  programId: any;
+  private _unsubscribeAll: Subject<any> = new Subject<any>();
+  programDetails: any;
+  isLoading: boolean = false;
+  phases: Phase[] = [];
+
+  participants: any;
+  filteredParticipants: Participant[] = [];
+  totalParticipants: number = 0;
+  searchTerm: string = '';
+  statusFilter: string = '';
+  allChecked: boolean = false;
+  errorMessage: string = '';
+
+
   programName = 'PROGRAM OF FINANCING ACESS';
   ministry = 'Ministry Of Economy And Finance';
   applicationStatus = 'Application Under Study';
   currentPhase = 1;
-  phases = ['IDENTIFICATION OF BENEFICIARY', 'PREFINANCING', 'FINANCING', 'EQUIPMENT'];
+  //phases = ['IDENTIFICATION OF BENEFICIARY', 'PREFINANCING', 'FINANCING', 'EQUIPMENT'];
   
   selectedTabIndex = 0;
   
@@ -156,15 +174,7 @@ export class DetailsProgramComponent implements OnInit {
   ];
   
   // Participants data
-  participants: Participant[] = [
-    { name: 'NGUESSONG Dora', company: 'M For M Overalas', sector: 'Technology', status: 'Active' },
-    { name: 'NGUESSONG Dora', company: 'M For M Overalas', sector: 'Technology', status: 'Active' },
-    { name: 'NGUESSONG Dora', company: 'M For M Overalas', sector: 'Technology', status: 'Active' },
-    { name: 'NGUESSONG Dora', company: 'M For M Overalas', sector: 'Technology', status: 'Active' },
-    { name: 'NGUESSONG Dora', company: 'M For M Overalas', sector: 'Technology', status: 'Active' },
-    { name: 'NGUESSONG Dora', company: 'M For M Overalas', sector: 'Technology', status: 'Active' }
-  ];
-  displayedColumns: string[] = ['select', 'name', 'company', 'sector', 'status', 'action'];
+  displayedColumns: string[] = ['select', 'name', 'email', 'code', 'company', 'sector', 'status', 'action'];
   
   // Statistics data
   statisticsData: StatisticsData = {
@@ -205,15 +215,140 @@ export class DetailsProgramComponent implements OnInit {
     budgetUsed: '0 %'
   };
   
-  constructor() {}
+  constructor(
+      private _participantService: ParticipantService,
+      private _programService: ProgramService,
+      private _phaseService: PhaseService,
+      private _route: ActivatedRoute) {}
   
-  ngOnInit(): void {}
+  ngOnInit(): void {
+      // Get ID on the URL
+      this.programId = this._route.snapshot.paramMap.get('_id');
   
+      this._route.params.pipe(
+        takeUntil(this._unsubscribeAll)
+      ).subscribe(params => {
+        if (params['programId']) {
+          this.programId = params['programId'];
+        }
+        this.loadParticipants();
+        this.loadProgramDetails();
+        this.getPhases();
+      });
+  }
+  
+
+  loadProgramDetails(): void {
+      this._programService.getProgramDetails(this.programId).subscribe({
+        next: (response) => {
+          this.programDetails = response;
+          this.isLoading = false;
+        },
+        error: (err) => {
+          this.isLoading = false;
+        }
+      });
+  }
+  loadParticipants(): void {
+    this._participantService.getParticipantsByProgram(this.programId).subscribe({
+      next: (response) => {
+        this.participants = response;
+        this.filteredParticipants = [...this.participants];
+        this.totalParticipants = this.participants.length;
+        this.isLoading = false;
+      },
+      error: (err) => {
+        this.isLoading = false;
+      }
+    });
+  }
+  getPhases(): void {
+    this._phaseService.getPhaseWithStep().subscribe({
+      next: (response: any) => {
+        // Add startDate and endDate properties to facilitate form binding
+        this.phases = response.map(phase => ({
+          ...phase,
+          startDate: phase.startDate || null,
+          endDate: phase.endDate || null,
+          steps: phase.steps.map(step => ({
+            ...step,
+            startDate: step.startDate || null,
+            endDate: step.endDate || null
+          }))
+        }));
+      },
+      error: (error) => {
+      }
+    });
+  }
+
+  
+  mapParticipantsData(responseData: any[]): Participant[] {
+    return responseData.map(item => ({
+      _id: item._id,
+      email: item.email,
+      tel: item.phoneNumber || 'N/A',
+      code: item.code,
+      programId: this.programId,
+      promoterName: item.promoterName || 'N/A',
+      companyName: item.companyName || 'N/A',
+      status: this.mapStatus(item.status),
+      checked: false
+    })) as Participant[];
+  }
+
+  mapStatus(apiStatus: string): ParticipantStatus {
+    switch (apiStatus) {
+      case 'invited': return 'INVITED';
+      case 'pending': return 'PENDING';
+      case 'registered': return 'REGISTERED';
+      case 'completed': return 'COMPLETED';
+      default: return 'PENDING';
+    }
+  }
+
   changeTab(index: number): void {
     this.selectedTabIndex = index;
   }
   
   applyNow(): void {
     
+  }
+
+  getFormattedStatus(status: string): string {
+    switch(status) {
+      case 'invited':
+        return 'Invited';
+      case 'pending':
+        return 'Pending';
+      case 'registered':
+        return 'Registered';
+      case 'completed':
+        return 'Completed';
+      default:
+        return status.charAt(0).toUpperCase() + status.slice(1);
+    }
+  }
+
+  filterParticipants(): void {
+    if (!this.participants) {
+      return;
+    }
+    
+    this.filteredParticipants = this.participants.filter((participant: any) => {
+      // Filter by search term
+      const searchMatch = !this.searchTerm || 
+        participant.promoterName?.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
+        participant.email?.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
+        participant.companyName?.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
+        participant.code?.toLowerCase().includes(this.searchTerm.toLowerCase());
+      
+      // Filter by statut
+      const statusMatch = !this.statusFilter || participant.status === this.statusFilter;
+      
+      return searchMatch && statusMatch;
+    });
+    
+    this.totalParticipants = this.filteredParticipants.length;
   }
 }
