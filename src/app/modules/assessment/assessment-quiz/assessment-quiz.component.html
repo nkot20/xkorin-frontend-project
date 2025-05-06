@@ -7,10 +7,20 @@
             <div class="progress-sidebar w-96 bg-white rounded-lg p-6">
                 <!-- title -->
                 <ng-container *ngIf="isLoading; else title">
-                    <h2 class="text-lg font-medium mb-6"></h2>
+                    <div class="flex items-center gap-2 mb-6">
+                        <div
+                            class="w-6 h-6 bg-gray-200 rounded-full animate-pulse"
+                        ></div>
+                        <div
+                            class="h-6 bg-gray-200 rounded w-1/3 animate-pulse"
+                        ></div>
+                    </div>
                 </ng-container>
                 <ng-template #title>
-                    <h2 class="text-lg font-medium mb-6">Your progression</h2>
+                    <div class="flex items-center gap-2 mb-6">
+                        <mat-icon class="text-gray-400">trending_up</mat-icon>
+                        <h2 class="text-lg font-medium">Your progression</h2>
+                    </div>
                 </ng-template>
 
                 <!-- Dimensions Container -->
@@ -68,15 +78,6 @@
                                                 "
                                                 class="w-1.5 h-1.5 rounded-full bg-blue-500"
                                             ></div>
-                                            <mat-icon
-                                                [class]="
-                                                    getTextClass(dimension)
-                                                "
-                                            >
-                                                {{
-                                                    getDimensionIcon(dimension)
-                                                }}
-                                            </mat-icon>
                                             <div class="flex-1">
                                                 <div
                                                     class="flex items-center justify-between"
@@ -177,13 +178,16 @@
                                                 class="flex items-center gap-2"
                                             >
                                                 <mat-icon
-                                                    [ngClass]="
-                                                        hasCompletedImportance(
-                                                            dimension
-                                                        )
-                                                            ? 'text-green-500'
-                                                            : 'text-gray-400'
-                                                    "
+                                                    [ngClass]="{
+                                                        'text-green-500':
+                                                            hasCompletedImportance(
+                                                                dimension
+                                                            ),
+                                                        'text-gray-400':
+                                                            !hasCompletedImportance(
+                                                                dimension
+                                                            )
+                                                    }"
                                                 >
                                                     {{
                                                         hasCompletedImportance(
@@ -194,13 +198,16 @@
                                                     }}
                                                 </mat-icon>
                                                 <span
-                                                    [ngClass]="
-                                                        hasCompletedImportance(
-                                                            dimension
-                                                        )
-                                                            ? 'text-green-700'
-                                                            : 'text-gray-400'
-                                                    "
+                                                    [ngClass]="{
+                                                        'text-green-700':
+                                                            hasCompletedImportance(
+                                                                dimension
+                                                            ),
+                                                        'text-gray-400':
+                                                            !hasCompletedImportance(
+                                                                dimension
+                                                            )
+                                                    }"
                                                 >
                                                     {{
                                                         Math.round(
@@ -290,160 +297,100 @@
 
             <!-- Main Content Area -->
             <div class="flex-1">
-                <!-- Info Card -->
-                <div class="bg-white rounded-lg p-6 mb-6">
-                    <div
-                        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-18 lg:gap-18 w-full"
-                    >
-                        <ng-container *ngIf="isLoading; else loadedInfo">
-                            <!-- Skeleton Info -->
-                            <div
-                                *ngFor="let _ of [1, 2, 3, 4]"
-                                class="flex items-start gap-3 animate-pulse"
-                            >
+                <!-- Assessment Header -->
+                <div class="bg-white rounded-lg shadow-sm p-6 mb-4">
+                    <ng-container *ngIf="isLoading; else loadedProject">
+                        <!-- Skeleton Loading -->
+                        <div class="flex flex-col space-y-4">
+                            <div class="flex justify-between items-start">
+                                <div class="flex items-start gap-3 flex-1">
+                                    <div
+                                        class="w-8 h-8 bg-gray-200 rounded-full animate-pulse"
+                                    ></div>
+                                    <div class="flex-1 space-y-2">
+                                        <div
+                                            class="h-6 bg-gray-200 rounded w-1/3 animate-pulse"
+                                        ></div>
+                                        <div
+                                            class="h-4 bg-gray-200 rounded w-1/2 animate-pulse"
+                                        ></div>
+                                    </div>
+                                </div>
                                 <div
-                                    class="w-6 h-6 bg-gray-200 rounded-full"
+                                    class="w-24 h-8 bg-gray-200 rounded-full animate-pulse"
                                 ></div>
-                                <div class="flex-1 space-y-2">
+                            </div>
+                        </div>
+                    </ng-container>
+
+                    <ng-template #loadedProject>
+                        <div *ngIf="currentProject" class="flex flex-col">
+                            <!-- Header with Title and Status -->
+                            <div class="flex justify-between items-start mb-2">
+                                <div class="flex items-start gap-3">
                                     <div
-                                        class="h-3 bg-gray-200 rounded w-1/2"
-                                    ></div>
-                                    <div
-                                        class="h-4 bg-gray-200 rounded w-3/4"
-                                    ></div>
+                                        class="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center"
+                                    >
+                                        <mat-icon class="text-indigo-600"
+                                            >assessment</mat-icon
+                                        >
+                                    </div>
+                                    <div class="flex-1">
+                                        <h1
+                                            class="text-xl font-semibold text-gray-900"
+                                        >
+                                            Assessment of
+                                            {{ currentProject.title }}
+                                        </h1>
+                                        <p class="text-sm text-gray-600 mt-1">
+                                            Financing Need :
+                                            {{
+                                                currentProject.amount
+                                                    | currency
+                                                        : "XAF"
+                                                        : "symbol"
+                                                        : "1.0-0"
+                                            }}
+                                        </p>
+                                    </div>
+                                </div>
+                                <div
+                                    class="px-3 py-1 rounded-full text-sm font-medium"
+                                    [ngClass]="{
+                                        'bg-yellow-100 text-yellow-800':
+                                            quiz?.currentImprint?.progress <
+                                            100,
+                                        'bg-green-100 text-green-800':
+                                            quiz?.currentImprint?.progress ===
+                                            100
+                                    }"
+                                >
+                                    {{
+                                        quiz?.currentImprint?.progress === 100
+                                            ? "Completed"
+                                            : "In Progress"
+                                    }}
                                 </div>
                             </div>
-                        </ng-container>
-
-                        <!-- Loaded Info -->
-                        <ng-template #loadedInfo>
-                            <!-- Business -->
-                            <div class="flex items-start gap-3">
-                                <div class="w-6 h-6 shrink-0">
-                                    <mat-icon class="text-gray-600"
-                                        >business</mat-icon
-                                    >
-                                </div>
-                                <div class="min-w-0">
-                                    <div class="text-xs text-gray-500">You</div>
-                                    <div class="font-medium truncate">
-                                        {{ assessmentInfo.business }}
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Objective -->
-                            <div class="flex items-start gap-3">
-                                <div class="w-6 h-6 shrink-0">
-                                    <mat-icon class="text-green-500"
-                                        >person</mat-icon
-                                    >
-                                </div>
-                                <div class="min-w-0">
-                                    <div class="text-xs text-gray-500">
-                                        you're looking for
-                                    </div>
-                                    <div
-                                        class="text-green-500 font-medium truncate"
-                                    >
-                                        {{ assessmentInfo.objective }}
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Institution -->
-                            <div class="flex items-start gap-3">
-                                <div class="w-6 h-6 shrink-0">
-                                    <mat-icon class="text-gray-600"
-                                        >account_balance</mat-icon
-                                    >
-                                </div>
-                                <div class="min-w-0">
-                                    <div class="text-xs text-gray-500">
-                                        Targeted Institution
-                                    </div>
-                                    <div class="font-medium truncate">
-                                        {{ assessmentInfo.institution }}
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Program -->
-                            <div class="flex items-start gap-3">
-                                <div class="w-6 h-6 shrink-0">
-                                    <mat-icon class="text-gray-600"
-                                        >library_books</mat-icon
-                                    >
-                                </div>
-                                <div class="min-w-0">
-                                    <div class="text-xs text-gray-500">
-                                        Dedicated Program
-                                    </div>
-                                    <div class="font-medium truncate">
-                                        {{ assessmentInfo.program }}
-                                    </div>
-                                </div>
-                            </div>
-                        </ng-template>
-                    </div>
+                        </div>
+                    </ng-template>
                 </div>
 
-                <!-- Quiz Content Skeleton -->
                 <!-- Quiz Content Container -->
                 <div class="bg-white rounded-lg px-12 py-6">
                     <ng-container *ngIf="isLoading; else loadedQuiz">
                         <!-- Skeleton Quiz -->
                         <div class="space-y-6 animate-pulse">
                             <div class="mb-8 space-y-4">
-                                <div
-                                    class="h-6 bg-gray-200 rounded w-1/3"
-                                ></div>
+                                <div class="flex items-center gap-3">
+                                    <div
+                                        class="w-8 h-8 bg-gray-200 rounded-full"
+                                    ></div>
+                                    <div
+                                        class="h-6 bg-gray-200 rounded w-1/3"
+                                    ></div>
+                                </div>
                                 <div class="h-2 bg-gray-200 rounded-full"></div>
-                            </div>
-
-                            <div class="flex justify-between items-center">
-                                <div class="flex items-center gap-2">
-                                    <div
-                                        class="h-4 bg-gray-200 rounded w-24"
-                                    ></div>
-                                    <div
-                                        class="h-4 bg-gray-200 rounded w-4"
-                                    ></div>
-                                    <div
-                                        class="h-4 bg-gray-200 rounded w-32"
-                                    ></div>
-                                </div>
-                                <div
-                                    class="w-8 h-8 bg-gray-200 rounded-full"
-                                ></div>
-                            </div>
-
-                            <div
-                                class="border border-gray-200 rounded-lg p-6 space-y-6"
-                            >
-                                <div class="space-y-2">
-                                    <div
-                                        class="h-4 bg-gray-200 rounded w-1/4"
-                                    ></div>
-                                    <div
-                                        class="h-6 bg-gray-200 rounded w-1/2"
-                                    ></div>
-                                </div>
-
-                                <div
-                                    class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
-                                >
-                                    <div
-                                        *ngFor="let _ of [1, 2, 3]"
-                                        class="h-10 bg-gray-200 rounded-lg"
-                                    ></div>
-                                </div>
-                            </div>
-
-                            <div class="flex justify-end pt-4">
-                                <div
-                                    class="h-10 bg-gray-200 rounded-lg w-24"
-                                ></div>
                             </div>
                         </div>
                     </ng-container>
@@ -452,12 +399,27 @@
                     <ng-template #loadedQuiz>
                         <!-- Header and Progress -->
                         <div class="mb-8">
-                            <h2
-                                [style.color]="quiz.currentImprint.color"
-                                class="text-xl font-medium mb-4"
-                            >
-                                {{ quiz.currentImprint.name }}
-                            </h2>
+                            <div class="flex items-center gap-3 mb-4">
+                                <div
+                                    class="w-8 h-8 rounded-full flex items-center justify-center"
+                                    [style.backgroundColor]="
+                                        quiz.currentImprint.color + '20'
+                                    "
+                                >
+                                    <mat-icon
+                                        [style.color]="
+                                            quiz.currentImprint.color
+                                        "
+                                        >eco</mat-icon
+                                    >
+                                </div>
+                                <h2
+                                    class="text-xl font-medium"
+                                    [style.color]="quiz.currentImprint.color"
+                                >
+                                    {{ quiz.currentImprint.name }}
+                                </h2>
+                            </div>
                             <div
                                 class="relative h-2 bg-gray-100 rounded-full mr-12"
                             >

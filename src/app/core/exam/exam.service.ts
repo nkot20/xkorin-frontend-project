@@ -99,33 +99,6 @@ export class ExamService {
     }
 
     /**
-     * Get all exams
-     */
-    getAllExams(): Observable<any> {
-        return this._httpClient
-            .get<any>(environment.api + this.pathExam + '/all/exams')
-            .pipe(
-                tap((response) => {
-                    this._examDetails.next(response);
-                })
-            );
-    }
-
-    /**
-     * Get all exams by institution ID
-     * @param institutionId - ID of the institution
-     */
-    getAllExamsByInstitutionId(institutionId): Observable<any> {
-        return this._httpClient
-            .get<any>(environment.api + this.pathExam + '/all/' + institutionId)
-            .pipe(
-                tap((response) => {
-                    this._examDetails.next(response);
-                })
-            );
-    }
-
-    /**
      * Get usager's exams
      * @param usagerId - ID of the usager
      */
@@ -183,6 +156,7 @@ export class ExamService {
             );
     }
 
+    // **************************
     getTotalCountExamForPopulation(): Observable<{ totalEvaluations: number }> {
         return this._httpClient
             .get<any>(environment.api + this.pathExam + '/countAll')
@@ -223,9 +197,7 @@ export class ExamService {
             );
     }
 
-    getUsagerAuditPercentage(
-        usagerId: String
-    ): Observable<{
+    getUsagerAuditPercentage(usagerId: String): Observable<{
         totalExams: number;
         auditedPercentage: number;
         nonAuditedPercentage: number;

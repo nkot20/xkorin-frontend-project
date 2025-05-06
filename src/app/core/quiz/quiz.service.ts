@@ -229,7 +229,7 @@ export class QuizService {
         const quiz = this._quiz.getValue();
         if (!quiz || !this.canNavigateNext()) return;
 
-        // Fetch curren question
+        // Fetch current question
         const currentQuestion =
             quiz.currentChild.questions[quiz.currentQuestionIndex];
 
@@ -286,7 +286,6 @@ export class QuizService {
     private proceedToNextQuestion(quiz: Quiz): void {
         this.updateProgress(quiz);
 
-        // If the current question already has an answer, move to the next one
         if (
             quiz.currentChild.questions[quiz.currentQuestionIndex]
                 .selectedOption
@@ -306,11 +305,8 @@ export class QuizService {
                 }
             }
 
-            // If no unanswered question is found in the current section
             if (!nextUnansweredFound) {
-                // If we are in the importance section
                 if (quiz.currentChild._id === 'importance_section') {
-                    // Move to the evaluation questions
                     const firstEvalChild = quiz.currentVariable.children[0];
                     quiz.currentChild = firstEvalChild;
                     quiz.currentQuestionIndex =
@@ -319,7 +315,6 @@ export class QuizService {
                     return;
                 }
 
-                // Look for the next unfinished section in the current variable
                 const currentChildIndex =
                     quiz.currentVariable.children.findIndex(
                         (c) => c._id === quiz.currentChild._id
@@ -340,13 +335,14 @@ export class QuizService {
                     }
                 }
 
-                // If no unfinished section is found in the current variable
                 if (!nextUnansweredFound) {
-                    // Look for the next variable with unfinished sections
                     const currentVarIndex =
                         quiz.currentImprint.variables.findIndex(
                             (v) => v._id === quiz.currentVariable._id
                         );
+                    if (quiz.currentVariable) {
+                        quiz.currentVariable.isExpanded = false;
+                    }
 
                     let nextIncompleteVarFound = false;
                     for (
@@ -360,8 +356,8 @@ export class QuizService {
                                 Math.floor(Math.random() * 100)
                             );
                             quiz.currentVariable = nextVar;
+                            nextVar.isExpanded = true;
 
-                            // First check the importance questions
                             if (
                                 nextVar.importanceQuestions?.length > 0 &&
                                 !this.areAllQuestionsAnswered(
@@ -381,7 +377,6 @@ export class QuizService {
                                     children: [],
                                 };
                             } else {
-                                // Otherwise, take the first unfinished section
                                 const firstIncompleteChild =
                                     nextVar.children.find(
                                         (child) => !child.finished
@@ -398,15 +393,19 @@ export class QuizService {
                         }
                     }
 
-                    // Only move to the next imprint if all variables are completed
-                    if (
-                        !nextIncompleteVarFound &&
-                        !this.hasIncompleteChildren(
-                            quiz.currentImprint.variables
-                        )
-                    ) {
-                        this.showJourneyModal();
-                        this.navigateToNextImprint(quiz);
+                    if (!nextIncompleteVarFound) {
+                        this.updateProgress(quiz);
+
+                        if (Math.round(quiz.currentImprint.progress) === 100) {
+                            quiz.currentImprint.status = 'completed';
+
+                            this._quiz.next({ ...quiz });
+
+                            this.showJourneyModal();
+
+                            this.navigateToNextImprint(quiz);
+                            return;
+                        }
                     }
                 }
             }
