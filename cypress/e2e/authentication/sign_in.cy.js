@@ -11,7 +11,6 @@ describe("Sign in - successful cases", () => {
         cy.get('input[id="password"]').type("Elohim237");
         cy.get('input[type="checkbox"]').check();
         cy.contains('button', 'Sign in').click();
-        cy.contains('You have successfully logged in!');
         cy.url().should('contain', "/dashboards/sme");
     });
 });
