@@ -353,14 +353,16 @@ export class ExamService {
     }
 
     //Block2
-    getBlock2Dashboard(programId: String, usagerId: String): Observable<any> {
+    getBlock2Dashboard(programId: String, projectId: String, usagerId: String): Observable<any> {
         return this._httpClient
             .get<any>(
                 environment.api +
                     this.pathExam +
                     '/programs/' +
                     programId +
-                    '/confidenceIndices/' +
+                    '/projects/' +
+                    projectId +
+                    '/confidence-indices/' +
                     usagerId
             )
             .pipe(
@@ -389,15 +391,16 @@ export class ExamService {
         projectId: string,
         usagerId: String
     ): Observable<any> {
-        return this._httpClient
-            .get<any>(
-                environment.api +
-                    this.pathExam +
-                    '/programs/' +
-                    programId +
-                    projectId +
-                    usagerId
-            )
+        let url = `${environment.api}${this.pathExam}/confidence-index-evolution/${usagerId}`;
+        
+        if (programId) {
+            url += `/${programId}`;
+            if (projectId) {
+                url += `/${projectId}`;
+            }
+        }
+        
+        return this._httpClient.get<any>(url)
             .pipe(
                 tap((response) => {
                     this._exams.next(response);
