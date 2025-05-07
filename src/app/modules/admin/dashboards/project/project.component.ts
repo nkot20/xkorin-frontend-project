@@ -220,14 +220,14 @@ export class ProjectComponent implements OnInit, AfterViewInit, OnDestroy {
       }
     };
 
-    // Variables existantes pour le composant ICI
+    // Existing variables for the ICI component
     programMenuOpen: boolean = false;
     selectedProgram: any = null;
     iciProjectMenuOpen: boolean = false;
     iciSelectedProject: any = null;
     iciError: string | null = null;
 
-    // Nouvelles variables pour le graphique
+    // New variables for the chart
     chartProgramMenuOpen: boolean = false;
     chartSelectedProgram: any = null;
     chartError: string | null = null;
