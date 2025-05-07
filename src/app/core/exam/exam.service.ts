@@ -353,16 +353,18 @@ export class ExamService {
     }
 
     //Block2
-    getBlock2Dashboard(programId: String, usagerId: String): Observable<any> {
+    getBlock2Dashboard(programId: String, projectId: String, usagerId: String): Observable<any> {
         return this._httpClient
             .get<any>(
                 environment.api +
                     this.pathExam +
                     '/programs/' +
                     programId +
-                    '/confidenceIndices/' +
+                    '/projects/' +
+                    projectId +
+                    '/confidence-indices/' +
                     usagerId
-            )
+            )//{{api_url}}/front-office/exam/programs/669519b09fe0fbcbcff9a469/projects/67e7a3312f08ed50577e1a00/confidence-indices/679917d59a6df9f8e491f65e
             .pipe(
                 tap((response) => {
                     this._exams.next(response);
@@ -389,15 +391,18 @@ export class ExamService {
         projectId: string,
         usagerId: String
     ): Observable<any> {
-        return this._httpClient
-            .get<any>(
-                environment.api +
-                    this.pathExam +
-                    '/programs/' +
-                    programId +
-                    projectId +
-                    usagerId
-            )
+        // Construire l'URL en fonction des paramètres disponibles
+        let url = `${environment.api}${this.pathExam}/confidence-index-evolution/${usagerId}`;
+        
+        // Ajouter programId et projectId s'ils sont définis
+        if (programId) {
+            url += `/${programId}`;
+            if (projectId) {
+                url += `/${projectId}`;
+            }
+        }
+        
+        return this._httpClient.get<any>(url)
             .pipe(
                 tap((response) => {
                     this._exams.next(response);

@@ -86,6 +86,15 @@ export class ProjetsService {
                 },
             });
     }
+    
+    /**
+     * Récupère la liste des projets d'un utilisateur
+     * @param usagerId Identifiant de l'utilisateur
+     * @returns Observable contenant la liste des projets
+     */
+    getUserProjectsList(usagerId: string): Observable<any[]> {
+        return this.http.get<any[]>(`${this.apiUrl}project/usager/${usagerId}`);
+    }
 
     /**
      * Generate a simple hash version based on data content
