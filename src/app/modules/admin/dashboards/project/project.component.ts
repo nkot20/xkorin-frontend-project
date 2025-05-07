@@ -106,7 +106,7 @@ export class ProjectComponent implements OnInit, AfterViewInit, OnDestroy {
     selectedProject: any = null;
     projectMenuOpen: boolean = false;
 
-    // État des vues
+    // View state
     viewMode: 'programs' | 'projects' = 'programs';
   
   // Reference to get the canvas
@@ -232,7 +232,7 @@ export class ProjectComponent implements OnInit, AfterViewInit, OnDestroy {
     chartSelectedProgram: any = null;
     chartError: string | null = null;
     
-    // État des vues déjà défini plus haut, pas besoin de redéclarer
+    // View state already defined above, no need to redefine
     // viewMode: 'programs' | 'projects' = 'programs';
 
   
@@ -460,13 +460,11 @@ export class ProjectComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   /**
-   * Prépare les données du graphique à partir du nouveau format de l'API
+   * Prepares chart data from the new API format
    */
   prepareNewChartData(monthlyData: any[]): void {
-    // Récupérer les mois depuis les données
     this.chartData.months = monthlyData.map(item => item.month);
     
-    // Extraire les valeurs pour chaque série
     this.chartData.maxValues = monthlyData.map(item => item.max);
     this.chartData.minValues = monthlyData.map(item => item.min);
     this.chartData.avgValues = monthlyData.map(item => item.avg);
@@ -474,7 +472,7 @@ export class ProjectComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   /**
-   * Prépare des données vides pour le graphique en cas d'erreur
+   * Prepares empty chart data in case of error
    */
   prepareEmptyChartData(): void {
     this.chartData.months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
@@ -589,7 +587,7 @@ export class ProjectComponent implements OnInit, AfterViewInit, OnDestroy {
   // Handle document clicks to close dropdown menus
   @HostListener('document:click', ['$event'])
   handleDocumentClick(event: MouseEvent): void {
-    // Vérifier si le clic est en dehors du menu de statut
+    // Check if the click is outside the status menu
     const statusMenuButton = document.querySelector('.status-menu-button');
     const statusMenuDropdown = document.querySelector('.status-menu-dropdown');
     let clickedInStatusMenu = false;
@@ -599,7 +597,7 @@ export class ProjectComponent implements OnInit, AfterViewInit, OnDestroy {
                             statusMenuDropdown.contains(event.target as Node);
     }
     
-    // Vérifier si le clic est en dehors du menu de programme
+    // Check if the click is outside the program menu
     const programMenuButton = document.querySelector('.program-menu-button');
     const programMenuDropdown = document.querySelector('.program-menu-dropdown');
     let clickedInProgramMenu = false;
@@ -609,7 +607,7 @@ export class ProjectComponent implements OnInit, AfterViewInit, OnDestroy {
                             programMenuDropdown.contains(event.target as Node);
     }
     
-    // Vérifier si le clic est en dehors du menu de projet
+    // Check if the click is outside the project menu
     const projectMenuButton = document.querySelector('.project-menu-button');
     const projectMenuDropdown = document.querySelector('.project-menu-dropdown');
     let clickedInProjectMenu = false;
@@ -619,7 +617,7 @@ export class ProjectComponent implements OnInit, AfterViewInit, OnDestroy {
                             projectMenuDropdown.contains(event.target as Node);
     }
     
-    // Vérifier si le clic est en dehors du menu de programme pour le graphique
+    // Check if the click is outside the program menu for the chart
     const chartProgramMenuButton = document.querySelector('.chart-program-menu-button');
     const chartProgramMenuDropdown = document.querySelector('.chart-program-menu-dropdown');
     let clickedInChartProgramMenu = false;
@@ -629,7 +627,7 @@ export class ProjectComponent implements OnInit, AfterViewInit, OnDestroy {
                                 chartProgramMenuDropdown.contains(event.target as Node);
     }
     
-    // Vérifier si le clic est en dehors du menu de projet pour ICI
+    // Check if the click is outside the project menu for ICI
     const iciProjectMenuButton = document.querySelector('.ici-project-menu-button');
     const iciProjectMenuDropdown = document.querySelector('.ici-project-menu-dropdown');
     let clickedInIciProjectMenu = false;
@@ -639,7 +637,7 @@ export class ProjectComponent implements OnInit, AfterViewInit, OnDestroy {
                                iciProjectMenuDropdown.contains(event.target as Node);
     }
     
-    // Fermer les menus si le clic est en dehors
+    // Close menus if the click is outside
     if (this.isStatusMenuOpen && !clickedInStatusMenu) {
         this.isStatusMenuOpen = false;
         this.cdr.detectChanges();
@@ -725,21 +723,21 @@ export class ProjectComponent implements OnInit, AfterViewInit, OnDestroy {
             this.totalPrograms = this.affiliatedPrograms.length;
             this.totalPages = Math.ceil(this.totalPrograms / this.itemsPerPage);
             
-            // Initialiser les deux sélecteurs de programme avec le premier programme si disponible
+            // Initialize the two program selectors with the first program if available
             if (this.affiliatedPrograms.length > 0) {
-                // Pour le composant ICI
+                // For the ICI component
                 this.selectProgramForICI(this.affiliatedPrograms[0]);
                 
-                // Pour le graphique
+                // For the chart
                 this.chartSelectedProgram = this.affiliatedPrograms[0];
-                // Rafraîchir le graphique maintenant que nous avons un programme sélectionné
+                // Refresh the chart now that we have a selected program
                 this.fetchChartData();
             }
             
             this.cdr.detectChanges();
         },
         error: (error) => {
-            console.error('Error loading programs:', error);
+            // console call removed
         }
     });
   }
@@ -799,7 +797,7 @@ export class ProjectComponent implements OnInit, AfterViewInit, OnDestroy {
             this.assessmentData.you.inProgress = 100 - (usagerAudit.auditedPercentage + usagerAudit.nonAuditedPercentage);
         },
         error: (error) => {
-            console.error('Erreur lors du chargement des données du tableau de bord:', error);
+            // console call removed
         }
     });
   }
@@ -818,13 +816,13 @@ export class ProjectComponent implements OnInit, AfterViewInit, OnDestroy {
         this.cdr.detectChanges();
         },
         error: (error) => {
-        console.error('Erreur lors de la récupération des statistiques du tableau de bord:', error);
+        // console call removed
         }
     });
   }
 
   prepareChartData(maxData: any[], minData: any[], userCciData: any[], globalAvgData: any[]): void {
-    // Fusion des mois pour obtenir une liste complète
+    // Merge months to get a complete list
     this.chartData.months = Array.from(new Set([
         ...maxData.map(d => d.month),
         ...minData.map(d => d.month),
@@ -832,7 +830,7 @@ export class ProjectComponent implements OnInit, AfterViewInit, OnDestroy {
         ...globalAvgData.map(d => d.month)
     ])).sort();
 
-    // Extraction des valeurs pour chaque mois
+    // Extract values for each month
     this.chartData.maxValues = this.chartData.months.map(month => 
         maxData.find(d => d.month === month)?.maxCci || 0);
     
@@ -989,10 +987,10 @@ export class ProjectComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   /**
-   * Récupère le pourcentage pour un statut spécifique à partir de la distrib ution des statuts
-   * @param statusDistribution La distribution des statuts
-   * @param status Le statut recherché (audited, completed, in_progress, todo)
-   * @returns Le pourcentage du statut, 0 si non trouvé
+   * Gets the percentage for a specific status from the status distribution
+   * @param statusDistribution The status distribution
+   * @param status The status to look for (audited, completed, in_progress, todo)
+   * @returns The percentage of the status, 0 if not found
    */
   getStatusPercentage(statusDistribution: any[], status: string): number {
     if (!statusDistribution || !Array.isArray(statusDistribution) || statusDistribution.length === 0) {
@@ -1129,7 +1127,7 @@ export class ProjectComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
-  // Méthode qui ne sera plus utilisée car remplacée par loadInclusiveConfidenceIndexData
+  // Method that will no longer be used because it is replaced by loadInclusiveConfidenceIndexData
   loadInclusiveIndexData(): void {
     if (!this.selectedProgramId) {
         return;
@@ -1201,7 +1199,7 @@ export class ProjectComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   /**
-   * Ouvre/ferme le menu des projets pour la section ICI
+   * Opens/closes the project menu for the ICI section
    */
   toggleIciProjectMenu(event?: Event): void {
     if (event) {
@@ -1211,7 +1209,7 @@ export class ProjectComponent implements OnInit, AfterViewInit, OnDestroy {
     
     this.iciProjectMenuOpen = !this.iciProjectMenuOpen;
     
-    // Fermer les autres menus si celui-ci est ouvert
+    // Close other menus if this one is open
     if (this.iciProjectMenuOpen) {
       this.isStatusMenuOpen = false;
       this.programMenuOpen = false;
@@ -1223,7 +1221,7 @@ export class ProjectComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   /**
-   * Sélectionne un projet pour la section ICI
+   * Selects a project for the ICI section
    */
   selectProjectForICI(project: any): void {
     this.iciSelectedProject = project;

@@ -63,7 +63,7 @@ export class ProjetsService {
     }
 
     /**
-     * Fetch usager projects
+     * Fetch user projects
      */
     getUserProjects(usagerId: string): void {
         this._loading.next(true);
@@ -82,15 +82,14 @@ export class ProjetsService {
                 },
                 error: (error) => {
                     this._loading.next(false);
-                    console.error('Erreur:', error);
                 },
             });
     }
     
     /**
-     * Récupère la liste des projets d'un utilisateur
-     * @param usagerId Identifiant de l'utilisateur
-     * @returns Observable contenant la liste des projets
+     * Retrieves the list of user projects
+     * @param usagerId User ID
+     * @returns Observable containing the list of projects
      */
     getUserProjectsList(usagerId: string): Observable<any[]> {
         return this.http.get<any[]>(`${this.apiUrl}project/usager/${usagerId}`);
@@ -111,7 +110,6 @@ export class ProjetsService {
 
             return `${dataLength}-${Date.now()}`;
         } catch (e) {
-            console.error('Error generating version hash', e);
             return Date.now().toString(); // Fallback
         }
     }
