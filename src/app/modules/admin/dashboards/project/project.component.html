@@ -23,28 +23,33 @@
                             <mat-icon class="text-gray-500 text-sm mr-1">person</mat-icon>
                             <span class="text-sm text-gray-500">Me</span>
                         </div>
-                        <h3 class="text-2xl font-bold mb-2 text-center">3</h3>
+                        <h3 class="text-2xl font-bold mb-2 text-center">{{ dashboardStats.user.totalProjects }}</h3>
                         
                         <!-- Progress bar with exact colors and thickness -->
                         <div class="w-full flex h-2 rounded-full overflow-hidden mb-1">
-                            <div class="bg-green-600 h-2" style="width: 10%"></div>
-                            <div class="bg-blue-600 h-2" style="width: 75%"></div>
-                            <div class="bg-red-500 h-2" style="width: 15%"></div>
+                            <div class="bg-green-600 h-2" [style.width.%]="getStatusPercentage(dashboardStats.user.statusDistribution, 'audited')"></div>
+                            <div class="bg-blue-600 h-2" [style.width.%]="getStatusPercentage(dashboardStats.user.statusDistribution, 'completed')"></div>
+                            <div class="bg-red-500 h-2" [style.width.%]="getStatusPercentage(dashboardStats.user.statusDistribution, 'in_progress')"></div>
+                            <div class="bg-yellow-500 h-2" [style.width.%]="getStatusPercentage(dashboardStats.user.statusDistribution, 'todo')"></div>
                         </div>
                         
                         <!-- Percentages -->
-                        <div class="grid grid-cols-3 w-full text-xs">
+                        <div class="grid grid-cols-4 w-full text-xs">
                             <div class="text-center">
-                                <div class="text-green-600 font-medium">10 %</div>
+                                <div class="text-green-600 font-medium">{{ getStatusPercentage(dashboardStats.user.statusDistribution, 'audited') }} %</div>
                                 <div class="text-gray-500">Audited</div>
                             </div>
                             <div class="text-center">
-                                <div class="text-blue-600 font-medium">75 %</div>
+                                <div class="text-blue-600 font-medium">{{ getStatusPercentage(dashboardStats.user.statusDistribution, 'completed') }} %</div>
                                 <div class="text-gray-500">Completed</div>
                             </div>
                             <div class="text-center">
-                                <div class="text-red-500 font-medium">15 %</div>
+                                <div class="text-red-500 font-medium">{{ getStatusPercentage(dashboardStats.user.statusDistribution, 'in_progress') }} %</div>
                                 <div class="text-gray-500">In progress</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-yellow-500 font-medium">{{ getStatusPercentage(dashboardStats.user.statusDistribution, 'todo') }} %</div>
+                                <div class="text-gray-500">Todo</div>
                             </div>
                         </div>
                     </div>
@@ -55,28 +60,33 @@
                             <mat-icon class="text-gray-500 text-sm mr-1">people</mat-icon>
                             <span class="text-sm text-gray-500">Community</span>
                         </div>
-                        <h3 class="text-2xl font-bold mb-2 text-center">6</h3>
+                        <h3 class="text-2xl font-bold mb-2 text-center">{{ dashboardStats.global.totalProjects }}</h3>
                         
                         <!-- Progress bar -->
                         <div class="w-full flex h-2 rounded-full overflow-hidden mb-1">
-                            <div class="bg-green-600 h-2" style="width: 35%"></div>
-                            <div class="bg-blue-600 h-2" style="width: 55%"></div>
-                            <div class="bg-red-500 h-2" style="width: 10%"></div>
+                            <div class="bg-green-600 h-2" [style.width.%]="getStatusPercentage(dashboardStats.global.statusDistribution, 'audited')"></div>
+                            <div class="bg-blue-600 h-2" [style.width.%]="getStatusPercentage(dashboardStats.global.statusDistribution, 'completed')"></div>
+                            <div class="bg-red-500 h-2" [style.width.%]="getStatusPercentage(dashboardStats.global.statusDistribution, 'in_progress')"></div>
+                            <div class="bg-yellow-500 h-2" [style.width.%]="getStatusPercentage(dashboardStats.global.statusDistribution, 'todo')"></div>
                         </div>
                         
                         <!-- Percentages -->
-                        <div class="grid grid-cols-3 w-full text-xs">
+                        <div class="grid grid-cols-4 w-full text-xs">
                             <div class="text-center">
-                                <div class="text-green-600 font-medium">35 %</div>
+                                <div class="text-green-600 font-medium">{{ getStatusPercentage(dashboardStats.global.statusDistribution, 'audited') }} %</div>
                                 <div class="text-gray-500">Audited</div>
                             </div>
                             <div class="text-center">
-                                <div class="text-blue-600 font-medium">55 %</div>
+                                <div class="text-blue-600 font-medium">{{ getStatusPercentage(dashboardStats.global.statusDistribution, 'completed') }} %</div>
                                 <div class="text-gray-500">Completed</div>
                             </div>
                             <div class="text-center">
-                                <div class="text-red-500 font-medium">10 %</div>
+                                <div class="text-red-500 font-medium">{{ getStatusPercentage(dashboardStats.global.statusDistribution, 'in_progress') }} %</div>
                                 <div class="text-gray-500">In progress</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-yellow-500 font-medium">{{ getStatusPercentage(dashboardStats.global.statusDistribution, 'todo') }} %</div>
+                                <div class="text-gray-500">Todo</div>
                             </div>
                         </div>
                     </div>
@@ -94,11 +104,73 @@
                         </div>
                         <h2 class="font-medium text-gray-800">Inclusive Confidence Index (ICI)</h2>
                     </div>
-                    <div class="text-xs text-gray-400">Program A <mat-icon class="text-gray-400 text-sm ml-1">more_vert</mat-icon></div>
+                    <div class="flex items-center space-x-2">
+                        <!-- Sélecteur de programme -->
+                        <div class="text-xs text-gray-400 relative">
+                            <div class="flex items-center cursor-pointer min-w-[150px] justify-between program-menu-button border border-gray-300 rounded px-2 py-1" (click)="toggleProgramMenu($event)">
+                                <span class="truncate">{{ selectedProgram?.name || 'Select a program' }}</span>
+                                <mat-icon class="text-gray-400 text-sm ml-1">expand_more</mat-icon>
+                            </div>
+                            
+                            <!-- Program dropdown menu -->
+                            <div *ngIf="programMenuOpen" class="absolute right-0 top-8 bg-white shadow-lg rounded-md py-2 z-10 min-w-[200px] max-h-[300px] overflow-y-auto program-menu-dropdown">
+                                <div *ngFor="let program of affiliatedPrograms" 
+                                     class="px-4 py-2 hover:bg-gray-100 cursor-pointer text-left"
+                                     (click)="selectProgramForICI(program)">
+                                    <div class="flex items-center justify-between">
+                                        <span class="truncate">{{ program.name }}</span>
+                                        <mat-icon *ngIf="selectedProgram?.id === program.id" class="text-blue-500 text-sm">check</mat-icon>
+                                    </div>
+                                    <span *ngIf="program.status" class="ml-2 px-2 py-0.5 text-xs rounded-full" 
+                                          [ngClass]="{
+                                              'bg-green-100 text-green-800': program.status === 'Open',
+                                              'bg-red-100 text-red-800': program.status === 'Not open',
+                                              'bg-yellow-100 text-yellow-800': program.status === 'Identification of the beneficiaries'
+                                          }">
+                                        {{ program.status }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Project selector -->
+                        <div class="text-xs text-gray-400 relative">
+                            <div class="flex items-center cursor-pointer min-w-[150px] justify-between ici-project-menu-button border border-gray-300 rounded px-2 py-1" (click)="toggleIciProjectMenu($event)">
+                                <span class="truncate">{{ iciSelectedProject?.title || 'Select a project' }}</span>
+                                <mat-icon class="text-gray-400 text-sm ml-1">expand_more</mat-icon>
+                            </div>
+                            
+                            <!-- Project dropdown menu -->
+                            <div *ngIf="iciProjectMenuOpen" class="absolute right-0 top-8 bg-white shadow-lg rounded-md py-2 z-10 min-w-[200px] max-h-[300px] overflow-y-auto ici-project-menu-dropdown">
+                                <!-- Loader while loading projects -->
+                                <div *ngIf="isLoadingProjects" class="flex justify-center items-center p-4">
+                                    <mat-spinner diameter="24"></mat-spinner>
+                                </div>
+                                
+                                <!-- Message if no project -->
+                                <div *ngIf="!isLoadingProjects && (!userProjects || userProjects.length === 0)" 
+                                     class="p-4 text-sm text-gray-500 text-center">
+                                    No project available
+                                </div>
+                                
+                                <!-- Project list -->
+                                <div *ngFor="let project of userProjects" 
+                                     class="px-4 py-2 text-sm cursor-pointer"
+                                     [ngClass]="{'bg-blue-50 font-medium': iciSelectedProject?._id === project._id, 'hover:bg-gray-100': iciSelectedProject?._id !== project._id}"
+                                     (click)="selectProjectForICI(project)">
+                                    <div class="flex items-center justify-between">
+                                        <span class="truncate">{{ project.title }}</span>
+                                        <mat-icon *ngIf="iciSelectedProject?._id === project._id" class="text-blue-500 text-sm">check</mat-icon>
+                                    </div>
+                                    <div class="text-xs text-gray-500 truncate">{{ project.activitySector }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Horizontal layout for Me and Community sections -->
-                <div class="flex">
+                <div *ngIf="!iciError" class="flex">
                     <!-- Left section - Me -->
                     <div class="flex-1 pr-6 border-r border-gray-100">
                         <div class="flex items-center mb-3">
@@ -109,17 +181,23 @@
                         <div class="grid grid-cols-2 gap-4">
                             <!-- Initial value -->
                             <div class="bg-gray-100 rounded-lg p-3">
-                                <div class="text-2xl font-bold text-gray-900 text-center">3567<span class="text-xs font-normal text-gray-500 ml-1">pts</span></div>
+                                <div class="text-2xl font-bold text-gray-900 text-center">{{ inclusiveIndexDetails.project.initialIndex }}<span class="text-xs font-normal text-gray-500 ml-1">pts</span></div>
                                 <div class="text-xs text-gray-500 text-center">Initial</div>
                             </div>
                             
                             <!-- Audited value -->
                             <div class="bg-green-100 rounded-lg p-3 relative">
-                                <div class="text-2xl font-bold text-gray-900 text-center">3843<span class="text-xs font-normal text-gray-500 ml-1">pts</span></div>
+                                <div class="text-2xl font-bold text-gray-900 text-center">{{ inclusiveIndexDetails.project.auditedIndex }}<span class="text-xs font-normal text-gray-500 ml-1">pts</span></div>
                                 <div class="text-xs text-gray-500 text-center">Audited</div>
-                                <div class="absolute bottom-2 right-2 px-2 py-0.5 bg-green-50 text-green-500 text-xs rounded-full font-medium flex items-center">
-                                    <span>+25</span>
-                                    <mat-icon class="text-green-500 ml-0.5 text-xs">arrow_upward</mat-icon>
+                                <div class="absolute bottom-2 right-2 px-2 py-0.5 rounded-full font-medium flex items-center text-xs"
+                                     [ngClass]="{
+                                         'bg-green-50 text-green-500': inclusiveIndexDetails.project.graduated > 0,
+                                         'bg-red-50 text-red-500': inclusiveIndexDetails.project.graduated < 0,
+                                         'bg-gray-50 text-gray-500': inclusiveIndexDetails.project.graduated === 0
+                                     }">
+                                    <span>{{ inclusiveIndexDetails.project.graduated > 0 ? '+' : '' }}{{ inclusiveIndexDetails.project.graduated }}</span>
+                                    <mat-icon *ngIf="inclusiveIndexDetails.project.graduated > 0" class="text-green-500 ml-0.5 text-xs">arrow_upward</mat-icon>
+                                    <mat-icon *ngIf="inclusiveIndexDetails.project.graduated < 0" class="text-red-500 ml-0.5 text-xs">arrow_downward</mat-icon>
                                 </div>
                             </div>
                         </div>
@@ -135,21 +213,33 @@
                         <div class="grid grid-cols-2 gap-4">
                             <!-- Initial value -->
                             <div class="bg-gray-100 rounded-lg p-3">
-                                <div class="text-2xl font-bold text-gray-900 text-center">2560<span class="text-xs font-normal text-gray-500 ml-1">pts</span></div>
+                                <div class="text-2xl font-bold text-gray-900 text-center">{{ inclusiveIndexDetails.global.initialIndex }}<span class="text-xs font-normal text-gray-500 ml-1">pts</span></div>
                                 <div class="text-xs text-gray-500 text-center">Initial</div>
                             </div>
                             
                             <!-- Audited value -->
                             <div class="bg-green-100 rounded-lg p-3 relative">
-                                <div class="text-2xl font-bold text-gray-900 text-center">2500<span class="text-xs font-normal text-gray-500 ml-1">pts</span></div>
+                                <div class="text-2xl font-bold text-gray-900 text-center">{{ inclusiveIndexDetails.global.auditedIndex }}<span class="text-xs font-normal text-gray-500 ml-1">pts</span></div>
                                 <div class="text-xs text-gray-500 text-center">Audited</div>
-                                <div class="absolute bottom-2 right-2 px-2 py-0.5 bg-red-50 text-red-500 text-xs rounded-full font-medium flex items-center">
-                                    <span>-60</span>
-                                    <mat-icon class="text-red-500 ml-0.5 text-xs">arrow_downward</mat-icon>
+                                <div class="absolute bottom-2 right-2 px-2 py-0.5 rounded-full font-medium flex items-center text-xs"
+                                     [ngClass]="{
+                                         'bg-green-50 text-green-500': inclusiveIndexDetails.global.graduated > 0,
+                                         'bg-red-50 text-red-500': inclusiveIndexDetails.global.graduated < 0,
+                                         'bg-gray-50 text-gray-500': inclusiveIndexDetails.global.graduated === 0
+                                     }">
+                                    <span>{{ inclusiveIndexDetails.global.graduated > 0 ? '+' : '' }}{{ inclusiveIndexDetails.global.graduated }}</span>
+                                    <mat-icon *ngIf="inclusiveIndexDetails.global.graduated > 0" class="text-green-500 ml-0.5 text-xs">arrow_upward</mat-icon>
+                                    <mat-icon *ngIf="inclusiveIndexDetails.global.graduated < 0" class="text-red-500 ml-0.5 text-xs">arrow_downward</mat-icon>
                                 </div>
                             </div>
                         </div>
                     </div>
+                </div>
+                
+                <!-- Error message if project and program are not linked -->
+                <div *ngIf="iciError" class="flex items-center justify-center h-40 w-full flex-col">
+                    <div class="text-red-500 mb-2"><mat-icon>error_outline</mat-icon></div>
+                    <p class="text-center text-gray-500">{{ iciError }}</p>
                 </div>
             </div>
         </div>
@@ -157,82 +247,128 @@
 
     <!-- Second row - Recent applications and Evolution graph -->
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <!-- Recent applications -->
+        <!-- Programs section -->
         <div class="bg-white rounded-lg shadow overflow-hidden">
             <div class="p-5">
                 <div class="flex items-center justify-between mb-4">
-                    <h2 class="font-medium text-gray-800">My recent applications</h2>
+                    <h2 class="font-medium text-gray-800">My Programs</h2>
                     <div class="flex items-center">
-                        <span class="text-xs text-gray-500 mr-2">All status</span>
-                        <button class="text-gray-400">
-                            <mat-icon>more_vert</mat-icon>
+                        <div class="relative">
+                            <!-- Status filter button with indicator dot showing the current filter -->
+                            <button class="status-menu-button flex items-center text-gray-500 hover:text-gray-700 text-xs px-3 py-1 rounded border border-gray-300"
+                                   (click)="toggleStatusMenu($event)">
+                                <div *ngIf="selectedStatus !== 'All'" class="w-2 h-2 rounded-full mr-2"
+                                    [ngClass]="{
+                                        'bg-green-500': selectedStatus === 'Open',
+                                        'bg-red-500': selectedStatus === 'Not open',
+                                        'bg-yellow-500': selectedStatus === 'Identification of the beneficiaries'
+                                    }">
+                                </div>
+                                <span>{{ selectedStatus === 'All' ? 'All Statuses' : selectedStatus }}</span>
+                                <mat-icon class="text-gray-400 text-sm ml-1">expand_more</mat-icon>
                         </button>
+                            
+                            <!-- Status Filter Dropdown with highlighted active selection -->
+                            <div *ngIf="isStatusMenuOpen" 
+                                 class="status-menu-dropdown absolute right-0 top-8 bg-white shadow-lg rounded-md py-2 z-10 min-w-[200px]">
+                                <div class="px-4 py-2 cursor-pointer"
+                                     [ngClass]="{'bg-blue-50 font-medium': selectedStatus === 'All', 'hover:bg-gray-100': selectedStatus !== 'All'}"
+                                     (click)="filterByStatus('All', $event)">
+                                    All Statuses
                     </div>
+                                <div *ngFor="let status of programsByStatus | keyvalue" 
+                                     class="px-4 py-2 cursor-pointer"
+                                     [ngClass]="{'bg-blue-50 font-medium': selectedStatus === status.key, 'hover:bg-gray-100': selectedStatus !== status.key}"
+                                     (click)="filterByStatus(status.key, $event)">
+                                    <div class="flex items-center">
+                                        <div class="w-2 h-2 rounded-full mr-2"
+                                            [ngClass]="{
+                                                'bg-green-500': status.key === 'Open',
+                                                'bg-red-500': status.key === 'Not open',
+                                                'bg-yellow-500': status.key === 'Identification of the beneficiaries'
+                                            }">
                 </div>
-
-                <p class="text-xs text-gray-600 mb-4">Total : 07</p>
-
-                <!-- Applications list -->
-                <div class="space-y-4">
-                    <!-- Application item 1 -->
-                    <div class="flex items-center">
-                        <div class="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center mr-3">
-                            <mat-icon class="text-gray-500">business</mat-icon>
+                                        {{ status.key }}
+                                        <div *ngIf="selectedStatus === status.key" class="ml-auto">
+                                            <mat-icon class="text-blue-500 text-sm">check</mat-icon>
                         </div>
-                        <div class="flex-1 text-sm">
-                            <p>Programs of Diaspora Kitchen (PDK)</p>
                         </div>
-                        <div class="flex space-x-2">
-                            <div class="px-3 py-1.5 bg-gray-200 text-gray-700 text-xs rounded-full">
-                                Selection
                             </div>
-                            <div class="px-3 py-1.5 bg-yellow-100 text-yellow-800 text-xs rounded-full">
-                                In progress
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <!-- Application item 2 -->
-                    <div class="flex items-center">
-                        <div class="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center mr-3">
-                            <mat-icon class="text-gray-500">business</mat-icon>
-                        </div>
-                        <div class="flex-1 text-sm">
-                            <p>Programs of Diaspora Kitchen (PDK)</p>
-                        </div>
-                        <div class="flex space-x-2">
-                            <div class="px-3 py-1.5 bg-gray-200 text-gray-700 text-xs rounded-full">
-                                Candidacy
-                            </div>
-                            <div class="px-3 py-1.5 bg-red-100 text-red-800 text-xs rounded-full">
-                                Rejected
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <!-- Application item 3 -->
-                    <div class="flex items-center">
-                        <div class="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center mr-3">
-                            <mat-icon class="text-gray-500">business</mat-icon>
-                        </div>
-                        <div class="flex-1 text-sm">
-                            <p>Programs of Diaspora Kitchen (PDK)</p>
-                        </div>
-                        <div class="flex space-x-2">
-                            <div class="px-3 py-1.5 bg-gray-200 text-gray-700 text-xs rounded-full">
-                                Candidacy
-                            </div>
-                            <div class="px-3 py-1.5 bg-green-100 text-green-800 text-xs rounded-full">
-                                Eligible
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- See all button -->
-                <div class="mt-4 flex justify-center">
-                    <button class="px-4 py-1 border border-gray-300 rounded text-sm text-gray-700 hover:bg-gray-50">
-                        See All
+                <p class="text-xs text-gray-600 mb-4">Total: {{ affiliatedPrograms.length }}</p>
+
+                <!-- Programs list by status -->
+                <div class="space-y-6 max-h-[450px] overflow-y-auto">
+                    <ng-container *ngFor="let statusGroup of filteredProgramsByStatus | keyvalue">
+                        <div *ngIf="filteredProgramsByStatus[statusGroup.key]?.length > 0" class="mb-4">
+                            <div class="mb-2 font-medium text-sm flex items-center">
+                                <div class="w-3 h-3 rounded-full mr-2"
+                                    [ngClass]="{
+                                        'bg-green-500': statusGroup.key === 'Open',
+                                        'bg-red-500': statusGroup.key === 'Not open',
+                                        'bg-yellow-500': statusGroup.key === 'Identification of the beneficiaries'
+                                    }">
+                        </div>
+                                <span>{{ statusGroup.key }}</span>
+                                <span class="ml-2 text-xs text-gray-500">({{ filteredProgramsByStatus[statusGroup.key].length }})</span>
+                            </div>
+                            
+                            <div class="space-y-3">
+                                <div *ngFor="let program of filteredProgramsByStatus[statusGroup.key]" 
+                                     class="flex items-center p-3 rounded-lg transition cursor-pointer"
+                                     [ngClass]="{
+                                         'bg-blue-50 border border-blue-200': selectedProgram?.id === program._id,
+                                         'hover:bg-gray-50': selectedProgram?.id !== program._id
+                                     }"
+                                     (click)="selectProgramForICI({id: program._id, name: program.name, status: program.status})">
+                                    <!-- Program logo or icon -->
+                                    <div class="w-10 h-10 rounded-full flex items-center justify-center mr-3 overflow-hidden"
+                                         [ngClass]="{'bg-gray-200': !hasValidLogo(program.logoProgram)}">
+                                        <img *ngIf="hasValidLogo(program.logoProgram)" 
+                                             [src]="program.logoProgram" 
+                                             [alt]="program.name"
+                                             class="w-full h-full object-cover">
+                                        <mat-icon *ngIf="!hasValidLogo(program.logoProgram)" class="text-gray-500">business</mat-icon>
+                                    </div>
+                                    <div class="flex-1 text-sm">
+                                        <p class="font-medium truncate">{{ program.name }}</p>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <div class="px-3 py-1 rounded-full text-xs font-medium mr-2"
+                                             [ngClass]="{
+                                                'bg-green-100 text-green-800': program.status === 'Open',
+                                                'bg-red-100 text-red-800': program.status === 'Not open',
+                                                'bg-yellow-100 text-yellow-800': program.status === 'Identification of the beneficiaries'
+                                             }">
+                                            {{ program.status }}
+                                        </div>
+                                        <mat-icon *ngIf="selectedProgram?.id === program._id" class="text-blue-500 text-sm">check_circle</mat-icon>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </ng-container>
+
+                    <!-- Message if no programs -->
+                    <div *ngIf="(filteredProgramsByStatus | keyvalue)?.length === 0 && !isLoading" class="text-center py-4 text-gray-500">
+                        No programs available with the selected filter.
+                    </div>
+                    
+                    <!-- Loading indicator -->
+                    <div *ngIf="isLoading" class="flex justify-center py-4">
+                        <mat-spinner diameter="24"></mat-spinner>
+                    </div>
+                </div>
+
+                <!-- See all programs button -->
+                <div class="mt-6 flex justify-center">
+                    <button (click)="viewAllPrograms()" class="px-4 py-2 bg-blue-600 text-white rounded-md text-sm hover:bg-blue-700 transition flex items-center">
+                        <span>See all programs</span>
+                        <mat-icon class="ml-1 text-sm">arrow_forward</mat-icon>
                     </button>
                 </div>
             </div>
@@ -244,18 +380,111 @@
                 <div class="flex items-center justify-between mb-4">
                     <h2 class="font-medium text-gray-800">Evolution of my index over the time</h2>
                     <div class="flex space-x-2">
-                        <select class="text-xs border rounded px-2 py-1 bg-white">
-                            <option>Project</option>
-                        </select>
-                        <select class="text-xs border rounded px-2 py-1 bg-white">
-                            <option>Program</option>
-                        </select>
+                        <!-- Bouton de sélection de projet, se comporte comme le bouton All Statuses -->
+                        <div class="relative inline-block">
+                            <button 
+                                class="project-menu-button flex items-center justify-between text-gray-500 hover:text-gray-700 text-xs px-3 py-1 rounded border border-gray-300 min-w-[160px]"
+                                (click)="toggleProjectMenu($event)">
+                                <span class="flex items-center">
+                                    <div *ngIf="selectedProject?.title" class="w-2 h-2 rounded-full mr-2 bg-blue-500"></div>
+                                    <span class="truncate max-w-32">{{ selectedProject?.title || 'Select a project' }}</span>
+                                </span>
+                                <mat-icon class="text-gray-400 text-sm ml-1">expand_more</mat-icon>
+                            </button>
+                            
+                            <!-- Project dropdown menu -->
+                            <div *ngIf="projectMenuOpen" 
+                                 class="project-menu-dropdown absolute right-0 top-8 bg-white shadow-lg rounded-md py-2 z-10 min-w-[200px] max-h-60 overflow-y-auto">
+                                <!-- Loader while loading projects -->
+                                <div *ngIf="isLoadingProjects" class="flex justify-center items-center p-4">
+                                    <mat-spinner diameter="24"></mat-spinner>
+                                </div>
+                                
+                                <!-- Message if no project -->
+                                <div *ngIf="!isLoadingProjects && (!userProjects || userProjects.length === 0)" 
+                                     class="p-4 text-sm text-gray-500 text-center">
+                                    No project available
+                                </div>
+                                
+                                <!-- Project list -->
+                                <div *ngFor="let project of userProjects" 
+                                     class="px-4 py-2 text-sm cursor-pointer"
+                                     [ngClass]="{'bg-blue-50 font-medium': selectedProject?._id === project._id, 'hover:bg-gray-100': selectedProject?._id !== project._id}"
+                                     (click)="selectProject(project)">
+                                    <div class="flex items-center justify-between">
+                                        <span class="truncate">{{ project.title }}</span>
+                                        <mat-icon *ngIf="selectedProject?._id === project._id" class="text-blue-500 text-sm">check</mat-icon>
+                                    </div>
+                                    <div class="text-xs text-gray-500 truncate">{{ project.activitySector }}</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Button for program selection -->
+                        <div class="relative inline-block">
+                            <button 
+                                class="chart-program-menu-button flex items-center justify-between text-gray-500 hover:text-gray-700 text-xs px-3 py-1 rounded border border-gray-300 min-w-[160px]"
+                                (click)="toggleChartProgramMenu($event)">
+                                <span class="flex items-center">
+                                    <div *ngIf="chartSelectedProgram?.name" class="w-2 h-2 rounded-full mr-2"
+                                         [ngClass]="{
+                                            'bg-green-500': chartSelectedProgram?.status === 'Open',
+                                            'bg-red-500': chartSelectedProgram?.status === 'Not open',
+                                            'bg-yellow-500': chartSelectedProgram?.status === 'Identification of the beneficiaries',
+                                            'bg-blue-500': !chartSelectedProgram?.status
+                                         }">
+                                    </div>
+                                    <span class="truncate max-w-32">{{ chartSelectedProgram?.name || 'Select a program' }}</span>
+                                </span>
+                                <mat-icon class="text-gray-400 text-sm ml-1">expand_more</mat-icon>
+                            </button>
+                            
+                            <!-- Dropdown menu for programs -->
+                            <div *ngIf="chartProgramMenuOpen" 
+                                 class="chart-program-menu-dropdown absolute right-0 top-8 bg-white shadow-lg rounded-md py-2 z-10 min-w-[200px] max-h-60 overflow-y-auto">
+                                <!-- Loader while loading programs -->
+                                <div *ngIf="isLoading" class="flex justify-center items-center p-4">
+                                    <mat-spinner diameter="24"></mat-spinner>
+                                </div>
+                                
+                                <!-- Message if no program -->
+                                <div *ngIf="!isLoading && (!affiliatedPrograms || affiliatedPrograms.length === 0)" 
+                                     class="p-4 text-sm text-gray-500 text-center">
+                                    No program available
+                                </div>
+                                
+                                <!-- Program list -->
+                                <div *ngFor="let program of affiliatedPrograms" 
+                                     class="px-4 py-2 text-sm cursor-pointer"
+                                     [ngClass]="{'bg-blue-50 font-medium': chartSelectedProgram?.id === program.id, 'hover:bg-gray-100': chartSelectedProgram?.id !== program.id}"
+                                     (click)="selectProgramForChart(program)">
+                                    <div class="flex items-center justify-between">
+                                        <span class="truncate">{{ program.name }}</span>
+                                        <mat-icon *ngIf="chartSelectedProgram?.id === program.id" class="text-blue-500 text-sm">check</mat-icon>
+                                    </div>
+                                    <div *ngIf="program.status" 
+                                         class="text-xs rounded-full px-2 py-0.5 inline-block mt-1"
+                                         [ngClass]="{
+                                            'bg-green-100 text-green-800': program.status === 'Open',
+                                            'bg-red-100 text-red-800': program.status === 'Not open',
+                                            'bg-yellow-100 text-yellow-800': program.status === 'Identification of the beneficiaries'
+                                         }">
+                                        {{ program.status }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
                 <!-- Chart container with canvas reference -->
                 <div class="h-64 w-full">
-                    <canvas #chartCanvas id="chartCanvas"></canvas>
+                    <!-- Error message if project and program are not linked -->
+                    <div *ngIf="chartError" class="flex items-center justify-center h-full w-full flex-col">
+                        <div class="text-red-500 mb-2"><mat-icon>error_outline</mat-icon></div>
+                        <p class="text-center text-gray-500">{{ chartError }}</p>
+                    </div>
+                    <canvas *ngIf="!chartError" #chartCanvas id="chartCanvas"></canvas>
                 </div>
             </div>
         </div>
