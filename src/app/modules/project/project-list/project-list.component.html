@@ -201,7 +201,7 @@
                         </td>
                         <!-- Project Details -->
                         <td class="px-4 py-8">{{ project.date }}</td>
-                        <td class="px-4 py-8">{{ project.description }}</td>
+                        <td class="px-4 py-8">{{ project.title }}</td>
                         <td class="px-4 py-8">
                             <span
                                 class="px-2 py-1 rounded-full text-xs"
@@ -244,6 +244,13 @@
                                 (click)="startAssessment(project.exam)"
                             >
                                 Make assessment
+                            </button>
+                            <button
+                                *ngIf="project.status === 'in_progress'"
+                                class="bg-green-500 text-white px-2 py-1 rounded text-xs"
+                                (click)="continueAssessment(project.exam)"
+                            >
+                                Continue
                             </button>
                         </td>
                     </tr>

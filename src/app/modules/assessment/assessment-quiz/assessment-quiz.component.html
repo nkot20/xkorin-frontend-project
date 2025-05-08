@@ -1,5 +1,17 @@
 <!-- assessment-quiz.component.html -->
 <div class="flex flex-col min-h-0 h-full w-full">
+    <!-- Navigation button to project list - moved to left and simplified to icon only -->
+    <div class="p-4 flex justify-start">
+        <button
+            mat-icon-button
+            class="text-xkorin-blue hover:bg-blue-50 transition-colors duration-200 rounded-full w-12 h-12 flex items-center justify-center"
+            [routerLink]="['/project/list']"
+            matTooltip="Return to Projects List"
+        >
+            <mat-icon class="text-2xl">arrow_back</mat-icon>
+        </button>
+    </div>
+
     <div class="flex-1 flex flex-col min-h-0">
         <!-- Main content area -->
         <div class="flex flex-col lg:flex-row gap-6 p-4">
@@ -62,6 +74,14 @@
                                     "
                                     [class]="getDimensionClass(dimension)"
                                     class="rounded-lg"
+                                    [ngStyle]="{
+                                        border: isCurrentDimension(dimension)
+                                            ? '1px solid #3B82F6'
+                                            : 'none',
+                                        'background-color': dimension.isExpanded
+                                            ? quiz.currentImprint.color + '10'
+                                            : null
+                                    }"
                                 >
                                     <!-- Dimension Header -->
                                     <div
@@ -78,6 +98,30 @@
                                                 "
                                                 class="w-1.5 h-1.5 rounded-full bg-blue-500"
                                             ></div>
+                                            <!-- Dimension Icon -->
+                                            <mat-icon
+                                                [ngClass]="{
+                                                    'text-green-500':
+                                                        _quizService.getDimensionStatus(
+                                                            dimension
+                                                        ) === 'completed',
+                                                    'text-blue-500':
+                                                        _quizService.getDimensionStatus(
+                                                            dimension
+                                                        ) === 'in-progress' ||
+                                                        isCurrentDimension(
+                                                            dimension
+                                                        ),
+                                                    'text-gray-400':
+                                                        _quizService.getDimensionStatus(
+                                                            dimension
+                                                        ) === 'not-started'
+                                                }"
+                                            >
+                                                {{
+                                                    getDimensionIcon(dimension)
+                                                }}
+                                            </mat-icon>
                                             <div class="flex-1">
                                                 <div
                                                     class="flex items-center justify-between"
@@ -154,21 +198,12 @@
                                             <div
                                                 class="flex items-center gap-2"
                                             >
-                                                <div
-                                                    *ngIf="
-                                                        isImportanceSection() &&
-                                                        dimension._id ===
-                                                            quiz.currentVariable
-                                                                ._id
-                                                    "
-                                                    class="w-2 h-6 bg-blue-500 rounded-full animate-pulse"
-                                                ></div>
+                                                <!-- Removed vertical blue indicator -->
                                                 <span
                                                     [class.font-semibold]="
-                                                        isImportanceSection() &&
-                                                        dimension._id ===
-                                                            quiz.currentVariable
-                                                                ._id
+                                                        isCurrentImportanceSection(
+                                                            dimension
+                                                        )
                                                     "
                                                 >
                                                     Importance
@@ -178,36 +213,54 @@
                                                 class="flex items-center gap-2"
                                             >
                                                 <mat-icon
-                                                    [ngClass]="{
-                                                        'text-green-500':
+                                                    [ngClass]="
+                                                        getCommonIconClass(
                                                             hasCompletedImportance(
                                                                 dimension
                                                             ),
-                                                        'text-gray-400':
-                                                            !hasCompletedImportance(
+                                                            isCurrentImportanceSection(
                                                                 dimension
-                                                            )
-                                                    }"
-                                                >
-                                                    {{
-                                                        hasCompletedImportance(
+                                                            ),
+                                                            (dimension.importanceProgress ||
+                                                                0) > 0 &&
+                                                                !hasCompletedImportance(
+                                                                    dimension
+                                                                )
+                                                        )
+                                                    "
+                                                    [class.animate-spin-slow]="
+                                                        isCurrentImportanceSection(
                                                             dimension
                                                         )
-                                                            ? "check_circle"
-                                                            : "pending"
+                                                    "
+                                                >
+                                                    {{
+                                                        getCommonIconName(
+                                                            hasCompletedImportance(
+                                                                dimension
+                                                            ),
+                                                            isCurrentImportanceSection(
+                                                                dimension
+                                                            )
+                                                        )
                                                     }}
                                                 </mat-icon>
                                                 <span
-                                                    [ngClass]="{
-                                                        'text-green-700':
+                                                    [ngClass]="
+                                                        getCommonTextClass(
                                                             hasCompletedImportance(
                                                                 dimension
                                                             ),
-                                                        'text-gray-400':
-                                                            !hasCompletedImportance(
+                                                            isCurrentImportanceSection(
                                                                 dimension
-                                                            )
-                                                    }"
+                                                            ),
+                                                            (dimension.importanceProgress ||
+                                                                0) > 0 &&
+                                                                !hasCompletedImportance(
+                                                                    dimension
+                                                                )
+                                                        )
+                                                    "
                                                 >
                                                     {{
                                                         Math.round(
@@ -225,22 +278,20 @@
                                                 let variable of dimension.children
                                             "
                                             class="flex items-center justify-between text-sm p-2 rounded transition-colors duration-200"
-                                            [ngClass]="
-                                                getVariableStatusClass(variable)
-                                            "
+                                            [ngClass]="[
+                                                getVariableStatusClass(
+                                                    variable
+                                                ),
+                                                isCurrentVariable(variable)
+                                                    ? 'current-variable'
+                                                    : ''
+                                            ]"
                                         >
-                                            <!-- visual indicator for the current variable -->
+                                            <!-- Removed visual indicator for the current variable -->
                                             <div
                                                 class="flex items-center gap-2"
                                             >
-                                                <div
-                                                    *ngIf="
-                                                        isCurrentVariable(
-                                                            variable
-                                                        )
-                                                    "
-                                                    class="w-2 h-6 bg-blue-500 rounded-full animate-pulse"
-                                                ></div>
+                                                <!-- Removed vertical blue indicator -->
                                                 <span
                                                     [class.font-semibold]="
                                                         isCurrentVariable(
@@ -259,6 +310,11 @@
                                                 <mat-icon
                                                     [ngClass]="
                                                         getVariableIconClass(
+                                                            variable
+                                                        )
+                                                    "
+                                                    [class.animate-spin-slow]="
+                                                        isCurrentVariable(
                                                             variable
                                                         )
                                                     "

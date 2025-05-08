@@ -20,7 +20,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { ExamService } from 'app/core/exam/exam.service';
 import { Exam } from 'app/core/exam/exam.types';
 import { ProgramService } from 'app/core/program/program.service';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterModule } from '@angular/router';
 import { ProjetsService } from 'app/core/projects/project.service';
 
 interface Project {
@@ -44,6 +44,7 @@ interface Project {
         MatCardModule,
         MatTooltipModule,
         MatSnackBarModule,
+        RouterModule,
     ],
     templateUrl: './assessment-quiz.component.html',
 })
@@ -140,12 +141,16 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
                                 this._quizService.initializeContinueQuiz(
                                     examId
                                 );
-                            } else {
+                            } else if (examDetails.exam.status === 'todo') {
                                 console.log(
                                     'Starting new quiz with examId:',
                                     examId
                                 );
                                 this._quizService.initializeQuiz(examId);
+                            } else if (
+                                examDetails.exam.status === 'completed'
+                            ) {
+                                console.log('Exam completed', examId);
                             }
                         } else {
                             console.error('Invalid exam data:', examDetails);
@@ -356,25 +361,26 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
      * @returns CSS class string
      */
     getDimensionClass(dimension: Variable): string {
-        // Vérify it is the current dimension BEFORE checking status
-        const isActiveDimension = dimension.children.some(
-            (variable) => variable._id === this.quiz.currentVariable._id
-        );
+        // Check if this is the current dimension
+        const isActiveDimension =
+            dimension.children.some(
+                (variable) => variable._id === this.quiz.currentVariable._id
+            ) ||
+            (dimension.importanceQuestions?.length > 0 &&
+                this.quiz?.currentChild?._id === 'importance_section' &&
+                dimension._id === this.quiz.currentVariable._id);
 
         if (isActiveDimension) {
-            const hasProgress = dimension.progress > 0;
-            // Use different styling for active with/without progress
-            return hasProgress
-                ? 'bg-blue-50 border-l-4 border-blue-500 shadow-sm'
-                : 'bg-blue-50/50 border-l-4 border-blue-500 shadow-sm';
+            // For current dimension, use blue styling without border
+            return 'bg-blue-50 shadow-md ring-4 ring-blue-200';
         }
 
         const status = this._quizService.getDimensionStatus(dimension);
         switch (status) {
             case 'completed':
-                return 'bg-[#F1FFF8]';
+                return 'bg-green-100';
             case 'in-progress':
-                return 'bg-blue-50';
+                return 'bg-blue-50 ring-4 ring-blue-200';
             default:
                 return 'bg-gray-100';
         }
@@ -425,24 +431,98 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
     }
 
     /**
+     * Get common status class based on completion state and active state
+     * Unified styling for both variables and importance sections
+     * @param isCompleted Whether the item is completed
+     * @param isActive Whether the item is currently active
+     * @param isInProgress Whether the item is in progress but not active
+     * @returns CSS classes string
+     */
+    getCommonStatusClass(
+        isCompleted: boolean,
+        isActive: boolean,
+        isInProgress: boolean = false
+    ): string {
+        // Base class that's always applied
+        const baseClass = 'w-full';
+
+        // Active state has highest priority - blue background with left border and animations
+        if (isActive) {
+            return `${baseClass} bg-blue-100 border-l-4 border-blue-500 animate-pulse-gentle current-variable`;
+        }
+
+        // Completed state - green background
+        if (isCompleted) {
+            return `${baseClass} bg-green-200`;
+        }
+
+        // In-progress but not active
+        if (isInProgress) {
+            return `${baseClass} bg-blue-50`;
+        }
+
+        // Default/not started state
+        return `${baseClass} bg-white text-gray-300`;
+    }
+
+    /**
      * Get the CSS classes for variable status visualization
      * @param variable - Variable to get status classes for
      * @returns string of CSS classes
      */
     getVariableStatusClass(variable: any): string {
-        if (this.quiz?.currentChild?._id === variable._id) {
-            return 'bg-blue-100 border-l-4 border-blue-500 w-full';
+        const isCurrentVariable = this.quiz?.currentChild?._id === variable._id;
+        const status = this._quizService.getVariableStatus(variable);
+        const isCompleted = status === 'completed';
+        const isInProgress = status === 'in-progress';
+
+        return this.getCommonStatusClass(
+            isCompleted,
+            isCurrentVariable,
+            isInProgress
+        );
+    }
+
+    /**
+     * Get common icon class based on completion state and active state
+     * Unified styling for icons in both variables and importance sections
+     * @param isCompleted Whether the item is completed
+     * @param isActive Whether the item is currently active
+     * @param isInProgress Whether the item is in progress but not active
+     * @returns CSS classes for the icon
+     */
+    getCommonIconClass(
+        isCompleted: boolean,
+        isActive: boolean,
+        isInProgress: boolean = false
+    ): string {
+        if (isCompleted) {
+            return 'text-green-500';
         }
 
-        const status = this._quizService.getVariableStatus(variable);
-        switch (status) {
-            case 'completed':
-                return 'bg-green-200 w-full';
-            case 'in-progress':
-                return 'bg-blue-50/30 w-full';
-            default:
-                return 'bg-white text-gray-300 w-full';
+        if (isActive || isInProgress) {
+            return 'text-blue-500';
         }
+
+        return 'text-gray-400';
+    }
+
+    /**
+     * Get common icon name based on completion state and active state
+     * @param isCompleted Whether the item is completed
+     * @param isActive Whether the item is currently active
+     * @returns Material icon name
+     */
+    getCommonIconName(isCompleted: boolean, isActive: boolean): string {
+        if (isCompleted) {
+            return 'check_circle';
+        }
+
+        if (isActive) {
+            return 'pending';
+        }
+
+        return 'radio_button_unchecked';
     }
 
     /**
@@ -451,32 +531,52 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
      * @returns string of CSS classes
      */
     getVariableIconClass(variable: any): string {
+        const isCurrentVariable = this.quiz?.currentChild?._id === variable._id;
         const status = this._quizService.getVariableStatus(variable);
-        switch (status) {
-            case 'completed':
-                return 'text-green-500';
-            case 'in-progress':
-                return 'text-blue-500';
-            default:
-                return 'text-gray-400';
-        }
+        const isCompleted = status === 'completed';
+        const isInProgress = status === 'in-progress';
+
+        return this.getCommonIconClass(
+            isCompleted,
+            isCurrentVariable,
+            isInProgress
+        );
     }
 
     /**
-     * Get the appropriate icon for variable status
+     * Get the variable status icon, with 'pending' for current variable
      * @param variable - Variable to get icon for
-     * @returns string representing Material icon name
+     * @returns Material icon name
      */
     getVariableStatusIcon(variable: any): string {
+        const isCurrentVariable = this.quiz?.currentChild?._id === variable._id;
         const status = this._quizService.getVariableStatus(variable);
-        switch (status) {
-            case 'completed':
-                return 'check_circle';
-            case 'in-progress':
-                return 'pending';
-            default:
-                return 'radio_button_unchecked';
+        const isCompleted = status === 'completed';
+
+        return this.getCommonIconName(isCompleted, isCurrentVariable);
+    }
+
+    /**
+     * Get common text class based on completion and active states
+     * @param isCompleted Whether the item is completed
+     * @param isActive Whether the item is currently active
+     * @param isInProgress Whether the item is in progress
+     * @returns CSS classes for text
+     */
+    getCommonTextClass(
+        isCompleted: boolean,
+        isActive: boolean,
+        isInProgress: boolean = false
+    ): string {
+        if (isCompleted) {
+            return 'text-green-700 font-medium';
         }
+
+        if (isActive || isInProgress) {
+            return 'text-blue-700 font-medium';
+        }
+
+        return 'text-gray-400';
     }
 
     /**
@@ -485,19 +585,18 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
      * @returns string of CSS classes
      */
     getVariableTextClass(variable: any): string {
-        if (variable._id === this.quiz.currentVariable._id) {
-            return 'text-blue-700 font-medium';
-        }
-
+        const isCurrentVariable =
+            this.isCurrentVariable(variable) ||
+            variable._id === this.quiz.currentVariable._id;
         const status = this._quizService.getVariableStatus(variable);
-        switch (status) {
-            case 'completed':
-                return 'text-green-700 font-medium';
-            case 'in-progress':
-                return 'text-blue-700';
-            default:
-                return 'text-gray-300';
-        }
+        const isCompleted = status === 'completed';
+        const isInProgress = status === 'in-progress';
+
+        return this.getCommonTextClass(
+            isCompleted,
+            isCurrentVariable,
+            isInProgress
+        );
     }
 
     /**
@@ -518,7 +617,7 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
      * @returns boolean indicating active state
      */
     isCurrentVariable(variable: any): boolean {
-        return this.quiz?.currentVariable?._id === variable.id;
+        return this.quiz?.currentChild?._id === variable._id;
     }
 
     /**
@@ -557,7 +656,35 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
      * @returns Progress percentage
      */
     calculateProgress(dimension: Variable): number {
-        return this._quizService.calculateDimensionProgress(dimension);
+        // If the dimension doesn't include importance questions, use the default calculation
+        if (
+            !dimension.importanceQuestions ||
+            dimension.importanceQuestions.length === 0
+        ) {
+            return this._quizService.calculateDimensionProgress(dimension);
+        }
+
+        // Calculate importance progress (answered / total)
+        const importanceTotal = dimension.importanceQuestions.length;
+        const importanceAnswered = dimension.importanceQuestions.filter(
+            (q) => q.selectedOption
+        ).length;
+        const importanceProgress =
+            importanceTotal > 0
+                ? (importanceAnswered / importanceTotal) * 100
+                : 0;
+
+        // Calculate evaluation progress from children - already in percentage (0-100)
+        const evaluationProgress =
+            this._quizService.calculateDimensionProgress(dimension);
+
+        // Weighted average: importance counts for 30%, evaluation for 70%
+        // Both are already in percentage form (0-100)
+        const combinedProgress =
+            importanceProgress * 0.3 + evaluationProgress * 0.7;
+
+        // Ensure the progress never exceeds 100%
+        return Math.min(combinedProgress, 100);
     }
 
     /**
@@ -623,17 +750,26 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
     getImportanceSectionClass(variable: Variable): string {
         if (!variable.importanceQuestions?.length) return 'hidden';
 
-        if (
+        const isCurrentImportanceSection =
+            this.isCurrentImportanceSection(variable);
+        const isCompleted = this.hasCompletedImportance(variable);
+        const isInProgress =
+            (variable.importanceProgress || 0) > 0 && !isCompleted;
+
+        return this.getCommonStatusClass(
+            isCompleted,
+            isCurrentImportanceSection,
+            isInProgress
+        );
+    }
+
+    /**
+     * Check if the importance section of a variable is currently active
+     */
+    isCurrentImportanceSection(variable: Variable): boolean {
+        return (
             this.isImportanceSection() &&
             this.quiz.currentVariable._id === variable._id
-        ) {
-            return 'bg-blue-100 border-l-4 border-blue-500 w-full';
-        }
-
-        if (this.hasCompletedImportance(variable)) {
-            return 'bg-green-200 w-full';
-        }
-
-        return 'bg-white text-gray-300 w-full';
+        );
     }
 }

@@ -168,6 +168,23 @@ export class QuizService {
                     }
                 );
 
+                // Preserve the previous imprint's status and progress
+                const previousImprint = quiz.currentImprint;
+                if (previousImprint) {
+                    const imprintIndex = quiz.allImprints.findIndex(
+                        (imp: any) => imp._id === previousImprint._id
+                    );
+                    if (imprintIndex !== -1) {
+                        quiz.allImprints[imprintIndex] = {
+                            ...previousImprint,
+                            status:
+                                previousImprint.progress === 100
+                                    ? 'completed'
+                                    : 'in-progress',
+                        };
+                    }
+                }
+
                 quiz.currentImprint = {
                     ...imprint,
                     progress: 0,
@@ -367,7 +384,7 @@ export class QuizService {
                                 quiz.currentChild = {
                                     _id: 'importance_section',
                                     name: 'Importance',
-                                    label: 'Importance Questions',
+                                    label: "Questions d'importance",
                                     questions: nextVar.importanceQuestions,
                                     progress: 0,
                                     isAddedByCompany: false,
@@ -1074,7 +1091,7 @@ export class QuizService {
                     .filter((q: Question) => q.weighting)
                     .map((q) => ({
                         ...q,
-                        finished: q.finished || !!q.selectedOption, // Critical correction
+                        finished: q.finished || !!q.selectedOption,
                     }));
                 importanceQuestions.push(...importanceQs);
             });
@@ -1085,9 +1102,12 @@ export class QuizService {
                     .filter((q: Question) => !q.weighting)
                     .map((q) => ({
                         ...q,
-                        finished: q.finished || !!q.selectedOption, // Harmonization
+                        finished: q.finished || !!q.selectedOption,
                     }));
 
+                const hasNoQuestions =
+                    questions.length === 0 &&
+                    !child.questions.some((q: Question) => q.weighting);
                 const finishedCount = questions.filter(
                     (q) => q.finished
                 ).length;
@@ -1095,25 +1115,31 @@ export class QuizService {
                 return {
                     ...child,
                     questions,
-                    progress:
-                        questions.length > 0
-                            ? (finishedCount / questions.length) * 100
-                            : 100,
-                    finished: finishedCount === questions.length,
+                    progress: hasNoQuestions
+                        ? 100
+                        : questions.length > 0
+                        ? (finishedCount / questions.length) * 100
+                        : 100,
+                    finished:
+                        hasNoQuestions || finishedCount === questions.length,
+                    hasNoQuestions,
                 };
             });
 
-            // Unified calculations with reliable data
+            // Unified calculations with reliable data - excluding empty children
+            const nonEmptyChildren = formattedChildren.filter(
+                (child) => !child.hasNoQuestions
+            );
             const totalImportance = importanceQuestions.length;
             const doneImportance = importanceQuestions.filter(
                 (q) => q.finished
             ).length;
 
-            const totalEvaluation = formattedChildren.reduce(
+            const totalEvaluation = nonEmptyChildren.reduce(
                 (sum, c) => sum + c.questions.length,
                 0
             );
-            const doneEvaluation = formattedChildren.reduce(
+            const doneEvaluation = nonEmptyChildren.reduce(
                 (sum, c) => sum + c.questions.filter((q) => q.finished).length,
                 0
             );
@@ -1123,7 +1149,7 @@ export class QuizService {
             const progress =
                 total > 0
                     ? ((doneImportance + doneEvaluation) / total) * 100
-                    : 0;
+                    : 100;
 
             return {
                 _id: item.variable._id,

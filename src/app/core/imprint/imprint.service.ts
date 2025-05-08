@@ -78,19 +78,20 @@ export class ImprintService {
     }
 
     /**
-     * fetch imprint score
+     * fetch imprint score relative to the global population of xkorin and a population of a program
+     * because imprint calcul don't include importance
      */
     getImprintScore(imprintId: string, examId: string): Observable<any> {
-        const url = `${environment.api}imprint/score/${imprintId}/${examId}`;
+        const url = `${environment.api}imprint/population-imprint/${imprintId}/${examId}`;
 
         return this._httpClient.get<any>(url).pipe(tap((response) => {}));
     }
 
     /**
-     * fetch exam score (inclusive index)
+     * fetch exam score (inclusive index) relative to the global population of xkorin
      */
     getExamScore(examId: string): Observable<any> {
-        const url = `${environment.api}/${this.imprintPath}/cii/${examId}`;
+        const url = `${environment.api}/${this.imprintPath}/global-population-index/${examId}`;
         return this._httpClient.get<any>(url).pipe(tap((response) => {}));
     }
 
@@ -160,6 +161,7 @@ export class ImprintService {
         return this._httpClient.get<any>(url).pipe(tap((response) => {}));
     }
 
+    // ***********************************************************************************************
     getRemainingVariablesForImprints(profilId, subcategoryId, isoCode, examId) {
         console.log(profilId, subcategoryId);
         return this._httpClient

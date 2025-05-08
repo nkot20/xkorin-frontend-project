@@ -210,19 +210,35 @@
                                         {{ getImprintDescription(imprint) }}
                                     </p>
                                 </div>
+                                <!-- imprint skeleton -->
+                                <div
+                                    *ngIf="
+                                        imprint.status === 'completed' &&
+                                        !hasImprintScore(imprint._id)
+                                    "
+                                    class="animate-pulse"
+                                >
+                                    <p
+                                        class="h-5 w-16 bg-gray-200 rounded mb-2"
+                                    ></p>
+                                    <p class="h-4 w-12 bg-gray-100 rounded"></p>
+                                </div>
                                 <!-- imprint score -->
                                 <div
                                     *ngIf="
                                         imprint.status === 'completed' &&
-                                        scoreImprint !== null
+                                        hasImprintScore(imprint._id)
                                     "
                                 >
                                     <p
                                         class="text-green-500 font-semibold mb-2"
                                     >
-                                        Score: {{ scoreImprint }}
+                                        Score:
+                                        {{ scoreImprint }}
                                     </p>
-                                    <p class="text-blue-300">Explorer</p>
+                                    <p class="text-blue-300">
+                                        {{ categoryImprint }}
+                                    </p>
                                 </div>
                             </div>
                         </ng-container>
@@ -293,7 +309,7 @@
                                             <div class="flex-1 text-center">
                                                 <span
                                                     class="block text-3xl font-bold text-blue-600"
-                                                    >Ultimate</span
+                                                    >{{ categoryIndex }}</span
                                                 >
                                                 <span
                                                     class="text-sm text-gray-500"
@@ -485,7 +501,7 @@
                             "
                             mat-flat-button
                             class="w-full sm:w-auto text-white py-2 px-4 rounded bg-xkorin-blue"
-                            (click)="navigateToAssessmentList()"
+                            (click)="navigateToProjectList()"
                         >
                             Return to dashbord
                         </button>
