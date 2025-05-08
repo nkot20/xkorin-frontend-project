@@ -62,7 +62,7 @@ export class ListProgramComponent implements OnInit, OnDestroy {
     this.error$ = this.store.select(selectProgramsError);
     this.loading$ = this.store.select(selectProgramsLoading);
     
-    // Surveiller l'état de chargement pour mettre à jour isLoading
+    // Show loading indicator
     this.loading$.pipe(
       takeUntil(this.destroy$)
     ).subscribe(loading => {
