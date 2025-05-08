@@ -1,0 +1,78 @@
+/* Styles for list-program component */ 
+
+// Styles généraux
+:host {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 100vh;
+}
+
+// Styles pour les icônes d'action
+button.view-icon,
+button.edit-icon,
+button.delete-icon {
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease;
+
+  &:hover {
+    transform: scale(1.2);
+  }
+}
+
+// Ajustements pour l'icône de visualisation (œil)
+button.view-icon {
+  mat-icon {
+    font-size: 20px;
+    height: 20px;
+    width: 20px;
+    // La couleur est déjà définie dans le HTML
+  }
+}
+
+// Ajustements pour l'icône d'édition (stylet)
+button.edit-icon {
+  mat-icon {
+    font-size: 19px;
+    height: 19px;
+    width: 19px;
+    // La couleur est déjà définie dans le HTML
+  }
+}
+
+// Ajustements pour l'icône de suppression (corbeille)
+button.delete-icon {
+  mat-icon {
+    font-size: 18px;
+    height: 18px;
+    width: 14px;
+    // La couleur est déjà définie dans le HTML
+  }
+}
+
+// Styles pour le skeleton loader
+.animate-pulse {
+  animation: pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+// Styles responsifs
+@media (max-width: 768px) {
+  .flex-col {
+    gap: 1rem;
+  }
+} 

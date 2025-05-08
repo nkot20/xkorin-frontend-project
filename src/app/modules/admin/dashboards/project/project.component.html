@@ -1,7 +1,9 @@
 <div class="flex flex-col flex-1 p-6 bg-light-blue">
     <!-- Header - Dashboard Title -->
     <div class="mb-4 text-lg font-medium text-gray-700">
-        Dashboard
+        <ng-container *transloco="let t">
+            {{ t('ProjectComponent.dashboard') }}
+        </ng-container>
     </div>
 
     <!-- First row - Projects evaluated and Inclusive Index -->
@@ -13,7 +15,11 @@
                     <div class="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center mr-3">
                         <mat-icon class="text-green-600">assignment</mat-icon>
                     </div>
-                    <h2 class="text-gray-800 font-medium">Projects evaluated</h2>
+                    <h2 class="text-gray-800 font-medium">
+                        <ng-container *transloco="let t">
+                            {{ t('ProjectComponent.projects-evaluated') }}
+                        </ng-container>
+                    </h2>
                 </div>
 
                 <div class="grid grid-cols-2 gap-4">
@@ -21,7 +27,11 @@
                     <div class="flex flex-col">
                         <div class="flex items-center mb-2">
                             <mat-icon class="text-gray-500 text-sm mr-1">person</mat-icon>
-                            <span class="text-sm text-gray-500">Me</span>
+                            <span class="text-sm text-gray-500">
+                                <ng-container *transloco="let t">
+                                    {{ t('ProjectComponent.me') }}
+                                </ng-container>
+                            </span>
                         </div>
                         <h3 class="text-2xl font-bold mb-2 text-center">{{ dashboardStats.user.totalProjects }}</h3>
                         
@@ -37,19 +47,35 @@
                         <div class="grid grid-cols-4 w-full text-xs">
                             <div class="text-center">
                                 <div class="text-green-600 font-medium">{{ getStatusPercentage(dashboardStats.user.statusDistribution, 'audited') }} %</div>
-                                <div class="text-gray-500">Audited</div>
+                                <div class="text-gray-500">
+                                    <ng-container *transloco="let t">
+                                        {{ t('ProjectComponent.audited') }}
+                                    </ng-container>
+                                </div>
                             </div>
                             <div class="text-center">
                                 <div class="text-blue-600 font-medium">{{ getStatusPercentage(dashboardStats.user.statusDistribution, 'completed') }} %</div>
-                                <div class="text-gray-500">Completed</div>
+                                <div class="text-gray-500">
+                                    <ng-container *transloco="let t">
+                                        {{ t('ProjectComponent.completed') }}
+                                    </ng-container>
+                                </div>
                             </div>
                             <div class="text-center">
                                 <div class="text-red-500 font-medium">{{ getStatusPercentage(dashboardStats.user.statusDistribution, 'in_progress') }} %</div>
-                                <div class="text-gray-500">In progress</div>
+                                <div class="text-gray-500">
+                                    <ng-container *transloco="let t">
+                                        {{ t('ProjectComponent.in-progress') }}
+                                    </ng-container>
+                                </div>
                             </div>
                             <div class="text-center">
                                 <div class="text-yellow-500 font-medium">{{ getStatusPercentage(dashboardStats.user.statusDistribution, 'todo') }} %</div>
-                                <div class="text-gray-500">Todo</div>
+                                <div class="text-gray-500">
+                                    <ng-container *transloco="let t">
+                                        {{ t('ProjectComponent.todo') }}
+                                    </ng-container>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -58,7 +84,11 @@
                     <div class="flex flex-col">
                         <div class="flex items-center mb-2">
                             <mat-icon class="text-gray-500 text-sm mr-1">people</mat-icon>
-                            <span class="text-sm text-gray-500">Community</span>
+                            <span class="text-sm text-gray-500">
+                                <ng-container *transloco="let t">
+                                    {{ t('ProjectComponent.community') }}
+                                </ng-container>
+                            </span>
                         </div>
                         <h3 class="text-2xl font-bold mb-2 text-center">{{ dashboardStats.global.totalProjects }}</h3>
                         
@@ -74,19 +104,35 @@
                         <div class="grid grid-cols-4 w-full text-xs">
                             <div class="text-center">
                                 <div class="text-green-600 font-medium">{{ getStatusPercentage(dashboardStats.global.statusDistribution, 'audited') }} %</div>
-                                <div class="text-gray-500">Audited</div>
+                                <div class="text-gray-500">
+                                    <ng-container *transloco="let t">
+                                        {{ t('ProjectComponent.audited') }}
+                                    </ng-container>
+                                </div>
                             </div>
                             <div class="text-center">
                                 <div class="text-blue-600 font-medium">{{ getStatusPercentage(dashboardStats.global.statusDistribution, 'completed') }} %</div>
-                                <div class="text-gray-500">Completed</div>
+                                <div class="text-gray-500">
+                                    <ng-container *transloco="let t">
+                                        {{ t('ProjectComponent.completed') }}
+                                    </ng-container>
+                                </div>
                             </div>
                             <div class="text-center">
                                 <div class="text-red-500 font-medium">{{ getStatusPercentage(dashboardStats.global.statusDistribution, 'in_progress') }} %</div>
-                                <div class="text-gray-500">In progress</div>
+                                <div class="text-gray-500">
+                                    <ng-container *transloco="let t">
+                                        {{ t('ProjectComponent.in-progress') }}
+                                    </ng-container>
+                                </div>
                             </div>
                             <div class="text-center">
                                 <div class="text-yellow-500 font-medium">{{ getStatusPercentage(dashboardStats.global.statusDistribution, 'todo') }} %</div>
-                                <div class="text-gray-500">Todo</div>
+                                <div class="text-gray-500">
+                                    <ng-container *transloco="let t">
+                                        {{ t('ProjectComponent.todo') }}
+                                    </ng-container>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -102,13 +148,21 @@
                         <div class="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center mr-3">
                             <mat-icon class="text-blue-600">track_changes</mat-icon>
                         </div>
-                        <h2 class="font-medium text-gray-800">Inclusive Confidence Index (ICI)</h2>
+                        <h2 class="font-medium text-gray-800">
+                            <ng-container *transloco="let t">
+                                {{ t('ProjectComponent.inclusive-confidence-index') }}
+                            </ng-container>
+                        </h2>
                     </div>
                     <div class="flex items-center space-x-2">
                         <!-- Sélecteur de programme -->
                         <div class="text-xs text-gray-400 relative">
                             <div class="flex items-center cursor-pointer min-w-[150px] justify-between program-menu-button border border-gray-300 rounded px-2 py-1" (click)="toggleProgramMenu($event)">
-                                <span class="truncate">{{ selectedProgram?.name || 'Select a program' }}</span>
+                                <span class="truncate">
+                                    <ng-container *transloco="let t">
+                                        {{ selectedProgram?.name || t('ProjectComponent.select-a-program') }}
+                                    </ng-container>
+                                </span>
                                 <mat-icon class="text-gray-400 text-sm ml-1">expand_more</mat-icon>
                             </div>
                             
@@ -136,7 +190,11 @@
                         <!-- Project selector -->
                         <div class="text-xs text-gray-400 relative">
                             <div class="flex items-center cursor-pointer min-w-[150px] justify-between ici-project-menu-button border border-gray-300 rounded px-2 py-1" (click)="toggleIciProjectMenu($event)">
-                                <span class="truncate">{{ iciSelectedProject?.title || 'Select a project' }}</span>
+                                <span class="truncate">
+                                    <ng-container *transloco="let t">
+                                        {{ iciSelectedProject?.title || t('ProjectComponent.select-a-project') }}
+                                    </ng-container>
+                                </span>
                                 <mat-icon class="text-gray-400 text-sm ml-1">expand_more</mat-icon>
                             </div>
                             
@@ -150,7 +208,9 @@
                                 <!-- Message if no project -->
                                 <div *ngIf="!isLoadingProjects && (!userProjects || userProjects.length === 0)" 
                                      class="p-4 text-sm text-gray-500 text-center">
-                                    No project available
+                                    <ng-container *transloco="let t">
+                                        {{ t('ProjectComponent.no-project-available') }}
+                                    </ng-container>
                                 </div>
                                 
                                 <!-- Project list -->
@@ -175,20 +235,32 @@
                     <div class="flex-1 pr-6 border-r border-gray-100">
                         <div class="flex items-center mb-3">
                             <mat-icon class="text-gray-500 text-sm mr-1">person</mat-icon>
-                            <span class="text-sm text-gray-500">Me</span>
+                            <span class="text-sm text-gray-500">
+                                <ng-container *transloco="let t">
+                                    {{ t('ProjectComponent.me') }}
+                                </ng-container>
+                            </span>
                         </div>
                         
                         <div class="grid grid-cols-2 gap-4">
                             <!-- Initial value -->
                             <div class="bg-gray-100 rounded-lg p-3">
                                 <div class="text-2xl font-bold text-gray-900 text-center">{{ inclusiveIndexDetails.project.initialIndex }}<span class="text-xs font-normal text-gray-500 ml-1">pts</span></div>
-                                <div class="text-xs text-gray-500 text-center">Initial</div>
+                                <div class="text-xs text-gray-500 text-center">
+                                    <ng-container *transloco="let t">
+                                        {{ t('ProjectComponent.initial') }}
+                                    </ng-container>
+                                </div>
                             </div>
                             
                             <!-- Audited value -->
                             <div class="bg-green-100 rounded-lg p-3 relative">
                                 <div class="text-2xl font-bold text-gray-900 text-center">{{ inclusiveIndexDetails.project.auditedIndex }}<span class="text-xs font-normal text-gray-500 ml-1">pts</span></div>
-                                <div class="text-xs text-gray-500 text-center">Audited</div>
+                                <div class="text-xs text-gray-500 text-center">
+                                    <ng-container *transloco="let t">
+                                        {{ t('ProjectComponent.audited') }}
+                                    </ng-container>
+                                </div>
                                 <div class="absolute bottom-2 right-2 px-2 py-0.5 rounded-full font-medium flex items-center text-xs"
                                      [ngClass]="{
                                          'bg-green-50 text-green-500': inclusiveIndexDetails.project.graduated > 0,
@@ -207,20 +279,32 @@
                     <div class="flex-1 pl-6">
                         <div class="flex items-center mb-3">
                             <mat-icon class="text-gray-500 text-sm mr-1">people</mat-icon>
-                            <span class="text-sm text-gray-500">Community</span>
+                            <span class="text-sm text-gray-500">
+                                <ng-container *transloco="let t">
+                                    {{ t('ProjectComponent.community') }}
+                                </ng-container>
+                            </span>
                         </div>
                         
                         <div class="grid grid-cols-2 gap-4">
                             <!-- Initial value -->
                             <div class="bg-gray-100 rounded-lg p-3">
                                 <div class="text-2xl font-bold text-gray-900 text-center">{{ inclusiveIndexDetails.global.initialIndex }}<span class="text-xs font-normal text-gray-500 ml-1">pts</span></div>
-                                <div class="text-xs text-gray-500 text-center">Initial</div>
+                                <div class="text-xs text-gray-500 text-center">
+                                    <ng-container *transloco="let t">
+                                        {{ t('ProjectComponent.initial') }}
+                                    </ng-container>
+                                </div>
                             </div>
                             
                             <!-- Audited value -->
                             <div class="bg-green-100 rounded-lg p-3 relative">
                                 <div class="text-2xl font-bold text-gray-900 text-center">{{ inclusiveIndexDetails.global.auditedIndex }}<span class="text-xs font-normal text-gray-500 ml-1">pts</span></div>
-                                <div class="text-xs text-gray-500 text-center">Audited</div>
+                                <div class="text-xs text-gray-500 text-center">
+                                    <ng-container *transloco="let t">
+                                        {{ t('ProjectComponent.audited') }}
+                                    </ng-container>
+                                </div>
                                 <div class="absolute bottom-2 right-2 px-2 py-0.5 rounded-full font-medium flex items-center text-xs"
                                      [ngClass]="{
                                          'bg-green-50 text-green-500': inclusiveIndexDetails.global.graduated > 0,
@@ -239,7 +323,11 @@
                 <!-- Error message if project and program are not linked -->
                 <div *ngIf="iciError" class="flex items-center justify-center h-40 w-full flex-col">
                     <div class="text-red-500 mb-2"><mat-icon>error_outline</mat-icon></div>
-                    <p class="text-center text-gray-500">{{ iciError }}</p>
+                    <p class="text-center text-gray-500">
+                        <ng-container *transloco="let t">
+                            {{ t('ProjectComponent.' + (iciError === 'This project and program are not linked. Please select a valid combination.' ? 'project-program-not-linked' : (iciError === 'No data available for this selection' ? 'no-data-available' : 'error-loading-data'))) }}
+                        </ng-container>
+                    </p>
                 </div>
             </div>
         </div>
@@ -251,7 +339,11 @@
         <div class="bg-white rounded-lg shadow overflow-hidden">
             <div class="p-5">
                 <div class="flex items-center justify-between mb-4">
-                    <h2 class="font-medium text-gray-800">My Programs</h2>
+                    <h2 class="font-medium text-gray-800">
+                        <ng-container *transloco="let t">
+                            {{ t('ProjectComponent.my-programs') }}
+                        </ng-container>
+                    </h2>
                     <div class="flex items-center">
                         <div class="relative">
                             <!-- Status filter button with indicator dot showing the current filter -->
@@ -264,7 +356,11 @@
                                         'bg-yellow-500': selectedStatus === 'Identification of the beneficiaries'
                                     }">
                                 </div>
-                                <span>{{ selectedStatus === 'All' ? 'All Statuses' : selectedStatus }}</span>
+                                <span>
+                                    <ng-container *transloco="let t">
+                                        {{ selectedStatus === 'All' ? t('ProjectComponent.all-statuses') : selectedStatus }}
+                                    </ng-container>
+                                </span>
                                 <mat-icon class="text-gray-400 text-sm ml-1">expand_more</mat-icon>
                         </button>
                             
@@ -274,8 +370,10 @@
                                 <div class="px-4 py-2 cursor-pointer"
                                      [ngClass]="{'bg-blue-50 font-medium': selectedStatus === 'All', 'hover:bg-gray-100': selectedStatus !== 'All'}"
                                      (click)="filterByStatus('All', $event)">
-                                    All Statuses
-                    </div>
+                                    <ng-container *transloco="let t">
+                                        {{ t('ProjectComponent.all-statuses') }}
+                                    </ng-container>
+                                </div>
                                 <div *ngFor="let status of programsByStatus | keyvalue" 
                                      class="px-4 py-2 cursor-pointer"
                                      [ngClass]="{'bg-blue-50 font-medium': selectedStatus === status.key, 'hover:bg-gray-100': selectedStatus !== status.key}"
@@ -287,35 +385,28 @@
                                                 'bg-red-500': status.key === 'Not open',
                                                 'bg-yellow-500': status.key === 'Identification of the beneficiaries'
                                             }">
-                </div>
+                                        </div>
                                         {{ status.key }}
                                         <div *ngIf="selectedStatus === status.key" class="ml-auto">
                                             <mat-icon class="text-blue-500 text-sm">check</mat-icon>
-                        </div>
-                        </div>
-                            </div>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <p class="text-xs text-gray-600 mb-4">Total: {{ affiliatedPrograms.length }}</p>
+                <p class="text-xs text-gray-600 mb-4">
+                    <ng-container *transloco="let t">
+                        {{ t('common.total') }}: {{ affiliatedPrograms.length }}
+                    </ng-container>
+                </p>
 
                 <!-- Programs list by status -->
                 <div class="space-y-6 max-h-[450px] overflow-y-auto">
                     <ng-container *ngFor="let statusGroup of filteredProgramsByStatus | keyvalue">
                         <div *ngIf="filteredProgramsByStatus[statusGroup.key]?.length > 0" class="mb-4">
-                            <div class="mb-2 font-medium text-sm flex items-center">
-                                <div class="w-3 h-3 rounded-full mr-2"
-                                    [ngClass]="{
-                                        'bg-green-500': statusGroup.key === 'Open',
-                                        'bg-red-500': statusGroup.key === 'Not open',
-                                        'bg-yellow-500': statusGroup.key === 'Identification of the beneficiaries'
-                                    }">
-                        </div>
-                                <span>{{ statusGroup.key }}</span>
-                                <span class="ml-2 text-xs text-gray-500">({{ filteredProgramsByStatus[statusGroup.key].length }})</span>
-                            </div>
                             
                             <div class="space-y-3">
                                 <div *ngFor="let program of filteredProgramsByStatus[statusGroup.key]" 
@@ -355,7 +446,9 @@
 
                     <!-- Message if no programs -->
                     <div *ngIf="(filteredProgramsByStatus | keyvalue)?.length === 0 && !isLoading" class="text-center py-4 text-gray-500">
-                        No programs available with the selected filter.
+                        <ng-container *transloco="let t">
+                            {{ t('ProjectComponent.no-programs-available') }}
+                        </ng-container>
                     </div>
                     
                     <!-- Loading indicator -->
@@ -367,7 +460,11 @@
                 <!-- See all programs button -->
                 <div class="mt-6 flex justify-center">
                     <button (click)="viewAllPrograms()" class="px-4 py-2 bg-blue-600 text-white rounded-md text-sm hover:bg-blue-700 transition flex items-center">
-                        <span>See all programs</span>
+                        <span>
+                            <ng-container *transloco="let t">
+                                {{ t('ProjectComponent.see-all-programs') }}
+                            </ng-container>
+                        </span>
                         <mat-icon class="ml-1 text-sm">arrow_forward</mat-icon>
                     </button>
                 </div>
@@ -378,7 +475,11 @@
         <div class="bg-white rounded-lg shadow overflow-hidden">
             <div class="p-5">
                 <div class="flex items-center justify-between mb-4">
-                    <h2 class="font-medium text-gray-800">Evolution of my index over the time</h2>
+                    <h2 class="font-medium text-gray-800">
+                        <ng-container *transloco="let t">
+                            {{ t('ProjectComponent.evolution-index-time') }}
+                        </ng-container>
+                    </h2>
                     <div class="flex space-x-2">
                         <!-- Bouton de sélection de projet, se comporte comme le bouton All Statuses -->
                         <div class="relative inline-block">
@@ -387,7 +488,11 @@
                                 (click)="toggleProjectMenu($event)">
                                 <span class="flex items-center">
                                     <div *ngIf="selectedProject?.title" class="w-2 h-2 rounded-full mr-2 bg-blue-500"></div>
-                                    <span class="truncate max-w-32">{{ selectedProject?.title || 'Select a project' }}</span>
+                                    <span class="truncate max-w-32">
+                                        <ng-container *transloco="let t">
+                                            {{ selectedProject?.title || t('ProjectComponent.select-a-project') }}
+                                        </ng-container>
+                                    </span>
                                 </span>
                                 <mat-icon class="text-gray-400 text-sm ml-1">expand_more</mat-icon>
                             </button>
@@ -403,7 +508,9 @@
                                 <!-- Message if no project -->
                                 <div *ngIf="!isLoadingProjects && (!userProjects || userProjects.length === 0)" 
                                      class="p-4 text-sm text-gray-500 text-center">
-                                    No project available
+                                    <ng-container *transloco="let t">
+                                        {{ t('ProjectComponent.no-project-available') }}
+                                    </ng-container>
                                 </div>
                                 
                                 <!-- Project list -->
@@ -434,7 +541,11 @@
                                             'bg-blue-500': !chartSelectedProgram?.status
                                          }">
                                     </div>
-                                    <span class="truncate max-w-32">{{ chartSelectedProgram?.name || 'Select a program' }}</span>
+                                    <span class="truncate max-w-32">
+                                        <ng-container *transloco="let t">
+                                            {{ chartSelectedProgram?.name || t('ProjectComponent.select-a-program') }}
+                                        </ng-container>
+                                    </span>
                                 </span>
                                 <mat-icon class="text-gray-400 text-sm ml-1">expand_more</mat-icon>
                             </button>
@@ -450,7 +561,9 @@
                                 <!-- Message if no program -->
                                 <div *ngIf="!isLoading && (!affiliatedPrograms || affiliatedPrograms.length === 0)" 
                                      class="p-4 text-sm text-gray-500 text-center">
-                                    No program available
+                                    <ng-container *transloco="let t">
+                                        {{ t('ProjectComponent.no-project-available') }}
+                                    </ng-container>
                                 </div>
                                 
                                 <!-- Program list -->
@@ -482,7 +595,11 @@
                     <!-- Error message if project and program are not linked -->
                     <div *ngIf="chartError" class="flex items-center justify-center h-full w-full flex-col">
                         <div class="text-red-500 mb-2"><mat-icon>error_outline</mat-icon></div>
-                        <p class="text-center text-gray-500">{{ chartError }}</p>
+                        <p class="text-center text-gray-500">
+                            <ng-container *transloco="let t">
+                                {{ t('ProjectComponent.' + (chartError === 'This project and program are not linked. Please select a valid combination.' ? 'project-program-not-linked' : (chartError === 'No data available for this selection' ? 'no-data-available' : 'error-loading-data'))) }}
+                            </ng-container>
+                        </p>
                     </div>
                     <canvas *ngIf="!chartError" #chartCanvas id="chartCanvas"></canvas>
                 </div>
