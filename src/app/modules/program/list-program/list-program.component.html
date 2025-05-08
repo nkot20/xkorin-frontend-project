@@ -1,5 +1,5 @@
 <div class="flex flex-col flex-1 p-6 bg-light-blue">
-    <!-- Header avec navigation -->
+    <!-- Header with navigation -->
     <div class="px-6 py-4 bg-white border-b">
         <div class="flex items-center text-sm">
             <ng-container *transloco="let t">
@@ -10,9 +10,9 @@
         </div>
     </div>
 
-    <!-- Contenu principal -->
+    <!-- Main content -->
     <div class="p-6">
-        <!-- Barre de recherche et filtres -->
+        <!-- Search bar and filters -->
         <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
             <div class="flex flex-col md:flex-row gap-4 flex-grow mr-4">
                 <div class="w-full md:w-64 relative">
@@ -55,9 +55,9 @@
             </button>
         </div>
 
-        <!-- Table des programmes -->
+        <!-- Table of programs -->
         <div class="bg-white rounded-md shadow overflow-hidden">
-            <!-- Skeleton loader pendant le chargement -->
+            <!-- Skeleton loader during loading -->
             <div *ngIf="isLoading" class="w-full">
                 <div class="px-6 py-3 bg-light-blue grid grid-cols-7 gap-4 h-[50px]">
                     <ng-container *transloco="let t">
@@ -87,7 +87,7 @@
                 </div>
             </div>
 
-            <!-- Tableau avec les données -->
+            <!-- Table with data -->
             <table class="min-w-full divide-y divide-gray-200" *ngIf="!isLoading && (programs$ | async)?.length > 0">
                 <thead>
                     <tr class="h-[50px] bg-light-blue">
@@ -163,7 +163,7 @@
                 </tbody>
             </table>
 
-            <!-- Message quand aucun programme n'est trouvé -->
+            <!-- Message when no program is found -->
             <div *ngIf="!isLoading && !(programs$ | async)?.length" class="p-8 text-center">
                 <ng-container *transloco="let t">
                     <p class="text-gray-500">{{ t('ProgramList.no-programs-found') }}</p>
@@ -171,7 +171,7 @@
             </div>
         </div>
 
-        <!-- Pagination (si nécessaire) -->
+            <!-- Pagination (if necessary) -->
         <div *ngIf="!isLoading && (programs$ | async)?.length > 0" class="flex justify-center mt-4">
             <button class="px-2 py-1 rounded-full bg-gray-200 text-gray-600 mr-1 hover:bg-gray-300">
                 <mat-icon class="h-4 w-4">keyboard_arrow_left</mat-icon>
