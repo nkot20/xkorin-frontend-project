@@ -1,6 +1,6 @@
 /* Styles for list-program component */ 
 
-// Styles généraux
+// General styles
 :host {
   display: flex;
   flex-direction: column;
@@ -8,7 +8,7 @@
   min-height: 100vh;
 }
 
-// Styles pour les icônes d'action
+// Styles for action icons
 button.view-icon,
 button.edit-icon,
 button.delete-icon {
@@ -26,37 +26,37 @@ button.delete-icon {
   }
 }
 
-// Ajustements pour l'icône de visualisation (œil)
+// Adjustments for the view icon (eye)
 button.view-icon {
   mat-icon {
     font-size: 20px;
     height: 20px;
     width: 20px;
-    // La couleur est déjà définie dans le HTML
+    // The color is already defined in the HTML
   }
 }
 
-// Ajustements pour l'icône d'édition (stylet)
+// Adjustments for the edit icon (style)
 button.edit-icon {
   mat-icon {
     font-size: 19px;
     height: 19px;
     width: 19px;
-    // La couleur est déjà définie dans le HTML
+    // The color is already defined in the HTML
   }
 }
 
-// Ajustements pour l'icône de suppression (corbeille)
+// Adjustments for the delete icon (trash)
 button.delete-icon {
   mat-icon {
     font-size: 18px;
     height: 18px;
     width: 14px;
-    // La couleur est déjà définie dans le HTML
+    // The color is already defined in the HTML
   }
 }
 
-// Styles pour le skeleton loader
+// Styles for the skeleton loader
 .animate-pulse {
   animation: pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
@@ -70,7 +70,7 @@ button.delete-icon {
   }
 }
 
-// Styles responsifs
+// Responsive styles
 @media (max-width: 768px) {
   .flex-col {
     gap: 1rem;
