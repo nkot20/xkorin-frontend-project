@@ -28,6 +28,7 @@ import { ExamService } from '../../../../core/exam/exam.service';
 import { ProjectService } from 'app/modules/admin/dashboards/project/project.service';
 import { Program } from 'app/core/program/program.types';
 import { ProjetsService } from 'app/core/projects/project.service';
+import { TranslocoService } from '@ngneat/transloco';
 
 
 
@@ -264,7 +265,8 @@ export class ProjectComponent implements OnInit, AfterViewInit, OnDestroy {
       private _programService: ProgramService,
       private _imprintService: ImprintService,
       private _projetsService: ProjetsService,
-      private cdr: ChangeDetectorRef
+      private cdr: ChangeDetectorRef,
+      private _translocoService: TranslocoService
   ) {}
 
 
@@ -859,6 +861,13 @@ export class ProjectComponent implements OnInit, AfterViewInit, OnDestroy {
       return;
     }
     
+    // Get translations for chart labels
+    const transloco = this._translocoService;
+    const meLabel = transloco.translate('ProjectComponent.me');
+    const maxLabel = transloco.translate('ProjectComponent.max');
+    const minLabel = transloco.translate('ProjectComponent.min');
+    const communityLabel = transloco.translate('ProjectComponent.community');
+    
     // Exact colors as in the image
     const purpleColor = '#d946ef';  // For "Me"
     const greenColor = '#10b981';   // For "Max"
@@ -871,7 +880,7 @@ export class ProjectComponent implements OnInit, AfterViewInit, OnDestroy {
         labels: this.chartData.months.length > 0 ? this.chartData.months : ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'],
         datasets: [
           {
-            label: 'Moi',
+            label: meLabel,
             data: this.chartData.userValues.length > 0 ? this.chartData.userValues : [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
             borderColor: purpleColor,
             backgroundColor: 'rgba(217, 70, 239, 0.1)',
@@ -884,7 +893,7 @@ export class ProjectComponent implements OnInit, AfterViewInit, OnDestroy {
             cubicInterpolationMode: 'monotone'
           },
           {
-            label: 'Max',
+            label: maxLabel,
             data: this.chartData.maxValues.length > 0 ? this.chartData.maxValues : [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
             borderColor: greenColor,
             backgroundColor: 'rgba(16, 185, 129, 0.1)',
@@ -897,7 +906,7 @@ export class ProjectComponent implements OnInit, AfterViewInit, OnDestroy {
             cubicInterpolationMode: 'monotone'
           },
           {
-            label: 'Min',
+            label: minLabel,
             data: this.chartData.minValues.length > 0 ? this.chartData.minValues : [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
             borderColor: redColor,
             backgroundColor: 'rgba(239, 68, 68, 0.1)',
@@ -911,7 +920,7 @@ export class ProjectComponent implements OnInit, AfterViewInit, OnDestroy {
             order: 4
           },
           {
-            label: 'Communauté',
+            label: communityLabel,
             data: this.chartData.avgValues.length > 0 ? this.chartData.avgValues : [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
             borderColor: blueColor,
             backgroundColor: 'rgba(79, 70, 229, 0.1)',
