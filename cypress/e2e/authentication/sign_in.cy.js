@@ -75,7 +75,7 @@ describe("Sign in - unsuccessful cases", () => {
         cy.wait('@anyPostRequest').then((interception) => {
             // cy.log('Called URL : ', interception.request.url); // shows called URL in console
             // cy.log('Sent datas : ', interception.request.body); // shows sent datas
-            // Vérify HTTP response code
+            // Verify HTTP response code
             expect(interception.response.statusCode).to.eq(401); 
         });
     });
