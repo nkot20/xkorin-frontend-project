@@ -85,7 +85,7 @@ export class ProjetsService {
                 },
             });
     }
-    
+
     /**
      * Retrieves the list of user projects
      * @param usagerId User ID
