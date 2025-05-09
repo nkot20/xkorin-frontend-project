@@ -34,8 +34,11 @@ export class AssessmentJourneyModalComponent implements OnInit {
     currentImprintIndex: number = 0;
     showCertificateInfo = true;
     scoreImprint: number | null = null;
+    categoryImprint: string;
     scoreIndex: number = 0;
+    categoryIndex: string;
     examId: string;
+    imprintScores: Map<string, number> = new Map(); // New map to store scores for all completed imprints
 
     constructor(
         private readonly imprintService: ImprintService,
@@ -106,51 +109,68 @@ export class AssessmentJourneyModalComponent implements OnInit {
      */
     fetchImprintScore(imprintId: string, examId: string) {
         if (!imprintId || !examId) {
-            console.warn('Missing imprintId or examId for score fetch');
             return;
         }
 
         this.imprintService.getImprintScore(imprintId, examId).subscribe(
-            (score) => {
-                if (score !== null && score !== undefined) {
-                    this.scoreImprint = score;
+            (response) => {
+                // Handle different response formats - ensure we get a number
+                let score = null;
+                if (response !== null && response !== undefined) {
+                    score = response.imprintValue;
+                    this.scoreImprint = response.imprintValue;
+                    this.categoryImprint = response.category;
+                }
+
+                // Only store if we have a valid number (including 0)
+                if (score !== undefined) {
+                    // Store score in the map by imprintId
+                    this.imprintScores.set(imprintId, score);
+
+                    // If this is the active imprint, also update scoreImprint
+                    if (
+                        this.activeImprint &&
+                        this.activeImprint._id === imprintId
+                    ) {
+                        this.scoreImprint = score;
+                    }
+
                     this.cd.detectChanges(); // Force the update of the display
                 }
             },
             (error) => {
-                console.error('Error retrieving score:', error);
-                this.scoreImprint = null;
+                // Only reset scoreImprint if this is for the active imprint
+                if (
+                    this.activeImprint &&
+                    this.activeImprint._id === imprintId
+                ) {
+                    this.scoreImprint = null;
+                }
                 this.cd.detectChanges();
             }
         );
     }
 
     /**
-     * fetch Index score
+     * fetch Index score relative of all xkorin population
      */
     fetchIndexScore(examId: string) {
         if (!examId) {
-            console.warn('Missing examId for index score fetch');
             return;
         }
 
         this.imprintService.getExamScore(examId).subscribe(
             (data) => {
-                if (
-                    data &&
-                    data.score &&
-                    typeof data.score.confidenceIndex === 'number'
-                ) {
-                    this.scoreIndex = data.score.confidenceIndex;
+                if (data && typeof data.globalIndex === 'number') {
+                    this.scoreIndex = data.globalIndex;
+                    this.categoryIndex = data.category;
                     this.cd.detectChanges();
                 } else {
-                    console.warn('Invalid score data received:', data);
                     this.scoreIndex = 0;
                     this.cd.detectChanges();
                 }
             },
             (error) => {
-                console.error('Error retrieving score:', error);
                 this.scoreIndex = 0;
                 this.cd.detectChanges();
             }
@@ -171,55 +191,82 @@ export class AssessmentJourneyModalComponent implements OnInit {
         // Mark all previous imprints as completed
         for (let i = 0; i < this.currentImprintIndex; i++) {
             this.imprintsSorted[i].status = 'completed';
+            this.imprintsSorted[i].progress = 100;
+
+            // Fetch scores for all completed imprints if we have an examId
+            if (this.examId) {
+                this.fetchImprintScore(this.imprintsSorted[i]._id, this.examId);
+            }
         }
 
         // Update the status of the active imprint
         this.activeImprint = activeImprint;
 
-        // Fetch the score
-        this.fetchImprintScore(activeImprint._id, this.examId);
-
-        // Fetch exam score when imprint is finished
-        this.fetchIndexScore(this.examId);
-
-        // If the active imprint is finished (progress === 100), mark it as completed
-        // Specifically, if it's the last imprint, it should be marked as "completed"
-        if (activeImprint.progress === 100) {
-            this.activeImprint.status = 'completed';
-        } else {
-            this.activeImprint.status = 'in-progress';
+        // Fetch the score for the active imprint if it's completed
+        if (this.examId) {
+            if (activeImprint.progress === 100) {
+                this.fetchImprintScore(activeImprint._id, this.examId);
+            }
+            this.fetchIndexScore(this.examId);
         }
 
-        // Set the next imprint if there is one
-        if (this.currentImprintIndex < this.imprintsSorted.length - 1) {
-            this.nextImprint =
-                this.imprintsSorted[this.currentImprintIndex + 1];
-            this.nextImprint.status = 'not-started';
+        // Update active imprint status based on progress
+        if (activeImprint.progress === 100) {
+            this.activeImprint.status = 'completed';
+
+            // Important: update this imprint in the sorted array too
+            const activeIndex = this.imprintsSorted.findIndex(
+                (imp) => imp._id === this.activeImprint._id
+            );
+            if (activeIndex !== -1) {
+                this.imprintsSorted[activeIndex].status = 'completed';
+                this.imprintsSorted[activeIndex].progress = 100;
+            }
+
+            // If there's a next imprint, set it as the next one
+            if (this.currentImprintIndex < this.imprintsSorted.length - 1) {
+                this.nextImprint =
+                    this.imprintsSorted[this.currentImprintIndex + 1];
+                this.nextImprint.status = 'not-started';
+                this.nextImprint.progress = 0;
+            } else {
+                this.nextImprint = null;
+            }
         } else {
+            this.activeImprint.status = 'in-progress';
+
+            // Update in sorted array too
+            const activeIndex = this.imprintsSorted.findIndex(
+                (imp) => imp._id === this.activeImprint._id
+            );
+            if (activeIndex !== -1) {
+                this.imprintsSorted[activeIndex].status = 'in-progress';
+                this.imprintsSorted[activeIndex].progress =
+                    activeImprint.progress;
+            }
+
             this.nextImprint = null;
         }
 
-        // For clarity, if it's the last imprint and it's finished,
-        // ensure it is marked as completed in the timeline.
-        if (!this.nextImprint && activeImprint.progress === 100) {
-            this.imprintsSorted[this.currentImprintIndex].status = 'completed';
-        }
-
-        // Reset the status of the following imprints (if any)
+        // Reset the status of all following imprints
         for (
-            let i = this.currentImprintIndex + 2;
+            let i = this.currentImprintIndex + 1;
             i < this.imprintsSorted.length;
             i++
         ) {
             this.imprintsSorted[i].status = 'not-started';
+            this.imprintsSorted[i].progress = 0;
         }
+
+        // Force change detection
+        this.cd.detectChanges();
     }
 
     /**
      * Navigates to the assessment list page
      */
-    navigateToAssessmentList() {
-        this.router.navigate(['/assessment/list']);
+    navigateToProjectList() {
+        this.router.navigate(['/project/list']);
         this.close();
     }
 
@@ -317,8 +364,25 @@ export class AssessmentJourneyModalComponent implements OnInit {
         if (this.activeImprint && imprint._id === this.activeImprint._id) {
             return `${baseClasses} bg-blue-500 ring-4 ring-blue-200`;
         }
-        if (this.nextImprint && imprint._id === this.nextImprint._id) {
-            return `${baseClasses} bg-yellow-500 ring-4 ring-yellow-200`;
+        // if (this.nextImprint && imprint._id === this.nextImprint._id) {
+        //     return `${baseClasses} bg-yellow-500 ring-4 ring-yellow-200`;
+        // }
+
+        // find fisrt imprint
+        const firstImprint =
+            this.imprintsSorted.length > 0
+                ? this.imprintsSorted.reduce((prev, current) =>
+                      prev.number < current.number ? prev : current
+                  )
+                : null;
+
+        // if it is a first imprint
+        if (
+            !this.activeImprint &&
+            firstImprint._id &&
+            imprint._id === firstImprint._id
+        ) {
+            return `${baseClasses} bg-blue-500 ring-4 ring-blue-200`;
         }
         return `${baseClasses} bg-gray-300`;
     }
@@ -358,12 +422,25 @@ export class AssessmentJourneyModalComponent implements OnInit {
             return `${baseClasses} text-blue-500`;
         }
 
-        // 5 If it's the next imprint to complete, it is displayed in yellow
-        if (this.nextImprint && imprint._id === this.nextImprint._id) {
-            return `${baseClasses} text-yellow-600`;
-        }
-
-        // 6 All other imprints (not reached) are displayed in gray
+        // 5 All other imprints (not reached) are displayed in gray
         return `${baseClasses} text-gray-600`;
+    }
+
+    /**
+     * Get the score for a specific imprint from the scores map
+     * @param imprintId The ID of the imprint
+     * @returns The score for the imprint, or null if not available
+     */
+    getImprintScore(imprintId: string): number | null {
+        return this.imprintScores.get(imprintId) || null;
+    }
+
+    /**
+     * Check if an imprint has a score (including score of 0)
+     * @param imprintId The ID of the imprint
+     * @returns True if the imprint has a score, false otherwise
+     */
+    hasImprintScore(imprintId: string): boolean {
+        return this.imprintScores.has(imprintId);
     }
 }

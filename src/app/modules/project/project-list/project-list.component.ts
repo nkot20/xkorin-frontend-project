@@ -216,7 +216,6 @@ export class ProjectListComponent implements OnInit, OnDestroy {
             .openProjetCreationModal()
             .subscribe((result) => {
                 if (result) {
-                    console.log('Project created:', result);
                     this.loadProjects(); // Reload the list after creation
                 }
             });
@@ -243,7 +242,7 @@ export class ProjectListComponent implements OnInit, OnDestroy {
     }
 
     /**
-     * start uproject assessment
+     * start project assessment
      * @param exam exam to do
      */
     startAssessment(exam: Exam) {

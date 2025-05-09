@@ -1,11 +1,11 @@
-import {AsyncPipe, DecimalPipe, NgFor, NgIf} from '@angular/common';
+import { AsyncPipe, DecimalPipe, NgFor, NgIf } from '@angular/common';
 import {
     ChangeDetectionStrategy,
     ChangeDetectorRef,
     Component,
     OnDestroy,
     OnInit,
-    ViewEncapsulation
+    ViewEncapsulation,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
@@ -15,25 +15,37 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { Router } from '@angular/router';
 import { AnalyticsService } from 'app/modules/admin/dashboards/analytics/analytics.service';
 import { ApexOptions, NgApexchartsModule } from 'ng-apexcharts';
-import {Observable, Subject, takeUntil} from 'rxjs';
-import {User} from "../../../../core/user/user.types";
-import {ProjectService} from "../project/project.service";
-import {UserService} from "../../../../core/user/user.service";
-import {ExamService} from "../../../../core/exam/exam.service";
-import {ImprintService} from "../../../../core/imprint/imprint.service";
-import {MatCardModule} from "@angular/material/card";
-import {TranslocoModule} from "@ngneat/transloco";
+import { Observable, Subject, takeUntil } from 'rxjs';
+import { User } from '../../../../core/user/user.types';
+import { ProjectService } from '../project/project.service';
+import { UserService } from '../../../../core/user/user.service';
+import { ExamService } from '../../../../core/exam/exam.service';
+import { ImprintService } from '../../../../core/imprint/imprint.service';
+import { MatCardModule } from '@angular/material/card';
+import { TranslocoModule } from '@ngneat/transloco';
 
 @Component({
-    selector       : 'analytics',
-    templateUrl    : './analytics.component.html',
-    encapsulation  : ViewEncapsulation.None,
+    selector: 'analytics',
+    templateUrl: './analytics.component.html',
+    encapsulation: ViewEncapsulation.None,
     changeDetection: ChangeDetectionStrategy.OnPush,
-    standalone     : true,
-    imports: [MatButtonModule, MatIconModule, MatMenuModule, MatButtonToggleModule, NgApexchartsModule, MatTooltipModule, NgFor, DecimalPipe, AsyncPipe, MatCardModule, NgIf, TranslocoModule],
+    standalone: true,
+    imports: [
+        MatButtonModule,
+        MatIconModule,
+        MatMenuModule,
+        MatButtonToggleModule,
+        NgApexchartsModule,
+        MatTooltipModule,
+        NgFor,
+        DecimalPipe,
+        AsyncPipe,
+        MatCardModule,
+        NgIf,
+        TranslocoModule,
+    ],
 })
-export class AnalyticsComponent implements OnInit, OnDestroy
-{
+export class AnalyticsComponent implements OnInit, OnDestroy {
     data: any;
     infosDetails: any;
     private _unsubscribeAll: Subject<any> = new Subject<any>();
@@ -61,9 +73,7 @@ export class AnalyticsComponent implements OnInit, OnDestroy
         private _examService: ExamService,
         private _imprintService: ImprintService,
         private cdr: ChangeDetectorRef
-    )
-    {
-    }
+    ) {}
 
     // -----------------------------------------------------------------------------------------------------
     // @ Lifecycle hooks
@@ -72,16 +82,13 @@ export class AnalyticsComponent implements OnInit, OnDestroy
     /**
      * On init
      */
-    ngOnInit(): void
-    {
+    ngOnInit(): void {
         // Get the data
         this._projectService.data$
             .pipe(takeUntil(this._unsubscribeAll))
-            .subscribe((data) =>
-            {
+            .subscribe((data) => {
                 // Store the data
                 this.data = data;
-
             });
 
         this.user$ = this._userService.user$;
@@ -89,34 +96,44 @@ export class AnalyticsComponent implements OnInit, OnDestroy
 
         const institutionId = this._userService.userValue.institution._id;
         // Get the boards
-        this._examService.getAllExamsByInstitutionId(institutionId)
-            .pipe(takeUntil(this._unsubscribeAll))
-            .subscribe({next: (exams: any) => {
-                this.exams = exams;
-                this.totalAmount = exams.reduce((sum, item) => sum + item.amount, 0)
-                this.isLoading = false; // Stop showing the loader
-                this.renderChartAssessmentEvolution(exams);
-                this.cdr.detectChanges();
-            }});
-        this._examService.getAllExams()
-            .pipe(takeUntil(this._unsubscribeAll))
-            .subscribe({next: (exams: any) => {
-                    this.examsXkorin = exams;
-                    this.totalAmountXkorin = exams.reduce((sum, item) => sum + item.amount, 0)
-                    this.isLoadingXkorin = false; // Stop showing the loader
-                    this.renderChartAssessmentEvolutionXkorin(exams);
-                    this.cdr.detectChanges();
-                }});
-
-
+        // this._examService.getAllExamsByInstitutionId(institutionId)
+        //     .pipe(takeUntil(this._unsubscribeAll))
+        //     .subscribe({next: (exams: any) => {
+        //         this.exams = exams;
+        //         this.totalAmount = exams.reduce((sum, item) => sum + item.amount, 0)
+        //         this.isLoading = false; // Stop showing the loader
+        //         this.renderChartAssessmentEvolution(exams);
+        //         this.cdr.detectChanges();
+        //     }});
+        // this._examService.getAllExams()
+        //     .pipe(takeUntil(this._unsubscribeAll))
+        //     .subscribe({next: (exams: any) => {
+        //             this.examsXkorin = exams;
+        //             this.totalAmountXkorin = exams.reduce((sum, item) => sum + item.amount, 0)
+        //             this.isLoadingXkorin = false; // Stop showing the loader
+        //             this.renderChartAssessmentEvolutionXkorin(exams);
+        //             this.cdr.detectChanges();
+        //         }});
     }
-
 
     renderChartAssessmentEvolution(exams: any[]) {
         const examCountsByMonth = Array(12).fill(0);
-        const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        const monthNames = [
+            'January',
+            'February',
+            'March',
+            'April',
+            'May',
+            'June',
+            'July',
+            'August',
+            'September',
+            'October',
+            'November',
+            'December',
+        ];
 
-        exams.forEach(item => {
+        exams.forEach((item) => {
             const date = new Date(item.createdAt);
             const month = date.getMonth();
             examCountsByMonth[month]++;
@@ -125,36 +142,49 @@ export class AnalyticsComponent implements OnInit, OnDestroy
         this.examSeries = [
             {
                 name: 'Number of Exams',
-                data: examCountsByMonth
-            }
+                data: examCountsByMonth,
+            },
         ];
 
         this.examChartOptions = {
             chart: {
                 type: 'line',
-                height: 480
+                height: 480,
             },
             xaxis: {
-                categories: monthNames
+                categories: monthNames,
             },
             yaxis: {
-                min: 0
+                min: 0,
             },
             stroke: {
-                curve: 'smooth'
+                curve: 'smooth',
             },
             colors: ['#4bc0c0'],
             dataLabels: {
-                enabled: true
-            }
+                enabled: true,
+            },
         };
     }
 
     renderChartAssessmentEvolutionXkorin(exams: any[]) {
         const examCountsByMonth = Array(12).fill(0);
-        const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        const monthNames = [
+            'January',
+            'February',
+            'March',
+            'April',
+            'May',
+            'June',
+            'July',
+            'August',
+            'September',
+            'October',
+            'November',
+            'December',
+        ];
 
-        exams.forEach(item => {
+        exams.forEach((item) => {
             const date = new Date(item.createdAt);
             const month = date.getMonth();
             examCountsByMonth[month]++;
@@ -163,38 +193,35 @@ export class AnalyticsComponent implements OnInit, OnDestroy
         this.examSeriesXkorin = [
             {
                 name: 'Number of Exams',
-                data: examCountsByMonth
-            }
+                data: examCountsByMonth,
+            },
         ];
 
         this.examChartOptionsXkorin = {
             chart: {
                 type: 'line',
-                height: 480
+                height: 480,
             },
             xaxis: {
-                categories: monthNames
+                categories: monthNames,
             },
             yaxis: {
-                min: 0
+                min: 0,
             },
             stroke: {
-                curve: 'smooth'
+                curve: 'smooth',
             },
             colors: ['#4bc0c0'],
             dataLabels: {
-                enabled: true
-            }
+                enabled: true,
+            },
         };
     }
-
-
 
     /**
      * On destroy
      */
-    ngOnDestroy(): void
-    {
+    ngOnDestroy(): void {
         // Unsubscribe from all subscriptions
         this._unsubscribeAll.next(null);
         this._unsubscribeAll.complete();
@@ -210,15 +237,11 @@ export class AnalyticsComponent implements OnInit, OnDestroy
      * @param index
      * @param item
      */
-    trackByFn(index: number, item: any): any
-    {
+    trackByFn(index: number, item: any): any {
         return item.id || index;
     }
 
     // -----------------------------------------------------------------------------------------------------
     // @ Private methods
     // -----------------------------------------------------------------------------------------------------
-
-
-
 }
