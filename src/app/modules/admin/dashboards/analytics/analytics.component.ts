@@ -42,9 +42,9 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
     user: User;
     exams: any[];
     examsXkorin: any[];
-    isLoading = false; 
-    isLoadingXkorin = false; 
-    isLoadingInfosDetails = false; 
+    isLoading = false; // Changé à false pour les données statiques
+    isLoadingXkorin = false; // Changé à false pour les données statiques
+    isLoadingInfosDetails = false; // Changé à false pour les données statiques
     totalAmount: number = 0;
     totalAmountXkorin: number = 0;
 
@@ -173,14 +173,14 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
     }
 
     /**
-     * Load static dashboard data
+     * Initialise les données statiques pour le dashboard
      */
     initStaticData(): void {
-        // Nothing to do, the data is already defined as static properties
+        // Rien à faire, les données sont déjà définies comme propriétés statiques
     }
     
     /**
-     * Generate mock exams for demo purposes
+     * Génère des examens factices pour la démonstration
      */
     generateMockExams(count: number): any[] {
         const exams = [];
@@ -299,10 +299,10 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
     }
     
     /**
-     * Generate graph for Resources to Needs Ratio
+     * Génère le graphique Resources to Needs Ratio
      */
     renderResourcesRatioChart(): void {
-        
+        // Données pour comparer les programmes entreprenariat vs autres programmes
         this.resourcesRatioSeries = [
             {
                 name: 'Entrepreneurship program',
@@ -400,7 +400,9 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
         };
     }
     
-    
+    /**
+     * Génère le graphique de comparaison
+     */
     renderComparisonChart(): void {
         this.comparisonSeries = [
             {

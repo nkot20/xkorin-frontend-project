@@ -5,7 +5,7 @@
   }
 }
 
-// New card
+// Nouvelles cartes horizontales
 .stats-card-horizontal {
   @apply flex justify-between items-start h-full;
   padding: 1.25rem;
@@ -200,7 +200,7 @@
   @apply p-4 rounded-lg bg-blue-50 text-blue-800 text-sm my-4;
 }
 
-
+// Styles pour la section Resource Ratio
 .resource-ratio-card {
   @apply bg-white rounded-lg p-6 relative;
 
