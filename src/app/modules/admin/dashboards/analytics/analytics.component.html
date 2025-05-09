@@ -1,162 +1,592 @@
-<div class="flex flex-col flex-auto min-w-0">
-
+<div class="flex flex-col flex-1 p-6 bg-light-blue">
     <!-- Header -->
-    <div class="bg-card">
-        <div class="flex flex-col w-full max-w-screen-xl mx-auto px-6 sm:px-8">
-            <div class="flex flex-col sm:flex-row flex-auto sm:items-center min-w-0 my-8 sm:my-12">
+    <div class="mb-4 text-lg font-medium text-gray-700">
+        Dashboard
+    </div>
 
-                <!-- Avatar and name -->
-                <div class="flex flex-auto items-center min-w-0" *ngIf="(user$ | async) as user">
-                    <div class="flex-0 w-16 h-16 rounded-full overflow-hidden">
-                        <img class="w-full h-full object-cover" src="{{user.avatar || 'assets/images/avatars/img.png'}}">
-                    </div>
-                    <div class="flex flex-col min-w-0 ml-4">
-                        <ng-container *transloco="let t">
-                            <div class="text-2xl md:text-5xl font-semibold tracking-tight leading-7 md:leading-snug truncate">
-                                {{t('welcome-back')}}, {{user.name}}!
-                            </div>
-                        </ng-container>
+    <!-- Top Stats Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+        <!-- Card 1: Total Registered Candidates -->
+        <div class="bg-white rounded-lg shadow overflow-hidden">
+            <div class="p-5 flex justify-between items-start">
+                <div class="flex flex-col">
+                    <div class="text-sm text-gray-600 mb-1">Total Registered Candidates</div>
+                    <div class="text-3xl font-bold text-gray-800 mb-1">{{ totalCandidates }}</div>
+                    <div class="text-xs text-gray-500 mb-2">All Programs Combined</div>
+                    <div class="flex items-center text-xs text-green-600">
+                        +12.5% <mat-icon class="ml-1 text-xs">arrow_upward</mat-icon>
                     </div>
                 </div>
+                <div class="flex items-center justify-center bg-green-100 p-3 rounded-md">
+                    <mat-icon class="text-green-600">person</mat-icon>
+                </div>
+            </div>
+        </div>
 
-                <!-- Actions -->
+        <!-- Card 2: Selected Candidates -->
+        <div class="bg-white rounded-lg shadow overflow-hidden">
+            <div class="p-5 flex justify-between items-start">
+                <div class="flex flex-col">
+                    <div class="text-sm text-gray-600 mb-1">Selected Candidates</div>
+                    <div class="text-3xl font-bold text-gray-800 mb-1">{{ selectedCandidates }}</div>
+                    <div class="text-xs text-gray-500 mb-2">Selection rate: 39%</div>
+                    <div class="flex items-center text-xs text-green-600">
+                        Compared to last month <mat-icon class="ml-1 text-xs">arrow_upward</mat-icon>
+                    </div>
+                </div>
+                <div class="flex items-center justify-center bg-indigo-100 p-3 rounded-md">
+                    <mat-icon class="text-indigo-600">check_circle</mat-icon>
+                </div>
+            </div>
+        </div>
 
+        <!-- Card 3: Programs -->
+        <div class="bg-white rounded-lg shadow overflow-hidden">
+            <div class="p-5 flex justify-between items-start">
+                <div class="flex flex-col">
+                    <div class="text-sm text-gray-600 mb-1">Programs</div>
+                    <div class="text-3xl font-bold text-gray-800 mb-1">{{ totalPrograms }}</div>
+                    <div class="text-xs text-gray-500 mb-2">See program list</div>
+                    <div class="flex items-center text-xs text-gray-600">
+                        Current participants <span class="ml-1 text-green-600 font-medium">91</span>
+                    </div>
+                </div>
+                <div class="flex items-center justify-center bg-green-100 p-3 rounded-md">
+                    <mat-icon class="text-green-600">business_center</mat-icon>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card 4: Active Programs -->
+        <div class="bg-white rounded-lg shadow overflow-hidden">
+            <div class="p-5 flex justify-between items-start">
+                <div class="flex flex-col">
+                    <div class="text-sm text-gray-600 mb-1">Active Programs</div>
+                    <div class="text-3xl font-bold text-gray-800 mb-1">{{ activePrograms }}</div>
+                    <div class="text-xs text-gray-500 mb-2">See program list</div>
+                </div>
+                <div class="flex items-center justify-center bg-indigo-100 p-3 rounded-md">
+                    <mat-icon class="text-indigo-600">business_center</mat-icon>
+                </div>
             </div>
         </div>
     </div>
-
-    <!-- Main -->
-    <div class="flex-auto border-t -mt-px pt-4 sm:pt-6">
-        <div class="w-full max-w-screen-xl mx-auto">
-            <div class="p-4 grid grid-cols-4 gap-4" *ngIf="!isLoading && !isLoadingXkorin; else loadingExams">
-
-                <!-- Card 1: Total Assessments -->
-                <mat-card class="p-4 rounded-lg shadow-sm flex flex-col items-center">
-                    <div class="flex items-center justify-center w-10 h-10 rounded-full bg-blue-50 mb-3">
-                        <mat-icon class="text-blue-500">arrow_upward</mat-icon>
-                    </div>
-                    <div class="text-2xl font-bold text-gray-800">{{examsXkorin.length}}</div>
-                    <div class="text-md text-gray-600 mt-1">Total</div>
-                    <div class="text-sm text-gray-400">Assessments Xkorin</div>
-                </mat-card>
-
-                <!-- Card 2: Total FCFA -->
-                <mat-card class="p-4 rounded-lg shadow-sm flex flex-col items-center">
-                    <div class="flex items-center justify-center w-10 h-10 rounded-full bg-red-50 mb-3">
-                        <mat-icon class="text-red-500">arrow_downward</mat-icon>
-                    </div>
-                    <div class="text-2xl font-bold text-gray-800">{{totalAmountXkorin}} M</div>
-                    <div class="text-md text-gray-600 mt-1">Total Xkorin</div>
-                    <div class="text-sm text-gray-400">FCFA</div>
-                </mat-card>
-
-                <!-- Card 1: Total Assessments -->
-                <mat-card class="p-4 rounded-lg shadow-sm flex flex-col items-center">
-                    <div class="flex items-center justify-center w-10 h-10 rounded-full bg-blue-50 mb-3">
-                        <mat-icon class="text-blue-500">arrow_upward</mat-icon>
-                    </div>
-                    <div class="text-2xl font-bold text-gray-800">{{exams.length}}</div>
-                    <div class="text-md text-gray-600 mt-1">Total</div>
-                    <div class="text-sm text-gray-400">Assessments</div>
-                </mat-card>
-
-                <!-- Card 2: Total FCFA -->
-                <mat-card class="p-4 rounded-lg shadow-sm flex flex-col items-center">
-                    <div class="flex items-center justify-center w-10 h-10 rounded-full bg-red-50 mb-3">
-                        <mat-icon class="text-red-500">arrow_downward</mat-icon>
-                    </div>
-                    <div class="text-2xl font-bold text-gray-800">{{totalAmount}} M</div>
-                    <div class="text-md text-gray-600 mt-1">Total</div>
-                    <div class="text-sm text-gray-400">FCFA</div>
-                </mat-card>
-
-                <!-- Chart 1: Total Evolution -->
-                <!-- Chart 1: Total Evolution -->
-                <div class="col-span-2">
-                    <mat-card class="p-4">
-                        <div class="font-semibold text-lg">Total Evolution assessment on Xkorin</div>
-                        <apx-chart
-                            [series]="examSeriesXkorin"
-                            [chart]="examChartOptionsXkorin.chart"
-                            [xaxis]="examChartOptionsXkorin.xaxis"
-                            [yaxis]="examChartOptionsXkorin.yaxis"
-                            [stroke]="examChartOptionsXkorin.stroke"
-                            [colors]="examChartOptionsXkorin.colors"
-                            [dataLabels]="examChartOptionsXkorin.dataLabels">
-                        </apx-chart>
-                    </mat-card>
-                </div>
-
-                <!-- Chart 2: Index Evolution -->
-                <div class="col-span-2">
-                    <mat-card class="p-4">
-                        <div class="font-semibold text-lg">Total Evolution assessments to your institution</div>
-                        <apx-chart
-                            [series]="examSeries"
-                            [chart]="examChartOptions.chart"
-                            [xaxis]="examChartOptions.xaxis"
-                            [yaxis]="examChartOptions.yaxis"
-                            [stroke]="examChartOptions.stroke"
-                            [colors]="examChartOptions.colors"
-                            [dataLabels]="examChartOptions.dataLabels">
-                        </apx-chart>
-                    </mat-card>
-                </div>
-
-            </div>
-
-            <!-- Loading Skeleton -->
-            <ng-template #loadingExams>
-                <div class="p-4 grid grid-cols-4 gap-4">
-                    <!-- Skeleton Card 1 -->
-                    <div class="p-4 rounded-lg shadow-sm flex flex-col items-center bg-white animate-pulse">
-                        <div class="flex items-center justify-center w-10 h-10 rounded-full bg-gray-200 mb-3"></div>
-                        <div class="h-6 w-20 bg-gray-200 mt-1"></div>
-                        <div class="h-4 w-16 bg-gray-200 mt-1"></div>
-                        <div class="h-4 w-24 bg-gray-200 mt-1"></div>
-                    </div>
-
-                    <!-- Skeleton Card 2 -->
-                    <div class="p-4 rounded-lg shadow-sm flex flex-col items-center bg-white animate-pulse">
-                        <div class="flex items-center justify-center w-10 h-10 rounded-full bg-gray-200 mb-3"></div>
-                        <div class="h-6 w-20 bg-gray-200 mt-1"></div>
-                        <div class="h-4 w-16 bg-gray-200 mt-1"></div>
-                        <div class="h-4 w-24 bg-gray-200 mt-1"></div>
-                    </div>
-
-                    <!-- Skeleton Card 3 -->
-                    <div class="p-4 rounded-lg shadow-sm flex flex-col items-center bg-white animate-pulse">
-                        <div class="flex items-center justify-center w-10 h-10 rounded-full bg-gray-200 mb-3"></div>
-                        <div class="h-6 w-20 bg-gray-200 mt-1"></div>
-                        <div class="h-4 w-16 bg-gray-200 mt-1"></div>
-                        <div class="h-4 w-24 bg-gray-200 mt-1"></div>
-                    </div>
-
-                    <!-- Skeleton Card 4 -->
-                    <div class="p-4 rounded-lg shadow-sm flex flex-col items-center bg-white animate-pulse">
-                        <div class="flex items-center mb-3">
-                            <div class="flex items-center justify-center w-10 h-10 rounded-full bg-gray-200"></div>
-                            <div class="h-4 w-12 bg-gray-200 ml-1"></div>
+    
+    <!-- Resources to Needs Ratio Section -->
+    <div class="mb-6">
+        <div class="bg-white rounded-lg shadow overflow-hidden">
+            <div class="p-5">
+                <!-- Header -->
+                <div class="flex justify-between items-center mb-6">
+                    <div class="flex items-center">
+                        <div class="flex items-center justify-center bg-indigo-50 h-9 w-9 rounded-lg mr-3">
+                            <mat-icon class="text-indigo-600">view_in_ar</mat-icon>
                         </div>
-                        <div class="h-6 w-20 bg-gray-200 mt-1"></div>
-                        <div class="h-4 w-16 bg-gray-200 mt-1"></div>
-                        <div class="h-4 w-24 bg-gray-200 mt-1"></div>
+                        <div class="text-lg font-medium text-gray-800">Resources-to-Needs Ratio - Entrepreneurship vs Xkorin Global</div>
                     </div>
-
-                    <!-- Skeleton Chart 1 -->
-                    <div class="col-span-2 p-4 rounded-lg shadow-sm bg-white animate-pulse">
-                        <div class="h-80 w-full bg-gray-200"></div>
-                    </div>
-
-                    <!-- Skeleton Chart 2 -->
-                    <div class="col-span-2 p-4 rounded-lg shadow-sm bg-white animate-pulse">
-                        <div class="h-80 w-full bg-gray-200"></div>
+                    <div>
+                        <button mat-button class="flex items-center px-4 py-2 rounded-md border border-gray-200">
+                            <span class="mr-2 text-sm">Entrepreneurship</span>
+                            <mat-icon class="text-gray-400">expand_more</mat-icon>
+                        </button>
                     </div>
                 </div>
-            </ng-template>
+                
+                <!-- Main content area with side-by-side layout -->
+                <div class="flex flex-col md:flex-row md:space-x-[38px]">
+                    <!-- Chart Section on the right -->
+                    <div class="md:w-1/2 md:order-2 mb-6 md:mb-0">
+                        <!-- Legend Top-Right -->
+                        <div class="flex justify-end items-center space-x-6 mb-2">
+                            <div class="flex items-center">
+                                <div class="w-4 h-4 bg-indigo-600 rounded mr-2"></div>
+                                <span class="text-xs text-gray-600">Entrepreneurship program</span>
+                            </div>
+                            <div class="flex items-center">
+                                <div class="w-4 h-4 bg-green-500 rounded mr-2"></div>
+                                <span class="text-xs text-gray-600">All Xkorin programs</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Y-axis Labels and Chart -->
+                        <div class="flex">
+                            <div class="y-axis-labels flex flex-col justify-between pr-2 w-12">
+                                <div class="text-xs text-gray-500 text-right">100</div>
+                                <div class="text-xs text-gray-500 text-right">90</div>
+                                <div class="text-xs text-gray-500 text-right">80</div>
+                                <div class="text-xs text-gray-500 text-right">70</div>
+                                <div class="text-xs text-gray-500 text-right">60</div>
+                                <div class="text-xs text-gray-500 text-right">50</div>
+                                <div class="text-xs text-gray-500 text-right">40</div>
+                                <div class="text-xs text-gray-500 text-right">30</div>
+                                <div class="text-xs text-gray-500 text-right">20</div>
+                                <div class="text-xs text-gray-500 text-right">10</div>
+                                <div class="text-xs text-gray-500 text-right">0</div>
+                            </div>
+                            
+                            <!-- Chart -->
+                            <div class="flex-1">
+                                <div class="chart-container h-80">
+                                    <apx-chart
+                                        [series]="resourcesRatioSeries"
+                                        [chart]="resourcesRatioOptions.chart"
+                                        [xaxis]="resourcesRatioOptions.xaxis"
+                                        [yaxis]="resourcesRatioOptions.yaxis"
+                                        [stroke]="resourcesRatioOptions.stroke"
+                                        [colors]="resourcesRatioOptions.colors"
+                                        [grid]="resourcesRatioOptions.grid"
+                                        [dataLabels]="resourcesRatioOptions.dataLabels">
+                                    </apx-chart>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Ratios and Analysis Section on the left -->
+                    <div class="md:w-1/2 md:order-1">
+                        <!-- Ratio and Analysis container with light background -->
+                        <div class="bg-gray-50 rounded-xl p-6">
+                            <!-- Ratios in a flex row -->
+                            <div class="flex flex-col md:flex-row md:space-x-[26px] md:justify-between">
+                            <!-- Ratio 1 -->
+                                <div class="mb-8 md:mb-0 md:w-1/2 bg-white rounded-[20px] p-4">
+                                <div class="text-sm text-gray-500 mb-3 text-center">Allocated Resources / Estimated<br>Needs Ratio</div>
+                                <div class="text-4xl font-semibold text-gray-900 mb-4 text-center">0.40 <span class="text-base font-normal text-gray-500">(40.0%)</span></div>
+                                
+                                <div class="w-full max-w-xs relative h-2 mb-2 mx-auto">
+                                    <div class="w-full h-full bg-indigo-50 rounded-full"></div>
+                                    <div class="absolute top-0 left-0 h-full bg-indigo-600 rounded-full w-[40%]"></div>
+                                </div>
+                                
+                                <div class="w-full max-w-xs flex justify-between text-xs text-gray-500 mt-1 mx-auto">
+                                    <span>Sous-financement</span>
+                                    <span>75 000 / 95 000</span>
+                                </div>
+                            </div>
+                            
+                            <!-- Ratio 2 -->
+                                <div class="mb-8 md:mb-0 md:w-1/2 bg-white rounded-[20px] p-4">
+                                <div class="text-sm text-gray-500 mb-3 text-center">Allocated Resources Ratio / Audited<br>Resources</div>
+                                <div class="text-4xl font-semibold text-gray-900 mb-4 text-center">0.40 <span class="text-base font-normal text-gray-500">(40.0%)</span></div>
+                                
+                                <div class="w-full max-w-xs relative h-2 mb-2 mx-auto">
+                                    <div class="w-full h-full bg-indigo-50 rounded-full"></div>
+                                    <div class="absolute top-0 left-0 h-full bg-indigo-600 rounded-full w-[40%]"></div>
+                                </div>
+                                
+                                <div class="w-full max-w-xs flex justify-between text-xs text-gray-500 mt-1 mx-auto">
+                                    <span>Audit</span>
+                                    <span>75 000 / 95 000</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Analysis Box -->
+                            <div class="flex flex-col items-center justify-center p-4 bg-indigo-50 rounded-lg mt-6">
+                                <div class="text-indigo-700 font-semibold mb-2 text-center">Analysis</div>
+                                <p class="text-sm text-indigo-700 text-center">For the Entrepreneurship program, the allocated resources cover 79.0% of the estimated needs, which is below the overall average.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Caption at the bottom of entire section -->
+                <div class="text-xs text-center text-gray-500 mt-4">
+                    This Chart Compares The Evolution Of The Resources-To-Needs Ratio For The Entrepreneurship Program With The Overall Average Ratio Across All Xkorin Programs.
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Séparateur avec espacement exact -->
+    <div style="height: 19px;"></div>
+    
+    <!-- Program Journey Section -->
+    <div class="mb-6">
+        <div class="bg-[#FBFBFB] rounded-[20px] shadow overflow-hidden">
+            <div class="p-5">
+                <!-- Header with icon and program selector -->
+                <div class="flex justify-between items-center mb-6">
+                    <div class="flex items-center">
+                        <div class="flex items-center justify-center bg-[#E4F0E9] h-10 w-10 rounded-md mr-3">
+                            <mat-icon class="text-blue-800">view_in_ar</mat-icon>
+                        </div>
+                        <div class="text-lg font-medium text-gray-800">Program Journey - All Programs</div>
+                    </div>
+                    <div>
+                        <button mat-button class="flex items-center px-4 py-2 rounded-md border border-gray-300 bg-white shadow-sm">
+                            <span class="mr-2 text-sm text-gray-600">Program</span>
+                            <mat-icon class="text-gray-600 text-sm">expand_more</mat-icon>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 md:gap-[19px]">
+                    <!-- Left Side: Journey Phases Chart -->
+                    <div>
+                        <!-- Phase Labels + Chart Rows -->
+                        <div class="mb-10 relative">
+                            <!-- Axe Y (vertical) renforcé avec tirets -->
+                            <div class="absolute left-16 top-0 bottom-0 w-0.5 bg-gray-400" style="height: calc(100% - 10px);"></div>
+                            <!-- Tirets horizontaux pour l'axe Y -->
+                            <div class="absolute left-14 top-8 w-4 h-0.5 bg-gray-400"></div>
+                            <div class="absolute left-14 top-[5.5rem] w-4 h-0.5 bg-gray-400"></div>
+                            <div class="absolute left-14 top-[11rem] w-4 h-0.5 bg-gray-400"></div>
+                            <div class="absolute left-14 top-[16.5rem] w-4 h-0.5 bg-gray-400"></div>
 
+                            <!-- Phase 4 -->
+                            <div class="mb-8">
+                                <div class="flex items-center mb-1">
+                                    <div class="w-16 text-sm text-[#6B7280]">Phase 4</div>
+                                    <div class="flex-1 relative h-16 border-b border-dashed border-gray-400">
+                                        <!-- Vertical Grid Lines -->
+                                        <div class="absolute inset-0 grid grid-cols-6 w-full h-full">
+                                            <div class="border-r border-dashed border-gray-400 h-full"></div>
+                                            <div class="border-r border-dashed border-gray-400 h-full"></div>
+                                            <div class="border-r border-dashed border-gray-400 h-full"></div>
+                                            <div class="border-r border-dashed border-gray-400 h-full"></div>
+                                            <div class="border-r border-dashed border-gray-400 h-full"></div>
+                                        </div>
+                                        
+                                        <div class="relative h-16 w-full">
+                                            <div class="absolute top-0 left-0 h-8 bg-[#F87171] w-full"></div>
+                                        
+                                            <div class="absolute top-0 left-0 h-8 bg-[#34D399] z-10" style="width: 35%;"></div>
+                                        
+                                            <div class="absolute bottom-0 left-0 h-7 bg-[#A78BFA]" style="width: 65%;"></div>
+                                        </div>
+                            </div>
+                            </div>
+                            </div>
+                            
+                            <!-- Phase 3 -->
+                            <div class="mb-8">
+                                <div class="flex items-center mb-1">
+                                    <div class="w-16 text-sm text-[#6B7280]">Phase 3</div>
+                                    <div class="flex-1 relative h-16 border-b border-dashed border-gray-400">
+                                        <!-- Vertical Grid Lines -->
+                                        <div class="absolute inset-0 grid grid-cols-6 w-full h-full">
+                                            <div class="border-r border-dashed border-gray-400 h-full"></div>
+                                            <div class="border-r border-dashed border-gray-400 h-full"></div>
+                                            <div class="border-r border-dashed border-gray-400 h-full"></div>
+                                            <div class="border-r border-dashed border-gray-400 h-full"></div>
+                                            <div class="border-r border-dashed border-gray-400 h-full"></div>
+                                        </div>
+                                        
+                                        <!-- Purple bar (Leave No One Behind) Stacked bars (green + red)-->
+                                        <div class="relative h-16 w-full">
+                                            <div class="absolute top-0 left-0 h-8 bg-[#F87171] w-full"></div>
+                                        
+                                            <div class="absolute top-0 left-0 h-8 bg-[#34D399] z-10" style="width: 40%;"></div>
+                                        
+                                            <div class="absolute bottom-0 left-0 h-7 bg-[#A78BFA]" style="width: 60%;"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Phase 2 -->
+                            <div class="mb-8">
+                                <div class="flex items-center mb-1">
+                                    <div class="w-16 text-sm text-[#6B7280]">Phase 2</div>
+                                    <div class="flex-1 relative h-16 border-b border-dashed border-gray-400">
+                                        <!-- Vertical Grid Lines -->
+                                        <div class="absolute inset-0 grid grid-cols-6 w-full h-full">
+                                            <div class="border-r border-dashed border-gray-400 h-full"></div>
+                                            <div class="border-r border-dashed border-gray-400 h-full"></div>
+                                            <div class="border-r border-dashed border-gray-400 h-full"></div>
+                                            <div class="border-r border-dashed border-gray-400 h-full"></div>
+                                            <div class="border-r border-dashed border-gray-400 h-full"></div>
+                                        </div>
+                                        
+                                        <!-- Purple bar (Leave No One Behind) Stacked bars (green + red)-->
+                                        <div class="relative h-16 w-full">
+                                            <div class="absolute top-0 left-0 h-8 bg-[#F87171] w-full"></div>
+                                        
+                                            <div class="absolute top-0 left-0 h-8 bg-[#34D399] z-10" style="width: 45%;"></div>
+                                        
+                                            <div class="absolute bottom-0 left-0 h-7 bg-[#A78BFA]" style="width: 50%;"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Phase 1 -->
+                            <div class="mb-8">
+                                <div class="flex items-center mb-1">
+                                    <div class="w-16 text-sm text-[#6B7280]">Phase 1</div>
+                                    <div class="flex-1 relative h-16 border-b border-dashed border-gray-400">
+                                        <!-- Vertical Grid Lines -->
+                                        <div class="absolute inset-0 grid grid-cols-6 w-full h-full">
+                                            <div class="border-r border-dashed border-gray-400 h-full"></div>
+                                            <div class="border-r border-dashed border-gray-400 h-full"></div>
+                                            <div class="border-r border-dashed border-gray-400 h-full"></div>
+                                            <div class="border-r border-dashed border-gray-400 h-full"></div>
+                                            <div class="border-r border-dashed border-gray-400 h-full"></div>
+                                        </div>
+                                        
+                                        <!-- Purple bar (Leave No One Behind) Stacked bars (green + red)-->
+                                        <div class="relative h-16 w-full">
+                                            <div class="absolute top-0 left-0 h-8 bg-[#F87171] w-full"></div>
+                                        
+                                            <div class="absolute top-0 left-0 h-8 bg-[#34D399] z-10" style="width: 30%;"></div>
+                                        
+                                            <div class="absolute bottom-0 left-0 h-7 bg-[#A78BFA]" style="width: 30%;"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
 
+                            <!-- Axe X renforcé (horizontal) -->
+                            <div class="absolute left-16 bottom-0 right-0 h-0.5 bg-gray-400"></div>
+                        </div>
+                        
+                        <!-- X-axis numbers with tick marks -->
+                        <div class="pl-16 mb-4 flex justify-between text-xs text-[#6B7280] relative">
+                            <div class="flex flex-col items-center">
+                                <div class="h-2 w-0.5 bg-gray-400 mb-1"></div>
+                                <div>0</div>
+                            </div>
+                            <div class="flex flex-col items-center">
+                                <div class="h-2 w-0.5 bg-gray-400 mb-1"></div>
+                                <div>150</div>
+                            </div>
+                            <div class="flex flex-col items-center">
+                                <div class="h-2 w-0.5 bg-gray-400 mb-1"></div>
+                                <div>300</div>
+                            </div>
+                            <div class="flex flex-col items-center">
+                                <div class="h-2 w-0.5 bg-gray-400 mb-1"></div>
+                                <div>450</div>
+                            </div>
+                            <div class="flex flex-col items-center">
+                                <div class="h-2 w-0.5 bg-gray-400 mb-1"></div>
+                                <div>600</div>
+                            </div>
+                        </div>
+                            
+                        <!-- Legend -->
+                        <div class="flex mb-8 text-xs text-[#6B7280] justify-center">
+                            <div class="flex items-center mr-6">
+                                <div class="w-3 h-3 bg-[#34D399] rounded-sm mr-2"></div>
+                                <span>Admis à la phase</span>
+                            </div>
+                            <div class="flex items-center mr-6">
+                                <div class="w-3 h-3 bg-[#F87171] rounded-sm mr-2"></div>
+                                <span>Non retenus à cette phase</span>
+                            </div>
+                            <div class="flex items-center">
+                                <div class="w-3 h-3 bg-[#A78BFA] rounded-sm mr-2"></div>
+                                <span>Leave No One Behind (cumulatif)</span>
+                            </div>
+                        </div>
+                        
+                    </div>
+                    
+                    <!-- Right Side: Pathway Details -->
+                    <div>
+                        <div class="text-blue-700 font-medium mb-4 text-center">Candidate Funding Pathway</div>
+                        
+                        <!-- Phase 1 -->
+                        <div class="mb-4 text-center">
+                            <div class="font-medium text-gray-800">Phase 1: Identification of Beneficiaries</div>
+                            <div class="text-sm text-gray-600">285 candidates (63%) were admitted to Phase 1.</div>
+                        </div>
+                        
+                        <!-- Phase 2 -->
+                        <div class="mb-4 text-center">
+                            <div class="font-medium text-gray-800">Phase 2: Access to Pre-financing</div>
+                            <div class="text-sm text-gray-600">190 candidates (67%) gained access to pre-financing.</div>
+                        </div>
+                        
+                        <!-- Phase 3 -->
+                        <div class="mb-4 text-center">
+                            <div class="font-medium text-gray-800">Phase 3: Support Financing</div>
+                            <div class="text-sm text-gray-600">145 candidates (76%) accessed support financing after pre-financing.</div>
+                        </div>
+                        
+                        <!-- Phase 4 -->
+                        <div class="mb-4 text-center">
+                            <div class="font-medium text-gray-800">Phase 4: Post-financing</div>
+                            <div class="text-sm text-gray-600">110 candidates (76%) obtained post-financing.</div>
+                        </div>
+                        
+                        <!-- Leave No One Behind -->
+                        <div class="font-medium text-gray-800 mt-6 mb-2 text-center">"Leave No One Behind"</div>
+                        <div class="text-sm text-gray-600 mb-6 text-center">In total, 340 candidates (76%) did not complete the full journey.</div>
+                        
+                        <!-- Analysis Box -->
+                        <div class="bg-blue-50 rounded-lg p-5">
+                            <div class="text-blue-700 font-medium mb-2 text-center">Analysis</div>
+                            <p class="text-sm text-blue-700 text-center">Out of the initial 450 candidates, only 110 (24%) completed the entire program journey.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Progression Tunnel and Comparison -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+        <!-- Progression Tunnel -->
+        <div class="bg-white rounded-[20px] shadow overflow-hidden">
+            <div class="p-5">
+                <!-- Header with icon and selectors -->
+                <div class="flex justify-between items-center mb-8">
+                    <div class="flex items-center">
+                        <div class="flex items-center justify-center bg-[#E4F0E9] h-10 w-10 rounded-md mr-3">
+                            <mat-icon class="text-blue-800">view_in_ar</mat-icon>
+                        </div>
+                        <div class="text-lg font-medium text-gray-800">Progression Tunnel</div>
+                    </div>
+                    <div class="flex space-x-3">
+                        <button mat-button class="flex items-center px-4 py-2 rounded-md border border-gray-300 bg-white shadow-sm">
+                            <span class="mr-2 text-sm text-gray-600">Candidat</span>
+                            <mat-icon class="text-gray-600 text-sm">expand_more</mat-icon>
+                        </button>
+                        <button mat-button class="flex items-center px-4 py-2 rounded-md border border-gray-300 bg-white shadow-sm">
+                            <span class="mr-2 text-sm text-gray-600">Program</span>
+                            <mat-icon class="text-gray-600 text-sm">expand_more</mat-icon>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Stats section with values -->
+                <div class="flex mb-6 border-b border-gray-100">
+                    <div class="px-4 py-4 text-center border-r border-[#DBDBDB] flex-1">
+                        <div class="text-xs text-gray-500 mb-2">Registered</div>
+                        <div class="text-xl font-bold text-gray-800">1,840,830</div>
+                    </div>
+                    
+                    <div class="px-4 py-4 text-center border-r border-[#DBDBDB] flex-1">
+                        <div class="text-xs text-gray-500 mb-2">Selected</div>
+                        <div class="text-xl font-bold text-gray-800">102,323</div>
+                    </div>
+                    
+                    <div class="px-4 py-4 text-center border-r border-[#DBDBDB] flex-1">
+                        <div class="text-xs text-gray-500 mb-2">In progress</div>
+                        <div class="text-xl font-bold text-gray-800">10,829</div>
+                    </div>
+                    
+                    <div class="px-4 py-4 text-center border-r border-[#DBDBDB] flex-1">
+                        <div class="text-xs text-gray-500 mb-2">complete</div>
+                        <div class="text-xl font-bold text-gray-800">506</div>
+                    </div>
+                    
+                    <div class="px-4 py-4 text-center flex-1">
+                        <div class="text-xs text-gray-500 mb-2">rejected</div>
+                        <div class="text-xl font-bold text-gray-800">420,000</div>
+                    </div>
+                </div>
+                
+                <!-- Funnel Visualization with vertical lines -->
+                <div class="relative h-64 w-full overflow-hidden">
+                    <!-- Vertical Dividers (only grid structure) -->
+                    <div class="absolute inset-0 grid grid-cols-5 w-full h-full z-20 pointer-events-none">
+                        <div class="border-r border-[#DBDBDB]"></div>
+                        <div class="border-r border-[#DBDBDB]"></div>
+                        <div class="border-r border-[#DBDBDB]"></div>
+                        <div class="border-r border-[#DBDBDB]"></div>
+                    </div>
+                    
+                    <!-- Funnel sections with specific colors -->
+                    <div class="grid grid-cols-5 h-full">
+                        <!-- Section 1: Registered (lightest blue) -->
+                        <div class="relative h-full">
+                            <div class="absolute inset-0 bg-[#ECF6FF]"></div>
+                        </div>
+                        
+                        <!-- Section 2: Selected (light blue) -->
+                        <div class="relative h-full">
+                            <div class="absolute inset-0 bg-[#C6E4FD]"></div>
+                        </div>
+                        
+                        <!-- Section 3: In progress (medium blue) -->
+                        <div class="relative h-full">
+                            <div class="absolute inset-0 bg-[#2B78E4]"></div>
+                        </div>
+                        
+                        <!-- Section 4: Complete (dark blue) -->
+                        <div class="relative h-full">
+                            <div class="absolute inset-0 bg-[#1C4494]"></div>
+                        </div>
+                        
+                        <!-- Section 5: Rejected (darkest blue) -->
+                        <div class="relative h-full">
+                            <div class="absolute inset-0 bg-[#0B1A55]"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Diagonal line overlay - single straight line -->
+                    <div class="absolute inset-0 z-10">
+                        <div class="w-full h-full bg-white" 
+                             style="clip-path: polygon(0% 100%, 20% 87%, 40% 75%, 60% 63%, 80% 52%, 100% 42%, 100% 0%, 0% 0%);"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Comparison -->
+        <div class="bg-white rounded-[20px] shadow overflow-hidden">
+            <div class="p-5">
+                <div class="flex justify-between items-center mb-6">
+                    <div class="flex items-center">
+                        <div class="flex items-center justify-center bg-[#E4F0E9] h-10 w-10 rounded-md mr-3">
+                            <mat-icon class="text-blue-800">menu_book</mat-icon>
+                        </div>
+                        <div class="text-lg font-medium text-gray-800">Comparison</div>
+                    </div>
+                    <div class="flex space-x-3">
+                        <button mat-button class="flex items-center px-4 py-2 rounded-md border border-gray-300 bg-white shadow-sm">
+                            <span class="mr-2 text-sm text-gray-600">Inscrit</span>
+                            <mat-icon class="text-gray-600 text-sm">expand_more</mat-icon>
+                        </button>
+                        <button mat-button class="flex items-center px-4 py-2 rounded-md border border-gray-300 bg-white shadow-sm">
+                            <span class="mr-2 text-sm text-gray-600">In progress</span>
+                            <mat-icon class="text-gray-600 text-sm">expand_more</mat-icon>
+                        </button>
+                        <button mat-button class="flex items-center px-4 py-2 rounded-md border border-gray-300 bg-white shadow-sm">
+                            <span class="mr-2 text-sm text-gray-600">Program</span>
+                            <mat-icon class="text-gray-600 text-sm">expand_more</mat-icon>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Legend -->
+                <div class="flex gap-8 mb-4 ml-2">
+                    <div class="flex items-center">
+                        <div class="w-4 h-4 bg-blue-500 rounded-sm mr-2"></div>
+                        <span class="text-sm text-gray-700">Registered Candidates</span>
+                    </div>
+                    <div class="flex items-center">
+                        <div class="w-4 h-4 bg-green-500 rounded-sm mr-2"></div>
+                        <span class="text-sm text-gray-700">Inprogress candidates</span>
+                    </div>
+                </div>
+                
+                <apx-chart
+                    [series]="comparisonSeries"
+                    [chart]="comparisonOptions.chart"
+                    [xaxis]="comparisonOptions.xaxis"
+                    [yaxis]="comparisonOptions.yaxis"
+                    [stroke]="comparisonOptions.stroke"
+                    [colors]="comparisonOptions.colors"
+                    [dataLabels]="comparisonOptions.dataLabels"
+                    [legend]="comparisonOptions.legend"
+                    [grid]="comparisonOptions.grid"
+                    [tooltip]="comparisonOptions.tooltip">
+                </apx-chart>
+                
+                <div class="text-sm text-center text-gray-700 mt-5">
+                    Monthly trends in registrations and selections for the Entrepreneurship program.
+                </div>
+            </div>
         </div>
     </div>
 
+    <!-- Footer -->
+    <div class="mt-5 text-xs text-gray-500 footer-text">
+        © 2025-Xkorin
+    </div>
 </div>
+

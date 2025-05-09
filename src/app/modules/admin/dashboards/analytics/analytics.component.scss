@@ -1,0 +1,1036 @@
+.dashboard-card {
+  @apply rounded-lg shadow-md bg-white p-5 transition-all duration-200;
+  &:hover {
+    @apply shadow-lg;
+  }
+}
+
+// Nouvelles cartes horizontales
+.stats-card-horizontal {
+  @apply flex justify-between items-start h-full;
+  padding: 1.25rem;
+  
+  .card-content {
+    @apply flex flex-col items-start flex-grow;
+  }
+  
+  .card-header {
+    @apply text-sm text-gray-600 mb-1;
+    font-weight: 500;
+  }
+  
+  .card-value {
+    @apply text-3xl font-bold text-gray-800 mb-1;
+  }
+  
+  .card-subtitle {
+    @apply text-xs text-gray-500 mb-2;
+  }
+  
+  .card-growth {
+    @apply flex items-center text-xs;
+    
+    &.positive {
+      @apply text-green-600;
+    }
+    
+    &.negative {
+      @apply text-red-600;
+    }
+    
+    .growth-icon {
+      @apply ml-1;
+      font-size: 14px;
+      height: 14px;
+      width: 14px;
+    }
+  }
+  
+  .card-metric {
+    @apply text-xs text-gray-600;
+    
+    .current-participants {
+      @apply ml-1 text-green-600 font-medium;
+    }
+  }
+  
+  .card-icon {
+    @apply flex items-center justify-center rounded-md p-3;
+    width: 48px;
+    height: 48px;
+    
+    &.green {
+      @apply bg-green-100;
+      
+      mat-icon {
+        @apply text-green-600;
+      }
+    }
+    
+    &.blue {
+      @apply bg-indigo-100;
+      
+      mat-icon {
+        @apply text-indigo-600;
+      }
+    }
+  }
+}
+
+.stats-card {
+  @apply flex flex-col items-center justify-center text-center;
+  
+  .stats-icon {
+    @apply w-10 h-10 rounded-full flex items-center justify-center mb-2;
+    
+    &.up {
+      @apply bg-green-100;
+      mat-icon {
+        @apply text-green-600;
+      }
+    }
+    
+    &.down {
+      @apply bg-indigo-100;
+      mat-icon {
+        @apply text-indigo-600;
+      }
+    }
+  }
+  
+  .stats-value {
+    @apply text-2xl font-bold text-gray-800;
+  }
+  
+  .stats-label {
+    @apply text-sm text-gray-500 mt-1;
+  }
+  
+  .stats-sublabel {
+    @apply text-xs text-gray-400;
+  }
+}
+
+.section-title {
+  @apply text-lg font-medium text-gray-800 mb-3 flex items-center;
+  
+  .icon-wrapper {
+    @apply w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center mr-2;
+    
+    mat-icon {
+      @apply text-gray-600 text-sm;
+    }
+  }
+}
+
+.chart-container {
+  position: relative;
+  height: 300px;
+  width: 100%;
+  
+  apx-chart {
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.ratio-card {
+  @apply p-4 rounded-lg bg-gray-50 border border-gray-100;
+  
+  .ratio-value {
+    @apply text-2xl font-semibold text-gray-800;
+  }
+  
+  .ratio-details {
+    @apply text-xs text-gray-500 mt-2 flex justify-between;
+  }
+}
+
+.program-journey {
+  .journey-phase {
+    @apply flex items-center mb-4;
+    
+    .phase-label {
+      @apply w-24 text-xs text-gray-600;
+    }
+    
+    .phase-bar {
+      @apply flex-1 h-6 rounded-full overflow-hidden flex;
+      
+      .phase-segment {
+        @apply h-full;
+        
+        &.admitted {
+          @apply bg-green-400;
+        }
+        
+        &.non-admitted {
+          @apply bg-red-400;
+        }
+        
+        &.leave {
+          @apply bg-purple-400;
+        }
+      }
+    }
+  }
+}
+
+.progression-tunnel {
+  @apply flex justify-between mt-4;
+  
+  .tunnel-stage {
+    @apply flex flex-col items-center;
+    
+    .stage-value {
+      @apply text-xl font-bold text-gray-800;
+    }
+    
+    .stage-label {
+      @apply text-xs text-gray-500;
+    }
+  }
+}
+
+.filter-dropdown {
+  @apply px-3 py-1.5 text-sm border border-gray-200 rounded-lg bg-white shadow-sm;
+}
+
+.analysis-box {
+  @apply p-4 rounded-lg bg-blue-50 text-blue-800 text-sm my-4;
+}
+
+// Styles pour la section Resource Ratio
+.resource-ratio-card {
+  @apply bg-white rounded-lg p-6 relative;
+
+  .resource-title {
+    @apply flex items-center text-lg font-medium text-gray-800;
+    
+    .cube-icon {
+      @apply flex items-center justify-center rounded-lg mr-3 bg-green-50 p-2;
+      min-width: 42px;
+      min-height: 42px;
+      
+      mat-icon {
+        @apply text-gray-700;
+      }
+    }
+  }
+  
+  .filter-dropdown {
+    @apply bg-white border border-gray-200 rounded-lg px-3 py-1.5 flex items-center;
+    
+    span {
+      @apply mr-1 text-sm;
+    }
+    
+    mat-icon {
+      @apply text-gray-500 text-lg;
+      font-size: 18px;
+      height: 18px;
+      width: 18px;
+    }
+  }
+  
+  .ratio-container {
+    @apply bg-white p-0 mb-4;
+    
+    .ratio-title {
+      @apply text-sm text-gray-700 mb-2 font-medium;
+    }
+    
+    .ratio-value {
+      @apply text-3xl font-semibold text-gray-800 mb-1;
+      
+      .ratio-percentage {
+        @apply text-sm font-normal text-gray-500;
+      }
+    }
+    
+    .ratio-progress-container {
+      @apply py-2;
+      
+      .progress-bar-bg {
+        @apply h-1 w-full bg-gray-100 mb-2 overflow-hidden relative;
+        
+        .progress-bar-fill {
+          @apply absolute top-0 left-0 h-full bg-indigo-600 rounded-full;
+          width: 40%;
+        }
+      }
+    }
+    
+    .ratio-label {
+      @apply text-sm text-gray-700 mb-0.5;
+    }
+    
+    .ratio-details {
+      @apply text-sm text-gray-500;
+    }
+  }
+  
+  .chart-container {
+    @apply relative;
+    
+    .chart-legend-horizontal {
+      @apply flex items-center mb-3 justify-center space-x-6;
+      
+      .legend-block {
+        @apply flex items-center;
+        
+        &.entrepreneurship::before {
+          content: '';
+          @apply w-4 h-4 mr-2 rounded bg-indigo-600;
+        }
+        
+        &.all-xkorin::before {
+          content: '';
+          @apply w-4 h-4 mr-2 rounded bg-green-500;
+        }
+        
+        span {
+          @apply text-xs text-gray-700;
+        }
+      }
+    }
+    
+    .chart-wrapper {
+      @apply relative;
+      min-height: 280px;
+      
+      .y-axis {
+        @apply absolute top-0 bottom-0 left-0 flex flex-col justify-between;
+        z-index: 1;
+        height: 100%;
+        width: 30px;
+        
+        .tick {
+          @apply relative flex items-center;
+          
+          .tick-label {
+            @apply text-xs text-gray-500 text-right pr-2;
+            width: 30px;
+          }
+          
+          .tick-line {
+            @apply hidden;
+          }
+        }
+      }
+      
+      apx-chart {
+        @apply pl-7;
+      }
+    }
+  }
+  
+  .analysis-box-centered {
+    @apply max-w-2xl mx-auto bg-blue-50 rounded-lg p-5 my-8 text-center;
+    
+    .analysis-title {
+      @apply text-blue-800 font-semibold mb-2 text-center;
+    }
+    
+    .analysis-text {
+      @apply text-blue-800 text-sm;
+    }
+  }
+  
+  .chart-caption {
+    @apply text-xs text-center text-gray-500 mt-5;
+  }
+}
+
+// Base styles
+.bg-light-blue {
+  background-color: #f8fafc;
+}
+
+// Card styles
+.bg-white {
+  background-color: white;
+}
+
+.rounded-lg {
+  border-radius: 0.5rem;
+}
+
+.shadow {
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+}
+
+.overflow-hidden {
+  overflow: hidden;
+}
+
+// Top stats cards
+.text-green-600 {
+  color: #059669;
+}
+
+.text-indigo-600 {
+  color: #4f46e5;
+}
+
+.bg-green-100 {
+  background-color: #d1fae5;
+}
+
+.bg-indigo-100 {
+  background-color: #e0e7ff;
+}
+
+// Resources to Needs Ratio styling
+.bg-gray-50 {
+  background-color: #f9fafb;
+}
+
+.rounded-xl {
+  border-radius: 0.75rem;
+}
+
+.bg-indigo-50 {
+  background-color: #eef2ff;
+}
+
+.text-indigo-700 {
+  color: #4338ca;
+}
+
+.bg-indigo-600 {
+  background-color: #4f46e5;
+}
+
+.bg-green-500 {
+  background-color: #10b981;
+}
+
+// Progress bars
+.rounded-full {
+  border-radius: 9999px;
+}
+
+// Journey phase bars
+.bg-green-400 {
+  background-color: #34d399;
+}
+
+.bg-red-400 {
+  background-color: #f87171;
+}
+
+.bg-purple-400 {
+  background-color: #a78bfa;
+}
+
+// Spacing and layout
+.p-6 {
+  padding: 1.5rem;
+}
+
+.p-5 {
+  padding: 1.25rem;
+}
+
+.p-4 {
+  padding: 1rem;
+}
+
+.p-3 {
+  padding: 0.75rem;
+}
+
+.mb-6 {
+  margin-bottom: 1.5rem;
+}
+
+.mb-5 {
+  margin-bottom: 1.25rem;
+}
+
+.mb-4 {
+  margin-bottom: 1rem;
+}
+
+.mb-3 {
+  margin-bottom: 0.75rem;
+}
+
+.mb-2 {
+  margin-bottom: 0.5rem;
+}
+
+.mb-1 {
+  margin-bottom: 0.25rem;
+}
+
+.mt-6 {
+  margin-top: 1.5rem;
+}
+
+.mt-5 {
+  margin-top: 1.25rem;
+}
+
+.mt-4 {
+  margin-top: 1rem;
+}
+
+.mt-3 {
+  margin-top: 0.75rem;
+}
+
+.mt-2 {
+  margin-top: 0.5rem;
+}
+
+.mt-1 {
+  margin-top: 0.25rem;
+}
+
+.ml-8 {
+  margin-left: 2rem;
+}
+
+.ml-4 {
+  margin-left: 1rem;
+}
+
+.ml-3 {
+  margin-left: 0.75rem;
+}
+
+.ml-2 {
+  margin-left: 0.5rem;
+}
+
+.ml-1 {
+  margin-left: 0.25rem;
+}
+
+.mr-4 {
+  margin-right: 1rem;
+}
+
+.mr-3 {
+  margin-right: 0.75rem;
+}
+
+.mr-2 {
+  margin-right: 0.5rem;
+}
+
+// Flexbox
+.flex {
+  display: flex;
+}
+
+.flex-col {
+  flex-direction: column;
+}
+
+.flex-1 {
+  flex: 1 1 0%;
+}
+
+.items-center {
+  align-items: center;
+}
+
+.items-start {
+  align-items: flex-start;
+}
+
+.justify-between {
+  justify-content: space-between;
+}
+
+.justify-center {
+  justify-content: center;
+}
+
+.justify-end {
+  justify-content: flex-end;
+}
+
+.space-x-6 > * + * {
+  margin-left: 1.5rem;
+}
+
+.space-x-2 > * + * {
+  margin-left: 0.5rem;
+}
+
+.space-y-4 > * + * {
+  margin-top: 1rem;
+}
+
+.space-y-3 > * + * {
+  margin-top: 0.75rem;
+}
+
+// Grid
+.grid {
+  display: grid;
+}
+
+.grid-cols-1 {
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+}
+
+.gap-6 {
+  gap: 1.5rem;
+}
+
+.gap-4 {
+  gap: 1rem;
+}
+
+@media (min-width: 768px) {
+  .md\:grid-cols-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  
+  .md\:grid-cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  
+  .md\:w-1\/3 {
+    width: 33.333333%;
+  }
+  
+  .md\:w-2\/3 {
+    width: 66.666667%;
+  }
+  
+  .md\:flex-nowrap {
+    flex-wrap: nowrap;
+  }
+  
+  .md\:pr-4 {
+    padding-right: 1rem;
+  }
+  
+  .md\:flex-row {
+    flex-direction: row;
+  }
+  
+  .md\:mb-0 {
+    margin-bottom: 0;
+  }
+  
+  .md\:w-3\/5 {
+    width: 60%;
+  }
+  
+  .md\:w-2\/5 {
+    width: 40%;
+  }
+  
+  .md\:order-1 {
+    order: 1;
+  }
+  
+  .md\:order-2 {
+    order: 2;
+  }
+  
+  .md\:pr-6 {
+    padding-right: 1.5rem;
+  }
+}
+
+// Typography
+.text-lg {
+  font-size: 1.125rem;
+  line-height: 1.75rem;
+}
+
+.text-sm {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.text-xs {
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
+.text-3xl {
+  font-size: 1.875rem;
+  line-height: 2.25rem;
+}
+
+.text-4xl {
+  font-size: 2.25rem;
+  line-height: 2.5rem;
+}
+
+.text-xl {
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+}
+
+.text-base {
+  font-size: 1rem;
+  line-height: 1.5rem;
+}
+
+.font-medium {
+  font-weight: 500;
+}
+
+.font-bold {
+  font-weight: 700;
+}
+
+.font-semibold {
+  font-weight: 600;
+}
+
+.font-normal {
+  font-weight: 400;
+}
+
+.text-center {
+  text-align: center;
+}
+
+.text-right {
+  text-align: right;
+}
+
+.text-gray-700 {
+  color: #374151;
+}
+
+.text-gray-800 {
+  color: #1f2937;
+}
+
+.text-gray-900 {
+  color: #111827;
+}
+
+.text-gray-600 {
+  color: #4b5563;
+}
+
+.text-gray-500 {
+  color: #6b7280;
+}
+
+// Custom chart styles
+.h-72 {
+  height: 18rem;
+}
+
+.h-48 {
+  height: 12rem;
+}
+
+.h-9 {
+  height: 2.25rem;
+}
+
+.h-8 {
+  height: 2rem;
+}
+
+.h-6 {
+  height: 1.5rem;
+}
+
+.h-4 {
+  height: 1rem;
+}
+
+.h-2 {
+  height: 0.5rem;
+}
+
+.w-full {
+  width: 100%;
+}
+
+.w-9 {
+  width: 2.25rem;
+}
+
+.w-8 {
+  width: 2rem;
+}
+
+.w-4 {
+  width: 1rem;
+}
+
+.w-24 {
+  width: 6rem;
+}
+
+.max-w-xs {
+  max-width: 20rem;
+}
+
+.max-w-4xl {
+  max-width: 56rem;
+}
+
+// Positioning
+.relative {
+  position: relative;
+}
+
+.absolute {
+  position: absolute;
+}
+
+.top-0 {
+  top: 0;
+}
+
+.left-0 {
+  left: 0;
+}
+
+.bottom-0 {
+  bottom: 0;
+}
+
+.z-10 {
+  z-index: 10;
+}
+
+// Miscellaneous
+.w-\[40\%\] {
+  width: 40%;
+}
+
+.border {
+  border-width: 1px;
+}
+
+.border-gray-200 {
+  border-color: #e5e7eb;
+}
+
+.border-gray-300 {
+  border-color: #d1d5db;
+}
+
+.px-4 {
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
+
+.py-2 {
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+
+.px-3 {
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+}
+
+.py-1\.5 {
+  padding-top: 0.375rem;
+  padding-bottom: 0.375rem;
+}
+
+.pr-2 {
+  padding-right: 0.5rem;
+}
+
+.cursor-pointer {
+  cursor: pointer;
+}
+
+// Make the footer stay at the bottom
+.footer-text {
+  margin-top: auto;
+}
+
+// Position-related styles
+.position-relative {
+  position: relative;
+}
+
+// Resources ratio container styles
+.resources-ratio-container {
+  position: absolute;
+  top: 447px;
+  left: 375px;
+  border-radius: 20px;
+  background: #FBFBFB;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  z-index: 10;
+  width: calc(100% - 375px - 375px); // Calculate width based on left margin
+  max-width: 1200px;
+  display: flex;
+  flex-direction: column;
+
+  // Styles for text and analysis
+  .text-indigo-700 {
+    color: #4338ca;
+  }
+  
+  .text-gray-500 {
+    color: #6b7280;
+  }
+  
+  .text-gray-900 {
+    color: #111827;
+  }
+  
+  // Progress bar styles
+  .h-2 {
+    height: 0.5rem;
+  }
+
+  .w-\[40\%\] {
+    width: 40%;
+  }
+  
+  .bg-indigo-50 {
+    background-color: #eef2ff;
+  }
+  
+  .bg-indigo-600 {
+    background-color: #4f46e5;
+  }
+}
+
+// Chart section positioning to avoid overlap with absolute positioned container
+.chart-section {
+  margin-top: 300px; // Adjusted to provide space for the ratio container
+  position: relative;
+  z-index: 1;
+  
+  // Chart Y-axis ticks
+  .text-xs {
+    font-size: 0.75rem;
+    line-height: 1rem;
+  }
+  
+  // Legend colors
+  .bg-indigo-600 {
+    background-color: #4f46e5;
+  }
+  
+  .bg-green-500 {
+    background-color: #10b981;
+  }
+}
+
+// Applied styles for the third section (which has been moved higher up the page)
+.mb-6:nth-child(4) {
+  margin-top: 300px;
+}
+
+// Ensure that the page fits properly
+.flex-1 {
+  flex: 1 1 0%;
+}
+
+// Don't allow negative margins
+html, body {
+  overflow-x: hidden;
+}
+
+// Y-axis labels
+.y-axis-labels {
+  height: 300px; // Should match chart-container height
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-right: 0.5rem;
+  
+  div {
+    font-size: 0.75rem;
+    color: #6b7280;
+    text-align: right;
+  }
+}
+
+// Progress bar styles
+.bg-indigo-50 {
+  background-color: #eef2ff;
+}
+
+.bg-indigo-600 {
+  background-color: #4f46e5;
+}
+
+.bg-green-500 {
+  background-color: #10b981;
+}
+
+// Apply proper height for the container
+.h-80 {
+  height: 20rem;
+}
+
+// Make sure the ratio background is properly styled
+.bg-gray-50 {
+  background-color: #f9fafb;
+}
+
+.rounded-xl {
+  border-radius: 0.75rem;
+}
+
+.rounded-lg {
+  border-radius: 0.5rem;
+}
+
+// Center element with auto margins
+.mx-auto {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+// Styles for mobile view
+@media (max-width: 767px) {
+  .flex-col > .md\:w-1\/3,
+  .flex-col > .md\:w-2\/3 {
+    width: 100%;
+  }
+}
+
+// Margin bottom for spacing
+.mb-8 {
+  margin-bottom: 2rem;
+}
+
+// Top margin
+.mt-4 {
+  margin-top: 1rem;
+}
+
+// Container for ratios with light background
+.bg-gray-50 {
+  background-color: #f9fafb;
+}
+
+.rounded-xl {
+  border-radius: 0.75rem;
+}
+
+.p-6 {
+  padding: 1.5rem;
+}
+
+// Analysis box styling
+.bg-indigo-50 {
+  background-color: #eef2ff;
+}
+
+// Mobile order - used to place the chart above the ratios on mobile
+.flex-col > * {
+  order: 0;
+}
+
+
