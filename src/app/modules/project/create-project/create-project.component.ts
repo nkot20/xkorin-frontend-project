@@ -191,7 +191,6 @@ export class CreateProjectComponent {
             )
             .subscribe({
                 next: (response) => {
-                    this.creationState = ProjectCreationState.SUCCESS;
                     this.createdProject = response;
 
                     // clean localStorage
@@ -202,6 +201,11 @@ export class CreateProjectComponent {
                         'currentProject',
                         JSON.stringify(this.createdProject)
                     );
+
+                    // Set success state after a short delay to ensure smooth transition
+                    setTimeout(() => {
+                        this.creationState = ProjectCreationState.SUCCESS;
+                    }, 500);
                 },
                 error: (error) => {
                     this.creationState = ProjectCreationState.ERROR;
@@ -219,6 +223,8 @@ export class CreateProjectComponent {
         const usagerId = '679917d59a6df9f8e491f65e';
 
         if (action === 'evaluate_now') {
+            // close dialog
+            this.dialogRef.close(this.createdProject);
             // Create exam with project ID and user ID
             this.examService
                 .createExam({
