@@ -42,9 +42,9 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
     user: User;
     exams: any[];
     examsXkorin: any[];
-    isLoading = false; // Changé à false pour les données statiques
-    isLoadingXkorin = false; // Changé à false pour les données statiques
-    isLoadingInfosDetails = false; // Changé à false pour les données statiques
+    isLoading = false; 
+    isLoadingXkorin = false; 
+    isLoadingInfosDetails = false;
     totalAmount: number = 0;
     totalAmountXkorin: number = 0;
 
@@ -63,7 +63,7 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
     allocatedResources: number = 75000;
     estimatedNeeds: number = 95000;
     auditedResources: number = 95000;
-    resourceCoverage: number = 79.0; // Pour le texte d'analyse
+    resourceCoverage: number = 79.0; 
     chartYAxisTicks: number[] = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
     
     // Program Journey data
@@ -112,7 +112,7 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
     resourcesRatioSeries: any[];
     resourcesRatioOptions: ApexOptions;
     
-    // Comparison chart
+    
     comparisonSeries: any[];
     comparisonOptions: ApexOptions;
     
@@ -149,22 +149,22 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
         this.user$ = this._userService.user$;
         this.user = this._userService.userValue;
 
-        // Initialiser les données statiques
+        
         this.initStaticData();
         
-        // Mock des données réelles
+        
         this.exams = this.generateMockExams(25);
         this.examsXkorin = this.generateMockExams(50);
         this.totalAmount = this.exams.reduce((sum, item) => sum + item.amount, 0);
         this.totalAmountXkorin = this.examsXkorin.reduce((sum, item) => sum + item.amount, 0);
         
-        // Générer les graphiques
+        
         this.renderChartAssessmentEvolution(this.exams);
         this.renderChartAssessmentEvolutionXkorin(this.examsXkorin);
         this.renderResourcesRatioChart();
         this.renderComparisonChart();
         
-        // S'assurer que les ticks pour l'axe Y sont définis
+        
         if (!this.chartYAxisTicks || this.chartYAxisTicks.length === 0) {
             this.chartYAxisTicks = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
         }
@@ -172,16 +172,10 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
         this.cdr.detectChanges();
     }
 
-    /**
-     * Initialise les données statiques pour le dashboard
-     */
     initStaticData(): void {
-        // Rien à faire, les données sont déjà définies comme propriétés statiques
     }
     
-    /**
-     * Génère des examens factices pour la démonstration
-     */
+    
     generateMockExams(count: number): any[] {
         const exams = [];
         const currentYear = new Date().getFullYear();
@@ -298,11 +292,8 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
         };
     }
     
-    /**
-     * Génère le graphique Resources to Needs Ratio
-     */
+    
     renderResourcesRatioChart(): void {
-        // Données pour comparer les programmes entreprenariat vs autres programmes
         this.resourcesRatioSeries = [
             {
                 name: 'Entrepreneurship program',
@@ -400,9 +391,7 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
         };
     }
     
-    /**
-     * Génère le graphique de comparaison
-     */
+    
     renderComparisonChart(): void {
         this.comparisonSeries = [
             {
