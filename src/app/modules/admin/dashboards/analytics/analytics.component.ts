@@ -1,11 +1,11 @@
-import {AsyncPipe, DecimalPipe, NgFor, NgIf} from '@angular/common';
+import { AsyncPipe, DecimalPipe, NgFor, NgIf } from '@angular/common';
 import {
     ChangeDetectionStrategy,
     ChangeDetectorRef,
     Component,
     OnDestroy,
     OnInit,
-    ViewEncapsulation
+    ViewEncapsulation,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
@@ -34,8 +34,7 @@ import {MatSelectModule} from "@angular/material/select";
     standalone     : true,
     imports: [MatButtonModule, MatIconModule, MatMenuModule, MatButtonToggleModule, NgApexchartsModule, MatTooltipModule, NgFor, DecimalPipe, AsyncPipe, MatCardModule, NgIf, TranslocoModule, MatSelectModule],
 })
-export class AnalyticsComponent implements OnInit, OnDestroy
-{
+export class AnalyticsComponent implements OnInit, OnDestroy {
     data: any;
     infosDetails: any;
     private _unsubscribeAll: Subject<any> = new Subject<any>();
@@ -129,9 +128,7 @@ export class AnalyticsComponent implements OnInit, OnDestroy
         private _examService: ExamService,
         private _imprintService: ImprintService,
         private cdr: ChangeDetectorRef
-    )
-    {
-    }
+    ) {}
 
     // -----------------------------------------------------------------------------------------------------
     // @ Lifecycle hooks
@@ -140,13 +137,11 @@ export class AnalyticsComponent implements OnInit, OnDestroy
     /**
      * On init
      */
-    ngOnInit(): void
-    {
+    ngOnInit(): void {
         // Get the data
         this._projectService.data$
             .pipe(takeUntil(this._unsubscribeAll))
-            .subscribe((data) =>
-            {
+            .subscribe((data) => {
                 // Store the data
                 this.data = data;
             });
@@ -211,7 +206,7 @@ export class AnalyticsComponent implements OnInit, OnDestroy
         const examCountsByMonth = Array(12).fill(0);
         const monthNames = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
 
-        exams.forEach(item => {
+        exams.forEach((item) => {
             const date = new Date(item.createdAt);
             const month = date.getMonth();
             examCountsByMonth[month]++;
@@ -233,10 +228,10 @@ export class AnalyticsComponent implements OnInit, OnDestroy
                 }
             },
             xaxis: {
-                categories: monthNames
+                categories: monthNames,
             },
             yaxis: {
-                min: 0
+                min: 0,
             },
             stroke: {
                 curve: 'smooth',
@@ -259,7 +254,7 @@ export class AnalyticsComponent implements OnInit, OnDestroy
         const examCountsByMonth = Array(12).fill(0);
         const monthNames = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
 
-        exams.forEach(item => {
+        exams.forEach((item) => {
             const date = new Date(item.createdAt);
             const month = date.getMonth();
             examCountsByMonth[month]++;
@@ -281,10 +276,10 @@ export class AnalyticsComponent implements OnInit, OnDestroy
                 }
             },
             xaxis: {
-                categories: monthNames
+                categories: monthNames,
             },
             yaxis: {
-                min: 0
+                min: 0,
             },
             stroke: {
                 curve: 'smooth',
@@ -517,8 +512,7 @@ export class AnalyticsComponent implements OnInit, OnDestroy
     /**
      * On destroy
      */
-    ngOnDestroy(): void
-    {
+    ngOnDestroy(): void {
         // Unsubscribe from all subscriptions
         this._unsubscribeAll.next(null);
         this._unsubscribeAll.complete();
@@ -534,8 +528,7 @@ export class AnalyticsComponent implements OnInit, OnDestroy
      * @param index
      * @param item
      */
-    trackByFn(index: number, item: any): any
-    {
+    trackByFn(index: number, item: any): any {
         return item.id || index;
     }
 }

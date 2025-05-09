@@ -53,6 +53,7 @@ export interface Child {
     questions: Question[];
     finished?: boolean;
     progress?: number;
+    hasNoQuestions?: boolean;
 }
 
 export interface Question {
