@@ -53,12 +53,33 @@ export class AuthService {
      *
      * @param password
      */
-    resetPassword(password: string): Observable<any> {
+    
+    resetPassword(payload: { email: string; oldPassword: string; newPassword: string }): Observable<any> {
         return this._httpClient.post(
             environment.apiAuth + 'auth/reset-password',
-            password
+            payload
         );
     }
+
+    /**
+     * Update the user
+     *
+     * @param userId
+     * @param datas
+     */
+    updateUser(userId: string, payload: Record<string, any>): Observable<any> {
+        const url = `${environment.apiAuth}/update/${userId}`;
+        return this._httpClient.post(url, payload).pipe(
+            map((response: any) => {
+                return response;
+            }),
+            catchError((error: any) => {
+                return throwError(() => new Error(error?.error?.message || 'An unexpected error occurred.'));
+            })
+        );
+    }
+
+
 
     /**
      * Sign in
@@ -111,7 +132,6 @@ export class AuthService {
             )
             .pipe(
                 catchError((error) => {
-                    console.error('Sign-in using token failed:', error);
                     return of(false); // Return false in case of an error
                 }),
                 switchMap((response: any) => {
@@ -176,11 +196,9 @@ export class AuthService {
             .post(environment.apiAuth + 'auth/confirm-email', {}, { headers })
             .pipe(
                 map((response) => {
-                    console.log('Response from API:', response);
                     return response;
                 }),
                 catchError((error) => {
-                    console.error('Error during email confirmation:', error);
                     return throwError(error);
                 })
             );
