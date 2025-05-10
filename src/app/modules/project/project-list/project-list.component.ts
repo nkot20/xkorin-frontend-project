@@ -242,6 +242,14 @@ export class ProjectListComponent implements OnInit, OnDestroy {
     }
 
     /**
+     * View project details
+     * @param project project to see
+     */
+    ViewProjectDetails(project: Project) {
+        this.router.navigate(['/project/details', project._id]);
+    }
+
+    /**
      * start project assessment
      * @param exam exam to do
      */
@@ -250,7 +258,7 @@ export class ProjectListComponent implements OnInit, OnDestroy {
     }
 
     /**
-     * Continue assessment
+     * Continue project assessment
      * @param exam The assessment to continue
      */
     continueAssessment(exam: Exam) {
