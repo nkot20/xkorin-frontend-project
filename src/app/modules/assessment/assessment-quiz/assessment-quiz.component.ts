@@ -134,26 +134,16 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
 
                             // Initialize or continue the quiz based on exam status
                             if (examDetails.exam.status === 'in_progress') {
-                                console.log(
-                                    'Continuing quiz with examId:',
-                                    examId
-                                );
                                 this._quizService.initializeContinueQuiz(
                                     examId
                                 );
                             } else if (examDetails.exam.status === 'todo') {
-                                console.log(
-                                    'Starting new quiz with examId:',
-                                    examId
-                                );
                                 this._quizService.initializeQuiz(examId);
                             } else if (
                                 examDetails.exam.status === 'completed'
                             ) {
-                                console.log('Exam completed', examId);
                             }
                         } else {
-                            console.error('Invalid exam data:', examDetails);
                         }
                     });
             }
@@ -204,7 +194,6 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
                 }
             },
             error: (error) => {
-                console.error('Error fetching project:', error);
                 this._snackBar.open(
                     'Erreur lors du chargement des informations du projet',
                     'Fermer',

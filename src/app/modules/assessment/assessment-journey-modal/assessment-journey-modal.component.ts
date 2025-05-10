@@ -109,7 +109,6 @@ export class AssessmentJourneyModalComponent implements OnInit {
      */
     fetchImprintScore(imprintId: string, examId: string) {
         if (!imprintId || !examId) {
-            console.warn('Missing imprintId or examId for score fetch');
             return;
         }
 
@@ -157,7 +156,6 @@ export class AssessmentJourneyModalComponent implements OnInit {
      */
     fetchIndexScore(examId: string) {
         if (!examId) {
-            console.warn('Missing examId for index score fetch');
             return;
         }
 
@@ -168,7 +166,6 @@ export class AssessmentJourneyModalComponent implements OnInit {
                     this.categoryIndex = data.category;
                     this.cd.detectChanges();
                 } else {
-                    console.warn('Invalid score data received:', data);
                     this.scoreIndex = 0;
                     this.cd.detectChanges();
                 }

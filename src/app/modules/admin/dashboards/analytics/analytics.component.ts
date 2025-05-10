@@ -15,35 +15,24 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { Router } from '@angular/router';
 import { AnalyticsService } from 'app/modules/admin/dashboards/analytics/analytics.service';
 import { ApexOptions, NgApexchartsModule } from 'ng-apexcharts';
-import { Observable, Subject, takeUntil } from 'rxjs';
-import { User } from '../../../../core/user/user.types';
-import { ProjectService } from '../project/project.service';
-import { UserService } from '../../../../core/user/user.service';
-import { ExamService } from '../../../../core/exam/exam.service';
-import { ImprintService } from '../../../../core/imprint/imprint.service';
-import { MatCardModule } from '@angular/material/card';
-import { TranslocoModule } from '@ngneat/transloco';
+import {Observable, Subject, takeUntil} from 'rxjs';
+import {User} from "../../../../core/user/user.types";
+import {ProjectService} from "../project/project.service";
+import {UserService} from "../../../../core/user/user.service";
+import {ExamService} from "../../../../core/exam/exam.service";
+import {ImprintService} from "../../../../core/imprint/imprint.service";
+import {MatCardModule} from "@angular/material/card";
+import {TranslocoModule} from "@ngneat/transloco";
+import {MatSelectModule} from "@angular/material/select";
 
 @Component({
-    selector: 'analytics',
-    templateUrl: './analytics.component.html',
-    encapsulation: ViewEncapsulation.None,
+    selector       : 'analytics',
+    templateUrl    : './analytics.component.html',
+    styleUrls      : ['./analytics.component.scss'],
+    encapsulation  : ViewEncapsulation.None,
     changeDetection: ChangeDetectionStrategy.OnPush,
-    standalone: true,
-    imports: [
-        MatButtonModule,
-        MatIconModule,
-        MatMenuModule,
-        MatButtonToggleModule,
-        NgApexchartsModule,
-        MatTooltipModule,
-        NgFor,
-        DecimalPipe,
-        AsyncPipe,
-        MatCardModule,
-        NgIf,
-        TranslocoModule,
-    ],
+    standalone     : true,
+    imports: [MatButtonModule, MatIconModule, MatMenuModule, MatButtonToggleModule, NgApexchartsModule, MatTooltipModule, NgFor, DecimalPipe, AsyncPipe, MatCardModule, NgIf, TranslocoModule, MatSelectModule],
 })
 export class AnalyticsComponent implements OnInit, OnDestroy {
     data: any;
@@ -53,16 +42,82 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
     user: User;
     exams: any[];
     examsXkorin: any[];
-    isLoading = true;
-    isLoadingXkorin = true;
-    isLoadingInfosDetails = true;
+    isLoading = false; 
+    isLoadingXkorin = false; 
+    isLoadingInfosDetails = false;
     totalAmount: number = 0;
     totalAmountXkorin: number = 0;
+
+    // Stats dashboard
+    totalCandidates: number = 450;
+    selectedCandidates: number = 175;
+    totalPrograms: number = 24;
+    activePrograms: number = 4;
+    selectionRate: number = 39;
+    growthRate: number = 12.5;
+    currentParticipants: number = 91;
+    
+    // Resources to Needs Ratio
+    resourcesRatio: number = 0.40;
+    resourcesRatioPercentage: string = '40.0%';
+    allocatedResources: number = 75000;
+    estimatedNeeds: number = 95000;
+    auditedResources: number = 95000;
+    resourceCoverage: number = 79.0; 
+    chartYAxisTicks: number[] = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
+    
+    // Program Journey data
+    journeyPhases = [
+        { 
+            name: 'Phase 4', 
+            admitted: 110, 
+            notAdmitted: 35, 
+            leave: 90 
+        },
+        { 
+            name: 'Phase 3', 
+            admitted: 145, 
+            notAdmitted: 45, 
+            leave: 65 
+        },
+        { 
+            name: 'Phase 2', 
+            admitted: 190, 
+            notAdmitted: 95, 
+            leave: 50 
+        },
+        { 
+            name: 'Phase 1', 
+            admitted: 285, 
+            notAdmitted: 165, 
+            leave: 0 
+        }
+    ];
+    
+    // Progression tunnel
+    progressionTunnel = {
+        registered: 1840830,
+        selected: 102323,
+        inProgress: 10829,
+        completed: 506,
+        rejected: 420000
+    };
 
     examSeries: any[];
     examChartOptions: ApexOptions;
     examSeriesXkorin: any[];
     examChartOptionsXkorin: ApexOptions;
+    
+    // Resources Ratio chart
+    resourcesRatioSeries: any[];
+    resourcesRatioOptions: ApexOptions;
+    
+    
+    comparisonSeries: any[];
+    comparisonOptions: ApexOptions;
+    
+    selectedFilter: string = 'Entrepreneurship';
+
     /**
      * Constructor
      */
@@ -94,44 +149,56 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
         this.user$ = this._userService.user$;
         this.user = this._userService.userValue;
 
-        const institutionId = this._userService.userValue.institution._id;
-        // Get the boards
-        // this._examService.getAllExamsByInstitutionId(institutionId)
-        //     .pipe(takeUntil(this._unsubscribeAll))
-        //     .subscribe({next: (exams: any) => {
-        //         this.exams = exams;
-        //         this.totalAmount = exams.reduce((sum, item) => sum + item.amount, 0)
-        //         this.isLoading = false; // Stop showing the loader
-        //         this.renderChartAssessmentEvolution(exams);
-        //         this.cdr.detectChanges();
-        //     }});
-        // this._examService.getAllExams()
-        //     .pipe(takeUntil(this._unsubscribeAll))
-        //     .subscribe({next: (exams: any) => {
-        //             this.examsXkorin = exams;
-        //             this.totalAmountXkorin = exams.reduce((sum, item) => sum + item.amount, 0)
-        //             this.isLoadingXkorin = false; // Stop showing the loader
-        //             this.renderChartAssessmentEvolutionXkorin(exams);
-        //             this.cdr.detectChanges();
-        //         }});
+        
+        this.initStaticData();
+        
+        
+        this.exams = this.generateMockExams(25);
+        this.examsXkorin = this.generateMockExams(50);
+        this.totalAmount = this.exams.reduce((sum, item) => sum + item.amount, 0);
+        this.totalAmountXkorin = this.examsXkorin.reduce((sum, item) => sum + item.amount, 0);
+        
+        
+        this.renderChartAssessmentEvolution(this.exams);
+        this.renderChartAssessmentEvolutionXkorin(this.examsXkorin);
+        this.renderResourcesRatioChart();
+        this.renderComparisonChart();
+        
+        
+        if (!this.chartYAxisTicks || this.chartYAxisTicks.length === 0) {
+            this.chartYAxisTicks = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
+        }
+        
+        this.cdr.detectChanges();
+    }
+
+    initStaticData(): void {
+    }
+    
+    
+    generateMockExams(count: number): any[] {
+        const exams = [];
+        const currentYear = new Date().getFullYear();
+        
+        for (let i = 0; i < count; i++) {
+            const randomMonth = Math.floor(Math.random() * 12);
+            const randomDay = Math.floor(Math.random() * 28) + 1;
+            const randomAmount = Math.floor(Math.random() * 5000) + 1000;
+            
+            exams.push({
+                id: `exam-${i}`,
+                title: `Examen ${i + 1}`,
+                amount: randomAmount,
+                createdAt: new Date(currentYear, randomMonth, randomDay).toISOString()
+            });
+        }
+        
+        return exams;
     }
 
     renderChartAssessmentEvolution(exams: any[]) {
         const examCountsByMonth = Array(12).fill(0);
-        const monthNames = [
-            'January',
-            'February',
-            'March',
-            'April',
-            'May',
-            'June',
-            'July',
-            'August',
-            'September',
-            'October',
-            'November',
-            'December',
-        ];
+        const monthNames = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
 
         exams.forEach((item) => {
             const date = new Date(item.createdAt);
@@ -141,15 +208,18 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
 
         this.examSeries = [
             {
-                name: 'Number of Exams',
-                data: examCountsByMonth,
-            },
+                name: 'Nombre d\'examens',
+                data: examCountsByMonth
+            }
         ];
 
         this.examChartOptions = {
             chart: {
                 type: 'line',
-                height: 480,
+                height: 280,
+                toolbar: {
+                    show: false
+                }
             },
             xaxis: {
                 categories: monthNames,
@@ -159,30 +229,24 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
             },
             stroke: {
                 curve: 'smooth',
+                width: 3
             },
             colors: ['#4bc0c0'],
             dataLabels: {
-                enabled: true,
+                enabled: false
             },
+            tooltip: {
+                theme: 'light',
+                y: {
+                    formatter: (value) => { return `${value} examens`; }
+                }
+            }
         };
     }
 
     renderChartAssessmentEvolutionXkorin(exams: any[]) {
         const examCountsByMonth = Array(12).fill(0);
-        const monthNames = [
-            'January',
-            'February',
-            'March',
-            'April',
-            'May',
-            'June',
-            'July',
-            'August',
-            'September',
-            'October',
-            'November',
-            'December',
-        ];
+        const monthNames = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
 
         exams.forEach((item) => {
             const date = new Date(item.createdAt);
@@ -192,15 +256,18 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
 
         this.examSeriesXkorin = [
             {
-                name: 'Number of Exams',
-                data: examCountsByMonth,
-            },
+                name: 'Nombre d\'examens',
+                data: examCountsByMonth
+            }
         ];
 
         this.examChartOptionsXkorin = {
             chart: {
                 type: 'line',
-                height: 480,
+                height: 280,
+                toolbar: {
+                    show: false
+                }
             },
             xaxis: {
                 categories: monthNames,
@@ -210,11 +277,224 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
             },
             stroke: {
                 curve: 'smooth',
+                width: 3
             },
             colors: ['#4bc0c0'],
             dataLabels: {
-                enabled: true,
+                enabled: false
             },
+            tooltip: {
+                theme: 'light',
+                y: {
+                    formatter: (value) => { return `${value} examens`; }
+                }
+            }
+        };
+    }
+    
+    
+    renderResourcesRatioChart(): void {
+        this.resourcesRatioSeries = [
+            {
+                name: 'Entrepreneurship program',
+                data: [5, 10, 15, 13, 22, 20, 28, 25, 42, 55, 48, 50]
+            },
+            {
+                name: 'All Xkorin programs',
+                data: [5, 8, 15, 18, 20, 18, 15, 25, 30, 40, 55, 62]
+            }
+        ];
+        
+        this.resourcesRatioOptions = {
+            chart: {
+                type: 'line',
+                height: 300,
+                fontFamily: 'inherit',
+                toolbar: {
+                    show: false
+                },
+                background: 'transparent',
+                animations: {
+                    enabled: false
+                },
+                parentHeightOffset: 0
+            },
+            grid: {
+                show: true,
+                borderColor: '#f1f5f9',
+                strokeDashArray: 1,
+                padding: {
+                    top: 0,
+                    right: 0,
+                    bottom: 0,
+                    left: 0
+                },
+                xaxis: {
+                    lines: {
+                        show: true
+                    }
+                },
+                yaxis: {
+                    lines: {
+                        show: true
+                    }
+                }
+            },
+            xaxis: {
+                categories: ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'],
+                axisBorder: {
+                    show: false
+                },
+                axisTicks: {
+                    show: false
+                },
+                labels: {
+                    style: {
+                        fontSize: '11px',
+                        fontWeight: 400,
+                        colors: '#64748b'
+                    }
+                }
+            },
+            yaxis: {
+                show: false, // Hide default y-axis since we're using our own
+                min: 0,
+                max: 100,
+                tickAmount: 10
+            },
+            stroke: {
+                curve: 'smooth',
+                width: 3
+            },
+            colors: ['#4f46e5', '#22c55e'],
+            legend: {
+                show: false // We're using our own legend
+            },
+            markers: {
+                size: 5,
+                strokeWidth: 0,
+                hover: {
+                    size: 7
+                }
+            },
+            dataLabels: {
+                enabled: false
+            },
+            tooltip: {
+                shared: true,
+                intersect: false,
+                theme: 'light',
+                y: {
+                    formatter: (value) => { return value.toFixed(1) + '%'; }
+                }
+            }
+        };
+    }
+    
+    
+    renderComparisonChart(): void {
+        this.comparisonSeries = [
+            {
+                name: 'Registered Candidates',
+                data: [3, 7, 30, 25, 35, 50, 75, 54, 60, 68, 79, 80]
+            },
+            {
+                name: 'Inprogress candidates',
+                data: [2, 3, 5, 10, 20, 12, 40, 45, 65, 92, 92, 92]
+            }
+        ];
+        
+        this.comparisonOptions = {
+            chart: {
+                type: 'line',
+                height: 350,
+                toolbar: {
+                    show: false
+                },
+                zoom: {
+                    enabled: false
+                },
+                animations: {
+                    enabled: true,
+                    easing: 'easeinout',
+                    speed: 800
+                }
+            },
+            colors: ['#6366F1', '#22C55E'],
+            stroke: {
+                curve: 'smooth',
+                width: 3
+            },
+            grid: {
+                show: true,
+                borderColor: '#F3F4F6',
+                strokeDashArray: 0,
+                position: 'back',
+                xaxis: {
+                    lines: {
+                        show: true
+                    }
+                },
+                yaxis: {
+                    lines: {
+                        show: true
+                    }
+                },
+                padding: {
+                    top: 0,
+                    right: 0,
+                    bottom: 0,
+                    left: 10
+                },
+            },
+            xaxis: {
+                categories: ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'],
+                labels: {
+                    style: {
+                        colors: '#64748B',
+                        fontSize: '12px'
+                    }
+                },
+                axisBorder: {
+                    show: false
+                },
+                axisTicks: {
+                    show: false
+                }
+            },
+            yaxis: {
+                min: 0,
+                max: 100,
+                tickAmount: 10,
+                labels: {
+                    style: {
+                        colors: '#64748B',
+                        fontSize: '12px'
+                    },
+                    formatter: (value) => { return value.toFixed(0); }
+                }
+            },
+            legend: {
+                show: false
+            },
+            dataLabels: {
+                enabled: false
+            },
+            tooltip: {
+                shared: true,
+                intersect: false,
+                theme: 'light',
+                y: {
+                    formatter: (value) => { return value.toFixed(0); }
+                }
+            },
+            markers: {
+                size: 5,
+                strokeWidth: 0,
+                hover: {
+                    size: 7
+                }
+            }
         };
     }
 
@@ -240,8 +520,4 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
     trackByFn(index: number, item: any): any {
         return item.id || index;
     }
-
-    // -----------------------------------------------------------------------------------------------------
-    // @ Private methods
-    // -----------------------------------------------------------------------------------------------------
 }

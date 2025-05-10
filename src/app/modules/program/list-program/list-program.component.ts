@@ -88,10 +88,10 @@ export class ListProgramComponent implements OnInit, OnDestroy {
   }
 
   createProgram(): void {
-    this.router.navigate(['programs/new']);
+    this.router.navigate(['/programs/create-programs']);
   }
 
   viewParticipants(programId: string): void {
-    this.router.navigate(['/programs', programId, 'participants']);
+    this.router.navigate(['/programs/details', programId]);
   }
 }

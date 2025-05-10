@@ -199,7 +199,7 @@ export class QuizService {
                     quiz.currentChild = {
                         _id: 'importance_section',
                         name: 'Importance',
-                        label: "Questions d'importance",
+                        label: 'Importance Questions',
                         questions: quiz.currentVariable.importanceQuestions,
                         progress: 0,
                         isAddedByCompany: false,
@@ -384,7 +384,7 @@ export class QuizService {
                                 quiz.currentChild = {
                                     _id: 'importance_section',
                                     name: 'Importance',
-                                    label: "Questions d'importance",
+                                    label: 'Importance Questions',
                                     questions: nextVar.importanceQuestions,
                                     progress: 0,
                                     isAddedByCompany: false,
@@ -457,7 +457,7 @@ export class QuizService {
                 quiz.currentChild = {
                     _id: 'importance_section',
                     name: 'Importance',
-                    label: "Questions d'importance",
+                    label: 'Importance Questions',
                     questions: nextVar.importanceQuestions,
                     progress: 0,
                     isAddedByCompany: false,
@@ -1018,7 +1018,7 @@ export class QuizService {
                         child: {
                             _id: 'importance_section',
                             name: 'Importance',
-                            label: "Questions d'importance",
+                            label: 'Importance Questions',
                             questions: variable.importanceQuestions,
                             progress: variable.importanceProgress || 0,
                             isAddedByCompany: false,
