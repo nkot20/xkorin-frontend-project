@@ -186,7 +186,6 @@ export class ProjetsService {
                 catchError((error) => {
                     this._programsLoading.next(false);
                     this._programsError.next('Failed to load project programs');
-                    console.error('Error loading project programs:', error);
                     return throwError(() => error);
                 })
             );
