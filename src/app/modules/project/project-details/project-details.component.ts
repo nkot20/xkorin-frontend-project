@@ -153,12 +153,7 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
         const detailsSub = this.projectService
             .getProjectById(this.projectId)
             .subscribe({
-                error: (error) => {
-                    console.error(
-                        'Error in component while loading project details:',
-                        error
-                    );
-                },
+                error: (error) => {},
             });
 
         this.subscriptions.push(detailsSub);
@@ -183,12 +178,7 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
                         );
                     }
                 },
-                error: (error) => {
-                    console.error(
-                        'Error in component while loading project assessment:',
-                        error
-                    );
-                },
+                error: (error) => {},
             });
 
         this.subscriptions.push(assessmentSub);
@@ -201,12 +191,7 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
         const programsSub = this.projectService
             .getProjectPrograms(this.usagerId, this.projectId)
             .subscribe({
-                error: (error) => {
-                    console.error(
-                        'Error in component while loading project programs:',
-                        error
-                    );
-                },
+                error: (error) => {},
             });
 
         this.subscriptions.push(programsSub);
@@ -226,12 +211,10 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
     // Button actions
     modifyProject(): void {
         // Implement project modification logic
-        console.log('Modify project', this.projectId);
     }
 
     renewIndex(): void {
         // Implement index renewal logic
-        console.log('Renew index', this.projectId);
     }
 
     getIndexCategoryClass(category: string): string {
