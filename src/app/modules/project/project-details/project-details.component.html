@@ -1,0 +1,1099 @@
+<div class="p-4 bg-gray-100 min-h-screen w-full">
+    <!-- Breadcrumb -->
+    <div class="flex items-center mb-4 text-sm w-full">
+        <a routerLink="/dashboard" class="text-gray-600">Dashboard</a>
+        <span class="mx-2 text-gray-400">&gt;</span>
+        <a routerLink="/projects" class="text-gray-600">My project's ICI</a>
+        <span class="mx-2 text-gray-400">&gt;</span>
+        <span
+            class="text-blue-600"
+            *ngIf="projectDetails$ | async as project"
+            >{{ project.title }}</span
+        >
+    </div>
+
+    <!-- Back button -->
+    <button (click)="goBack()" class="mb-4 flex items-center text-gray-700">
+        <mat-icon>arrow_back</mat-icon>
+    </button>
+
+    <!-- Project Details Content -->
+    <ng-container
+        *ngIf="
+            !(projectLoading$ | async) && (projectDetails$ | async);
+            else projectLoading
+        "
+    >
+        <!-- Project Header -->
+        <div
+            class="bg-white rounded-lg shadow-sm mb-6 p-6 flex flex-col md:flex-row md:items-center md:justify-between w-full"
+        >
+            <div>
+                <h1
+                    class="text-2xl font-bold uppercase"
+                    *ngIf="projectDetails$ | async as project"
+                >
+                    {{ project.title }}
+                </h1>
+                <div
+                    class="flex items-center mt-2"
+                    *ngIf="projectDetails$ | async as project"
+                >
+                    <mat-icon class="text-gray-400 mr-2 text-sm"
+                        >event</mat-icon
+                    >
+                    <span class="text-sm text-gray-500"
+                        >Last Assessment :
+                        {{ project.createdAt | date : "dd MMM yyyy" }}</span
+                    >
+                </div>
+            </div>
+            <div class="flex items-center mt-4 md:mt-0">
+                <span
+                    class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium mr-4"
+                    [ngClass]="getStatusClass('Completed')"
+                >
+                    <span class="h-2 w-2 mr-1 rounded-full bg-green-500"></span>
+                    Completed
+                </span>
+                <button
+                    (click)="modifyProject()"
+                    class="px-4 py-2 border border-blue-500 text-blue-500 rounded-md hover:bg-blue-50 mr-2"
+                >
+                    Modify project
+                </button>
+                <button
+                    (click)="renewIndex()"
+                    class="px-4 py-2 bg-green-500 text-white rounded-md hover:bg-green-600"
+                >
+                    Renew index
+                </button>
+            </div>
+        </div>
+
+        <!-- content -->
+        <div class="bg-white rounded-lg shadow-sm mb-6 w-full">
+            <!-- Tabs -->
+            <mat-tab-group
+                (selectedTabChange)="onTabChange($event.index)"
+                class="project-tabs w-full"
+            >
+                <mat-tab label="General Information">
+                    <div
+                        class="p-6 w-full"
+                        *ngIf="
+                            !(projectLoading$ | async) &&
+                                (projectDetails$ | async) as project;
+                            else tabOneSkeleton
+                        "
+                    >
+                        <!-- Program Description -->
+                        <div class="mb-8 w-full">
+                            <div class="flex items-start mb-4">
+                                <mat-icon class="text-blue-500 mr-2"
+                                    >description</mat-icon
+                                >
+                                <h3 class="text-lg font-medium">
+                                    Program description
+                                </h3>
+                            </div>
+                            <p class="ml-8 text-gray-700">
+                                {{
+                                    project.description ||
+                                        "No description available"
+                                }}
+                            </p>
+                        </div>
+
+                        <!-- Location & Market -->
+                        <div class="mb-8 w-full">
+                            <div class="flex items-start mb-4">
+                                <mat-icon class="text-blue-500 mr-2"
+                                    >location_on</mat-icon
+                                >
+                                <h3 class="text-lg font-medium">
+                                    Location & market
+                                </h3>
+                            </div>
+                            <div
+                                class="ml-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 w-full"
+                            >
+                                <div>
+                                    <p class="text-sm text-gray-500 mb-1">
+                                        Country
+                                    </p>
+                                    <p>
+                                        {{ project.location?.country?.[0] || 'N/A' }}
+                                    </p>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-500 mb-1">
+                                        City
+                                    </p>
+                                    <p>
+                                        {{ project.location?.city?.[0] || 'N/A' }}
+                                    </p>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-500 mb-1">
+                                        Region
+                                    </p>
+                                    <p>
+                                        {{ project.location?.region?.[0] || 'N/A' }}
+                                    </p>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-500 mb-1">
+                                        Departement
+                                    </p>
+                                    <p>
+                                        {{ project.location?.department?.[0] || 'N/A' }}
+                                    </p>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-500 mb-1">
+                                        Installation site
+                                    </p>
+                                    <p>
+                                        {{ project.location?.installationSites?.[0] || 'N/A' }}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Market Availability -->
+                        <div class="mb-8 w-full">
+                            <div class="flex items-start mb-4">
+                                <mat-icon class="text-blue-500 mr-2"
+                                    >public</mat-icon
+                                >
+                                <h3 class="text-lg font-medium">
+                                    Market availability
+                                </h3>
+                            </div>
+                            <div class="ml-8 flex flex-wrap gap-2">
+                                <span
+                                    *ngIf="project.marketAvailability?.local"
+                                    class="px-4 py-1 bg-blue-50 text-blue-800 rounded-full text-sm"
+                                    >Local</span
+                                >
+                                <span
+                                    *ngIf="
+                                        project.marketAvailability?.departmental
+                                    "
+                                    class="px-4 py-1 bg-blue-50 text-blue-800 rounded-full text-sm"
+                                    >Departmental</span
+                                >
+                                <span
+                                    *ngIf="project.marketAvailability?.regional"
+                                    class="px-4 py-1 bg-blue-50 text-blue-800 rounded-full text-sm"
+                                    >Regional</span
+                                >
+                                <span
+                                    *ngIf="project.marketAvailability?.national"
+                                    class="px-4 py-1 bg-blue-50 text-blue-800 rounded-full text-sm"
+                                    >National</span
+                                >
+                                <span
+                                    *ngIf="
+                                        project.marketAvailability
+                                            ?.international
+                                    "
+                                    class="px-4 py-1 bg-blue-50 text-blue-800 rounded-full text-sm"
+                                    >International</span
+                                >
+                            </div>
+                        </div>
+
+                        <!-- Activity Sector -->
+                        <div class="mb-8 w-full">
+                            <div class="flex items-start mb-4">
+                                <mat-icon class="text-blue-500 mr-2"
+                                    >business</mat-icon
+                                >
+                                <h3 class="text-lg font-medium">
+                                    Activity Sector
+                                </h3>
+                            </div>
+                            <div class="ml-8">
+                                <span
+                                    class="px-4 py-1 bg-blue-50 text-blue-800 rounded-full text-sm"
+                                    >{{ project.activitySector || "N/A" }}</span
+                                >
+                            </div>
+                        </div>
+
+                        <!-- Financial Information -->
+                        <div class="mb-8 w-full">
+                            <div class="flex items-start mb-4">
+                                <mat-icon class="text-blue-500 mr-2"
+                                    >attach_money</mat-icon
+                                >
+                                <h3 class="text-lg font-medium">
+                                    Financial information
+                                </h3>
+                            </div>
+                            <div
+                                class="ml-8 grid grid-cols-1 md:grid-cols-2 gap-4 w-full"
+                            >
+                                <div>
+                                    <p class="text-sm text-gray-500 mb-1">
+                                        Business plan
+                                    </p>
+                                    <span
+                                        class="px-4 py-1 bg-green-100 text-green-800 rounded-full text-sm"
+                                        >{{
+                                            project.hasBusinessPlan
+                                                ? "Available"
+                                                : "Not Available"
+                                        }}</span
+                                    >
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-500 mb-1">
+                                        Financing need
+                                    </p>
+                                    <p>
+                                        {{
+                                            project.financingNeeds
+                                                ? (project.financingNeeds
+                                                      | number) + " FCFA"
+                                                : "N/A"
+                                        }}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </mat-tab>
+
+                <mat-tab label="Assessment">
+                    <div class="p-6 w-full">
+                        <ng-container
+                            *ngIf="
+                                !(assessmentLoading$ | async) &&
+                                    (projectAssessment$ | async) as assessment;
+                                else assessmentLoading
+                            "
+                        >
+                            <!-- Reference Index Card -->
+                            <div
+                                class="bg-gray-50 p-6 rounded-lg mb-8 w-full"
+                                *ngIf="assessment.examStatus != 'completed'"
+                            >
+                                <div
+                                    class="flex flex-col md:flex-row items-start md:items-center justify-between w-full"
+                                >
+                                    <div>
+                                        <p class="text-gray-500 mb-2">
+                                            Your reference index
+                                        </p>
+                                        <div class="flex items-baseline">
+                                            <span
+                                                class="text-4xl font-bold text-green-500"
+                                                >{{
+                                                    assessment.index
+                                                        .globalIndex || 0
+                                                }}</span
+                                            >
+                                            <span
+                                                class="ml-2 text-sm bg-green-100 text-green-800 px-2 py-1 rounded flex items-center"
+                                                *ngIf="
+                                                    assessment.evolution
+                                                        ?.current?.last !==
+                                                    assessment.evolution
+                                                        ?.current?.initial
+                                                "
+                                            >
+                                                <mat-icon class="text-sm mr-1"
+                                                    >arrow_upward</mat-icon
+                                                >
+                                                {{
+                                                    assessment.evolution
+                                                        ?.current?.last -
+                                                        assessment.evolution
+                                                            ?.current?.initial
+                                                }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div
+                                        class="mt-4 md:mt-0 grid grid-cols-1 md:grid-cols-3 gap-4 w-full md:w-auto"
+                                    >
+                                        <div>
+                                            <p
+                                                class="text-sm text-gray-500 mb-1"
+                                            >
+                                                Category
+                                            </p>
+                                            <span
+                                                class="px-3 py-1 rounded text-sm"
+                                                [ngClass]="
+                                                    getIndexCategoryClass(
+                                                        assessment.index
+                                                            .category
+                                                    )
+                                                "
+                                            >
+                                                {{
+                                                    assessment.index
+                                                        ?.category || "N/A"
+                                                }}
+                                            </span>
+                                        </div>
+                                        <div>
+                                            <p
+                                                class="text-sm text-gray-500 mb-1"
+                                            >
+                                                Total Exams
+                                            </p>
+                                            <p>
+                                                {{
+                                                    assessment.evolution
+                                                        ?.totalExams || 0
+                                                }}
+                                            </p>
+                                        </div>
+                                        <div>
+                                            <p
+                                                class="text-sm text-gray-500 mb-1"
+                                            >
+                                                Status
+                                            </p>
+                                            <p class="text-green-600">
+                                                {{
+                                                    assessment.examStatus
+                                                        | titlecase
+                                                }}
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <button
+                                        (click)="renewIndex()"
+                                        class="mt-4 md:mt-0 px-4 py-2 bg-green-500 text-white rounded-md hover:bg-green-600"
+                                    >
+                                        Renew the index
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Two columns layout for mobile and desktop -->
+                            <div
+                                class="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full"
+                                *ngIf="assessment.examStatus != 'completed'"
+                            >
+                                <!-- Imprints Score Card -->
+                                <div
+                                    class="bg-white border border-gray-100 rounded-lg p-6 w-full"
+                                >
+                                    <h3 class="text-lg font-medium mb-6">
+                                        Your imprints score
+                                    </h3>
+                                    <div class="space-y-6 w-full">
+                                        <div
+                                            *ngFor="
+                                                let imprint of assessment.index
+                                                    .imprintIndexes
+                                            "
+                                            class="w-full"
+                                        >
+                                            <div
+                                                class="flex justify-between mb-2 w-full"
+                                            >
+                                                <span
+                                                    >{{
+                                                        imprint.imprintName
+                                                    }}
+                                                    Imprint</span
+                                                >
+                                                <div class="flex items-center">
+                                                    <span
+                                                        class="font-bold mr-2"
+                                                        >{{
+                                                            imprint.indexValue
+                                                        }}</span
+                                                    >
+                                                    <span
+                                                        class="px-2 py-1 text-xs rounded"
+                                                        [ngClass]="
+                                                            getIndexCategoryClass(
+                                                                imprint.category
+                                                            )
+                                                        "
+                                                    >
+                                                        {{ imprint.category }}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            <div
+                                                class="w-full bg-gray-200 rounded-full h-2"
+                                            >
+                                                <div
+                                                    class="bg-blue-500 h-2 rounded-full"
+                                                    [style.width]="
+                                                        getProgressWidth(
+                                                            imprint.indexValue
+                                                        )
+                                                    "
+                                                ></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Index Evolution Chart -->
+                                <div
+                                    *ngIf="assessment.examStatus != 'completed'"
+                                    class="bg-white border border-gray-100 rounded-lg p-6 w-full"
+                                >
+                                    <div
+                                        class="flex justify-between items-center mb-6 w-full"
+                                    >
+                                        <h3 class="text-lg font-medium">
+                                            Your index evolution
+                                        </h3>
+                                        <button>
+                                            <mat-icon>more_vert</mat-icon>
+                                        </button>
+                                    </div>
+                                    <div
+                                        class="h-64 w-full bg-gray-50 flex items-center justify-center"
+                                    >
+                                        <!-- Chart should be implemented here -->
+                                        <div
+                                            class="w-full h-full flex flex-col"
+                                        >
+                                            <div
+                                                class="w-full h-full relative"
+                                                *ngIf="chartData.length > 0"
+                                            >
+                                                <!-- Simple bar chart visualization -->
+                                                <div
+                                                    class="absolute inset-0 flex items-end justify-around"
+                                                >
+                                                    <div
+                                                        *ngFor="
+                                                            let item of chartData
+                                                        "
+                                                        class="flex flex-col items-center"
+                                                    >
+                                                        <div
+                                                            class="w-8 bg-blue-400 rounded-t"
+                                                            [style.height.%]="
+                                                                item.avg / 20
+                                                            "
+                                                        ></div>
+                                                        <span
+                                                            class="text-xs mt-1"
+                                                            >{{
+                                                                item.name
+                                                            }}</span
+                                                        >
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <p
+                                                *ngIf="chartData.length === 0"
+                                                class="text-gray-500 text-center"
+                                            >
+                                                No evolution data available
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </ng-container>
+                    </div> </mat-tab
+                ><mat-tab label="Assessment">
+                    <div class="p-6 w-full">
+                        <ng-container
+                            *ngIf="
+                                !(assessmentLoading$ | async) &&
+                                    (projectAssessment$ | async) as assessment;
+                                else assessmentLoading
+                            "
+                        >
+                            <!-- Show message if assessment is not completed -->
+                            <div
+                                *ngIf="assessment.examStatus === 'todo'"
+                                class="w-full"
+                            >
+                                <div
+                                    class="bg-blue-50 border border-blue-200 rounded-lg p-6 mb-6"
+                                >
+                                    <div class="flex items-start">
+                                        <mat-icon class="text-blue-500 mr-3"
+                                            >info</mat-icon
+                                        >
+                                        <div>
+                                            <h3
+                                                class="text-lg font-medium text-blue-800 mb-2"
+                                            >
+                                                Evaluation Required
+                                            </h3>
+                                            <p class="text-blue-700">
+                                                You need to complete your
+                                                evaluation before accessing
+                                                detailed assessment information.
+                                            </p>
+                                            <button
+                                                (click)="startEvaluation()"
+                                                class="mt-4 px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 flex items-center"
+                                            >
+                                                <mat-icon class="mr-2"
+                                                    >assignment</mat-icon
+                                                >
+                                                Start Evaluation
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Reference Index Card -->
+                            <div
+                                class="bg-gray-50 p-6 rounded-lg mb-8 w-full"
+                                *ngIf="
+                                    assessment.examStatus !== 'todo' &&
+                                    assessment.examStatus !== 'completed'
+                                "
+                            >
+                                <div
+                                    class="flex flex-col md:flex-row items-start md:items-center justify-between w-full"
+                                >
+                                    <div>
+                                        <p class="text-gray-500 mb-2">
+                                            Your reference index
+                                        </p>
+                                        <div class="flex items-baseline">
+                                            <span
+                                                class="text-4xl font-bold text-green-500"
+                                                >{{
+                                                    assessment.index
+                                                        ?.globalIndex || 0
+                                                }}</span
+                                            >
+                                            <span
+                                                class="ml-2 text-sm bg-green-100 text-green-800 px-2 py-1 rounded flex items-center"
+                                                *ngIf="
+                                                    assessment.evolution
+                                                        ?.current?.last !==
+                                                    assessment.evolution
+                                                        ?.current?.initial
+                                                "
+                                            >
+                                                <mat-icon class="text-sm mr-1"
+                                                    >arrow_upward</mat-icon
+                                                >
+                                                {{
+                                                    assessment.evolution
+                                                        ?.current?.last -
+                                                        assessment.evolution
+                                                            ?.current?.initial
+                                                }}
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div
+                                        class="mt-4 md:mt-0 grid grid-cols-1 md:grid-cols-3 gap-4 w-full md:w-auto"
+                                    >
+                                        <div>
+                                            <p
+                                                class="text-sm text-gray-500 mb-1"
+                                            >
+                                                Category
+                                            </p>
+                                            <span
+                                                class="px-3 py-1 rounded text-sm"
+                                                [ngClass]="
+                                                    getIndexCategoryClass(
+                                                        assessment.index
+                                                            ?.category
+                                                    )
+                                                "
+                                            >
+                                                {{
+                                                    assessment.index
+                                                        ?.category || "N/A"
+                                                }}
+                                            </span>
+                                        </div>
+                                        <div>
+                                            <p
+                                                class="text-sm text-gray-500 mb-1"
+                                            >
+                                                Total Exams
+                                            </p>
+                                            <p>
+                                                {{
+                                                    assessment.evolution
+                                                        ?.totalExams || 0
+                                                }}
+                                            </p>
+                                        </div>
+                                        <div>
+                                            <p
+                                                class="text-sm text-gray-500 mb-1"
+                                            >
+                                                Status
+                                            </p>
+                                            <p class="text-green-600">
+                                                {{
+                                                    assessment.examStatus
+                                                        | titlecase
+                                                }}
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <button
+                                        (click)="renewIndex()"
+                                        class="mt-4 md:mt-0 px-4 py-2 bg-green-500 text-white rounded-md hover:bg-green-600"
+                                    >
+                                        Renew the index
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Two columns layout for mobile and desktop -->
+                            <div
+                                class="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full"
+                                *ngIf="
+                                    assessment.examStatus !== 'todo' &&
+                                    assessment.examStatus !== 'completed'
+                                "
+                            >
+                                <!-- Imprints Score Card -->
+                                <div
+                                    class="bg-white border border-gray-100 rounded-lg p-6 w-full"
+                                >
+                                    <h3 class="text-lg font-medium mb-6">
+                                        Your imprints score
+                                    </h3>
+                                    <div class="space-y-6 w-full">
+                                        <div
+                                            *ngFor="
+                                                let imprint of assessment.index
+                                                    ?.imprintIndexes || []
+                                            "
+                                            class="w-full"
+                                        >
+                                            <div
+                                                class="flex justify-between mb-2 w-full"
+                                            >
+                                                <span
+                                                    >{{
+                                                        imprint.imprintName
+                                                    }}
+                                                    Imprint</span
+                                                >
+                                                <div class="flex items-center">
+                                                    <span
+                                                        class="font-bold mr-2"
+                                                        >{{
+                                                            imprint.indexValue
+                                                        }}</span
+                                                    >
+                                                    <span
+                                                        class="px-2 py-1 text-xs rounded"
+                                                        [ngClass]="
+                                                            getIndexCategoryClass(
+                                                                imprint.category
+                                                            )
+                                                        "
+                                                    >
+                                                        {{ imprint.category }}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            <div
+                                                class="w-full bg-gray-200 rounded-full h-2"
+                                            >
+                                                <div
+                                                    class="bg-blue-500 h-2 rounded-full"
+                                                    [style.width]="
+                                                        getProgressWidth(
+                                                            imprint.indexValue
+                                                        )
+                                                    "
+                                                ></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Index Evolution Chart -->
+                                <div
+                                    class="bg-white border border-gray-100 rounded-lg p-6 w-full"
+                                >
+                                    <div
+                                        class="flex justify-between items-center mb-6 w-full"
+                                    >
+                                        <h3 class="text-lg font-medium">
+                                            Your index evolution
+                                        </h3>
+                                        <button>
+                                            <mat-icon>more_vert</mat-icon>
+                                        </button>
+                                    </div>
+                                    <div
+                                        class="h-64 w-full bg-gray-50 flex items-center justify-center"
+                                    >
+                                        <!-- Chart should be implemented here -->
+                                        <div
+                                            class="w-full h-full flex flex-col"
+                                        >
+                                            <div
+                                                class="w-full h-full relative"
+                                                *ngIf="chartData.length > 0"
+                                            >
+                                                <!-- Simple bar chart visualization -->
+                                                <div
+                                                    class="absolute inset-0 flex items-end justify-around"
+                                                >
+                                                    <div
+                                                        *ngFor="
+                                                            let item of chartData
+                                                        "
+                                                        class="flex flex-col items-center"
+                                                    >
+                                                        <div
+                                                            class="w-8 bg-blue-400 rounded-t"
+                                                            [style.height.%]="
+                                                                item.avg / 20
+                                                            "
+                                                        ></div>
+                                                        <span
+                                                            class="text-xs mt-1"
+                                                            >{{
+                                                                item.name
+                                                            }}</span
+                                                        >
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <p
+                                                *ngIf="chartData.length === 0"
+                                                class="text-gray-500 text-center"
+                                            >
+                                                No evolution data available
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </ng-container>
+                    </div>
+                </mat-tab>
+
+                <mat-tab label="Affiliated Program">
+                    <div class="p-6 w-full">
+                        <!-- Programs Table -->
+                        <div
+                            class="overflow-x-auto w-full"
+                            *ngIf="
+                                !(programsLoading$ | async);
+                                else tabThreeSkeleton
+                            "
+                        >
+                            <table class="min-w-full bg-white">
+                                <thead>
+                                    <tr class="border-b border-gray-200">
+                                        <th
+                                            class="py-3 px-4 text-left text-sm font-medium text-gray-500 uppercase tracking-wider"
+                                        >
+                                            Program
+                                        </th>
+                                        <th
+                                            class="py-3 px-4 text-left text-sm font-medium text-gray-500 uppercase tracking-wider"
+                                        >
+                                            Init Index
+                                        </th>
+                                        <th
+                                            class="py-3 px-4 text-left text-sm font-medium text-gray-500 uppercase tracking-wider"
+                                        >
+                                            First Audited Index (PTS)
+                                        </th>
+                                        <th
+                                            class="py-3 px-4 text-left text-sm font-medium text-gray-500 uppercase tracking-wider"
+                                        >
+                                            Last Audited Index (PTS)
+                                        </th>
+                                        <th
+                                            class="py-3 px-4 text-left text-sm font-medium text-gray-500 uppercase tracking-wider"
+                                        >
+                                            Last Modification Date
+                                        </th>
+                                        <th
+                                            class="py-3 px-4 text-left text-sm font-medium text-gray-500 uppercase tracking-wider"
+                                        >
+                                            Action
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr
+                                        *ngIf="
+                                            !(projectPrograms$ | async)?.length
+                                        "
+                                        class="border-b border-gray-200"
+                                    >
+                                        <td
+                                            colspan="6"
+                                            class="py-4 px-4 text-center text-gray-500"
+                                        >
+                                            No affiliated programs found
+                                        </td>
+                                    </tr>
+                                    <tr
+                                        *ngFor="
+                                            let program of projectPrograms$
+                                                | async
+                                        "
+                                        class="border-b border-gray-200"
+                                    >
+                                        <td class="py-4 px-4">
+                                            {{ program.program.name }}
+                                        </td>
+                                        <td class="py-4 px-4">
+                                            {{
+                                                program.programProject.initIndex
+                                            }}
+                                        </td>
+                                        <td
+                                            class="py-4 px-4"
+                                            [class.text-green-600]="
+                                                program.programProject
+                                                    .firstAuditedIndex !== '--'
+                                            "
+                                        >
+                                            {{
+                                                program.programProject
+                                                    .firstAuditedIndex || "--"
+                                            }}
+                                        </td>
+                                        <td
+                                            class="py-4 px-4"
+                                            [class.text-green-600]="
+                                                program.programProject
+                                                    .lastAuditedIndex !== '--'
+                                            "
+                                        >
+                                            {{
+                                                program.programProject
+                                                    .lastAuditedIndex || "--"
+                                            }}
+                                        </td>
+                                        <td class="py-4 px-4">
+                                            {{
+                                                program.programProject
+                                                    .lastModificationDate
+                                            }}
+                                        </td>
+                                        <td class="py-4 px-4">
+                                            <button
+                                                class="px-3 py-1 bg-blue-50 text-blue-600 rounded hover:bg-blue-100"
+                                            >
+                                                Details
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </mat-tab>
+            </mat-tab-group>
+        </div>
+    </ng-container>
+
+    <!-- Loading Templates -->
+    <!-- Project Loading Template -->
+    <ng-template #projectLoading>
+        <div class="bg-white rounded-lg shadow-sm mb-6 w-full">
+            <!-- Header Skeleton -->
+            <div class="p-6 w-full">
+                <div
+                    class="flex flex-col md:flex-row md:items-center md:justify-between w-full"
+                >
+                    <div class="w-full md:w-1/2">
+                        <!-- Title Skeleton -->
+                        <div
+                            class="h-8 bg-gray-200 rounded w-3/4 mb-2 animate-pulse"
+                        ></div>
+                        <!-- Date Skeleton -->
+                        <div class="flex items-center mt-2">
+                            <div
+                                class="h-5 w-5 bg-gray-200 rounded-full mr-2 animate-pulse"
+                            ></div>
+                            <div
+                                class="h-4 bg-gray-200 rounded w-1/2 animate-pulse"
+                            ></div>
+                        </div>
+                    </div>
+                    <div class="flex items-center mt-4 md:mt-0">
+                        <!-- Status Skeleton -->
+                        <div
+                            class="h-6 bg-gray-200 rounded-full w-24 mr-4 animate-pulse"
+                        ></div>
+                        <!-- Buttons Skeleton -->
+                        <div
+                            class="h-10 bg-gray-200 rounded w-32 mr-2 animate-pulse"
+                        ></div>
+                        <div
+                            class="h-10 bg-gray-200 rounded w-32 animate-pulse"
+                        ></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Group Skeleton -->
+            <div class="border-t border-gray-100 p-4">
+                <div class="flex space-x-4 border-b border-gray-200 pb-2">
+                    <div
+                        class="h-6 bg-gray-200 rounded w-32 animate-pulse"
+                    ></div>
+                    <div
+                        class="h-6 bg-gray-200 rounded w-32 animate-pulse"
+                    ></div>
+                    <div
+                        class="h-6 bg-gray-200 rounded w-32 animate-pulse"
+                    ></div>
+                </div>
+            </div>
+        </div>
+    </ng-template>
+
+    <!-- Loading Template -->
+    <ng-template #assessmentLoading>
+        <!-- Assessment Loading Skeleton -->
+        <div class="bg-gray-50 p-6 rounded-lg mb-8 w-full animate-pulse">
+            <div
+                class="flex flex-col md:flex-row items-start md:items-center justify-between w-full"
+            >
+                <div>
+                    <div class="h-4 bg-gray-200 rounded w-32 mb-2"></div>
+                    <div class="h-10 bg-gray-200 rounded w-24"></div>
+                </div>
+                <div
+                    class="mt-4 md:mt-0 grid grid-cols-1 md:grid-cols-3 gap-4 w-full md:w-auto"
+                >
+                    <div *ngFor="let i of [1, 2, 3]">
+                        <div class="h-4 bg-gray-200 rounded w-24 mb-2"></div>
+                        <div class="h-6 bg-gray-200 rounded w-full"></div>
+                    </div>
+                </div>
+                <div class="h-10 bg-gray-200 rounded w-32 mt-4 md:mt-0"></div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full">
+            <!-- Imprints Score Card Skeleton -->
+            <div class="bg-white border border-gray-100 rounded-lg p-6 w-full">
+                <div class="h-6 bg-gray-200 rounded w-48 mb-6"></div>
+                <div class="space-y-6 w-full">
+                    <div *ngFor="let i of [1, 2, 3]" class="w-full">
+                        <div class="flex justify-between mb-2 w-full">
+                            <div class="h-5 bg-gray-200 rounded w-32"></div>
+                            <div class="flex items-center">
+                                <div
+                                    class="h-5 bg-gray-200 rounded w-10 mr-2"
+                                ></div>
+                                <div class="h-5 bg-gray-200 rounded w-20"></div>
+                            </div>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chart Skeleton -->
+            <div class="bg-white border border-gray-100 rounded-lg p-6 w-full">
+                <div class="flex justify-between items-center mb-6 w-full">
+                    <div class="h-6 bg-gray-200 rounded w-48"></div>
+                    <div class="h-6 bg-gray-200 rounded-full w-6"></div>
+                </div>
+                <div class="h-64 w-full bg-gray-100 rounded"></div>
+            </div>
+        </div>
+    </ng-template>
+
+    <!-- Tab 3 Skeleton -->
+    <ng-template #tabThreeSkeleton>
+        <div class="overflow-x-auto w-full">
+            <table class="min-w-full bg-white">
+                <thead>
+                    <tr class="border-b border-gray-200">
+                        <th
+                            class="py-3 px-4 text-left text-sm font-medium text-gray-500 uppercase tracking-wider"
+                        >
+                            Program
+                        </th>
+                        <th
+                            class="py-3 px-4 text-left text-sm font-medium text-gray-500 uppercase tracking-wider"
+                        >
+                            Init Index
+                        </th>
+                        <th
+                            class="py-3 px-4 text-left text-sm font-medium text-gray-500 uppercase tracking-wider"
+                        >
+                            First Audited Index (PTS)
+                        </th>
+                        <th
+                            class="py-3 px-4 text-left text-sm font-medium text-gray-500 uppercase tracking-wider"
+                        >
+                            Last Audited Index (PTS)
+                        </th>
+                        <th
+                            class="py-3 px-4 text-left text-sm font-medium text-gray-500 uppercase tracking-wider"
+                        >
+                            Last Modification Date
+                        </th>
+                        <th
+                            class="py-3 px-4 text-left text-sm font-medium text-gray-500 uppercase tracking-wider"
+                        >
+                            Action
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- 4 Skeleton rows -->
+                    <tr
+                        *ngFor="let i of [1, 2, 3, 4]"
+                        class="border-b border-gray-200"
+                    >
+                        <td class="py-4 px-4">
+                            <div
+                                class="h-5 bg-gray-200 rounded w-32 animate-pulse"
+                            ></div>
+                        </td>
+                        <td class="py-4 px-4">
+                            <div
+                                class="h-5 bg-gray-200 rounded w-16 animate-pulse"
+                            ></div>
+                        </td>
+                        <td class="py-4 px-4">
+                            <div
+                                class="h-5 bg-gray-200 rounded w-24 animate-pulse"
+                            ></div>
+                        </td>
+                        <td class="py-4 px-4">
+                            <div
+                                class="h-5 bg-gray-200 rounded w-24 animate-pulse"
+                            ></div>
+                        </td>
+                        <td class="py-4 px-4">
+                            <div
+                                class="h-5 bg-gray-200 rounded w-32 animate-pulse"
+                            ></div>
+                        </td>
+                        <td class="py-4 px-4">
+                            <div
+                                class="h-8 bg-gray-200 rounded w-20 animate-pulse"
+                            ></div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </ng-template>
+</div>

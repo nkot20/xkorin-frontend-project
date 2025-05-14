@@ -1,0 +1,75 @@
+// Project details styling
+.project-tabs {
+    ::ng-deep {
+        .mat-mdc-tab-header {
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .mat-mdc-tab {
+            min-width: 120px;
+            height: 48px;
+        }
+
+        .mat-mdc-tab-label-content {
+            font-size: 14px;
+        }
+
+        .mat-mdc-tab.mdc-tab--active .mdc-tab__text-label {
+            color: #3b82f6; // blue-500
+            font-weight: 500;
+        }
+
+        .mat-mdc-tab-header-pagination-chevron {
+            border-color: #6b7280; // gray-500
+        }
+
+        .mat-mdc-tab-body-content {
+            overflow: hidden;
+        }
+    }
+}
+
+// Responsive adjustments
+@media (max-width: 768px) {
+    .project-tabs {
+        ::ng-deep {
+            .mat-mdc-tab {
+                min-width: 100px;
+            }
+
+            .mat-mdc-tab-label-content {
+                font-size: 13px;
+            }
+        }
+    }
+}
+
+// Animation for tab transitions
+::ng-deep .mat-mdc-tab-body.mat-mdc-tab-body-active {
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+// Progress bar styling
+.progress-bar {
+    height: 8px;
+    border-radius: 4px;
+    background-color: #e5e7eb; // gray-200
+    margin-top: 8px;
+    overflow: hidden;
+
+    .progress {
+        height: 100%;
+        background-color: #3b82f6; // blue-500
+        border-radius: 4px;
+        transition: width 0.3s ease;
+    }
+}

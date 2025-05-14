@@ -207,6 +207,13 @@ export const appRoutes: Route[] = [
                                 'app/modules/project/project-list/project-list.routes'
                             ),
                     },
+                    {
+                        path: 'details',
+                        loadChildren: () =>
+                            import(
+                                'app/modules/project/project-details/project-details.routes'
+                            ),
+                    },
                 ],
             },
 
