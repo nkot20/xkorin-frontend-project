@@ -28,7 +28,7 @@ export class ImpactsComponent {
             id: 'governance',
             title: 'Governance Tool',
             description:
-                'We empower organizations by providing advanced governance tools to foster collaboration, by optimize performance, and by precisely measure credibility.',
+                'We empower organization by fostering collaborations, optimizing performances and measuring credibility.',
             features: [
                 'Several variations of imprints',
                 'Individual and group support',

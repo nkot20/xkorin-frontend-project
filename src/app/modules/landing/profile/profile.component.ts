@@ -24,21 +24,21 @@ const PROFILES: Profile[] = [
         title: 'Business Owners',
         image: 'assets/images/site/images/business-owners.jpg',
         description:
-            'Unlock actionable insights through sector-specific rankings and dashboards to elevate your business strategy.',
+            'Consolidate your assets and  get resources to run for sustainable growth.',
         type: 'green',
     },
     {
         title: 'BANKS',
         image: 'assets/images/site/images/bank.jpeg',
         description:
-            'Unlock actionable insights through sector-specific rankings and dashboards to elevate your business strategy.',
+            'Become a genuine inclusive finance key actor for national development strategy.',
         type: 'blue',
     },
     {
         title: 'SME',
         image: 'assets/images/site/images/sme.jpg',
         description:
-            'Unlock actionable insights through sector-specific rankings and dashboards to elevate your business strategy.',
+            'Maximize bargaining power vis-a-vis ecosystem stakeholders (government, financiers, banks, investors, suppliers,...).',
         type: 'green',
     },
     {

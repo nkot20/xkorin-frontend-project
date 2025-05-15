@@ -30,32 +30,11 @@ export class TestimonialComponent {
         {
             type: 'text',
             author: {
-                name: 'Guy GEWYTH',
-                avatar: 'assets/images/avatars/male-afro-01.jpg',
-            },
-            content: 'This platform is a game changer!',
-            rating: 5,
-            source: 'Trustpilot',
-        },
-        {
-            type: 'text',
-            author: {
-                name: 'Marie ALBERT',
-                avatar: 'assets/images/avatars/female-09.jpg',
+                name: ' Fabrice Joël Tonnang - Senior Associate at PwC Cameroon',
+                avatar: 'assets/images/avatars/fabrice.jpeg',
             },
             content:
-                "Thanks to Xkorin's growth potential dashboard, I was able to make well-informed investment decisions",
-            rating: 5,
-            source: 'Google Play',
-        },
-        {
-            type: 'text',
-            author: {
-                name: 'Jean Philippe',
-                avatar: 'assets/images/avatars/brian-hughes.jpg',
-            },
-            content:
-                'Xkorin has completely transformed how we manage our business operations. The Inclusive Confidence Index® helped us identify key areas for improvement, and with the customized SWOT analysis, we were able to secure new investment opportunities.',
+                'I had the honor of leading the project to support youth- and women-led MSMEs to develop inclusive value chains in agrifood and the green economy (UNDP-CMR-00360) for UNDP, in collaboration with Dr. Mondo Mathias. This rich collaboration brought to this mission a new type of tool: "footprints." The major advantage of footprints is their ease of use: they allow, through a two-entry table, the exchange of themes common to most companies, using expressions easily understood even by laypeople. In a complex and constantly evolving world, they thus appear to be the solution to the Tower of Babel, enabling effective communication between financiers and entrepreneurs of all stripes imprints are therefore an accelerator.',
             rating: 5,
             source: 'Trustpilot',
         },
@@ -76,19 +55,6 @@ export class TestimonialComponent {
             source: 'Trustpilot',
             videoThumbnail: 'assets/images/avatars/male-07.jpg',
         },
-        {
-            type: 'video',
-            author: {
-                name: 'John Doe',
-                position: 'CEO',
-                company: 'DreamQuark',
-                avatar: 'assets/images/avatars/male-05.jpg',
-            },
-            content: 'I have never had such customer service Good.',
-            rating: 5,
-            source: 'Trustpilot',
-            videoThumbnail: 'assets/images/avatars/male-05.jpg',
-        },
     ];
 
     // Right column testimonials
@@ -96,24 +62,13 @@ export class TestimonialComponent {
         {
             type: 'text',
             author: {
-                name: 'Marie-Ange',
-                avatar: 'assets/images/avatars/female-afro.jpg',
+                name: 'Mouiche Josué Alain - Director at the SME Promotion Agency',
+                avatar: 'assets/images/avatars/josue.jpeg',
             },
             content:
-                "As a government official, we needed a reliable tool to assess the impact of our public initiatives. Xkorin provided us with an easy-to-use tracking system that measures the real impact on beneficiaries. It's been an essential part of our policy-making process.I highly recommend Xkorin for any entrepreneur looking to grow their business!",
+                ' As an Expert/Trainer in certain public and private schemes promoting entrepreneurship, innovation and SMEs, I used the Xkorin application to assess the level of entrepreneurial and social well-being of young, female and senior audiences, whether in school or not, including veterans and victims of war, whether in urban, peri-urban or rural areas. This tool has proven essential in the training courses and seminars that I have prepared and led, by offering a structured, rational and subtle analysis of the current situation, attitudes, skills, knowledge, assets, environment, and areas for improvement of nearly 2,000 beneficiaries. Thanks to the indicators provided by Xkorin, I was able to better adapt my support each time and direct participants towards development, financing and support opportunities adapted to their needs. It is an innovative solution that facilitates their awareness, sometimes their self-determination, and above all their connection with the key players in the entrepreneurial ecosystem and strengthens the impact of the decisions taken by the latter in favor of initiatives to support and strengthen the capacities of the beneficiaries.',
             rating: 5,
             source: 'Trustpilot',
-        },
-        {
-            type: 'text',
-            author: {
-                name: 'Désiré AMBADIANG',
-                avatar: 'assets/images/avatars/male-afro-02.jpg',
-            },
-            content:
-                "Our company adopted Xkorin to boost employee engagement and foster innovation. The Mercato feature connected us with CSR initiatives, and we feel more involved in driving positive change within our organization. It's a fantastic tool!",
-            rating: 5,
-            source: 'Google Play',
         },
     ];
 }

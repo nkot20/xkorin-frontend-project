@@ -27,7 +27,7 @@ export class ServicesComponent {
     servicesData: Service[] = [
         {
             icon: 'bar_chart',
-            title: 'Analysis and Assessment',
+            title: 'Positionning in the ecosystem',
             items: [
                 {
                     title: 'SME Online Audit',
@@ -48,7 +48,7 @@ export class ServicesComponent {
         },
         {
             icon: 'database',
-            title: 'Funding and Opportunities',
+            title: 'Strategize resources acquisitions',
             items: [
                 {
                     title: 'Access to Financiers',
@@ -69,7 +69,7 @@ export class ServicesComponent {
         },
         {
             icon: 'trending_up',
-            title: 'Growth and Development',
+            title: 'Boost growth potential',
             items: [
                 {
                     title: 'Financial Path',

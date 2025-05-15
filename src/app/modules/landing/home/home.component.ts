@@ -3,6 +3,7 @@ import {
     OnInit,
     ViewEncapsulation,
     HostListener,
+    ElementRef,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -92,7 +93,7 @@ export class LandingHomeComponent implements OnInit {
             alt: 'Partner 6 Logo',
         },
     ];
-    tructor() {}
+    constructor(private elementRef: ElementRef) {}
 
     private autoScrollInterval: any;
 
@@ -193,5 +194,38 @@ export class LandingHomeComponent implements OnInit {
      */
     isSectionActive(sectionId: string): boolean {
         return this.activeSection === sectionId;
+    }
+
+    /**
+     * management language
+     */
+    currentLang = 'EN';
+    isLanguageDropdownOpen = false;
+
+    /**
+     * Toggle language dropdown visibility
+     */
+    toggleLanguageDropdown(event: Event): void {
+        event.stopPropagation(); // Prevent event bubbling
+        this.isLanguageDropdownOpen = !this.isLanguageDropdownOpen;
+    }
+
+    /**
+     * Change application language
+     */
+    changeLanguage(lang: string): void {
+        this.currentLang = lang;
+        // Here you could implement language change logic
+        // For example with ngx-translate or Angular i18n
+    }
+
+    /**
+     * Close language menu when clicking outside
+     */
+    @HostListener('document:click', ['$event'])
+    closeLanguageDropdown(event: Event): void {
+        if (!this.elementRef.nativeElement.contains(event.target)) {
+            this.isLanguageDropdownOpen = false;
+        }
     }
 }

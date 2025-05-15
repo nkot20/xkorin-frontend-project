@@ -40,9 +40,8 @@ export class ImprintsComponent implements OnInit {
             icon: 'assets/images/site/icons/vulnerability-icon.svg',
             title: 'Vulnerability Imprint',
             image: 'assets/images/site/images/vulnerability.jpg',
-            evidence: 'Evidence',
-            description:
-                'Evaluates the internal and external vulnerabilities of your organization to identify major risks and improve resilience.',
+            evidence: ' Identifies internal and external risks',
+            description: 'Evaluate and improve resilience.',
             backContent: {
                 title: 'Risk Assessment Framework',
                 description:
@@ -58,9 +57,9 @@ export class ImprintsComponent implements OnInit {
             icon: 'assets/images/site/icons/training-icon.svg',
             title: 'Training Imprint',
             image: 'assets/images/site/images/training.jpg',
-            evidence: 'Evidence',
+            evidence: 'Analyzes the skills and capabilities of the teams',
             description:
-                'Analyzes the skills and capabilities of your teams to promote upskilling and support organizational growth.',
+                'Promote ups killing to support organizational growth.',
             backContent: {
                 title: 'Skill Development Program',
                 description:
@@ -76,9 +75,9 @@ export class ImprintsComponent implements OnInit {
             icon: 'assets/images/site/icons/entrepreneurial-icon.svg',
             title: 'Entrepreneurial Imprint',
             image: 'assets/images/site/images/entrepreneurial.jpg',
-            evidence: 'Evidence',
-            description:
-                'Measures innovation and initiative within your organization to foster a strong entrepreneurial culture.',
+            evidence:
+                'Measures behavioral skills and capabilities within the organization',
+            description: 'Foster a strong entrepreneurial culture.',
             backContent: {
                 title: 'Innovation Metrics',
                 description:
@@ -94,9 +93,8 @@ export class ImprintsComponent implements OnInit {
             icon: 'assets/images/site/icons/modernization-icon.svg',
             title: 'Modernization Imprint',
             image: 'assets/images/site/images/modernization.jpg',
-            evidence: 'Evidence',
-            description:
-                'Assesses your ability to adopt new technologies and adapt to a changing environment.',
+            evidence: "Evaluates the project's maturity level for financing",
+            description: 'Optimizes organization and management systems.',
             backContent: {
                 title: 'Digital Transformation',
                 description:
@@ -112,9 +110,9 @@ export class ImprintsComponent implements OnInit {
             icon: 'assets/images/site/icons/well-being-icon.svg',
             title: 'Well Being Imprint',
             image: 'assets/images/site/images/well-being.jpg',
-            evidence: 'Evidence',
+            evidence: 'Measures the project promoter’s satisfaction',
             description:
-                'Assesses your ability to adopt new technologies and adapt to a changing environment.',
+                'Organizational health and productivity, targeting all stakeholders.',
             backContent: {
                 title: 'Digital Transformation',
                 description:
