@@ -24,12 +24,14 @@ import { MatSelectModule } from '@angular/material/select';
 import { AsyncPipe, NgForOf, NgIf } from '@angular/common';
 import { UserService } from '../../../../../core/user/user.service';
 import { async, catchError, EMPTY, Observable, Subject, take, takeUntil } from 'rxjs';
+import { async, catchError, EMPTY, Observable, Subject, take, takeUntil } from 'rxjs';
 import { User } from '../../../../../core/user/user.types';
 import { ToastrService } from 'ngx-toastr';
 import { UserRoles } from '../../../../../core/role/role.types';
 import { Helper } from '../../../../../core/Common/Helper';
 import SignaturePad from 'signature_pad';
 import { NgxFileDropModule } from 'ngx-file-drop';
+import { AuthService } from 'app/core/auth/auth.service';
 import { AuthService } from 'app/core/auth/auth.service';
 
 @Component({
@@ -72,10 +74,16 @@ export class SettingsAccountComponent implements OnInit {
     ];
     selectedFile: File | null = null;
     avatarPreview: string | ArrayBuffer | null = null;
+    selectedFile: File | null = null;
+    avatarPreview: string | ArrayBuffer | null = null;
     signatureSrc: string;
     imageSrc: string;
     user$: Observable<User>;
     userInfos: User;
+    usagerInfos:any;
+    compagnyInfos: any;
+
+    private readonly _unsubscribeAll: Subject<any> = new Subject<any>();
     usagerInfos:any;
     compagnyInfos: any;
 
@@ -91,6 +99,13 @@ export class SettingsAccountComponent implements OnInit {
     ) {
 
     }
+        private readonly _formBuilder: UntypedFormBuilder,
+        private readonly _userService: UserService,
+        private readonly _changeDetectorRef: ChangeDetectorRef,
+        private readonly toastr: ToastrService
+    ) {
+
+    }
 
     // -----------------------------------------------------------------------------------------------------
     // @ Lifecycle hooks
@@ -98,9 +113,11 @@ export class SettingsAccountComponent implements OnInit {
 
     /**
      * On init 
+     * On init 
      */
     ngOnInit(): void {
 
+        // Subscribe to user data stream
         // Subscribe to user data stream
         this._userService.user$
             .pipe(takeUntil(this._unsubscribeAll))
@@ -235,7 +252,6 @@ export class SettingsAccountComponent implements OnInit {
     onFileSelectedToSignature(event: any): void {
         const file: File = event.target.files[0];
         if (file) {
-            // Vérifier si le fichier est bien une image
             if (!file.type.startsWith('image/')) {
                 console.error("Le fichier sélectionné n'est pas une image.");
                 return;

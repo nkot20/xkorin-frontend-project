@@ -1,120 +1,191 @@
-<div class="programs-container min-h-screen bg-gray-50">
-    <!-- Header avec navigation -->
+<div class="flex flex-col flex-1 p-6">
+    <!-- Header with navigation -->
     <div class="px-6 py-4 bg-white border-b">
         <div class="flex items-center text-sm">
-            <span class="text-gray-500">Dashboard</span>
-            <span class="mx-2 text-gray-400">/</span>
-            <span class="text-gray-700">Programs list</span>
+            <ng-container *transloco="let t">
+                <span class="text-gray-500">{{ t('ProgramList.dashboard') }}</span>
+                <span class="mx-2 text-gray-400">/</span>
+                <span class="text-gray-700">{{ t('ProgramList.programs-list') }}</span>
+            </ng-container>
         </div>
     </div>
 
-    <!-- Contenu principal -->
+    <!-- Main content -->
     <div class="p-6">
-        <!-- Barre de recherche et filtres -->
+        <!-- Search bar and filters -->
         <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
             <div class="flex flex-col md:flex-row gap-4 flex-grow mr-4">
-                <mat-form-field appearance="outline" class="w-full md:w-64">
-                    <input matInput placeholder="Search Programs...">
-                </mat-form-field>
+                <div class="w-full md:w-64 relative">
+                    <ng-container *transloco="let t">
+                        <input type="text" class="w-full border border-gray-300 rounded-md px-4 py-2 pl-10 focus:outline-none focus:ring-2 focus:ring-blue-500" 
+                               placeholder="{{ t('ProgramList.search-programs') }}">
+                        <span class="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400">
+                            <mat-icon>search</mat-icon>
+                        </span>
+                    </ng-container>
+                </div>
 
                 <div class="flex gap-4">
-                    <mat-form-field appearance="outline" class="w-48">
-                        <mat-select placeholder="All Objectives">
-                            <mat-option value="all">All Objectives</mat-option>
-                            <mat-option value="financing">Financing</mat-option>
-                        </mat-select>
-                    </mat-form-field>
+                    <div class="relative">
+                        <ng-container *transloco="let t">
+                            <div class="flex items-center cursor-pointer justify-between bg-white border border-gray-300 rounded-md px-4 py-2 w-48">
+                                <span>{{ t('ProgramList.all-objectives') }}</span>
+                                <mat-icon class="text-gray-400">expand_more</mat-icon>
+                            </div>
+                        </ng-container>
+                    </div>
 
-                    <mat-form-field appearance="outline" class="w-48">
-                        <mat-select placeholder="All Status">
-                            <mat-option value="all">All Status</mat-option>
-                            <mat-option value="not-started">Not Started</mat-option>
-                        </mat-select>
-                    </mat-form-field>
+                    <div class="relative">
+                        <ng-container *transloco="let t">
+                            <div class="flex items-center cursor-pointer justify-between bg-white border border-gray-300 rounded-md px-4 py-2 w-48">
+                                <span>{{ t('ProgramList.all-status') }}</span>
+                                <mat-icon class="text-gray-400">expand_more</mat-icon>
+                            </div>
+                        </ng-container>
+                    </div>
                 </div>
             </div>
 
-            <button mat-flat-button color="primary" 
-                    class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg flex items-center"
+            <button class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md flex items-center"
                     (click)="createProgram()">
                 <mat-icon class="mr-2">add</mat-icon>
-                Create program
+                <ng-container *transloco="let t">
+                    {{ t('ProgramList.create-program') }}
+                </ng-container>
             </button>
         </div>
 
-        <!-- Table des programmes -->
-        <div class="bg-white rounded-lg shadow overflow-hidden">
-            <table mat-table [dataSource]="programs$ | async" class="w-full" *ngIf="(programs$ | async)?.length > 0">
-                <!-- Logo Column -->
-                <ng-container matColumnDef="logo">
-                    <th mat-header-cell *matHeaderCellDef class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"> LOGO </th>
-                    <td mat-cell *matCellDef="let program" class="px-6 py-4 whitespace-nowrap">
-                        <img [src]="program.logoProgram" alt="Logo" class="h-10 w-10">
-                    </td>
-                </ng-container>
+        <!-- Table of programs -->
+        <div class="bg-white rounded-md shadow overflow-hidden">
+            <!-- Skeleton loader during loading -->
+            <div *ngIf="isLoading" class="w-full">
+                <div class="px-6 py-3 bg-light-blue grid grid-cols-7 gap-4 h-[50px]">
+                    <ng-container *transloco="let t">
+                        <div class="h-5 bg-gray-200 rounded animate-pulse"></div>
+                        <div class="h-5 bg-gray-200 rounded animate-pulse"></div>
+                        <div class="h-5 bg-gray-200 rounded animate-pulse"></div>
+                        <div class="h-5 bg-gray-200 rounded animate-pulse"></div>
+                        <div class="h-5 bg-gray-200 rounded animate-pulse"></div>
+                        <div class="h-5 bg-gray-200 rounded animate-pulse"></div>
+                        <div class="h-5 bg-gray-200 rounded animate-pulse"></div>
+                    </ng-container>
+                </div>
+                <div *ngFor="let i of [1,2,3,4,5]" class="border-t border-gray-200 px-6 py-4 grid grid-cols-7 gap-4">
+                    <div class="flex items-center">
+                        <div class="h-10 w-10 bg-gray-200 rounded-full animate-pulse"></div>
+                    </div>
+                    <div class="h-5 bg-gray-200 rounded w-24 animate-pulse"></div>
+                    <div class="h-5 bg-gray-200 rounded w-20 animate-pulse"></div>
+                    <div class="h-5 bg-gray-200 rounded w-32 animate-pulse"></div>
+                    <div class="h-5 bg-gray-200 rounded w-36 animate-pulse"></div>
+                    <div class="h-5 bg-gray-200 rounded w-16 animate-pulse"></div>
+                    <div class="flex justify-end space-x-2">
+                        <div class="h-8 w-8 bg-gray-200 rounded-full animate-pulse"></div>
+                        <div class="h-8 w-8 bg-gray-200 rounded-full animate-pulse"></div>
+                        <div class="h-8 w-8 bg-gray-200 rounded-full animate-pulse"></div>
+                    </div>
+                </div>
+            </div>
 
-                <!-- Code Column -->
-                <ng-container matColumnDef="code">
-                    <th mat-header-cell *matHeaderCellDef class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"> CODE </th>
-                    <td mat-cell *matCellDef="let program" class="px-6 py-4">
-                        <span class="text-green-600">{{program.code}}</span>
-                    </td>
-                </ng-container>
-
-                <!-- Autres colonnes... -->
-                <ng-container matColumnDef="acronym">
-                    <th mat-header-cell *matHeaderCellDef class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"> ACRONYM </th>
-                    <td mat-cell *matCellDef="let program" class="px-6 py-4">{{program.acronym}}</td>
-                </ng-container>
-
-                <ng-container matColumnDef="objective">
-                    <th mat-header-cell *matHeaderCellDef class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"> OBJECTIVE </th>
-                    <td mat-cell *matCellDef="let program" class="px-6 py-4">{{program.aim}}</td>
-                </ng-container>
-
-                <ng-container matColumnDef="coordinator">
-                    <th mat-header-cell *matHeaderCellDef class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"> COORDINATOR </th>
-                    <td mat-cell *matCellDef="let program" class="px-6 py-4">{{program.coordinatorName}}</td>
-                </ng-container>
-
-                <ng-container matColumnDef="participants">
-                    <th mat-header-cell *matHeaderCellDef class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"> PARTICIPANTS </th>
-                    <td mat-cell *matCellDef="let program" class="px-6 py-4">{{program.numberOfParticipants}}</td>
-                </ng-container>
-
-                <ng-container matColumnDef="status">
-                    <th mat-header-cell *matHeaderCellDef class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"> STATUS </th>
-                    <td mat-cell *matCellDef="let program" class="px-6 py-4">
-                        <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">
-                            {{program.status}}
-                        </span>
-                    </td>
-                </ng-container>
-
-                <ng-container matColumnDef="action">
-                    <th mat-header-cell *matHeaderCellDef class="px-6 py-3 bg-gray-50 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"> ACTION </th>
-                    <td mat-cell *matCellDef="let program" class="px-6 py-4">
-                        <div class="flex items-center space-x-2">
-                            <button mat-icon-button color="primary"
-                                (click)="viewParticipants(program._id); $event.stopPropagation()"
-                            >
-                                <mat-icon>visibility</mat-icon>
-                            </button>
-                            <button mat-icon-button color="primary">
-                                <mat-icon>edit</mat-icon>
-                            </button>
-                            <button mat-icon-button color="warn">
-                                <mat-icon>delete</mat-icon>
-                            </button>
-                        </div>
-                    </td>
-                </ng-container>
-
-                <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-                <tr mat-row *matRowDef="let row; columns: displayedColumns;"
-                (click)="viewParticipants(row._id)"
-                class="cursor-pointer hover:bg-gray-50"></tr>
+            <!-- Table with data -->
+            <table class="min-w-full divide-y divide-gray-200" *ngIf="!isLoading && (programs$ | async)?.length > 0">
+                <thead>
+                    <tr class="h-[50px] bg-light-blue">
+                        <ng-container *transloco="let t">
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ t('ProgramList.logo') }}</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ t('ProgramList.acronym') }}</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ t('ProgramList.objective') }}</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ t('ProgramList.coordinator') }}</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ t('ProgramList.participants') }}</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ t('ProgramList.amount') }}</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ t('ProgramList.status') }}</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ t('ProgramList.action') }}</th>
+                        </ng-container>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    <tr *ngFor="let program of programs$ | async" 
+                        class="cursor-pointer hover:bg-gray-50"
+                        (click)="viewParticipants(program._id)">
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <img [src]="program.logoProgram" alt="Logo" class="h-10 w-10 rounded-full">
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="font-medium">{{ program.acronym }}</span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <ng-container *transloco="let t">
+                                <span>{{ t('ProgramList.financing') }}</span>
+                            </ng-container>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            {{ program.coordinatorName }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-center">
+                            {{ program.numberOfParticipants }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            {{ program.amount | currency:'USD':'symbol':'1.0-0' }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <ng-container *transloco="let t">
+                                <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full"
+                                      [ngClass]="{
+                                          'bg-green-100 text-green-800': program.status === 'Open',
+                                          'bg-red-100 text-red-800': program.status === 'Not open',
+                                          'bg-gray-100 text-gray-800': program.status === 'Not Started',
+                                          'bg-yellow-100 text-yellow-800': program.status === 'Identification of the beneficiaries'
+                                      }">
+                                    {{ program.status }}
+                                </span>
+                            </ng-container>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-right">
+                            <div class="flex justify-end space-x-6">
+                                <!-- Icône de l'oeil -->
+                                <button (click)="viewParticipants(program._id); $event.stopPropagation()" 
+                                        class="view-icon">
+                                    <mat-icon class="text-[#359B52]">visibility</mat-icon>
+                                </button>
+                                
+                                <!-- Icône du stylet -->
+                                <button class="edit-icon">
+                                    <mat-icon class="text-[#3A4795]">edit</mat-icon>
+                                </button>
+                                
+                                <!-- Icône de la corbeille -->
+                                <button class="delete-icon">
+                                    <mat-icon class="text-[#F34947]">delete</mat-icon>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
             </table>
+
+            <!-- Message when no program is found -->
+            <div *ngIf="!isLoading && !(programs$ | async)?.length" class="p-8 text-center">
+                <ng-container *transloco="let t">
+                    <p class="text-gray-500">{{ t('ProgramList.no-programs-found') }}</p>
+                </ng-container>
+            </div>
         </div>
+
+            <!-- Pagination (if necessary) -->
+        <div *ngIf="!isLoading && (programs$ | async)?.length > 0" class="flex justify-center mt-4">
+            <button class="px-2 py-1 rounded-full bg-gray-200 text-gray-600 mr-1 hover:bg-gray-300">
+                <mat-icon class="h-4 w-4">keyboard_arrow_left</mat-icon>
+            </button>
+            <button class="px-3 py-1 rounded-full bg-blue-600 text-white mx-1">1</button>
+            <button class="px-3 py-1 rounded-full bg-gray-200 text-gray-600 mx-1 hover:bg-gray-300">2</button>
+            <button class="px-2 py-1 rounded-full bg-gray-200 text-gray-600 ml-1 hover:bg-gray-300">
+                <mat-icon class="h-4 w-4">keyboard_arrow_right</mat-icon>
+            </button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="mt-auto px-6 py-4 text-center text-xs text-gray-500">
+        Xkorin © 2025
     </div>
 </div>

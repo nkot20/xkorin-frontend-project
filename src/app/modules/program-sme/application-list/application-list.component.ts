@@ -11,10 +11,17 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { Observable, BehaviorSubject, combineLatest, map } from 'rxjs';
+import {
+    Observable,
+    BehaviorSubject,
+    combineLatest,
+    map,
+    Subscription,
+} from 'rxjs';
 import { ProgramSmeService } from 'app/core/program-sme/program-sme.service';
 import { Router } from '@angular/router';
 import { Candidature } from 'app/core/program-application/program-application.types';
+import { TabService } from 'app/core/tab/tab.service';
 
 @Component({
     selector: 'app-application-list',
@@ -42,6 +49,8 @@ export class ApplicationListComponent implements OnInit {
     selectedStatus: string = 'All Statuses';
     selectedDate: string = 'All Date';
     searchText: string = '';
+
+    private tabIndicatorSubscription: Subscription;
 
     // Array for skeleton loader
     skeletonArray = Array(3).fill(0);
@@ -72,7 +81,8 @@ export class ApplicationListComponent implements OnInit {
 
     constructor(
         private programSmeService: ProgramSmeService,
-        private router: Router
+        private router: Router,
+        private tabService: TabService
     ) {}
 
     ngOnInit(): void {
@@ -95,6 +105,25 @@ export class ApplicationListComponent implements OnInit {
 
         // Load data
         this.loadCandidatures();
+
+        // Hide tab indicator when component is loaded
+        this.tabIndicatorSubscription = this.tabService.tabIndicator$.subscribe(
+            (indicator) => {
+                if (indicator) {
+                    // Hide indicator after component is displayed
+                    setTimeout(() => {
+                        this.tabService.hideTabIndicator();
+                    }, 1000);
+                }
+            }
+        );
+    }
+
+    ngOnDestroy(): void {
+        // Clean up subscription
+        if (this.tabIndicatorSubscription) {
+            this.tabIndicatorSubscription.unsubscribe();
+        }
     }
 
     loadCandidatures(): void {
@@ -178,6 +207,7 @@ export class ApplicationListComponent implements OnInit {
     }
 
     viewDetails(applicationId: string): void {
+        this.tabService.setActiveTab('my-candidatures');
         this.router.navigate(['application/detail', applicationId]);
     }
 

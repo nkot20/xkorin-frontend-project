@@ -148,8 +148,8 @@ export class ProgramService {
         return this._httpClient.patch<any>(environment.api + this.pathProgram + '/archived/' + id, null);
     }
 
-    getProgramDetails(id): Observable<Program> {
-        return this._httpClient.get<Program>(environment.api + this.pathProgram + '/details/' + id).pipe(
+    getProgramDetails(programId: String): Observable<Program> {
+        return this._httpClient.get<Program>(environment.api + this.pathProgram + '/details/' + programId).pipe(
             tap((response: any) => {
                 this._program.next(response);
             }),

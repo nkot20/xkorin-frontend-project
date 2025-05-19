@@ -105,7 +105,6 @@ export class UserComponent implements OnInit, OnDestroy
     }
 
 
-
     dashboard(): void
     {
         this._router.navigate(['dashboards/sme']);

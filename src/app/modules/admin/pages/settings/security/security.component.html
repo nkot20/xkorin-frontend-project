@@ -1,7 +1,7 @@
 <div class="w-full max-w-3xl">
 
     <!-- Form -->
-    <form [formGroup]="securityForm">
+    <form [formGroup]="securityForm" (ngSubmit)="resetPassword()">
 
         <!-- Section -->
         <div class="w-full">
@@ -20,7 +20,7 @@
                         [svgIcon]="'heroicons_solid:key'"
                         matPrefix></mat-icon>
                     <input
-                        [formControlName]="'currentPassword'"
+                        [formControlName]="'oldPassword'"
                         type="password"
                         matInput>
                 </mat-form-field>
@@ -103,7 +103,10 @@
                 class="ml-4"
                 mat-flat-button
                 type="button"
-                [color]="'primary'">Save
+                [color]="'primary'"
+                [disabled]="securityForm.invalid"
+                type="submit"
+                >Save
             </button>
         </div>
     </form>

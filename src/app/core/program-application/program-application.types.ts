@@ -3,7 +3,7 @@
 import { Phase } from '../phase/phase.types';
 import { Step } from '../step/step.types';
 import { ProgramProject, Project } from '../projects/project.types';
-import { Program } from '../program-sme/program-sme.types';
+import { Program, ProgramDetails } from '../program-sme/program-sme.types';
 
 // apllication form data
 export interface ApplicationPayload {
@@ -37,5 +37,35 @@ export interface ApplicationState {
     candidatures: Candidature[];
     loading: boolean;
     error: string | null;
+
     // program applied detail
+    candidatureDetail: CandidatureDetail | null;
+    detailLoading: boolean;
+    detailError: string | null;
+}
+
+export interface CandidatureDetail {
+    programProject: ProgramProject;
+    program: Program;
+    project: Project;
+    phases: ProgramPhase[];
+    candidature: Candidature;
+    programDetail: ProgramDetails;
+}
+
+// because the back dont want to understand that return structure must be respect model!!!!!!!!!!!!!!!!!!
+export interface ProgramPhase {
+    phaseId: string;
+    phaseName: string;
+    phaseOrder: number;
+    status: string;
+    steps: ProgramStep[];
+    isCurrentPhase: boolean;
+}
+
+export interface ProgramStep {
+    stepId: string;
+    stepName: string;
+    status: string;
+    isCurrentStep: boolean;
 }

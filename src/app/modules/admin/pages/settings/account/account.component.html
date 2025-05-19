@@ -5,10 +5,17 @@
         <!-- User Information -->
         <div class="w-full mt-8">
             <div class="text-xl">Personal Information</div>
+    <form [formGroup]="accountForm"  (ngSubmit)="onSubmit()">
+
+        <!-- User Information -->
+        <div class="w-full mt-8">
+            <div class="text-xl">Personal Information</div>
             <div class="text-secondary">
+                Communication details in case we want to connect with you. These will be kept private.
                 Communication details in case we want to connect with you. These will be kept private.
             </div>
         </div>
+        <div class="grid sm:grid-cols-4 gap-6 w-full mt-8" formGroupName="user">
         <div class="grid sm:grid-cols-4 gap-6 w-full mt-8" formGroupName="user">
             <!-- Name -->
             <div class="sm:col-span-4">
@@ -16,12 +23,18 @@
                     <mat-label>Name</mat-label>
                     <mat-icon class="icon-size-5" [svgIcon]="'heroicons_solid:user'" matPrefix></mat-icon>
                     <input formControlName="name" placeholder="Name" [value]="accountForm.get('user.name')?.value" matInput />
+                    <mat-icon class="icon-size-5" [svgIcon]="'heroicons_solid:user'" matPrefix></mat-icon>
+                    <input formControlName="name" placeholder="Name" [value]="accountForm.get('user.name')?.value" matInput />
                 </mat-form-field>
             </div>
 
             <!-- Email -->
+            <!-- Email -->
             <div class="sm:col-span-4">
                 <mat-form-field class="w-full" [subscriptSizing]="'dynamic'">
+                    <mat-label>Email</mat-label>
+                    <mat-icon class="icon-size-5" [svgIcon]="'heroicons_solid:envelope'" matPrefix></mat-icon>
+                    <input formControlName="email" [value]="accountForm.get('user.email')?.value" matInput />
                     <mat-label>Email</mat-label>
                     <mat-icon class="icon-size-5" [svgIcon]="'heroicons_solid:envelope'" matPrefix></mat-icon>
                     <input formControlName="email" [value]="accountForm.get('user.email')?.value" matInput />
@@ -32,10 +45,16 @@
         <!-- Additional Information -->
         <div class="w-full mt-8">
             <div class="text-xl">Additionnal  Information</div>
+        <!-- Additional Information -->
+        <div class="w-full mt-8">
+            <div class="text-xl">Additionnal  Information</div>
             <div class="text-secondary">
+                Communication details in case we want to connect with you. These will be kept private.
                 Communication details in case we want to connect with you. These will be kept private.
             </div>
         </div>
+
+        <div class="grid sm:grid-cols-4 gap-6 w-full mt-8" formGroupName="usager">
 
         <div class="grid sm:grid-cols-4 gap-6 w-full mt-8" formGroupName="usager">
             <!-- Phone -->
@@ -44,12 +63,22 @@
                     <mat-label>Phone</mat-label>
                     <mat-icon class="icon-size-5" [svgIcon]="'heroicons_solid:phone'" matPrefix></mat-icon>
                     <input formControlName="mobile_no" matInput />
+                    <mat-icon class="icon-size-5" [svgIcon]="'heroicons_solid:phone'" matPrefix></mat-icon>
+                    <input formControlName="mobile_no" matInput />
                 </mat-form-field>
             </div>
 
             <!-- Education Level -->
+
+            <!-- Education Level -->
             <div class="sm:col-span-2">
                 <mat-form-field class="w-full" [subscriptSizing]="'dynamic'">
+                    <mat-label>Education level</mat-label>
+                    <mat-icon class="icon-size-5" [svgIcon]="'heroicons_solid:academic-cap'" matPrefix></mat-icon>
+                    <mat-select formControlName="level_of_education">
+                        <mat-option *ngFor="let level of schoolLevel" [value]="level">
+                            {{ level }}
+                        </mat-option>
                     <mat-label>Education level</mat-label>
                     <mat-icon class="icon-size-5" [svgIcon]="'heroicons_solid:academic-cap'" matPrefix></mat-icon>
                     <mat-select formControlName="level_of_education">
@@ -61,9 +90,16 @@
             </div>
 
             <!-- Matrimonial Status -->
+
+            <!-- Matrimonial Status -->
             <div class="sm:col-span-2">
                 <mat-form-field class="w-full" [subscriptSizing]="'dynamic'">
                     <mat-label>Matrimonial status</mat-label>
+                    <mat-icon class="icon-size-5" [svgIcon]="'heroicons_solid:heart'" matPrefix></mat-icon>
+                    <mat-select formControlName="matrimonial_status">
+                        <mat-option value="Single">Single</mat-option>
+                        <mat-option value="Married">Married</mat-option>
+                        <mat-option value="Others">Others</mat-option>
                     <mat-icon class="icon-size-5" [svgIcon]="'heroicons_solid:heart'" matPrefix></mat-icon>
                     <mat-select formControlName="matrimonial_status">
                         <mat-option value="Single">Single</mat-option>
@@ -76,8 +112,18 @@
             <!-- Hidden fields -->
             <input type="hidden" formControlName="_id">
             <input type="hidden" formControlName="profil_id">
+
+            <!-- Hidden fields -->
+            <input type="hidden" formControlName="_id">
+            <input type="hidden" formControlName="profil_id">
         </div>
 
+
+                <!-- Company Information -->
+                <div class="w-full mt-8">
+                    <div class="text-xl">Company Information</div>
+                    <div class="text-secondary">
+                        These informations concern your company
 
                 <!-- Company Information -->
                 <div class="w-full mt-8">
@@ -112,10 +158,38 @@
                         </mat-form-field>
                     </div>
                 </div>
+                <div class="grid sm:grid-cols-4 gap-6 w-full mt-8" formGroupName="company">
+                    <!-- Company Name -->
+                    <div class="sm:col-span-2">
+                        <mat-form-field class="w-full" [subscriptSizing]="'dynamic'">
+                            <mat-label>Company</mat-label>
+                            <mat-icon class="icon-size-5" [svgIcon]="'heroicons_solid:building-office-2'" matPrefix></mat-icon>
+                            <input formControlName="name" matInput readonly />
+                        </mat-form-field>
+                    </div>
+        
+                    <!-- Logo Upload -->
+                    <div class="sm:col-span-2">
+                        <mat-label>Company logo</mat-label>
+                        <button type="button" mat-raised-button (click)="fileInput.click()">Choose File</button>
+                        <input hidden (change)="onFileSelected($event)" #fileInput type="file">
+                        <span class="file-name">{{selectedFile?.name}}</span>
+                    </div>
+        
+                    <!-- Signature -->
+                    <div class="sm:col-span-2">
+                        <mat-form-field class="w-full" [subscriptSizing]="'dynamic'">
+                            <mat-label>Signature</mat-label>
+                            <input formControlName="signature" matInput readonly />
+                        </mat-form-field>
+                    </div>
+                </div>
 
         <!-- Actions -->
         <div class="flex items-center justify-end mt-10">
+        <div class="flex items-center justify-end mt-10">
             <button mat-stroked-button type="button">Cancel</button>
+            <button class="ml-4" mat-flat-button type="submit" [color]="'primary'" [disabled]="!accountForm.valid">
             <button class="ml-4" mat-flat-button type="submit" [color]="'primary'" [disabled]="!accountForm.valid">
                 Save
             </button>

@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { CreateProjectComponent } from 'app/modules/project/create-project/create-project.component';
-import { Observable, BehaviorSubject } from 'rxjs';
+import { Observable, BehaviorSubject, catchError, tap, throwError } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'environments/environment';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
@@ -15,13 +15,66 @@ export class ProjetsService {
     private readonly _loading = new BehaviorSubject<boolean>(false);
     private readonly _error = new BehaviorSubject<string | null>(null);
 
+    // tab project detail state
+    // project
+    private readonly _projectDetails = new BehaviorSubject<any>(null);
+    private readonly _projectPrograms = new BehaviorSubject<any[]>([]);
+    private readonly _projectLoading = new BehaviorSubject<boolean>(false);
+    // program
+    private readonly _programsLoading = new BehaviorSubject<boolean>(false);
+    private readonly _projectError = new BehaviorSubject<string | null>(null);
+    private readonly _programsError = new BehaviorSubject<string | null>(null);
+    // assessment
+    private readonly _projectAssessment = new BehaviorSubject<any>(null);
+    private readonly _assessmentLoading = new BehaviorSubject<boolean>(false);
+    private readonly _assessmentError = new BehaviorSubject<string | null>(
+        null
+    );
+
     // Data versioning to track changes
     private dataVersion: string = '';
     private lastDataFetch: number = 0;
 
     constructor(private dialog: MatDialog, private http: HttpClient) {}
+    // tab getters
+    get projectDetails$(): Observable<any> {
+        return this._projectDetails.asObservable();
+    }
 
-    // Getters for observables
+    get projectPrograms$(): Observable<any[]> {
+        return this._projectPrograms.asObservable();
+    }
+
+    get projectLoading$(): Observable<boolean> {
+        return this._projectLoading.asObservable();
+    }
+
+    get programsLoading$(): Observable<boolean> {
+        return this._programsLoading.asObservable();
+    }
+
+    get projectError$(): Observable<string | null> {
+        return this._projectError.asObservable();
+    }
+
+    get programsError$(): Observable<string | null> {
+        return this._programsError.asObservable();
+    }
+
+    // getter for project assessment
+    get projectAssessment$(): Observable<any> {
+        return this._projectAssessment.asObservable();
+    }
+
+    get assessmentLoading$(): Observable<boolean> {
+        return this._assessmentLoading.asObservable();
+    }
+
+    get assessmentError$(): Observable<string | null> {
+        return this._assessmentError.asObservable();
+    }
+
+    // Getters for projects list observables
     get projects$(): Observable<any[]> {
         return this._projects.asObservable();
     }
@@ -63,7 +116,7 @@ export class ProjetsService {
     }
 
     /**
-     * Fetch usager projects
+     * Fetch user projects
      */
     getUserProjects(usagerId: string): void {
         this._loading.next(true);
@@ -82,9 +135,17 @@ export class ProjetsService {
                 },
                 error: (error) => {
                     this._loading.next(false);
-                    console.error('Erreur:', error);
                 },
             });
+    }
+
+    /**
+     * Retrieves the list of user projects
+     * @param usagerId User ID
+     * @returns Observable containing the list of projects
+     */
+    getUserProjectsList(usagerId: string): Observable<any[]> {
+        return this.http.get<any[]>(`${this.apiUrl}project/usager/${usagerId}`);
     }
 
     /**
@@ -102,7 +163,6 @@ export class ProjetsService {
 
             return `${dataLength}-${Date.now()}`;
         } catch (e) {
-            console.error('Error generating version hash', e);
             return Date.now().toString(); // Fallback
         }
     }
@@ -111,9 +171,24 @@ export class ProjetsService {
      * Fetch programs associated with a project
      */
     getProjectPrograms(usagerId: string, projectId: string): Observable<any> {
-        return this.http.get(
-            `${this.apiUrl}program-project/usagers/${usagerId}/programs?projectId=${projectId}`
-        );
+        this._programsLoading.next(true);
+        this._programsError.next(null);
+
+        return this.http
+            .get(
+                `${this.apiUrl}program-project/usagers/${usagerId}/programs?projectId=${projectId}`
+            )
+            .pipe(
+                tap((programs: any[]) => {
+                    this._projectPrograms.next(programs);
+                    this._programsLoading.next(false);
+                }),
+                catchError((error) => {
+                    this._programsLoading.next(false);
+                    this._programsError.next('Failed to load project programs');
+                    return throwError(() => error);
+                })
+            );
     }
 
     /**
@@ -224,7 +299,55 @@ export class ProjetsService {
      * @returns An Observable containing the project data
      */
     getProjectById(projectId: string): Observable<any> {
+        this._projectLoading.next(true);
+        this._projectError.next(null);
+
         const url = `${this.apiUrl}project/${projectId}`;
-        return this.http.get(url);
+        return this.http.get(url).pipe(
+            tap((project) => {
+                this._projectDetails.next(project);
+                this._projectLoading.next(false);
+            }),
+            catchError((error) => {
+                this._projectLoading.next(false);
+                this._projectError.next('Failed to load project details');
+
+                return throwError(() => error);
+            })
+        );
+    }
+
+    /**
+     * Retrieves the assessment data for a project
+     * @param projectId The ID of the project to retrieve assessment for
+     * @returns An Observable containing the assessment data
+     */
+    getProjectAssessment(projectId: string): Observable<any> {
+        this._assessmentLoading.next(true);
+        this._assessmentError.next(null);
+
+        const url = `${this.apiUrl}project/${projectId}/details/assessment`;
+        return this.http.get(url).pipe(
+            tap((assessment) => {
+                this._projectAssessment.next(assessment);
+                this._assessmentLoading.next(false);
+            }),
+            catchError((error) => {
+                this._assessmentLoading.next(false);
+                this._assessmentError.next('Failed to load project assessment');
+
+                return throwError(() => error);
+            })
+        );
+    }
+
+    // clear project details
+    clearProjectDetails(): void {
+        this._projectDetails.next(null);
+        this._projectPrograms.next([]);
+        this._projectAssessment.next(null);
+        this._projectError.next(null);
+        this._programsError.next(null);
+        this._assessmentError.next(null);
     }
 }

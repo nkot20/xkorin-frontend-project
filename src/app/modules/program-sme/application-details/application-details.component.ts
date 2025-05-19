@@ -10,7 +10,8 @@ import { MatChipsModule } from '@angular/material/chips';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { ProgramSmeService } from 'app/core/program-sme/program-sme.service';
-import { ApplicationDetails } from 'app/core/program-sme/program-sme.types';
+import { CandidatureDetail } from 'app/core/program-application/program-application.types';
+import { TabService } from 'app/core/tab/tab.service';
 
 @Component({
     selector: 'app-application-details',
@@ -31,7 +32,7 @@ import { ApplicationDetails } from 'app/core/program-sme/program-sme.types';
 })
 export class ApplicationDetailsComponent implements OnInit, OnDestroy {
     applicationId: string | null = null;
-    applicationDetails: ApplicationDetails | null = null;
+    candidatureDetail: CandidatureDetail | null = null;
     loading = true;
     error: string | null = null;
 
@@ -40,7 +41,9 @@ export class ApplicationDetailsComponent implements OnInit, OnDestroy {
     constructor(
         private route: ActivatedRoute,
         private router: Router,
-        private programSmeService: ProgramSmeService
+        private programSmeService: ProgramSmeService,
+
+        private tabService: TabService
     ) {}
 
     ngOnInit(): void {
@@ -51,17 +54,20 @@ export class ApplicationDetailsComponent implements OnInit, OnDestroy {
             this.error = 'Application ID not found';
             this.loading = false;
         }
-        // Subscribe to state changes from the service
+
+        // Subscribe to candidature state changes from the service
         this.subscription.add(
-            this.programSmeService.programState$.subscribe((state) => {
-                if (state.applicationResponse) {
-                    this.applicationDetails = state.applicationResponse;
-                    this.loading = false;
-                    this.error = null;
+            this.programSmeService.candidatureState$.subscribe((state) => {
+                if (state.candidatureDetail) {
+                    this.candidatureDetail = state.candidatureDetail;
+                } else {
+                    this.candidatureDetail = null;
                 }
-                if (state.applicationError) {
-                    this.error = state.applicationError;
-                    this.loading = false;
+
+                this.loading = state.detailLoading;
+
+                if (state.detailError) {
+                    this.error = state.detailError;
                 }
             })
         );
@@ -72,21 +78,31 @@ export class ApplicationDetailsComponent implements OnInit, OnDestroy {
     }
 
     loadApplicationDetails(id: string): void {
-        // this.loading = true;
-        this.programSmeService.getApplicationDetails(id);
+        this.programSmeService.getCandidatureDetails(id);
     }
 
     goBack(): void {
+        // Indicate that you want to return to the "My Applications" tab
+        this.tabService.setActiveTab('my-candidatures');
+        this.tabService.showTabIndicator();
         this.router.navigate(['program/list']);
     }
 
-    downloadDocument(documentName: string): void {
-        // This would be implemented when backend is available
-        // Eventually this will call a service method
-    }
+    viewApplication(id: string): void {}
 
-    viewDocument(documentName: string): void {
-        // This would be implemented when backend is available
-        // Eventually this will call a service method or navigate to a document viewer
+    viewProjectdetail() {}
+
+    // Helper method to get document status display
+    getStatusClass(status: string): string {
+        switch (status?.toLowerCase()) {
+            case 'approved':
+                return 'status-approved';
+            case 'rejected':
+                return 'status-rejected';
+            case 'pending':
+                return 'status-pending';
+            default:
+                return 'status-default';
+        }
     }
 }
