@@ -1,0 +1,253 @@
+<div class="flex flex-col min-h-screen w-full p-4 md:p-6">
+    <!-- Header -->
+    <div class="">
+        <div class="flex items-center">
+            <button mat-icon-button (click)="goBack()">
+                <mat-icon class="text-gray-600">arrow_back</mat-icon>
+            </button>
+            <div class="ml-4 flex-1">
+                <h1 class="text-2xl font-normal text-gray-900 mb-1">
+                    Define your needs for {{ programData.title }}
+                </h1>
+                <p class="text-sm text-gray-600">
+                    {{ programData.description }}
+                </p>
+            </div>
+            <div class="ml-auto">
+                <mat-icon class="text-blue-600 text-xl cursor-pointer"
+                    >help_outline</mat-icon
+                >
+            </div>
+        </div>
+    </div>
+    <!-- content -->
+    <div class="flex-1 p-4 md:p-6">
+        <div class="max-w-6xl mx-auto h-full">
+            <div class="bg-white rounded-lg shadow p-8 h-full overflow-auto">
+                <!-- How does it work section -->
+                <div class="px-8 py-6" *ngIf="showHowItWorks">
+                    <div
+                        class="bg-blue-50 border-l-4 border-blue-400 px-4 py-4 relative"
+                    >
+                        <button
+                            mat-icon-button
+                            class="absolute top-1 right-1 text-gray-400 hover:text-gray-600"
+                            (click)="closeHowItWorks()"
+                        >
+                            <mat-icon class="text-lg">close</mat-icon>
+                        </button>
+                        <h3 class="font-medium text-blue-900 mb-3 text-base">
+                            How does it work?
+                        </h3>
+                        <p class="text-sm text-blue-800 mb-3 leading-5">
+                            For each footprint, select the criteria that match
+                            your needs by clicking "Add need." You can then
+                            detail each identified need. If this criterion isn't
+                            necessary for you, click "No need."
+                        </p>
+                        <p class="text-sm text-blue-800 leading-5">
+                            Browse through the footprints one by one and feel
+                            free to go back to modify your choices.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Imprints Selection -->
+                <div class="px-8 mb-8">
+                    <div class="flex gap-6">
+                        <div
+                            *ngFor="
+                                let imprint of programData.imprints;
+                                let i = index
+                            "
+                            class="relative"
+                        >
+                            <div
+                                [class]="getImprintCardClass(imprint)"
+                                class="px-6 py-4 rounded-lg min-w-44 text-center"
+                                (click)="selectImprint(i)"
+                            >
+                                <div class="mb-3">
+                                    <div
+                                        class="w-12 h-12 mx-auto rounded-full flex items-center justify-center transition-all duration-300"
+                                        [class]="getImprintIconClass(imprint)"
+                                    >
+                                        <mat-icon class="text-2xl"
+                                            >cloud_queue</mat-icon
+                                        >
+                                    </div>
+                                </div>
+                                <h3 class="text-sm font-medium text-gray-900">
+                                    {{ imprint.name }}
+                                </h3>
+
+                                <!-- Status indicator -->
+                                <div
+                                    *ngIf="imprint.status === 'completed'"
+                                    class="absolute -top-2 -right-2 w-6 h-6 bg-green-500 rounded-full flex items-center justify-center"
+                                >
+                                    <mat-icon class="text-white text-sm"
+                                        >check</mat-icon
+                                    >
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Elements of the selected imprint Card -->
+                <div class="px-8 pb-8" *ngIf="selectedImprint">
+                    <div
+                        class="bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow-md transition-shadow duration-200 p-8"
+                    >
+                        <h2 class="text-lg font-normal text-gray-900 mb-8">
+                            Elements of the
+                            {{ selectedImprint.name.toLowerCase() }}
+                        </h2>
+
+                        <!-- Dimensions -->
+                        <div class="space-y-8">
+                            <div
+                                *ngFor="
+                                    let dimension of selectedImprint.dimensions
+                                "
+                            >
+                                <h3
+                                    class="text-base font-medium text-blue-600 mb-6"
+                                >
+                                    {{ dimension.name }}
+                                </h3>
+
+                                <!-- Variables Grid -->
+                                <div class="flex gap-6 mb-8">
+                                    <div
+                                        *ngFor="
+                                            let variable of dimension.variables
+                                        "
+                                        [class]="getVariableCardClass(variable)"
+                                        class="flex-1 p-4 rounded-lg border transition-all duration-200 relative"
+                                    >
+                                        <!-- Status indicator dot -->
+                                        <div
+                                            class="absolute top-3 left-3 w-2 h-2 rounded-full"
+                                            [class]="
+                                                getStatusIndicatorClass(
+                                                    variable.status
+                                                )
+                                            "
+                                        ></div>
+
+                                        <!-- Status text -->
+                                        <div
+                                            class="absolute top-3 right-3 text-xs font-medium"
+                                            [class]="
+                                                getStatusTextClass(
+                                                    variable.status
+                                                )
+                                            "
+                                        >
+                                            {{ getStatusText(variable.status) }}
+                                        </div>
+
+                                        <div class="mb-4 pl-6 pr-16">
+                                            <h4
+                                                class="text-sm font-medium text-gray-900 leading-5"
+                                            >
+                                                {{ variable.name }}
+                                            </h4>
+                                        </div>
+
+                                        <div class="flex gap-2">
+                                            <!-- First button (No need / Remove) -->
+                                            <button
+                                                mat-button
+                                                class="flex-1 text-xs font-medium px-3 py-1.5 rounded border min-h-8"
+                                                [class]="
+                                                    getFirstButtonClass(
+                                                        variable
+                                                    )
+                                                "
+                                                (click)="
+                                                    updateVariableStatus(
+                                                        variable,
+                                                        variable.status ===
+                                                            'added'
+                                                            ? 'no-choice'
+                                                            : 'not-added'
+                                                    )
+                                                "
+                                            >
+                                                {{
+                                                    getFirstButtonText(variable)
+                                                }}
+                                            </button>
+
+                                            <!-- Second button (Add need / Modify need) -->
+                                            <button
+                                                mat-button
+                                                class="flex-1 text-xs font-medium px-3 py-1.5 rounded min-h-8"
+                                                [class]="
+                                                    getSecondButtonClass(
+                                                        variable
+                                                    )
+                                                "
+                                                (click)="
+                                                    updateVariableStatus(
+                                                        variable,
+                                                        'added'
+                                                    )
+                                                "
+                                            >
+                                                {{
+                                                    getSecondButtonText(
+                                                        variable
+                                                    )
+                                                }}
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Navigation Buttons -->
+                    <div class="flex justify-between items-center pt-6">
+                        <button
+                            mat-button
+                            class="px-6 py-2 text-sm font-medium text-gray-700 border border-gray-300 rounded hover:bg-gray-50"
+                            [disabled]="selectedImprintIndex === 0"
+                            (click)="previousStep()"
+                        >
+                            Previous
+                        </button>
+                        <button
+                            mat-button
+                            class="px-6 py-2 text-sm font-medium text-white bg-green-600 rounded hover:bg-green-700"
+                            [disabled]="
+                                selectedImprintIndex ===
+                                programData.imprints.length - 1
+                            "
+                            (click)="nextStep()"
+                        >
+                            Next
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Save Button -->
+                <div class="fixed bottom-6 right-6">
+                    <button
+                        mat-fab
+                        extended
+                        class="bg-green-600 text-white hover:bg-green-700 shadow-lg"
+                        (click)="saveNeeds()"
+                    >
+                        <mat-icon class="mr-2">save</mat-icon>
+                        Save my needs
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

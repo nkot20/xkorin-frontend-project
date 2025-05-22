@@ -236,6 +236,14 @@ export const appRoutes: Route[] = [
                                 'app/modules/program-sme/program-detail/program-detail.routes'
                             ),
                     },
+                    // to delete after
+                    {
+                        path: 'needs',
+                        loadChildren: () =>
+                            import(
+                                'app/modules/candidate-needs/candidate-needs-selection/candidate-needs-selection.routes'
+                            ),
+                    },
                 ],
             },
 
