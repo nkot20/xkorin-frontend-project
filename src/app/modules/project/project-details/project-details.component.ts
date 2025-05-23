@@ -78,6 +78,8 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
             if (this.projectId) {
                 // Load initial tab data (General Information)
                 this.loadTabData(0);
+                // load header data
+                this.loadHeaderData();
             }
         });
 
@@ -87,6 +89,17 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
     ngOnDestroy(): void {
         this.subscriptions.forEach((sub) => sub.unsubscribe());
         this.projectService.clearProjectDetails();
+    }
+
+    /**
+     *  Load essential data for header display
+     */
+    private loadHeaderData(): void {
+        // for titles
+        this.loadProjectDetails();
+
+        // for status
+        this.loadProjectAssessment();
     }
 
     /**
@@ -210,9 +223,14 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
     }
 
     getStatusClass(status: string): string {
-        return status?.toLowerCase() === 'completed'
-            ? 'bg-green-100 text-green-800'
-            : 'bg-orange-100 text-orange-800';
+        switch (status?.toLowerCase()) {
+            case 'completed':
+                return 'bg-green-100 text-green-800';
+            case 'in_progress':
+                return 'bg-orange-100 text-orange-400';
+            default:
+                return 'bg-gray-100 text-gray-500';
+        }
     }
 
     formatDate(dateString: string): string {
@@ -429,5 +447,91 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
             });
 
         this.chartData = chartData;
+    }
+
+    /**
+     *  Get button configuration based on assessment status
+     */
+    getHeaderButtons(): {
+        show: boolean;
+        buttons: Array<{
+            label: string;
+            action: string;
+            type: 'primary' | 'secondary';
+        }>;
+    } {
+        let buttons: Array<{
+            label: string;
+            action: string;
+            type: 'primary' | 'secondary';
+        }> = [];
+
+        // always show button "Modify project"
+        buttons.push({
+            label: 'Modify project',
+            action: 'modify',
+            type: 'secondary',
+        });
+
+        this.projectAssessment$.subscribe((assessment) => {
+            if (assessment) {
+                switch (assessment.examStatus) {
+                    case 'todo':
+                        buttons.push({
+                            label: 'Make an assessment',
+                            action: 'start',
+                            type: 'primary',
+                        });
+                        break;
+                    case 'in_progress':
+                        buttons.push({
+                            label: 'Continue assessment',
+                            action: 'continue',
+                            type: 'primary',
+                        });
+                        break;
+                    case 'completed':
+                        buttons.push({
+                            label: 'Renew index',
+                            action: 'renew',
+                            type: 'primary',
+                        });
+                        break;
+                }
+            } else {
+                // dafault
+                buttons.push({
+                    label: 'Renew index',
+                    action: 'renew',
+                    type: 'primary',
+                });
+            }
+        });
+
+        return { show: true, buttons };
+    }
+
+    /**
+     *  Handle header button clicks
+     */
+    handleHeaderButtonClick(action: string, assessment?: any): void {
+        switch (action) {
+            case 'modify':
+                this.modifyProject();
+                break;
+            case 'start':
+                if (assessment?.index?.examId) {
+                    this.startAssessment(assessment.index.examId);
+                }
+                break;
+            case 'continue':
+                if (assessment?.index?.examId) {
+                    this.continueAssessment(assessment.index.examId);
+                }
+                break;
+            case 'renew':
+                this.renewIndex();
+                break;
+        }
     }
 }
