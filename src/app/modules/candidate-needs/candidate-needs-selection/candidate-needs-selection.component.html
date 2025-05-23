@@ -1,51 +1,54 @@
-<div class="flex flex-col min-h-screen w-full p-4 md:p-6">
+<div class="flex flex-col min-h-screen w-full p-1 md:p-2">
     <!-- Header -->
-    <div class="">
-        <div class="flex items-center">
-            <button mat-icon-button (click)="goBack()">
-                <mat-icon class="text-gray-600">arrow_back</mat-icon>
-            </button>
-            <div class="ml-4 flex-1">
-                <h1 class="text-2xl font-normal text-gray-900 mb-1">
-                    Define your needs for {{ programData.title }}
-                </h1>
-                <p class="text-sm text-gray-600">
-                    {{ programData.description }}
-                </p>
-            </div>
-            <div class="ml-auto">
-                <mat-icon class="text-blue-600 text-xl cursor-pointer"
-                    >help_outline</mat-icon
-                >
-            </div>
-        </div>
+    <div class="flex items-center px-4 md:px-6">
+        <button mat-icon-button (click)="goBack()">
+            <mat-icon class="text-gray-600">arrow_back</mat-icon>
+        </button>
     </div>
+
     <!-- content -->
-    <div class="flex-1 p-4 md:p-6">
-        <div class="max-w-6xl mx-auto h-full">
+    <div class="flex-1 p-3 md:p-6">
+        <div class="mx-auto h-full">
             <div class="bg-white rounded-lg shadow p-8 h-full overflow-auto">
+                <!-- title and description -->
+                <div class="flex items-center">
+                    <div class="flex-1">
+                        <h1 class="text-3xl font-semibold text-blue-900 mb-1">
+                            Define your needs for {{ programData.title }}
+                        </h1>
+                        <p class="text-sm text-gray-600">
+                            {{ programData.description }}
+                        </p>
+                    </div>
+                    <div class="ml-auto mt-0">
+                        <mat-icon class="text-blue-600 text-3xl cursor-pointer"
+                            >help_outline</mat-icon
+                        >
+                    </div>
+                </div>
+
                 <!-- How does it work section -->
-                <div class="px-8 py-6" *ngIf="showHowItWorks">
+                <div class="py-2 mt-4" *ngIf="showHowItWorks">
                     <div
-                        class="bg-blue-50 border-l-4 border-blue-400 px-4 py-4 relative"
+                        class="bg-blue-50 rounded-lg border-l-4 border-blue-400 px-4 py-4 relative"
                     >
                         <button
                             mat-icon-button
-                            class="absolute top-1 right-1 text-gray-400 hover:text-gray-600"
+                            class="absolute top-1 right-1 text-red-400 hover:text-red-600"
                             (click)="closeHowItWorks()"
                         >
                             <mat-icon class="text-lg">close</mat-icon>
                         </button>
-                        <h3 class="font-medium text-blue-900 mb-3 text-base">
+                        <h3 class="font-semibold text-blue-900 mb-3 text-base">
                             How does it work?
                         </h3>
-                        <p class="text-sm text-blue-800 mb-3 leading-5">
+                        <p class="text-sm text-gray-500 mb-3 leading-5">
                             For each footprint, select the criteria that match
                             your needs by clicking "Add need." You can then
                             detail each identified need. If this criterion isn't
                             necessary for you, click "No need."
                         </p>
-                        <p class="text-sm text-blue-800 leading-5">
+                        <p class="text-sm text-gray-500 leading-5">
                             Browse through the footprints one by one and feel
                             free to go back to modify your choices.
                         </p>
@@ -53,7 +56,7 @@
                 </div>
 
                 <!-- Imprints Selection -->
-                <div class="px-8 mb-8">
+                <div class="mb-8 mt-8">
                     <div class="flex gap-6">
                         <div
                             *ngFor="
@@ -77,7 +80,9 @@
                                         >
                                     </div>
                                 </div>
-                                <h3 class="text-sm font-medium text-gray-900">
+                                <h3
+                                    class="text-lg font-medium text-xkorin-blue"
+                                >
                                     {{ imprint.name }}
                                 </h3>
 
@@ -96,30 +101,30 @@
                 </div>
 
                 <!-- Elements of the selected imprint Card -->
-                <div class="px-8 pb-8" *ngIf="selectedImprint">
+                <div class="pb-8" *ngIf="selectedImprint">
                     <div
-                        class="bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow-md transition-shadow duration-200 p-8"
+                        class="bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow-md transition-shadow duration-200 px-6 py-5"
                     >
-                        <h2 class="text-lg font-normal text-gray-900 mb-8">
+                        <h2 class="text-lg font-medium text-gray-900 mb-8">
                             Elements of the
                             {{ selectedImprint.name.toLowerCase() }}
                         </h2>
 
                         <!-- Dimensions -->
-                        <div class="space-y-8">
+                        <div class="space-y-4">
                             <div
                                 *ngFor="
                                     let dimension of selectedImprint.dimensions
                                 "
                             >
                                 <h3
-                                    class="text-base font-medium text-blue-600 mb-6"
+                                    class="text-base font-medium text-xkorin-blue mb-4"
                                 >
                                     {{ dimension.name }}
                                 </h3>
 
                                 <!-- Variables Grid -->
-                                <div class="flex gap-6 mb-8">
+                                <div class="flex gap-4 mb-4">
                                     <div
                                         *ngFor="
                                             let variable of dimension.variables
@@ -149,9 +154,9 @@
                                             {{ getStatusText(variable.status) }}
                                         </div>
 
-                                        <div class="mb-4 pl-6 pr-16">
+                                        <div class="py-4">
                                             <h4
-                                                class="text-sm font-medium text-gray-900 leading-5"
+                                                class="text-base font-medium text-gray-900 leading-5"
                                             >
                                                 {{ variable.name }}
                                             </h4>
@@ -161,7 +166,7 @@
                                             <!-- First button (No need / Remove) -->
                                             <button
                                                 mat-button
-                                                class="flex-1 text-xs font-medium px-3 py-1.5 rounded border min-h-8"
+                                                class="flex-1 text-xs font-medium px-3 py-1.5 rounded min-h-8"
                                                 [class]="
                                                     getFirstButtonClass(
                                                         variable
@@ -215,7 +220,7 @@
                     <div class="flex justify-between items-center pt-6">
                         <button
                             mat-button
-                            class="px-6 py-2 text-sm font-medium text-gray-700 border border-gray-300 rounded hover:bg-gray-50"
+                            class="px-6 py-2 text-sm font-medium text-gray-700 border-1 border border-gray-300 rounded hover:bg-gray-50"
                             [disabled]="selectedImprintIndex === 0"
                             (click)="previousStep()"
                         >
@@ -236,11 +241,11 @@
                 </div>
 
                 <!-- Save Button -->
-                <div class="fixed bottom-6 right-6">
+                <div class="fixed bottom-2 right-6 z-50">
                     <button
                         mat-fab
                         extended
-                        class="bg-green-600 text-white hover:bg-green-700 shadow-lg"
+                        class="bg-green-600 text-white hover:bg-green-700 shadow-lg transition-all duration-200 hover:shadow-xl"
                         (click)="saveNeeds()"
                     >
                         <mat-icon class="mr-2">save</mat-icon>

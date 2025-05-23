@@ -5,11 +5,17 @@ import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatChipsModule } from '@angular/material/chips';
 import { Observable, of } from 'rxjs';
+import { MatDialog } from '@angular/material/dialog';
+import {
+    CandidateNeedsFormComponent,
+    NeedsData,
+} from '../candidate-needs-form/candidate-needs-form.component';
 
 interface Variable {
     id: string;
     name: string;
     status: 'added' | 'not-added' | 'no-choice';
+    needsData?: NeedsData;
 }
 
 interface Dimension {
@@ -55,7 +61,7 @@ export class CandidateNeedsSelectionComponent implements OnInit {
     selectedImprint: ModernizationImprint | null = null;
     showHowItWorks = true;
 
-    constructor() {}
+    constructor(private dialog: MatDialog) {}
 
     ngOnInit(): void {
         this.loadMockData().subscribe((data) => {
@@ -187,6 +193,7 @@ export class CandidateNeedsSelectionComponent implements OnInit {
         status: 'added' | 'not-added' | 'no-choice'
     ): void {
         variable.status = status;
+        this.openNeedsForm(variable);
     }
 
     getImprintCardClass(imprint: ModernizationImprint): string {
@@ -199,9 +206,9 @@ export class CandidateNeedsSelectionComponent implements OnInit {
             case 'completed':
                 return `${baseClasses} border-2 border-green-500 bg-green-50`;
             case 'pending':
-                return `${baseClasses} border-0 bg-white shadow-sm hover:bg-gray-50`;
+                return `${baseClasses} border-0 bg-white shadow-lg hover:bg-gray-50`;
             default:
-                return `${baseClasses} border-0 bg-white shadow-sm`;
+                return `${baseClasses} border-0 bg-white shadow-lg`;
         }
     }
 
@@ -255,21 +262,31 @@ export class CandidateNeedsSelectionComponent implements OnInit {
 
     getFirstButtonClass(variable: Variable): string {
         if (variable.status === 'added') {
-            return 'border-gray-300 text-gray-700 bg-gray-100 hover:bg-gray-200';
+            return 'border border-xkorin-blue text-xkorin-blue bg-green-100 hover:bg-gray-200';
         } else if (variable.status === 'not-added') {
-            return 'border-red-500 text-white bg-red-500 hover:bg-red-600';
+            return 'border border-red-500 text-white bg-red-500 hover:bg-red-600';
         } else {
-            return 'border-gray-300 text-gray-700 bg-white hover:bg-gray-50';
+            return 'border border-xkorin-blue text-xkorin-blue bg-gray-100 hover:bg-gray-50';
         }
     }
 
+    // getFirstButtonClass(variable: Variable): string {
+    //     if (variable.status === 'added') {
+    //         return '!border-1 !border-solid !border-xkorin-blue text-xkorin-blue bg-green-50 hover:bg-gray-200';
+    //     } else if (variable.status === 'not-added') {
+    //         return '!border-1 !border-solid !border-red-500 text-white bg-red-500 hover:bg-red-600';
+    //     } else {
+    //         return '!border-1 !border-solid !border-xkorin-blue text-xkorin-blue bg-gray-50 hover:bg-gray-50';
+    //     }
+    // }
+
     getSecondButtonClass(variable: Variable): string {
         if (variable.status === 'added') {
-            return 'text-white bg-blue-600 hover:bg-blue-700';
+            return 'text-white bg-xkorin-blue hover:bg-blue-700';
         } else if (variable.status === 'not-added') {
             return 'text-white bg-blue-400 hover:bg-blue-500';
         } else {
-            return 'text-white bg-blue-600 hover:bg-blue-700';
+            return 'text-white bg-xkorin-blue hover:bg-blue-700';
         }
     }
 
@@ -349,5 +366,30 @@ export class CandidateNeedsSelectionComponent implements OnInit {
         );
 
         console.log('Saving needs:', selectedNeeds);
+    }
+
+    private openNeedsForm(variable: Variable): void {
+        const dialogRef = this.dialog.open(CandidateNeedsFormComponent, {
+            width: '800px',
+            maxWidth: '90vw',
+            maxHeight: '90vh',
+            data: {
+                variableName: variable.name,
+                variableId: variable.id,
+            },
+            disableClose: true,
+        });
+
+        dialogRef.afterClosed().subscribe((result: NeedsData) => {
+            if (result) {
+                variable.status = 'added';
+                variable.needsData = result;
+                console.log(
+                    'Needs data saved for variable:',
+                    variable.name,
+                    result
+                );
+            }
+        });
     }
 }
