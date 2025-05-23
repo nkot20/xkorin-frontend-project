@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { CommonModule, formatDate } from '@angular/common';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -52,6 +52,22 @@ interface StatisticsData {
     business: number;
     health: number;
   };
+}
+
+interface SDGData {
+  label: string;
+  value: number;
+  percentage: number;
+  color: string;
+}
+
+interface ProgramPhase {
+  id: number;
+  title: string;
+  totalCandidates: number;
+  admitted: number;
+  rejected: number;
+  leaveNoOneBehind: number;
 }
 
 @Component({
@@ -215,6 +231,60 @@ export class DetailsProgramComponent implements OnInit {
     budgetUsed: '0 %'
   };
   
+  totalProjects = 200;
+  
+  sdgData: SDGData[] = [
+    {
+      label: 'SDG 1: No Poverty',
+      value: 32,
+      percentage: 16,
+      color: '#F59E0B'
+    },
+    {
+      label: 'SDG 3: Good Health and Well Being',
+      value: 14,
+      percentage: 7,
+      color: '#10B981'
+    },
+    {
+      label: 'SDG 8: Decent Work and Economic Growth',
+      value: 72,
+      percentage: 36,
+      color: '#DC2626'
+    },
+    {
+      label: 'SDG 12: No Poverty',
+      value: 72,
+      percentage: 36,
+      color: '#D97706'
+    },
+    {
+      label: 'Other SDG',
+      value: 10,
+      percentage: 5,
+      color: '#D1D5DB'
+    }
+  ];
+
+  programPhases: ProgramPhase[] = [
+    {
+      id: 1,
+      title: 'Identification Of Beneficiaries',
+      totalCandidates: 1243,
+      admitted: 200,
+      rejected: 100,
+      leaveNoOneBehind: 800
+    },
+    {
+      id: 2,
+      title: 'Prefinancing',
+      totalCandidates: 200,
+      admitted: 150,
+      rejected: 10,
+      leaveNoOneBehind: 40
+    }
+  ];
+
   constructor(
       private _participantService: ParticipantService,
       private _programService: ProgramService,
@@ -237,7 +307,49 @@ export class DetailsProgramComponent implements OnInit {
       });
   }
   
+  //Statistics data
+  getProgressWidth(value: number, total: number): number {
+    return (value / total) * 100;
+  }
 
+  getCircleStrokeDasharray(percentage: number): string {
+    const circumference = 2 * Math.PI * 90;
+    const strokeDasharray = (percentage / 100) * circumference;
+    return `${strokeDasharray} ${circumference}`;
+  }
+
+  formatDate(dateString: string): string {
+    if (!dateString) return 'N/A';
+    
+    const date = new Date(dateString);
+    return formatDate(date, 'mediumDate', 'en-US');
+    // Format alternatif si vous préférez : 'dd/MM/yyyy'
+  }
+
+  calculateDuration(startDateStr: string, endDateStr: string): string {
+    if (!startDateStr || !endDateStr) return 'N/A';
+
+    const startDate = new Date(startDateStr);
+    const endDate = new Date(endDateStr);
+    
+    // Calcul de la différence en mois
+    const months = (endDate.getFullYear() - startDate.getFullYear()) * 12;
+    const monthDiff = months + (endDate.getMonth() - startDate.getMonth());
+    
+    // Calcul de la différence en jours pour les durées < 1 mois
+    const dayDiff = Math.floor((endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24));
+    
+    if (monthDiff === 0) {
+      return `${dayDiff} day${dayDiff !== 1 ? 's' : ''}`;
+    } else if (monthDiff < 12) {
+      return `${monthDiff} month${monthDiff !== 1 ? 's' : ''}`;
+    } else {
+      const years = Math.floor(monthDiff / 12);
+      const remainingMonths = monthDiff % 12;
+      return `${years} year${years !== 1 ? 's' : ''}${remainingMonths > 0 ? 
+        ` ${remainingMonths} month${remainingMonths !== 1 ? 's' : ''}` : ''}`;
+    }
+  }
   loadProgramDetails(): void {
       this._programService.getProgramDetails(this.programId).subscribe({
         next: (response) => {
