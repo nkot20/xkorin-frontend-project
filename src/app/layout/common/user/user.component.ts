@@ -118,7 +118,7 @@ export class UserComponent implements OnInit, OnDestroy
     
     profile(): void
     {
-        this._router.navigate(['/pages/profile']);
+        this._router.navigate(['/profile']);
     }
     /**
      * settings 
@@ -126,7 +126,7 @@ export class UserComponent implements OnInit, OnDestroy
      */
     settings(): void
     {
-        this._router.navigate(['/pages/settings']);
+        this._router.navigate(['/settings']);
     }
 
 }

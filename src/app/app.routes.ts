@@ -101,6 +101,23 @@ export const appRoutes: Route[] = [
                         'app/modules/auth/unlock-session/unlock-session.routes'
                     ),
             },
+            // Profile
+            {
+                path: 'profile',
+                loadChildren: () =>
+                    import(
+                        'app/modules/admin/pages/profile/profile.routes'
+                    ),
+            },
+            // Settings
+            {
+                path: 'settings',
+                loadChildren: () =>
+                    import(
+                        'app/modules/admin/pages/settings/settings.routes'
+                    ),
+            },
+
         ],
     },
 
@@ -234,6 +251,14 @@ export const appRoutes: Route[] = [
                         loadChildren: () =>
                             import(
                                 'app/modules/program-sme/program-detail/program-detail.routes'
+                            ),
+                    },
+                    // to delete after
+                    {
+                        path: 'needs',
+                        loadChildren: () =>
+                            import(
+                                'app/modules/candidate-needs/candidate-needs-selection/candidate-needs-selection.routes'
                             ),
                     },
                 ],
