@@ -142,7 +142,7 @@ export class CandidateNeedsFormComponent implements OnInit {
     addFinancialItem(): void {
         const financialGroup = this.fb.group({
             description: ['', Validators.required],
-            priceRange: ['', Validators.required], // Changed from 'amount' to 'priceRange'
+            priceRange: ['', Validators.required],
         });
         this.financialItems.push(financialGroup);
     }

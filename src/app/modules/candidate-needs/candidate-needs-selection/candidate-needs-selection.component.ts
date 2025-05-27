@@ -270,16 +270,6 @@ export class CandidateNeedsSelectionComponent implements OnInit {
         }
     }
 
-    // getFirstButtonClass(variable: Variable): string {
-    //     if (variable.status === 'added') {
-    //         return '!border-1 !border-solid !border-xkorin-blue text-xkorin-blue bg-green-50 hover:bg-gray-200';
-    //     } else if (variable.status === 'not-added') {
-    //         return '!border-1 !border-solid !border-red-500 text-white bg-red-500 hover:bg-red-600';
-    //     } else {
-    //         return '!border-1 !border-solid !border-xkorin-blue text-xkorin-blue bg-gray-50 hover:bg-gray-50';
-    //     }
-    // }
-
     getSecondButtonClass(variable: Variable): string {
         if (variable.status === 'added') {
             return 'text-white bg-xkorin-blue hover:bg-blue-700';
