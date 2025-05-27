@@ -321,9 +321,9 @@ export class DetailsProgramComponent implements OnInit {
   formatDate(dateString: string): string {
     if (!dateString) return 'N/A';
     
+    // Alternative format if you prefer : 'dd/MM/yyyy'
     const date = new Date(dateString);
     return formatDate(date, 'mediumDate', 'en-US');
-    // Format alternatif si vous préférez : 'dd/MM/yyyy'
   }
 
   calculateDuration(startDateStr: string, endDateStr: string): string {
