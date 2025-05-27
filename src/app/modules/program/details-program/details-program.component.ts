@@ -332,11 +332,11 @@ export class DetailsProgramComponent implements OnInit {
     const startDate = new Date(startDateStr);
     const endDate = new Date(endDateStr);
     
-    // Calcul de la différence en mois
+    // Calculation of the difference in months
     const months = (endDate.getFullYear() - startDate.getFullYear()) * 12;
     const monthDiff = months + (endDate.getMonth() - startDate.getMonth());
     
-    // Calcul de la différence en jours pour les durées < 1 mois
+    // Calculation of the difference in days for durations < 1 month
     const dayDiff = Math.floor((endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24));
     
     if (monthDiff === 0) {
