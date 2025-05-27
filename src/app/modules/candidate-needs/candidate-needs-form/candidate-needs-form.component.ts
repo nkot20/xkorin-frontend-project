@@ -57,7 +57,7 @@ export interface NeedsData {
         MatSelectModule,
     ],
     templateUrl: './candidate-needs-form.component.html',
-    styleUrls: ['./candidate-needs-form.component.css'],
+    styleUrls: ['./candidate-needs-form.component.scss'],
 })
 export class CandidateNeedsFormComponent implements OnInit {
     needsForm: FormGroup;
@@ -86,9 +86,7 @@ export class CandidateNeedsFormComponent implements OnInit {
         });
     }
 
-    ngOnInit(): void {
-        // Ne rien initialiser par défaut - l'utilisateur doit choisir
-    }
+    ngOnInit(): void {}
 
     get materialItems(): FormArray {
         return this.needsForm.get('materialItems') as FormArray;

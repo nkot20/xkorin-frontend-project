@@ -330,9 +330,7 @@ export class CandidateNeedsSelectionComponent implements OnInit {
         this.showHowItWorks = false;
     }
 
-    goBack(): void {
-        console.log('Going back...');
-    }
+    goBack(): void {}
 
     previousStep(): void {
         if (this.selectedImprintIndex > 0) {
@@ -354,8 +352,6 @@ export class CandidateNeedsSelectionComponent implements OnInit {
                 )
             )
         );
-
-        console.log('Saving needs:', selectedNeeds);
     }
 
     private openNeedsForm(variable: Variable): void {
@@ -374,11 +370,6 @@ export class CandidateNeedsSelectionComponent implements OnInit {
             if (result) {
                 variable.status = 'added';
                 variable.needsData = result;
-                console.log(
-                    'Needs data saved for variable:',
-                    variable.name,
-                    result
-                );
             }
         });
     }
