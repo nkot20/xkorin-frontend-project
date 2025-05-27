@@ -101,6 +101,23 @@ export const appRoutes: Route[] = [
                         'app/modules/auth/unlock-session/unlock-session.routes'
                     ),
             },
+            // Profile
+            {
+                path: 'profile',
+                loadChildren: () =>
+                    import(
+                        'app/modules/admin/pages/profile/profile.routes'
+                    ),
+            },
+            // Settings
+            {
+                path: 'settings',
+                loadChildren: () =>
+                    import(
+                        'app/modules/admin/pages/settings/settings.routes'
+                    ),
+            },
+
         ],
     },
 
