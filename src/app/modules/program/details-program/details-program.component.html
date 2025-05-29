@@ -395,15 +395,15 @@
                     
                     <!-- Loading state -->
                     <div *ngIf="isLoadingDemographicStats" class="flex items-center justify-center p-8">
-                      <div class="text-sm text-gray-500">Chargement des statistiques démographiques...</div>
+                      <div class="text-sm text-gray-500">Loading demographic statistics...</div>
                     </div>
                     
                     <!-- No data message -->
                     <div *ngIf="!isLoadingDemographicStats && !hasDemographicStats" class="flex items-center justify-center p-8">
                       <div class="text-center">
                         <mat-icon class="text-gray-400 text-4xl mb-2">people</mat-icon>
-                        <div class="text-sm text-gray-500">Aucune statistique démographique trouvée</div>
-                        <div class="text-xs text-gray-400 mt-1">Les données démographiques ne sont pas encore disponibles</div>
+                        <div class="text-sm text-gray-500">No demographic statistics found</div>
+                        <div class="text-xs text-gray-400 mt-1">Demographic data is not yet available</div>
                       </div>
                     </div>
                     
@@ -508,15 +508,15 @@
                     
                     <!-- Loading state -->
                     <div *ngIf="isLoadingSectors" class="flex items-center justify-center p-8">
-                      <div class="text-sm text-gray-500">Chargement des secteurs d'activité...</div>
+                      <div class="text-sm text-gray-500">Loading...</div>
                     </div>
                     
                     <!-- No sectors message -->
                     <div *ngIf="!isLoadingSectors && !hasActivitySectors" class="flex items-center justify-center p-8">
                       <div class="text-center">
                         <mat-icon class="text-gray-400 text-4xl mb-2">business_center</mat-icon>
-                        <div class="text-sm text-gray-500">Aucun secteur d'activité trouvé</div>
-                        <div class="text-xs text-gray-400 mt-1">Les données des secteurs ne sont pas encore disponibles</div>
+                        <div class="text-sm text-gray-500">No activity sector found</div>
+                        <div class="text-xs text-gray-400 mt-1">Activity sector data is not yet available</div>
                       </div>
                     </div>
                     
@@ -614,15 +614,15 @@
                 
                 <!-- Loading state -->
                 <div *ngIf="isLoadingPhaseStats" class="flex items-center justify-center p-8">
-                  <div class="text-sm text-gray-500">Chargement des statistiques de phase...</div>
+                  <div class="text-sm text-gray-500">Loading phase statistics...</div>
                 </div>
                 
                 <!-- No data message -->
                 <div *ngIf="!isLoadingPhaseStats && !hasPhaseStatistics" class="flex items-center justify-center p-8">
                   <div class="text-center">
                     <mat-icon class="text-gray-400 text-4xl mb-2">timeline</mat-icon>
-                    <div class="text-sm text-gray-500">Aucune statistique de phase trouvée</div>
-                    <div class="text-xs text-gray-400 mt-1">Les données des phases ne sont pas encore disponibles</div>
+                    <div class="text-sm text-gray-500">No phase statistics found</div>
+                    <div class="text-xs text-gray-400 mt-1">Phase data is not yet available</div>
                   </div>
                 </div>
                 

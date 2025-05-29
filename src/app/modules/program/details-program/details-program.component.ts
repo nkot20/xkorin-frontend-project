@@ -143,14 +143,6 @@ export class DetailsProgramComponent implements OnInit {
   // General objective
   generalObjective = 'Supporting SMEs in their digital transition to improve their productivity, resilience and environmental impact.';
   
-  // Specific objectives
-  specificObjectives = [
-    'Promote the adoption of digital tools adapted to the specific needs of SMEs',
-    'Promote the adoption of digital tools adapted to the specific needs of SMEs',
-    'Promote the adoption of digital tools adapted to the specific needs of SMEs',
-    'Promote the adoption of digital tools adapted to the specific needs of SMEs',
-    'Promote the adoption of digital tools adapted to the specific needs of SMEs'
-  ];
   
   // Sectors of activity
   sectors = ['Technology', 'Agriculture', 'Business', 'Health'];
@@ -179,55 +171,12 @@ export class DetailsProgramComponent implements OnInit {
       description: 'For this sub-phase, you will need to enter your requirements into the application and appear before a physical panel. the panel will decide whether or not you pass this step and will provide the information in the application.'
     }
   ];
-  
-  // Eligibility criteria
-  eligibilityCriteria = [
-    'Location: The business must be based and operating in Cameroon.',
-    'Business Age: The SME must have been in existence for at least 5 years.',
-    'Number of Employees: The company must have between 5 and 7 employees at the time of application.',
-    'Annual Revenue: The company\'s annual turnover must not exceed 150 million FCFA or must be between 5 and 7 M FCFA.',
-    'Commitment: The SME agrees to comply with the program\'s conditions, including reporting and follow-up obligations.',
-    'Commitment: The SME agrees to comply with the program\'s conditions, including reporting and follow-up obligations.',
-    'Commitment: The SME agrees to comply with the program\'s conditions, including reporting and follow-up obligations.',
-    'Commitment: The SME agrees to comply with the program\'s conditions, including reporting and follow-up obligations.',
-    'Commitment: The SME agrees to comply with the program\'s conditions, including reporting and follow-up obligations.',
-    'Commitment: The SME agrees to comply with the program\'s conditions, including reporting and follow-up obligations.',
-    'Commitment: The SME agrees to comply with the program\'s conditions, including reporting and follow-up obligations.'
-  ];
-  
-  // Evaluation criteria
-  evaluationCriteria = [
-    'Quality of the Business Plan',
-    'Innovation Capability',
-    'Economic Viability of the Project',
-    'Skills and Experience of the Team',
-    'Target Market and Demand Analysis',
-    'Economic and Social Impact',
-    'Production and Implementation Capacity',
-    'Marketing and Distribution Strategy',
-    'Sustainability and Environmental Impact',
-    'Risk Management'
-  ];
+ 
   
   // Participants data
   displayedColumns: string[] = ['select', 'name', 'email', 'code', 'company', 'sector', 'status', 'action'];
   
-  // Statistics data
-  statisticsData: StatisticsData = {
-    applicationsReceived: 200,
-    approvedApplications: 43,
-    genderDistribution: {
-      men: 10,
-      women: 50,
-      youth: 40
-    },
-    sectorDistribution: {
-      technology: 40,
-      agriculture: 40,
-      business: 40,
-      health: 40
-    }
-  };
+
   
   // Key information
   keyInfo: KeyInfo = {
@@ -549,11 +498,8 @@ export class DetailsProgramComponent implements OnInit {
         this.hasActivitySectors = response.sectors && response.sectors.length > 0;
         this.isLoadingSectors = false;
         
-        console.log('Total projects:', response.totalProjects);
-        console.log('Sectors:', response.sectors);
       },
       error: (error) => {
-        console.error('Erreur lors de la récupération des secteurs:', error);
         this.hasActivitySectors = false;
         this.isLoadingSectors = false;
         this.totalProjects = 0;
@@ -570,10 +516,8 @@ export class DetailsProgramComponent implements OnInit {
         this.hasPhaseStatistics = response.data && response.data.length > 0;
         this.isLoadingPhaseStats = false;
         
-        console.log('Phase statistics:', response.data);
       },
       error: (error) => {
-        console.error('Erreur lors de la récupération des statistiques de phase:', error);
         this.hasPhaseStatistics = false;
         this.isLoadingPhaseStats = false;
         this.phaseStatistics = [];
@@ -598,10 +542,8 @@ export class DetailsProgramComponent implements OnInit {
         this.hasDemographicStats = response.stats !== null;
         this.isLoadingDemographicStats = false;
         
-        console.log('Demographic statistics:', response.stats);
       },
       error: (error) => {
-        console.error('Erreur lors de la récupération des statistiques démographiques:', error);
         this.hasDemographicStats = false;
         this.isLoadingDemographicStats = false;
         this.demographicStats = null;

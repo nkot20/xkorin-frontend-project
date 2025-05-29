@@ -18,7 +18,7 @@ import {
   providedIn: 'root'
 })
 export class ResourceInstitutionService {
-  private _baseUrl = 'api/resources'; // Ajustez selon votre configuration API
+  private _baseUrl = 'api/resources'; // Adjust the base URL as needed
   private _resources: BehaviorSubject<ResourceInstitution[]> = new BehaviorSubject<ResourceInstitution[]>([]);
   private _resource: BehaviorSubject<ResourceInstitution | null> = new BehaviorSubject<ResourceInstitution | null>(null);
 
