@@ -16,13 +16,17 @@ import { MatDividerModule } from '@angular/material/divider';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
-// service
+// services and types
 import { ProgramService } from 'app/core/program/program.service';
 import { ParticipantService } from 'app/core/participant/participant.service';
-import { Participant, ParticipantStatus } from 'app/core/participant/participant.types';
+import { Participant, ParticipantStatus, PhaseStatistics, ParticipantsByPhaseResponse } from 'app/core/participant/participant.types';
 import { Option } from 'app/core/option/option.types';
 import { Phase } from 'app/core/phase/phase.types';
 import { PhaseService } from 'app/core/phase/phase.service';
+import { ProgramProjectService } from 'app/core/program-project/program-project.service';
+import { ActivitySector, ActivitySectorsResponse } from 'app/core/program-project/program-project.types';
+import { DemographicStats, DemographicStatsResponse } from 'app/core/program/program.types';
+
 
 interface KeyInfo {
   openingDate: string;
@@ -108,6 +112,22 @@ export class DetailsProgramComponent implements OnInit {
   allChecked: boolean = false;
   errorMessage: string = '';
 
+  // Activity sectors data
+  activitySectors: ActivitySector[] = [];
+  totalProjects: number = 0;
+  hasActivitySectors: boolean = false;
+  isLoadingSectors: boolean = false;
+
+  // Phase statistics data
+  phaseStatistics: PhaseStatistics[] = [];
+  hasPhaseStatistics: boolean = false;
+  isLoadingPhaseStats: boolean = false;
+  institutionId: string = '6675cc8228464981b4cbc539'; // TODO: Get this from user session/auth
+
+  // Demographic statistics data
+  demographicStats: DemographicStats | null = null;
+  hasDemographicStats: boolean = false;
+  isLoadingDemographicStats: boolean = false;
 
   programName = 'PROGRAM OF FINANCING ACESS';
   ministry = 'Ministry Of Economy And Finance';
@@ -123,14 +143,6 @@ export class DetailsProgramComponent implements OnInit {
   // General objective
   generalObjective = 'Supporting SMEs in their digital transition to improve their productivity, resilience and environmental impact.';
   
-  // Specific objectives
-  specificObjectives = [
-    'Promote the adoption of digital tools adapted to the specific needs of SMEs',
-    'Promote the adoption of digital tools adapted to the specific needs of SMEs',
-    'Promote the adoption of digital tools adapted to the specific needs of SMEs',
-    'Promote the adoption of digital tools adapted to the specific needs of SMEs',
-    'Promote the adoption of digital tools adapted to the specific needs of SMEs'
-  ];
   
   // Sectors of activity
   sectors = ['Technology', 'Agriculture', 'Business', 'Health'];
@@ -159,35 +171,7 @@ export class DetailsProgramComponent implements OnInit {
       description: 'For this sub-phase, you will need to enter your requirements into the application and appear before a physical panel. the panel will decide whether or not you pass this step and will provide the information in the application.'
     }
   ];
-  
-  // Eligibility criteria
-  eligibilityCriteria = [
-    'Location: The business must be based and operating in Cameroon.',
-    'Business Age: The SME must have been in existence for at least 5 years.',
-    'Number of Employees: The company must have between 5 and 7 employees at the time of application.',
-    'Annual Revenue: The company\'s annual turnover must not exceed 150 million FCFA or must be between 5 and 7 M FCFA.',
-    'Commitment: The SME agrees to comply with the program\'s conditions, including reporting and follow-up obligations.',
-    'Commitment: The SME agrees to comply with the program\'s conditions, including reporting and follow-up obligations.',
-    'Commitment: The SME agrees to comply with the program\'s conditions, including reporting and follow-up obligations.',
-    'Commitment: The SME agrees to comply with the program\'s conditions, including reporting and follow-up obligations.',
-    'Commitment: The SME agrees to comply with the program\'s conditions, including reporting and follow-up obligations.',
-    'Commitment: The SME agrees to comply with the program\'s conditions, including reporting and follow-up obligations.',
-    'Commitment: The SME agrees to comply with the program\'s conditions, including reporting and follow-up obligations.'
-  ];
-  
-  // Evaluation criteria
-  evaluationCriteria = [
-    'Quality of the Business Plan',
-    'Innovation Capability',
-    'Economic Viability of the Project',
-    'Skills and Experience of the Team',
-    'Target Market and Demand Analysis',
-    'Economic and Social Impact',
-    'Production and Implementation Capacity',
-    'Marketing and Distribution Strategy',
-    'Sustainability and Environmental Impact',
-    'Risk Management'
-  ];
+ 
   
   // Participants data
   displayedColumns: string[] = ['select', 'name', 'email', 'code', 'company', 'sector', 'status', 'action'];
@@ -208,6 +192,7 @@ export class DetailsProgramComponent implements OnInit {
       health: 40
     }
   };
+
   
   // Key information
   keyInfo: KeyInfo = {
@@ -230,8 +215,6 @@ export class DetailsProgramComponent implements OnInit {
     remainingDays: '112/112',
     budgetUsed: '0 %'
   };
-  
-  totalProjects = 200;
   
   sdgData: SDGData[] = [
     {
@@ -289,7 +272,8 @@ export class DetailsProgramComponent implements OnInit {
       private _participantService: ParticipantService,
       private _programService: ProgramService,
       private _phaseService: PhaseService,
-      private _route: ActivatedRoute) {}
+      private _route: ActivatedRoute,
+      private _programProjectService: ProgramProjectService) {}
   
   ngOnInit(): void {
       // Get ID on the URL
@@ -304,6 +288,9 @@ export class DetailsProgramComponent implements OnInit {
         this.loadParticipants();
         this.loadProgramDetails();
         this.getPhases();
+        this.getActivitySectorsByProgramId();
+        this.getParticipantsByPhase();
+        this.getDemographicStats();
       });
   }
   
@@ -350,10 +337,62 @@ export class DetailsProgramComponent implements OnInit {
         ` ${remainingMonths} month${remainingMonths !== 1 ? 's' : ''}` : ''}`;
     }
   }
+
+  calculateRemainingDays(startDateStr: string, endDateStr: string): number {
+    if (!startDateStr || !endDateStr) return 0;
+
+    const startDate = new Date(startDateStr);
+    const endDate = new Date(endDateStr);
+    const currentDate = new Date();
+    
+    // If the end date is already past, return 0
+    if (endDate < currentDate) {
+      return 0;
+    }
+    
+    // If the program has not started yet, calculate from the start date
+    const referenceDate = currentDate < startDate ? startDate : currentDate;
+    
+    // Calculate the difference in milliseconds then convert to days
+    const timeDiff = endDate.getTime() - referenceDate.getTime();
+    const daysDiff = Math.ceil(timeDiff / (1000 * 60 * 60 * 24));
+    
+    return Math.max(0, daysDiff);
+  }
+
+  calculateTotalDays(startDateStr: string, endDateStr: string): number {
+    if (!startDateStr || !endDateStr) return 0;
+
+    const startDate = new Date(startDateStr);
+    const endDate = new Date(endDateStr);
+    
+    // Calculate the total difference in days
+    const timeDiff = endDate.getTime() - startDate.getTime();
+    const totalDays = Math.ceil(timeDiff / (1000 * 60 * 60 * 24));
+    
+    return Math.max(0, totalDays);
+  }
+
   loadProgramDetails(): void {
       this._programService.getProgramDetails(this.programId).subscribe({
         next: (response) => {
           this.programDetails = response;
+          
+          // Calculate the remaining days once the program details are loaded
+          if (this.programDetails?.program?.startDate && this.programDetails?.program?.endDate) {
+            const remainingDays = this.calculateRemainingDays(
+              this.programDetails.program.startDate, 
+              this.programDetails.program.endDate
+            );
+            const totalDays = this.calculateTotalDays(
+              this.programDetails.program.startDate, 
+              this.programDetails.program.endDate
+            );
+            
+            // Update the key indicators
+            this.keyIndicators.remainingDays = `${remainingDays}/${totalDays}`;
+          }
+          
           this.isLoading = false;
         },
         error: (err) => {
@@ -462,5 +501,102 @@ export class DetailsProgramComponent implements OnInit {
     });
     
     this.totalParticipants = this.filteredParticipants.length;
+  }
+
+  getActivitySectorsByProgramId(): void {
+    if (!this.programId) return;
+    
+    this.isLoadingSectors = true;
+    this._programProjectService.getActivitySectorsByProgramId(this.programId).subscribe({
+      next: (response: ActivitySectorsResponse) => {
+        this.totalProjects = response.totalProjects;
+        this.activitySectors = response.sectors;
+        this.hasActivitySectors = response.sectors && response.sectors.length > 0;
+        this.isLoadingSectors = false;
+        
+      },
+      error: (error) => {
+        this.hasActivitySectors = false;
+        this.isLoadingSectors = false;
+        this.totalProjects = 0;
+        this.activitySectors = [];
+      }
+    });
+  }
+
+  getParticipantsByPhase(): void {
+    this.isLoadingPhaseStats = true;
+    this._participantService.getParticipantsByPhase(this.institutionId).subscribe({
+      next: (response: ParticipantsByPhaseResponse) => {
+        this.phaseStatistics = response.data;
+        this.hasPhaseStatistics = response.data && response.data.length > 0;
+        this.isLoadingPhaseStats = false;
+        
+      },
+      error: (error) => {
+        this.hasPhaseStatistics = false;
+        this.isLoadingPhaseStats = false;
+        this.phaseStatistics = [];
+      }
+    });
+  }
+
+  getTotalCandidatesForPhase(phase: PhaseStatistics): number {
+    return phase.statuses.reduce((total, status) => total + status.count, 0);
+  }
+
+  getStatusCount(phase: PhaseStatistics, statusName: string): number {
+    const status = phase.statuses.find(s => s.status === statusName);
+    return status ? status.count : 0;
+  }
+
+  getDemographicStats(): void {
+    this.isLoadingDemographicStats = true;
+    this._programService.getDemographicStats(this.programId).subscribe({
+      next: (response: DemographicStatsResponse) => {
+        this.demographicStats = response.stats;
+        this.hasDemographicStats = response.stats !== null;
+        this.isLoadingDemographicStats = false;
+        
+      },
+      error: (error) => {
+        this.hasDemographicStats = false;
+        this.isLoadingDemographicStats = false;
+        this.demographicStats = null;
+      }
+    });
+  }
+
+  /**
+   * Calculate age segment width percentage for progress bars
+   */
+  getAgeSegmentWidth(segment: string): number {
+    if (!this.demographicStats?.age) return 0;
+    
+    const totalCount = this.demographicStats.age.count;
+    if (totalCount === 0) return 0;
+    
+    let count = 0;
+    
+    switch (segment) {
+      case '21-45':
+        // Combine 18-25, 26-35, and 36-45 ranges
+        count = this.demographicStats.age.ranges['18-25'] + 
+                this.demographicStats.age.ranges['26-35'] + 
+                this.demographicStats.age.ranges['36-45'];
+        break;
+      case '45-65':
+        // Combine 46-55 and part of 56+ (assuming 56-65)
+        count = this.demographicStats.age.ranges['46-55'];
+        break;
+      case '65+':
+        // 56+ range (assuming this represents 65+)
+        count = this.demographicStats.age.ranges['56+'];
+        break;
+      default:
+        return 0;
+    }
+    
+    return Math.round((count / totalCount) * 100);
   }
 }
