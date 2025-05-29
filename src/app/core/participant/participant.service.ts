@@ -3,7 +3,7 @@ import { BehaviorSubject, Observable, ReplaySubject, tap } from 'rxjs';
 import { Profil } from '../profil/profil.types';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
-import { Participant } from './participant.types';
+import { Participant, ParticipantsByPhaseResponse } from './participant.types';
 import { Program } from '../program/program.types';
 
 
@@ -38,5 +38,14 @@ export class ParticipantService {
   
   uploadListParticipantsOnProgram(uploadedParticipants: any[]): Observable<any> {
     return this._httpClient.post<Participant>(environment.api + this.pathParticipant + '/' + 'create-with-list', uploadedParticipants);
+  }
+
+  /**
+   * Get participants statistics by phase for an institution
+   */
+  getParticipantsByPhase(institutionId: string): Observable<ParticipantsByPhaseResponse> {
+    return this._httpClient.get<ParticipantsByPhaseResponse>(
+      `${environment.api}${this.pathParticipant}/participants/by-phase/${institutionId}`
+    );
   }
 }

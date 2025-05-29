@@ -49,3 +49,60 @@ export enum AimType {
     TRAINING = 'TRAINING',
     TECHNICAL_ASSISTANCE = 'TECHNICAL_ASSISTANCE'
 }
+
+/**
+ * Gender statistics interface
+ */
+export interface GenderStats {
+    male: {
+        count: number;
+        percentage: number;
+    };
+    female: {
+        count: number;
+        percentage: number;
+    };
+    other: {
+        count: number;
+        percentage: number;
+    };
+    unknown: {
+        count: number;
+        percentage: number;
+    };
+    total: number;
+}
+
+/**
+ * Age statistics interface
+ */
+export interface AgeStats {
+    average: number;
+    min: number;
+    max: number;
+    ranges: {
+        '18-25': number;
+        '26-35': number;
+        '36-45': number;
+        '46-55': number;
+        '56+': number;
+        unknown: number;
+    };
+    count: number;
+}
+
+/**
+ * Demographic statistics interface
+ */
+export interface DemographicStats {
+    gender: GenderStats;
+    age: AgeStats;
+}
+
+/**
+ * Demographic statistics response interface
+ */
+export interface DemographicStatsResponse {
+    success: boolean;
+    stats: DemographicStats;
+}
