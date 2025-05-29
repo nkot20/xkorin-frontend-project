@@ -3,7 +3,7 @@ import { BehaviorSubject, Observable, ReplaySubject, tap } from 'rxjs';
 import { Profil } from '../profil/profil.types';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
-import { Program } from './program.types';
+import { Program, DemographicStatsResponse } from './program.types';
 
 @Injectable({
     providedIn: 'root',
@@ -181,6 +181,13 @@ export class ProgramService {
             
           })
         );
+    }
+
+    /**
+     * Get demographic statistics for a program
+     */
+    getDemographicStats(programId: string): Observable<DemographicStatsResponse> {
+        return this._httpClient.get<DemographicStatsResponse>(`${environment.api}${this.pathProgram}/${programId}/demographic-stats`);
     }
 
 }

@@ -16,13 +16,17 @@ import { MatDividerModule } from '@angular/material/divider';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
-// service
+// services and types
 import { ProgramService } from 'app/core/program/program.service';
 import { ParticipantService } from 'app/core/participant/participant.service';
-import { Participant, ParticipantStatus } from 'app/core/participant/participant.types';
+import { Participant, ParticipantStatus, PhaseStatistics, ParticipantsByPhaseResponse } from 'app/core/participant/participant.types';
 import { Option } from 'app/core/option/option.types';
 import { Phase } from 'app/core/phase/phase.types';
 import { PhaseService } from 'app/core/phase/phase.service';
+import { ProgramProjectService } from 'app/core/program-project/program-project.service';
+import { ActivitySector, ActivitySectorsResponse } from 'app/core/program-project/program-project.types';
+import { DemographicStats, DemographicStatsResponse } from 'app/core/program/program.types';
+
 
 interface KeyInfo {
   openingDate: string;
@@ -108,6 +112,22 @@ export class DetailsProgramComponent implements OnInit {
   allChecked: boolean = false;
   errorMessage: string = '';
 
+  // Activity sectors data
+  activitySectors: ActivitySector[] = [];
+  totalProjects: number = 0;
+  hasActivitySectors: boolean = false;
+  isLoadingSectors: boolean = false;
+
+  // Phase statistics data
+  phaseStatistics: PhaseStatistics[] = [];
+  hasPhaseStatistics: boolean = false;
+  isLoadingPhaseStats: boolean = false;
+  institutionId: string = '6675cc8228464981b4cbc539'; // TODO: Get this from user session/auth
+
+  // Demographic statistics data
+  demographicStats: DemographicStats | null = null;
+  hasDemographicStats: boolean = false;
+  isLoadingDemographicStats: boolean = false;
 
   programName = 'PROGRAM OF FINANCING ACESS';
   ministry = 'Ministry Of Economy And Finance';
@@ -231,8 +251,6 @@ export class DetailsProgramComponent implements OnInit {
     budgetUsed: '0 %'
   };
   
-  totalProjects = 200;
-  
   sdgData: SDGData[] = [
     {
       label: 'SDG 1: No Poverty',
@@ -289,7 +307,8 @@ export class DetailsProgramComponent implements OnInit {
       private _participantService: ParticipantService,
       private _programService: ProgramService,
       private _phaseService: PhaseService,
-      private _route: ActivatedRoute) {}
+      private _route: ActivatedRoute,
+      private _programProjectService: ProgramProjectService) {}
   
   ngOnInit(): void {
       // Get ID on the URL
@@ -304,6 +323,9 @@ export class DetailsProgramComponent implements OnInit {
         this.loadParticipants();
         this.loadProgramDetails();
         this.getPhases();
+        this.getActivitySectorsByProgramId();
+        this.getParticipantsByPhase();
+        this.getDemographicStats();
       });
   }
   
@@ -350,10 +372,62 @@ export class DetailsProgramComponent implements OnInit {
         ` ${remainingMonths} month${remainingMonths !== 1 ? 's' : ''}` : ''}`;
     }
   }
+
+  calculateRemainingDays(startDateStr: string, endDateStr: string): number {
+    if (!startDateStr || !endDateStr) return 0;
+
+    const startDate = new Date(startDateStr);
+    const endDate = new Date(endDateStr);
+    const currentDate = new Date();
+    
+    // If the end date is already past, return 0
+    if (endDate < currentDate) {
+      return 0;
+    }
+    
+    // If the program has not started yet, calculate from the start date
+    const referenceDate = currentDate < startDate ? startDate : currentDate;
+    
+    // Calculate the difference in milliseconds then convert to days
+    const timeDiff = endDate.getTime() - referenceDate.getTime();
+    const daysDiff = Math.ceil(timeDiff / (1000 * 60 * 60 * 24));
+    
+    return Math.max(0, daysDiff);
+  }
+
+  calculateTotalDays(startDateStr: string, endDateStr: string): number {
+    if (!startDateStr || !endDateStr) return 0;
+
+    const startDate = new Date(startDateStr);
+    const endDate = new Date(endDateStr);
+    
+    // Calculate the total difference in days
+    const timeDiff = endDate.getTime() - startDate.getTime();
+    const totalDays = Math.ceil(timeDiff / (1000 * 60 * 60 * 24));
+    
+    return Math.max(0, totalDays);
+  }
+
   loadProgramDetails(): void {
       this._programService.getProgramDetails(this.programId).subscribe({
         next: (response) => {
           this.programDetails = response;
+          
+          // Calculate the remaining days once the program details are loaded
+          if (this.programDetails?.program?.startDate && this.programDetails?.program?.endDate) {
+            const remainingDays = this.calculateRemainingDays(
+              this.programDetails.program.startDate, 
+              this.programDetails.program.endDate
+            );
+            const totalDays = this.calculateTotalDays(
+              this.programDetails.program.startDate, 
+              this.programDetails.program.endDate
+            );
+            
+            // Update the key indicators
+            this.keyIndicators.remainingDays = `${remainingDays}/${totalDays}`;
+          }
+          
           this.isLoading = false;
         },
         error: (err) => {
@@ -462,5 +536,109 @@ export class DetailsProgramComponent implements OnInit {
     });
     
     this.totalParticipants = this.filteredParticipants.length;
+  }
+
+  getActivitySectorsByProgramId(): void {
+    if (!this.programId) return;
+    
+    this.isLoadingSectors = true;
+    this._programProjectService.getActivitySectorsByProgramId(this.programId).subscribe({
+      next: (response: ActivitySectorsResponse) => {
+        this.totalProjects = response.totalProjects;
+        this.activitySectors = response.sectors;
+        this.hasActivitySectors = response.sectors && response.sectors.length > 0;
+        this.isLoadingSectors = false;
+        
+        console.log('Total projects:', response.totalProjects);
+        console.log('Sectors:', response.sectors);
+      },
+      error: (error) => {
+        console.error('Erreur lors de la récupération des secteurs:', error);
+        this.hasActivitySectors = false;
+        this.isLoadingSectors = false;
+        this.totalProjects = 0;
+        this.activitySectors = [];
+      }
+    });
+  }
+
+  getParticipantsByPhase(): void {
+    this.isLoadingPhaseStats = true;
+    this._participantService.getParticipantsByPhase(this.institutionId).subscribe({
+      next: (response: ParticipantsByPhaseResponse) => {
+        this.phaseStatistics = response.data;
+        this.hasPhaseStatistics = response.data && response.data.length > 0;
+        this.isLoadingPhaseStats = false;
+        
+        console.log('Phase statistics:', response.data);
+      },
+      error: (error) => {
+        console.error('Erreur lors de la récupération des statistiques de phase:', error);
+        this.hasPhaseStatistics = false;
+        this.isLoadingPhaseStats = false;
+        this.phaseStatistics = [];
+      }
+    });
+  }
+
+  getTotalCandidatesForPhase(phase: PhaseStatistics): number {
+    return phase.statuses.reduce((total, status) => total + status.count, 0);
+  }
+
+  getStatusCount(phase: PhaseStatistics, statusName: string): number {
+    const status = phase.statuses.find(s => s.status === statusName);
+    return status ? status.count : 0;
+  }
+
+  getDemographicStats(): void {
+    this.isLoadingDemographicStats = true;
+    this._programService.getDemographicStats(this.programId).subscribe({
+      next: (response: DemographicStatsResponse) => {
+        this.demographicStats = response.stats;
+        this.hasDemographicStats = response.stats !== null;
+        this.isLoadingDemographicStats = false;
+        
+        console.log('Demographic statistics:', response.stats);
+      },
+      error: (error) => {
+        console.error('Erreur lors de la récupération des statistiques démographiques:', error);
+        this.hasDemographicStats = false;
+        this.isLoadingDemographicStats = false;
+        this.demographicStats = null;
+      }
+    });
+  }
+
+  /**
+   * Calculate age segment width percentage for progress bars
+   */
+  getAgeSegmentWidth(segment: string): number {
+    if (!this.demographicStats?.age) return 0;
+    
+    const totalCount = this.demographicStats.age.count;
+    if (totalCount === 0) return 0;
+    
+    let count = 0;
+    
+    switch (segment) {
+      case '21-45':
+        // Combine 18-25, 26-35, and 36-45 ranges
+        count = this.demographicStats.age.ranges['18-25'] + 
+                this.demographicStats.age.ranges['26-35'] + 
+                this.demographicStats.age.ranges['36-45'];
+        break;
+      case '45-65':
+        // Combine 46-55 and part of 56+ (assuming 56-65)
+        count = this.demographicStats.age.ranges['46-55'];
+        break;
+      case '65+':
+        // 56+ range (assuming this represents 65+)
+        count = this.demographicStats.age.ranges['56+'];
+        break;
+      default:
+        return 0;
+    }
+    
+    return Math.round((count / totalCount) * 100);
   }
 }

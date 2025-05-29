@@ -373,7 +373,7 @@
                 </div>
                 <div class="bg-blue-50 rounded-md p-4 rounded-lg shadow-[0px_4px_10px_0px_rgba(0,0,0,0.25)] p-6 border border-gray-200">
                   <div class="text-sm text-gray-600 mb-2">Participant Sought</div>
-                  <div class="text-2xl font-bold">{{ statisticsData.applicationsReceived }}</div>
+                  <div class="text-2xl font-bold">{{ programDetails.program.numberOfParticipants }}</div>
                 </div>
                 <div class="bg-blue-50 rounded-md p-4 rounded-lg shadow-[0px_4px_10px_0px_rgba(0,0,0,0.25)] p-6 border border-gray-200">
                   <div class="text-sm text-gray-600 mb-2">Allocated Resources</div>
@@ -391,33 +391,113 @@
                 <div class="grid grid-cols-2 gap-6 ">
                   <!-- Gender and Age distribution -->
                   <div class="distribution-chart rounded-lg shadow-[0px_4px_10px_0px_rgba(0,0,0,0.25)] p-6 border border-gray-200">
-                    <div class="chart-title">Distributions By Gender And Age</div>
-                    <div class="chart-container">
-                      <!-- Men Column -->
-                      <div class="chart-column">
-                        <div class="column-label">Men</div>
-                        <div class="column-bar">
-                          <div class="column-fill men" [style.height.%]="statisticsData.genderDistribution.men"></div>
+                    <div class="chart-title mb-4 text-sm font-medium">Distributions By Gender And Age</div>
+                    
+                    <!-- Loading state -->
+                    <div *ngIf="isLoadingDemographicStats" class="flex items-center justify-center p-8">
+                      <div class="text-sm text-gray-500">Chargement des statistiques démographiques...</div>
+                    </div>
+                    
+                    <!-- No data message -->
+                    <div *ngIf="!isLoadingDemographicStats && !hasDemographicStats" class="flex items-center justify-center p-8">
+                      <div class="text-center">
+                        <mat-icon class="text-gray-400 text-4xl mb-2">people</mat-icon>
+                        <div class="text-sm text-gray-500">Aucune statistique démographique trouvée</div>
+                        <div class="text-xs text-gray-400 mt-1">Les données démographiques ne sont pas encore disponibles</div>
+                      </div>
+                    </div>
+                    
+                    <!-- Demographic data -->
+                    <div *ngIf="!isLoadingDemographicStats && hasDemographicStats && demographicStats" class="space-y-6">
+                      <!-- Gender Distribution Bar -->
+                      <div class="mb-6">
+                        <div class="flex items-center mb-3">
+                          <span class="text-sm font-medium text-gray-700 mr-3">Gender</span>
                         </div>
-                        <div class="column-value">{{ statisticsData.genderDistribution.men }} %</div>
+                        
+                        <!-- Gender Progress Bar -->
+                        <div class="relative w-full h-12 bg-gray-200 rounded-lg overflow-hidden shadow-md">
+                          <!-- Male segment -->
+                          <div 
+                            class="absolute top-0 left-0 h-full transition-all duration-500 ease-in-out flex items-center justify-center text-white text-sm font-medium"
+                            style="background: #3B82F6; border-top-left-radius: 10px; border-bottom-left-radius: 10px;"
+                            [style.width.%]="demographicStats.gender.male.percentage">
+                            <span *ngIf="demographicStats.gender.male.percentage > 10">Men ({{ demographicStats.gender.male.percentage }}%)</span>
+                          </div>
+                          
+                          <!-- Female segment -->
+                          <div 
+                            class="absolute top-0 h-full transition-all duration-500 ease-in-out flex items-center justify-center text-white text-sm font-medium"
+                            style="background: #F894D3; border-top-right-radius: 10px; border-bottom-right-radius: 10px;"
+                            [style.left.%]="demographicStats.gender.male.percentage"
+                            [style.width.%]="demographicStats.gender.female.percentage">
+                            <span *ngIf="demographicStats.gender.female.percentage > 10">Women ({{ demographicStats.gender.female.percentage }}%)</span>
+                          </div>
+                        </div>
+                        
+                        <!-- Gender Legend -->
+                        <div class="flex items-center justify-center mt-3 space-x-6">
+                          <div class="flex items-center">
+                            <div class="w-4 h-4 rounded mr-2" style="background: #3B82F6;"></div>
+                            <span class="text-sm text-gray-700">Men ({{ demographicStats.gender.male.percentage }}%)</span>
+                          </div>
+                          <div class="flex items-center">
+                            <div class="w-4 h-4 rounded mr-2" style="background: #F894D3;"></div>
+                            <span class="text-sm text-gray-700">Women ({{ demographicStats.gender.female.percentage }}%)</span>
+                          </div>
+                        </div>
                       </div>
                       
-                      <!-- Women Column -->
-                      <div class="chart-column">
-                        <div class="column-label">Women</div>
-                        <div class="column-bar">
-                          <div class="column-fill women" [style.height.%]="statisticsData.genderDistribution.women"></div>
+                      <!-- Age Distribution Bar -->
+                      <div>
+                        <div class="flex items-center mb-3">
+                          <span class="text-sm font-medium text-gray-700 mr-3">Age</span>
                         </div>
-                        <div class="column-value">{{ statisticsData.genderDistribution.women }} %</div>
-                      </div>
-                      
-                      <!-- Youth Column -->
-                      <div class="chart-column">
-                        <div class="column-label">Youth(18 - 30)</div>
-                        <div class="column-bar">
-                          <div class="column-fill youth" [style.height.%]="statisticsData.genderDistribution.youth"></div>
+                        
+                        <!-- Age Progress Bar -->
+                        <div class="relative w-full h-12 bg-gray-200 rounded-lg overflow-hidden shadow-md">
+                          <!-- 21-45 segment -->
+                          <div 
+                            class="absolute top-0 left-0 h-full transition-all duration-500 ease-in-out flex items-center justify-center text-white text-sm font-medium"
+                            style="background: #71D88E; border-top-left-radius: 10px; border-bottom-left-radius: 10px;"
+                            [style.width]="getAgeSegmentWidth('21-45') + '%'">
+                            <span *ngIf="getAgeSegmentWidth('21-45') > 10">21 - 45 ({{ getAgeSegmentWidth('21-45') }}%)</span>
+                          </div>
+                          
+                          <!-- 45-65 segment -->
+                          <div 
+                            class="absolute top-0 h-full transition-all duration-500 ease-in-out flex items-center justify-center text-white text-sm font-medium"
+                            style="background: #77ABFF;"
+                            [style.left]="getAgeSegmentWidth('21-45') + '%'"
+                            [style.width]="getAgeSegmentWidth('45-65') + '%'">
+                            <span *ngIf="getAgeSegmentWidth('45-65') > 10">45 - 65 ({{ getAgeSegmentWidth('45-65') }}%)</span>
+                          </div>
+                          
+                          <!-- 65+ segment -->
+                          <div 
+                            class="absolute top-0 h-full transition-all duration-500 ease-in-out flex items-center justify-center text-white text-sm font-medium"
+                            style="background: #979797; border-top-right-radius: 10px; border-bottom-right-radius: 10px;"
+                            [style.left]="(getAgeSegmentWidth('21-45') + getAgeSegmentWidth('45-65')) + '%'"
+                            [style.width]="getAgeSegmentWidth('65+') + '%'">
+                            <span *ngIf="getAgeSegmentWidth('65+') > 5">65+ ({{ getAgeSegmentWidth('65+') }}%)</span>
+                          </div>
                         </div>
-                        <div class="column-value">{{ statisticsData.genderDistribution.youth }} %</div>
+                        
+                        <!-- Age Legend -->
+                        <div class="flex items-center justify-center mt-3 space-x-6">
+                          <div class="flex items-center">
+                            <div class="w-4 h-4 rounded mr-2" style="background: #71D88E;"></div>
+                            <span class="text-sm text-gray-700">21 - 45 ({{ getAgeSegmentWidth('21-45') }}%)</span>
+                          </div>
+                          <div class="flex items-center">
+                            <div class="w-4 h-4 rounded mr-2" style="background: #77ABFF;"></div>
+                            <span class="text-sm text-gray-700">45 - 65 ({{ getAgeSegmentWidth('45-65') }}%)</span>
+                          </div>
+                          <div class="flex items-center">
+                            <div class="w-4 h-4 rounded mr-2" style="background: #979797;"></div>
+                            <span class="text-sm text-gray-700">65+ ({{ getAgeSegmentWidth('65+') }}%)</span>
+                          </div>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -425,14 +505,30 @@
                   <!-- Activity sector distribution -->
                   <div class="rounded-lg shadow-[0px_4px_10px_0px_rgba(0,0,0,0.25)] p-6 border border-gray-200">
                     <div class="mb-2 text-sm font-medium">Distributions By Activity Sector</div>
-                    <div class="space-y-4 p-4 rounded-lg">
-                      <div *ngFor="let sector of sectors; let i = index">
+                    
+                    <!-- Loading state -->
+                    <div *ngIf="isLoadingSectors" class="flex items-center justify-center p-8">
+                      <div class="text-sm text-gray-500">Chargement des secteurs d'activité...</div>
+                    </div>
+                    
+                    <!-- No sectors message -->
+                    <div *ngIf="!isLoadingSectors && !hasActivitySectors" class="flex items-center justify-center p-8">
+                      <div class="text-center">
+                        <mat-icon class="text-gray-400 text-4xl mb-2">business_center</mat-icon>
+                        <div class="text-sm text-gray-500">Aucun secteur d'activité trouvé</div>
+                        <div class="text-xs text-gray-400 mt-1">Les données des secteurs ne sont pas encore disponibles</div>
+                      </div>
+                    </div>
+                    
+                    <!-- Sectors data -->
+                    <div *ngIf="!isLoadingSectors && hasActivitySectors" class="space-y-4 p-4 rounded-lg">
+                      <div *ngFor="let sector of activitySectors; let i = index">
                         <div class="flex justify-between text-xs mb-1">
-                          <span>{{ sector }}</span>
-                          <span>{{ statisticsData.sectorDistribution[sector.toLowerCase()] }}%</span>
+                          <span>{{ sector.title.fr }}</span>
+                          <span>{{ sector.percentage }}%</span>
                         </div>
                         <div class="w-full bg-gray-300 h-2 rounded-full">
-                          <div class="bg-blue-500 h-full rounded-full" [style.width.%]="statisticsData.sectorDistribution[sector.toLowerCase()]"></div>
+                          <div class="bg-blue-500 h-full rounded-full" [style.width.%]="sector.percentage"></div>
                         </div>
                       </div>
                     </div>
@@ -472,16 +568,31 @@
                         [attr.stroke]="item.color"
                         stroke-width="40"
                         [attr.stroke-dasharray]="getCircleStrokeDasharray(item.percentage)"
-                        
                         class="transition-all duration-500 ease-in-out"
                       />
+                      
+                      <!-- Center text (rotate back to normal) -->
+                      <g class="transform rotate-90">
+                        <text 
+                          x="140" 
+                          y="135" 
+                          text-anchor="middle" 
+                          dominant-baseline="middle"
+                          class="text-3xl font-bold fill-gray-800"
+                          style="font-size: 2rem; font-weight: bold;">
+                          {{ totalProjects }}
+                        </text>
+                        <text 
+                          x="140" 
+                          y="155" 
+                          text-anchor="middle" 
+                          dominant-baseline="middle"
+                          class="text-sm fill-gray-600"
+                          style="font-size: 0.875rem;">
+                          Projects
+                        </text>
+                      </g>
                     </svg>
-                    
-                    <!-- Center text -->
-                    <div class="absolute inset-0 flex flex-col items-center justify-center">
-                      <span class="text-3xl font-bold text-gray-800">{{ totalProjects }}</span>
-                      <span class="text-sm text-gray-600">Projects</span>
-                    </div>
                   </div>
                   
                   <!-- Legend -->
@@ -501,75 +612,103 @@
                   <h2 class="text-lg font-semibold text-gray-800">Program Phases</h2>
                 </div>
                 
-                <div class="rounded-lg shadow-[0px_4px_10px_0px_rgba(0,0,0,0.25)] p-6 border border-gray-200">
-                  <div *ngFor="let phase of programPhases" class="space-y-4">
+                <!-- Loading state -->
+                <div *ngIf="isLoadingPhaseStats" class="flex items-center justify-center p-8">
+                  <div class="text-sm text-gray-500">Chargement des statistiques de phase...</div>
+                </div>
+                
+                <!-- No data message -->
+                <div *ngIf="!isLoadingPhaseStats && !hasPhaseStatistics" class="flex items-center justify-center p-8">
+                  <div class="text-center">
+                    <mat-icon class="text-gray-400 text-4xl mb-2">timeline</mat-icon>
+                    <div class="text-sm text-gray-500">Aucune statistique de phase trouvée</div>
+                    <div class="text-xs text-gray-400 mt-1">Les données des phases ne sont pas encore disponibles</div>
+                  </div>
+                </div>
+                
+                <!-- Phase statistics data -->
+                <div *ngIf="!isLoadingPhaseStats && hasPhaseStatistics" class="rounded-lg shadow-[0px_4px_10px_0px_rgba(0,0,0,0.25)] p-6 border border-gray-200">
+                  <div *ngFor="let phase of phaseStatistics; let i = index" class="space-y-4" [class.mb-8]="i < phaseStatistics.length - 1">
                     <!-- Phase Header -->
                     <div class="flex items-center justify-between">
                       <div class="flex items-center">
                         <div class="w-8 h-8 bg-blue-600 text-white rounded-full flex items-center justify-center text-sm font-medium mr-4">
-                          {{ phase.id }}
+                          {{ i + 1 }}
                         </div>
-                        <h3 class="text-base font-medium text-gray-800">{{ phase.title }}</h3>
+                        <h3 class="text-base font-medium text-gray-800">{{ phase.phaseName }}</h3>
                       </div>
-                      <span class="text-sm text-gray-600">{{ phase.totalCandidates }} Candidates</span>
+                      <span class="text-sm text-gray-600">{{ getTotalCandidatesForPhase(phase) }} Candidates</span>
                     </div>
                     
-                    <!-- Progress Bars -->
+                    <!-- Progress Bars for each status -->
                     <div class="space-y-2 ml-12">
-                      <!-- Admitted -->
+                      <!-- Current Phase -->
                       <div class="relative">
                         <div class="w-full bg-gray-200 rounded-full h-6">
                           <div 
-                            class="bg-emerald-500 h-6 rounded-full transition-all duration-500 ease-in-out flex items-center justify-end pr-2"
-                            [style.width.%]="getProgressWidth(phase.admitted, phase.totalCandidates)"
+                            class="bg-blue-500 h-6 rounded-full transition-all duration-500 ease-in-out flex items-center justify-start pl-2"
+                            [style.width.%]="getTotalCandidatesForPhase(phase) > 0 ? getProgressWidth(getStatusCount(phase, 'Current Phase'), getTotalCandidatesForPhase(phase)) : 0"
                           >
-                          <span class="text-sm text-white px-2 py-1 rounded text-xs whitespace-nowrap">{{ phase.admitted }} Admitted</span>
-                          </div>
-                        </div>
-                      </div>
-                      
-                      <!-- Rejected -->
-                      <div class="relative">
-                        <div class="w-full bg-gray-200 rounded-full h-6">
-                          <div 
-                            class="bg-red-500 h-6 rounded-full transition-all duration-500 ease-in-out flex items-center"
-                            [style.width.%]="getProgressWidth(phase.rejected, phase.totalCandidates)"
-                          >
-                            <span class="text-sm text-white px-2 py-1 rounded text-xs whitespace-nowrap">
-                              {{ phase.rejected }} Rejected
+                            <span *ngIf="getStatusCount(phase, 'Current Phase') > 0" class="text-sm text-white px-2 py-1 rounded text-xs whitespace-nowrap">
+                              {{ getStatusCount(phase, 'Current Phase') }} Current Phase
                             </span>
                           </div>
                         </div>
+                        <span *ngIf="getStatusCount(phase, 'Current Phase') === 0" class="absolute left-2 top-0 text-sm text-gray-600 px-2 py-1 text-xs whitespace-nowrap">
+                          {{ getStatusCount(phase, 'Current Phase') }} Current Phase
+                        </span>
                       </div>
                       
-                      <!-- Leave No One Behind -->
+                      <!-- Completed -->
                       <div class="relative">
                         <div class="w-full bg-gray-200 rounded-full h-6">
                           <div 
-                            class="bg-blue-500 h-6 rounded-full transition-all duration-500 ease-in-out"
-                            [style.width.%]="getProgressWidth(phase.leaveNoOneBehind, phase.totalCandidates)"
+                            class="bg-emerald-500 h-6 rounded-full transition-all duration-500 ease-in-out flex items-center justify-start pl-2"
+                            [style.width.%]="getTotalCandidatesForPhase(phase) > 0 ? getProgressWidth(getStatusCount(phase, 'Completed'), getTotalCandidatesForPhase(phase)) : 0"
                           >
-                          <span class="text-sm text-white px-2 py-1 rounded text-xs whitespace-nowrap">{{ phase.leaveNoOneBehind }} Leave No One Behind</span>
+                            <span *ngIf="getStatusCount(phase, 'Completed') > 0" class="text-sm text-white px-2 py-1 rounded text-xs whitespace-nowrap">
+                              {{ getStatusCount(phase, 'Completed') }} Completed
+                            </span>
                           </div>
                         </div>
+                        <span *ngIf="getStatusCount(phase, 'Completed') === 0" class="absolute left-2 top-0 text-sm text-gray-600 px-2 py-1 text-xs whitespace-nowrap">
+                          {{ getStatusCount(phase, 'Completed') }} Completed
+                        </span>
+                      </div>
+                      
+                      <!-- Locked -->
+                      <div class="relative">
+                        <div class="w-full bg-gray-200 rounded-full h-6">
+                          <div 
+                            class="bg-red-500 h-6 rounded-full transition-all duration-500 ease-in-out flex items-center justify-start pl-2"
+                            [style.width.%]="getTotalCandidatesForPhase(phase) > 0 ? getProgressWidth(getStatusCount(phase, 'Locked'), getTotalCandidatesForPhase(phase)) : 0"
+                          >
+                            <span *ngIf="getStatusCount(phase, 'Locked') > 0" class="text-sm text-white px-2 py-1 rounded text-xs whitespace-nowrap">
+                              {{ getStatusCount(phase, 'Locked') }} Locked
+                            </span>
+                          </div>
+                        </div>
+                        <span *ngIf="getStatusCount(phase, 'Locked') === 0" class="absolute left-2 top-0 text-sm text-gray-600 px-2 py-1 text-xs whitespace-nowrap">
+                          {{ getStatusCount(phase, 'Locked') }} Locked
+                        </span>
                       </div>
                     </div>
                   </div>
                 </div>
                 
                 <!-- Legend -->
-                <div class="flex flex-wrap gap-6 mt-8 pt-6 border-t border-gray-200">
+                <div *ngIf="!isLoadingPhaseStats && hasPhaseStatistics" class="flex flex-wrap gap-6 mt-8 pt-6 border-t border-gray-200">
+                  <div class="flex items-center">
+                    <div class="w-3 h-3 bg-blue-500 rounded mr-2"></div>
+                    <span class="text-sm text-gray-600">Current Phase</span>
+                  </div>
                   <div class="flex items-center">
                     <div class="w-3 h-3 bg-emerald-500 rounded mr-2"></div>
-                    <span class="text-sm text-gray-600">Approved</span>
+                    <span class="text-sm text-gray-600">Completed</span>
                   </div>
                   <div class="flex items-center">
                     <div class="w-3 h-3 bg-red-500 rounded mr-2"></div>
-                    <span class="text-sm text-gray-600">Rejected</span>
-                  </div>
-                  <div class="flex items-center">
-                    <div class="w-3 h-3 bg-blue-500 rounded mr-2"></div>
-                    <span class="text-sm text-gray-600">Leave No One Behind</span>
+                    <span class="text-sm text-gray-600">Locked</span>
                   </div>
                 </div>
               </div>
@@ -616,7 +755,7 @@
               </div>
               <div class="flex justify-between">
                 <span class="text-sm text-gray-600">Participants Sought</span>
-                <span class="text-sm font-medium">{{ keyInfo.participantsSought }}</span>
+                <span class="text-sm font-medium">{{ programDetails.program.numberOfParticipants }}</span>
               </div>
             </div>
           </div>
