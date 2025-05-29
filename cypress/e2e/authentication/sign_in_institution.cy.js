@@ -10,8 +10,8 @@ describe("Institution Sign In  - successful cases", () => {
         cy.get('input[id="email"]').type("M4MinstitutionAdmin@gmail.com");
         cy.get('input[id="password"]').type("Elohim237");
         cy.get('input[type="checkbox"]').check();
-        cy.contains('button', 'Institution Sign In ').click();
-        cy.url().should('contain', "/dashboards/sme");
+        cy.contains('button', 'Sign in').click();
+        cy.url().should('contain', "/dashboards/institution"); 
     });
 });
 
@@ -22,8 +22,8 @@ describe("Institution Sign In  - unsuccessful cases", () => {
         cy.get('input[id="email"]').type("M4MinstitutionAdmingmail.com");
         cy.get('input[id="password"]').type("Elohim237");
         cy.get('input[type="checkbox"]').check();
-        cy.contains('button', 'Institution Sign In ').click();
-        cy.contains(' Please enter a valid email address');
+        cy.contains('button', 'Sign in').click();
+        cy.contains('Please enter a valid email address');
     });
 
     it("Institution Sign In  with non registered email", () => {
@@ -31,7 +31,7 @@ describe("Institution Sign In  - unsuccessful cases", () => {
         cy.get('input[id="email"]').type("M4Minstitution1245zzAdmin@gmail.com");
         cy.get('input[id="password"]').type("Elohim237");
         cy.get('input[type="checkbox"]').check();
-        cy.contains('button', 'Institution Sign In ').click();
+        cy.contains('button', 'Sign in').click();
         cy.contains('Incorrect Credentials');
     });
 
@@ -40,7 +40,7 @@ describe("Institution Sign In  - unsuccessful cases", () => {
         cy.get('input[id="email"]');
         cy.get('input[id="password"]').type("Elohim237");
         cy.get('input[type="checkbox"]').check();
-        cy.contains('button', 'Institution Sign In ').click();
+        cy.contains('button', 'Sign in').click();
         cy.contains('Email address is required');
     });
 
@@ -49,7 +49,7 @@ describe("Institution Sign In  - unsuccessful cases", () => {
         cy.get('input[id="email"]').type("M4MinstitutionAdmin@gmail.com");
         cy.get('input[id="password"]').type("Elohim123");
         cy.get('input[type="checkbox"]').check();
-        cy.contains('button', 'Institution Sign In ').click();
+        cy.contains('button', 'Sign in').click();
         cy.contains('Incorrect Credentials');
     });
 
@@ -58,7 +58,7 @@ describe("Institution Sign In  - unsuccessful cases", () => {
         cy.get('input[id="email"]').type("M4MinstitutionAdmin@gmail.com");
         cy.get('input[id="password"]');
         cy.get('input[type="checkbox"]').check();
-        cy.contains('button', 'Institution Sign In ').click();
+        cy.contains('button', 'Sign in').click();
         cy.contains('Password is required');
     });
 
@@ -70,7 +70,7 @@ describe("Institution Sign In  - unsuccessful cases", () => {
         cy.get('input[id="email"]').type("themainInstitution@m4moveralls.org");
         cy.get('input[id="password"]').type("@theMainEvent1");
         cy.get('input[type="checkbox"]').check();
-        cy.contains('button', 'Institution Sign In ').click();
+        cy.contains('button', 'Sign in').click();
         cy.contains('Please confirm your account');
         cy.wait('@anyPostRequest').then((interception) => {
             // cy.log('Called URL : ', interception.request.url); // shows called URL in console

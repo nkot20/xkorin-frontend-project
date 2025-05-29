@@ -23,7 +23,7 @@ describe("Sign in - unsuccessful cases", () => {
         cy.get('input[id="password"]').type("Elohim237");
         cy.get('input[type="checkbox"]').check();
         cy.contains('button', 'Sign in').click();
-        cy.contains(' Please enter a valid email address');
+        cy.contains('Please enter a valid email address');
     });
 
     it("Sign in with non registered email", () => {
