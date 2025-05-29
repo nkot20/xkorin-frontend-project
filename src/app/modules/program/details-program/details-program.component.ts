@@ -176,6 +176,22 @@ export class DetailsProgramComponent implements OnInit {
   // Participants data
   displayedColumns: string[] = ['select', 'name', 'email', 'code', 'company', 'sector', 'status', 'action'];
   
+  // Statistics data
+  statisticsData: StatisticsData = {
+    applicationsReceived: 200,
+    approvedApplications: 43,
+    genderDistribution: {
+      men: 10,
+      women: 50,
+      youth: 40
+    },
+    sectorDistribution: {
+      technology: 40,
+      agriculture: 40,
+      business: 40,
+      health: 40
+    }
+  };
 
   
   // Key information
