@@ -120,9 +120,17 @@ export class AuthSignInComponent implements OnInit {
                 if (error) {
                     this.signInForm.enable();
                     this.signInNgForm.resetForm();
+                    let errorMessage = 'An error occurred';
+
+                    if (error.error && error.error.message) {
+                        errorMessage = error.error.message;
+                    } else if (error.message) {
+                        errorMessage = error.message;
+                    }
+
                     this.alert = {
                         type: 'error',
-                        message: error.message || 'An error occurred',
+                        message: errorMessage,
                     };
                     this.showAlert = true;
                 }
