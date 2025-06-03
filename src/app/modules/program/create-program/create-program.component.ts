@@ -909,7 +909,7 @@ export class CreateProgramComponent implements OnInit {
         this.router.navigate(['/programs/list']);
       },
       error: (error) => {
-        console.error('Submission error:', error);
+        
         this.showErrorMessage(error.error?.message || error.message || 'An error occurred while creating the program.');
       }
     });
@@ -931,7 +931,7 @@ export class CreateProgramComponent implements OnInit {
       const day = ('0' + d.getDate()).slice(-2);
       return `${year}-${month}-${day}`;
     } catch (error) {
-      console.error('Error formatting date:', error);
+      
       return '';
     }
   }
