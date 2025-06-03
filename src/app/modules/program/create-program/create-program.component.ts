@@ -48,13 +48,14 @@ export class CreateProgramComponent implements OnInit {
   phasesFormGroup!: FormGroup;
   programForm: FormGroup;
 
-  objectives = ['Financial', 'No financial'];
+  objectives = ['Financing', 'Grant', 'Support'];
   beneficiaries = ['Project Owner', 'Resources provider', 'partner', 'Business Development Expert'];
   signaturePreview: string | ArrayBuffer | null = null;
   imprints: any[] = [];
   selectedImprintIds: string[] = [];
   institutionId: string;
   selectedFile: File | null = null;
+  selectedSignatureFile: File | null = null; // Add signature file property
   selectedOptions: string[] = [];
   imagePreview: string | null = null;
   formData: Program;
@@ -89,6 +90,9 @@ export class CreateProgramComponent implements OnInit {
 
   // Properties to store eligibility field configurations
   fieldConfigurations: { [fieldId: string]: any } = {};
+
+  // New property to store the importance of eligibility fields
+  eligibilityFieldImportance: { [fieldId: string]: string } = {};
 
   constructor(
     private readonly fb: FormBuilder,
@@ -173,7 +177,7 @@ export class CreateProgramComponent implements OnInit {
     this.loadImprints();
     this.loadOptions();
     this.loadStandardFields();
-    this.loadPhases();
+    this.getPhases();
     
     // Initialize a single empty criterion by default
     if (this.criteria.length === 0) {
@@ -272,10 +276,29 @@ export class CreateProgramComponent implements OnInit {
   onFileSelected(event: any): void {
     const file = event.target.files[0];
     if (file) {
+      this.selectedFile = file;
+      
+      // Create preview
       const reader = new FileReader();
       reader.onload = (e) => {
         this.imagePreview = e.target?.result as string;
-        this.generalInfoFormGroup.get('logoProgram')?.setValue(this.imagePreview);
+      };
+      reader.readAsDataURL(file);
+    }
+  }
+
+  /**
+   * Handle signature file selection
+   */
+  onSignatureFileSelected(event: any): void {
+    const file = event.target.files[0];
+    if (file) {
+      this.selectedSignatureFile = file;
+      
+      // Create preview
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        this.signaturePreview = e.target?.result as string;
       };
       reader.readAsDataURL(file);
     }
@@ -392,17 +415,38 @@ export class CreateProgramComponent implements OnInit {
   getPhases(): void {
     this.phaseService.getPhaseWithStep().subscribe({
       next: (response: any) => {
-        // Add startDate and endDate properties to facilitate form binding
-        this.phases = response.map(phase => ({
-          ...phase,
-          startDate: phase.startDate || null,
-          endDate: phase.endDate || null,
-          steps: phase.steps.map(step => ({
-            ...step,
-            startDate: step.startDate || null,
-            endDate: step.endDate || null
-          }))
-        }));
+        // Add startDate and endDate properties with default values
+        const currentDate = new Date();
+        
+        this.phases = response.map((phase, phaseIndex) => {
+          // Calculate start and end dates for each phase
+          const phaseStartDate = new Date(currentDate);
+          phaseStartDate.setMonth(currentDate.getMonth() + phaseIndex);
+          
+          const phaseEndDate = new Date(phaseStartDate);
+          phaseEndDate.setMonth(phaseStartDate.getMonth() + 1);
+          
+          return {
+            ...phase,
+            startDate: phase.startDate || phaseStartDate,
+            endDate: phase.endDate || phaseEndDate,
+            steps: phase.steps.map((step, stepIndex) => {
+              // Calculate start and end dates for each step
+              const stepStartDate = new Date(phaseStartDate);
+              stepStartDate.setDate(phaseStartDate.getDate() + (stepIndex * 7));
+              
+              const stepEndDate = new Date(stepStartDate);
+              stepEndDate.setDate(stepStartDate.getDate() + 6);
+              
+              return {
+                ...step,
+                startDate: step.startDate || stepStartDate,
+                endDate: step.endDate || stepEndDate
+              };
+            })
+          };
+        });
+        
       },
       error: (error) => {
       }
@@ -736,96 +780,160 @@ export class CreateProgramComponent implements OnInit {
       return;
     }
     
-    // Build the programData object directly with FormGroups values
-    const programData = {
-      generalInfo: {
-        name: this.generalInfoFormGroup.get('name')?.value || '',
-        aim: this.generalInfoFormGroup.get('generalObjectives')?.value || 'Financing',
-        startDate: this.generalInfoFormGroup.get('startDate')?.value ? new Date(this.generalInfoFormGroup.get('startDate')?.value).toISOString() : null,
-        endDate: this.generalInfoFormGroup.get('endDate')?.value ? new Date(this.generalInfoFormGroup.get('endDate')?.value).toISOString() : null,
-        generalObjectives: this.generalInfoFormGroup.get('generalObjectives')?.value || '',
-        institutionId: localStorage.getItem('institutionId') || '',
-        coordinatorName: this.generalInfoFormGroup.get('coordinatorName')?.value || '',
-        projectManagerName: this.generalInfoFormGroup.get('projectManagerName')?.value || '',
-        projectBeneficiaries: this.generalInfoFormGroup.get('projectBeneficiaries')?.value || '',
-        executionLocation: this.generalInfoFormGroup.get('executionLocation')?.value || '',
-        specificObjectives: this.generalInfoFormGroup.get('specificObjectives')?.value || '',
-        acronym: this.generalInfoFormGroup.get('acronym')?.value || '',
-        amount: Number(this.generalInfoFormGroup.get('amount')?.value) || 0,
-        numberOfParticipants: Number(this.generalInfoFormGroup.get('numberOfParticipants')?.value) || 0,
-        description: this.generalInfoFormGroup.get('description')?.value || '',
-        imprintIds: this.selectedImprintIds
-      },
-      
-      eligibilityCriteria: this.selectedFields.map(field => {
-        const config = this.getFieldConfiguration(field._id);
-        const rules = [];
-        
-        // Add the REQUIRED rule if necessary
-        if (config?.isRequired) {
-          rules.push({
-            type: 'REQUIRED',
-            value: true,
-            errorMessage: `The field "${field.name}" is required.`
-          });
-        }
-        
-        // Add specific rules according to the type
-        if (field.type === 'RANGE' && config) {
-          rules.push({
-            type: 'RANGE',
-            min: config.min || 0,
-            max: config.max || 100,
-            errorMessage: `The value must be between ${config.min || 0} and ${config.max || 100}.`
-          });
-        }
-        
-        if ((field.type === 'SELECT' || field.type === 'MULTI_SELECT') && config?.selectedOptions?.length > 0) {
-          rules.push({
-            type: 'IN_LIST',
-            values: config.selectedOptions,
-            errorMessage: `The value must be among: ${config.selectedOptions.join(', ')}.`
-          });
-        }
-        
-        return {
-          fieldId: field._id,
-          name: field.name,
-          type: field.type,
-          validationRules: rules
-        };
-      }),
-      
-      assessmentCriteria: this.criteria.map(criterion => ({
-        optionId: criterion.importanceId,
-        description: criterion.title,
-      })),
-      
-      phases: this.phases.map(phase => ({
-        id: phase._id,
-        name: phase.name,
-        startDate: phase.startDate ? new Date(phase.startDate).toISOString() : null,
-        endDate: phase.endDate ? new Date(phase.endDate).toISOString() : null,
-        steps: Array.isArray(phase.steps) ? phase.steps.map(step => ({
-          id: step._id,
-          name: step.name,
-          startDate: (step as any).startDate ? new Date((step as any).startDate).toISOString() : null,
-          endDate: (step as any).endDate ? new Date((step as any).endDate).toISOString() : null
-        })) : []
-      }))
-    };
+    // Create FormData object
+    const formData = new FormData();
     
+    // Add general information
+    formData.append('generalInfo[name]', this.generalInfoFormGroup.get('name')?.value || '');
+    formData.append('generalInfo[numberOfParticipants]', this.generalInfoFormGroup.get('numberOfParticipants')?.value || '0');
+    formData.append('generalInfo[amount]', this.generalInfoFormGroup.get('amount')?.value || '0');
+    formData.append('generalInfo[aim]', this.generalInfoFormGroup.get('generalObjectives')?.value || 'Financing');
+    formData.append('generalInfo[acronym]', this.generalInfoFormGroup.get('acronym')?.value || '');
+    formData.append('generalInfo[startDate]', this.formatDateForSubmission(this.generalInfoFormGroup.get('startDate')?.value));
+    formData.append('generalInfo[endDate]', this.formatDateForSubmission(this.generalInfoFormGroup.get('endDate')?.value));
+    formData.append('generalInfo[coordinatorName]', this.generalInfoFormGroup.get('coordinatorName')?.value || '');
+    formData.append('generalInfo[description]', this.generalInfoFormGroup.get('description')?.value || '');
+    formData.append('generalInfo[generalObjectives]', this.generalInfoFormGroup.get('generalObjectives')?.value || '');
+    formData.append('generalInfo[institutionId]', localStorage.getItem('institutionId') || '');
+    formData.append('generalInfo[projectManagerName]', this.generalInfoFormGroup.get('projectManagerName')?.value || '');
+    formData.append('generalInfo[projectBeneficiaries]', this.generalInfoFormGroup.get('projectBeneficiaries')?.value || '');
+    formData.append('generalInfo[executionLocation]', this.generalInfoFormGroup.get('executionLocation')?.value || '');
+    formData.append('generalInfo[specificObjectives]', this.generalInfoFormGroup.get('specificObjectives')?.value || '');
     
-    // Call the service to submit the program
-    this.programService.createProgram(programData).subscribe({
+    // Add imprint IDs
+    this.selectedImprintIds.forEach((imprintId) => {
+      formData.append('generalInfo[imprintIds][]', imprintId);
+    });
+    
+    // Add logo if available
+    if (this.selectedFile) {
+      formData.append('logoProgram', this.selectedFile);
+    }
+    
+    // Handle coordinator signature properly
+    if (this.selectedSignatureFile) {
+      // If a signature file was selected, add it
+      formData.append('coordinatorSignature', this.selectedSignatureFile);
+    } else {
+      // If no signature file, check if there's a text value in the form
+      const coordinatorSignatureText = this.generalInfoFormGroup.get('coordinatorSignature')?.value;
+      if (coordinatorSignatureText) {
+        // Create a simple text file for the signature
+        const signatureBlob = new Blob([coordinatorSignatureText], { type: 'text/plain' });
+        formData.append('coordinatorSignature', signatureBlob, 'signature.txt');
+      } else {
+        // Add an empty signature to avoid server errors
+        const emptySignatureBlob = new Blob([''], { type: 'text/plain' });
+        formData.append('coordinatorSignature', emptySignatureBlob, 'empty_signature.txt');
+      }
+    }
+    
+    // Add eligibility criteria with proper structure
+    this.selectedFields.forEach((field, index) => {
+      const config = this.getFieldConfiguration(field._id);
+      const importanceId = this.getEligibilityFieldImportance(field._id);
+      
+      // Add required fields
+      formData.append(`eligibilityCriteria[${index}][standardFieldId]`, field._id);
+      
+      // Add optionId (importance) if available
+      if (importanceId) {
+        formData.append(`eligibilityCriteria[${index}][optionId]`, importanceId);
+      }
+      
+      formData.append(`eligibilityCriteria[${index}][name]`, field.name);
+      formData.append(`eligibilityCriteria[${index}][description]`, field.description || field.name);
+      
+      // Add validation rules
+      let ruleIndex = 0;
+      
+      // Add REQUIRED rule if necessary
+      if (config?.isRequired) {
+        formData.append(`eligibilityCriteria[${index}][validationRules][${ruleIndex}][type]`, 'REQUIRED');
+        formData.append(`eligibilityCriteria[${index}][validationRules][${ruleIndex}][errorMessage]`, `The field "${field.name}" is required.`);
+        ruleIndex++;
+      }
+      
+      // Add specific rules according to the type
+      if (field.type === 'RANGE' && config && (config.min !== undefined || config.max !== undefined)) {
+        formData.append(`eligibilityCriteria[${index}][validationRules][${ruleIndex}][type]`, 'RANGE');
+        formData.append(`eligibilityCriteria[${index}][validationRules][${ruleIndex}][min]`, config.min?.toString() || '0');
+        formData.append(`eligibilityCriteria[${index}][validationRules][${ruleIndex}][max]`, config.max?.toString() || '100');
+        formData.append(`eligibilityCriteria[${index}][validationRules][${ruleIndex}][errorMessage]`, `The value must be between ${config.min || 0} and ${config.max || 100}.`);
+        ruleIndex++;
+      }
+      
+      if ((field.type === 'SELECT' || field.type === 'MULTI_SELECT') && config?.selectedOptions?.length > 0) {
+        formData.append(`eligibilityCriteria[${index}][validationRules][${ruleIndex}][type]`, 'IN_LIST');
+        
+        // Add each selected option as a separate value
+        config.selectedOptions.forEach((option, optionIndex) => {
+          formData.append(`eligibilityCriteria[${index}][validationRules][${ruleIndex}][values][${optionIndex}]`, option);
+        });
+        
+        formData.append(`eligibilityCriteria[${index}][validationRules][${ruleIndex}][errorMessage]`, `The value must be among: ${config.selectedOptions.join(', ')}.`);
+        ruleIndex++;
+      }
+    });
+    
+    // Add assessment criteria
+    this.criteria.forEach((criterion, index) => {
+      if (criterion.importanceId && criterion.title) {
+        formData.append(`assessmentCriteria[${index}][optionId]`, criterion.importanceId);
+        formData.append(`assessmentCriteria[${index}][description]`, criterion.title);
+      }
+    });
+    
+    // Add phases
+    this.phases.forEach((phase, phaseIndex) => {
+      formData.append(`phases[${phaseIndex}][phaseId]`, phase._id);
+      formData.append(`phases[${phaseIndex}][startDate]`, this.formatDateForSubmission(phase.startDate));
+      formData.append(`phases[${phaseIndex}][endDate]`, this.formatDateForSubmission(phase.endDate));
+      
+      // Add steps
+      if (phase.steps && Array.isArray(phase.steps)) {
+        phase.steps.forEach((step, stepIndex) => {
+          formData.append(`phases[${phaseIndex}][steps][${stepIndex}][stepId]`, step._id);
+          formData.append(`phases[${phaseIndex}][steps][${stepIndex}][startDate]`, this.formatDateForSubmission((step as any).startDate));
+          formData.append(`phases[${phaseIndex}][steps][${stepIndex}][endDate]`, this.formatDateForSubmission((step as any).endDate));
+        });
+      }
+    });
+    
+
+    
+    // Call the service to submit the program with FormData
+    this.programService.createProgramWithFormData(formData).subscribe({
       next: (response) => {
         this.showSuccessMessage();
         this.router.navigate(['/programs/list']);
       },
       error: (error) => {
-        this.showErrorMessage(error.message || 'An error occurred while creating the program.');
+        console.error('Submission error:', error);
+        this.showErrorMessage(error.error?.message || error.message || 'An error occurred while creating the program.');
       }
     });
+  }
+
+  /**
+   * Format date for submission (YYYY-MM-DD format)
+   */
+  private formatDateForSubmission(date: any): string {
+    if (!date) return '';
+    
+    try {
+      const d = new Date(date);
+      if (isNaN(d.getTime())) return '';
+      
+      // Format as YYYY-MM-DD
+      const year = d.getFullYear();
+      const month = ('0' + (d.getMonth() + 1)).slice(-2);
+      const day = ('0' + d.getDate()).slice(-2);
+      return `${year}-${month}-${day}`;
+    } catch (error) {
+      console.error('Error formatting date:', error);
+      return '';
+    }
   }
 
   // Functions to display success/error messages
@@ -1210,6 +1318,66 @@ export class CreateProgramComponent implements OnInit {
 
     // Provide user feedback
     this.showSuccessMessage();
+  }
+
+  /**
+   * Set importance for an eligibility field
+   */
+  setEligibilityFieldImportance(fieldId: string, importanceId: string): void {
+    this.eligibilityFieldImportance[fieldId] = importanceId;
+    
+    // Also store in field configuration for consistency
+    if (!this.fieldConfigurations[fieldId]) {
+      this.fieldConfigurations[fieldId] = {};
+    }
+    this.fieldConfigurations[fieldId].importanceId = importanceId;
+  }
+
+  /**
+   * Get importance for an eligibility field
+   */
+  getEligibilityFieldImportance(fieldId: string): string {
+    return this.eligibilityFieldImportance[fieldId] || '';
+  }
+
+  /**
+   * Improved method to handle option selection for SELECT/MULTI_SELECT fields
+   */
+  toggleFieldOption(fieldId: string, option: string, isMultiSelect: boolean = false): void {
+    if (!this.fieldConfigurations[fieldId]) {
+      this.fieldConfigurations[fieldId] = {};
+    }
+    
+    if (!this.fieldConfigurations[fieldId].selectedOptions) {
+      this.fieldConfigurations[fieldId].selectedOptions = [];
+    }
+    
+    const selectedOptions = this.fieldConfigurations[fieldId].selectedOptions;
+    const index = selectedOptions.indexOf(option);
+    
+    if (isMultiSelect) {
+      // For multi-select, toggle the option
+      if (index === -1) {
+        selectedOptions.push(option);
+      } else {
+        selectedOptions.splice(index, 1);
+      }
+    } else {
+      // For single select, replace the selection
+      if (index === -1) {
+        this.fieldConfigurations[fieldId].selectedOptions = [option];
+      } else {
+        this.fieldConfigurations[fieldId].selectedOptions = [];
+      }
+    }
+  }
+
+  /**
+   * Check if an option is selected for a field
+   */
+  isOptionSelected(fieldId: string, option: string): boolean {
+    const config = this.getFieldConfiguration(fieldId);
+    return config?.selectedOptions?.includes(option) || false;
   }
 
 }
