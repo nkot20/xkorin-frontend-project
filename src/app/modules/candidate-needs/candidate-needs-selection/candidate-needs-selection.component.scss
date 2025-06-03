@@ -1,0 +1,25 @@
+/* Forcer l'affichage des bordures sur les boutons Material */
+.mat-button {
+    border: 1px solid transparent !important;
+}
+
+/* Styles pour les boutons avec bordures spécifiques */
+.border-gray-300 {
+    border-color: #d1d5db !important;
+}
+
+.border-red-300 {
+    border-color: #fca5a5 !important;
+}
+
+.border-green-300 {
+    border-color: #86efac !important;
+}
+
+.border-blue-300 {
+    border-color: #93c5fd !important;
+}
+
+.border-orange-300 {
+    border-color: #fdba74 !important;
+}
