@@ -6,18 +6,52 @@
         </button>
     </div>
 
-    <!-- content -->
-    <div class="flex-1 p-3 md:p-6">
+    <!-- Loading State -->
+    <div *ngIf="loading" class="flex-1 flex items-center justify-center">
+        <div class="text-center">
+            <div
+                class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"
+            ></div>
+            <p class="text-gray-600">Loading program data...</p>
+        </div>
+    </div>
+
+    <!-- Error State -->
+    <div
+        *ngIf="error && !loading"
+        class="flex-1 flex items-center justify-center"
+    >
+        <div class="text-center bg-red-50 rounded-lg p-6 border border-red-200">
+            <mat-icon class="text-red-500 text-4xl mb-4"
+                >error_outline</mat-icon
+            >
+            <h3 class="text-lg font-medium text-red-900 mb-2">
+                Error Loading Data
+            </h3>
+            <p class="text-red-700 mb-4">{{ error }}</p>
+            <button
+                mat-button
+                class="bg-red-600 text-white hover:bg-red-700"
+                (click)="loadProgramData()"
+            >
+                Retry
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div *ngIf="!loading && !error && programData" class="flex-1 p-3 md:p-6">
         <div class="mx-auto h-full">
             <div class="bg-white rounded-lg shadow p-8 h-full overflow-auto">
-                <!-- title and description -->
+                <!-- Title and Description -->
                 <div class="flex items-center">
                     <div class="flex-1">
                         <h1 class="text-3xl font-semibold text-blue-900 mb-1">
-                            Define your needs for {{ programData.title }}
+                            Define your needs for {{ programData.program.name }}
                         </h1>
                         <p class="text-sm text-gray-600">
-                            {{ programData.description }}
+                            Indicate the material and financial resources
+                            required for your project
                         </p>
                     </div>
                     <div class="ml-auto mt-0">
@@ -50,20 +84,21 @@
                         </p>
                         <p class="text-sm text-gray-500 leading-5">
                             Browse through the imprints one by one and feel free
-                            to go back to modify your choices.
+                            to go back to modify your choices. You must decide
+                            on all variables before moving to the next imprint.
                         </p>
                     </div>
                 </div>
 
                 <!-- Imprints Selection -->
                 <div class="mb-8 mt-8">
-                    <div class="flex gap-6">
+                    <div class="flex gap-6 overflow-x-auto">
                         <div
                             *ngFor="
                                 let imprint of programData.imprints;
                                 let i = index
                             "
-                            class="relative"
+                            class="relative flex-shrink-0"
                         >
                             <div
                                 [class]="getImprintCardClass(imprint)"
@@ -75,27 +110,68 @@
                                         class="w-12 h-12 mx-auto rounded-full flex items-center justify-center transition-all duration-300"
                                         [class]="getImprintIconClass(imprint)"
                                     >
-                                        <mat-icon class="text-2xl"
-                                            >cloud_queue</mat-icon
-                                        >
+                                        <mat-icon class="text-2xl">
+                                            {{
+                                                imprint.status === "completed"
+                                                    ? "check_circle"
+                                                    : imprint.status ===
+                                                      "incomplete"
+                                                    ? "warning"
+                                                    : "cloud_queue"
+                                            }}
+                                        </mat-icon>
                                     </div>
                                 </div>
-                                <h3
-                                    class="text-lg font-medium text-xkorin-blue"
-                                >
-                                    {{ imprint.name }}
+                                <h3 class="text-lg font-medium text-gray-800">
+                                    {{ imprint.imprint.name }} Imprint
                                 </h3>
 
-                                <!-- Status indicator -->
+                                <!-- Status text -->
                                 <div
-                                    *ngIf="imprint.status === 'completed'"
-                                    class="absolute -top-2 -right-2 w-6 h-6 bg-green-500 rounded-full flex items-center justify-center"
+                                    class="text-xs mt-1"
+                                    [class]="
+                                        imprint.status === 'completed'
+                                            ? 'text-green-600'
+                                            : imprint.status === 'incomplete'
+                                            ? 'text-orange-600'
+                                            : imprint.status === 'current'
+                                            ? 'text-blue-600'
+                                            : 'text-gray-500'
+                                    "
                                 >
-                                    <mat-icon class="text-white text-sm"
-                                        >check</mat-icon
-                                    >
+                                    {{
+                                        imprint.status === "completed"
+                                            ? "Completed"
+                                            : imprint.status === "incomplete"
+                                            ? "Incomplete"
+                                            : imprint.status === "current"
+                                            ? "Current"
+                                            : "Pending"
+                                    }}
                                 </div>
                             </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Current Imprint Progress -->
+                <div class="mb-6" *ngIf="selectedImprint">
+                    <div class="bg-gray-50 rounded-lg p-4">
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm font-medium text-gray-700">
+                                Progress for
+                                {{ selectedImprint.imprint.name }} Imprint
+                            </span>
+                            <span class="text-sm text-gray-600">
+                                {{ getCompletedVariablesCount() }} /
+                                {{ getTotalVariablesCount() }} completed
+                            </span>
+                        </div>
+                        <div class="mt-2 bg-gray-200 rounded-full h-2">
+                            <div
+                                class="bg-blue-600 h-2 rounded-full transition-all duration-300"
+                                [style.width.%]="getProgressPercentage()"
+                            ></div>
                         </div>
                     </div>
                 </div>
@@ -107,30 +183,32 @@
                     >
                         <h2 class="text-lg font-medium text-gray-900 mb-8">
                             Elements of the
-                            {{ selectedImprint.name.toLowerCase() }}
+                            {{ selectedImprint.imprint.name.toLowerCase() }}
                         </h2>
 
                         <!-- Dimensions -->
-                        <div class="space-y-4">
+                        <div class="space-y-6">
                             <div
                                 *ngFor="
                                     let dimension of selectedImprint.dimensions
                                 "
                             >
                                 <h3
-                                    class="text-base font-medium text-xkorin-blue mb-4"
+                                    class="text-base font-medium text-blue-700 mb-4"
                                 >
-                                    {{ dimension.name }}
+                                    {{ dimension.dimension.name }}
                                 </h3>
 
                                 <!-- Variables Grid -->
-                                <div class="flex gap-4 mb-4">
+                                <div
+                                    class="grid gap-4 mb-4 md:grid-cols-2 lg:grid-cols-3"
+                                >
                                     <div
                                         *ngFor="
-                                            let variable of dimension.variables
+                                            let variable of dimension.importantVariables
                                         "
                                         [class]="getVariableCardClass(variable)"
-                                        class="flex-1 p-4 rounded-lg border transition-all duration-200 relative"
+                                        class="p-4 rounded-lg border transition-all duration-200 relative"
                                     >
                                         <!-- Status indicator dot -->
                                         <div
@@ -154,19 +232,25 @@
                                             {{ getStatusText(variable.status) }}
                                         </div>
 
+                                        <!-- Variable content -->
                                         <div class="py-4">
                                             <h4
-                                                class="text-base font-medium text-gray-900 leading-5"
+                                                class="text-base font-medium text-gray-900 leading-5 mb-2"
                                             >
                                                 {{ variable.name }}
                                             </h4>
+                                            <div class="text-xs text-gray-500">
+                                                Importance:
+                                                {{ variable.value }}/10
+                                            </div>
                                         </div>
 
+                                        <!-- Action buttons -->
                                         <div class="flex gap-2">
                                             <!-- First button (No need / Remove) -->
                                             <button
                                                 mat-button
-                                                class="flex-1 text-xs font-medium px-3 py-1.5 rounded min-h-8"
+                                                class="flex-1 text-xs font-medium px-3 py-1.5 rounded min-h-8 transition-all duration-200"
                                                 [class]="
                                                     getFirstButtonClass(
                                                         variable
@@ -178,7 +262,7 @@
                                                         variable.status ===
                                                             'added'
                                                             ? 'no-choice'
-                                                            : 'not-added'
+                                                            : 'not-needed'
                                                     )
                                                 "
                                             >
@@ -190,7 +274,7 @@
                                             <!-- Second button (Add need / Modify need) -->
                                             <button
                                                 mat-button
-                                                class="flex-1 text-xs font-medium px-3 py-1.5 rounded min-h-8"
+                                                class="flex-1 text-xs font-medium px-3 py-1.5 rounded min-h-8 transition-all duration-200"
                                                 [class]="
                                                     getSecondButtonClass(
                                                         variable
@@ -216,11 +300,31 @@
                         </div>
                     </div>
 
+                    <!-- Navigation Warning -->
+                    <div
+                        class="mt-4 p-4 bg-orange-50 border border-orange-200 rounded-lg"
+                        *ngIf="
+                            !canNavigateToNext() &&
+                            selectedImprintIndex <
+                                programData.imprints.length - 1
+                        "
+                    >
+                        <div class="flex items-center">
+                            <mat-icon class="text-orange-500 mr-2"
+                                >warning</mat-icon
+                            >
+                            <span class="text-sm text-orange-700">
+                                Please decide on all variables before proceeding
+                                to the next imprint.
+                            </span>
+                        </div>
+                    </div>
+
                     <!-- Navigation Buttons -->
                     <div class="flex justify-between items-center pt-6">
                         <button
                             mat-button
-                            class="px-6 py-2 text-sm font-medium text-gray-700 border-1 border border-gray-300 rounded hover:bg-gray-50"
+                            class="px-6 py-2 text-sm font-medium text-gray-700 border border-gray-300 rounded hover:bg-gray-50 transition-colors duration-200"
                             [disabled]="selectedImprintIndex === 0"
                             (click)="previousStep()"
                         >
@@ -228,20 +332,22 @@
                         </button>
                         <button
                             mat-button
-                            class="px-6 py-2 text-sm font-medium text-white bg-green-600 rounded hover:bg-green-700"
-                            [disabled]="
-                                selectedImprintIndex ===
-                                programData.imprints.length - 1
+                            class="px-6 py-2 text-sm font-medium text-white rounded transition-colors duration-200"
+                            [class]="
+                                canNavigateToNext()
+                                    ? 'bg-green-600 hover:bg-green-700'
+                                    : 'bg-gray-400 cursor-not-allowed'
                             "
+                            [disabled]="!canNavigateToNext()"
                             (click)="nextStep()"
                         >
-                            Next
+                            {{ getNextButtonText() }}
                         </button>
                     </div>
                 </div>
 
                 <!-- Save Button -->
-                <div class="fixed bottom-2 right-6 z-50">
+                <div class="fixed bottom-2 right-6 z-50" *ngIf="programData">
                     <button
                         mat-fab
                         extended
