@@ -6,11 +6,22 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatChipsModule } from '@angular/material/chips';
 import { Observable, of, Subject, takeUntil } from 'rxjs';
 import { MatDialog } from '@angular/material/dialog';
-import {
-    CandidateNeedsFormComponent,
-    NeedsData,
-} from '../candidate-needs-form/candidate-needs-form.component';
+import { CandidateNeedsFormComponent } from '../candidate-needs-form/candidate-needs-form.component';
 import { ImprintService } from 'app/core/imprint/imprint.service';
+import {
+    NeedsFormData,
+    CreateNeedRequest,
+    MaterialNeedItem,
+    FinancialNeedItem,
+} from '../../../core/needs/needs.types';
+
+// Définition locale du type NeedsData basé sur les types existants
+interface NeedsData {
+    description: string;
+    resourceType: 'material' | 'financial' | 'both';
+    materialItems?: MaterialNeedItem[];
+    financialItems?: FinancialNeedItem[];
+}
 
 interface Variable {
     id: string;
@@ -302,25 +313,27 @@ export class CandidateNeedsSelectionComponent implements OnInit, OnDestroy {
             maxWidth: '90vw',
             maxHeight: '90vh',
             data: {
-                variableName: variable.name,
+                programProjectId: this.PROGRAM_ID, // Utilisé dans le formulaire
                 variableId: variable.id,
+                variableName: variable.name,
+                imprintId: this.selectedImprint?.imprint.id, // Optionnel
                 existingData: variable.needsData,
             },
             disableClose: true,
         });
 
-        dialogRef.afterClosed().subscribe((result: NeedsData) => {
-            if (result) {
+        dialogRef.afterClosed().subscribe((result) => {
+            if (result?.success) {
+                // Le formulaire a été soumis avec succès
                 variable.status = 'added';
-                variable.needsData = result;
+                // Vous pourriez stocker les données du formulaire si nécessaire
                 this.updateImprintStatuses();
                 console.log(
-                    'Needs data saved for variable:',
-                    variable.name,
-                    result
+                    'Need created successfully for variable:',
+                    variable.name
                 );
             } else {
-                // If dialog was cancelled, revert to no-choice
+                // Si le dialog a été annulé, revenir à no-choice
                 variable.status = 'no-choice';
                 this.updateImprintStatuses();
             }

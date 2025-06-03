@@ -1,4 +1,4 @@
-<div class="flex flex-col min-h-screen w-full p-1 md:p-2">
+<div class="flex flex-col min-h-screen w-full p-1 md:p-2 pb-32">
     <!-- Header -->
     <div class="flex items-center px-4 md:px-6">
         <button mat-icon-button (click)="goBack()">
@@ -19,7 +19,7 @@
     <!-- Error State -->
     <div
         *ngIf="error && !loading"
-        class="flex-1 flex items-center justify-center"
+        class="flex-1 flex items-center justify-center mb-6"
     >
         <div class="text-center bg-red-50 rounded-lg p-6 border border-red-200">
             <mat-icon class="text-red-500 text-4xl mb-4"
@@ -110,14 +110,16 @@
                                         class="w-12 h-12 mx-auto rounded-full flex items-center justify-center transition-all duration-300"
                                         [class]="getImprintIconClass(imprint)"
                                     >
-                                        <mat-icon class="text-2xl">
+                                        <mat-icon
+                                            class="text-3xl text-blue-600"
+                                        >
                                             {{
                                                 imprint.status === "completed"
                                                     ? "check_circle"
                                                     : imprint.status ===
                                                       "incomplete"
                                                     ? "warning"
-                                                    : "cloud_queue"
+                                                    : "eco"
                                             }}
                                         </mat-icon>
                                     </div>
@@ -154,25 +156,22 @@
                     </div>
                 </div>
 
-                <!-- Current Imprint Progress -->
-                <div class="mb-6" *ngIf="selectedImprint">
-                    <div class="bg-gray-50 rounded-lg p-4">
-                        <div class="flex items-center justify-between">
-                            <span class="text-sm font-medium text-gray-700">
-                                Progress for
-                                {{ selectedImprint.imprint.name }} Imprint
-                            </span>
-                            <span class="text-sm text-gray-600">
-                                {{ getCompletedVariablesCount() }} /
-                                {{ getTotalVariablesCount() }} completed
-                            </span>
-                        </div>
-                        <div class="mt-2 bg-gray-200 rounded-full h-2">
-                            <div
-                                class="bg-blue-600 h-2 rounded-full transition-all duration-300"
-                                [style.width.%]="getProgressPercentage()"
-                            ></div>
-                        </div>
+                <!-- Navigation Warning -->
+                <div
+                    class="mt-4 p-4 mb-4 bg-orange-50 border border-orange-200 rounded-lg"
+                    *ngIf="
+                        !canNavigateToNext() &&
+                        selectedImprintIndex < programData.imprints.length - 1
+                    "
+                >
+                    <div class="flex items-center">
+                        <mat-icon class="text-orange-500 mr-2"
+                            >warning</mat-icon
+                        >
+                        <span class="text-sm text-orange-700">
+                            Please decide on all elements before proceeding to
+                            the next imprint.
+                        </span>
                     </div>
                 </div>
 
@@ -181,7 +180,7 @@
                     <div
                         class="bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow-md transition-shadow duration-200 px-6 py-5"
                     >
-                        <h2 class="text-lg font-medium text-gray-900 mb-8">
+                        <h2 class="text-lg font-medium text-gray-900 mb-5">
                             Elements of the
                             {{ selectedImprint.imprint.name.toLowerCase() }}
                         </h2>
@@ -239,10 +238,6 @@
                                             >
                                                 {{ variable.name }}
                                             </h4>
-                                            <div class="text-xs text-gray-500">
-                                                Importance:
-                                                {{ variable.value }}/10
-                                            </div>
                                         </div>
 
                                         <!-- Action buttons -->
@@ -299,65 +294,59 @@
                             </div>
                         </div>
                     </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
-                    <!-- Navigation Warning -->
+    <!-- Fixed Progress and Navigation Footer -->
+    <div
+        class="fixed bottom-0 left-60 right-0 z-50 bg-white shadow-lg border-t border-gray-200"
+        *ngIf="selectedImprint"
+    >
+        <div class="max-w-7xl mx-auto px-4 md:px-6 py-4">
+            <!-- Current Imprint Progress -->
+            <div class="mb-4">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-sm font-medium text-gray-700">
+                        Progress for {{ selectedImprint.imprint.name }} Imprint
+                    </span>
+                    <span class="text-sm text-gray-600">
+                        {{ getCompletedVariablesCount() }} /
+                        {{ getTotalVariablesCount() }} completed
+                    </span>
+                </div>
+                <div class="bg-gray-200 rounded-full h-2">
                     <div
-                        class="mt-4 p-4 bg-orange-50 border border-orange-200 rounded-lg"
-                        *ngIf="
-                            !canNavigateToNext() &&
-                            selectedImprintIndex <
-                                programData.imprints.length - 1
-                        "
-                    >
-                        <div class="flex items-center">
-                            <mat-icon class="text-orange-500 mr-2"
-                                >warning</mat-icon
-                            >
-                            <span class="text-sm text-orange-700">
-                                Please decide on all variables before proceeding
-                                to the next imprint.
-                            </span>
-                        </div>
-                    </div>
-
-                    <!-- Navigation Buttons -->
-                    <div class="flex justify-between items-center pt-6">
-                        <button
-                            mat-button
-                            class="px-6 py-2 text-sm font-medium text-gray-700 border border-gray-300 rounded hover:bg-gray-50 transition-colors duration-200"
-                            [disabled]="selectedImprintIndex === 0"
-                            (click)="previousStep()"
-                        >
-                            Previous
-                        </button>
-                        <button
-                            mat-button
-                            class="px-6 py-2 text-sm font-medium text-white rounded transition-colors duration-200"
-                            [class]="
-                                canNavigateToNext()
-                                    ? 'bg-green-600 hover:bg-green-700'
-                                    : 'bg-gray-400 cursor-not-allowed'
-                            "
-                            [disabled]="!canNavigateToNext()"
-                            (click)="nextStep()"
-                        >
-                            {{ getNextButtonText() }}
-                        </button>
-                    </div>
+                        class="bg-blue-600 h-2 rounded-full transition-all duration-300"
+                        [style.width.%]="getProgressPercentage()"
+                    ></div>
                 </div>
+            </div>
 
-                <!-- Save Button -->
-                <div class="fixed bottom-2 right-6 z-50" *ngIf="programData">
-                    <button
-                        mat-fab
-                        extended
-                        class="bg-green-600 text-white hover:bg-green-700 shadow-lg transition-all duration-200 hover:shadow-xl"
-                        (click)="saveNeeds()"
-                    >
-                        <mat-icon class="mr-2">save</mat-icon>
-                        Save my needs
-                    </button>
-                </div>
+            <!-- Navigation Buttons -->
+            <div class="flex justify-between items-center">
+                <button
+                    mat-button
+                    class="px-6 py-2 text-sm font-medium text-gray-700 border border-gray-300 rounded hover:bg-gray-50 transition-colors duration-200"
+                    [disabled]="selectedImprintIndex === 0"
+                    (click)="previousStep()"
+                >
+                    Previous
+                </button>
+                <button
+                    mat-button
+                    class="px-6 py-2 text-sm font-medium text-white rounded transition-colors duration-200"
+                    [class]="
+                        canNavigateToNext()
+                            ? 'bg-green-600 hover:bg-green-700'
+                            : 'bg-gray-400 cursor-not-allowed'
+                    "
+                    [disabled]="!canNavigateToNext()"
+                    (click)="nextStep()"
+                >
+                    {{ getNextButtonText() }}
+                </button>
             </div>
         </div>
     </div>
