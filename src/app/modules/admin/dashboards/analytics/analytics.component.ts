@@ -20,10 +20,12 @@ import {User} from "../../../../core/user/user.types";
 import {ProjectService} from "../project/project.service";
 import {UserService} from "../../../../core/user/user.service";
 import {ExamService} from "../../../../core/exam/exam.service";
+import {ParticipantService} from "../../../../core/participant/participant.service";
 import {ImprintService} from "../../../../core/imprint/imprint.service";
 import {MatCardModule} from "@angular/material/card";
 import {TranslocoModule} from "@ngneat/transloco";
 import {MatSelectModule} from "@angular/material/select";
+import { ProgramService } from 'app/core/program/program.service';
 
 @Component({
     selector       : 'analytics',
@@ -56,6 +58,41 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
     selectionRate: number = 39;
     growthRate: number = 12.5;
     currentParticipants: number = 91;
+    
+    // API Data properties
+    demographicStats: any = null;
+    phasesWithSteps: any = null;
+    programParticipantsByPhaseAndStep: any = null;
+    allocatedToEstimatedRatio: any = null;
+    activeProgramCount: any = null;
+    participantsByInstitution: any = null;
+    participantCountEvolution: any = null;
+    participantSelectionRateData: any = null;
+    globalParticipantSelectionRate: any = null;
+    participantGrowthRateData: any = null;
+    selectedParticipantsCountData: any = null;
+    selectionRateComparisonData: any = null;
+    participantsByPhaseData: any = null;
+    participantEvolutionStatusData: any = null;
+    
+    // Loading states for API calls
+    isLoadingDemographicStats = false;
+    isLoadingPhasesWithSteps = false;
+    isLoadingProgramParticipants = false;
+    isLoadingAllocatedRatio = false;
+    isLoadingActiveProgramCount = false;
+    isLoadingParticipantsByInstitution = false;
+    isLoadingParticipantEvolution = false;
+    isLoadingSelectionRate = false;
+    isLoadingGrowthRate = false;
+    isLoadingSelectedParticipants = false;
+    isLoadingSelectionComparison = false;
+    isLoadingParticipantsByPhase = false;
+    isLoadingEvolutionStatus = false;
+    
+    // Institution and Program IDs
+    institutionId: string = '';
+    currentProgramId: string = '';
     
     // Resources to Needs Ratio
     resourcesRatio: number = 0.40;
@@ -127,6 +164,8 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
         private _userService: UserService,
         private _examService: ExamService,
         private _imprintService: ImprintService,
+        private _participantService: ParticipantService,
+        private _programService: ProgramService,
         private cdr: ChangeDetectorRef
     ) {}
 
@@ -149,6 +188,12 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
         this.user$ = this._userService.user$;
         this.user = this._userService.userValue;
 
+        // Initialize IDs from localStorage or user data
+        this.institutionId = localStorage.getItem('institutionId') || '';
+        this.currentProgramId = localStorage.getItem('currentProgramId') || '';
+        
+        // Load API data
+        this.loadAllApiData();
         
         this.initStaticData();
         
@@ -170,6 +215,285 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
         }
         
         this.cdr.detectChanges();
+    }
+
+    /**
+     * Load all API data
+     */
+    loadAllApiData(): void {
+        // Load program-related data
+        if (this.currentProgramId) {
+            this.loadDemographicStats();
+            this.loadPhasesWithSteps();
+            this.loadProgramParticipantsByPhaseAndStep();
+            this.loadAllocatedToEstimatedRatio();
+        }
+        
+        this.loadActiveProgramCount();
+        
+        // Load participant-related data
+        if (this.institutionId) {
+            this.loadParticipantsByInstitution();
+            this.loadParticipantCountEvolution();
+            this.loadParticipantSelectionRate();
+            this.loadParticipantGrowthRate();
+            this.loadSelectedParticipantsCount();
+            this.loadSelectionRateComparison();
+            this.loadParticipantsByPhase();
+            this.loadParticipantEvolutionStatus();
+        }
+        
+        this.loadGlobalParticipantSelectionRate();
+    }
+
+    /**
+     * Load demographic stats
+     */
+    loadDemographicStats(): void {
+        this.isLoadingDemographicStats = true;
+        this._programService.getDemographicStats(this.currentProgramId)
+            .pipe(takeUntil(this._unsubscribeAll))
+            .subscribe({
+                next: (data) => {
+                    this.demographicStats = data;
+                    this.isLoadingDemographicStats = false;
+                },
+                error: (error) => {
+                    this.isLoadingDemographicStats = false;
+                }
+            });
+    }
+
+    /**
+     * Load phases with steps
+     */
+    loadPhasesWithSteps(): void {
+        this.isLoadingPhasesWithSteps = true;
+        this._programService.getPhasesWithStepsByProgramId(this.currentProgramId)
+            .pipe(takeUntil(this._unsubscribeAll))
+            .subscribe({
+                next: (data) => {
+                    this.phasesWithSteps = data;
+                    this.isLoadingPhasesWithSteps = false;
+                },
+                error: (error) => {
+                    this.isLoadingPhasesWithSteps = false;
+                }
+            });
+    }
+
+    /**
+     * Load program participants by phase and step
+     */
+    loadProgramParticipantsByPhaseAndStep(): void {
+        this.isLoadingProgramParticipants = true;
+        this._programService.getProgramParticipantsByPhaseAndStep(this.currentProgramId)
+            .pipe(takeUntil(this._unsubscribeAll))
+            .subscribe({
+                next: (data) => {
+                    this.programParticipantsByPhaseAndStep = data;
+                    this.isLoadingProgramParticipants = false;
+                },
+                error: (error) => {
+                    this.isLoadingProgramParticipants = false;
+                }
+            });
+    }
+
+    /**
+     * Load allocated to estimated ratio
+     */
+    loadAllocatedToEstimatedRatio(): void {
+        this.isLoadingAllocatedRatio = true;
+        this._programService.getAllocatedToEstimatedRatio(this.currentProgramId)
+            .pipe(takeUntil(this._unsubscribeAll))
+            .subscribe({
+                next: (data) => {
+                    this.allocatedToEstimatedRatio = data;
+                    this.isLoadingAllocatedRatio = false;
+                },
+                error: (error) => {
+                    this.isLoadingAllocatedRatio = false;
+                }
+            });
+    }
+
+    /**
+     * Load active program count
+     */
+    loadActiveProgramCount(): void {
+        this.isLoadingActiveProgramCount = true;
+        this._programService.getActiveProgramCount()
+            .pipe(takeUntil(this._unsubscribeAll))
+            .subscribe({
+                next: (data) => {
+                    this.activeProgramCount = data;
+                    this.isLoadingActiveProgramCount = false;
+                },
+                error: (error) => {
+                    this.isLoadingActiveProgramCount = false;
+                }
+            });
+    }
+
+    /**
+     * Load participants by institution
+     */
+    loadParticipantsByInstitution(): void {
+        this.isLoadingParticipantsByInstitution = true;
+        this._participantService.getParticipantsByInstitution(this.institutionId)
+            .pipe(takeUntil(this._unsubscribeAll))
+            .subscribe({
+                next: (data) => {
+                    this.participantsByInstitution = data;
+                    this.isLoadingParticipantsByInstitution = false;
+                },
+                error: (error) => {
+                    this.isLoadingParticipantsByInstitution = false;
+                }
+            });
+    }
+
+    /**
+     * Load participant count evolution
+     */
+    loadParticipantCountEvolution(): void {
+        this.isLoadingParticipantEvolution = true;
+        this._participantService.getParticipantCountEvolution(this.institutionId)
+            .pipe(takeUntil(this._unsubscribeAll))
+            .subscribe({
+                next: (data) => {
+                    this.participantCountEvolution = data;
+                    this.isLoadingParticipantEvolution = false;
+                },
+                error: (error) => {
+                    this.isLoadingParticipantEvolution = false;
+                }
+            });
+    }
+
+    /**
+     * Load participant selection rate
+     */
+    loadParticipantSelectionRate(): void {
+        this.isLoadingSelectionRate = true;
+        this._participantService.getParticipantSelectionRate(this.institutionId)
+            .pipe(takeUntil(this._unsubscribeAll))
+            .subscribe({
+                next: (data) => {
+                    this.participantSelectionRateData = data;
+                    this.isLoadingSelectionRate = false;
+                },
+                error: (error) => {
+                    this.isLoadingSelectionRate = false;
+                }
+            });
+    }
+
+    /**
+     * Load global participant selection rate
+     */
+    loadGlobalParticipantSelectionRate(): void {
+        this._participantService.getGlobalParticipantSelectionRate()
+            .pipe(takeUntil(this._unsubscribeAll))
+            .subscribe({
+                next: (data) => {
+                    this.globalParticipantSelectionRate = data;
+                },
+                error: (error) => {
+                   
+                }
+            });
+    }
+
+    /**
+     * Load participant growth rate
+     */
+    loadParticipantGrowthRate(): void {
+        this.isLoadingGrowthRate = true;
+        this._participantService.getParticipantGrowthRate(this.institutionId)
+            .pipe(takeUntil(this._unsubscribeAll))
+            .subscribe({
+                next: (data) => {
+                    this.participantGrowthRateData = data;
+                    this.isLoadingGrowthRate = false;
+                },
+                error: (error) => {
+                    this.isLoadingGrowthRate = false;
+                }
+            });
+    }
+
+    /**
+     * Load selected participants count
+     */
+    loadSelectedParticipantsCount(): void {
+        this.isLoadingSelectedParticipants = true;
+        this._participantService.getSelectedParticipantsCount(this.institutionId)
+            .pipe(takeUntil(this._unsubscribeAll))
+            .subscribe({
+                next: (data) => {
+                    this.selectedParticipantsCountData = data;
+                    this.isLoadingSelectedParticipants = false;
+                },
+                error: (error) => {
+                    this.isLoadingSelectedParticipants = false;
+                }
+            });
+    }
+
+    /**
+     * Load selection rate comparison
+     */
+    loadSelectionRateComparison(): void {
+        this.isLoadingSelectionComparison = true;
+        this._participantService.getSelectionRateComparison(this.institutionId)
+            .pipe(takeUntil(this._unsubscribeAll))
+            .subscribe({
+                next: (data) => {
+                    this.selectionRateComparisonData = data;
+                    this.isLoadingSelectionComparison = false;
+                },
+                error: (error) => {
+                    this.isLoadingSelectionComparison = false;
+                }
+            });
+    }
+
+    /**
+     * Load participants by phase
+     */
+    loadParticipantsByPhase(): void {
+        this.isLoadingParticipantsByPhase = true;
+        this._participantService.getParticipantsByPhase(this.institutionId)
+            .pipe(takeUntil(this._unsubscribeAll))
+            .subscribe({
+                next: (data) => {
+                    this.participantsByPhaseData = data;
+                    this.isLoadingParticipantsByPhase = false;
+                },
+                error: (error) => {
+                    this.isLoadingParticipantsByPhase = false;
+                }
+            });
+    }
+
+    /**
+     * Load participant evolution status
+     */
+    loadParticipantEvolutionStatus(): void {
+        this.isLoadingEvolutionStatus = true;
+        this._participantService.getParticipantEvolutionStatus(this.institutionId)
+            .pipe(takeUntil(this._unsubscribeAll))
+            .subscribe({
+                next: (data) => {
+                    this.participantEvolutionStatusData = data;
+                    this.isLoadingEvolutionStatus = false;
+                },
+                error: (error) => {
+                    this.isLoadingEvolutionStatus = false;
+                }
+            });
     }
 
     initStaticData(): void {

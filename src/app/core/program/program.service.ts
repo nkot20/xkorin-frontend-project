@@ -3,7 +3,7 @@ import { BehaviorSubject, Observable, ReplaySubject, tap } from 'rxjs';
 import { Profil } from '../profil/profil.types';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
-import { Program, DemographicStatsResponse } from './program.types';
+import { Program, DemographicStatsResponse, PhasesWithStepsByProgramIdResponse, ProgramParticipantsByPhaseAndStepResponse, AllocatedToEstimatedRatioResponse, ActiveProgramCountResponse } from './program.types';
 
 @Injectable({
     providedIn: 'root',
@@ -189,5 +189,35 @@ export class ProgramService {
     getDemographicStats(programId: string): Observable<DemographicStatsResponse> {
         return this._httpClient.get<DemographicStatsResponse>(`${environment.api}${this.pathProgram}/${programId}/demographic-stats`);
     }
+
+    /**
+     * Get phases with steps by program ID
+     */
+    getPhasesWithStepsByProgramId(programId: string): Observable<PhasesWithStepsByProgramIdResponse> {
+        return this._httpClient.get<PhasesWithStepsByProgramIdResponse>(`${environment.api}${this.pathProgram}/${programId}/phases-with-steps`);
+    }
+
+    /**
+     * Get program participants by phase and step NOT USED
+     */
+    getProgramParticipantsByPhaseAndStep(programId: string): Observable<ProgramParticipantsByPhaseAndStepResponse> {
+        return this._httpClient.get<ProgramParticipantsByPhaseAndStepResponse>(`${environment.api}${this.pathProgram}/${programId}/participants-stats`);
+    }
+
+    /**
+     * Get allocated to estimated ratio NOT USED
+     */
+    getAllocatedToEstimatedRatio(programId: string): Observable<AllocatedToEstimatedRatioResponse> {
+        return this._httpClient.get<AllocatedToEstimatedRatioResponse>(`${environment.api}${this.pathProgram}/ratio/allocated-needs/${programId}`);
+    }
+    
+    /**
+     * Get active program count NOT USED
+     */
+    getActiveProgramCount(): Observable<ActiveProgramCountResponse> {
+        return this._httpClient.get<ActiveProgramCountResponse>(`${environment.api}${this.pathProgram}/active-count`);
+    }
+    
+    
 
 }
