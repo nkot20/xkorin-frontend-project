@@ -5,6 +5,8 @@ import { ProjetsService } from 'app/core/projects/project.service';
 import { Subscription } from 'rxjs';
 import { Router } from '@angular/router';
 import { Exam } from 'app/core/exam/exam.types';
+import { FeatureFlagsService } from 'app/core/feature-flags/feature-flags.service';
+import { FEATURE_FLAGS } from 'app/core/feature-flags/feature-flags.config';
 
 export interface Assessment {
     id: string;
@@ -55,6 +57,28 @@ interface RelatedProgram {
     styleUrls: ['./project-list.component.scss'],
 })
 export class ProjectListComponent implements OnInit, OnDestroy {
+    // feature-flags
+    isProjectListEnabled = false;
+    // Flag definituion for the template
+    isProjectCreationEnabled$ = this.featureFlagsService.isEnabled$(
+        FEATURE_FLAGS.PROJECT_CREATION
+    );
+    isProjectDetailsEnabled$ = this.featureFlagsService.isEnabled$(
+        FEATURE_FLAGS.PROJECT_DETAILS
+    );
+    isProjectListEnabled$ = this.featureFlagsService.isEnabled$(
+        FEATURE_FLAGS.PROJECT_LIST
+    );
+    isProjectAssessmentEnabled$ = this.featureFlagsService.isEnabled$(
+        FEATURE_FLAGS.PROJECT_ASSESSMENT
+    );
+    isProjectRenewalEnabled$ = this.featureFlagsService.isEnabled$(
+        FEATURE_FLAGS.PROJECT_ASSESSMENT_RENEWAL
+    );
+    isProjectContinueEnabled$ = this.featureFlagsService.isEnabled$(
+        FEATURE_FLAGS.PROJECT_CONTINUE_ASSESSMENT
+    );
+
     usagerId: string = '679917d59a6df9f8e491f65e'; // To be replaced with the actual user ID
 
     // Component state
@@ -72,14 +96,22 @@ export class ProjectListComponent implements OnInit, OnDestroy {
 
     constructor(
         private projetService: ProjetsService,
-        private router: Router
+        private router: Router,
+        private featureFlagsService: FeatureFlagsService
     ) {}
 
     /**
      * Initialize the component by loading projects
      */
     ngOnInit(): void {
-        this.checkAndLoadProjects();
+        // Verify if the flag of the fonctionality is active
+        this.isProjectListEnabled =
+            this.featureFlagsService.isEnabled('PROJECT_LIST');
+
+        // only load projects if the flag of the fonctionality is active
+        if (this.isProjectListEnabled) {
+            this.checkAndLoadProjects();
+        }
     }
 
     /**
@@ -210,17 +242,23 @@ export class ProjectListComponent implements OnInit, OnDestroy {
 
     /**
      * Open the modal for creating a new project
+     * FEATURE FLAG ADDED-------------------
      */
     openProjetModal(): void {
-        const modalSub = this.projetService
-            .openProjetCreationModal()
-            .subscribe((result) => {
-                if (result) {
-                    this.loadProjects(); // Reload the list after creation
-                }
-            });
+        // only open if the flag of this fonctionality is active
+        if (
+            this.featureFlagsService.isEnabled(FEATURE_FLAGS.PROJECT_CREATION)
+        ) {
+            const modalSub = this.projetService
+                .openProjetCreationModal()
+                .subscribe((result) => {
+                    if (result) {
+                        this.loadProjects(); // Reload the list after creation
+                    }
+                });
 
-        this.subscriptions.push(modalSub);
+            this.subscriptions.push(modalSub);
+        }
     }
 
     /**
@@ -244,9 +282,12 @@ export class ProjectListComponent implements OnInit, OnDestroy {
     /**
      * View project details
      * @param project project to see
+     * FEATURE FLAGS ADDED----------------------------
      */
     ViewProjectDetails(project: Project) {
-        this.router.navigate(['/project/details', project._id]);
+        if (this.featureFlagsService.isEnabled(FEATURE_FLAGS.PROJECT_DETAILS)) {
+            this.router.navigate(['/project/details', project._id]);
+        }
     }
 
     /**

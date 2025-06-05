@@ -4,6 +4,7 @@ import { AuthGuard } from 'app/core/auth/guards/auth.guard';
 import { NoAuthGuard } from 'app/core/auth/guards/noAuth.guard';
 import { LayoutComponent } from 'app/layout/layout.component';
 import { UserRoles } from './core/role/role.types';
+import { FeatureFlagGuard } from './core/feature-flags/feature-flags.guard';
 
 export const appRoutes: Route[] = [
     // Redirect empty path to '/home'
@@ -105,19 +106,14 @@ export const appRoutes: Route[] = [
             {
                 path: 'profile',
                 loadChildren: () =>
-                    import(
-                        'app/modules/admin/pages/profile/profile.routes'
-                    ),
+                    import('app/modules/admin/pages/profile/profile.routes'),
             },
             // Settings
             {
                 path: 'settings',
                 loadChildren: () =>
-                    import(
-                        'app/modules/admin/pages/settings/settings.routes'
-                    ),
+                    import('app/modules/admin/pages/settings/settings.routes'),
             },
-
         ],
     },
 
@@ -219,6 +215,10 @@ export const appRoutes: Route[] = [
                 children: [
                     {
                         path: 'list',
+                        canActivate: [FeatureFlagGuard],
+                        data: {
+                            featureFlag: 'PROJECT_LIST', // Flag required for this route
+                        },
                         loadChildren: () =>
                             import(
                                 'app/modules/project/project-list/project-list.routes'
