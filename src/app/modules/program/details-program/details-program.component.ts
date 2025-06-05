@@ -13,6 +13,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatCardModule } from '@angular/material/card';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatDividerModule } from '@angular/material/divider';
+import { MatSliderModule } from '@angular/material/slider';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
@@ -74,6 +75,63 @@ interface ProgramPhase {
   leaveNoOneBehind: number;
 }
 
+// Interfaces for participants eligibility response
+interface ParticipantEligibility {
+  _id: string;
+  email: string;
+  promoterName: string;
+  companyName: string;
+  status: string;
+  eligibilityPercentage: number;
+  registeredAt: string;
+  createdAt: string;
+  project: {
+    id: string;
+    title: string;
+    usager: {
+      function?: string;
+    };
+  };
+  code: string;
+}
+
+interface PaginationInfo {
+  currentPage: number;
+  totalPages: number;
+  totalParticipants: number;
+  hasNextPage: boolean;
+  hasPrevPage: boolean;
+  limit: number;
+}
+
+interface ProgramInfo {
+  id: string;
+  name: string;
+  acronym: string;
+}
+
+interface EligibilityStats {
+  totalParticipants: number;
+  averageEligibility: number;
+  ranges: {
+    excellent: number;
+    good: number;
+    average: number;
+    low: number;
+  };
+}
+
+interface ParticipantsEligibilityResponse {
+  success: boolean;
+  message: string;
+  data: {
+    participants: ParticipantEligibility[];
+    pagination: PaginationInfo;
+    program: ProgramInfo;
+    eligibilityStats: EligibilityStats;
+  };
+}
+
 @Component({
   selector: 'app-details-program',
   standalone: true,
@@ -92,6 +150,7 @@ interface ProgramPhase {
     MatCardModule,
     MatCheckboxModule,
     MatDividerModule,
+    MatSliderModule,
     FormsModule
   ],
   templateUrl: './details-program.component.html',
@@ -103,6 +162,10 @@ export class DetailsProgramComponent implements OnInit {
   programDetails: any;
   isLoading: boolean = false;
   phases: Phase[] = [];
+  
+  // Navigation des phases
+  selectedPhaseIndex: number = 0;
+  selectedStepIndex: number = 0;
 
   participants: any;
   filteredParticipants: Participant[] = [];
@@ -111,6 +174,21 @@ export class DetailsProgramComponent implements OnInit {
   statusFilter: string = '';
   allChecked: boolean = false;
   errorMessage: string = '';
+
+  // Dynamic participants data from API
+  participantsData: ParticipantEligibility[] = [];
+  displayedParticipants: ParticipantEligibility[] = [];
+  paginationData: PaginationInfo = {} as PaginationInfo;
+  programData: ProgramInfo = {} as ProgramInfo;
+  eligibilityStats: EligibilityStats = {} as EligibilityStats;
+  
+  // Eligibility filter properties
+  eligibilityThreshold: number = 0; // Default threshold at 0% to show all participants initially
+  eligibilityMin: number = 0;
+  eligibilityMax: number = 100;
+  
+  // Loading state
+  isLoadingParticipants: boolean = false;
 
   // Activity sectors data
   activitySectors: ActivitySector[] = [];
@@ -175,7 +253,7 @@ export class DetailsProgramComponent implements OnInit {
   
   // Participants data
   displayedColumns: string[] = ['select', 'name', 'email', 'code', 'company', 'sector', 'status', 'action'];
-  
+
   // Statistics data
   statisticsData: StatisticsData = {
     applicationsReceived: 200,
@@ -278,19 +356,22 @@ export class DetailsProgramComponent implements OnInit {
   ngOnInit(): void {
       // Get ID on the URL
       this.programId = this._route.snapshot.paramMap.get('_id');
-  
+
       this._route.params.pipe(
         takeUntil(this._unsubscribeAll)
       ).subscribe(params => {
+        
         if (params['programId']) {
           this.programId = params['programId'];
         }
+        
         this.loadParticipants();
         this.loadProgramDetails();
         this.getPhases();
         this.getActivitySectorsByProgramId();
         this.getParticipantsByPhase();
         this.getDemographicStats();
+        this.loadParticipantsEligibility();
       });
   }
   
@@ -482,25 +563,8 @@ export class DetailsProgramComponent implements OnInit {
   }
 
   filterParticipants(): void {
-    if (!this.participants) {
-      return;
-    }
-    
-    this.filteredParticipants = this.participants.filter((participant: any) => {
-      // Filter by search term
-      const searchMatch = !this.searchTerm || 
-        participant.promoterName?.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
-        participant.email?.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
-        participant.companyName?.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
-        participant.code?.toLowerCase().includes(this.searchTerm.toLowerCase());
-      
-      // Filter by statut
-      const statusMatch = !this.statusFilter || participant.status === this.statusFilter;
-      
-      return searchMatch && statusMatch;
-    });
-    
-    this.totalParticipants = this.filteredParticipants.length;
+    // Use the new eligibility filtering logic for dynamic participants
+    this.applyEligibilityFilter();
   }
 
   getActivitySectorsByProgramId(): void {
@@ -598,5 +662,198 @@ export class DetailsProgramComponent implements OnInit {
     }
     
     return Math.round((count / totalCount) * 100);
+  }
+
+  /**
+   * Load participants eligibility data from API
+   */
+  loadParticipantsEligibility(): void {
+    if (!this.programId) {
+      return;
+    }
+    
+    this.isLoadingParticipants = true;
+    this._participantService.getParticipantsEligibility(this.programId)
+      .pipe(takeUntil(this._unsubscribeAll))
+      .subscribe({
+        next: (response: any) => {
+          
+          if (response.success && response.data) {
+            
+            this.participantsData = response.data.participants || [];
+            this.paginationData = response.data.pagination || {} as PaginationInfo;
+            this.programData = response.data.program || {} as ProgramInfo;
+            this.eligibilityStats = response.data.eligibilityStats || {} as EligibilityStats;
+            
+            
+            // Apply initial filtering
+            this.applyEligibilityFilter();
+            
+          } else {
+            this.participantsData = [];
+            this.displayedParticipants = [];
+          }
+          this.isLoadingParticipants = false;
+        },
+        error: (error) => {
+          this.errorMessage = 'Erreur lors du chargement des participants';
+          this.participantsData = [];
+          this.displayedParticipants = [];
+          this.isLoadingParticipants = false;
+        }
+      });
+  }
+
+  /**
+   * Apply eligibility threshold filter
+   */
+  applyEligibilityFilter(): void {
+    
+    if (!this.participantsData || this.participantsData.length === 0) {
+      this.displayedParticipants = [];
+      return;
+    }
+
+    // Filter participants based on eligibility threshold
+    let filtered = this.participantsData.filter(participant => {
+      const meets = participant.eligibilityPercentage >= this.eligibilityThreshold;
+      if (!meets) {
+        
+      }
+      return meets;
+    });
+    
+
+    // Apply search filter if exists
+    if (this.searchTerm && this.searchTerm.trim() !== '') {
+      const searchLower = this.searchTerm.toLowerCase();
+      filtered = filtered.filter(participant => 
+        participant.promoterName?.toLowerCase().includes(searchLower) ||
+        participant.email?.toLowerCase().includes(searchLower) ||
+        participant.companyName?.toLowerCase().includes(searchLower) ||
+        participant.project?.title?.toLowerCase().includes(searchLower) ||
+        participant.code?.toLowerCase().includes(searchLower)
+      );
+    }
+
+    // Apply status filter if exists
+    if (this.statusFilter && this.statusFilter !== '') {
+      filtered = filtered.filter(participant => 
+        participant.status === this.statusFilter
+      );
+    }
+
+    this.displayedParticipants = filtered;
+    
+    // Log first participant for debugging
+    if (this.displayedParticipants.length > 0) {
+    }
+  }
+
+  /**
+   * Handle eligibility threshold change
+   */
+  onEligibilityThresholdChange(value: number): void {
+    this.eligibilityThreshold = value;
+    this.applyEligibilityFilter();
+  }
+
+  /**
+   * Get eligible participants count
+   */
+  getEligibleParticipantsCount(): number {
+    if (!this.participantsData || this.participantsData.length === 0) return 0;
+    return this.participantsData.filter(p => p.eligibilityPercentage >= this.eligibilityThreshold).length;
+  }
+
+  /**
+   * Get the number of participants with 100% eligibility
+   */
+  getPerfectEligibleCount(): number {
+    if (!this.participantsData || this.participantsData.length === 0) {
+      return 0;
+    }
+    
+    return this.participantsData.filter(participant => 
+      participant.eligibilityPercentage === 100
+    ).length;
+  }
+
+  /**
+   * Get the average eligibility rate of all participants
+   */
+  getAverageEligibilityRate(): number {
+    if (!this.participantsData || this.participantsData.length === 0) {
+      return 0;
+    }
+    
+    const sum = this.participantsData.reduce((total, participant) => 
+      total + participant.eligibilityPercentage, 0
+    );
+    
+    return Math.round(sum / this.participantsData.length);
+  }
+
+  /**
+   * Get color for eligibility percentage (green to red gradient)
+   */
+  getEligibilityColor(percentage: number): string {
+    if (percentage >= 80) return '#22C55E'; // Green
+    if (percentage >= 60) return '#84CC16'; // Light green
+    if (percentage >= 40) return '#EAB308'; // Yellow
+    if (percentage >= 20) return '#F97316'; // Orange
+    return '#EF4444'; // Red
+  }
+
+  /**
+   * Selects a phase and initializes the first step
+   */
+  selectPhase(phaseIndex: number): void {
+    this.selectedPhaseIndex = phaseIndex;
+    this.selectedStepIndex = 0; // Reset to first step
+  }
+
+  /**
+   * Select a specific step
+   */
+  selectStep(stepIndex: number): void {
+    this.selectedStepIndex = stepIndex;
+  }
+
+  /**
+   * Gets the currently selected phase
+   */
+  getSelectedPhase(): Phase | null {
+    if (this.phases && this.phases.length > this.selectedPhaseIndex) {
+      return this.phases[this.selectedPhaseIndex];
+    }
+    return null;
+  }
+
+  /**
+   * Gets the currently selected step
+   */
+  getSelectedStep(): any | null {
+    const selectedPhase = this.getSelectedPhase();
+    if (selectedPhase && selectedPhase.steps && selectedPhase.steps.length > this.selectedStepIndex) {
+      return selectedPhase.steps[this.selectedStepIndex];
+    }
+    return null;
+  }
+
+  /**
+   * Gets the dynamic title of the section
+   */
+  getDynamicTitle(): string {
+    const selectedPhase = this.getSelectedPhase();
+    const selectedStep = this.getSelectedStep();
+    
+    if (selectedPhase && selectedStep) {
+      const phaseNumber = this.selectedPhaseIndex + 1;
+      const stepNumber = this.selectedStepIndex + 1;
+      return `Phase ${phaseNumber} - Step ${stepNumber}: ${selectedStep.name}`;
+    }
+    
+    return 'Phase 1 - Step 1: Application List';
   }
 }
