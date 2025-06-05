@@ -106,3 +106,38 @@ export interface DemographicStatsResponse {
     success: boolean;
     stats: DemographicStats;
 }
+
+/**
+ * Phases with steps by program ID response interface
+ */
+export interface PhasesWithStepsByProgramIdResponse {
+    success: boolean;
+    programId: string;
+    programName: string;
+    phases: any[];
+    summary: any[];
+}
+
+/**
+ * Program participants by phase and step response interface
+ */
+export interface ProgramParticipantsByPhaseAndStepResponse {
+    success: boolean;
+    stats: any;
+}
+
+/**
+ * Allocated to estimated ratio response interface
+ */
+export interface AllocatedToEstimatedRatioResponse {
+    success: boolean;
+    ratio: number;
+}
+
+/**
+ * Active program count response interface
+ */
+export interface ActiveProgramCountResponse {
+    success: boolean;
+    count: number;
+}   
