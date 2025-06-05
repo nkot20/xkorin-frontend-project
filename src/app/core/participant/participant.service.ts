@@ -48,4 +48,13 @@ export class ParticipantService {
       `${environment.api}${this.pathParticipant}/participants/by-phase/${institutionId}`
     );
   }
+
+  /**
+   * Get participants eligibility for a program
+   */
+  getParticipantsEligibility(programId: string): Observable<any> {
+    return this._httpClient.get<any>(
+      `${environment.api}${this.pathParticipant}/${programId}/eligibility`
+    );
+  }
 }
