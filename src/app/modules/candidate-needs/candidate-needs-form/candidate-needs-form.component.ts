@@ -261,9 +261,7 @@ export class CandidateNeedsFormComponent implements OnInit, OnDestroy {
 
             // Submit the request
             this.needsService.createNeed(request).subscribe({
-                error: (error) => {
-                    console.error('Failed to create need:', error);
-                },
+                error: (error) => {},
             });
         } else {
             this.showErrorMessage('Please fill in all required fields');

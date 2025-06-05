@@ -15,7 +15,6 @@ import {
     FinancialNeedItem,
 } from '../../../core/needs/needs.types';
 
-// Définition locale du type NeedsData basé sur les types existants
 interface NeedsData {
     description: string;
     resourceType: 'material' | 'financial' | 'both';
@@ -313,10 +312,10 @@ export class CandidateNeedsSelectionComponent implements OnInit, OnDestroy {
             maxWidth: '90vw',
             maxHeight: '90vh',
             data: {
-                programProjectId: this.PROGRAM_ID, // Utilisé dans le formulaire
+                programProjectId: this.PROGRAM_ID, // Use on form
                 variableId: variable.id,
                 variableName: variable.name,
-                imprintId: this.selectedImprint?.imprint.id, // Optionnel
+                imprintId: this.selectedImprint?.imprint.id, // Optionnal
                 existingData: variable.needsData,
             },
             disableClose: true,
@@ -324,16 +323,10 @@ export class CandidateNeedsSelectionComponent implements OnInit, OnDestroy {
 
         dialogRef.afterClosed().subscribe((result) => {
             if (result?.success) {
-                // Le formulaire a été soumis avec succès
                 variable.status = 'added';
-                // Vous pourriez stocker les données du formulaire si nécessaire
+
                 this.updateImprintStatuses();
-                console.log(
-                    'Need created successfully for variable:',
-                    variable.name
-                );
             } else {
-                // Si le dialog a été annulé, revenir à no-choice
                 variable.status = 'no-choice';
                 this.updateImprintStatuses();
             }
@@ -609,8 +602,5 @@ export class CandidateNeedsSelectionComponent implements OnInit, OnDestroy {
                 )
             )
         );
-
-        // TODO: Implement actual save logic
-        console.log('Selected needs:', selectedNeeds);
     }
 }
