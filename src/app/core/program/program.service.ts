@@ -119,6 +119,14 @@ export class ProgramService {
         return this._httpClient.post<any>(environment.api + 'program-setup/complete', payload);
     }
 
+    
+    /**
+     * Create program with FormData (for file uploads)
+     */
+    createProgramWithFormData(formData: FormData): Observable<any> {
+        return this._httpClient.post<any>(environment.api + 'program-setup/complete', formData);
+    }
+
     //AffiliedProgramsByUsagerId
     getAffiliatedProgramsByUsagerId(usagerId: string): Observable<any> {
       return this._httpClient.get<Program[]>(environment.api + this.pathProgram + '/' +  'affiliatedProgramsByUsagerId/' + usagerId).pipe(

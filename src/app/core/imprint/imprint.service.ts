@@ -1,5 +1,12 @@
 import { Injectable } from '@angular/core';
-import { catchError, Observable, ReplaySubject, tap, throwError } from 'rxjs';
+import {
+    BehaviorSubject,
+    catchError,
+    Observable,
+    ReplaySubject,
+    tap,
+    throwError,
+} from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 import { StateService } from '../state/state.service';
@@ -23,6 +30,13 @@ export class ImprintService {
     // currentProgramId$: ReplaySubject<any> = new ReplaySubject<any>();
     private _imprintScores: Map<string, number> = new Map();
     private _examScore: ReplaySubject<number> = new ReplaySubject<number>(1);
+    //  program important variables
+    private _programImportantVariables: BehaviorSubject<any> =
+        new BehaviorSubject<any>(null);
+    private _programImportantVariablesLoading: BehaviorSubject<boolean> =
+        new BehaviorSubject<boolean>(false);
+    private _programImportantVariablesError: BehaviorSubject<string | null> =
+        new BehaviorSubject<string | null>(null);
 
     /**
      * Constructor
@@ -75,6 +89,59 @@ export class ImprintService {
 
     get examScore$(): Observable<number> {
         return this._examScore.asObservable();
+    }
+
+    // getters for program important variables (for needs)
+    get programImportantVariables$(): Observable<any> {
+        return this._programImportantVariables.asObservable();
+    }
+
+    get programImportantVariablesLoading$(): Observable<boolean> {
+        return this._programImportantVariablesLoading.asObservable();
+    }
+
+    get programImportantVariablesError$(): Observable<string | null> {
+        return this._programImportantVariablesError.asObservable();
+    }
+
+    /**
+     * Get important variables for a specific program and user
+     * @param programId Program ID
+     * @param userId User ID
+     * @returns Observable<any>
+     */
+    getProgramImportantVariables(
+        programId: string,
+        userId: string
+    ): Observable<any> {
+        this._programImportantVariablesLoading.next(true);
+        this._programImportantVariablesError.next(null);
+
+        const url = `${environment.api}program/${programId}/user/${userId}/important-variables`;
+
+        return this._httpClient.get<any>(url).pipe(
+            tap((response) => {
+                this._programImportantVariables.next(response);
+                this._programImportantVariablesLoading.next(false);
+            }),
+            catchError((error) => {
+                this._programImportantVariablesError.next(
+                    error.message ||
+                        'Failed to load program important variables'
+                );
+                this._programImportantVariablesLoading.next(false);
+                return throwError(() => error);
+            })
+        );
+    }
+
+    /**
+     * Reset program important variables state
+     */
+    resetProgramImportantVariables(): void {
+        this._programImportantVariables.next(null);
+        this._programImportantVariablesLoading.next(false);
+        this._programImportantVariablesError.next(null);
     }
 
     /**

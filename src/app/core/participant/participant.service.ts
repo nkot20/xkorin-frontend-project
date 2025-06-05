@@ -122,4 +122,14 @@ export class ParticipantService {
     );
   }
   
+
+  /**
+   * Get participants eligibility for a program
+   */
+  getParticipantsEligibility(programId: string): Observable<any> {
+    return this._httpClient.get<any>(
+      `${environment.api}${this.pathParticipant}/${programId}/eligibility`
+    );
+  }
+
 }

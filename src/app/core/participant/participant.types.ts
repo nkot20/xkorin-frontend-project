@@ -43,6 +43,7 @@ export interface PhaseStatistics {
   steps: StepStatistics[];
 }
 
+
 /**
  * Participants by phase response interface
  */
