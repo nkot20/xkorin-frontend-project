@@ -3,26 +3,59 @@
     <div
         class="flex items-center justify-between px-4 py-4 border-b border-gray-200 flex-shrink-0"
     >
-        <h2 class="text-lg font-semibold text-gray-900">
+        <h2 class="text-xl font-semibold text-blue-900">
             {{ data.variableName }} Needs
         </h2>
         <button
             mat-icon-button
             (click)="onCancel()"
             class="text-gray-400 hover:text-gray-600 transition-colors"
+            [disabled]="state.loading"
         >
             <mat-icon>close</mat-icon>
         </button>
     </div>
 
+    <!-- Loading State for Price Ranges -->
+    <div
+        *ngIf="state.priceRangesLoading"
+        class="flex items-center justify-center p-8"
+    >
+        <mat-spinner diameter="40"></mat-spinner>
+        <span class="ml-3 text-gray-600">Loading elments...</span>
+    </div>
+
+    <!-- Error State for Price Ranges -->
+    <div
+        *ngIf="state.priceRangesError && !state.priceRangesLoading"
+        class="mx-4 mt-4 mb-4 p-4 bg-red-50 border border-red-200 rounded-lg"
+    >
+        <div class="flex items-center">
+            <mat-icon class="text-red-500 mr-2">error</mat-icon>
+            <span class="text-red-700 text-sm">{{
+                state.priceRangesError
+            }}</span>
+        </div>
+        <button
+            mat-button
+            (click)="loadPriceRanges()"
+            class="mt-2 text-red-600 hover:text-red-800"
+        >
+            Retry
+        </button>
+    </div>
+
     <!-- Content -->
-    <div class="flex-1 overflow-y-auto">
+    <div
+        *ngIf="!state.priceRangesLoading && !state.priceRangesError"
+        class="flex-1 overflow-y-auto"
+    >
         <div class="p-4">
-            <form [formGroup]="needsForm" class="space-y-2">
+            <form [formGroup]="needsForm" class="space-y-4">
                 <!-- Description Section -->
                 <div>
                     <label
-                        class="block text-base font-regular text-gray-700 mb-4"
+                        class="block text-base font-medium text-gray-700 mb-4"
                     >
                         Description of your needs
                     </label>
@@ -33,14 +66,24 @@
                             placeholder="Describe your need in a few lines..."
                             rows="4"
                             class="resize-none placeholder:text-gray-400"
+                            [disabled]="state.loading"
                         ></textarea>
+                        <mat-error
+                            *ngIf="
+                                needsForm
+                                    .get('description')
+                                    ?.hasError('required')
+                            "
+                        >
+                            Description is required
+                        </mat-error>
                     </mat-form-field>
                 </div>
 
                 <!-- Resource Type Selection -->
                 <div>
                     <label
-                        class="block text-base font-regular text-gray-700 mb-4"
+                        class="block text-base font-medium text-gray-700 mb-4"
                     >
                         Choose the type of resource requested
                     </label>
@@ -49,6 +92,7 @@
                             type="button"
                             [class]="getResourceTypeButtonClass('both')"
                             (click)="onResourceTypeChange('both')"
+                            [disabled]="state.loading"
                         >
                             Material & Financial
                         </button>
@@ -56,6 +100,7 @@
                             type="button"
                             [class]="getResourceTypeButtonClass('material')"
                             (click)="onResourceTypeChange('material')"
+                            [disabled]="state.loading"
                         >
                             Material only
                         </button>
@@ -63,6 +108,7 @@
                             type="button"
                             [class]="getResourceTypeButtonClass('financial')"
                             (click)="onResourceTypeChange('financial')"
+                            [disabled]="state.loading"
                         >
                             Financial only
                         </button>
@@ -75,14 +121,14 @@
                         selectedResourceType === 'financial' ||
                         selectedResourceType === 'both'
                     "
-                    class="bg-blue-50 border-l-4 border-blue-400 p-5 rounded-r-lg"
+                    class="bg-blue-50 border-l-4 border-blue-400 p-5 rounded-lg"
                 >
                     <h3 class="text-base font-semibold text-blue-900 mb-3">
                         Financial Resource
                     </h3>
                     <p class="text-sm text-gray-600 mb-5">
                         Describe precisely what each amount requested will be
-                        used for. Indicate the amount range for each need. Use
+                        used for. Indicate the exact amount for each need. Use
                         the "+ Add element" button for other needs.
                     </p>
 
@@ -93,8 +139,9 @@
                                 let i = index
                             "
                             [formGroupName]="i"
-                            class="flex flex-wrap sm:flex-nowrap gap-3 items-start"
+                            class="flex flex-wrap sm:flex-nowrap gap-3 items-start px-4 pt-4 bg-white rounded-lg border border-gray-200"
                         >
+                            <!-- Description -->
                             <mat-form-field
                                 appearance="outline"
                                 class="flex-1 min-w-0"
@@ -104,41 +151,67 @@
                                     formControlName="description"
                                     placeholder="Description"
                                     class="placeholder:text-gray-400"
+                                    [disabled]="state.loading"
                                 />
+                                <mat-error
+                                    *ngIf="
+                                        item
+                                            .get('description')
+                                            ?.hasError('required')
+                                    "
+                                >
+                                    Description is required
+                                </mat-error>
                             </mat-form-field>
+                            <!-- Price Range Selection -->
                             <mat-form-field
                                 appearance="outline"
-                                class="w-full sm:w-40"
+                                class="w-full sm:w-48"
                             >
                                 <mat-select
-                                    formControlName="priceRange"
-                                    placeholder="Price ($)"
+                                    formControlName="priceRangeId"
+                                    placeholder="Price Range"
                                     class="placeholder:text-gray-400"
+                                    [disabled]="state.loading"
                                 >
                                     <mat-option
-                                        *ngFor="let range of priceRanges"
-                                        [value]="range"
+                                        *ngFor="let range of state.priceRanges"
+                                        [value]="range._id"
                                     >
-                                        {{ range }}
+                                        {{
+                                            getFormattedPriceRange(range, "USD")
+                                        }}
                                     </mat-option>
                                 </mat-select>
+                                <mat-error
+                                    *ngIf="
+                                        item
+                                            .get('priceRangeId')
+                                            ?.hasError('required')
+                                    "
+                                >
+                                    Price range is required
+                                </mat-error>
                             </mat-form-field>
+                            <!-- Remove Financial Item -->
                             <button
                                 *ngIf="financialItems.length > 1"
                                 type="button"
                                 mat-icon-button
                                 (click)="removeFinancialItem(i)"
                                 class="text-red-500 hover:text-red-700 transition-colors flex-shrink-0"
+                                [disabled]="state.loading"
                             >
                                 <mat-icon>close</mat-icon>
                             </button>
                         </div>
                     </div>
-
+                    <!-- Add Financial Item -->
                     <button
                         type="button"
                         (click)="addFinancialItem()"
-                        class="flex items-center gap-2 text-blue-600 hover:text-blue-800 text-sm font-medium mt-4 transition-colors"
+                        class="flex items-center gap-2 text-blue-600 hover:text-blue-800 text-sm font-medium mt-4 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                        [disabled]="state.loading"
                     >
                         <mat-icon class="text-lg">add_circle_outline</mat-icon>
                         Add element
@@ -151,14 +224,15 @@
                         selectedResourceType === 'material' ||
                         selectedResourceType === 'both'
                     "
-                    class="bg-blue-50 border-l-4 border-blue-400 p-5 rounded-r-lg"
+                    class="bg-green-50 border-l-4 border-green-400 p-5 rounded-lg"
                 >
-                    <h3 class="text-base font-semibold text-blue-900 mb-3">
+                    <h3 class="text-base font-semibold text-green-900 mb-3">
                         Material Resource
                     </h3>
                     <p class="text-sm text-gray-600 mb-5">
-                        List all the equipment or materials you need. Use the
-                        button below to add more items.
+                        List all the equipment or materials you need. Select the
+                        appropriate price range for each item. Use the button
+                        below to add more items.
                     </p>
 
                     <div formArrayName="materialItems" class="space-y-4">
@@ -168,8 +242,9 @@
                                 let i = index
                             "
                             [formGroupName]="i"
-                            class="flex flex-wrap lg:flex-nowrap gap-3 items-start"
+                            class="flex flex-wrap lg:flex-nowrap gap-3 items-start px-4 pt-4 bg-white rounded-lg border border-gray-200"
                         >
+                            <!-- Material Name -->
                             <mat-form-field
                                 appearance="outline"
                                 class="flex-1 min-w-0"
@@ -179,8 +254,17 @@
                                     formControlName="name"
                                     placeholder="Material name"
                                     class="placeholder:text-gray-400"
+                                    [disabled]="state.loading"
                                 />
+                                <mat-error
+                                    *ngIf="
+                                        item.get('name')?.hasError('required')
+                                    "
+                                >
+                                    Material name is required
+                                </mat-error>
                             </mat-form-field>
+                            <!-- Quantity -->
                             <mat-form-field
                                 appearance="outline"
                                 class="w-full sm:w-24"
@@ -192,31 +276,63 @@
                                     type="number"
                                     min="1"
                                     class="placeholder:text-gray-400"
+                                    [disabled]="state.loading"
                                 />
+                                <mat-error
+                                    *ngIf="
+                                        item
+                                            .get('quantity')
+                                            ?.hasError('required')
+                                    "
+                                >
+                                    Quantity is required
+                                </mat-error>
+                                <mat-error
+                                    *ngIf="
+                                        item.get('quantity')?.hasError('min')
+                                    "
+                                >
+                                    Quantity must be at least 1
+                                </mat-error>
                             </mat-form-field>
+                            <!-- Price Range Selection -->
                             <mat-form-field
                                 appearance="outline"
-                                class="w-full sm:w-40"
+                                class="w-full sm:w-48"
                             >
                                 <mat-select
-                                    formControlName="priceRange"
-                                    placeholder="Price ($)"
+                                    formControlName="priceRangeId"
+                                    placeholder="Price Range"
                                     class="placeholder:text-gray-400"
+                                    [disabled]="state.loading"
                                 >
                                     <mat-option
-                                        *ngFor="let range of priceRanges"
-                                        [value]="range"
+                                        *ngFor="let range of state.priceRanges"
+                                        [value]="range._id"
                                     >
-                                        {{ range }}
+                                        {{
+                                            getFormattedPriceRange(range, "USD")
+                                        }}
                                     </mat-option>
                                 </mat-select>
+                                <mat-error
+                                    *ngIf="
+                                        item
+                                            .get('priceRangeId')
+                                            ?.hasError('required')
+                                    "
+                                >
+                                    Price range is required
+                                </mat-error>
                             </mat-form-field>
+                            <!-- Remove Material Item -->
                             <button
                                 *ngIf="materialItems.length > 1"
                                 type="button"
                                 mat-icon-button
                                 (click)="removeMaterialItem(i)"
                                 class="text-red-500 hover:text-red-700 transition-colors flex-shrink-0"
+                                [disabled]="state.loading"
                             >
                                 <mat-icon>close</mat-icon>
                             </button>
@@ -226,7 +342,8 @@
                     <button
                         type="button"
                         (click)="addMaterialItem()"
-                        class="flex items-center gap-2 text-blue-600 hover:text-blue-800 text-sm font-medium mt-4 transition-colors"
+                        class="flex items-center gap-2 text-green-600 hover:text-green-800 text-sm font-medium mt-4 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                        [disabled]="state.loading"
                     >
                         <mat-icon class="text-lg">add_circle_outline</mat-icon>
                         Add material
@@ -244,7 +361,8 @@
             type="button"
             mat-button
             (click)="onCancel()"
-            class="px-6 py-2.5 text-sm font-medium text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-100 transition-colors"
+            class="px-6 py-2.5 text-sm font-medium text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            [disabled]="state.loading"
         >
             Cancel
         </button>
@@ -252,10 +370,15 @@
             type="button"
             mat-button
             (click)="onSave()"
-            [disabled]="!needsForm.valid"
-            class="px-8 py-2.5 text-sm font-medium text-white bg-green-600 rounded-lg hover:bg-green-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors"
+            [disabled]="!canSubmit"
+            class="px-8 py-2.5 text-sm font-medium text-white bg-green-600 rounded-lg hover:bg-green-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
         >
-            Save
+            <mat-spinner
+                *ngIf="state.loading"
+                diameter="16"
+                class="text-white"
+            ></mat-spinner>
+            {{ state.loading ? "Saving..." : "Save" }}
         </button>
     </div>
 </div>

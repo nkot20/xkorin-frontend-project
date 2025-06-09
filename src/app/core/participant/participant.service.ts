@@ -3,7 +3,7 @@ import { BehaviorSubject, Observable, ReplaySubject, tap } from 'rxjs';
 import { Profil } from '../profil/profil.types';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
-import { Participant, ParticipantsByPhaseResponse } from './participant.types';
+import { Participant, ParticipantCountEvolution, ParticipantEvolutionStatusResponse, ParticipantGrowthRateResponse, ParticipantsByInstitution, ParticipantsByPhaseResponse, ParticipantSelectionRateResponse, SelectedParticipantsCountResponse, SelectionRateComparisonResponse } from './participant.types';
 import { Program } from '../program/program.types';
 
 
@@ -40,12 +40,96 @@ export class ParticipantService {
     return this._httpClient.post<Participant>(environment.api + this.pathParticipant + '/' + 'create-with-list', uploadedParticipants);
   }
 
+
   /**
    * Get participants statistics by phase for an institution
+   */
+  getParticipantsByInstitution(institutionId: string): Observable<ParticipantsByInstitution> {
+    return this._httpClient.get<ParticipantsByInstitution>(
+      `${environment.api}${this.pathParticipant}/institution/${institutionId}`
+    );
+  }
+  
+  /**
+   * Get participant count evolution
+   */
+  getParticipantCountEvolution(institutionId: string): Observable<ParticipantCountEvolution> {
+    return this._httpClient.get<ParticipantCountEvolution>(
+      `${environment.api}${this.pathParticipant}/institution/${institutionId}/participants/evolution`
+    );
+  }
+  
+  /**
+   * Get participant selection rate
+   */
+  getParticipantSelectionRate(institutionId: string): Observable<ParticipantSelectionRateResponse> {
+    return this._httpClient.get<ParticipantSelectionRateResponse>(
+      `${environment.api}${this.pathParticipant}/institution/${institutionId}/participants/selection-rate`
+    );
+  }
+
+  /**
+  * Get global participant selection rate
+  */
+  getGlobalParticipantSelectionRate(): Observable<ParticipantSelectionRateResponse> {
+    return this._httpClient.get<ParticipantSelectionRateResponse>(
+      `${environment.api}${this.pathParticipant}/participants/global-selection-rate`
+    );
+  }
+ 
+  /**
+  * Get participant growth rate
+  */
+  getParticipantGrowthRate(institutionId: string): Observable<ParticipantGrowthRateResponse> {
+    return this._httpClient.get<ParticipantGrowthRateResponse>(
+      `${environment.api}${this.pathParticipant}/participants/growth-rate/${institutionId}`
+    );
+  }
+
+  /**
+   * Get selected participants count
+   */
+  getSelectedParticipantsCount(institutionId: string): Observable<SelectedParticipantsCountResponse> {
+    return this._httpClient.get<SelectedParticipantsCountResponse>(
+      `${environment.api}${this.pathParticipant}/participants/selected/${institutionId}`
+    );
+  }
+
+  /**
+   * Get selection rate comparison
+   */
+  getSelectionRateComparison(institutionId: string): Observable<SelectionRateComparisonResponse> {
+    return this._httpClient.get<SelectionRateComparisonResponse>(
+      `${environment.api}${this.pathParticipant}/participants/selection-rate-comparison/${institutionId}`
+    );
+  }
+
+  /**
+   * Get participants by phase
    */
   getParticipantsByPhase(institutionId: string): Observable<ParticipantsByPhaseResponse> {
     return this._httpClient.get<ParticipantsByPhaseResponse>(
       `${environment.api}${this.pathParticipant}/participants/by-phase/${institutionId}`
     );
   }
+
+  /**
+   * Get participant evolution status
+   */
+  getParticipantEvolutionStatus(institutionId: string): Observable<ParticipantEvolutionStatusResponse> {
+    return this._httpClient.get<ParticipantEvolutionStatusResponse>(
+      `${environment.api}${this.pathParticipant}/participants/evolution-status/${institutionId}`
+    );
+  }
+  
+
+  /**
+   * Get participants eligibility for a program
+   */
+  getParticipantsEligibility(programId: string): Observable<any> {
+    return this._httpClient.get<any>(
+      `${environment.api}${this.pathParticipant}/${programId}/eligibility`
+    );
+  }
+
 }
