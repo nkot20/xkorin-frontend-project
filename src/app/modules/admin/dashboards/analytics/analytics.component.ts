@@ -390,7 +390,7 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
                 },
                 error: (error) => {
                     this.isLoadingSelectionRate = false;
-                    console.error('Error loading global participant selection rate:', error);
+                    
                 }
             });
     }
@@ -540,9 +540,9 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
             this.journeyPhases.push({
                 name: this.getPhaseDisplayName(phase.phaseName),
                 phaseName: phase.phaseName,
-                admitted: completedCount,        // Completed = Admis à la phase
-                notAdmitted: lockedCount,        // Locked = Non retenus à cette phase  
-                leave: inProgressCount,          // In Progress = Leave No One Behind
+                admitted: completedCount,        // Completed
+                notAdmitted: lockedCount,        // Locked 
+                leave: inProgressCount,          // In Progress
                 admittedPercentage: totalForPhase > 0 ? Math.round((completedCount / totalForPhase) * 100) : 0,
                 totalCandidates: totalForPhase
             });
