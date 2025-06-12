@@ -142,4 +142,13 @@ export class ParticipantService {
     );
   }
 
+  /**
+   * Get preselected candidates for a program
+   */
+  getPreselectedCandidates(programId: string): Observable<any> {
+    return this._httpClient.get<any>(
+      `${environment.api}${this.pathParticipant}/preselected-candidates/${programId}`
+    );
+  }
+
 }

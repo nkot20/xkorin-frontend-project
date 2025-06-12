@@ -309,7 +309,7 @@
                                     </div>
                                 </div>
                             </div>
-
+                            
                             <div class="absolute left-16 bottom-0 right-0 h-0.5 bg-gray-400"></div>
                         </div>
                         
@@ -416,8 +416,8 @@
                         <div class="text-xs text-gray-500 mb-2">{{ statusData.displayName }}</div>
                         <div class="text-xl font-bold text-gray-800">{{ statusData.count | number }}</div>
                     </div>
-                </div>
-                
+                    </div>
+                    
                 <!-- No data template -->
                 <ng-template #noDataStats>
                     <div class="flex mb-6 border-b border-gray-100">
@@ -450,8 +450,8 @@
                             <div class="absolute bottom-0 left-0 right-0 transition-all duration-500 ease-in-out"
                                  [style.height.%]="getTunnelWidthPercentage(statusData.count)"
                                  [style.background-color]="getStatusColor(i)">
-                            </div>
-                            
+                    </div>
+                    
                             <!-- Count label overlay -->
                             <div class="absolute inset-0 flex items-center justify-center z-10">
                                 <div class="text-xs font-semibold text-white bg-black bg-opacity-50 px-2 py-1 rounded shadow">
