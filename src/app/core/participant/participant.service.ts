@@ -132,4 +132,23 @@ export class ParticipantService {
     );
   }
 
+  /**
+   * Post result candidature process by threshold
+   */
+  postResultCandidatureProcessByThreshold(programId: string, data: { threshold: number, sendEmails: boolean }): Observable<any> {
+    return this._httpClient.post<any>(
+      `${environment.api}${this.pathParticipant}/${programId}/process-by-threshold`,
+      data
+    );
+  }
+
+  /**
+   * Get preselected candidates for a program
+   */
+  getPreselectedCandidates(programId: string): Observable<any> {
+    return this._httpClient.get<any>(
+      `${environment.api}${this.pathParticipant}/preselected-candidates/${programId}`
+    );
+  }
+
 }

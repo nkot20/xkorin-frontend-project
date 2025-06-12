@@ -15,7 +15,7 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatSliderModule } from '@angular/material/slider';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
 // services and types
 import { ProgramService } from 'app/core/program/program.service';
@@ -182,6 +182,11 @@ export class DetailsProgramComponent implements OnInit {
   programData: ProgramInfo = {} as ProgramInfo;
   eligibilityStats: EligibilityStats = {} as EligibilityStats;
   
+  // Preselected participants data
+  preselectedParticipantsData: ParticipantEligibility[] = [];
+  preselectedPaginationData: PaginationInfo = {} as PaginationInfo;
+  preselectedEligibilityStats: EligibilityStats = {} as EligibilityStats;
+  
   // Eligibility filter properties
   eligibilityThreshold: number = 0; // Default threshold at 0% to show all participants initially
   eligibilityMin: number = 0;
@@ -189,6 +194,7 @@ export class DetailsProgramComponent implements OnInit {
   
   // Loading state
   isLoadingParticipants: boolean = false;
+  isLoadingPreselected: boolean = false;
 
   // Activity sectors data
   activitySectors: ActivitySector[] = [];
@@ -351,7 +357,8 @@ export class DetailsProgramComponent implements OnInit {
       private _programService: ProgramService,
       private _phaseService: PhaseService,
       private _route: ActivatedRoute,
-      private _programProjectService: ProgramProjectService) {}
+      private _programProjectService: ProgramProjectService,
+      private _router: Router) {}
   
   ngOnInit(): void {
       // Get ID on the URL
@@ -364,6 +371,9 @@ export class DetailsProgramComponent implements OnInit {
         if (params['programId']) {
           this.programId = params['programId'];
         }
+        
+        // Load eligibility settings
+        this.loadEligibilitySettings();
         
         this.loadParticipants();
         this.loadProgramDetails();
@@ -384,14 +394,6 @@ export class DetailsProgramComponent implements OnInit {
     const circumference = 2 * Math.PI * 90;
     const strokeDasharray = (percentage / 100) * circumference;
     return `${strokeDasharray} ${circumference}`;
-  }
-
-  formatDate(dateString: string): string {
-    if (!dateString) return 'N/A';
-    
-    // Alternative format if you prefer : 'dd/MM/yyyy'
-    const date = new Date(dateString);
-    return formatDate(date, 'mediumDate', 'en-US');
   }
 
   calculateDuration(startDateStr: string, endDateStr: string): string {
@@ -705,76 +707,127 @@ export class DetailsProgramComponent implements OnInit {
   }
 
   /**
-   * Apply eligibility threshold filter
+   * Load preselected participants data from API
    */
-  applyEligibilityFilter(): void {
-    
-    if (!this.participantsData || this.participantsData.length === 0) {
-      this.displayedParticipants = [];
+  loadPreselectedParticipants(): void {
+    if (!this.programId) {
       return;
     }
-
-    // Filter participants based on eligibility threshold
-    let filtered = this.participantsData.filter(participant => {
-      const meets = participant.eligibilityPercentage >= this.eligibilityThreshold;
-      if (!meets) {
-        
-      }
-      return meets;
-    });
     
+    this.isLoadingPreselected = true;
+    this._participantService.getPreselectedCandidates(this.programId)
+      .pipe(takeUntil(this._unsubscribeAll))
+      .subscribe({
+        next: (response: any) => {
+          if (response.success && response.data) {
+            this.preselectedParticipantsData = response.data.participants || [];
+            this.preselectedPaginationData = response.data.pagination || {} as PaginationInfo;
+            this.preselectedEligibilityStats = response.data.eligibilityStats || {} as EligibilityStats;
+            
+            // Update displayed participants for Step 2
+            this.updateDisplayedParticipantsForCurrentStep();
+          } else {
+            this.preselectedParticipantsData = [];
+          }
+          this.isLoadingPreselected = false;
+        },
+        error: (error) => {
+          this.preselectedParticipantsData = [];
+          this.isLoadingPreselected = false;
+        }
+      });
+  }
 
-    // Apply search filter if exists
-    if (this.searchTerm && this.searchTerm.trim() !== '') {
-      const searchLower = this.searchTerm.toLowerCase();
-      filtered = filtered.filter(participant => 
-        participant.promoterName?.toLowerCase().includes(searchLower) ||
-        participant.email?.toLowerCase().includes(searchLower) ||
-        participant.companyName?.toLowerCase().includes(searchLower) ||
-        participant.project?.title?.toLowerCase().includes(searchLower) ||
-        participant.code?.toLowerCase().includes(searchLower)
+  /**
+   * Apply eligibility filter to participants
+   */
+  applyEligibilityFilter(): void {
+    if (this.isPreselectionStep()) {
+      // For preselection step, show all preselected participants without filtering
+      this.displayedParticipants = this.preselectedParticipantsData;
+    } else {
+      // For application step, filter by eligibility threshold
+      this.displayedParticipants = this.participantsData.filter(participant => 
+        participant.eligibilityPercentage >= this.eligibilityThreshold
       );
-    }
-
-    // Apply status filter if exists
-    if (this.statusFilter && this.statusFilter !== '') {
-      filtered = filtered.filter(participant => 
-        participant.status === this.statusFilter
-      );
-    }
-
-    this.displayedParticipants = filtered;
-    
-    // Log first participant for debugging
-    if (this.displayedParticipants.length > 0) {
     }
   }
 
   /**
    * Handle eligibility threshold change
    */
-  onEligibilityThresholdChange(value: number): void {
-    this.eligibilityThreshold = value;
-    this.applyEligibilityFilter();
+  onEligibilityThresholdChange(newThreshold: number): void {
+    this.eligibilityThreshold = newThreshold;
+    
+    // Only apply filter for application step (Step 1)
+    if (!this.isPreselectionStep()) {
+      this.applyEligibilityFilter();
+      
+      // Save the current eligibility settings to sessionStorage
+      this.saveEligibilitySettings();
+    }
+  }
+
+  /**
+   * Save eligibility settings for the current program
+   */
+  private saveEligibilitySettings(): void {
+    if (this.programId) {
+      const eligibilitySettings = {
+        programId: this.programId,
+        eligibilityThreshold: this.eligibilityThreshold,
+        timestamp: new Date().toISOString()
+      };
+      
+      // Save in sessionStorage for persistence during the session
+      sessionStorage.setItem(`eligibility_${this.programId}`, JSON.stringify(eligibilitySettings));
+    }
+  }
+
+  /**
+   * Load saved eligibility settings for the current program
+   */
+  private loadEligibilitySettings(): void {
+    if (this.programId) {
+      const savedSettings = sessionStorage.getItem(`eligibility_${this.programId}`);
+      if (savedSettings) {
+        try {
+          const settings = JSON.parse(savedSettings);
+          if (settings.programId === this.programId) {
+            this.eligibilityThreshold = settings.eligibilityThreshold || 0;
+          }
+        } catch (error) {
+        }
+      }
+    }
   }
 
   /**
    * Get eligible participants count
    */
   getEligibleParticipantsCount(): number {
-    if (!this.participantsData || this.participantsData.length === 0) return 0;
-    return this.participantsData.filter(p => p.eligibilityPercentage >= this.eligibilityThreshold).length;
+    const currentData = this.getCurrentParticipantsData();
+    if (!currentData || currentData.length === 0) return 0;
+    
+    if (this.isPreselectionStep()) {
+      // For preselection step, return all preselected participants
+      return currentData.length;
+    } else {
+      // For application step, filter by eligibility threshold
+      return currentData.filter(p => p.eligibilityPercentage >= this.eligibilityThreshold).length;
+    }
   }
 
   /**
    * Get the number of participants with 100% eligibility
    */
   getPerfectEligibleCount(): number {
-    if (!this.participantsData || this.participantsData.length === 0) {
+    const currentData = this.getCurrentParticipantsData();
+    if (!currentData || currentData.length === 0) {
       return 0;
     }
     
-    return this.participantsData.filter(participant => 
+    return currentData.filter(participant => 
       participant.eligibilityPercentage === 100
     ).length;
   }
@@ -783,15 +836,24 @@ export class DetailsProgramComponent implements OnInit {
    * Get the average eligibility rate of all participants
    */
   getAverageEligibilityRate(): number {
-    if (!this.participantsData || this.participantsData.length === 0) {
+    const currentData = this.getCurrentParticipantsData();
+    if (!currentData || currentData.length === 0) {
       return 0;
     }
     
-    const sum = this.participantsData.reduce((total, participant) => 
+    const sum = currentData.reduce((total, participant) => 
       total + participant.eligibilityPercentage, 0
     );
     
-    return Math.round(sum / this.participantsData.length);
+    return Math.round(sum / currentData.length);
+  }
+
+  /**
+   * Get total participants count for current step
+   */
+  getTotalParticipantsCount(): number {
+    const currentData = this.getCurrentParticipantsData();
+    return currentData ? currentData.length : 0;
   }
 
   /**
@@ -818,6 +880,56 @@ export class DetailsProgramComponent implements OnInit {
    */
   selectStep(stepIndex: number): void {
     this.selectedStepIndex = stepIndex;
+    
+    // Load appropriate data based on the selected step
+    if (this.selectedPhaseIndex === 0) { // Phase 1
+      if (stepIndex === 0) { // Step 1 - Application List
+        this.updateDisplayedParticipantsForCurrentStep();
+      } else if (stepIndex === 1) { // Step 2 - Preselection List
+        this.loadPreselectedParticipants();
+      }
+    }
+  }
+
+  /**
+   * Update displayed participants based on current step
+   */
+  updateDisplayedParticipantsForCurrentStep(): void {
+    if (this.selectedPhaseIndex === 0 && this.selectedStepIndex === 1) {
+      // Step 2: Show preselected participants
+      this.displayedParticipants = this.preselectedParticipantsData;
+    } else {
+      // Step 1 or other steps: Show regular participants with eligibility filter
+      this.applyEligibilityFilter();
+    }
+  }
+
+  /**
+   * Check if we are currently viewing Step 2 (Preselection)
+   */
+  isPreselectionStep(): boolean {
+    return this.selectedPhaseIndex === 0 && this.selectedStepIndex === 1;
+  }
+
+  /**
+   * Get current participants data based on step
+   */
+  getCurrentParticipantsData(): ParticipantEligibility[] {
+    return this.isPreselectionStep() ? this.preselectedParticipantsData : this.participantsData;
+  }
+
+  /**
+   * Get current pagination data based on step
+   */
+  getCurrentPaginationData(): PaginationInfo {
+    return this.isPreselectionStep() ? this.preselectedPaginationData : this.paginationData;
+  }
+
+  /**
+   * Get current eligibility stats based on step
+   */
+  getCurrentEligibilityStats(): EligibilityStats {
+    return this.isPreselectionStep() ? this.preselectedEligibilityStats : this.eligibilityStats;
   }
 
   /**
@@ -842,18 +954,51 @@ export class DetailsProgramComponent implements OnInit {
   }
 
   /**
-   * Gets the dynamic title of the section
+   * Get dynamic title based on current step
    */
   getDynamicTitle(): string {
-    const selectedPhase = this.getSelectedPhase();
-    const selectedStep = this.getSelectedStep();
-    
-    if (selectedPhase && selectedStep) {
-      const phaseNumber = this.selectedPhaseIndex + 1;
-      const stepNumber = this.selectedStepIndex + 1;
-      return `Phase ${phaseNumber} - Step ${stepNumber}: ${selectedStep.name}`;
+    if (this.isPreselectionStep()) {
+      return `Phase 1 - Step 2: Preselection List`;
+    } else {
+      return `Phase 1 - Step 1: Application List`;
     }
+  }
+
+  /**
+   * Format date for display
+   */
+  formatDate(dateString: string): string {
+    if (!dateString) return 'N/A';
     
-    return 'Phase 1 - Step 1: Application List';
+    try {
+      const date = new Date(dateString);
+      return date.toLocaleDateString('fr-FR', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
+      });
+    } catch (error) {
+      return 'Invalid date';
+    }
+  }
+
+  /**
+   * Navigate to confirm distribution modal
+   */
+  navigateToConfirmDistribution(): void {
+    if (this.programId) {
+      // Prepare data to send to modal
+      const eligibilityData = {
+        eligibilityThreshold: this.eligibilityThreshold,
+        candidatesCount: this.getEligibleParticipantsCount(),
+        totalParticipants: this.participantsData.length,
+        programName: this.programData.name || 'Programme'
+      };
+
+      // Navigate to modal with data in query params
+      this._router.navigate(['/programs/confirm-distribution', this.programId], {
+        queryParams: eligibilityData
+      });
+    }
   }
 }
