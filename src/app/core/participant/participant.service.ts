@@ -132,13 +132,14 @@ export class ParticipantService {
     );
   }
 
-
   /**
-   * Get participants eligibility for a program
+   * Post result candidature process by threshold
    */
-  getParticipantsEligibility(programId: string): Observable<any> {
-    return this._httpClient.get<any>(
-      `${environment.api}${this.pathParticipant}/${programId}/eligibility`
+  postResultCandidatureProcessByThreshold(programId: string, data: { threshold: number, sendEmails: boolean }): Observable<any> {
+    return this._httpClient.post<any>(
+      `${environment.api}${this.pathParticipant}/${programId}/process-by-threshold`,
+      data
     );
   }
+
 }

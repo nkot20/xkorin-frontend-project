@@ -15,7 +15,7 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatSliderModule } from '@angular/material/slider';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
 // services and types
 import { ProgramService } from 'app/core/program/program.service';
@@ -351,7 +351,8 @@ export class DetailsProgramComponent implements OnInit {
       private _programService: ProgramService,
       private _phaseService: PhaseService,
       private _route: ActivatedRoute,
-      private _programProjectService: ProgramProjectService) {}
+      private _programProjectService: ProgramProjectService,
+      private _router: Router) {}
   
   ngOnInit(): void {
       // Get ID on the URL
@@ -364,6 +365,9 @@ export class DetailsProgramComponent implements OnInit {
         if (params['programId']) {
           this.programId = params['programId'];
         }
+        
+        // Load eligibility settings
+        this.loadEligibilitySettings();
         
         this.loadParticipants();
         this.loadProgramDetails();
@@ -756,6 +760,43 @@ export class DetailsProgramComponent implements OnInit {
   onEligibilityThresholdChange(value: number): void {
     this.eligibilityThreshold = value;
     this.applyEligibilityFilter();
+    
+    // Save eligibility settings
+    this.saveEligibilitySettings();
+  }
+
+  /**
+   * Save eligibility settings for the current program
+   */
+  private saveEligibilitySettings(): void {
+    if (this.programId) {
+      const eligibilitySettings = {
+        programId: this.programId,
+        eligibilityThreshold: this.eligibilityThreshold,
+        timestamp: new Date().toISOString()
+      };
+      
+      // Save in sessionStorage for persistence during the session
+      sessionStorage.setItem(`eligibility_${this.programId}`, JSON.stringify(eligibilitySettings));
+    }
+  }
+
+  /**
+   * Load saved eligibility settings for the current program
+   */
+  private loadEligibilitySettings(): void {
+    if (this.programId) {
+      const savedSettings = sessionStorage.getItem(`eligibility_${this.programId}`);
+      if (savedSettings) {
+        try {
+          const settings = JSON.parse(savedSettings);
+          if (settings.programId === this.programId) {
+            this.eligibilityThreshold = settings.eligibilityThreshold || 0;
+          }
+        } catch (error) {
+        }
+      }
+    }
   }
 
   /**
@@ -855,5 +896,25 @@ export class DetailsProgramComponent implements OnInit {
     }
     
     return 'Phase 1 - Step 1: Application List';
+  }
+
+  /**
+   * Navigate to confirm distribution modal
+   */
+  navigateToConfirmDistribution(): void {
+    if (this.programId) {
+      // Prepare data to send to modal
+      const eligibilityData = {
+        eligibilityThreshold: this.eligibilityThreshold,
+        candidatesCount: this.getEligibleParticipantsCount(),
+        totalParticipants: this.participantsData.length,
+        programName: this.programData.name || 'Programme'
+      };
+
+      // Navigate to modal with data in query params
+      this._router.navigate(['/programs/confirm-distribution', this.programId], {
+        queryParams: eligibilityData
+      });
+    }
   }
 }
