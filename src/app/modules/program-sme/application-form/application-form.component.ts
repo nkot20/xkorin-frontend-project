@@ -34,6 +34,7 @@ import { Criterion } from 'app/core/eligibility-criteria/eligibility-criteria.ty
 import { ProgramDetails } from 'app/core/program-sme/program-sme.types';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { ApplicationPayload } from 'app/core/program-application/program-application.types';
+import { AuthService } from 'app/core/auth/auth.service';
 
 interface Project {
     id: string;
@@ -70,7 +71,6 @@ export class ApplicationFormComponent implements OnInit, OnDestroy {
     eligibilityCriteria: Criterion[] = [];
     userProjects: Project[] = [];
     isLoading = false;
-    userId = '67e51550f7e8a27498ef0cef';
 
     activitySectors = [
         {
@@ -94,6 +94,9 @@ export class ApplicationFormComponent implements OnInit, OnDestroy {
 
     savedCriteriaFormValues: any = null;
 
+    // Add this property to the component class
+    eligibilityPercentage: number = 0;
+
     // application state
     submitting: boolean = false;
     applicationSuccess: boolean = false;
@@ -103,6 +106,11 @@ export class ApplicationFormComponent implements OnInit, OnDestroy {
     errorMessage: string | null = null;
     responseTime: string | null = null;
 
+    // getter usagerId
+    get currentUsagerId(): string {
+        return this.authService.usagerId;
+    }
+
     constructor(
         private fb: FormBuilder,
         private projectsService: ProjetsService,
@@ -110,6 +118,7 @@ export class ApplicationFormComponent implements OnInit, OnDestroy {
         public dialogRef: MatDialogRef<ApplicationFormComponent>,
         private dialog: MatDialog,
         private snackBar: MatSnackBar,
+        private authService: AuthService,
         @Inject(MAT_DIALOG_DATA)
         public data: { program: Program; programDetails: ProgramDetails | null }
     ) {
@@ -178,9 +187,11 @@ export class ApplicationFormComponent implements OnInit, OnDestroy {
                 this.applicationSuccess = state.applicationSuccess;
                 this.applicationError = state.applicationError;
 
-                // Gérer les popups
+                // Handle success - just set the data, don't open another modal
                 if (state.applicationSuccess) {
-                    this.showSuccessPopup(state.applicationResponse);
+                    this.eligibilityPercentage =
+                        state.applicationResponse?.data
+                            ?.eligibilityPercentage || 0;
                 }
 
                 if (state.applicationError) {
@@ -236,70 +247,6 @@ export class ApplicationFormComponent implements OnInit, OnDestroy {
         this.dialogRef.close();
     }
 
-    // showSuccessModal(response: any): void {
-    //     // Extract messages from the response
-    //     this.successMessage =
-    //         response.message ||
-    //         'Your application has been successfully submitted.';
-    //     this.responseTime = response.responseTime || null;
-
-    //     const dialogRef = this.dialog.open(this.successModalTemplate, {
-    //         width: '400px',
-    //         disableClose: true,
-    //     });
-
-    //     dialogRef.afterClosed().subscribe(() => {
-    //         // First reset the form
-    //         this.resetForm();
-
-    //         // Then close the main dialog with success info
-    //         this.dialogRef.close({
-    //             success: true,
-    //             applicationId: response.id || response._id,
-    //             message:
-    //                 response.message ||
-    //                 'Your application has been successfully submitted.',
-    //         });
-    //     });
-    // }
-
-    // showErrorModal(error: string): void {
-    //     this.errorMessage =
-    //         error || 'An error occurred while submitting your application.';
-
-    //     const dialogRef = this.dialog.open(this.errorModalTemplate, {
-    //         width: '400px',
-    //         disableClose: false,
-    //     });
-
-    //     dialogRef.afterClosed().subscribe((retry) => {
-    //         if (retry === true) {
-    //             // User clicked "Retry"
-    //             // Reset the submitting state so they can try again
-    //             this.submitting = false;
-    //         } else if (retry === false) {
-    //             // User clicked "Cancel" - close both modals
-    //             this.dialogRef.close();
-    //         }
-    //     });
-    // }
-
-    showSuccessPopup(response: any): void {
-        this.snackBar.open('Application submitted successfully!', 'Close', {
-            duration: 5000,
-            panelClass: ['success-snackbar'],
-        });
-
-        setTimeout(() => {
-            this.dialogRef.close({
-                success: true,
-                applicationId: response.id || response._id,
-                message:
-                    response.message || 'Application submitted successfully',
-            });
-        }, 3000);
-    }
-
     showErrorPopup(error: string): void {
         this.snackBar.open(error || 'Failed to submit application', 'Close', {
             duration: 7000,
@@ -316,13 +263,13 @@ export class ApplicationFormComponent implements OnInit, OnDestroy {
         // Use the service to retrieve eligibility criteria
         this.programSmeService.getEligibilityCriteria(
             this.data.program._id,
-            this.userId
+            this.currentUsagerId
         );
     }
 
     loadUserProjects(): void {
         // Use the existing project service to load projects
-        this.projectsService.getUserProjects(this.userId);
+        this.projectsService.getUserProjects(this.currentUsagerId);
 
         // Subscribe to the service's observables
         this.projectsService.projects$
@@ -477,7 +424,11 @@ export class ApplicationFormComponent implements OnInit, OnDestroy {
             // Submit the application via the service
 
             this.programSmeService
-                .submitApplication(this.data.program._id, this.userId, payload)
+                .submitApplication(
+                    this.data.program._id,
+                    this.currentUsagerId,
+                    payload
+                )
                 .pipe(takeUntil(this.destroy$))
                 .subscribe();
         } catch (error) {
@@ -497,7 +448,7 @@ export class ApplicationFormComponent implements OnInit, OnDestroy {
 
         return new Promise<string>((resolve, reject) => {
             this.projectsService
-                .createProject(projectData, this.userId)
+                .createProject(projectData, this.currentUsagerId)
                 .pipe(takeUntil(this.destroy$))
                 .subscribe({
                     next: (response) => {

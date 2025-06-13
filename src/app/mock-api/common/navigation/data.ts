@@ -42,6 +42,7 @@ export const defaultNavigation: FuseNavigationItem[] = [
             wrapper: 'text-white hover:bg-white/10 nav-item-active:bg-white ',
         },
         role: UserRoles.COMPANY_EMPLOYEE,
+        featureFlag: 'PROJECT_LIST',
     },
 
     /*****************  INSTITUTION:ADMIN, role : 5 **************/

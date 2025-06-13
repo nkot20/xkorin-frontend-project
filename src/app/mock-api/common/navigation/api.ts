@@ -9,6 +9,7 @@ import {
 } from 'app/mock-api/common/navigation/data';
 import { cloneDeep } from 'lodash-es';
 import { UserService } from '../../../core/user/user.service';
+import { FeatureFlagsService } from 'app/core/feature-flags/feature-flags.service';
 
 @Injectable({ providedIn: 'root' })
 export class NavigationMockApi {
@@ -26,7 +27,8 @@ export class NavigationMockApi {
      */
     constructor(
         private _fuseMockApiService: FuseMockApiService,
-        private _userService: UserService
+        private _userService: UserService,
+        private _featureFlagsService: FeatureFlagsService
     ) {
         // Register Mock API handlers
         this.registerHandlers();
@@ -63,11 +65,15 @@ export class NavigationMockApi {
                 }
             });
 
-            // Filter default navigation
+            // Filter default navigation with feature flag and role
             this._defaultNavigation = this._defaultNavigation.filter(
                 (defaultNavItem) =>
                     defaultNavItem.role &&
-                    this.roles.includes(defaultNavItem.role)
+                    this.roles.includes(defaultNavItem.role) &&
+                    (!defaultNavItem.featureFlag ||
+                        this._featureFlagsService.isEnabled(
+                            defaultNavItem.featureFlag
+                        ))
             );
 
             // Return the response
