@@ -356,12 +356,12 @@
                     
                     <!-- Step 2 buttons -->
                     <ng-container *ngIf="isPreselectionStep()">
-                      <button class="px-4 py-2 bg-green-500 text-white rounded-md text-sm font-medium hover:bg-green-600">
-                        Distribute result
-                      </button>
-                      <button class="px-4 py-2 border border-gray-300 text-gray-700 rounded-md text-sm font-medium hover:bg-gray-50">
-                        Export list
-                      </button>
+                    <button class="px-4 py-2 bg-green-500 text-white rounded-md text-sm font-medium hover:bg-green-600">
+                      Distribute result
+                    </button>
+                    <button class="px-4 py-2 border border-gray-300 text-gray-700 rounded-md text-sm font-medium hover:bg-gray-50">
+                      Export list
+                    </button>
                     </ng-container>
                   </div>
                 </div>
@@ -450,15 +450,15 @@
                     <!-- Status / Assessment Date -->
                     <div>
                       <ng-container *ngIf="!isPreselectionStep()">
-                        <span class="px-2 py-1 rounded-full text-xs font-medium"
-                              [ngClass]="{
-                                'bg-green-100 text-green-700': participant.status === 'approved',
-                                'bg-yellow-100 text-yellow-700': participant.status === 'pending',
-                                'bg-red-100 text-red-700': participant.status === 'rejected',
-                                'bg-blue-100 text-blue-700': participant.status === 'in-review'
-                              }">
-                          {{ participant.status | titlecase }}
-                        </span>
+                      <span class="px-2 py-1 rounded-full text-xs font-medium"
+                            [ngClass]="{
+                              'bg-green-100 text-green-700': participant.status === 'approved',
+                              'bg-yellow-100 text-yellow-700': participant.status === 'pending',
+                              'bg-red-100 text-red-700': participant.status === 'rejected',
+                              'bg-blue-100 text-blue-700': participant.status === 'in-review'
+                            }">
+                        {{ participant.status | titlecase }}
+                      </span>
                       </ng-container>
                       <ng-container *ngIf="isPreselectionStep()">
                         <span class="text-sm text-gray-700">
@@ -871,6 +871,10 @@
               </div>
 
             </div>
+          </mat-tab>
+          
+          <mat-tab label="Stakeholders">
+            <app-stakeholders></app-stakeholders>
           </mat-tab>
         </mat-tab-group>
       </div>

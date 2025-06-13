@@ -1,0 +1,108 @@
+<div class="modal-overlay" *ngIf="isOpen" (click)="onClose()">
+  <div class="modal-container" (click)="$event.stopPropagation()">
+    <!-- Header -->
+    <div class="modal-header">
+      <h2 class="modal-title">Add jury member on program of financing access</h2>
+      <button class="close-button" (click)="onClose()">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+
+    <!-- Form -->
+    <form [formGroup]="juryForm" (ngSubmit)="onSave()" class="modal-form">
+      <!-- Name Field -->
+      <div class="form-field">
+        <label class="field-label">
+          Name <span class="required">*</span>
+        </label>
+        <input
+          type="text"
+          formControlName="name"
+          class="form-input"
+          [class.error]="isFieldInvalid('name')"
+          placeholder="Enter full name"
+        />
+      </div>
+
+      <!-- Email Field -->
+      <div class="form-field">
+        <label class="field-label">
+          Email <span class="required">*</span>
+        </label>
+        <input
+          type="email"
+          formControlName="email"
+          class="form-input"
+          [class.error]="isFieldInvalid('email')"
+          placeholder="Enter email address"
+        />
+      </div>
+
+      <!-- Phone Number Field -->
+      <div class="form-field">
+        <label class="field-label">
+          Phone Number <span class="required">*</span>
+        </label>
+        <input
+          type="tel"
+          formControlName="phoneNumber"
+          class="form-input"
+          [class.error]="isFieldInvalid('phoneNumber')"
+          placeholder="Enter phone number"
+        />
+      </div>
+
+      <!-- Area of Expertise Field -->
+      <div class="form-field">
+        <label class="field-label">Area of expertise</label>
+        <input
+          type="text"
+          formControlName="areaOfExpertise"
+          class="form-input"
+          placeholder="Enter area of expertise"
+        />
+      </div>
+
+      <!-- Company Name Field -->
+      <div class="form-field">
+        <label class="field-label">Company Name</label>
+        <input
+          type="text"
+          formControlName="companyName"
+          class="form-input"
+          placeholder="Enter company name"
+        />
+      </div>
+
+      <!-- Jury Function Field -->
+      <div class="form-field">
+        <label class="field-label">
+          Jury fonction <span class="required">*</span>
+        </label>
+        <div class="select-wrapper">
+          <select
+            formControlName="juryFunction"
+            class="form-select"
+            [class.error]="isFieldInvalid('juryFunction')"
+          >
+            <option value="" disabled>Select jury function</option>
+            <option *ngFor="let func of juryFunctions" [value]="func.value">
+              {{ func.label }}
+            </option>
+          </select>
+          <mat-icon class="select-arrow">keyboard_arrow_down</mat-icon>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="modal-actions">
+        <button type="button" class="cancel-button" (click)="onCancel()">
+          Cancel
+        </button>
+        <button type="submit" class="save-button" [disabled]="juryForm.invalid">
+          Save
+        </button>
+      </div>
+    </form>
+  </div>
+</div> 

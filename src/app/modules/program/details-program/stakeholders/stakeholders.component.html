@@ -1,0 +1,84 @@
+<div class="stakeholders-section">
+  <h2 class="section-title">Program stakeholder</h2>
+  <p class="section-desc">Manage the different actors involved in this financing program</p>
+
+  <!-- Jury Members -->
+  <div class="stakeholder-card jury-card">
+    <div class="flex justify-between items-center mb-4">
+      <div class="flex items-center">
+        <div class="icon-bg mr-3">
+          <mat-icon class="icon">gavel</mat-icon>
+        </div>
+        <div>
+          <div class="stakeholder-title">Jury members ({{ juryMembers.length | number:'2.0' }})</div>
+          <div class="stakeholder-desc">Application Evaluators</div>
+        </div>
+      </div>
+      <button class="add-btn" (click)="addJuryMember()">
+        Add Jury member
+        <mat-icon>expand_more</mat-icon>
+      </button>
+    </div>
+    <div *ngFor="let member of juryMembers; let i = index" class="stakeholder-item">
+      <div class="avatar-bg">
+        <mat-icon class="avatar-icon">person</mat-icon>
+      </div>
+      <div class="stakeholder-info">
+        <div class="flex items-center mb-1">
+          <span class="stakeholder-name">{{ member.name }}</span>
+          <span class="stakeholder-tag" [ngStyle]="{'background': member.tagBg, 'color': member.tagText}">{{ member.tag }}</span>
+        </div>
+        <div class="stakeholder-role">{{ member.expertise }} &nbsp;•&nbsp; {{ member.email }}</div>
+      </div>
+      <div class="stakeholder-actions">
+        <button class="edit-btn" (click)="editStakeholder('jury', i)"><mat-icon>edit</mat-icon></button>
+        <button class="delete-btn" (click)="deleteStakeholder('jury', i)"><mat-icon>delete</mat-icon></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Project Managers -->
+  <div class="stakeholder-card manager-card">
+    <div class="flex justify-between items-center mb-4">
+      <div class="flex items-center">
+        <div class="icon-bg manager mr-3">
+          <mat-icon class="icon">supervisor_account</mat-icon>
+        </div>
+        <div>
+          <div class="stakeholder-title">Project manager ({{ projectManagers.length }})</div>
+          <div class="stakeholder-desc">Operational managers</div>
+        </div>
+      </div>
+      <button class="add-btn" (click)="addProjectManager()">
+        Add project manager
+        <mat-icon>expand_more</mat-icon>
+      </button>
+    </div>
+    <div *ngIf="projectManagers.length === 0" class="empty-manager">
+      <span>No project manager yet.</span>
+    </div>
+    <div *ngFor="let manager of projectManagers; let i = index" class="stakeholder-item">
+      <div class="avatar-bg">
+        <mat-icon class="avatar-icon">person</mat-icon>
+      </div>
+      <div class="stakeholder-info">
+        <div class="flex items-center mb-1">
+          <span class="stakeholder-name">{{ manager.name }}</span>
+          <span class="stakeholder-tag" [ngStyle]="{'background': manager.tagBg, 'color': manager.tagText}">{{ manager.tag }}</span>
+        </div>
+        <div class="stakeholder-role">{{ manager.expertise }} &nbsp;•&nbsp; {{ manager.email }}</div>
+      </div>
+      <div class="stakeholder-actions">
+        <button class="edit-btn" (click)="editStakeholder('manager', i)"><mat-icon>edit</mat-icon></button>
+        <button class="delete-btn" (click)="deleteStakeholder('manager', i)"><mat-icon>delete</mat-icon></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add Jury Modal -->
+<app-modal-add-jury 
+  *ngIf="showAddJuryModal"
+  (close)="onCloseAddJuryModal()"
+  (save)="onSaveJuryMember($event)">
+</app-modal-add-jury> 

@@ -1,0 +1,137 @@
+.stakeholders-section {
+  margin-top: 32px;
+}
+
+.section-title {
+  color: #3B4896;
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+.section-desc {
+  color: #6B7280;
+  font-size: 1rem;
+  margin-bottom: 2rem;
+}
+
+.stakeholder-card {
+  background: #EEF3FB;
+  border-radius: 14px;
+  padding: 24px 24px 12px 24px;
+  margin-bottom: 32px;
+  box-shadow: none;
+}
+
+.icon-bg {
+  background: #3B4896;
+  border-radius: 12px;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.icon-bg.manager {
+  background: #F3F4F6;
+}
+.icon {
+  color: #fff;
+  font-size: 2rem;
+}
+
+.stakeholder-title {
+  color: #3B4896;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+.stakeholder-desc {
+  color: #6B7280;
+  font-size: 0.95rem;
+}
+
+.add-btn {
+  background: #3B4896;
+  color: #fff;
+  border-radius: 10px;
+  padding: 10px 24px;
+  font-weight: 500;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.add-btn:hover {
+  background: #27326b;
+}
+
+.stakeholder-item {
+  background: #F8FAFC;
+  border: 1.5px solid #CBD5E1;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  padding: 18px 18px 12px 18px;
+  margin-bottom: 16px;
+  gap: 18px;
+}
+.avatar-bg {
+  background: #E5E7EB;
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.avatar-icon {
+  color: #6B7280;
+  font-size: 2rem;
+}
+.stakeholder-info {
+  flex: 1;
+}
+.stakeholder-name {
+  font-weight: 600;
+  color: #22223B;
+  font-size: 1.05rem;
+  margin-right: 12px;
+}
+.stakeholder-tag {
+  font-size: 0.95rem;
+  font-weight: 500;
+  border-radius: 8px;
+  padding: 4px 16px;
+  margin-left: 8px;
+  display: inline-block;
+}
+.stakeholder-role {
+  color: #6B7280;
+  font-size: 0.98rem;
+}
+.stakeholder-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.edit-btn, .delete-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 6px;
+  transition: background 0.2s;
+}
+.edit-btn:hover {
+  background: #E0E7FF;
+}
+.delete-btn:hover {
+  background: #FECACA;
+}
+.empty-manager {
+  color: #6B7280;
+  font-size: 1rem;
+  padding: 16px 0 0 60px;
+} 
