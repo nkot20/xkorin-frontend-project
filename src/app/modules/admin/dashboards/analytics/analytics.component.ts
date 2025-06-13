@@ -20,10 +20,12 @@ import {User} from "../../../../core/user/user.types";
 import {ProjectService} from "../project/project.service";
 import {UserService} from "../../../../core/user/user.service";
 import {ExamService} from "../../../../core/exam/exam.service";
+import {ParticipantService} from "../../../../core/participant/participant.service";
 import {ImprintService} from "../../../../core/imprint/imprint.service";
 import {MatCardModule} from "@angular/material/card";
 import {TranslocoModule} from "@ngneat/transloco";
 import {MatSelectModule} from "@angular/material/select";
+import { ProgramService } from 'app/core/program/program.service';
 
 @Component({
     selector       : 'analytics',
@@ -57,6 +59,41 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
     growthRate: number = 12.5;
     currentParticipants: number = 91;
     
+    // API Data properties
+    demographicStats: any = null;
+    phasesWithSteps: any = null;
+    programParticipantsByPhaseAndStep: any = null;
+    allocatedToEstimatedRatio: any = null;
+    activeProgramCount: any = null;
+    participantsByInstitution: any = null;
+    participantCountEvolution: any = null;
+    participantSelectionRateData: any = null;
+    globalParticipantSelectionRate: any = null;
+    participantGrowthRateData: any = null;
+    selectedParticipantsCountData: any = null;
+    selectionRateComparisonData: any = null;
+    participantsByPhaseData: any = null;
+    participantEvolutionStatusData: any = null;
+    
+    // Loading states for API calls
+    isLoadingDemographicStats = false;
+    isLoadingPhasesWithSteps = false;
+    isLoadingProgramParticipants = false;
+    isLoadingAllocatedRatio = false;
+    isLoadingActiveProgramCount = false;
+    isLoadingParticipantsByInstitution = false;
+    isLoadingParticipantEvolution = false;
+    isLoadingSelectionRate = false;
+    isLoadingGrowthRate = false;
+    isLoadingSelectedParticipants = false;
+    isLoadingSelectionComparison = false;
+    isLoadingParticipantsByPhase = false;
+    isLoadingEvolutionStatus = false;
+    
+    // Institution and Program IDs
+    institutionId: string = '';
+    currentProgramId: string = '';
+    
     // Resources to Needs Ratio
     resourcesRatio: number = 0.40;
     resourcesRatioPercentage: string = '40.0%';
@@ -67,40 +104,25 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
     chartYAxisTicks: number[] = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
     
     // Program Journey data
-    journeyPhases = [
-        { 
-            name: 'Phase 4', 
-            admitted: 110, 
-            notAdmitted: 35, 
-            leave: 90 
-        },
-        { 
-            name: 'Phase 3', 
-            admitted: 145, 
-            notAdmitted: 45, 
-            leave: 65 
-        },
-        { 
-            name: 'Phase 2', 
-            admitted: 190, 
-            notAdmitted: 95, 
-            leave: 50 
-        },
-        { 
-            name: 'Phase 1', 
-            admitted: 285, 
-            notAdmitted: 165, 
-            leave: 0 
-        }
-    ];
+    journeyPhases: any[] = [];
     
-    // Progression tunnel
-    progressionTunnel = {
-        registered: 1840830,
-        selected: 102323,
-        inProgress: 10829,
-        completed: 506,
-        rejected: 420000
+    // Computed journey phase stats
+    phaseStats: any = {
+        phase1: { admitted: 0, percentage: 0 },
+        phase2: { admitted: 0, percentage: 0 },
+        phase3: { admitted: 0, percentage: 0 },
+        phase4: { admitted: 0, percentage: 0 },
+        totalNotCompleted: 0,
+        totalNotCompletedPercentage: 0,
+        totalInitialCandidates: 0,
+        totalFinalCompleted: 0,
+        finalCompletionPercentage: 0
+    };
+    
+    // Progression tunnel - dynamic data
+    progressionTunnel: any = {
+        statusCounts: [],
+        totalParticipants: 0
     };
 
     examSeries: any[];
@@ -127,6 +149,8 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
         private _userService: UserService,
         private _examService: ExamService,
         private _imprintService: ImprintService,
+        private _participantService: ParticipantService,
+        private _programService: ProgramService,
         private cdr: ChangeDetectorRef
     ) {}
 
@@ -149,6 +173,12 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
         this.user$ = this._userService.user$;
         this.user = this._userService.userValue;
 
+        // Initialize IDs from localStorage or user data
+        this.institutionId = localStorage.getItem('institutionId') || '';
+        this.currentProgramId = localStorage.getItem('currentProgramId') || '';
+        
+        // Load API data
+        this.loadAllApiData();
         
         this.initStaticData();
         
@@ -172,8 +202,533 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
         this.cdr.detectChanges();
     }
 
-    initStaticData(): void {
+    /**
+     * Load all API data
+     */
+    loadAllApiData(): void {
+        // Load program-related data
+        if (this.currentProgramId) {
+            this.loadDemographicStats();
+            this.loadPhasesWithSteps();
+            this.loadProgramParticipantsByPhaseAndStep();
+            this.loadAllocatedToEstimatedRatio();
+        }
+        
+        this.loadActiveProgramCount();
+        
+        // Load participant-related data
+        if (this.institutionId) {
+            this.loadParticipantsByInstitution();
+            this.loadParticipantCountEvolution();
+            this.loadParticipantSelectionRate();
+            this.loadParticipantGrowthRate();
+            this.loadSelectedParticipantsCount();
+            this.loadSelectionRateComparison();
+            this.loadParticipantsByPhase();
+            this.loadParticipantEvolutionStatus();
+        }
+        
+        this.loadGlobalParticipantSelectionRate();
     }
+
+    /**
+     * Load demographic stats
+     */
+    loadDemographicStats(): void {
+        this.isLoadingDemographicStats = true;
+        this._programService.getDemographicStats(this.currentProgramId)
+            .pipe(takeUntil(this._unsubscribeAll))
+            .subscribe({
+                next: (data) => {
+                    this.demographicStats = data;
+                    this.isLoadingDemographicStats = false;
+                },
+                error: (error) => {
+                    this.isLoadingDemographicStats = false;
+                }
+            });
+    }
+
+    /**
+     * Load phases with steps
+     */
+    loadPhasesWithSteps(): void {
+        this.isLoadingPhasesWithSteps = true;
+        this._programService.getPhasesWithStepsByProgramId(this.currentProgramId)
+            .pipe(takeUntil(this._unsubscribeAll))
+            .subscribe({
+                next: (data) => {
+                    this.phasesWithSteps = data;
+                    this.isLoadingPhasesWithSteps = false;
+                },
+                error: (error) => {
+                    this.isLoadingPhasesWithSteps = false;
+                }
+            });
+    }
+
+    /**
+     * Load program participants by phase and step
+     */
+    loadProgramParticipantsByPhaseAndStep(): void {
+        this.isLoadingProgramParticipants = true;
+        this._programService.getProgramParticipantsByPhaseAndStep(this.currentProgramId)
+            .pipe(takeUntil(this._unsubscribeAll))
+            .subscribe({
+                next: (data) => {
+                    this.programParticipantsByPhaseAndStep = data;
+                    this.isLoadingProgramParticipants = false;
+                },
+                error: (error) => {
+                    this.isLoadingProgramParticipants = false;
+                }
+            });
+    }
+
+    /**
+     * Load allocated to estimated ratio
+     */
+    loadAllocatedToEstimatedRatio(): void {
+        this.isLoadingAllocatedRatio = true;
+        this._programService.getAllocatedToEstimatedRatio(this.currentProgramId)
+            .pipe(takeUntil(this._unsubscribeAll))
+            .subscribe({
+                next: (data) => {
+                    this.allocatedToEstimatedRatio = data;
+                    this.isLoadingAllocatedRatio = false;
+                },
+                error: (error) => {
+                    this.isLoadingAllocatedRatio = false;
+                }
+            });
+    }
+
+    /**
+     * Load active program count
+     */
+    loadActiveProgramCount(): void {
+        this.isLoadingActiveProgramCount = true;
+        this._programService.getActiveProgramCount()
+            .pipe(takeUntil(this._unsubscribeAll))
+            .subscribe({
+                next: (data) => {
+                    this.activeProgramCount = data;
+                    this.isLoadingActiveProgramCount = false;
+                },
+                error: (error) => {
+                    this.isLoadingActiveProgramCount = false;
+                }
+            });
+    }
+
+    /**
+     * Load participants by institution
+     */
+    loadParticipantsByInstitution(): void {
+        this.isLoadingParticipantsByInstitution = true;
+        this._participantService.getParticipantsByInstitution(this.institutionId)
+            .pipe(takeUntil(this._unsubscribeAll))
+            .subscribe({
+                next: (data) => {
+                    this.participantsByInstitution = data;
+                    this.isLoadingParticipantsByInstitution = false;
+                },
+                error: (error) => {
+                    this.isLoadingParticipantsByInstitution = false;
+                }
+            });
+    }
+
+    /**
+     * Load participant count evolution
+     */
+    loadParticipantCountEvolution(): void {
+        this.isLoadingParticipantEvolution = true;
+        this._participantService.getParticipantCountEvolution(this.institutionId)
+            .pipe(takeUntil(this._unsubscribeAll))
+            .subscribe({
+                next: (data) => {
+                    this.participantCountEvolution = data;
+                    this.isLoadingParticipantEvolution = false;
+                },
+                error: (error) => {
+                    this.isLoadingParticipantEvolution = false;
+                }
+            });
+    }
+
+    /**
+     * Load participant selection rate
+     */
+    loadParticipantSelectionRate(): void {
+        this.isLoadingSelectionRate = true;
+        this._participantService.getParticipantSelectionRate(this.institutionId)
+            .pipe(takeUntil(this._unsubscribeAll))
+            .subscribe({
+                next: (data) => {
+                    this.participantSelectionRateData = data;
+                    this.isLoadingSelectionRate = false;
+                },
+                error: (error) => {
+                    this.isLoadingSelectionRate = false;
+                }
+            });
+    }
+
+    /**
+     * Load global participant selection rate
+     */
+    loadGlobalParticipantSelectionRate(): void {
+        this.isLoadingSelectionRate = true;
+        this._participantService.getGlobalParticipantSelectionRate()
+            .pipe(takeUntil(this._unsubscribeAll))
+            .subscribe({
+                next: (data) => {
+                    this.globalParticipantSelectionRate = data;
+                    this.isLoadingSelectionRate = false;
+                    this.cdr.detectChanges();
+                },
+                error: (error) => {
+                    this.isLoadingSelectionRate = false;
+                    
+                }
+            });
+    }
+
+    /**
+     * Load participant growth rate
+     */
+    loadParticipantGrowthRate(): void {
+        this.isLoadingGrowthRate = true;
+        this._participantService.getParticipantGrowthRate(this.institutionId)
+            .pipe(takeUntil(this._unsubscribeAll))
+            .subscribe({
+                next: (data) => {
+                    this.participantGrowthRateData = data;
+                    this.isLoadingGrowthRate = false;
+                },
+                error: (error) => {
+                    this.isLoadingGrowthRate = false;
+                }
+            });
+    }
+
+    /**
+     * Load selected participants count
+     */
+    loadSelectedParticipantsCount(): void {
+        this.isLoadingSelectedParticipants = true;
+        this._participantService.getSelectedParticipantsCount(this.institutionId)
+            .pipe(takeUntil(this._unsubscribeAll))
+            .subscribe({
+                next: (data) => {
+                    this.selectedParticipantsCountData = data;
+                    this.isLoadingSelectedParticipants = false;
+                },
+                error: (error) => {
+                    this.isLoadingSelectedParticipants = false;
+                }
+            });
+    }
+
+    /**
+     * Load selection rate comparison
+     */
+    loadSelectionRateComparison(): void {
+        this.isLoadingSelectionComparison = true;
+        this._participantService.getSelectionRateComparison(this.institutionId)
+            .pipe(takeUntil(this._unsubscribeAll))
+            .subscribe({
+                next: (data) => {
+                    this.selectionRateComparisonData = data;
+                    this.isLoadingSelectionComparison = false;
+                },
+                error: (error) => {
+                    this.isLoadingSelectionComparison = false;
+                }
+            });
+    }
+
+    /**
+     * Load participants by phase
+     */
+    loadParticipantsByPhase(): void {
+        this.isLoadingParticipantsByPhase = true;
+        this._participantService.getParticipantsByPhase(this.institutionId)
+            .pipe(takeUntil(this._unsubscribeAll))
+            .subscribe({
+                next: (data) => {
+                    this.participantsByPhaseData = data;
+                    this.processParticipantsByPhaseData(data);
+                    this.isLoadingParticipantsByPhase = false;
+                    this.cdr.detectChanges();
+                },
+                error: (error) => {
+                    this.isLoadingParticipantsByPhase = false;
+                }
+            });
+    }
+
+    /**
+     * Process participants by phase data and calculate journey phases
+     */
+    processParticipantsByPhaseData(data: any): void {
+        if (!data || !data.data) return;
+
+        const phases = data.data;
+        this.journeyPhases = [];
+
+        // Sort phases by reverse order (Phase 4, 3, 2, 1) to match the UI
+        const sortedPhases = [...phases].reverse();
+
+        let totalInitialCandidates = 0;
+        let totalFinalCompleted = 0;
+
+        sortedPhases.forEach((phase: any, index: number) => {
+            // Calculate counts for each status type from steps
+            let completedCount = 0;
+            let lockedCount = 0;
+            let inProgressCount = 0;
+
+            // Sum up counts from all steps for each status
+            phase.steps.forEach((step: any) => {
+                step.statuses.forEach((status: any) => {
+                    switch (status.status) {
+                        case 'Completed':
+                            completedCount += status.count;
+                            break;
+                        case 'Locked':
+                            lockedCount += status.count;
+                            break;
+                        case 'In Progress':
+                            inProgressCount += status.count;
+                            break;
+                    }
+                });
+            });
+
+            // Also add phase-level status counts if available
+            if (phase.statuses) {
+                phase.statuses.forEach((status: any) => {
+                    switch (status.status) {
+                        case 'Completed':
+                            completedCount += status.count;
+                            break;
+                        case 'Locked':
+                            lockedCount += status.count;
+                            break;
+                        case 'Current Phase':
+                            inProgressCount += status.count;
+                            break;
+                    }
+                });
+            }
+
+            // Calculate total for this phase
+            const totalForPhase = completedCount + lockedCount + inProgressCount;
+            
+            // Store for first phase (initial candidates)
+            if (index === sortedPhases.length - 1) {
+                totalInitialCandidates = totalForPhase;
+            }
+            
+            // Store for last phase (final completed)
+            if (index === 0) {
+                totalFinalCompleted = completedCount;
+            }
+
+            this.journeyPhases.push({
+                name: this.getPhaseDisplayName(phase.phaseName),
+                phaseName: phase.phaseName,
+                admitted: completedCount,        // Completed
+                notAdmitted: lockedCount,        // Locked 
+                leave: inProgressCount,          // In Progress
+                admittedPercentage: totalForPhase > 0 ? Math.round((completedCount / totalForPhase) * 100) : 0,
+                totalCandidates: totalForPhase
+            });
+        });
+
+        // Calculate phase statistics for the right panel
+        this.calculatePhaseStats(totalInitialCandidates, totalFinalCompleted);
+        
+        // Calculate progression tunnel data
+        this.calculateProgressionTunnelData(data);
+    }
+
+    /**
+     * Get display name for phase
+     */
+    getPhaseDisplayName(phaseName: string): string {
+        const phaseMap: { [key: string]: string } = {
+            'Identification of the Beneficiaries': 'Phase 1',
+            'Pre Financing Support': 'Phase 2', 
+            'Financing Support': 'Phase 3',
+            'Post Financing Support': 'Phase 4'
+        };
+        
+        return phaseMap[phaseName] || phaseName;
+    }
+
+    /**
+     * Calculate phase statistics for the pathway section
+     */
+    calculatePhaseStats(totalInitial: number, totalFinal: number): void {
+        if (this.journeyPhases.length === 0) return;
+
+        // Find phases by their display names
+        const phase1 = this.journeyPhases.find(p => p.name === 'Phase 1');
+        const phase2 = this.journeyPhases.find(p => p.name === 'Phase 2');
+        const phase3 = this.journeyPhases.find(p => p.name === 'Phase 3');
+        const phase4 = this.journeyPhases.find(p => p.name === 'Phase 4');
+
+        this.phaseStats = {
+            phase1: {
+                admitted: phase1?.admitted ?? 0,
+                percentage: phase1?.admittedPercentage ?? 0,
+                total: phase1?.totalCandidates ?? 0
+            },
+            phase2: {
+                admitted: phase2?.admitted ?? 0,
+                percentage: phase2?.admittedPercentage ?? 0,
+                total: phase2?.totalCandidates ?? 0
+            },
+            phase3: {
+                admitted: phase3?.admitted ?? 0,
+                percentage: phase3?.admittedPercentage ?? 0,
+                total: phase3?.totalCandidates ?? 0
+            },
+            phase4: {
+                admitted: phase4?.admitted ?? 0,
+                percentage: phase4?.admittedPercentage ?? 0,
+                total: phase4?.totalCandidates ?? 0
+            },
+            totalInitialCandidates: totalInitial,
+            totalFinalCompleted: totalFinal,
+            finalCompletionPercentage: totalInitial > 0 ? Math.round((totalFinal / totalInitial) * 100) : 0,
+            totalNotCompleted: totalInitial - totalFinal,
+            totalNotCompletedPercentage: totalInitial > 0 ? Math.round(((totalInitial - totalFinal) / totalInitial) * 100) : 0
+        };
+    }
+
+    /**
+     * Calculate progression tunnel data from API response
+     */
+    calculateProgressionTunnelData(data: any): void {
+        if (!data || !data.data) return;
+
+        const phases = data.data;
+        const statusTotals: { [key: string]: number } = {};
+
+        // Collect all unique status types and their totals
+        phases.forEach((phase: any) => {
+            // Add phase-level status counts
+            if (phase.statuses) {
+                phase.statuses.forEach((status: any) => {
+                    if (!statusTotals[status.status]) {
+                        statusTotals[status.status] = 0;
+                    }
+                    statusTotals[status.status] += status.count;
+                });
+            }
+
+            // Add step-level status counts
+            if (phase.steps) {
+                phase.steps.forEach((step: any) => {
+                    if (step.statuses) {
+                        step.statuses.forEach((status: any) => {
+                            if (!statusTotals[status.status]) {
+                                statusTotals[status.status] = 0;
+                            }
+                            statusTotals[status.status] += status.count;
+                        });
+                    }
+                });
+            }
+        });
+
+        // Convert to array format for easier template usage
+        const statusCountsArray = Object.keys(statusTotals).map(statusKey => ({
+            status: statusKey,
+            count: statusTotals[statusKey],
+            displayName: this.getStatusDisplayName(statusKey)
+        }));
+
+        // Sort by count (descending) to show most significant statuses first
+        statusCountsArray.sort((a, b) => b.count - a.count);
+
+        // Take up to 5 statuses for the tunnel visualization
+        const topStatuses = statusCountsArray.slice(0, Math.min(5, statusCountsArray.length));
+
+        // Calculate total participants
+        const totalParticipants = Object.values(statusTotals).reduce((sum: number, count: number) => sum + count, 0);
+
+        // Ensure we have at least one status to avoid errors
+        const maxCount = topStatuses.length > 0 ? Math.max(...topStatuses.map(s => s.count)) : 0;
+
+        this.progressionTunnel = {
+            statusCounts: topStatuses,
+            totalParticipants: totalParticipants,
+            maxCount: maxCount
+        };
+    }
+
+    /**
+     * Get display name for status
+     */
+    getStatusDisplayName(status: string): string {
+        const statusMap: { [key: string]: string } = {
+            'No Start': 'No Start',
+            'In Progress': 'In Progress',
+            'Completed': 'Completed',
+            'Locked': 'Locked',
+            'Current Phase': 'Current Phase'
+        };
+        
+        return statusMap[status] || status;
+    }
+
+    /**
+     * Get color for status in tunnel
+     */
+    getStatusColor(index: number): string {
+        const colors = [
+            '#ECF6FF', // lightest blue
+            '#C6E4FD', // light blue  
+            '#2B78E4', // medium blue
+            '#1C4494', // dark blue
+            '#0B1A55'  // darkest blue
+        ];
+        
+        return colors[index] || '#ECF6FF';
+    }
+
+    /**
+     * Calculate width percentage for tunnel section
+     */
+    getTunnelWidthPercentage(count: number): number {
+        if (!this.progressionTunnel.maxCount || this.progressionTunnel.maxCount === 0) return 0;
+        return Math.max(5, (count / this.progressionTunnel.maxCount) * 100); // Minimum 5% width for visibility
+    }
+
+    /**
+     * Load participant evolution status
+     */
+    loadParticipantEvolutionStatus(): void {
+        this.isLoadingEvolutionStatus = true;
+        this._participantService.getParticipantEvolutionStatus(this.institutionId)
+            .pipe(takeUntil(this._unsubscribeAll))
+            .subscribe({
+                next: (data) => {
+                    this.participantEvolutionStatusData = data;
+                    this.isLoadingEvolutionStatus = false;
+                },
+                error: (error) => {
+                    this.isLoadingEvolutionStatus = false;
+                }
+            });
+    }
+
+    initStaticData(): void { }
     
     
     generateMockExams(count: number): any[] {
@@ -510,6 +1065,53 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
     // -----------------------------------------------------------------------------------------------------
     // @ Public methods
     // -----------------------------------------------------------------------------------------------------
+
+    /**
+     * Calculate bar width percentage for the chart based on maximum value across all phases
+     */
+    getBarWidthPercentage(value: number, referenceMax: number = 600): number {
+        if (!this.journeyPhases || this.journeyPhases.length === 0) return 0;
+        
+        // Find the maximum total candidates across all phases to use as reference
+        const maxTotalCandidates = Math.max(...this.journeyPhases.map(p => p.totalCandidates));
+        const actualMax = Math.max(maxTotalCandidates, referenceMax);
+        
+        if (actualMax === 0) return 0;
+        return Math.min(100, (value / actualMax) * 100);
+    }
+
+    /**
+     * Get dynamic X-axis values based on the maximum candidates count
+     */
+    getXAxisValues(): number[] {
+        if (!this.journeyPhases || this.journeyPhases.length === 0) {
+            return [0, 150, 300, 450, 600];
+        }
+        
+        const maxTotalCandidates = Math.max(...this.journeyPhases.map(p => p.totalCandidates));
+        const roundedMax = Math.ceil(maxTotalCandidates / 100) * 100; // Round up to nearest 100
+        const step = roundedMax / 4;
+        
+        return [0, step, step * 2, step * 3, roundedMax];
+    }
+
+    /**
+     * Get color class for change values (positive/negative)
+     */
+    getChangeColorClass(changeValue: number): string {
+        if (changeValue > 0) return 'text-green-600';
+        if (changeValue < 0) return 'text-red-600';
+        return 'text-gray-600';
+    }
+
+    /**
+     * Get icon for change values (up/down/stable)
+     */
+    getChangeIcon(changeValue: number): string {
+        if (changeValue > 0) return 'arrow_upward';
+        if (changeValue < 0) return 'arrow_downward';
+        return 'remove';
+    }
 
     /**
      * Track by function for ngFor loops

@@ -235,127 +235,284 @@
           
           <mat-tab label="Participants">
             <div class="p-6 participants-section">
-              <!-- Participants table -->
-              <div class="flex justify-between items-center mb-4">
-                <div class="flex items-center">
-                  <div class="relative w-64">
-                    <input type="text" placeholder="Rechercher des participants" class="search-input pl-10 pr-4 py-2 border rounded-md w-full" 
-                          [(ngModel)]="searchTerm" (input)="filterParticipants()">
-                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400" viewBox="0 0 20 20" fill="currentColor">
-                        <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" />
-                      </svg>
-                    </div>
-                  </div>
-                  
-                  <div class="relative ml-2 w-40">
-                    <select class="status-select py-2 border rounded-md w-full" [(ngModel)]="statusFilter" (change)="filterParticipants()">
-                      <option value="">All status</option>
-                      <option value="invited">Invited</option>
-                      <option value="pending">Pending</option>
-                      <option value="registered">Registered</option>
-                      <option value="completed">Completed</option>
-                    </select>
-                  </div>
-                </div>
+              
+
+              <!-- Phases navigation section -->
+              <div class="phases-navigation-section mb-6" style="background: #EEF3FB; border-radius: 10px; padding: 16px;">
+                <h3 class="text-sm font-medium text-gray-700 mb-4">Phases Navigation</h3>
                 
-                <div class="flex">
-                  <button class="add-participant-btn mr-2">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                      <path fill-rule="evenodd" d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z" clip-rule="evenodd" />
-                    </svg>
-                    Add a participant
+                <!-- Phase buttons -->
+                <div class="flex space-x-3 mb-4">
+                  <button 
+                    *ngFor="let phase of phases; let i = index"
+                    (click)="selectPhase(i)"
+                    [style.background]="selectedPhaseIndex === i ? '#3B82F6' : '#E5E7EB'"
+                    [style.color]="selectedPhaseIndex === i ? 'white' : '#6B7280'"
+                    style="padding: 8px 16px; border-radius: 10px; border: none; font-size: 12px; font-weight: 500; cursor: pointer;">
+                    Phase {{ i + 1 }} : {{ phase.name }}
                   </button>
-                  <button class="import-list-btn">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                      <path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd" />
-                    </svg>
-                    Import list
+                </div>
+
+                <!-- Step buttons -->
+                <div class="flex space-x-3" *ngIf="getSelectedPhase()?.steps">
+                  <button 
+                    *ngFor="let step of getSelectedPhase()?.steps; let j = index"
+                    (click)="selectStep(j)"
+                    [style.background]="selectedStepIndex === j ? 'transparent' : 'transparent'"
+                    [style.color]="selectedStepIndex === j ? '#3B82F6' : '#9CA3AF'"
+                    [style.border]="selectedStepIndex === j ? '1px solid #3B82F6' : '1px solid #D1D5DB'"
+                    style="padding: 6px 12px; border-radius: 10px; font-size: 11px; font-weight: 500; cursor: pointer;">
+                    Step {{ j + 1 }} : {{ step.name }}
                   </button>
                 </div>
               </div>
-              
-              <div class="mb-4 bg-gray-200 rounded-md total-count p-2">
-                <span class="font-medium">TOTAL : {{filteredParticipants.length}}</span>
-              </div>
-              
-              <table mat-table [dataSource]="filteredParticipants" class="w-full">
-                <!-- Checkbox Column -->
-                <ng-container matColumnDef="select">
-                  <th mat-header-cell *matHeaderCellDef>
-                    <mat-checkbox></mat-checkbox>
-                  </th>
-                  <td mat-cell *matCellDef="let element">
-                    <mat-checkbox></mat-checkbox>
-                  </td>
-                </ng-container>
+
+              <!-- Main content container with blue border -->
+              <div style="border: 1px solid #3B82F6; border-radius: 10px; padding: 24px;" 
+                   *ngIf="!isLoadingParticipants && !isLoadingPreselected">
                 
-                <!-- Name Column -->
-                <ng-container matColumnDef="name">
-                  <th mat-header-cell *matHeaderCellDef> NOM </th>
-                  <td mat-cell *matCellDef="let element"> {{ element.promoterName }} </td>
-                </ng-container>
-                
-                <!-- Email Column -->
-                <ng-container matColumnDef="email">
-                  <th mat-header-cell *matHeaderCellDef> EMAIL </th>
-                  <td mat-cell *matCellDef="let element"> {{ element.email }} </td>
-                </ng-container>
-                
-                <!-- Code Column -->
-                <ng-container matColumnDef="code">
-                  <th mat-header-cell *matHeaderCellDef> CODE </th>
-                  <td mat-cell *matCellDef="let element"> {{ element.code }} </td>
-                </ng-container>
-                
-                <!-- Company Column -->
-                <ng-container matColumnDef="company">
-                  <th mat-header-cell *matHeaderCellDef> ENTREPRISE </th>
-                  <td mat-cell *matCellDef="let element"> {{ element.companyName }} </td>
-                </ng-container>
-                
-                <!-- Sector Column -->
-                <ng-container matColumnDef="sector">
-                  <th mat-header-cell *matHeaderCellDef> SECTEUR </th>
-                  <td mat-cell *matCellDef="let element"> {{ element.sector || '-' }} </td>
-                </ng-container>
-                
-                <!-- Status Column -->
-                <ng-container matColumnDef="status">
-                  <th mat-header-cell *matHeaderCellDef> STATUT </th>
-                  <td mat-cell *matCellDef="let element"> 
-                    <span [ngClass]="{'bg-green-100 text-green-700': element.status === 'invited', 
-                                      'bg-yellow-100 text-yellow-700': element.status === 'pending',
-                                      'bg-blue-100 text-blue-700': element.status === 'registered'}" 
-                          class="px-3 py-1 rounded-full text-xs font-medium">
-                      {{ element.status }}
-                    </span>
-                  </td>
-                </ng-container>
-                
-                <!-- Action Column -->
-                <ng-container matColumnDef="action">
-                  <th mat-header-cell *matHeaderCellDef> ACTION </th>
-                  <td mat-cell *matCellDef="let element">
-                    <div class="flex">
-                      <button mat-icon-button color="primary" matTooltip="See more">
-                        <mat-icon>visibility</mat-icon>
+                <!-- Title -->
+                <h2 style="font-family: Inter; font-weight: 500; font-size: 20px; line-height: 100%; letter-spacing: 1px; text-transform: capitalize; margin-bottom: 24px; color: #1F2937;">
+                  {{ getDynamicTitle() }}
+                </h2>
+
+                <!-- Statistics cards -->
+                <div class="grid grid-cols-4 gap-4 mb-6">
+                  <div style="background: #FFFFFF; border-radius: 10px; box-shadow: 0px 4px 10px 0px #00000040; padding: 24px;">
+                    <div class="text-sm text-gray-600 mb-2">
+                      {{ isPreselectionStep() ? 'Preselected Candidates' : 'Applications Received' }}
+                    </div>
+                    <div class="text-3xl font-bold text-gray-900">{{ getEligibleParticipantsCount() }} </div>
+                  </div>
+                  <div style="background: #FFFFFF; border-radius: 10px; box-shadow: 0px 4px 10px 0px #00000040; padding: 24px;">
+                    <div class="text-sm text-gray-600 mb-2">
+                      {{ isPreselectionStep() ? 'Max Score' : '100% Eligible' }}
+                    </div>
+                    <div class="text-3xl font-bold text-gray-900">
+                      {{ isPreselectionStep() ? '2890' : getPerfectEligibleCount() }}
+                    </div>
+                  </div>
+                  <div style="background: #FFFFFF; border-radius: 10px; box-shadow: 0px 4px 10px 0px #00000040; padding: 24px;">
+                    <div class="text-sm text-gray-600 mb-2">
+                      {{ isPreselectionStep() ? 'Average Score' : 'Eligibility Rate' }}
+                    </div>
+                    <div class="text-3xl font-bold text-gray-900">
+                      {{ isPreselectionStep() ? '1900' : getAverageEligibilityRate() + ' %' }}
+                    </div>
+                  </div>
+                  <div style="background: #FFFFFF; border-radius: 10px; box-shadow: 0px 4px 10px 0px #00000040; padding: 24px;">
+                    <div class="text-sm text-gray-600 mb-2">
+                      {{ isPreselectionStep() ? 'Remaining Day' : 'Objective Selection' }}
+                    </div>
+                    <div class="text-3xl font-bold text-gray-900">
+                      {{ isPreselectionStep() ? '23' : programDetails.program.numberOfParticipants }}
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Eligibility threshold with action buttons -->
+                <div class="flex items-center justify-between mb-6" style="background: #F1F6FE; border-radius: 10px; padding: 12px 24px; height: 50px;">
+                  <!-- Eligibility threshold section - only show for Step 1 -->
+                  <div class="flex items-center space-x-4" *ngIf="!isPreselectionStep()">
+                    <span class="text-sm font-medium text-gray-700">Eligibility threshold :</span>
+                    <!-- Dynamic slider -->
+                    <div class="flex items-center space-x-2">
+                      <div class="w-32 h-2 bg-gray-300 rounded-full relative">
+                        <!-- Progress bar -->
+                        <div class="h-2 bg-blue-500 rounded-full transition-all duration-300" 
+                             [style.width.%]="eligibilityThreshold"></div>
+                        <!-- Slider input (invisible but functional) -->
+                        <input type="range" 
+                               [min]="eligibilityMin" 
+                               [max]="eligibilityMax" 
+                               [(ngModel)]="eligibilityThreshold"
+                               (input)="onEligibilityThresholdChange(eligibilityThreshold)"
+                               class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                      </div>
+                      <span class="text-blue-600 font-semibold">{{ eligibilityThreshold }} %</span>
+                    </div>
+                    <span class="text-gray-500 text-sm">( {{ getEligibleParticipantsCount() }} Candidats )</span>
+                  </div>
+
+                  <!-- Preselection info - show for Step 2 -->
+                  <div class="flex items-center space-x-4" *ngIf="isPreselectionStep()">
+                    <span class="text-sm font-medium text-gray-700">Preselected Candidates:</span>
+                    <span class="text-blue-600 font-semibold">{{ getTotalParticipantsCount() }} candidates</span>
+                    <span class="text-gray-500 text-sm">from the application phase</span>
+                  </div>
+
+                  <!-- Action buttons -->
+                  <div class="flex items-center space-x-3">
+                    <!-- Step 1 buttons -->
+                    <ng-container *ngIf="!isPreselectionStep()">
+                      <button (click)="navigateToConfirmDistribution()" 
+                              class="px-4 py-2 bg-green-500 text-white rounded-md text-sm font-medium hover:bg-green-600">
+                        Distribute result
                       </button>
-                      <button mat-icon-button color="accent" matTooltip="Modify">
-                        <mat-icon>edit</mat-icon>
+                      <button class="px-4 py-2 border border-gray-300 text-gray-700 rounded-md text-sm font-medium hover:bg-gray-50">
+                        Export list
                       </button>
-                      <button mat-icon-button color="warn" matTooltip="Delete">
-                        <mat-icon>delete</mat-icon>
+                    </ng-container>
+                    
+                    <!-- Step 2 buttons -->
+                    <ng-container *ngIf="isPreselectionStep()">
+                      <button class="px-4 py-2 bg-green-500 text-white rounded-md text-sm font-medium hover:bg-green-600">
+                        Distribute result
+                      </button>
+                      <button class="px-4 py-2 border border-gray-300 text-gray-700 rounded-md text-sm font-medium hover:bg-gray-50">
+                        Export list
+                      </button>
+                    </ng-container>
+                  </div>
+                </div>
+
+                <!-- Search and filter controls with table header -->
+                <div style="background: #F3F2F6; border-radius: 10px; padding: 16px; margin-bottom: 16px;">
+                  <!-- Search and filter row -->
+                  <div class="flex justify-between items-center mb-4">
+                    <div class="flex items-center space-x-4">
+                      <div class="relative w-64">
+                        <input type="text" placeholder="Search Programs" class="pl-10 pr-4 py-2 border border-gray-300 rounded-md w-full bg-white" 
+                              [(ngModel)]="searchTerm" (input)="filterParticipants()">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" />
+                          </svg>
+                        </div>
+                      </div>
+                      
+                      <select class="py-2 px-3 border border-gray-300 rounded-md w-40 text-sm bg-white" 
+                              [(ngModel)]="statusFilter" 
+                              (change)="filterParticipants()">
+                        <option value="">Status</option>
+                        <option value="approved">Approved</option>
+                        <option value="pending">Pending</option>
+                        <option value="rejected">Rejected</option>
+                        <option value="in-review">In Review</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <!-- Separator line -->
+                  <div class="w-full h-px mb-4" style="background: #E5E7EB;"></div>
+
+                  <!-- Table header -->
+                  <div class="grid grid-cols-7 gap-4 py-3 px-4">
+                    <div class="text-xs font-semibold text-gray-600 uppercase tracking-wider">NAME</div>
+                    <div class="text-xs font-semibold text-gray-600 uppercase tracking-wider">COMPANY</div>
+                    <div class="text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                      {{ isPreselectionStep() ? 'PROJECT' : 'SECTOR' }}
+                    </div>
+                    <div class="text-xs font-semibold text-gray-600 uppercase tracking-wider">PROJECT</div>
+                    <div class="text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                      {{ isPreselectionStep() ? 'INDEX SCORE' : 'ELIGIBILITY' }}
+                    </div>
+                    <div class="text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                      {{ isPreselectionStep() ? 'ASSESSMENT DATE' : 'STATUS' }}
+                    </div>
+                    <div class="text-xs font-semibold text-gray-600 uppercase tracking-wider">ACTION</div>
+                  </div>
+                </div>
+
+                <!-- Participants list -->
+                <div class="participants-table-body bg-white rounded-b-lg border border-t-0">
+                  <!-- Static participant data for now -->
+                  <div class="participant-row grid grid-cols-7 gap-4 py-4 px-4 border-b border-gray-100 hover:bg-gray-50" 
+                       *ngFor="let participant of displayedParticipants">
+                    
+                    <!-- Name -->
+                    <div class="flex items-center">
+                      <div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white text-sm font-medium mr-3">
+                        {{ (participant.promoterName || participant.email || 'N/A').charAt(0).toUpperCase() }}
+                      </div>
+                      <span class="text-sm font-medium text-gray-900">{{ participant.promoterName || participant.email || 'N/A' }}</span>
+                    </div>
+
+                    <!-- Company -->
+                    <div class="text-sm text-gray-700">{{ participant.companyName || participant.project?.usager?.function || 'N/A' }}</div>
+
+                    <!-- Sector / Project (Step 2) -->
+                    <div class="text-sm text-gray-700">
+                      {{ isPreselectionStep() ? (participant.project?.title || 'No project') : 'Technology' }}
+                    </div>
+
+                    <!-- Project -->
+                    <div class="text-sm text-gray-700">{{ participant.project?.title || 'no project' }}</div>
+
+                    <!-- Eligibility / Index Score -->
+                    <div class="flex items-center">
+                      <span class="text-sm font-medium" 
+                            [style.color]="getEligibilityColor(participant.eligibilityPercentage)">
+                        {{ isPreselectionStep() ? 'N/A' : participant.eligibilityPercentage + ' %' }}
+                      </span>
+                    </div>
+
+                    <!-- Status / Assessment Date -->
+                    <div>
+                      <ng-container *ngIf="!isPreselectionStep()">
+                        <span class="px-2 py-1 rounded-full text-xs font-medium"
+                              [ngClass]="{
+                                'bg-green-100 text-green-700': participant.status === 'approved',
+                                'bg-yellow-100 text-yellow-700': participant.status === 'pending',
+                                'bg-red-100 text-red-700': participant.status === 'rejected',
+                                'bg-blue-100 text-blue-700': participant.status === 'in-review'
+                              }">
+                          {{ participant.status | titlecase }}
+                        </span>
+                      </ng-container>
+                      <ng-container *ngIf="isPreselectionStep()">
+                        <span class="text-sm text-gray-700">
+                          {{ formatDate(participant.createdAt) }}
+                        </span>
+                      </ng-container>
+                    </div>
+
+                    <!-- Action -->
+                    <div class="flex items-center justify-center">
+                      <button class="w-8 h-8 flex items-center justify-center text-green-500 hover:text-green-600 rounded-full hover:bg-green-50" 
+                              matTooltip="Voir les détails">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                        </svg>
                       </button>
                     </div>
-                  </td>
-                </ng-container>
-                
-                <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-                <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
-              </table>
-              
-              <mat-paginator [pageSize]="10" [pageSizeOptions]="[5, 10, 25, 100]"></mat-paginator>
+                  </div>
+
+                  <!-- Empty state if no participants -->
+                  <div *ngIf="!displayedParticipants || displayedParticipants.length === 0" 
+                       class="text-center py-12">
+                    <div class="text-gray-500 text-sm">No participants found</div>
+                  </div>
+                </div>
+
+                <!-- Pagination -->
+                <div class="flex items-center justify-between mt-6" *ngIf="displayedParticipants && displayedParticipants.length > 0">
+                  <div class="text-sm text-gray-500">
+                    Showing {{ displayedParticipants.length }} of {{ getTotalParticipantsCount() }} results
+                  </div>
+                  <div class="flex items-center space-x-2" *ngIf="getCurrentPaginationData()">
+                    <button class="px-3 py-1 text-sm border rounded hover:bg-gray-50" 
+                            [disabled]="!getCurrentPaginationData().hasPrevPage">Previous</button>
+                    <button class="px-3 py-1 text-sm bg-blue-500 text-white rounded">{{ getCurrentPaginationData().currentPage || 1 }}</button>
+                    <button class="px-3 py-1 text-sm border rounded hover:bg-gray-50" 
+                            [disabled]="!getCurrentPaginationData().hasNextPage">Next</button>
+                  </div>
+                </div>
+              </div>
+              <!-- End of blue border container -->
+
+              <!-- Loading state -->
+              <div *ngIf="isLoadingParticipants || isLoadingPreselected" class="text-center py-8">
+                <div class="text-gray-500">
+                  {{ isLoadingPreselected ? 'Loading preselected participants...' : 'Loading participants...' }}
+                </div>
+              </div>
+
+              <!-- Error state -->
+              <div *ngIf="errorMessage && !isLoadingParticipants && !isLoadingPreselected" class="text-center py-8">
+                <div class="text-red-500">{{ errorMessage }}</div>
+              </div>
             </div>
           </mat-tab>
           

@@ -363,6 +363,13 @@ export const appRoutes: Route[] = [
                             ).then((m) => m.UploadParticipantsModalRoutes),
                     },
                     {
+                        path: 'confirm-distribution/:programId',
+                        loadChildren: () =>
+                            import(
+                                'app/modules/program/modal-confirm-distribution/modal-confirm-distribution.routes'
+                            ).then((m) => m.ModalConfirmDistributionRoutes),
+                    },
+                    {
                         path: 'details/:programId',
                         loadChildren: () =>
                             import(

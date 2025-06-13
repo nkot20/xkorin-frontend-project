@@ -11,11 +11,28 @@
             <div class="p-5 flex justify-between items-start">
                 <div class="flex flex-col">
                     <div class="text-sm text-gray-600 mb-1">Total Registered Candidates</div>
-                    <div class="text-3xl font-bold text-gray-800 mb-1">{{ totalCandidates }}</div>
-                    <div class="text-xs text-gray-500 mb-2">All Programs Combined</div>
-                    <div class="flex items-center text-xs text-green-600">
-                        +12.5% <mat-icon class="ml-1 text-xs">arrow_upward</mat-icon>
+                    <div class="text-3xl font-bold text-gray-800 mb-1" *ngIf="!isLoadingSelectionRate && globalParticipantSelectionRate?.data?.totalParticipants; else loadingTotal">
+                        {{ globalParticipantSelectionRate.data.totalParticipants | number }}
                     </div>
+                    <ng-template #loadingTotal>
+                        <div class="text-3xl font-bold text-gray-400 mb-1">
+                            <span *ngIf="isLoadingSelectionRate">Loading...</span>
+                            <span *ngIf="!isLoadingSelectionRate && !globalParticipantSelectionRate?.data?.totalParticipants">-</span>
+                        </div>
+                    </ng-template>
+                    <div class="text-xs text-gray-500 mb-2">All Programs Combined</div>
+                    <div class="flex items-center text-xs" 
+                         [ngClass]="getChangeColorClass(globalParticipantSelectionRate?.data?.selectionRateChange)"
+                         *ngIf="!isLoadingSelectionRate && globalParticipantSelectionRate?.data?.selectionRateChange !== undefined; else loadingChange">
+                        {{ globalParticipantSelectionRate.data.selectionRateChange }}% 
+                        <mat-icon class="ml-1 text-xs">{{ getChangeIcon(globalParticipantSelectionRate.data.selectionRateChange) }}</mat-icon>
+                    </div>
+                    <ng-template #loadingChange>
+                        <div class="flex items-center text-xs text-gray-400">
+                            <span *ngIf="isLoadingSelectionRate">Loading...</span>
+                            <span *ngIf="!isLoadingSelectionRate">No change data</span>
+                        </div>
+                    </ng-template>
                 </div>
                 <div class="flex items-center justify-center bg-green-100 p-3 rounded-md">
                     <mat-icon class="text-green-600">person</mat-icon>
@@ -28,11 +45,32 @@
             <div class="p-5 flex justify-between items-start">
                 <div class="flex flex-col">
                     <div class="text-sm text-gray-600 mb-1">Selected Candidates</div>
-                    <div class="text-3xl font-bold text-gray-800 mb-1">{{ selectedCandidates }}</div>
-                    <div class="text-xs text-gray-500 mb-2">Selection rate: 39%</div>
-                    <div class="flex items-center text-xs text-green-600">
-                        Compared to last month <mat-icon class="ml-1 text-xs">arrow_upward</mat-icon>
+                    <div class="text-3xl font-bold text-gray-800 mb-1" *ngIf="!isLoadingSelectionRate && globalParticipantSelectionRate?.data?.selectedParticipants !== undefined; else loadingSelected">
+                        {{ globalParticipantSelectionRate.data.selectedParticipants | number }}
                     </div>
+                    <ng-template #loadingSelected>
+                        <div class="text-3xl font-bold text-gray-400 mb-1">
+                            <span *ngIf="isLoadingSelectionRate">Loading...</span>
+                            <span *ngIf="!isLoadingSelectionRate">-</span>
+                        </div>
+                    </ng-template>
+                    <div class="text-xs text-gray-500 mb-2" *ngIf="!isLoadingSelectionRate && globalParticipantSelectionRate?.data?.selectionRate !== undefined; else loadingRate">
+                        Selection rate: {{ globalParticipantSelectionRate.data.selectionRate }}%
+                    </div>
+                    <ng-template #loadingRate>
+                        <div class="text-xs text-gray-400 mb-2">
+                            <span *ngIf="isLoadingSelectionRate">Loading rate...</span>
+                            <span *ngIf="!isLoadingSelectionRate">Selection rate: -%</span>
+                        </div>
+                    </ng-template>
+                    <div class="flex items-center text-xs text-blue-600" *ngIf="globalParticipantSelectionRate?.data?.lastMonthSelectionRate !== undefined; else trendOnly">
+                        Last month: {{ globalParticipantSelectionRate.data.lastMonthSelectionRate }}%
+                    </div>
+                    <ng-template #trendOnly>
+                        <div class="flex items-center text-xs text-blue-600">
+                            Trend: {{ globalParticipantSelectionRate?.data?.trend || 'stable' }}
+                        </div>
+                    </ng-template>
                 </div>
                 <div class="flex items-center justify-center bg-indigo-100 p-3 rounded-md">
                     <mat-icon class="text-indigo-600">check_circle</mat-icon>
@@ -45,10 +83,18 @@
             <div class="p-5 flex justify-between items-start">
                 <div class="flex flex-col">
                     <div class="text-sm text-gray-600 mb-1">Programs</div>
-                    <div class="text-3xl font-bold text-gray-800 mb-1">{{ totalPrograms }}</div>
+                    <div class="text-3xl font-bold text-gray-800 mb-1" *ngIf="!isLoadingSelectionRate && globalParticipantSelectionRate?.data?.totalPrograms; else loadingPrograms">
+                        {{ globalParticipantSelectionRate.data.totalPrograms | number }}
+                    </div>
+                    <ng-template #loadingPrograms>
+                        <div class="text-3xl font-bold text-gray-400 mb-1">
+                            <span *ngIf="isLoadingSelectionRate">Loading...</span>
+                            <span *ngIf="!isLoadingSelectionRate">-</span>
+                        </div>
+                    </ng-template>
                     <div class="text-xs text-gray-500 mb-2">See program list</div>
                     <div class="flex items-center text-xs text-gray-600">
-                        Current participants <span class="ml-1 text-green-600 font-medium">91</span>
+                        Current participants <span class="ml-1 text-green-600 font-medium">{{ globalParticipantSelectionRate?.data?.totalParticipants || '-' }}</span>
                     </div>
                 </div>
                 <div class="flex items-center justify-center bg-green-100 p-3 rounded-md">
@@ -234,10 +280,10 @@
                             <div class="absolute left-14 top-[11rem] w-4 h-0.5 bg-gray-400"></div>
                             <div class="absolute left-14 top-[16.5rem] w-4 h-0.5 bg-gray-400"></div>
 
-                            <!-- Phase 4 -->
-                            <div class="mb-8">
+                            <!-- Dynamic Phases -->
+                            <div *ngFor="let phase of journeyPhases; trackBy: trackByFn" class="mb-8">
                                 <div class="flex items-center mb-1">
-                                    <div class="w-16 text-sm text-[#6B7280]">Phase 4</div>
+                                    <div class="w-16 text-sm text-[#6B7280]">{{ phase.name }}</div>
                                     <div class="flex-1 relative h-16 border-b border-dashed border-gray-400">
                                         <!-- Vertical Grid Lines -->
                                         <div class="absolute inset-0 grid grid-cols-6 w-full h-full">
@@ -249,119 +295,29 @@
                                         </div>
                                         
                                         <div class="relative h-16 w-full">
+                                            <!-- Total background (red - not admitted) -->
                                             <div class="absolute top-0 left-0 h-8 bg-[#F87171] w-full"></div>
                                         
-                                            <div class="absolute top-0 left-0 h-8 bg-[#34D399] z-10" style="width: 35%;"></div>
+                                            <!-- Admitted (green - overlays on red) -->
+                                            <div class="absolute top-0 left-0 h-8 bg-[#34D399] z-10" 
+                                                 [style.width.%]="getBarWidthPercentage(phase.admitted)"></div>
                                         
-                                            <div class="absolute bottom-0 left-0 h-7 bg-[#A78BFA]" style="width: 65%;"></div>
-                                        </div>
-                            </div>
-                            </div>
-                            </div>
-                            
-                            <!-- Phase 3 -->
-                            <div class="mb-8">
-                                <div class="flex items-center mb-1">
-                                    <div class="w-16 text-sm text-[#6B7280]">Phase 3</div>
-                                    <div class="flex-1 relative h-16 border-b border-dashed border-gray-400">
-                                        <!-- Vertical Grid Lines -->
-                                        <div class="absolute inset-0 grid grid-cols-6 w-full h-full">
-                                            <div class="border-r border-dashed border-gray-400 h-full"></div>
-                                            <div class="border-r border-dashed border-gray-400 h-full"></div>
-                                            <div class="border-r border-dashed border-gray-400 h-full"></div>
-                                            <div class="border-r border-dashed border-gray-400 h-full"></div>
-                                            <div class="border-r border-dashed border-gray-400 h-full"></div>
-                                        </div>
-                                        
-                                        <!-- Purple bar (Leave No One Behind) Stacked bars (green + red)-->
-                                        <div class="relative h-16 w-full">
-                                            <div class="absolute top-0 left-0 h-8 bg-[#F87171] w-full"></div>
-                                        
-                                            <div class="absolute top-0 left-0 h-8 bg-[#34D399] z-10" style="width: 40%;"></div>
-                                        
-                                            <div class="absolute bottom-0 left-0 h-7 bg-[#A78BFA]" style="width: 60%;"></div>
+                                            <!-- Leave No One Behind (purple - cumulative) -->
+                                            <div class="absolute bottom-0 left-0 h-7 bg-[#A78BFA]" 
+                                                 [style.width.%]="getBarWidthPercentage(phase.leave)"></div>
                                         </div>
                                     </div>
                                 </div>
                             </div>
-                            
-                            <!-- Phase 2 -->
-                            <div class="mb-8">
-                                <div class="flex items-center mb-1">
-                                    <div class="w-16 text-sm text-[#6B7280]">Phase 2</div>
-                                    <div class="flex-1 relative h-16 border-b border-dashed border-gray-400">
-                                        <!-- Vertical Grid Lines -->
-                                        <div class="absolute inset-0 grid grid-cols-6 w-full h-full">
-                                            <div class="border-r border-dashed border-gray-400 h-full"></div>
-                                            <div class="border-r border-dashed border-gray-400 h-full"></div>
-                                            <div class="border-r border-dashed border-gray-400 h-full"></div>
-                                            <div class="border-r border-dashed border-gray-400 h-full"></div>
-                                            <div class="border-r border-dashed border-gray-400 h-full"></div>
-                                        </div>
-                                        
-                                        <!-- Purple bar (Leave No One Behind) Stacked bars (green + red)-->
-                                        <div class="relative h-16 w-full">
-                                            <div class="absolute top-0 left-0 h-8 bg-[#F87171] w-full"></div>
-                                        
-                                            <div class="absolute top-0 left-0 h-8 bg-[#34D399] z-10" style="width: 45%;"></div>
-                                        
-                                            <div class="absolute bottom-0 left-0 h-7 bg-[#A78BFA]" style="width: 50%;"></div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            
-                            <!-- Phase 1 -->
-                            <div class="mb-8">
-                                <div class="flex items-center mb-1">
-                                    <div class="w-16 text-sm text-[#6B7280]">Phase 1</div>
-                                    <div class="flex-1 relative h-16 border-b border-dashed border-gray-400">
-                                        <!-- Vertical Grid Lines -->
-                                        <div class="absolute inset-0 grid grid-cols-6 w-full h-full">
-                                            <div class="border-r border-dashed border-gray-400 h-full"></div>
-                                            <div class="border-r border-dashed border-gray-400 h-full"></div>
-                                            <div class="border-r border-dashed border-gray-400 h-full"></div>
-                                            <div class="border-r border-dashed border-gray-400 h-full"></div>
-                                            <div class="border-r border-dashed border-gray-400 h-full"></div>
-                                        </div>
-                                        
-                                        <!-- Purple bar (Leave No One Behind) Stacked bars (green + red)-->
-                                        <div class="relative h-16 w-full">
-                                            <div class="absolute top-0 left-0 h-8 bg-[#F87171] w-full"></div>
-                                        
-                                            <div class="absolute top-0 left-0 h-8 bg-[#34D399] z-10" style="width: 30%;"></div>
-                                        
-                                            <div class="absolute bottom-0 left-0 h-7 bg-[#A78BFA]" style="width: 30%;"></div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
                             
                             <div class="absolute left-16 bottom-0 right-0 h-0.5 bg-gray-400"></div>
                         </div>
                         
                         <!-- X-axis numbers with tick marks -->
                         <div class="pl-16 mb-4 flex justify-between text-xs text-[#6B7280] relative">
-                            <div class="flex flex-col items-center">
+                            <div *ngFor="let value of getXAxisValues(); trackBy: trackByFn" class="flex flex-col items-center">
                                 <div class="h-2 w-0.5 bg-gray-400 mb-1"></div>
-                                <div>0</div>
-                            </div>
-                            <div class="flex flex-col items-center">
-                                <div class="h-2 w-0.5 bg-gray-400 mb-1"></div>
-                                <div>150</div>
-                            </div>
-                            <div class="flex flex-col items-center">
-                                <div class="h-2 w-0.5 bg-gray-400 mb-1"></div>
-                                <div>300</div>
-                            </div>
-                            <div class="flex flex-col items-center">
-                                <div class="h-2 w-0.5 bg-gray-400 mb-1"></div>
-                                <div>450</div>
-                            </div>
-                            <div class="flex flex-col items-center">
-                                <div class="h-2 w-0.5 bg-gray-400 mb-1"></div>
-                                <div>600</div>
+                                <div>{{ value }}</div>
                             </div>
                         </div>
                             
@@ -390,35 +346,35 @@
                         <!-- Phase 1 -->
                         <div class="mb-4 text-center">
                             <div class="font-medium text-gray-800">Phase 1: Identification of Beneficiaries</div>
-                            <div class="text-sm text-gray-600">285 candidates (63%) were admitted to Phase 1.</div>
+                            <div class="text-sm text-gray-600">{{ phaseStats.phase1.admitted }} candidates ({{ phaseStats.phase1.percentage }}%) were admitted to Phase 1.</div>
                         </div>
                         
                         <!-- Phase 2 -->
                         <div class="mb-4 text-center">
                             <div class="font-medium text-gray-800">Phase 2: Access to Pre-financing</div>
-                            <div class="text-sm text-gray-600">190 candidates (67%) gained access to pre-financing.</div>
+                            <div class="text-sm text-gray-600">{{ phaseStats.phase2.admitted }} candidates ({{ phaseStats.phase2.percentage }}%) gained access to pre-financing.</div>
                         </div>
                         
                         <!-- Phase 3 -->
                         <div class="mb-4 text-center">
                             <div class="font-medium text-gray-800">Phase 3: Support Financing</div>
-                            <div class="text-sm text-gray-600">145 candidates (76%) accessed support financing after pre-financing.</div>
+                            <div class="text-sm text-gray-600">{{ phaseStats.phase3.admitted }} candidates ({{ phaseStats.phase3.percentage }}%) accessed support financing after pre-financing.</div>
                         </div>
                         
                         <!-- Phase 4 -->
                         <div class="mb-4 text-center">
                             <div class="font-medium text-gray-800">Phase 4: Post-financing</div>
-                            <div class="text-sm text-gray-600">110 candidates (76%) obtained post-financing.</div>
+                            <div class="text-sm text-gray-600">{{ phaseStats.phase4.admitted }} candidates ({{ phaseStats.phase4.percentage }}%) obtained post-financing.</div>
                         </div>
                         
                         <!-- Leave No One Behind -->
                         <div class="font-medium text-gray-800 mt-6 mb-2 text-center">"Leave No One Behind"</div>
-                        <div class="text-sm text-gray-600 mb-6 text-center">In total, 340 candidates (76%) did not complete the full journey.</div>
+                        <div class="text-sm text-gray-600 mb-6 text-center">In total, {{ phaseStats.totalNotCompleted }} candidates ({{ phaseStats.totalNotCompletedPercentage }}%) did not complete the full journey.</div>
                         
                         <!-- Analysis Box -->
                         <div class="bg-blue-50 rounded-lg p-5">
                             <div class="text-blue-700 font-medium mb-2 text-center">Analysis</div>
-                            <p class="text-sm text-blue-700 text-center">Out of the initial 450 candidates, only 110 (24%) completed the entire program journey.</p>
+                            <p class="text-sm text-blue-700 text-center">Out of the initial {{ phaseStats.totalInitialCandidates }} candidates, only {{ phaseStats.totalFinalCompleted }} ({{ phaseStats.finalCompletionPercentage }}%) completed the entire program journey.</p>
                         </div>
                     </div>
                 </div>
@@ -452,77 +408,69 @@
                 </div>
                 
                 <!-- Stats section with values -->
-                <div class="flex mb-6 border-b border-gray-100">
-                    <div class="px-4 py-4 text-center border-r border-[#DBDBDB] flex-1">
-                        <div class="text-xs text-gray-500 mb-2">Registered</div>
-                        <div class="text-xl font-bold text-gray-800">1,840,830</div>
+                <div class="flex mb-6 border-b border-gray-100" *ngIf="progressionTunnel.statusCounts && progressionTunnel.statusCounts.length > 0; else noDataStats">
+                    <div *ngFor="let statusData of progressionTunnel.statusCounts; let i = index; trackBy: trackByFn" 
+                         class="px-4 py-4 text-center flex-1"
+                         [class.border-r]="i < progressionTunnel.statusCounts.length - 1"
+                         [class.border-[#DBDBDB]]="i < progressionTunnel.statusCounts.length - 1">
+                        <div class="text-xs text-gray-500 mb-2">{{ statusData.displayName }}</div>
+                        <div class="text-xl font-bold text-gray-800">{{ statusData.count | number }}</div>
+                    </div>
                     </div>
                     
-                    <div class="px-4 py-4 text-center border-r border-[#DBDBDB] flex-1">
-                        <div class="text-xs text-gray-500 mb-2">Selected</div>
-                        <div class="text-xl font-bold text-gray-800">102,323</div>
+                <!-- No data template -->
+                <ng-template #noDataStats>
+                    <div class="flex mb-6 border-b border-gray-100">
+                        <div class="px-4 py-4 text-center flex-1">
+                            <div class="text-xs text-gray-500 mb-2">No data available</div>
+                            <div class="text-xl font-bold text-gray-800">-</div>
+                        </div>
+                    </div>
+                </ng-template>
+                
+                <!-- Funnel Visualization with proportional bars -->
+                <div class="relative h-64 w-full overflow-hidden" *ngIf="progressionTunnel.statusCounts && progressionTunnel.statusCounts.length > 0; else noDataVisualization">
+                    <!-- Vertical Dividers (dynamic grid structure) -->
+                    <div class="absolute inset-0 w-full h-full z-20 pointer-events-none flex">
+                        <div *ngFor="let statusData of progressionTunnel.statusCounts; let i = index; trackBy: trackByFn" 
+                             class="flex-1"
+                             [class.border-r]="i < progressionTunnel.statusCounts.length - 1"
+                             [class.border-[#DBDBDB]]="i < progressionTunnel.statusCounts.length - 1">
+                        </div>
                     </div>
                     
-                    <div class="px-4 py-4 text-center border-r border-[#DBDBDB] flex-1">
-                        <div class="text-xs text-gray-500 mb-2">In progress</div>
-                        <div class="text-xl font-bold text-gray-800">10,829</div>
+                    <!-- Funnel sections with proportional heights based on counts -->
+                    <div class="flex h-full">
+                        <div *ngFor="let statusData of progressionTunnel.statusCounts; let i = index; trackBy: trackByFn" 
+                             class="relative flex-1 h-full">
+                            <!-- Background section with lighter status color -->
+                            <div class="absolute inset-0 opacity-30" [style.background-color]="getStatusColor(i)"></div>
+                            
+                            <!-- Proportional bar based on count -->
+                            <div class="absolute bottom-0 left-0 right-0 transition-all duration-500 ease-in-out"
+                                 [style.height.%]="getTunnelWidthPercentage(statusData.count)"
+                                 [style.background-color]="getStatusColor(i)">
                     </div>
                     
-                    <div class="px-4 py-4 text-center border-r border-[#DBDBDB] flex-1">
-                        <div class="text-xs text-gray-500 mb-2">complete</div>
-                        <div class="text-xl font-bold text-gray-800">506</div>
-                    </div>
-                    
-                    <div class="px-4 py-4 text-center flex-1">
-                        <div class="text-xs text-gray-500 mb-2">rejected</div>
-                        <div class="text-xl font-bold text-gray-800">420,000</div>
+                            <!-- Count label overlay -->
+                            <div class="absolute inset-0 flex items-center justify-center z-10">
+                                <div class="text-xs font-semibold text-white bg-black bg-opacity-50 px-2 py-1 rounded shadow">
+                                    {{ statusData.count }}
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
                 
-                <!-- Funnel Visualization with vertical lines -->
-                <div class="relative h-64 w-full overflow-hidden">
-                    <!-- Vertical Dividers (only grid structure) -->
-                    <div class="absolute inset-0 grid grid-cols-5 w-full h-full z-20 pointer-events-none">
-                        <div class="border-r border-[#DBDBDB]"></div>
-                        <div class="border-r border-[#DBDBDB]"></div>
-                        <div class="border-r border-[#DBDBDB]"></div>
-                        <div class="border-r border-[#DBDBDB]"></div>
-                    </div>
-                    
-                    <!-- Funnel sections with specific colors -->
-                    <div class="grid grid-cols-5 h-full">
-                        <!-- Section 1: Registered (lightest blue) -->
-                        <div class="relative h-full">
-                            <div class="absolute inset-0 bg-[#ECF6FF]"></div>
-                        </div>
-                        
-                        <!-- Section 2: Selected (light blue) -->
-                        <div class="relative h-full">
-                            <div class="absolute inset-0 bg-[#C6E4FD]"></div>
-                        </div>
-                        
-                        <!-- Section 3: In progress (medium blue) -->
-                        <div class="relative h-full">
-                            <div class="absolute inset-0 bg-[#2B78E4]"></div>
-                        </div>
-                        
-                        <!-- Section 4: Complete (dark blue) -->
-                        <div class="relative h-full">
-                            <div class="absolute inset-0 bg-[#1C4494]"></div>
-                        </div>
-                        
-                        <!-- Section 5: Rejected (darkest blue) -->
-                        <div class="relative h-full">
-                            <div class="absolute inset-0 bg-[#0B1A55]"></div>
+                <!-- No data visualization template -->
+                <ng-template #noDataVisualization>
+                    <div class="relative h-64 w-full overflow-hidden bg-gray-100 flex items-center justify-center">
+                        <div class="text-center text-gray-500">
+                            <div class="text-lg font-medium">No data available</div>
+                            <div class="text-sm">The data will be displayed when it is available.</div>
                         </div>
                     </div>
-                    
-                    <!-- Diagonal line overlay - single straight line -->
-                    <div class="absolute inset-0 z-10">
-                        <div class="w-full h-full bg-white" 
-                             style="clip-path: polygon(0% 100%, 20% 87%, 40% 75%, 60% 63%, 80% 52%, 100% 42%, 100% 0%, 0% 0%);"></div>
-                    </div>
-                </div>
+                </ng-template>
             </div>
         </div>
         
