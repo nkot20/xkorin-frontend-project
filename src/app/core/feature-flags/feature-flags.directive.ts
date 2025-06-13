@@ -30,7 +30,6 @@ export class FeatureFlagsDirective implements OnInit, OnDestroy {
     ) {}
 
     ngOnInit(): void {
-        // Écouter les changements du flag
         this.featureFlagsService
             .isEnabled$(this.flagName)
             .pipe(takeUntil(this.destroy$))
@@ -48,11 +47,9 @@ export class FeatureFlagsDirective implements OnInit, OnDestroy {
         const isEnabled = this.featureFlagsService.isEnabled(this.flagName);
 
         if (isEnabled && !this.hasView) {
-            // Afficher la vue si le flag est activé et qu'elle n'est pas déjà affichée
             this.viewContainer.createEmbeddedView(this.templateRef);
             this.hasView = true;
         } else if (!isEnabled && this.hasView) {
-            // Masquer la vue si le flag est désactivé et qu'elle est affichée
             this.viewContainer.clear();
             this.hasView = false;
         }
