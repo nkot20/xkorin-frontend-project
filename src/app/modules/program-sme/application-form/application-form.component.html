@@ -4,8 +4,59 @@
     <div
         class="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-auto"
     >
+        <!-- Success Step -->
+        <div *ngIf="applicationSuccess" class="text-center p-8 pt-2">
+            <div class="bg-green-100 rounded-full p-3 inline-flex mb-4">
+                <mat-icon class="text-green-600 text-4xl"
+                    >check_circle</mat-icon
+                >
+            </div>
+            <h3 class="text-xl font-semibold text-gray-900 mb-2">
+                Application Submitted Successfully
+            </h3>
+            <p class="text-gray-600 text-sm mb-6">
+                Your application has been received and is being analyzed
+            </p>
+
+            <!-- Eligibility percentage display -->
+            <div class="mb-6">
+                <div class="bg-gray-200 rounded-lg p-2 mb-4">
+                    <div class="text-sm text-gray-600 mb-1">
+                        Program eligibility rate
+                    </div>
+                    <div class="text-2xl font-bold text-gray-900">
+                        {{ eligibilityPercentage }}%
+                    </div>
+                </div>
+
+                <div
+                    class="bg-blue-50 rounded-lg border-l-4 border-blue-400 p-8 text-left"
+                >
+                    <p class="text-blue-800 text-sm">
+                        <span class="font-medium"
+                            >You will receive an email</span
+                        >
+                        in the next few days with the final decision regarding
+                        your application.
+                    </p>
+                </div>
+            </div>
+
+            <button
+                mat-flat-button
+                color="primary"
+                (click)="closeDialogWithSuccess()"
+                class="bg-green-600 text-white px-6 py-2 rounded hover:bg-green-700"
+            >
+                Understood
+            </button>
+        </div>
+
         <!-- Header-->
-        <div class="p-6 border-b border-gray-200 relative">
+        <div
+            class="p-6 border-b border-gray-200 relative"
+            *ngIf="!applicationSuccess"
+        >
             <h2 class="text-xl font-medium text-blue-600">
                 Application for {{ data.program?.name }}
             </h2>
@@ -21,8 +72,8 @@
             </button>
         </div>
 
-        <!-- Main content -->
-        <div class="p-6">
+        <!-- main content -->
+        <div class="p-6" *ngIf="!applicationSuccess">
             <!-- Stepper -->
             <div class="mb-8">
                 <div class="flex justify-between items-center">
@@ -828,69 +879,3 @@
         </div>
     </div>
 </div>
-
-<!-- Success Modal Template -->
-<!-- <ng-template #successModal>
-    <div class="p-6 max-w-md">
-        <div class="text-center mb-4">
-            <div class="bg-green-100 rounded-full p-3 inline-flex mb-3">
-                <mat-icon class="text-green-600">check_circle</mat-icon>
-            </div>
-            <h2 class="text-xl font-semibold text-gray-900">
-                Application Submitted Successfully
-            </h2>
-        </div>
-
-        <div class="mb-6 text-center text-gray-600">
-            <p>
-                {{
-                    successMessage ||
-                        "Your application has been successfully submitted."
-                }}
-            </p>
-            <p class="mt-2" *ngIf="responseTime">
-                You will receive a response within
-                <span class="font-medium">{{ responseTime }}</span
-                >.
-            </p>
-        </div>
-
-        <div class="flex justify-center">
-            <button mat-flat-button color="primary" [mat-dialog-close]="true">
-                Understood
-            </button>
-        </div>
-    </div>
-</ng-template> -->
-
-<!-- Error Modal Template -->
-<!-- <ng-template #errorModal>
-    <div class="p-6 max-w-md">
-        <div class="text-center mb-4">
-            <div class="bg-red-100 rounded-full p-3 inline-flex mb-3">
-                <mat-icon class="text-red-600">error_outline</mat-icon>
-            </div>
-            <h2 class="text-xl font-semibold text-gray-900">
-                Application Error
-            </h2>
-        </div>
-
-        <div class="mb-6 text-center text-gray-600">
-            <p>
-                {{
-                    errorMessage ||
-                        "An error occurred while submitting your application."
-                }}
-            </p>
-        </div>
-
-        <div class="flex justify-center space-x-3">
-            <button mat-stroked-button [mat-dialog-close]="false">
-                Cancel
-            </button>
-            <button mat-flat-button color="primary" [mat-dialog-close]="true">
-                Retry
-            </button>
-        </div>
-    </div>
-</ng-template> -->

@@ -407,7 +407,7 @@
                     }"
                     class="px-4 py-2 rounded-md"
                 >
-                    {{ phase.phaseName }} {{ phase.status }}
+                    {{ phase.name }} {{ phase.status }}
                 </div>
             </ng-container>
         </div>
@@ -446,7 +446,7 @@
                         <div
                             class="mt-2 text-center text-sm text-gray-700 font-medium"
                         >
-                            {{ phase.phaseName }}
+                            {{ phase.name }}
                         </div>
                     </div>
                 </ng-container>
@@ -499,7 +499,7 @@
                                             {{ phaseIndex + 1 }}
                                         </div>
                                         <h3 class="text-lg font-semibold">
-                                            {{ phase.phaseName }}
+                                            {{ phase.name }}
                                         </h3>
                                     </div>
 
@@ -574,7 +574,7 @@
                                             <!-- Step number and name (left-aligned) -->
                                             <h4 class="font-medium">
                                                 STEP {{ i + 1 }} :
-                                                {{ step.stepName }}
+                                                {{ step.name }}
                                             </h4>
 
                                             <!-- Status (right-aligned) -->
@@ -602,7 +602,7 @@
                                         </div>
 
                                         <p class="text-gray-600 text-sm">
-                                            {{ step.stepName }} description
+                                            {{ step.name }} description
                                         </p>
                                         <div
                                             *ngIf="step.status === 'completed'"
@@ -981,8 +981,9 @@
                             </p>
                             <p class="font-medium">
                                 {{
-                                    candidatureDetail.programDetail
-                                        ?.submissionDate || "N/A"
+                                    candidatureDetail.programProject
+                                        ?.submissionDate
+                                        | date : "dd MMM yyyy" || "N/A"
                                 }}
                             </p>
                         </div>

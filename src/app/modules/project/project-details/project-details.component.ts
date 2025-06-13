@@ -16,6 +16,7 @@ import {
     switchMap,
     tap,
 } from 'rxjs';
+import { AuthService } from 'app/core/auth/auth.service';
 
 @Component({
     selector: 'app-project-details',
@@ -26,7 +27,6 @@ import {
 })
 export class ProjectDetailsComponent implements OnInit, OnDestroy {
     private projectId: string = '';
-    private usagerId: string = '679917d59a6df9f8e491f65e'; // To be replaced with actual user ID
     private subscriptions: Subscription[] = [];
 
     // Observables for template consumption - Using service's observables directly
@@ -50,10 +50,16 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
     // Chart data for Assessment tab
     chartData: any[] = [];
 
+    // getter usagerId
+    get currentUsagerId(): string {
+        return this.authService.usagerId;
+    }
+
     constructor(
         private route: ActivatedRoute,
         private router: Router,
-        private projectService: ProjetsService
+        private projectService: ProjetsService,
+        private authService: AuthService
     ) {
         // Initialize observables from service
         this.projectDetails$ = this.projectService.projectDetails$;
@@ -157,7 +163,7 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
      */
     loadProjectPrograms(): void {
         const programsSub = this.projectService
-            .getProjectPrograms(this.usagerId, this.projectId)
+            .getProjectPrograms(this.currentUsagerId, this.projectId)
             .subscribe({
                 error: (error) => {},
             });
