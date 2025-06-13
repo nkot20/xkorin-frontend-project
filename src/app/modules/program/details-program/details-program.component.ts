@@ -27,6 +27,7 @@ import { PhaseService } from 'app/core/phase/phase.service';
 import { ProgramProjectService } from 'app/core/program-project/program-project.service';
 import { ActivitySector, ActivitySectorsResponse } from 'app/core/program-project/program-project.types';
 import { DemographicStats, DemographicStatsResponse } from 'app/core/program/program.types';
+import { StakeholdersComponent } from "./stakeholders/stakeholders.component";
 
 
 interface KeyInfo {
@@ -151,8 +152,9 @@ interface ParticipantsEligibilityResponse {
     MatCheckboxModule,
     MatDividerModule,
     MatSliderModule,
-    FormsModule
-  ],
+    FormsModule,
+    StakeholdersComponent
+],
   templateUrl: './details-program.component.html',
   styleUrls: ['./details-program.component.scss']
 })
