@@ -27,6 +27,7 @@ import { ProjetsService } from 'app/core/projects/project.service';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { ExamService } from 'app/core/exam/exam.service';
+import { AuthService } from 'app/core/auth/auth.service';
 
 // Enum for project creation states
 enum ProjectCreationState {
@@ -91,12 +92,18 @@ export class CreateProjectComponent {
         { id: '60d1b3f4b45e8b2f28b3d7fb', name: 'Autre' },
     ];
 
+    // getter usagerId
+    get currentUsagerId(): string {
+        return this.authService.usagerId;
+    }
+
     constructor(
         private fb: FormBuilder,
         private dialogRef: MatDialogRef<CreateProjectComponent>,
         private projectService: ProjetsService,
         private examService: ExamService,
         private snackBar: MatSnackBar,
+        private authService: AuthService,
         @Inject(MAT_DIALOG_DATA) private data: { moduleId: string },
         private router: Router
     ) {
@@ -179,11 +186,10 @@ export class CreateProjectComponent {
 
         // Prepare project data
         const projectData = this.prepareProjectData();
-        const usagerId = '679917d59a6df9f8e491f65e';
 
         // Submit project
         this.projectService
-            .createProject(projectData, usagerId)
+            .createProject(projectData, this.currentUsagerId)
             .pipe(
                 finalize(() => {
                     // Ensure loading state is handled

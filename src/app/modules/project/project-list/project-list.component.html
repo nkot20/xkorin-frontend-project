@@ -139,6 +139,7 @@
     <!-- Initiate Button -->
     <button
         mat-flat-button
+        *ngIf="isProjectCreationEnabled$ | async"
         class="flex items-center justify-center gap-2 px-8 py-3 rounded-lg bg-xkorin-green text-white hover:bg-opacity-90"
         (click)="openProjetModal()"
     >
@@ -228,26 +229,36 @@
                         <!-- Action Buttons -->
                         <td class="px-4 py-8 space-x-2">
                             <button
+                                *ngIf="isProjectDetailsEnabled$ | async"
                                 class="text-blue-600 border border-blue-600 px-2 py-1 rounded text-xs"
                                 (click)="ViewProjectDetails(project)"
                             >
                                 Details
                             </button>
                             <button
-                                *ngIf="project.status === 'completed'"
+                                *ngIf="
+                                    project.status === 'completed' &&
+                                        isProjectRenewalEnabled$ | async
+                                "
                                 class="bg-green-500 text-white px-2 py-1 rounded text-xs"
                             >
                                 Renew
                             </button>
                             <button
-                                *ngIf="project.status === 'todo'"
+                                *ngIf="
+                                    project.status === 'todo' &&
+                                        isProjectAssessmentEnabled$ | async
+                                "
                                 class="bg-green-500 text-white px-2 py-1 rounded text-xs"
                                 (click)="startAssessment(project.exam)"
                             >
                                 Make assessment
                             </button>
                             <button
-                                *ngIf="project.status === 'in_progress'"
+                                *ngIf="
+                                    project.status === 'in_progress' &&
+                                        isProjectContinueEnabled$ | async
+                                "
                                 class="bg-green-500 text-white px-2 py-1 rounded text-xs"
                                 (click)="continueAssessment(project.exam)"
                             >

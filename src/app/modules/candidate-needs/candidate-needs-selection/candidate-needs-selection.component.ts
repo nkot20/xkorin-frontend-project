@@ -14,6 +14,7 @@ import {
     MaterialNeedItem,
     FinancialNeedItem,
 } from '../../../core/needs/needs.types';
+import { AuthService } from 'app/core/auth/auth.service';
 
 interface NeedsData {
     description: string;
@@ -83,9 +84,13 @@ export class CandidateNeedsSelectionComponent implements OnInit, OnDestroy {
     error: string | null = null;
     private destroy$ = new Subject<void>();
 
+    // getter usagerId
+    get currentUsagerId(): string {
+        return this.authService.usagerId;
+    }
+
     // Static configuration
     private readonly PROGRAM_ID = '669519b09fe0fbcbcff9a469';
-    private readonly USER_ID = '679917d59a6df9f8e491f65e';
 
     // ========================================
     // CONSTRUCTOR & LIFECYCLE
@@ -93,7 +98,8 @@ export class CandidateNeedsSelectionComponent implements OnInit, OnDestroy {
 
     constructor(
         private dialog: MatDialog,
-        private imprintService: ImprintService
+        private imprintService: ImprintService,
+        private authService: AuthService
     ) {}
 
     /**
@@ -123,7 +129,7 @@ export class CandidateNeedsSelectionComponent implements OnInit, OnDestroy {
      */
     private loadProgramData(): void {
         this.imprintService
-            .getProgramImportantVariables(this.PROGRAM_ID, this.USER_ID)
+            .getProgramImportantVariables(this.PROGRAM_ID, this.currentUsagerId)
             .pipe(takeUntil(this.destroy$))
             .subscribe();
     }

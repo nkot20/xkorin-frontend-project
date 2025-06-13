@@ -31,6 +31,34 @@ export class AuthService {
     get accessToken(): string {
         return localStorage.getItem('accessToken') ?? '';
     }
+    /**
+     * Getter for userId
+     */
+    get userId(): string {
+        return localStorage.getItem('userId') ?? '';
+    }
+
+    /**
+     * Getter for usagerId
+     */
+    get usagerId(): string {
+        return localStorage.getItem('usagerId') ?? '';
+    }
+
+    /**
+     * Getter for institutionId
+     */
+    get institutionId(): string {
+        return localStorage.getItem('institutionId') ?? '';
+    }
+
+    /**
+     * Get current user data from localStorage
+     */
+    getCurrentUser(): any {
+        const userString = localStorage.getItem('user');
+        return userString ? JSON.parse(userString) : null;
+    }
 
     // -----------------------------------------------------------------------------------------------------
     // @ Public methods
@@ -53,8 +81,12 @@ export class AuthService {
      *
      * @param password
      */
-    
-    resetPassword(payload: { email: string; oldPassword: string; newPassword: string }): Observable<any> {
+
+    resetPassword(payload: {
+        email: string;
+        oldPassword: string;
+        newPassword: string;
+    }): Observable<any> {
         return this._httpClient.post(
             environment.apiAuth + 'auth/reset-password',
             payload
@@ -74,12 +106,16 @@ export class AuthService {
                 return response;
             }),
             catchError((error: any) => {
-                return throwError(() => new Error(error?.error?.message || 'An unexpected error occurred.'));
+                return throwError(
+                    () =>
+                        new Error(
+                            error?.error?.message ||
+                                'An unexpected error occurred.'
+                        )
+                );
             })
         );
     }
-
-
 
     /**
      * Sign in
@@ -97,8 +133,12 @@ export class AuthService {
                 switchMap((response: any) => {
                     // Store the user information in local storage
                     localStorage.setItem('user', JSON.stringify(response.user));
+                    localStorage.setItem('userId', response.user._id);
                     localStorage.setItem('usagerId', response.user.usagerId);
-                    localStorage.setItem('institutionId', response.user.institutionId);
+                    localStorage.setItem(
+                        'institutionId',
+                        response.user.institutionId
+                    );
                     localStorage.setItem('accessToken', response.access_token);
 
                     // Set the authenticated flag to true

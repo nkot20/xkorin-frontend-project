@@ -2,7 +2,16 @@
 answer selection, progress calculation, UI visualization, and modal display for an Angular
 application. */
 import { Injectable } from '@angular/core';
-import { BehaviorSubject, filter, Observable, switchMap, tap } from 'rxjs';
+import {
+    BehaviorSubject,
+    filter,
+    map,
+    Observable,
+    ReplaySubject,
+    switchMap,
+    tap,
+    throwError,
+} from 'rxjs';
 import { MatDialog } from '@angular/material/dialog';
 import { Quiz, Question, Imprint, Variable, Child } from './quiz.types';
 import { Option } from '../option/option.types';
@@ -13,6 +22,8 @@ import { ProgramService } from '../program/program.service';
 import { OptionService } from '../option/option.service';
 import { ExamService } from '../exam/exam.service';
 import { AnswerService } from '../answer/answer.service';
+import { AuthService } from '../auth/auth.service';
+import { UserService } from '../user/user.service';
 
 @Injectable({
     providedIn: 'root',
@@ -29,6 +40,14 @@ export class QuizService {
     private _importanceOptions: Option[] = [];
     private _evaluationOptions: Option[] = [];
 
+    // getter userId
+    get currentUserId(): string {
+        return this.authService.userId;
+    }
+
+    private profileId: string;
+    private profileIdReady$ = new ReplaySubject<string>(1);
+
     /**
      * Constructor for QuizService
      * @param _imprintService - Service for managing imprints
@@ -39,7 +58,9 @@ export class QuizService {
         private _dialog: MatDialog,
         private _optionService: OptionService,
         private examService: ExamService,
-        private answerService: AnswerService
+        private answerService: AnswerService,
+        private authService: AuthService,
+        private userService: UserService
     ) {
         // Initialize options
         this._optionService.getOptions().subscribe();
@@ -51,6 +72,32 @@ export class QuizService {
         this._optionService.optionsNotImportant$.subscribe((options) => {
             this._evaluationOptions = options;
         });
+
+        // get profileID
+        this.initProfileId();
+    }
+
+    private initProfileId(): void {
+        if (!this.currentUserId) {
+            return;
+        }
+
+        this.userService.getMe(this.currentUserId).subscribe({
+            next: (response) => {
+                const profils = response.usager.profil_id;
+                if (Array.isArray(profils) && profils.length > 0) {
+                    this.profileId = profils[0]._id;
+                    this.profileIdReady$.next(this.profileId);
+                } else {
+                    this.profileIdReady$.next(profils);
+                }
+            },
+        });
+    }
+
+    /** use to call profile id on the service */
+    getProfileIdSync(): string | null {
+        return this.profileId;
     }
 
     /**
@@ -127,9 +174,9 @@ export class QuizService {
         isFirstImprint: boolean
     ): void {
         this.clearExamState();
-
+        const id = this.getProfileIdSync();
         this._imprintService
-            .getImprintsWithVariables('66a4f56afdf0aad5017efe61', imprint._id)
+            .getImprintsWithVariables(id, imprint._id)
             .subscribe((data: any) => {
                 // Ensure that the first dimension is always expanded
                 const formattedVariables = data.variables.map(
@@ -626,19 +673,6 @@ export class QuizService {
     }
 
     /**
-     * Ajout pour conserver la compatibilité
-     */
-    private getStatusBasedOnProgress(
-        progress: number
-    ): 'completed' | 'in-progress' | 'not-started' {
-        return progress === 100
-            ? 'completed'
-            : progress > 0
-            ? 'in-progress'
-            : 'not-started';
-    }
-
-    /**
      * Determine the status based on progress percentage
      * @param progress - Current progress percentage
      * @returns Status string
@@ -657,16 +691,6 @@ export class QuizService {
      * ----------------------
      * Handles all variable and dimension related operations and status updates
      */
-
-    /**
-     * Initialize status for all variables in the quiz
-     * @param quiz - Current quiz state
-     */
-    private initializeVariableStatuses(quiz: Quiz): void {
-        quiz.currentImprint.variables?.forEach((variable) => {
-            this.updateVariableStatus(variable);
-        });
-    }
 
     /**
      * Update variable status based on progress
@@ -947,8 +971,6 @@ export class QuizService {
      * Finds and loads the next incomplete imprint
      */
     private findFirstIncompleteImprint(examId: string, imprints: any[]): void {
-        const profilId = '66a4f56afdf0aad5017efe61';
-
         // Recursive function to check each imprint in order
         const checkNextImprint = (index: number) => {
             if (index >= imprints.length) {
@@ -959,10 +981,12 @@ export class QuizService {
 
             const currentImprint = imprints[index];
             const imprintId = currentImprint._id;
+            // profile id
+            const id = this.getProfileIdSync();
 
             // Check if this imprint is complete or not
             this._imprintService
-                .continueEvaluation(imprintId, profilId, examId)
+                .continueEvaluation(imprintId, id, examId)
                 .subscribe(
                     (response) => {
                         const formattedVariables =

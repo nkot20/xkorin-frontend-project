@@ -17,6 +17,7 @@ import { ExamService } from 'app/core/exam/exam.service';
 import { ProgramService } from 'app/core/program/program.service';
 import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
+import { AuthService } from 'app/core/auth/auth.service';
 
 @Component({
     selector: 'app-initiate-assessment',
@@ -50,12 +51,18 @@ export class InitiateAssessmentComponent {
     validatingCode = false;
     submitting = false;
 
+    // getter usagerId
+    get currentUsagerId(): string {
+        return this.authService.usagerId;
+    }
+
     constructor(
         private fb: FormBuilder,
         private dialogRef: MatDialogRef<InitiateAssessmentComponent>,
         private examService: ExamService,
         private programService: ProgramService,
-        private router: Router
+        private router: Router,
+        private authService: AuthService
     ) {
         this.initForm();
     }
@@ -132,13 +139,13 @@ export class InitiateAssessmentComponent {
         // Prepare exam data according to API requirements
         const examData = this.hasCode
             ? {
-                  usagerId: '679917d59a6df9f8e491f65e', // Should come from auth service
+                  usagerId: this.currentUsagerId, // Should come from auth service
                   aim: 'Financing',
                   amount: this.programInfo.amount,
                   projectId: this.programInfo._id,
               }
             : {
-                  usagerId: '679917d59a6df9f8e491f65e', // Should come from auth service
+                  usagerId: this.currentUsagerId, // Should come from auth service
                   aim: this.assessmentForm.get('aim')?.value,
                   amount: 0,
               };

@@ -22,6 +22,7 @@ import { ProgramSmeService } from 'app/core/program-sme/program-sme.service';
 import { Router } from '@angular/router';
 import { Candidature } from 'app/core/program-application/program-application.types';
 import { TabService } from 'app/core/tab/tab.service';
+import { AuthService } from 'app/core/auth/auth.service';
 
 @Component({
     selector: 'app-application-list',
@@ -82,7 +83,8 @@ export class ApplicationListComponent implements OnInit {
     constructor(
         private programSmeService: ProgramSmeService,
         private router: Router,
-        private tabService: TabService
+        private tabService: TabService,
+        private authService: AuthService
     ) {}
 
     ngOnInit(): void {
@@ -126,12 +128,14 @@ export class ApplicationListComponent implements OnInit {
         }
     }
 
-    loadCandidatures(): void {
-        // Retrieve the user ID (to be adapted according to your authentication system)
-        const userId = '67e51550f7e8a27498ef0cef'; // ID de test
+    // getter usagerId
+    get currentUsagerId(): string {
+        return this.authService.usagerId;
+    }
 
+    loadCandidatures(): void {
         // load candidature
-        this.programSmeService.getUserCandidatures(userId);
+        this.programSmeService.getUserCandidatures(this.currentUsagerId);
     }
 
     setupFiltering(): void {
