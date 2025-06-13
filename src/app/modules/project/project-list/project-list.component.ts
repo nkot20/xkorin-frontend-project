@@ -205,7 +205,6 @@ export class ProjectListComponent implements OnInit, OnDestroy {
                         this.loadingPrograms[project._id] = false;
                     },
                     error: (error) => {
-                        console.error('Error loading programs:', error);
                         this.loadingPrograms[project._id] = false;
                     },
                 });
