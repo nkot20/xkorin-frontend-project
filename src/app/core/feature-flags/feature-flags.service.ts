@@ -23,7 +23,7 @@ export class FeatureFlagsService {
         {
             id: '2',
             name: 'PROJECT_CREATION',
-            enabled: false,
+            enabled: true,
             description: 'Create a new project',
         },
         {

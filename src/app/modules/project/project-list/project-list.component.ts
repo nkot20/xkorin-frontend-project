@@ -7,6 +7,7 @@ import { Router } from '@angular/router';
 import { Exam } from 'app/core/exam/exam.types';
 import { FeatureFlagsService } from 'app/core/feature-flags/feature-flags.service';
 import { FEATURE_FLAGS } from 'app/core/feature-flags/feature-flags.config';
+import { AuthService } from 'app/core/auth/auth.service';
 
 export interface Assessment {
     id: string;
@@ -79,7 +80,10 @@ export class ProjectListComponent implements OnInit, OnDestroy {
         FEATURE_FLAGS.PROJECT_CONTINUE_ASSESSMENT
     );
 
-    usagerId: string = '679917d59a6df9f8e491f65e'; // To be replaced with the actual user ID
+    // getter usagerId
+    get currentUsagerId(): string {
+        return this.authService.usagerId;
+    }
 
     // Component state
     expandedProject: Project | null = null; // Currently expanded project
@@ -97,7 +101,8 @@ export class ProjectListComponent implements OnInit, OnDestroy {
     constructor(
         private projetService: ProjetsService,
         private router: Router,
-        private featureFlagsService: FeatureFlagsService
+        private featureFlagsService: FeatureFlagsService,
+        private authService: AuthService
     ) {}
 
     /**
@@ -108,8 +113,8 @@ export class ProjectListComponent implements OnInit, OnDestroy {
         this.isProjectListEnabled =
             this.featureFlagsService.isEnabled('PROJECT_LIST');
 
-        // only load projects if the flag of the fonctionality is active
-        if (this.isProjectListEnabled) {
+        // only load projects if the flag of the fonctionality is active and the user is authenticated
+        if (this.isProjectListEnabled && this.currentUsagerId) {
             this.checkAndLoadProjects();
         }
     }
@@ -152,7 +157,7 @@ export class ProjectListComponent implements OnInit, OnDestroy {
         this.subscriptions = [];
 
         // Load project data
-        this.projetService.getUserProjects(this.usagerId);
+        this.projetService.getUserProjects(this.currentUsagerId);
 
         // Subscribe to state changes
         const projectSub = this.projetService.projects$.subscribe(
@@ -193,7 +198,7 @@ export class ProjectListComponent implements OnInit, OnDestroy {
         if (!project.relatedPrograms) {
             this.loadingPrograms[project._id] = true;
             const programSub = this.projetService
-                .getProjectPrograms(this.usagerId, project._id)
+                .getProjectPrograms(this.currentUsagerId, project._id)
                 .subscribe({
                     next: (programs) => {
                         project.relatedPrograms = programs;
