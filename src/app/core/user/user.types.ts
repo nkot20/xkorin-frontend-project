@@ -17,4 +17,5 @@ export interface User {
     usagerId?: boolean;
     institutionId?: boolean;
     employeeId?: boolean;
+    isTemporaryPassword?: boolean;
 }

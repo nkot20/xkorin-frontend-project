@@ -72,6 +72,21 @@ export const defaultNavigation: FuseNavigationItem[] = [
         },
         role: UserRoles.INSTITUTION_ADMIN,
     },
+
+    /*****************  JURY:, role : 8 **************/
+
+    //  Jury home
+    {
+        id: 'home',
+        title: 'Home',
+        type: 'basic',
+        icon: 'heroicons_outline:clipboard-document-check',
+        link: '/jury/home',
+        classes: {
+            wrapper: 'text-white hover:bg-white/10 nav-item-active:bg-white ',
+        },
+        role: UserRoles.JURY,
+    },
 ];
 
 /*
