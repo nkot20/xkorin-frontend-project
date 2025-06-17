@@ -10,8 +10,13 @@
           <mat-icon class="icon">gavel</mat-icon>
         </div>
         <div>
-          <div class="stakeholder-title">Jury members ({{ juryMembers.length | number:'2.0' }})</div>
+          <div class="stakeholder-title">
+            Jury members ({{ juryStatistics?.totalMembers || juryMembers.length }})
+          </div>
           <div class="stakeholder-desc">Application Evaluators</div>
+          <div *ngIf="juryStatistics" class="statistics-info">
+            <small>Présidents: {{ juryStatistics.presidents }} • Rapporteurs: {{ juryStatistics.rapporteurs }} • Évaluateurs: {{ juryStatistics.evaluateurs }}</small>
+          </div>
         </div>
       </div>
       <button class="add-btn" (click)="addJuryMember()">
@@ -19,21 +24,48 @@
         <mat-icon>expand_more</mat-icon>
       </button>
     </div>
+
+    <!-- Loading indicator -->
+    <div *ngIf="isLoading" class="loading-indicator">
+      <p>Chargement des jurés...</p>
+    </div>
+
+    <!-- Error message -->
+    <div *ngIf="error" class="error-message">
+      <p class="text-red-600">{{ error }}</p>
+    </div>
+
+    <!-- Jury members list -->
     <div *ngFor="let member of juryMembers; let i = index" class="stakeholder-item">
       <div class="avatar-bg">
         <mat-icon class="avatar-icon">person</mat-icon>
       </div>
       <div class="stakeholder-info">
         <div class="flex items-center mb-1">
-          <span class="stakeholder-name">{{ member.name }}</span>
-          <span class="stakeholder-tag" [ngStyle]="{'background': member.tagBg, 'color': member.tagText}">{{ member.tag }}</span>
+          <span class="stakeholder-name">{{ getJuryMemberName(member) }}</span>
+          <span 
+            class="stakeholder-tag" 
+            [ngStyle]="{'background': getRoleStyles(getPrimaryRole(member)).bg, 'color': getRoleStyles(getPrimaryRole(member)).text}">
+            {{ getRoleDisplayName(getPrimaryRole(member)) }}
+          </span>
         </div>
-        <div class="stakeholder-role">{{ member.expertise }} &nbsp;•&nbsp; {{ member.email }}</div>
+        <div class="stakeholder-role">
+          {{ getJuryMemberExpertise(member) }} &nbsp;•&nbsp; {{ getJuryMemberEmail(member) }}
+        </div>
+        <div class="invitation-status" [ngClass]="{'text-green-600': member.invitationAccepted, 'text-yellow-600': !member.invitationAccepted && member.invitationSentAt, 'text-gray-500': !member.invitationSentAt}">
+          <small>Invitation: {{ getInvitationStatus(member) }}</small>
+          <small *ngIf="isInvitationExpired(member)" class="text-red-600"> (Expirée)</small>
+        </div>
       </div>
       <div class="stakeholder-actions">
         <button class="edit-btn" (click)="editStakeholder('jury', i)"><mat-icon>edit</mat-icon></button>
         <button class="delete-btn" (click)="deleteStakeholder('jury', i)"><mat-icon>delete</mat-icon></button>
       </div>
+    </div>
+
+    <!-- Empty state -->
+    <div *ngIf="!isLoading && !error && juryMembers.length === 0" class="empty-state">
+      <p class="text-gray-500">Aucun membre du jury ajouté pour ce programme.</p>
     </div>
   </div>
 

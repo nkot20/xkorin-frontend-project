@@ -35,6 +35,7 @@ import { AuthService } from 'app/core/auth/auth.service';
 @Component({
     selector: 'settings-account',
     templateUrl: './account.component.html',
+    styleUrls: ['./account.component.scss'],
     encapsulation: ViewEncapsulation.None,
     changeDetection: ChangeDetectionStrategy.OnPush,
     standalone: true,
@@ -78,6 +79,8 @@ export class SettingsAccountComponent implements OnInit {
     userInfos: User;
     usagerInfos:any;
     compagnyInfos: any;
+    isLoading = false;
+    isSaving = false;
 
     private readonly _unsubscribeAll: Subject<any> = new Subject<any>();
     /**
@@ -100,6 +103,7 @@ export class SettingsAccountComponent implements OnInit {
      * On init 
      */
     ngOnInit(): void {
+        this.isLoading = true;
 
         // Subscribe to user data stream
         this._userService.user$
@@ -111,9 +115,13 @@ export class SettingsAccountComponent implements OnInit {
                         .subscribe({
                             next: (response: User) => {
                                 this.initializeForm(response);
+                                this.isLoading = false;
+                                this._changeDetectorRef.markForCheck();
                             },
                             error: (error) => {
-                                this.toastr.error('Error loading user data');
+                                this.toastr.error('Erreur lors du chargement des données utilisateur');
+                                this.isLoading = false;
+                                this._changeDetectorRef.markForCheck();
                             }
                         });
                 }
@@ -158,6 +166,7 @@ export class SettingsAccountComponent implements OnInit {
 
     onSubmit(): void {
         if (this.accountForm.valid && this.userInfos?.id) {
+            this.isSaving = true;
             const formValue = this.accountForm.value;
             
             const payload = {
@@ -175,13 +184,17 @@ export class SettingsAccountComponent implements OnInit {
                 .pipe(
                     takeUntil(this._unsubscribeAll),
                     catchError((error) => {
-                        this.toastr.error(error.message || 'Update failed');
+                        this.isSaving = false;
+                        this._changeDetectorRef.markForCheck();
+                        this.toastr.error(error.message || 'Échec de la mise à jour');
                         throw error;
                     })
                 )
                 .subscribe({
                     next: () => {
-                        this.toastr.success('Profile updated successfully');
+                        this.isSaving = false;
+                        this._changeDetectorRef.markForCheck();
+                        this.toastr.success('Profil mis à jour avec succès');
                         this._userService.getMe(this.userInfos.id)
                             .pipe(take(1))
                             .subscribe(() => {
@@ -190,7 +203,9 @@ export class SettingsAccountComponent implements OnInit {
                     }
                 });
         } else {
-            this.toastr.warning('Please fill all required fields correctly');
+            this.toastr.warning('Veuillez remplir tous les champs requis correctement');
+            // Marquer tous les champs comme touchés pour afficher les erreurs
+            this.accountForm.markAllAsTouched();
         }
     }
     
