@@ -7,5 +7,7 @@ export default defineConfig({
     },
     baseUrl: "http://localhost:4200/front-office",
     //baseUrl: "http://185.98.139.202:4200/front-office",
+    supportFile: 'cypress/support/commands.ts',
   },
+  
 });
