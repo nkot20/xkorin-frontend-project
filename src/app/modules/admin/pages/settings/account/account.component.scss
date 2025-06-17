@@ -26,7 +26,7 @@
   }
 }
 
-// Formulaire
+// Form section
 .form-section {
   margin-bottom: 3rem;
   
@@ -35,7 +35,7 @@
   }
 }
 
-// Grille des champs
+// Grid of fields
 .form-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -48,7 +48,7 @@
   }
 }
 
-// Champs de formulaire
+// Formdslds
 .form-field {
   &.full-width {
     grid-column: span 4;
@@ -87,7 +87,7 @@
   }
 }
 
-// Upload de fichier
+// Upload file
 .file-upload {
   display: flex;
   flex-direction: column;
@@ -180,7 +180,7 @@
   }
 }
 
-// Prévisualisation d'avatar
+// Preview avatar
 .avatar-preview {
   width: 100px;
   height: 100px;
@@ -222,7 +222,7 @@
   animation: fadeIn 0.3s ease-out;
 }
 
-// États des champs
+// States of fields
 .mat-mdc-form-field {
   &.mat-form-field-invalid {
     .mat-mdc-form-field-outline {
@@ -237,7 +237,7 @@
   }
 }
 
-// Icônes
+// Icons
 .mat-icon {
   color: #6b7280;
   
@@ -246,7 +246,7 @@
   }
 }
 
-// Séparateur visuel
+// Visual separator
 .section-divider {
   height: 1px;
   background: linear-gradient(to right, transparent, #e5e7eb, transparent);

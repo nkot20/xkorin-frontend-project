@@ -15,7 +15,7 @@
           </div>
           <div class="stakeholder-desc">Application Evaluators</div>
           <div *ngIf="juryStatistics" class="statistics-info">
-            <small>Présidents: {{ juryStatistics.presidents }} • Rapporteurs: {{ juryStatistics.rapporteurs }} • Évaluateurs: {{ juryStatistics.evaluateurs }}</small>
+            <small>Presidents: {{ juryStatistics.presidents }} • Reporters: {{ juryStatistics.rapporteurs }} • Evaluators: {{ juryStatistics.evaluateurs }}</small>
           </div>
         </div>
       </div>
@@ -27,7 +27,7 @@
 
     <!-- Loading indicator -->
     <div *ngIf="isLoading" class="loading-indicator">
-      <p>Chargement des jurés...</p>
+      <p>Loading jury members...</p>
     </div>
 
     <!-- Error message -->
@@ -54,7 +54,7 @@
         </div>
         <div class="invitation-status" [ngClass]="{'text-green-600': member.invitationAccepted, 'text-yellow-600': !member.invitationAccepted && member.invitationSentAt, 'text-gray-500': !member.invitationSentAt}">
           <small>Invitation: {{ getInvitationStatus(member) }}</small>
-          <small *ngIf="isInvitationExpired(member)" class="text-red-600"> (Expirée)</small>
+          <small *ngIf="isInvitationExpired(member)" class="text-red-600"> (Expired)</small>
         </div>
       </div>
       <div class="stakeholder-actions">
@@ -65,7 +65,7 @@
 
     <!-- Empty state -->
     <div *ngIf="!isLoading && !error && juryMembers.length === 0" class="empty-state">
-      <p class="text-gray-500">Aucun membre du jury ajouté pour ce programme.</p>
+      <p class="text-gray-500">No jury member added for this program.</p>
     </div>
   </div>
 

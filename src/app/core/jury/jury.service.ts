@@ -80,8 +80,7 @@ export class JuryService {
     getJuryMembersByProgramId(programId: string): Observable<JuryMembersResponse> {
         return this._httpClient.get<JuryMembersResponse>(environment.api + this.pathJury + '/programs/' + programId + '/jury').pipe(
             tap((response: JuryMembersResponse) => {
-                // Store jury members in the subjects if needed
-                console.log('Jury members retrieved:', response);
+                
             }),
         );
     }
@@ -95,7 +94,7 @@ export class JuryService {
     createJuryMember(programId: string, juryMember: any): Observable<any> {
         return this._httpClient.post<any>(environment.api + this.pathJury + '/programs/' + programId + '/jury', juryMember).pipe(
             tap((response: any) => {
-                console.log('Jury member created:', response);
+                
             }),
         );
     }

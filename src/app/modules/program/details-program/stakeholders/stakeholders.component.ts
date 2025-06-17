@@ -66,7 +66,7 @@ export class StakeholdersComponent implements OnInit {
       },
       error: (error) => {
       
-        this.error = response.message;
+        this.error = error.message;
         this.isLoading = false;
       }
     });
@@ -83,7 +83,7 @@ export class StakeholdersComponent implements OnInit {
   onSaveJuryMember(formData: JuryFormData): void {
     if (!this.programId) return;
 
-    // Mapper les données du formulaire vers les rôles API
+    // Map the form data to the API roles
     const roles = this.mapJuryFunctionToRoles(formData.juryFunction);
 
     const newJuryMember: CreateJuryMember = {
@@ -104,7 +104,7 @@ export class StakeholdersComponent implements OnInit {
       },
       error: (error) => {
         
-        this.error = 'Erreur lors de la création du membre du jury';
+        this.error = 'Error creating jury member';
       }
     });
   }
@@ -114,15 +114,15 @@ export class StakeholdersComponent implements OnInit {
       case 'president':
         return ['PRESIDENT', 'EVALUATEUR'];
       case 'assessor':
-        return ['EVALUATEUR'];
+        return ['EVALUATOR'];
       case 'observer':
-        return ['RAPPORTEUR', 'EVALUATEUR'];
+        return ['REPORTER', 'EVALUATOR'];
       default:
-        return ['EVALUATEUR'];
+        return ['EVALUATOR'];
     }
   }
 
-  // Fonctions utilitaires pour l'affichage
+  // Utility functions for display
   getJuryMemberName(juryMember: JuryMember): string {
     return juryMember.juryId?.userId?.name || 'Undefined';
   }
@@ -145,15 +145,15 @@ export class StakeholdersComponent implements OnInit {
 
   getPrimaryRole(juryMember: JuryMember): string {
     if (juryMember.roles.includes('PRESIDENT')) return 'PRESIDENT';
-    if (juryMember.roles.includes('RAPPORTEUR')) return 'RAPPORTEUR';
-    return 'EVALUATEUR';
+    if (juryMember.roles.includes('REPORTER')) return 'REPORTER';
+    return 'EVALUATOR';
   }
 
   getRoleDisplayName(role: string): string {
     switch (role) {
       case 'PRESIDENT': return 'PRESIDENT';
-      case 'RAPPORTEUR': return 'RAPPORTEUR';
-      case 'EVALUATEUR': return 'EVALUATEUR';
+      case 'REPORTER': return 'REPORTER';
+      case 'EVALUATOR': return 'EVALUATOR';
       default: return role;
     }
   }
@@ -162,9 +162,9 @@ export class StakeholdersComponent implements OnInit {
     switch (role) {
       case 'PRESIDENT':
         return { bg: '#E0E7FF', text: '#2563EB' };
-      case 'RAPPORTEUR':
+      case 'REPORTER':
         return { bg: '#FEF3C7', text: '#D97706' };
-      case 'EVALUATEUR':
+      case 'EVALUATOR':
         return { bg: '#E5E7EB', text: '#374151' };
       default:
         return { bg: '#E5E7EB', text: '#374151' };
@@ -174,7 +174,7 @@ export class StakeholdersComponent implements OnInit {
   getInvitationStatus(juryMember: JuryMember): string {
     if (juryMember.invitationAccepted) return 'Accepted';
     if (juryMember.invitationSentAt) return 'Sent';
-    return 'Non envoyée';
+    return 'Not sent';
   }
 
   isInvitationExpired(juryMember: JuryMember): boolean {
