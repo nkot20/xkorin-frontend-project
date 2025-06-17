@@ -2,6 +2,7 @@ import { Component, OnInit, EventEmitter, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { JuryFormData } from '../../../core/jury/jury.types';
 
 @Component({
   selector: 'app-modal-add-jury',
@@ -52,22 +53,9 @@ export class ModalAddJuryComponent implements OnInit {
 
   onSave(): void {
     if (this.juryForm.valid) {
-      const formData = this.juryForm.value;
+      const formData: any = this.juryForm.value as any;
       
-      // Transform data to match the expected format
-      const juryMember = {
-        name: formData.name,
-        email: formData.email,
-        phoneNumber: formData.phoneNumber,
-        expertise: formData.areaOfExpertise,
-        companyName: formData.companyName,
-        role: formData.juryFunction,
-        tag: this.getTagFromFunction(formData.juryFunction),
-        tagBg: this.getTagBgFromFunction(formData.juryFunction),
-        tagText: this.getTagTextFromFunction(formData.juryFunction)
-      };
-      
-      this.save.emit(juryMember);
+      this.save.emit(formData);
       this.onClose();
     } else {
       // Mark all fields as touched to show validation errors
