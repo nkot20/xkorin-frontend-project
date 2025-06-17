@@ -203,8 +203,8 @@ export class SettingsAccountComponent implements OnInit {
                     }
                 });
         } else {
-            this.toastr.warning('Veuillez remplir tous les champs requis correctement');
-            // Marquer tous les champs comme touchés pour afficher les erreurs
+            this.toastr.warning('Please fill in all required fields correctly.');
+            // Mark all fields as affected to display errors
             this.accountForm.markAllAsTouched();
         }
     }
