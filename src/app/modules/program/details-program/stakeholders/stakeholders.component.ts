@@ -2,6 +2,11 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { ModalAddJuryComponent } from '../../modal-add-jury/modal-add-jury.component';
+import { JuryService } from '../../../../core/jury/jury.service';
+import { takeUntil } from 'rxjs/operators';
+import { ActivatedRoute } from '@angular/router';
+import { Subject } from 'rxjs';
+import { JuryMember, JuryStatistics, JuryMembersResponse, CreateJuryMember, JuryFormData } from '../../../../core/jury/jury.types';
 
 @Component({
   selector: 'app-stakeholders',
@@ -15,49 +20,58 @@ import { ModalAddJuryComponent } from '../../modal-add-jury/modal-add-jury.compo
   styleUrls: ['./stakeholders.component.scss']
 })
 export class StakeholdersComponent implements OnInit {
-  
+  private _unsubscribeAll: Subject<any> = new Subject<any>();
   showAddJuryModal = false;
+  programId: string = '';
   
-  juryMembers = [
-    {
-      name: 'Dr Mayila KOUMA',
-      role: "Jury's president",
-      roleColor: '#2563EB',
-      roleBg: '#E0E7FF',
-      roleText: '#2563EB',
-      expertise: 'Financial expert',
-      email: 'kouma6mayila@gmail.com',
-      avatar: '',
-      type: 'jury',
-      tag: 'Jury\'s president',
-      tagColor: '#2563EB',
-      tagBg: '#E0E7FF',
-      tagText: '#2563EB',
-    },
-    {
-      name: 'M Andre MOUSSONGOLI SAMBEKALA',
-      role: 'Assessor',
-      roleColor: '#6B7280',
-      roleBg: '#E5E7EB',
-      roleText: '#374151',
-      expertise: 'Financial expert',
-      email: 'kouma6mayila@gmail.com',
-      avatar: '',
-      type: 'jury',
-      tag: 'Assessor',
-      tagColor: '#6B7280',
-      tagBg: '#E5E7EB',
-      tagText: '#374151',
-    }
-  ];
+  juryMembers: JuryMember[] = [];
+  juryStatistics: JuryStatistics | null = null;
+  isLoading = false;
+  error: string | null = null;
 
   projectManagers = [];
 
-  constructor() {}
+  constructor(private juryService: JuryService, private _route: ActivatedRoute) {}
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+    // Get ID on the URL
+    this.programId = this._route.snapshot.paramMap.get('_id');
 
-  
+    this._route.params.pipe(
+      takeUntil(this._unsubscribeAll)
+    ).subscribe(params => {
+      
+      if (params['programId']) {
+        this.programId = params['programId'];
+      }
+    });
+    this.loadJuryMembers();
+  }
+
+  loadJuryMembers(): void {
+    if (!this.programId) return;
+    
+    this.isLoading = true;
+    this.error = null;
+
+    this.juryService.getJuryMembersByProgramId(this.programId).subscribe({
+      next: (response: JuryMembersResponse) => {
+        if (response.success) {
+          this.juryMembers = response.data.juryMembers;
+          this.juryStatistics = response.data.statistics;
+        } else {
+          this.error = response.message;
+        }
+        this.isLoading = false;
+      },
+      error: (error) => {
+      
+        this.error = error.message;
+        this.isLoading = false;
+      }
+    });
+  }
+
   addJuryMember() {
     this.showAddJuryModal = true;
   }
@@ -66,28 +80,114 @@ export class StakeholdersComponent implements OnInit {
     this.showAddJuryModal = false;
   }
 
-  onSaveJuryMember(juryMember: any) {
-    // Add the new jury member to the list
-    this.juryMembers.push({
-      name: juryMember.name,
-      role: juryMember.role,
-      roleColor: juryMember.tagText,
-      roleBg: juryMember.tagBg,
-      roleText: juryMember.tagText,
-      expertise: juryMember.expertise || 'Expert',
-      email: juryMember.email,
-      avatar: '',
-      type: 'jury',
-      tag: juryMember.tag,
-      tagColor: juryMember.tagText,
-      tagBg: juryMember.tagBg,
-      tagText: juryMember.tagText,
+  onSaveJuryMember(formData: JuryFormData): void {
+    if (!this.programId) return;
+
+    // Map the form data to the API roles
+    const roles = this.mapJuryFunctionToRoles(formData.juryFunction);
+
+    const newJuryMember: CreateJuryMember = {
+      name: formData.name,
+      email: formData.email,
+      phoneNumber: formData.phoneNumber,
+      areaOfExpertise: formData.areaOfExpertise,
+      companyName: formData.companyName,
+      roles: roles,
+      programId: this.programId
+    };
+
+    this.juryService.createJuryMember(this.programId, newJuryMember).subscribe({
+      next: (response) => {
+        
+        this.loadJuryMembers();
+        this.showAddJuryModal = false;
+      },
+      error: (error) => {
+        
+        this.error = 'Error creating jury member';
+      }
     });
-    
-    this.showAddJuryModal = false;
+  }
+
+  private mapJuryFunctionToRoles(juryFunction: string): string[] {
+    switch (juryFunction) {
+      case 'president':
+        return ['PRESIDENT', 'EVALUATEUR'];
+      case 'assessor':
+        return ['EVALUATOR'];
+      case 'observer':
+        return ['REPORTER', 'EVALUATOR'];
+      default:
+        return ['EVALUATOR'];
+    }
+  }
+
+  // Utility functions for display
+  getJuryMemberName(juryMember: JuryMember): string {
+    return juryMember.juryId?.userId?.name || 'Undefined';
+  }
+
+  getJuryMemberEmail(juryMember: JuryMember): string {
+    return juryMember.juryId?.userId?.email || 'Undefined';
+  }
+
+  getJuryMemberPhone(juryMember: JuryMember): string {
+    return juryMember.juryId?.userId?.mobile_no || 'Undefined';
+  }
+
+  getJuryMemberExpertise(juryMember: JuryMember): string {
+    return juryMember.juryId?.areaOfExpertise || 'Undefined';
+  }
+
+  getJuryMemberCompany(juryMember: JuryMember): string {
+    return juryMember.juryId?.companyName || 'Undefined';
+  }
+
+  getPrimaryRole(juryMember: JuryMember): string {
+    if (juryMember.roles.includes('PRESIDENT')) return 'PRESIDENT';
+    if (juryMember.roles.includes('REPORTER')) return 'REPORTER';
+    return 'EVALUATOR';
+  }
+
+  getRoleDisplayName(role: string): string {
+    switch (role) {
+      case 'PRESIDENT': return 'PRESIDENT';
+      case 'REPORTER': return 'REPORTER';
+      case 'EVALUATOR': return 'EVALUATOR';
+      default: return role;
+    }
+  }
+
+  getRoleStyles(role: string): { bg: string; text: string } {
+    switch (role) {
+      case 'PRESIDENT':
+        return { bg: '#E0E7FF', text: '#2563EB' };
+      case 'REPORTER':
+        return { bg: '#FEF3C7', text: '#D97706' };
+      case 'EVALUATOR':
+        return { bg: '#E5E7EB', text: '#374151' };
+      default:
+        return { bg: '#E5E7EB', text: '#374151' };
+    }
+  }
+
+  getInvitationStatus(juryMember: JuryMember): string {
+    if (juryMember.invitationAccepted) return 'Accepted';
+    if (juryMember.invitationSentAt) return 'Sent';
+    return 'Not sent';
+  }
+
+  isInvitationExpired(juryMember: JuryMember): boolean {
+    if (!juryMember.expirationDate) return false;
+    return new Date(juryMember.expirationDate) < new Date();
   }
 
   addProjectManager() {}
   editStakeholder(type: string, index: number) {}
   deleteStakeholder(type: string, index: number) {}
+
+  ngOnDestroy(): void {
+    this._unsubscribeAll.next(null);
+    this._unsubscribeAll.complete();
+  }
 } 
