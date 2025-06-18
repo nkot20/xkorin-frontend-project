@@ -60,6 +60,13 @@ export class AuthService {
     }
 
     /**
+     * Getter for juryId
+     */
+    get juryId(): string {
+        return localStorage.getItem('juryId') ?? '';
+    }
+
+    /**
      * Get current user data from localStorage
      */
     getCurrentUser(): any {
@@ -169,6 +176,7 @@ export class AuthService {
                         'institutionId',
                         response.user.institutionId
                     );
+                    localStorage.setItem('juryId', response.user.juryId);
                     localStorage.setItem('accessToken', response.access_token);
 
                     // Set the authenticated flag to true
@@ -225,6 +233,8 @@ export class AuthService {
         localStorage.removeItem('accessToken');
         localStorage.removeItem('institutionId');
         localStorage.removeItem('usagerId');
+        localStorage.removeItem('juryId');
+        localStorage.removeItem('user');
         localStorage.removeItem('%institution%');
         localStorage.removeItem('dfsmlmjlk');
         localStorage.removeItem('fskflsqfdsf');
