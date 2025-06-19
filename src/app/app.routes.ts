@@ -429,6 +429,13 @@ export const appRoutes: Route[] = [
                                 'app/modules/JURY/jury-home/jury-home.routes'
                             ),
                     },
+                    {
+                        path: 'criteria',
+                        loadChildren: () =>
+                            import(
+                                'app/modules/JURY/evaluation-critera/evaluation-criteria.routes'
+                            ),
+                    },
                 ],
             },
         ],

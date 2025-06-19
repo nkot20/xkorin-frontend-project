@@ -1,0 +1,185 @@
+<!-- add-criterie-evaluation-form.component.html -->
+<div class="p-8 bg-white rounded-lg w-full max-w-4xl">
+    <!-- Header with close button -->
+    <div
+        class="flex justify-between items-center mb-8 border-b border-gray-300 pb-4"
+    >
+        <h2 class="text-2xl font-semibold text-gray-800">
+            Add an evaluation criteria
+        </h2>
+        <button
+            type="button"
+            (click)="onCancel()"
+            class="w-8 h-8 flex items-center justify-center rounded-full bg-red-100 hover:bg-red-200 transition-colors"
+        >
+            <mat-icon class="text-red-500 text-lg">close</mat-icon>
+        </button>
+    </div>
+
+    <form [formGroup]="criteriaForm" (ngSubmit)="onSubmit()">
+        <!-- Criterion Title Field -->
+        <div class="mb-8">
+            <label
+                class="block text-gray-700 text-base font-medium mb-3"
+                for="description"
+            >
+                Criterion title
+            </label>
+            <input
+                id="description"
+                formControlName="description"
+                matInput
+                type="text"
+                class="w-full px-4 py-3 text-base border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                placeholder="Enter criterion title..."
+            />
+            <mat-error
+                *ngIf="
+                    criteriaForm.get('description')?.invalid &&
+                    criteriaForm.get('description')?.touched
+                "
+                class="text-red-500 text-sm mt-2 block"
+            >
+                <span
+                    *ngIf="
+                        criteriaForm.get('description')?.hasError('required')
+                    "
+                >
+                    Description is required
+                </span>
+                <span
+                    *ngIf="
+                        criteriaForm.get('description')?.hasError('maxlength')
+                    "
+                >
+                    Description cannot exceed 500 characters
+                </span>
+            </mat-error>
+        </div>
+
+        <!-- Importance Options -->
+        <div class="mb-10">
+            <label class="block text-gray-700 text-base font-medium mb-4">
+                Level of mportance
+            </label>
+
+            <div *ngIf="isLoadingOptions" class="flex justify-center py-8">
+                <mat-spinner diameter="32"></mat-spinner>
+            </div>
+
+            <div
+                *ngIf="!isLoadingOptions"
+                class="w-full border border-gray-300 rounded-md p-2"
+            >
+                <mat-radio-group formControlName="optionId" class="w-full">
+                    <!-- Container with three sections: left, center, right -->
+                    <div
+                        class="flex justify-between items-stretch w-full gap-2"
+                    >
+                        <!-- Left Section -->
+                        <div
+                            class="flex flex-col justify-center gap-2 flex-1 items-start"
+                        >
+                            <mat-radio-button
+                                *ngFor="
+                                    let option of getOptionsByPosition('left')
+                                "
+                                [value]="option._id"
+                                color="primary"
+                                class="flex flex-col items-center text-center p-2 whitespace-nowrap"
+                            >
+                                <span
+                                    class="text-sm text-gray-700 mt-2 max-w-24 truncate text-center"
+                                >
+                                    {{ option.label }}
+                                </span>
+                            </mat-radio-button>
+                        </div>
+
+                        <!-- Center Section -->
+                        <div class="flex flex-1 items-center justify-center">
+                            <mat-radio-button
+                                *ngFor="
+                                    let option of getOptionsByPosition('center')
+                                "
+                                [value]="option._id"
+                                color="primary"
+                                class="flex flex-col items-center text-center p-2 whitespace-nowrap"
+                            >
+                                <span
+                                    class="text-sm text-gray-700 mt-2 max-w-24 truncate text-center"
+                                >
+                                    {{ option.label }}
+                                </span>
+                            </mat-radio-button>
+                        </div>
+
+                        <!-- Right Section -->
+                        <div
+                            class="flex flex-col justify-center gap-2 flex-1 items-start"
+                        >
+                            <mat-radio-button
+                                *ngFor="
+                                    let option of getOptionsByPosition('right')
+                                "
+                                [value]="option._id"
+                                color="primary"
+                                class="flex flex-col items-center text-center p-2 whitespace-nowrap"
+                            >
+                                <span
+                                    class="text-sm text-gray-700 mt-2 max-w-24 truncate text-center"
+                                >
+                                    {{ option.label }}
+                                </span>
+                            </mat-radio-button>
+                        </div>
+                    </div>
+                </mat-radio-group>
+            </div>
+
+            <mat-error
+                *ngIf="
+                    criteriaForm.get('optionId')?.invalid &&
+                    criteriaForm.get('optionId')?.touched
+                "
+                class="text-red-500 text-sm mt-3 block"
+            >
+                Please select an importance option
+            </mat-error>
+        </div>
+
+        <!-- Error Message -->
+        <div
+            *ngIf="errorMessage"
+            class="mb-6 p-4 bg-red-100 text-red-700 rounded-lg border border-red-200"
+        >
+            {{ errorMessage }}
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex justify-end space-x-4 border-t border-gray-300 pt-4">
+            <button
+                type="button"
+                (click)="onCancel()"
+                class="px-8 py-3 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors font-medium text-base"
+                [disabled]="isCreating"
+            >
+                Cancel
+            </button>
+            <button
+                type="submit"
+                class="px-8 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:bg-green-300 font-medium text-base"
+                [disabled]="criteriaForm.invalid || isCreating"
+            >
+                <div class="flex items-center">
+                    <span>Save criteria</span>
+                    <mat-spinner
+                        *ngIf="isCreating"
+                        diameter="18"
+                        class="ml-2"
+                    ></mat-spinner>
+                </div>
+            </button>
+        </div>
+    </form>
+</div>

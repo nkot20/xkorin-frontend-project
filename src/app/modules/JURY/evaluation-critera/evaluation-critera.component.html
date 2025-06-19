@@ -1,0 +1,279 @@
+<div class="min-h-screen bg-gray-50">
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Page Title and Actions -->
+        <div class="flex items-center justify-between mb-4">
+            <div>
+                <h2 class="text-lg text-gray-600 mb-2">
+                    {{ criteria.length.toString().padStart(2, "0") }} Configured
+                    criteria
+                </h2>
+            </div>
+            <div class="flex space-x-3">
+                <button
+                    mat-stroked-button
+                    (click)="openAddCriteriaDialog()"
+                    class="text-xkorin-blue border-xkorin-blue hover:bg-blue-50 px-6 py-2 rounded-md font-medium flex items-center space-x-2"
+                >
+                    <mat-icon class="text-lg text-xkorin-blue">add</mat-icon>
+                    <span>Add a new criteria</span>
+                </button>
+                <button
+                    *ngIf="criteria.length > 0 && !loading"
+                    mat-raised-button
+                    (click)="validateAllCriteria()"
+                    class="bg-green-600 hover:bg-green-700 text-white px-8 py-2 rounded-md font-medium flex items-center space-x-2 shadow-sm"
+                >
+                    <mat-icon class="text-lg">check</mat-icon>
+                    <span>Validate all criteria</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Content Section -->
+        <div class="bg-white rounded-lg shadow-sm border border-gray-200">
+            <!-- Section Header -->
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-xl font-semibold text-xkorin-blue mt-2">
+                    Evaluation criteria list of {{ programName }}
+                </h3>
+                <p class="text-sm text-gray-600 mt-2">
+                    As the jury president, you have the ability to add, modify,
+                    or delete the evaluation criteria on which the projects in
+                    this program will be graded. Once you have validated the
+                    list of these criteria, they cannot be modified.
+                </p>
+            </div>
+
+            <!-- Loading State -->
+            <div *ngIf="loading" class="flex justify-center items-center py-12">
+                <mat-spinner diameter="40"></mat-spinner>
+            </div>
+
+            <!-- Error State -->
+            <div *ngIf="error && !loading" class="px-6 py-8 text-center">
+                <mat-icon class="text-red-500 text-4xl mb-2">error</mat-icon>
+                <p class="text-red-600 font-medium">{{ error }}</p>
+                <button
+                    mat-button
+                    color="primary"
+                    (click)="loadCriteriaData()"
+                    class="mt-4"
+                >
+                    Retry
+                </button>
+            </div>
+
+            <!-- Criteria List -->
+            <div *ngIf="!loading && !error" class="p-6 space-y-4">
+                <div
+                    *ngFor="let criterion of criteria; let i = index"
+                    class="border rounded-lg bg-white"
+                    [ngClass]="{
+                        'border-orange-500': isEditing(criterion._id),
+                        'border-gray-200': !isEditing(criterion._id)
+                    }"
+                >
+                    <!-- Criteria Header -->
+                    <div
+                        class="flex items-center justify-between px-4 py-3 border-b border-gray-200"
+                    >
+                        <span
+                            class="px-3 py-1 rounded-md text-sm font-medium"
+                            [ngClass]="{
+                                'bg-orange-100 text-orange-800': isEditing(
+                                    criterion._id
+                                ),
+                                'bg-blue-100 text-blue-800': !isEditing(
+                                    criterion._id
+                                )
+                            }"
+                        >
+                            Criteria {{ i + 1 }}
+                        </span>
+
+                        <!-- Action buttons when NOT editing -->
+                        <div
+                            *ngIf="!isEditing(criterion._id)"
+                            class="flex space-x-2"
+                        >
+                            <button
+                                mat-stroked-button
+                                (click)="modifyCriteria(criterion)"
+                                class="text-blue-600 border-blue-600 hover:bg-blue-50 font-medium flex items-center space-x-1 px-3 py-1 text-sm"
+                                [disabled]="updating"
+                            >
+                                <mat-icon class="text-sm">edit</mat-icon>
+                                <span>Modify</span>
+                            </button>
+                            <button
+                                mat-stroked-button
+                                (click)="deleteCriteria(criterion)"
+                                class="text-red-600 border-red-600 hover:bg-red-50 font-medium flex items-center space-x-1 px-3 py-1 text-sm"
+                                [disabled]="updating"
+                            >
+                                <mat-icon class="text-sm">delete</mat-icon>
+                                <span>Delete</span>
+                            </button>
+                        </div>
+
+                        <!-- Action buttons when editing -->
+                        <div
+                            *ngIf="isEditing(criterion._id)"
+                            class="flex space-x-2"
+                        >
+                            <button
+                                mat-stroked-button
+                                (click)="cancelEdit()"
+                                class="text-gray-600 border-gray-400 hover:bg-gray-50 font-medium flex items-center space-x-1 px-3 py-1 text-sm"
+                                [disabled]="updating"
+                            >
+                                <span>Cancel</span>
+                            </button>
+                            <button
+                                mat-raised-button
+                                (click)="saveCriteria(criterion._id)"
+                                class="bg-green-600 hover:bg-green-700 text-white font-medium flex items-center space-x-1 px-4 py-1 text-sm"
+                                [disabled]="
+                                    updating || editCriteriaForm.invalid
+                                "
+                            >
+                                <mat-icon
+                                    *ngIf="updating"
+                                    class="text-sm animate-spin"
+                                    >refresh</mat-icon
+                                >
+                                <span>{{
+                                    updating ? "Saving..." : "Save"
+                                }}</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Criteria Content - View Mode -->
+                    <div
+                        *ngIf="!isEditing(criterion._id)"
+                        class="px-4 py-4 space-y-3"
+                    >
+                        <h4 class="text-lg font-semibold text-gray-900">
+                            {{ criterion.description }}
+                        </h4>
+
+                        <div class="flex items-center space-x-2">
+                            <span class="text-sm text-gray-600"
+                                >Level of importance:</span
+                            >
+                            <span
+                                class="bg-green-600 text-white text-sm font-medium px-3 py-1 rounded-full"
+                            >
+                                {{ criterion.optionId.label }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Criteria Content - Edit Mode -->
+                    <div
+                        *ngIf="isEditing(criterion._id)"
+                        class="px-4 py-4 space-y-4"
+                    >
+                        <form [formGroup]="editCriteriaForm" class="space-y-4">
+                            <!-- Criterion Title -->
+                            <div>
+                                <label
+                                    class="block text-sm font-medium text-gray-700 mb-2"
+                                >
+                                    Criterion title
+                                </label>
+                                <mat-form-field
+                                    appearance="outline"
+                                    class="w-full"
+                                >
+                                    <input
+                                        matInput
+                                        placeholder="Enter criterion description"
+                                        formControlName="description"
+                                        class="w-full"
+                                    />
+                                    <mat-error
+                                        *ngIf="
+                                            editCriteriaForm
+                                                .get('description')
+                                                ?.hasError('required')
+                                        "
+                                    >
+                                        Description is required
+                                    </mat-error>
+                                    <mat-error
+                                        *ngIf="
+                                            editCriteriaForm
+                                                .get('description')
+                                                ?.hasError('minlength')
+                                        "
+                                    >
+                                        Description must be at least 10
+                                        characters long
+                                    </mat-error>
+                                </mat-form-field>
+                            </div>
+
+                            <!-- Level of Importance -->
+                            <div>
+                                <label
+                                    class="block text-sm font-medium text-gray-700 mb-3"
+                                >
+                                    Level of importance
+                                </label>
+                                <mat-radio-group
+                                    formControlName="optionId"
+                                    class="flex flex-wrap gap-4"
+                                >
+                                    <mat-radio-button
+                                        *ngFor="let option of importantOptions"
+                                        [value]="option._id"
+                                        class="mr-4 mb-2"
+                                    >
+                                        {{ option.label }}
+                                    </mat-radio-button>
+                                </mat-radio-group>
+                                <mat-error
+                                    *ngIf="
+                                        editCriteriaForm
+                                            .get('optionId')
+                                            ?.hasError('required') &&
+                                        editCriteriaForm.get('optionId')
+                                            ?.touched
+                                    "
+                                >
+                                    Please select an importance level
+                                </mat-error>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Empty State -->
+            <div
+                *ngIf="!loading && !error && criteria.length === 0"
+                class="px-6 py-12 text-center"
+            >
+                <mat-icon class="text-gray-400 text-6xl mb-4"
+                    >assignment</mat-icon
+                >
+                <h3 class="text-lg font-medium text-gray-900 mb-2">
+                    No criteria configured
+                </h3>
+                <p class="text-gray-600 mb-6">
+                    Get started by adding your first evaluation criteria.
+                </p>
+                <button
+                    mat-raised-button
+                    (click)="addNewCriteria()"
+                    class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-md font-medium"
+                >
+                    Add a new criteria
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

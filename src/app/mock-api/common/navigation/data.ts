@@ -87,6 +87,18 @@ export const defaultNavigation: FuseNavigationItem[] = [
         },
         role: UserRoles.JURY,
     },
+    //  Jury criteria
+    {
+        id: 'criteria',
+        title: 'Evaluation criteria',
+        type: 'basic',
+        icon: 'heroicons_outline:scale',
+        link: '/jury/criteria',
+        classes: {
+            wrapper: 'text-white hover:bg-white/10 nav-item-active:bg-white ',
+        },
+        role: UserRoles.JURY,
+    },
 ];
 
 /*

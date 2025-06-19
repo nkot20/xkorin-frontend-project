@@ -16,7 +16,7 @@ export class JuryService {
      * @returns Observable avec la réponse d'acceptation
      */
     acceptInvitation(token: string): Observable<any> {
-        return this._httpClient.get(
+        return this._httpClient.post(
             `${this.apiUrl}jury/invitation/${token}/accept`,
             {}
         );
