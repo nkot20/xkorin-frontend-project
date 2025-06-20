@@ -1,5 +1,12 @@
 import { Injectable } from '@angular/core';
-import { BehaviorSubject, Observable, ReplaySubject, tap } from 'rxjs';
+import {
+    BehaviorSubject,
+    Observable,
+    ReplaySubject,
+    tap,
+    of,
+    switchMap,
+} from 'rxjs';
 import { Profil } from '../profil/profil.types';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
@@ -10,15 +17,14 @@ import { Program } from '../program/program.types';
     providedIn: 'root',
 })
 export class JuryService {
+    private apiUrl = environment.api;
     pathJury = 'jury';
 
     // Store current jury ID for assessment flow
     private _currentJuryId: BehaviorSubject<string | null> =
         new BehaviorSubject<string | null>(null);
 
-    private _jurys: ReplaySubject<Jury[]> = new ReplaySubject<
-        Jury[]
-    >();
+    private _jurys: ReplaySubject<Jury[]> = new ReplaySubject<Jury[]>();
     private _jury: ReplaySubject<Jury> = new ReplaySubject<Jury>();
     private _pagination: BehaviorSubject<any> = new BehaviorSubject(null);
     private _participants: ReplaySubject<any[]> = new ReplaySubject<any[]>();
@@ -30,10 +36,20 @@ export class JuryService {
         // Attempt to retrieve the ID from localStorage on startup
         const storedJuryId = localStorage.getItem('currentJuryId');
         // Initialize _currentJuryId with the saved ID or null
-        this._currentJuryId = new BehaviorSubject<string | null>(
-            storedJuryId
-        );
+        this._currentJuryId = new BehaviorSubject<string | null>(storedJuryId);
     }
+
+    // -----------------------------------------------------------------------------------------------------
+    // @ Accessors
+    // -----------------------------------------------------------------------------------------------------
+
+    /**
+     * Getter for the program jury
+     */
+    get programJury(): string {
+        return localStorage.getItem('programJury') ?? '';
+    }
+    // ***************************
 
     get jurys$(): Observable<Jury[]> {
         return this._jurys.asObservable();
@@ -71,18 +87,53 @@ export class JuryService {
         this._currentJuryId.next(null);
         localStorage.removeItem('currentJuryId'); // Remove the ID from localStorage
     }
+    // -----------------------------------------------------------------------------------------------------
+    // @ Public methods
+    // -----------------------------------------------------------------------------------------------------
+
+    /**
+     * Accepts a jury invitation
+     * @param token Invitation token
+     * @returns Observable with the acceptance response
+     */
+
+    acceptInvitation(token: string): Observable<any> {
+        return this._httpClient
+            .post(`${this.apiUrl}jury/invitation/${token}/accept`, {})
+            .pipe(
+                switchMap((response: any) => {
+                    // Store enriched user in local storage
+
+                    localStorage.setItem(
+                        'programJury',
+                        JSON.stringify(response.data.program)
+                    );
+                    localStorage.setItem('roleJury', response.data.roles);
+
+                    // Return the full response
+                    return of(response);
+                })
+            );
+    }
+    // ***************************************************************************
 
     /**
      * Get jury members by program ID
      * @param programId - The ID of the program
      * @returns Observable<JuryMembersResponse>
      */
-    getJuryMembersByProgramId(programId: string): Observable<JuryMembersResponse> {
-        return this._httpClient.get<JuryMembersResponse>(environment.api + this.pathJury + '/programs/' + programId + '/jury').pipe(
-            tap((response: JuryMembersResponse) => {
-                
-            }),
-        );
+    getJuryMembersByProgramId(
+        programId: string
+    ): Observable<JuryMembersResponse> {
+        return this._httpClient
+            .get<JuryMembersResponse>(
+                environment.api +
+                    this.pathJury +
+                    '/programs/' +
+                    programId +
+                    '/jury'
+            )
+            .pipe(tap((response: JuryMembersResponse) => {}));
     }
 
     /**
@@ -92,11 +143,16 @@ export class JuryService {
      * @returns Observable<any>
      */
     createJuryMember(programId: string, juryMember: any): Observable<any> {
-        return this._httpClient.post<any>(environment.api + this.pathJury + '/programs/' + programId + '/jury', juryMember).pipe(
-            tap((response: any) => {
-                
-            }),
-        );
+        return this._httpClient
+            .post<any>(
+                environment.api +
+                    this.pathJury +
+                    '/programs/' +
+                    programId +
+                    '/jury',
+                juryMember
+            )
+            .pipe(tap((response: any) => {}));
     }
 
     /**
@@ -105,11 +161,19 @@ export class JuryService {
      * @returns Observable<Jury[]>
      */
     getJuryByProgramId(programId: string): Observable<Jury[]> {
-        return this._httpClient.get<Jury[]>(environment.api + this.pathJury + '/program/' + programId + '/jury').pipe(
-            tap((response: any) => {
-                this._jurys.next(response);
-            }),
-        );
+        return this._httpClient
+            .get<Jury[]>(
+                environment.api +
+                    this.pathJury +
+                    '/program/' +
+                    programId +
+                    '/jury'
+            )
+            .pipe(
+                tap((response: any) => {
+                    this._jurys.next(response);
+                })
+            );
     }
 
     /**
@@ -118,11 +182,19 @@ export class JuryService {
      * @returns Observable<Jury[]>
      */
     createJuryByProgramId(programId: string): Observable<Jury[]> {
-        return this._httpClient.post<Jury[]>(environment.api + this.pathJury + '/program/' + programId + '/jury', {}).pipe(
-            tap((response: any) => {
-                this._jurys.next(response);
-            }),
-        );
+        return this._httpClient
+            .post<Jury[]>(
+                environment.api +
+                    this.pathJury +
+                    '/program/' +
+                    programId +
+                    '/jury',
+                {}
+            )
+            .pipe(
+                tap((response: any) => {
+                    this._jurys.next(response);
+                })
+            );
     }
-
 }
