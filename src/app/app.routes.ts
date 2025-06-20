@@ -54,6 +54,13 @@ export const appRoutes: Route[] = [
                     ),
             },
             {
+                path: 'change-temporary-password',
+                loadChildren: () =>
+                    import(
+                        'app/modules/auth/change-temporary-password/change-temporary-password.routes'
+                    ),
+            },
+            {
                 path: 'sign-in',
                 loadChildren: () =>
                     import('app/modules/auth/sign-in/sign-in.routes'),
@@ -76,6 +83,44 @@ export const appRoutes: Route[] = [
                     import(
                         'app/modules/auth/confirm-email/confirm-email.routes'
                     ),
+            },
+        ],
+    },
+
+    // Landing routes
+    {
+        path: '',
+        component: LayoutComponent,
+        data: {
+            layout: 'empty',
+        },
+        children: [
+            {
+                path: 'home',
+                loadChildren: () =>
+                    import('app/modules/landing/home/home.routes'),
+            },
+
+            {
+                path: 'more-infos',
+                loadChildren: () =>
+                    import('app/modules/landing/more-infos/more-infos.routes'),
+            },
+        ],
+    },
+
+    // invitation route
+    {
+        path: '',
+        component: LayoutComponent,
+        data: {
+            layout: 'empty',
+        },
+        children: [
+            {
+                path: 'jury/invitation',
+                loadChildren: () =>
+                    import('app/modules/JURY/invitation/invitation.routes'),
             },
         ],
     },
@@ -113,28 +158,6 @@ export const appRoutes: Route[] = [
                 path: 'settings',
                 loadChildren: () =>
                     import('app/modules/admin/pages/settings/settings.routes'),
-            },
-        ],
-    },
-
-    // Landing routes
-    {
-        path: '',
-        component: LayoutComponent,
-        data: {
-            layout: 'empty',
-        },
-        children: [
-            {
-                path: 'home',
-                loadChildren: () =>
-                    import('app/modules/landing/home/home.routes'),
-            },
-
-            {
-                path: 'more-infos',
-                loadChildren: () =>
-                    import('app/modules/landing/more-infos/more-infos.routes'),
             },
         ],
     },
@@ -375,6 +398,36 @@ export const appRoutes: Route[] = [
                             import(
                                 'app/modules/program/details-program/details-program.routes'
                             ).then((m) => m.DetailsProgramRoutes),
+                    },
+                ],
+            },
+        ],
+    },
+
+    // App routes for user Jury
+    {
+        path: '',
+        canActivate: [AuthGuard],
+        canActivateChild: [AuthGuard],
+        component: LayoutComponent,
+        // institution role
+        data: {
+            roles: [UserRoles.JURY],
+        },
+        resolve: {
+            initialData: initialDataResolver,
+        },
+        children: [
+            // Home
+            {
+                path: 'jury',
+                children: [
+                    {
+                        path: 'home',
+                        loadChildren: () =>
+                            import(
+                                'app/modules/JURY/jury-home/jury-home.routes'
+                            ),
                     },
                 ],
             },
