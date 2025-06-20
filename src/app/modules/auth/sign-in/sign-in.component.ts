@@ -14,7 +14,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { fuseAnimations } from '@fuse/animations';
 import { FuseAlertComponent, FuseAlertType } from '@fuse/components/alert';
 import { AuthService } from 'app/core/auth/auth.service';
@@ -54,13 +54,17 @@ export class AuthSignInComponent implements OnInit {
 
     user: User;
 
+    // for the user jury who come with a invitation
+    isNewJury: boolean = false;
+
     /**
      * Constructor
      */
     constructor(
         private readonly _authService: AuthService,
         private readonly _formBuilder: UntypedFormBuilder,
-        private readonly _router: Router
+        private readonly _router: Router,
+        private route: ActivatedRoute
     ) {}
 
     // -----------------------------------------------------------------------------------------------------
@@ -76,6 +80,11 @@ export class AuthSignInComponent implements OnInit {
             email: ['', [Validators.required, Validators.email]],
             password: ['', Validators.required],
             rememberMe: [false],
+        });
+
+        // Check if the user has just accepted a jury invitation
+        this.route.queryParams.subscribe((params) => {
+            this.isNewJury = params['newJury'] === 'true';
         });
     }
 

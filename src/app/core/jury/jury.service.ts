@@ -1,22 +1,104 @@
-import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { environment } from 'environments/environment';
-import { Observable } from 'rxjs';
+import {
+    BehaviorSubject,
+    Observable,
+    ReplaySubject,
+    tap,
+    of,
+    switchMap,
+} from 'rxjs';
+import { Profil } from '../profil/profil.types';
+import { HttpClient } from '@angular/common/http';
+import { environment } from '../../../environments/environment';
+import { Jury, JuryMembersResponse, CreateJuryMember } from './jury.types';
+import { Program } from '../program/program.types';
 
 @Injectable({
     providedIn: 'root',
 })
 export class JuryService {
     private apiUrl = environment.api;
-    constructor(private _httpClient: HttpClient) {}
+    pathJury = 'jury';
+
+    // Store current jury ID for assessment flow
+    private _currentJuryId: BehaviorSubject<string | null> =
+        new BehaviorSubject<string | null>(null);
+
+    private _jurys: ReplaySubject<Jury[]> = new ReplaySubject<Jury[]>();
+    private _jury: ReplaySubject<Jury> = new ReplaySubject<Jury>();
+    private _pagination: BehaviorSubject<any> = new BehaviorSubject(null);
+    private _participants: ReplaySubject<any[]> = new ReplaySubject<any[]>();
 
     /**
-     * Accepte une invitation au jury
-     * @param token Token d'invitation
-     * @returns Observable avec la réponse d'acceptation
+     * Constructor
      */
+    constructor(private _httpClient: HttpClient) {
+        // Attempt to retrieve the ID from localStorage on startup
+        const storedJuryId = localStorage.getItem('currentJuryId');
+        // Initialize _currentJuryId with the saved ID or null
+        this._currentJuryId = new BehaviorSubject<string | null>(storedJuryId);
+    }
+
+    // -----------------------------------------------------------------------------------------------------
+    // @ Accessors
+    // -----------------------------------------------------------------------------------------------------
+
+    /**
+     * Getter for the program jury
+     */
+    get programJury(): string {
+        return localStorage.getItem('programJury') ?? '';
+    }
+    // ***************************
+
+    get jurys$(): Observable<Jury[]> {
+        return this._jurys.asObservable();
+    }
+
+    get jury$(): Observable<Jury> {
+        return this._jury.asObservable();
+    }
+
+    get participants$(): Observable<any[]> {
+        return this._participants.asObservable();
+    }
+
+    get pagination$(): BehaviorSubject<any> {
+        return this._pagination;
+    }
+
+    set pagination$(value: BehaviorSubject<any>) {
+        this._pagination = value;
+    }
+
+    // Getter to retrieve the current program ID
+    get currentJuryId$(): Observable<string | null> {
+        return this._currentJuryId.asObservable();
+    }
+
+    // Method to set the current program ID and save it in localStorage
+    setCurrentJuryId(id: string): void {
+        this._currentJuryId.next(id);
+        localStorage.setItem('currentJuryId', id); // Save the ID in localStorage
+    }
+
+    // Method to clear the current program ID
+    clearCurrentJuryId(): void {
+        this._currentJuryId.next(null);
+        localStorage.removeItem('currentJuryId'); // Remove the ID from localStorage
+    }
+    // -----------------------------------------------------------------------------------------------------
+    // @ Public methods
+    // -----------------------------------------------------------------------------------------------------
+
+    /**
+     * Accepts a jury invitation
+     * @param token Invitation token
+     * @returns Observable with the acceptance response
+     */
+
     acceptInvitation(token: string): Observable<any> {
-        return this._httpClient.post(
+        return this._httpClient.get(
             `${this.apiUrl}jury/invitation/${token}/accept`,
             {}
         );
