@@ -39,6 +39,13 @@ export class AuthService {
     }
 
     /**
+     * Getter for user
+     */
+    get user(): string {
+        return localStorage.getItem('user') ?? '';
+    }
+
+    /**
      * Getter for usagerId
      */
     get usagerId(): string {
@@ -50,6 +57,13 @@ export class AuthService {
      */
     get institutionId(): string {
         return localStorage.getItem('institutionId') ?? '';
+    }
+
+    /**
+     * Getter for juryId
+     */
+    get juryId(): string {
+        return localStorage.getItem('juryId') ?? '';
     }
 
     /**
@@ -94,6 +108,23 @@ export class AuthService {
     }
 
     /**
+     * Change temporary password
+     *
+     * @param password
+     */
+
+    ChangeTemporaryPassword(payload: {
+        email: string;
+        temporaryPassword: string;
+        newPassword: string;
+    }): Observable<any> {
+        return this._httpClient.post(
+            environment.apiAuth + 'auth/change-temporary-password',
+            payload
+        );
+    }
+
+    /**
      * Update the user
      *
      * @param userId
@@ -131,23 +162,30 @@ export class AuthService {
             .post(environment.apiAuth + 'auth/signin', credentials)
             .pipe(
                 switchMap((response: any) => {
-                    // Store the user information in local storage
-                    localStorage.setItem('user', JSON.stringify(response.user));
+                    // Merge isTemporaryPassword into the user object
+                    const enrichedUser = {
+                        ...response.user,
+                        isTemporaryPassword: response.isTemporaryPassword,
+                    };
+
+                    // Store enriched user in local storage
+                    localStorage.setItem('user', JSON.stringify(enrichedUser));
                     localStorage.setItem('userId', response.user._id);
                     localStorage.setItem('usagerId', response.user.usagerId);
                     localStorage.setItem(
                         'institutionId',
                         response.user.institutionId
                     );
+                    localStorage.setItem('juryId', response.user.juryId);
                     localStorage.setItem('accessToken', response.access_token);
 
                     // Set the authenticated flag to true
                     this._authenticated = true;
 
-                    // Store the user on the user service
-                    this._userService.user = response.user;
+                    // Store the enriched user in the UserService
+                    this._userService.user = enrichedUser;
 
-                    // Return a new observable with the response
+                    // Return the full response
                     return of(response);
                 })
             );
@@ -195,6 +233,8 @@ export class AuthService {
         localStorage.removeItem('accessToken');
         localStorage.removeItem('institutionId');
         localStorage.removeItem('usagerId');
+        localStorage.removeItem('juryId');
+        localStorage.removeItem('user');
         localStorage.removeItem('%institution%');
         localStorage.removeItem('dfsmlmjlk');
         localStorage.removeItem('fskflsqfdsf');

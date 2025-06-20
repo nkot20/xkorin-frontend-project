@@ -14,7 +14,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { fuseAnimations } from '@fuse/animations';
 import { FuseAlertComponent, FuseAlertType } from '@fuse/components/alert';
 import { AuthService } from 'app/core/auth/auth.service';
@@ -54,13 +54,17 @@ export class AuthSignInComponent implements OnInit {
 
     user: User;
 
+    // for the user jury who come with a invitation
+    isNewJury: boolean = false;
+
     /**
      * Constructor
      */
     constructor(
         private readonly _authService: AuthService,
         private readonly _formBuilder: UntypedFormBuilder,
-        private readonly _router: Router
+        private readonly _router: Router,
+        private route: ActivatedRoute
     ) {}
 
     // -----------------------------------------------------------------------------------------------------
@@ -76,6 +80,11 @@ export class AuthSignInComponent implements OnInit {
             email: ['', [Validators.required, Validators.email]],
             password: ['', Validators.required],
             rememberMe: [false],
+        });
+
+        // Check if the user has just accepted a jury invitation
+        this.route.queryParams.subscribe((params) => {
+            this.isNewJury = params['newJury'] === 'true';
         });
     }
 
@@ -101,31 +110,40 @@ export class AuthSignInComponent implements OnInit {
         // Send credentials directly to the AuthService
         const credentials = this.signInForm.value;
         this._authService.signIn(credentials).subscribe({
-            next: (user) => {
-                if (user) {
-                    this.showSuccessAlert = true;
-                    this.alert = {
-                        type: 'success',
-                        message: this.successMessage,
-                    };
-                    if (this.hasRole(user.user.role, 4)) {
-                        console.log(user.user.role);
-                        this._router.navigate(['/dashboards/sme']);
-                    } else if (this.hasRole(user.user.role, 5)) {
-                        this._router.navigate(['/dashboards/institution']);
+            next: (response) => {
+                if (!response || !response.user) return;
+
+                const user = response.user;
+                const roleArray = user.role || [];
+                const isTemporaryPassword =
+                    response.isTemporaryPassword === true;
+
+                this.showSuccessAlert = true;
+                this.alert = {
+                    type: 'success',
+                    message: this.successMessage,
+                };
+
+                if (roleArray.includes(4)) {
+                    this._router.navigate(['/dashboards/sme']);
+                } else if (roleArray.includes(5)) {
+                    this._router.navigate(['/dashboards/institution']);
+                } else if (roleArray.includes(8)) {
+                    if (isTemporaryPassword) {
+                        this._router.navigate(['change-temporary-password']);
+                    } else {
+                        this._router.navigate(['/jury/home']);
                     }
                 }
             },
             error: (error) => {
-                if (error) {
-                    this.signInForm.enable();
-                    this.signInNgForm.resetForm();
-                    this.alert = {
-                        type: 'error',
-                        message: error.message || 'An error occurred',
-                    };
-                    this.showAlert = true;
-                }
+                this.signInForm.enable();
+                this.signInNgForm.resetForm();
+                this.alert = {
+                    type: 'error',
+                    message: error.message || 'An error occurred',
+                };
+                this.showAlert = true;
             },
         });
     }
