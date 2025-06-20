@@ -8,6 +8,7 @@ describe("logout - from normal session", () => {
         cy.contains('button', 'Sign in').click();
         cy.url().should('contain', "/dashboards/institution");
         cy.contains('Dashboard');
+        cy.wait(3000);
         cy.get('.mat-mdc-button-touch-target').first().click(); // click on the little "user" icon
         cy.contains('Sign out').click();
         cy.url().should('contain', "/sign-out");
