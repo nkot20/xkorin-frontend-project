@@ -48,6 +48,9 @@ export class ChangeTemporaryPasswordComponent implements OnInit {
     changeTemporaryPasswordForm: UntypedFormGroup;
     showAlert: boolean = false;
 
+    // to know if it concern jury
+    isNewJury: boolean = false;
+
     /**
      * Constructor
      */
@@ -66,19 +69,19 @@ export class ChangeTemporaryPasswordComponent implements OnInit {
      */
     ngOnInit(): void {
         // Create the form
-        this.changeTemporaryPasswordForm = this._formBuilder.group(
-            {
-                email: ['', Validators.required],
-                temporaryPassword: ['', Validators.required],
-                newPassword: ['', Validators.required],
-            }
-            // {
-            //     validators: FuseValidators.mustMatch(
-            //         'password',
-            //         'passwordConfirm'
-            //     ),
-            // }
-        );
+        this.changeTemporaryPasswordForm = this._formBuilder.group({
+            email: ['', Validators.required],
+            temporaryPassword: ['', Validators.required],
+            newPassword: ['', Validators.required],
+        });
+
+        // Check if the user comes from the jury path
+        this.isNewJury = localStorage.getItem('newJuryFlow') === 'true';
+
+        // Clean the flag after use
+        if (this.isNewJury) {
+            localStorage.removeItem('newJuryFlow');
+        }
     }
 
     // -----------------------------------------------------------------------------------------------------

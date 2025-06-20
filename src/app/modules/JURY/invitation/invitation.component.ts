@@ -26,7 +26,7 @@ export class InvitationComponent implements OnInit {
         this.token = this.route.snapshot.paramMap.get('token');
 
         if (!this.token) {
-            this.error = "Lien d'invitation invalide.";
+            this.error = 'Invalid invitation link.';
         }
     }
 
@@ -35,47 +35,39 @@ export class InvitationComponent implements OnInit {
 
         this.processing = true;
 
-        // Utilisation réelle avec votre service:
-
         this.juryService.acceptInvitation(this.token).subscribe({
             next: (response) => {
                 this.processing = false;
                 this.success = true;
 
-                // Redirection vers la page de connexion après succès
+                // Mark as new jury in localStorage
+                localStorage.setItem('newJuryFlow', 'true');
+
+                // Redirect to sign-in page with jury parameter
                 setTimeout(() => {
-                    this.router.navigate(['/sign-in']);
-                }, 1500);
+                    this.router.navigate(['/sign-in'], {
+                        queryParams: { newJury: 'true' },
+                    });
+                }, 1000);
             },
             error: (error: HttpErrorResponse) => {
                 this.processing = false;
                 this.handleError(error);
             },
         });
-
-        // Simulation - à supprimer quand vous utilisez le service
-        // setTimeout(() => {
-        //     this.processing = false;
-        //     this.success = true;
-
-        //     setTimeout(() => {
-        //         this.router.navigate(['/sign-in']);
-        //     }, 1500);
-        // }, 1000);
     }
 
     declineInvitation(): void {
+        // Navigate to home page when declining
         this.router.navigate(['/']);
     }
 
     private handleError(error: HttpErrorResponse): void {
-        switch (error.status) {
-            case 404:
-            case 410:
-                this.error = "Cette invitation n'est plus valide.";
-                break;
-            default:
-                this.error = 'Une erreur est survenue. Veuillez réessayer.';
-        }
+        // Simply display the error message from backend
+        this.error =
+            error.error?.message ||
+            error.error?.error ||
+            error.message ||
+            'An error occurred. Please try again.';
     }
 }
