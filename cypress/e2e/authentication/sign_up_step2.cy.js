@@ -4,25 +4,25 @@ describe("Sign Up - Step 2 - Successful Cases", () => {
         cy.contains(/step 2/i).should("be.visible");
     });
 
-    // it("Sign Up - Correct Credentials", () => {
-    //     cy.visit('/profile-choice');
-    //     cy.contains('owner').click();
-    //     cy.contains('button', 'Join us').click();
-    //     // verify we are on the sign up instead of visiting it with cy.visit('/sign-up');
-    //     cy.url().should('contain', '/sign-up');
-    //     cy.get('input[formcontrolname="username"]').type("Kong");
-    //     cy.get('input[formcontrolname="email"]').type("kong@wellington.ph");
-    //     cy.get('input[formcontrolname="password"]').type("#D0nkey-kong5");
-    //     cy.get('#profil-select').click();
-    //     cy.contains('Employee').click();
-    //     cy.get('input[formcontrolname="company"]').type("Wellington Phoenix");
-    //     cy.get('#compagny-select').click();
-    //     cy.contains('SME').click();
-    //     cy.get('input[type="checkbox"]').check();
-    //     cy.contains('button', 'Sign Up').click();
-    //     //If Form is correct, it redirect to step 3: Email verification
-    //     cy.url().should('contain', '/confirmation-required');
-    // });
+    it("Sign Up - Correct Credentials", () => {
+        cy.visit('/profile-choice');
+        cy.contains('owner').click();
+        cy.contains('button', 'Join us').click();
+        // verify we are on the sign up instead of visiting it with cy.visit('/sign-up');
+        cy.url().should('contain', '/sign-up');
+        cy.get('input[formcontrolname="username"]').type("Kong");
+        cy.get('input[formcontrolname="email"]').type("kong@wellington.ph");
+        cy.get('input[formcontrolname="password"]').type("#D0nkey-kong5");
+        cy.get('#profil-select').click();
+        cy.contains('Employee').click();
+        cy.get('input[formcontrolname="company"]').type("Wellington Phoenix FC");
+        cy.get('#compagny-select').click();
+        cy.contains('SME').click();
+        cy.get('input[type="checkbox"]').check();
+        cy.contains('button', 'Sign Up').click();
+        //If Form is correct, it redirect to step 3: Email verification
+        cy.url().should('contain', '/confirmation-required');
+    });
 
 });
 
