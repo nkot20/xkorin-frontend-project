@@ -114,7 +114,7 @@ export class UserService {
      * @param datas
      */
     getMe(userId: string): Observable<any> {
-        const url = `${environment.api}/user/me/${userId}`;
+        const url = `${environment.api}user/me/${userId}`;
         return this._httpClient.get(url).pipe(
             map((response: any) => {
                 return response;

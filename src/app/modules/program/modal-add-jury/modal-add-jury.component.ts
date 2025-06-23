@@ -33,7 +33,7 @@ export class ModalAddJuryComponent implements OnInit {
     this.juryForm = this.fb.group({
       name: ['', [Validators.required]],
       email: ['', [Validators.required, Validators.email]],
-      phoneNumber: ['', [Validators.required]],
+      mobile_no: ['', [Validators.required]],
       areaOfExpertise: [''],
       companyName: [''],
       juryFunction: ['', [Validators.required]]

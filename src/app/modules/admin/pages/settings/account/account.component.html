@@ -5,15 +5,15 @@
         <!-- User Information -->
         <div class="form-section">
             <div class="section-header">
-                <div class="section-title">Personal Information</div>
+                <div class="section-title">Authentication and Profile Information</div>
                 <div class="section-description">
-                    Communication details in case we want to connect with you. These will be kept private.
+                    Communication details and basic information from your user profile.
                 </div>
             </div>
             
             <div class="form-grid" formGroupName="user">
                 <!-- Name -->
-                <div class="form-field full-width">
+                <div class="form-field half-width">
                     <mat-form-field [subscriptSizing]="'dynamic'">
                         <mat-label>Full Name</mat-label>
                         <mat-icon class="icon-size-5" [svgIcon]="'heroicons_solid:user'" matPrefix></mat-icon>
@@ -25,7 +25,7 @@
                 </div>
 
                 <!-- Email -->
-                <div class="form-field full-width">
+                <div class="form-field half-width">
                     <mat-form-field [subscriptSizing]="'dynamic'">
                         <mat-label>Email Address</mat-label>
                         <mat-icon class="icon-size-5" [svgIcon]="'heroicons_solid:envelope'" matPrefix></mat-icon>
@@ -38,17 +38,85 @@
                         </mat-error>
                     </mat-form-field>
                 </div>
+
+                <!-- Status -->
+                <div class="form-field half-width">
+                    <mat-form-field [subscriptSizing]="'dynamic'">
+                        <mat-label>Account Status</mat-label>
+                        <mat-icon class="icon-size-5" [svgIcon]="'heroicons_solid:check-circle'" matPrefix></mat-icon>
+                        <mat-select formControlName="status" disabled>
+                            <mat-option value="Active">Active</mat-option>
+                            <mat-option value="Inactive">Inactive</mat-option>
+                        </mat-select>
+                    </mat-form-field>
+                </div>
+
+                <!-- Gender -->
+                <div class="form-field half-width">
+                    <mat-form-field [subscriptSizing]="'dynamic'">
+                        <mat-label>Gender</mat-label>
+                        <mat-icon class="icon-size-5" [svgIcon]="'heroicons_solid:user-circle'" matPrefix></mat-icon>
+                        <mat-select formControlName="gender">
+                            <mat-option value="Male">Male</mat-option>
+                            <mat-option value="Female">Female</mat-option>
+                            <mat-option value="Other">Other</mat-option>
+                        </mat-select>
+                    </mat-form-field>
+                </div>
+
+                <!-- Mobile Number -->
+                <div class="form-field half-width">
+                    <mat-form-field [subscriptSizing]="'dynamic'">
+                        <mat-label>Phone Number</mat-label>
+                        <mat-icon class="icon-size-5" [svgIcon]="'heroicons_solid:phone'" matPrefix></mat-icon>
+                        <input formControlName="mobile_no" placeholder="+237 6XX XXX XXX" matInput />
+                    </mat-form-field>
+                </div>
+
+                <!-- Country Code -->
+                <div class="form-field half-width">
+                    <mat-form-field [subscriptSizing]="'dynamic'">
+                        <mat-label>Country Code</mat-label>
+                        <mat-icon class="icon-size-5" [svgIcon]="'heroicons_solid:flag'" matPrefix></mat-icon>
+                        <input formControlName="country_code" placeholder="+237" matInput />
+                    </mat-form-field>
+                </div>
+
+                <!-- User Address -->
+                <div class="form-field full-width">
+                    <mat-form-field [subscriptSizing]="'dynamic'">
+                        <mat-label>Address</mat-label>
+                        <mat-icon class="icon-size-5" [svgIcon]="'heroicons_solid:map-pin'" matPrefix></mat-icon>
+                        <textarea formControlName="user_address" placeholder="Your complete address" matInput rows="2"></textarea>
+                    </mat-form-field>
+                </div>
+
+                <!-- Avatar Upload -->
+                <div class="form-field full-width">
+                    <div class="file-upload">
+                        <label class="file-upload-label">Profile Picture</label>
+                        <div class="file-upload-button">
+                            <button type="button" mat-raised-button (click)="fileInput.click()">
+                                Choose an image
+                            </button>
+                            <input hidden (change)="onFileSelected($event)" #fileInput type="file" accept="image/*">
+                            <div class="file-name" *ngIf="selectedFile">{{selectedFile?.name}}</div>
+                        </div>
+                        <!-- Avatar Preview -->
+                        <img *ngIf="avatarPreview" [src]="avatarPreview" alt="Avatar" class="avatar-preview">
+                    </div>
+                </div>
             </div>
         </div>
 
         <div class="section-divider"></div>
 
-        <!-- Additional Information -->
+        <!-- Usager Information -->
         <div class="form-section">
             <div class="section-header">
-                <div class="section-title">Additional Information</div>
+                <div class="section-title">Extended Personal Information</div>
                 <div class="section-description">
-                    Communication details in case we want to connect with you. These will be kept private.
+                    Detailed information about your personal and professional profile.
                 </div>
             </div>
 
@@ -56,9 +124,18 @@
                 <!-- Phone -->
                 <div class="form-field half-width">
                     <mat-form-field [subscriptSizing]="'dynamic'">
-                        <mat-label>Phone number</mat-label>
+                        <mat-label>Phone Number</mat-label>
                         <mat-icon class="icon-size-5" [svgIcon]="'heroicons_solid:phone'" matPrefix></mat-icon>
                         <input formControlName="mobile_no" placeholder="+237 6XX XXX XXX" matInput />
+                    </mat-form-field>
+                </div>
+
+                <!-- Function -->
+                <div class="form-field half-width">
+                    <mat-form-field [subscriptSizing]="'dynamic'">
+                        <mat-label>Job Function</mat-label>
+                        <mat-icon class="icon-size-5" [svgIcon]="'heroicons_solid:briefcase'" matPrefix></mat-icon>
+                        <input formControlName="function" placeholder="Ex: Manager, Developer..." matInput />
                     </mat-form-field>
                 </div>
 
@@ -83,9 +160,140 @@
                         <mat-select formControlName="matrimonial_status">
                             <mat-option value="Single">Single</mat-option>
                             <mat-option value="Married">Married</mat-option>
-                            <mat-option value="Others">Others</mat-option>
+                            <mat-option value="Other">Other</mat-option>
                         </mat-select>
                     </mat-form-field>
+                </div>
+
+                <!-- Birthdate -->
+                <div class="form-field half-width">
+                    <mat-form-field [subscriptSizing]="'dynamic'">
+                        <mat-label>Birth Date</mat-label>
+                        <mat-icon class="icon-size-5" [svgIcon]="'heroicons_solid:calendar-days'" matPrefix></mat-icon>
+                        <input 
+                            formControlName="birthdate" 
+                            matInput 
+                            [matDatepicker]="birthdatePicker"
+                            placeholder="Select a date"
+                            readonly>
+                        <mat-datepicker-toggle matIconSuffix [for]="birthdatePicker">
+                            <mat-icon matDatepickerToggleIcon [svgIcon]="'heroicons_solid:calendar-days'"></mat-icon>
+                        </mat-datepicker-toggle>
+                        <mat-datepicker #birthdatePicker></mat-datepicker>
+                    </mat-form-field>
+                </div>
+
+                <!-- Gender -->
+                <div class="form-field half-width">
+                    <mat-form-field [subscriptSizing]="'dynamic'">
+                        <mat-label>Gender</mat-label>
+                        <mat-icon class="icon-size-5" [svgIcon]="'heroicons_solid:user-circle'" matPrefix></mat-icon>
+                        <mat-select formControlName="gender">
+                            <mat-option value="Male">Male</mat-option>
+                            <mat-option value="Female">Female</mat-option>
+                            <mat-option value="Other">Other</mat-option>
+                        </mat-select>
+                    </mat-form-field>
+                </div>
+
+                <!-- Location with Autocomplete -->
+                <div class="form-field full-width" formGroupName="location">
+                    <mat-form-field [subscriptSizing]="'dynamic'">
+                        <mat-label>Location</mat-label>
+                        <mat-icon class="icon-size-5" [svgIcon]="'heroicons_solid:globe-alt'" matPrefix></mat-icon>
+                        <input 
+                            formControlName="name" 
+                            placeholder="City, Country" 
+                            matInput 
+                            [matAutocomplete]="userLocationAuto"
+                            (input)="onUserLocationInput($event)" />
+                        
+                        <!-- Geolocation buttons -->
+                        <div matIconSuffix class="flex items-center space-x-2">
+                            <!-- Current location button -->
+                            <button type="button" 
+                                    mat-icon-button 
+                                    [disabled]="!isGeolocationSupported || isLocating"
+                                    (click)="getCurrentLocation()"
+                                    matTooltip="Use my current location"
+                                    class="location-btn">
+                                <mat-icon *ngIf="!isLocating" class="text-blue-600">my_location</mat-icon>
+                                <mat-icon *ngIf="isLocating" class="text-blue-600 animate-spin">refresh</mat-icon>
+                            </button>
+                            
+                            <!-- Clear location button -->
+                            <button type="button" 
+                                    mat-icon-button 
+                                    (click)="clearLocation()"
+                                    matTooltip="Clear location"
+                                    class="location-btn"
+                                    *ngIf="hasValidCoordinates()">
+                                <mat-icon class="text-red-600">clear</mat-icon>
+                            </button>
+                        </div>
+                    </mat-form-field>
+                    
+                    <!-- User Location Autocomplete -->
+                    <mat-autocomplete #userLocationAuto="matAutocomplete" (optionSelected)="onUserLocationSelected($event)">
+                        <mat-option *ngIf="isLoadingUserLocationSuggestions" class="text-center" disabled>
+                            <mat-icon class="animate-spin">refresh</mat-icon>
+                            Searching...
+                        </mat-option>
+                        <mat-option *ngFor="let suggestion of userLocationSuggestions" [value]="suggestion.display_name">
+                            <div class="flex flex-col">
+                                <span class="font-medium">{{ suggestion.display_name }}</span>
+                                <span class="text-sm text-gray-500" *ngIf="suggestion.type">{{ suggestion.type }}</span>
+                            </div>
+                        </mat-option>
+                        <mat-option *ngIf="!isLoadingUserLocationSuggestions && userLocationSuggestions?.length === 0 && userLocationQuery" disabled>
+                            No results found
+                        </mat-option>
+                    </mat-autocomplete>
+                    
+                    <!-- Coordinates display -->
+                    <div *ngIf="hasValidCoordinates()" class="mt-2 p-3 bg-green-50 rounded-lg border border-green-200">
+                        <div class="flex items-center space-x-2">
+                            <mat-icon class="text-green-600 text-sm">location_on</mat-icon>
+                            <span class="text-sm text-green-700">
+                                Coordinates: {{ getFormattedCoordinates() }}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <!-- Error display -->
+                    <div *ngIf="locationError" class="mt-2 p-3 bg-red-50 rounded-lg border border-red-200">
+                        <div class="flex items-center space-x-2">
+                            <mat-icon class="text-red-600 text-sm">error</mat-icon>
+                            <span class="text-sm text-red-700">{{ locationError }}</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Permission info -->
+                    <div *ngIf="!isGeolocationSupported" class="mt-2 p-3 bg-orange-50 rounded-lg border border-orange-200">
+                        <div class="flex items-center space-x-2">
+                            <mat-icon class="text-orange-600 text-sm">info</mat-icon>
+                            <span class="text-sm text-orange-700">
+                                Geolocation is not supported by your browser
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <!-- Privacy notice -->
+                    <div class="mt-2 p-3 bg-blue-50 rounded-lg border border-blue-200">
+                        <div class="flex items-start space-x-2">
+                            <mat-icon class="text-blue-600 text-sm mt-0.5">info</mat-icon>
+                            <div class="text-sm text-blue-700">
+                                <strong>Privacy:</strong> Your location is used only to improve your user experience. 
+                                It can be entered manually or obtained automatically with your permission.
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Hidden coordinate fields -->
+                    <div formGroupName="coordinates" style="display: none;">
+                        <input formControlName="type" type="hidden" />
+                        <input formControlName="coordinates" type="hidden" />
+                    </div>
                 </div>
 
                 <!-- Hidden fields -->
@@ -102,7 +310,7 @@
             <div class="section-header">
                 <div class="section-title">Company Information</div>
                 <div class="section-description">
-                    This information concerns your company
+                    This information concerns your company and its profile.
                 </div>
             </div>
             
@@ -116,29 +324,129 @@
                     </mat-form-field>
                 </div>
 
+                <!-- Company Email -->
+                <div class="form-field half-width">
+                    <mat-form-field [subscriptSizing]="'dynamic'">
+                        <mat-label>Company Email</mat-label>
+                        <mat-icon class="icon-size-5" [svgIcon]="'heroicons_solid:envelope'" matPrefix></mat-icon>
+                        <input formControlName="email" placeholder="contact@company.com" matInput />
+                    </mat-form-field>
+                </div>
+
+                <!-- Company Status -->
+                <div class="form-field half-width">
+                    <mat-form-field [subscriptSizing]="'dynamic'">
+                        <mat-label>Company Status</mat-label>
+                        <mat-icon class="icon-size-5" [svgIcon]="'heroicons_solid:check-circle'" matPrefix></mat-icon>
+                        <mat-select formControlName="status" disabled>
+                            <mat-option value="Active">Active</mat-option>
+                            <mat-option value="Inactive">Inactive</mat-option>
+                            <mat-option value="NeedsValidation">Pending Validation</mat-option>
+                        </mat-select>
+                    </mat-form-field>
+                </div>
+
+                <!-- Phone Number -->
+                <div class="form-field half-width">
+                    <mat-form-field [subscriptSizing]="'dynamic'">
+                        <mat-label>Company Phone</mat-label>
+                        <mat-icon class="icon-size-5" [svgIcon]="'heroicons_solid:phone'" matPrefix></mat-icon>
+                        <input formControlName="phoneNumber" placeholder="+237 6XX XXX XXX" matInput />
+                    </mat-form-field>
+                </div>
+
+                <!-- Country -->
+                <div class="form-field half-width">
+                    <mat-form-field [subscriptSizing]="'dynamic'">
+                        <mat-label>Country</mat-label>
+                        <mat-icon class="icon-size-5" [svgIcon]="'heroicons_solid:flag'" matPrefix></mat-icon>
+                        <input formControlName="country" placeholder="Cameroon" matInput />
+                    </mat-form-field>
+                </div>
+
+                <!-- Agreements -->
+                <div class="form-field half-width">
+                    <mat-form-field [subscriptSizing]="'dynamic'">
+                        <mat-label>Terms Acceptance</mat-label>
+                        <mat-icon class="icon-size-5" [svgIcon]="'heroicons_solid:document-check'" matPrefix></mat-icon>
+                        <mat-select formControlName="agreements" disabled>
+                            <mat-option [value]="true">Accepted</mat-option>
+                            <mat-option [value]="false">Not Accepted</mat-option>
+                        </mat-select>
+                    </mat-form-field>
+                </div>
+
+                <!-- Address with Autocomplete -->
+                <div class="form-field full-width">
+                    <mat-form-field [subscriptSizing]="'dynamic'">
+                        <mat-label>Company Address</mat-label>
+                        <mat-icon class="icon-size-5" [svgIcon]="'heroicons_solid:map-pin'" matPrefix></mat-icon>
+                        <textarea 
+                            formControlName="address" 
+                            placeholder="Complete company address" 
+                            matInput 
+                            rows="2"
+                            [matAutocomplete]="companyAddressAuto"
+                            (input)="onCompanyAddressInput($event)"></textarea>
+                    </mat-form-field>
+                    
+                    <!-- Company Address Autocomplete -->
+                    <mat-autocomplete #companyAddressAuto="matAutocomplete" (optionSelected)="onCompanyAddressSelected($event)">
+                        <mat-option *ngIf="isLoadingCompanyAddressSuggestions" class="text-center" disabled>
+                            <mat-icon class="animate-spin">refresh</mat-icon>
+                            Searching...
+                        </mat-option>
+                        <mat-option *ngFor="let suggestion of companyAddressSuggestions" [value]="suggestion.display_name">
+                            <div class="flex flex-col">
+                                <span class="font-medium">{{ suggestion.display_name }}</span>
+                                <span class="text-sm text-gray-500" *ngIf="suggestion.type">{{ suggestion.type }}</span>
+                            </div>
+                        </mat-option>
+                        <mat-option *ngIf="!isLoadingCompanyAddressSuggestions && companyAddressSuggestions?.length === 0 && companyAddressQuery" disabled>
+                            No results found
+                        </mat-option>
+                    </mat-autocomplete>
+                </div>
+
+                <!-- Description -->
+                <div class="form-field full-width">
+                    <mat-form-field [subscriptSizing]="'dynamic'">
+                        <mat-label>Company Description</mat-label>
+                        <mat-icon class="icon-size-5" [svgIcon]="'heroicons_solid:document-text'" matPrefix></mat-icon>
+                        <textarea formControlName="description" placeholder="Describe your company and its activities" matInput rows="3"></textarea>
+                    </mat-form-field>
+                </div>
+
                 <!-- Logo Upload -->
                 <div class="form-field half-width">
                     <div class="file-upload">
                         <label class="file-upload-label">Company Logo</label>
                         <div class="file-upload-button">
-                            <button type="button" mat-raised-button (click)="fileInput.click()">
-                                Choose File
+                            <button type="button" mat-raised-button (click)="logoInput.click()">
+                                Choose a logo
                             </button>
-                            <input hidden (change)="onFileSelected($event)" #fileInput type="file" accept="image/*">
-                            <div class="file-name" *ngIf="selectedFile">{{selectedFile?.name}}</div>
+                            <input hidden (change)="onLogoSelected($event)" #logoInput type="file" accept="image/*">
+                            <div class="file-name" *ngIf="selectedLogo">{{selectedLogo?.name}}</div>
                         </div>
-                        <!-- Avatar Preview -->
-                        <img *ngIf="avatarPreview" [src]="avatarPreview" alt="Avatar" class="avatar-preview">
+                        <!-- Logo Preview -->
+                        <img *ngIf="logoPreview" [src]="logoPreview" alt="Logo" class="logo-preview">
                     </div>
                 </div>
 
                 <!-- Signature -->
                 <div class="form-field half-width">
-                    <mat-form-field [subscriptSizing]="'dynamic'">
-                        <mat-label>Signature</mat-label>
-                        <mat-icon class="icon-size-5" [svgIcon]="'heroicons_solid:pencil'" matPrefix></mat-icon>
-                        <input formControlName="signature" matInput readonly />
-                    </mat-form-field>
+                    <div class="file-upload">
+                        <label class="file-upload-label">Signature</label>
+                        <div class="file-upload-button">
+                            <button type="button" mat-raised-button (click)="signatureInput.click()">
+                                Choose a signature
+                            </button>
+                            <input hidden (change)="onFileSelectedToSignature($event)" #signatureInput type="file" accept="image/*">
+                            <div class="file-name" *ngIf="selectedSignature">{{selectedSignature?.name}}</div>
+                        </div>
+                        <!-- Signature Preview -->
+                        <img *ngIf="signatureSrc" [src]="signatureSrc" alt="Signature" class="signature-preview">
+                    </div>
                 </div>
             </div>
         </div>
@@ -148,9 +456,10 @@
             <button mat-stroked-button type="button" class="cancel-btn">
                 Cancel
             </button>
-            <button mat-flat-button type="submit" class="save-btn" [color]="'primary'" [disabled]="!accountForm.valid">
-                <mat-icon class="mr-2">save</mat-icon>
-                Save
+            <button mat-flat-button type="submit" class="save-btn" [color]="'primary'" [disabled]="!accountForm.valid || isSaving">
+                <mat-icon class="mr-2" *ngIf="!isSaving">save</mat-icon>
+                <mat-icon class="mr-2 animate-spin" *ngIf="isSaving">refresh</mat-icon>
+                {{ isSaving ? 'Saving...' : 'Save' }}
             </button>
         </div>
     </form>

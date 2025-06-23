@@ -131,10 +131,28 @@
                         <div class="text-lg font-medium text-gray-800">Resources-to-Needs Ratio - Entrepreneurship vs Xkorin Global</div>
                     </div>
                     <div>
-                        <button mat-button class="flex items-center px-4 py-2 rounded-md border border-gray-200">
-                            <span class="mr-2 text-sm">Entrepreneurship</span>
+                        <button mat-button 
+                                class="flex items-center px-4 py-2 rounded-md border border-gray-200"
+                                [matMenuTriggerFor]="programMenuResourcesRatio"
+                                [disabled]="isLoadingPrograms">
+                            <span class="mr-2 text-sm">
+                                {{ isLoadingPrograms ? 'Loading...' : 
+                                   (selectedProgramForResourcesRatio?.name || 'Select a program') }}
+                            </span>
                             <mat-icon class="text-gray-400">expand_more</mat-icon>
                         </button>
+                        
+                        <mat-menu #programMenuResourcesRatio="matMenu">
+                            <button mat-menu-item 
+                                    *ngFor="let program of programs" 
+                                    (click)="onProgramSelectionForResourcesRatio(program)"
+                                    [class.bg-blue-50]="selectedProgramForResourcesRatio?._id === program._id">
+                                <span class="text-sm">{{ program.name }}</span>
+                            </button>
+                            <div *ngIf="programs.length === 0 && !isLoadingPrograms" class="px-4 py-2 text-sm text-gray-500">
+                                No program available
+                            </div>
+                        </mat-menu>
                     </div>
                 </div>
                 
@@ -260,10 +278,28 @@
                         <div class="text-lg font-medium text-gray-800">Program Journey - All Programs</div>
                     </div>
                     <div>
-                        <button mat-button class="flex items-center px-4 py-2 rounded-md border border-gray-300 bg-white shadow-sm">
-                            <span class="mr-2 text-sm text-gray-600">Program</span>
+                        <button mat-button 
+                                class="flex items-center px-4 py-2 rounded-md border border-gray-300 bg-white shadow-sm"
+                                [matMenuTriggerFor]="programMenuJourney"
+                                [disabled]="isLoadingPrograms">
+                            <span class="mr-2 text-sm text-gray-600">
+                                {{ isLoadingPrograms ? 'Chargement...' : 
+                                   (selectedProgramForJourney?.name || 'Select a program') }}
+                            </span>
                             <mat-icon class="text-gray-600 text-sm">expand_more</mat-icon>
                         </button>
+                        
+                        <mat-menu #programMenuJourney="matMenu">
+                            <button mat-menu-item 
+                                    *ngFor="let program of programs" 
+                                    (click)="onProgramSelectionForJourney(program)"
+                                    [class.bg-blue-50]="selectedProgramForJourney?._id === program._id">
+                                <span class="text-sm">{{ program.name }}</span>
+                            </button>
+                            <div *ngIf="programs.length === 0 && !isLoadingPrograms" class="px-4 py-2 text-sm text-gray-500">
+                                No program available
+                            </div>
+                        </mat-menu>
                     </div>
                 </div>
                 
@@ -400,10 +436,28 @@
                             <span class="mr-2 text-sm text-gray-600">Candidat</span>
                             <mat-icon class="text-gray-600 text-sm">expand_more</mat-icon>
                         </button>
-                        <button mat-button class="flex items-center px-4 py-2 rounded-md border border-gray-300 bg-white shadow-sm">
-                            <span class="mr-2 text-sm text-gray-600">Program</span>
+                        <button mat-button 
+                                class="flex items-center px-4 py-2 rounded-md border border-gray-300 bg-white shadow-sm"
+                                [matMenuTriggerFor]="programMenuProgressionTunnel"
+                                [disabled]="isLoadingPrograms">
+                            <span class="mr-2 text-sm text-gray-600">
+                                {{ isLoadingPrograms ? 'Chargement...' : 
+                                   (selectedProgramForProgressionTunnel?.name || 'Select a program') }}
+                            </span>
                             <mat-icon class="text-gray-600 text-sm">expand_more</mat-icon>
                         </button>
+                        
+                        <mat-menu #programMenuProgressionTunnel="matMenu">
+                            <button mat-menu-item 
+                                    *ngFor="let program of programs" 
+                                    (click)="onProgramSelectionForProgressionTunnel(program)"
+                                    [class.bg-blue-50]="selectedProgramForProgressionTunnel?._id === program._id">
+                                <span class="text-sm">{{ program.name }}</span>
+                            </button>
+                            <div *ngIf="programs.length === 0 && !isLoadingPrograms" class="px-4 py-2 text-sm text-gray-500">
+                                No program available
+                            </div>
+                        </mat-menu>
                     </div>
                 </div>
                 
@@ -493,10 +547,28 @@
                             <span class="mr-2 text-sm text-gray-600">In progress</span>
                             <mat-icon class="text-gray-600 text-sm">expand_more</mat-icon>
                         </button>
-                        <button mat-button class="flex items-center px-4 py-2 rounded-md border border-gray-300 bg-white shadow-sm">
-                            <span class="mr-2 text-sm text-gray-600">Program</span>
+                        <button mat-button 
+                                class="flex items-center px-4 py-2 rounded-md border border-gray-300 bg-white shadow-sm"
+                                [matMenuTriggerFor]="programMenuComparison"
+                                [disabled]="isLoadingPrograms">
+                            <span class="mr-2 text-sm text-gray-600">
+                                {{ isLoadingPrograms ? 'Chargement...' : 
+                                   (selectedProgramForComparison?.name || 'Select a program') }}
+                            </span>
                             <mat-icon class="text-gray-600 text-sm">expand_more</mat-icon>
                         </button>
+                        
+                        <mat-menu #programMenuComparison="matMenu">
+                            <button mat-menu-item 
+                                    *ngFor="let program of programs" 
+                                    (click)="onProgramSelectionForComparison(program)"
+                                    [class.bg-blue-50]="selectedProgramForComparison?._id === program._id">
+                                <span class="text-sm">{{ program.name }}</span>
+                            </button>
+                            <div *ngIf="programs.length === 0 && !isLoadingPrograms" class="px-4 py-2 text-sm text-gray-500">
+                                No program available
+                            </div>
+                        </mat-menu>
                     </div>
                 </div>
                 
