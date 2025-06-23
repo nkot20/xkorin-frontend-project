@@ -285,4 +285,108 @@
   border-radius: 8px;
   margin-bottom: 1rem;
   border-left: 4px solid #ef4444;
+}
+
+/* Location section styles */
+.location-btn {
+    &:hover {
+        background-color: rgba(0, 0, 0, 0.04);
+    }
+
+    &:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+}
+
+/* Animate spinner */
+.animate-spin {
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Responsive adjustments for location info boxes */
+@media (max-width: 768px) {
+    .form-field.full-width {
+        .mt-2 {
+            margin-top: 8px;
+        }
+        
+        .p-3 {
+            padding: 12px;
+        }
+        
+        .text-sm {
+            font-size: 13px;
+        }
+    }
+}
+
+/* Enhance the matIconSuffix container */
+mat-form-field .mat-mdc-form-field-icon-suffix {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+/* Custom styling for the coordinate display */
+.coordinates-display {
+    font-family: 'Courier New', monospace;
+    font-weight: 500;
+}
+
+/* Improve button spacing in suffix */
+.mat-mdc-form-field-icon-suffix .location-btn {
+    width: 32px;
+    height: 32px;
+    line-height: 32px;
+    
+    .mat-icon {
+        font-size: 18px;
+        width: 18px;
+        height: 18px;
+    }
+}
+
+/* Info boxes styling improvements */
+.info-box {
+    border-radius: 8px;
+    transition: all 0.2s ease-in-out;
+    
+    &:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+}
+
+/* Success state styling */
+.location-success {
+    background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+    border-color: #22c55e;
+}
+
+/* Error state styling */
+.location-error {
+    background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+    border-color: #ef4444;
+}
+
+/* Warning state styling */
+.location-warning {
+    background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+    border-color: #f59e0b;
+}
+
+/* Info state styling */
+.location-info {
+    background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+    border-color: #3b82f6;
 } 

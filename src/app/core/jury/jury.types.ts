@@ -118,7 +118,7 @@ export interface JuryMember {
 
 // Interface for jury statistics
 export interface JuryStatistics {
-  _id: null;
+  _id: null;w
   totalMembers: number;
   presidents: number;
   rapporteurs: number;
@@ -144,18 +144,17 @@ export interface JuryMembersResponse {
 export interface CreateJuryMember {
   name: string;
   email: string;
-  phoneNumber: string;
+  mobile_no: string;
   areaOfExpertise?: string;
   companyName?: string;
   roles: string[];
-  programId: string;
 }
 
 // Interface for the data in the jury form modal
 export interface JuryFormData {
   name: string;
   email: string;
-  phoneNumber: string;
+  mobile_no: string;
   areaOfExpertise: string;
   companyName: string;
   juryFunction: string;
