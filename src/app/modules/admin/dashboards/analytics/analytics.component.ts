@@ -26,6 +26,21 @@ import {MatCardModule} from "@angular/material/card";
 import {TranslocoModule} from "@ngneat/transloco";
 import {MatSelectModule} from "@angular/material/select";
 import { ProgramService } from 'app/core/program/program.service';
+import { Program } from 'app/core/program/program.types';
+
+// Location interface for geolocation
+interface LocationData {
+    name?: string;
+    coordinates?: {
+        type: 'Point';
+        coordinates: [number, number]; // [longitude, latitude]
+    };
+}
+
+// Extended Program interface with location
+interface ProgramWithLocation extends Program {
+    location?: LocationData;
+}
 
 @Component({
     selector       : 'analytics',
@@ -49,6 +64,32 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
     isLoadingInfosDetails = false;
     totalAmount: number = 0;
     totalAmountXkorin: number = 0;
+
+    // Program selection properties
+    programs: Program[] = [];
+    isLoadingPrograms = false;
+    selectedProgramForResourcesRatio: Program | null = null;
+    selectedProgramForJourney: Program | null = null;
+    selectedProgramIdForResourcesRatio: string = '';
+    selectedProgramIdForJourney: string = '';
+    
+    // Progression Tunnel program selection
+    selectedProgramForProgressionTunnel: Program | null = null;
+    selectedProgramIdForProgressionTunnel: string = '';
+    
+    // Comparison program selection
+    selectedProgramForComparison: Program | null = null;
+    selectedProgramIdForComparison: string = '';
+    
+    // Geolocation properties
+    availableLocations: LocationData[] = [];
+    selectedLocation: LocationData | null = null;
+    isLocationFilterActive: boolean = false;
+    filteredProgramsByLocation: Program[] = [];
+    
+    // Current user location
+    currentUserLocation: LocationData | null = null;
+    isLoadingLocation: boolean = false;
 
     // Stats dashboard
     totalCandidates: number = 450;
@@ -177,6 +218,9 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
         this.institutionId = localStorage.getItem('institutionId') || '';
         this.currentProgramId = localStorage.getItem('currentProgramId') || '';
         
+        // Load programs first
+        this.loadPrograms();
+        
         // Load API data
         this.loadAllApiData();
         
@@ -229,6 +273,241 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
         }
         
         this.loadGlobalParticipantSelectionRate();
+    }
+
+    /**
+     * Load programs for the institution
+     */
+    loadPrograms(): void {
+        if (!this.institutionId) {
+            return;
+        }
+
+        this.isLoadingPrograms = true;
+        this._programService.getProgramsByInstitutionIdWithoutPagination(this.institutionId)
+            .pipe(takeUntil(this._unsubscribeAll))
+            .subscribe({
+                next: (programs) => {
+                    this.programs = programs || [];
+                    this.isLoadingPrograms = false;
+                    
+                    // Select first program by default for all sections
+                    if (this.programs.length > 0) {
+                        this.selectedProgramForResourcesRatio = this.programs[0];
+                        this.selectedProgramIdForResourcesRatio = this.programs[0]._id;
+                        
+                        this.selectedProgramForJourney = this.programs[0];
+                        this.selectedProgramIdForJourney = this.programs[0]._id;
+                        
+                        this.selectedProgramForProgressionTunnel = this.programs[0];
+                        this.selectedProgramIdForProgressionTunnel = this.programs[0]._id;
+                        
+                        this.selectedProgramForComparison = this.programs[0];
+                        this.selectedProgramIdForComparison = this.programs[0]._id;
+                    }
+                    
+                    this.cdr.detectChanges();
+                },
+                error: (error) => {
+                    console.error('Erreur lors du chargement des programmes:', error);
+                    this.isLoadingPrograms = false;
+                    this.cdr.detectChanges();
+                }
+            });
+    }
+
+    /**
+     * Handle program selection for Resources to Needs Ratio section
+     */
+    onProgramSelectionForResourcesRatio(program: Program): void {
+        this.selectedProgramForResourcesRatio = program;
+        this.selectedProgramIdForResourcesRatio = program._id;
+        // You can add logic here to refresh data specific to this section
+        console.log('Programme sélectionné pour Resources to Needs Ratio:', program.name, program._id);
+    }
+
+    /**
+     * Handle program selection for Program Journey section
+     */
+    onProgramSelectionForJourney(program: Program): void {
+        this.selectedProgramForJourney = program;
+        this.selectedProgramIdForJourney = program._id;
+        // You can add logic here to refresh data specific to this section
+        console.log('Programme sélectionné pour Program Journey:', program.name, program._id);
+    }
+
+    /**
+     * Handle program selection for Progression Tunnel section
+     */
+    onProgramSelectionForProgressionTunnel(program: Program): void {
+        this.selectedProgramForProgressionTunnel = program;
+        this.selectedProgramIdForProgressionTunnel = program._id;
+        // You can add logic here to refresh data specific to this section
+        console.log('Programme sélectionné pour Progression Tunnel:', program.name, program._id);
+    }
+
+    /**
+     * Handle program selection for Comparison section
+     */
+    onProgramSelectionForComparison(program: Program): void {
+        this.selectedProgramForComparison = program;
+        this.selectedProgramIdForComparison = program._id;
+        // You can add logic here to refresh data specific to this section
+        console.log('Programme sélectionné pour Comparison:', program.name, program._id);
+    }
+
+    /**
+     * Initialize geolocation functionality
+     */
+    initializeGeolocation(): void {
+        this.getCurrentUserLocation();
+        this.extractAvailableLocations();
+    }
+
+    /**
+     * Get current user location
+     */
+    getCurrentUserLocation(): void {
+        if (navigator.geolocation) {
+            this.isLoadingLocation = true;
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    this.currentUserLocation = {
+                        name: 'Ma position actuelle',
+                        coordinates: {
+                            type: 'Point',
+                            coordinates: [position.coords.longitude, position.coords.latitude]
+                        }
+                    };
+                    this.isLoadingLocation = false;
+                    this.cdr.detectChanges();
+                    console.log('Position actuelle:', this.currentUserLocation);
+                },
+                (error) => {
+                    console.error('Erreur lors de la récupération de la position:', error);
+                    this.isLoadingLocation = false;
+                    this.cdr.detectChanges();
+                }
+            );
+        } else {
+            console.error('La géolocalisation n\'est pas supportée par ce navigateur.');
+        }
+    }
+
+    /**
+     * Extract available locations from programs
+     */
+    extractAvailableLocations(): void {
+        const locationMap = new Map<string, LocationData>();
+        
+        // Add current user location if available
+        if (this.currentUserLocation) {
+            locationMap.set('current-location', this.currentUserLocation);
+        }
+        
+        // Extract unique locations from programs
+        this.programs.forEach(program => {
+            const programWithLocation = program as ProgramWithLocation;
+            if (programWithLocation.location && programWithLocation.location.name) {
+                const locationKey = programWithLocation.location.name;
+                if (!locationMap.has(locationKey)) {
+                    locationMap.set(locationKey, programWithLocation.location);
+                }
+            }
+        });
+        
+        this.availableLocations = Array.from(locationMap.values());
+        console.log('Localisations disponibles:', this.availableLocations);
+    }
+
+    /**
+     * Handle location selection for filtering
+     */
+    onLocationSelection(location: LocationData): void {
+        this.selectedLocation = location;
+        this.isLocationFilterActive = true;
+        this.filterProgramsByLocation();
+        console.log('Localisation sélectionnée:', location);
+    }
+
+    /**
+     * Filter programs by selected location
+     */
+    filterProgramsByLocation(): void {
+        if (!this.selectedLocation || !this.isLocationFilterActive) {
+            this.filteredProgramsByLocation = [...this.programs];
+            return;
+        }
+
+        this.filteredProgramsByLocation = this.programs.filter(program => {
+            const programWithLocation = program as ProgramWithLocation;
+            
+            if (!programWithLocation.location) {
+                return false;
+            }
+
+            // If it's current location, calculate distance
+            if (this.selectedLocation === this.currentUserLocation && 
+                this.currentUserLocation?.coordinates && 
+                programWithLocation.location.coordinates) {
+                
+                const distance = this.calculateDistance(
+                    this.currentUserLocation.coordinates.coordinates,
+                    programWithLocation.location.coordinates.coordinates
+                );
+                
+                // Filter programs within 50km radius
+                return distance <= 50;
+            }
+
+            // Filter by location name
+            return programWithLocation.location.name === this.selectedLocation?.name;
+        });
+
+        console.log('Programmes filtrés par localisation:', this.filteredProgramsByLocation);
+    }
+
+    /**
+     * Calculate distance between two coordinates (in km)
+     */
+    calculateDistance(coord1: [number, number], coord2: [number, number]): number {
+        const [lon1, lat1] = coord1;
+        const [lon2, lat2] = coord2;
+
+        const R = 6371; // Earth's radius in km
+        const dLat = this.degreesToRadians(lat2 - lat1);
+        const dLon = this.degreesToRadians(lon2 - lon1);
+
+        const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                  Math.cos(this.degreesToRadians(lat1)) * Math.cos(this.degreesToRadians(lat2)) *
+                  Math.sin(dLon / 2) * Math.sin(dLon / 2);
+
+        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        return R * c;
+    }
+
+    /**
+     * Convert degrees to radians
+     */
+    degreesToRadians(degrees: number): number {
+        return degrees * (Math.PI / 180);
+    }
+
+    /**
+     * Clear location filter
+     */
+    clearLocationFilter(): void {
+        this.selectedLocation = null;
+        this.isLocationFilterActive = false;
+        this.filteredProgramsByLocation = [...this.programs];
+        console.log('Filtre de localisation supprimé');
+    }
+
+    /**
+     * Get programs list based on location filter
+     */
+    getProgramsForSelection(): Program[] {
+        return this.isLocationFilterActive ? this.filteredProgramsByLocation : this.programs;
     }
 
     /**
