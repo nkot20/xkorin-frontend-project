@@ -86,14 +86,13 @@ export class StakeholdersComponent implements OnInit {
     // Map the form data to the API roles
     const roles = this.mapJuryFunctionToRoles(formData.juryFunction);
 
-    const newJuryMember: CreateJuryMember = {
+    const newJuryMember = {
       name: formData.name,
       email: formData.email,
-      phoneNumber: formData.phoneNumber,
+      mobile_no: formData.mobile_no,
       areaOfExpertise: formData.areaOfExpertise,
       companyName: formData.companyName,
-      roles: roles,
-      programId: this.programId
+      roles: roles
     };
 
     this.juryService.createJuryMember(this.programId, newJuryMember).subscribe({
@@ -112,7 +111,7 @@ export class StakeholdersComponent implements OnInit {
   private mapJuryFunctionToRoles(juryFunction: string): string[] {
     switch (juryFunction) {
       case 'president':
-        return ['PRESIDENT', 'EVALUATEUR'];
+        return ['PRESIDENT', 'EVALUATOR'];
       case 'assessor':
         return ['EVALUATOR'];
       case 'observer':
