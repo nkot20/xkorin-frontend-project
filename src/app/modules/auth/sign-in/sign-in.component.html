@@ -62,10 +62,16 @@
             class="z-10 relative w-full max-w-2xl flex flex-col items-center justify-center"
         >
             <div class="text-7xl font-bold leading-none text-gray-100">
-                <div>Welcome back!</div>
+                <div *ngIf="!isNewJury">Welcome back!</div>
+                <div *ngIf="isNewJury">Welcome to our jury!</div>
             </div>
             <div class="mt-6 text-3xl tracking-tight leading-6 text-gray-300">
-                “ Let's build a relationship of trust together “
+                <span *ngIf="!isNewJury"
+                    >" Let's build a relationship of trust together "</span
+                >
+                <span *ngIf="isNewJury"
+                    >" Thank you for accepting our invitation "</span
+                >
             </div>
             <div class="flex items-center mt-8">
                 <div class="flex flex-0 items-center -space-x-1.5">
@@ -91,7 +97,7 @@
                     />
                 </div>
                 <div class="ml-4 font-medium tracking-tight text-gray-300">
-                    More than 17k people joined us, it's your turn
+                    More than 17k people joined us
                 </div>
             </div>
         </div>
@@ -107,10 +113,13 @@
 
             <!-- Title -->
             <div
-                class="mt-8 text-4xl font-extrabold tracking-tight leading-tight"
+                class="mt-4 text-4xl font-extrabold tracking-tight leading-tight"
             >
                 Sign in
             </div>
+            <p class="mt-8 text-gray-400">
+                Use the login information sent in the invitation email
+            </p>
 
             <!-- Error Alert -->
             <fuse-alert

@@ -14,7 +14,9 @@ export interface User {
     institution?: Institution;
     langage?: string;
     alreadyLogin?: boolean;
-    usagerId?: boolean;
-    institutionId?: boolean;
-    employeeId?: boolean;
+    usagerId?: string;
+    institutionId?: string;
+    employeeId?: string;
+    juryId?: string;
+    isTemporaryPassword?: boolean;
 }
