@@ -5,9 +5,9 @@
         <!-- User Information -->
         <div class="form-section">
             <div class="section-header">
-                <div class="section-title">Informations d'authentification et profil</div>
+                <div class="section-title">Authentication and Profile Information</div>
                 <div class="section-description">
-                    Détails de communication et informations de base de votre profil utilisateur.
+                    Communication details and basic information from your user profile.
                 </div>
             </div>
             
@@ -15,11 +15,11 @@
                 <!-- Name -->
                 <div class="form-field half-width">
                     <mat-form-field [subscriptSizing]="'dynamic'">
-                        <mat-label>Nom complet</mat-label>
+                        <mat-label>Full Name</mat-label>
                         <mat-icon class="icon-size-5" [svgIcon]="'heroicons_solid:user'" matPrefix></mat-icon>
-                        <input formControlName="name" placeholder="Votre nom complet" matInput />
+                        <input formControlName="name" placeholder="Your full name" matInput />
                         <mat-error *ngIf="accountForm.get('user.name')?.hasError('required')">
-                            Le nom est requis
+                            Name is required
                         </mat-error>
                     </mat-form-field>
                 </div>
@@ -27,14 +27,14 @@
                 <!-- Email -->
                 <div class="form-field half-width">
                     <mat-form-field [subscriptSizing]="'dynamic'">
-                        <mat-label>Adresse email</mat-label>
+                        <mat-label>Email Address</mat-label>
                         <mat-icon class="icon-size-5" [svgIcon]="'heroicons_solid:envelope'" matPrefix></mat-icon>
-                        <input formControlName="email" placeholder="votre@email.com" matInput />
+                        <input formControlName="email" placeholder="your@email.com" matInput />
                         <mat-error *ngIf="accountForm.get('user.email')?.hasError('required')">
-                            L'email est requis
+                            Email is required
                         </mat-error>
                         <mat-error *ngIf="accountForm.get('user.email')?.hasError('email')">
-                            Format d'email invalide
+                            Invalid email format
                         </mat-error>
                     </mat-form-field>
                 </div>
@@ -42,11 +42,11 @@
                 <!-- Status -->
                 <div class="form-field half-width">
                     <mat-form-field [subscriptSizing]="'dynamic'">
-                        <mat-label>Statut du compte</mat-label>
+                        <mat-label>Account Status</mat-label>
                         <mat-icon class="icon-size-5" [svgIcon]="'heroicons_solid:check-circle'" matPrefix></mat-icon>
                         <mat-select formControlName="status" disabled>
-                            <mat-option value="Active">Actif</mat-option>
-                            <mat-option value="Inactive">Inactif</mat-option>
+                            <mat-option value="Active">Active</mat-option>
+                            <mat-option value="Inactive">Inactive</mat-option>
                         </mat-select>
                     </mat-form-field>
                 </div>
@@ -54,12 +54,12 @@
                 <!-- Gender -->
                 <div class="form-field half-width">
                     <mat-form-field [subscriptSizing]="'dynamic'">
-                        <mat-label>Genre</mat-label>
+                        <mat-label>Gender</mat-label>
                         <mat-icon class="icon-size-5" [svgIcon]="'heroicons_solid:user-circle'" matPrefix></mat-icon>
                         <mat-select formControlName="gender">
-                            <mat-option value="Male">Homme</mat-option>
-                            <mat-option value="Female">Femme</mat-option>
-                            <mat-option value="Other">Autre</mat-option>
+                            <mat-option value="Male">Male</mat-option>
+                            <mat-option value="Female">Female</mat-option>
+                            <mat-option value="Other">Other</mat-option>
                         </mat-select>
                     </mat-form-field>
                 </div>
@@ -67,7 +67,7 @@
                 <!-- Mobile Number -->
                 <div class="form-field half-width">
                     <mat-form-field [subscriptSizing]="'dynamic'">
-                        <mat-label>Numéro de téléphone</mat-label>
+                        <mat-label>Phone Number</mat-label>
                         <mat-icon class="icon-size-5" [svgIcon]="'heroicons_solid:phone'" matPrefix></mat-icon>
                         <input formControlName="mobile_no" placeholder="+237 6XX XXX XXX" matInput />
                     </mat-form-field>
@@ -76,7 +76,7 @@
                 <!-- Country Code -->
                 <div class="form-field half-width">
                     <mat-form-field [subscriptSizing]="'dynamic'">
-                        <mat-label>Code pays</mat-label>
+                        <mat-label>Country Code</mat-label>
                         <mat-icon class="icon-size-5" [svgIcon]="'heroicons_solid:flag'" matPrefix></mat-icon>
                         <input formControlName="country_code" placeholder="+237" matInput />
                     </mat-form-field>
@@ -85,19 +85,19 @@
                 <!-- User Address -->
                 <div class="form-field full-width">
                     <mat-form-field [subscriptSizing]="'dynamic'">
-                        <mat-label>Adresse</mat-label>
+                        <mat-label>Address</mat-label>
                         <mat-icon class="icon-size-5" [svgIcon]="'heroicons_solid:map-pin'" matPrefix></mat-icon>
-                        <textarea formControlName="user_address" placeholder="Votre adresse complète" matInput rows="2"></textarea>
+                        <textarea formControlName="user_address" placeholder="Your complete address" matInput rows="2"></textarea>
                     </mat-form-field>
                 </div>
 
                 <!-- Avatar Upload -->
                 <div class="form-field full-width">
                     <div class="file-upload">
-                        <label class="file-upload-label">Photo de profil</label>
+                        <label class="file-upload-label">Profile Picture</label>
                         <div class="file-upload-button">
                             <button type="button" mat-raised-button (click)="fileInput.click()">
-                                Choisir une image
+                                Choose an image
                             </button>
                             <input hidden (change)="onFileSelected($event)" #fileInput type="file" accept="image/*">
                             <div class="file-name" *ngIf="selectedFile">{{selectedFile?.name}}</div>
@@ -114,9 +114,9 @@
         <!-- Usager Information -->
         <div class="form-section">
             <div class="section-header">
-                <div class="section-title">Informations personnelles étendues</div>
+                <div class="section-title">Extended Personal Information</div>
                 <div class="section-description">
-                    Informations détaillées sur votre profil personnel et professionnel.
+                    Detailed information about your personal and professional profile.
                 </div>
             </div>
 
@@ -124,7 +124,7 @@
                 <!-- Phone -->
                 <div class="form-field half-width">
                     <mat-form-field [subscriptSizing]="'dynamic'">
-                        <mat-label>Numéro de téléphone</mat-label>
+                        <mat-label>Phone Number</mat-label>
                         <mat-icon class="icon-size-5" [svgIcon]="'heroicons_solid:phone'" matPrefix></mat-icon>
                         <input formControlName="mobile_no" placeholder="+237 6XX XXX XXX" matInput />
                     </mat-form-field>
@@ -133,16 +133,16 @@
                 <!-- Function -->
                 <div class="form-field half-width">
                     <mat-form-field [subscriptSizing]="'dynamic'">
-                        <mat-label>Fonction/Métier</mat-label>
+                        <mat-label>Job Function</mat-label>
                         <mat-icon class="icon-size-5" [svgIcon]="'heroicons_solid:briefcase'" matPrefix></mat-icon>
-                        <input formControlName="function" placeholder="Ex: Manager, Développeur..." matInput />
+                        <input formControlName="function" placeholder="Ex: Manager, Developer..." matInput />
                     </mat-form-field>
                 </div>
 
                 <!-- Education Level -->
                 <div class="form-field half-width">
                     <mat-form-field [subscriptSizing]="'dynamic'">
-                        <mat-label>Niveau d'éducation</mat-label>
+                        <mat-label>Education Level</mat-label>
                         <mat-icon class="icon-size-5" [svgIcon]="'heroicons_solid:academic-cap'" matPrefix></mat-icon>
                         <mat-select formControlName="level_of_education">
                             <mat-option *ngFor="let level of schoolLevel" [value]="level">
@@ -155,12 +155,12 @@
                 <!-- Matrimonial Status -->
                 <div class="form-field half-width">
                     <mat-form-field [subscriptSizing]="'dynamic'">
-                        <mat-label>État matrimonial</mat-label>
+                        <mat-label>Marital Status</mat-label>
                         <mat-icon class="icon-size-5" [svgIcon]="'heroicons_solid:heart'" matPrefix></mat-icon>
                         <mat-select formControlName="matrimonial_status">
-                            <mat-option value="Single">Célibataire</mat-option>
-                            <mat-option value="Married">Marié(e)</mat-option>
-                            <mat-option value="Other">Autre</mat-option>
+                            <mat-option value="Single">Single</mat-option>
+                            <mat-option value="Married">Married</mat-option>
+                            <mat-option value="Other">Other</mat-option>
                         </mat-select>
                     </mat-form-field>
                 </div>
@@ -168,7 +168,7 @@
                 <!-- Birthdate -->
                 <div class="form-field half-width">
                     <mat-form-field [subscriptSizing]="'dynamic'">
-                        <mat-label>Date de naissance</mat-label>
+                        <mat-label>Birth Date</mat-label>
                         <mat-icon class="icon-size-5" [svgIcon]="'heroicons_solid:calendar-days'" matPrefix></mat-icon>
                         <input 
                             formControlName="birthdate" 
@@ -186,12 +186,12 @@
                 <!-- Gender -->
                 <div class="form-field half-width">
                     <mat-form-field [subscriptSizing]="'dynamic'">
-                        <mat-label>Genre</mat-label>
+                        <mat-label>Gender</mat-label>
                         <mat-icon class="icon-size-5" [svgIcon]="'heroicons_solid:user-circle'" matPrefix></mat-icon>
                         <mat-select formControlName="gender">
-                            <mat-option value="Male">Homme</mat-option>
-                            <mat-option value="Female">Femme</mat-option>
-                            <mat-option value="Other">Autre</mat-option>
+                            <mat-option value="Male">Male</mat-option>
+                            <mat-option value="Female">Female</mat-option>
+                            <mat-option value="Other">Other</mat-option>
                         </mat-select>
                     </mat-form-field>
                 </div>
@@ -199,11 +199,11 @@
                 <!-- Location with Autocomplete -->
                 <div class="form-field full-width" formGroupName="location">
                     <mat-form-field [subscriptSizing]="'dynamic'">
-                        <mat-label>Localisation</mat-label>
+                        <mat-label>Location</mat-label>
                         <mat-icon class="icon-size-5" [svgIcon]="'heroicons_solid:globe-alt'" matPrefix></mat-icon>
                         <input 
                             formControlName="name" 
-                            placeholder="Ville, Pays" 
+                            placeholder="City, Country" 
                             matInput 
                             [matAutocomplete]="userLocationAuto"
                             (input)="onUserLocationInput($event)" />
@@ -215,7 +215,7 @@
                                     mat-icon-button 
                                     [disabled]="!isGeolocationSupported || isLocating"
                                     (click)="getCurrentLocation()"
-                                    matTooltip="Utiliser ma position actuelle"
+                                    matTooltip="Use my current location"
                                     class="location-btn">
                                 <mat-icon *ngIf="!isLocating" class="text-blue-600">my_location</mat-icon>
                                 <mat-icon *ngIf="isLocating" class="text-blue-600 animate-spin">refresh</mat-icon>
@@ -225,7 +225,7 @@
                             <button type="button" 
                                     mat-icon-button 
                                     (click)="clearLocation()"
-                                    matTooltip="Effacer la localisation"
+                                    matTooltip="Clear location"
                                     class="location-btn"
                                     *ngIf="hasValidCoordinates()">
                                 <mat-icon class="text-red-600">clear</mat-icon>
@@ -237,7 +237,7 @@
                     <mat-autocomplete #userLocationAuto="matAutocomplete" (optionSelected)="onUserLocationSelected($event)">
                         <mat-option *ngIf="isLoadingUserLocationSuggestions" class="text-center" disabled>
                             <mat-icon class="animate-spin">refresh</mat-icon>
-                            Recherche en cours...
+                            Searching...
                         </mat-option>
                         <mat-option *ngFor="let suggestion of userLocationSuggestions" [value]="suggestion.display_name">
                             <div class="flex flex-col">
@@ -246,7 +246,7 @@
                             </div>
                         </mat-option>
                         <mat-option *ngIf="!isLoadingUserLocationSuggestions && userLocationSuggestions?.length === 0 && userLocationQuery" disabled>
-                            Aucun résultat trouvé
+                            No results found
                         </mat-option>
                     </mat-autocomplete>
                     
@@ -255,7 +255,7 @@
                         <div class="flex items-center space-x-2">
                             <mat-icon class="text-green-600 text-sm">location_on</mat-icon>
                             <span class="text-sm text-green-700">
-                                Coordonnées: {{ getFormattedCoordinates() }}
+                                Coordinates: {{ getFormattedCoordinates() }}
                             </span>
                         </div>
                     </div>
@@ -273,7 +273,7 @@
                         <div class="flex items-center space-x-2">
                             <mat-icon class="text-orange-600 text-sm">info</mat-icon>
                             <span class="text-sm text-orange-700">
-                                La géolocalisation n'est pas supportée par votre navigateur
+                                Geolocation is not supported by your browser
                             </span>
                         </div>
                     </div>
@@ -283,8 +283,8 @@
                         <div class="flex items-start space-x-2">
                             <mat-icon class="text-blue-600 text-sm mt-0.5">info</mat-icon>
                             <div class="text-sm text-blue-700">
-                                <strong>Confidentialité:</strong> Votre localisation est utilisée uniquement pour améliorer votre expérience utilisateur. 
-                                Elle peut être saisie manuellement ou obtenue automatiquement avec votre permission.
+                                <strong>Privacy:</strong> Your location is used only to improve your user experience. 
+                                It can be entered manually or obtained automatically with your permission.
                             </div>
                         </div>
                     </div>
@@ -308,9 +308,9 @@
         <!-- Company Information -->
         <div class="form-section">
             <div class="section-header">
-                <div class="section-title">Informations de l'entreprise</div>
+                <div class="section-title">Company Information</div>
                 <div class="section-description">
-                    Ces informations concernent votre entreprise et son profil.
+                    This information concerns your company and its profile.
                 </div>
             </div>
             
@@ -318,7 +318,7 @@
                 <!-- Company Name -->
                 <div class="form-field half-width">
                     <mat-form-field [subscriptSizing]="'dynamic'">
-                        <mat-label>Nom de l'entreprise</mat-label>
+                        <mat-label>Company Name</mat-label>
                         <mat-icon class="icon-size-5" [svgIcon]="'heroicons_solid:building-office-2'" matPrefix></mat-icon>
                         <input formControlName="name" matInput readonly />
                     </mat-form-field>
@@ -327,21 +327,21 @@
                 <!-- Company Email -->
                 <div class="form-field half-width">
                     <mat-form-field [subscriptSizing]="'dynamic'">
-                        <mat-label>Email de l'entreprise</mat-label>
+                        <mat-label>Company Email</mat-label>
                         <mat-icon class="icon-size-5" [svgIcon]="'heroicons_solid:envelope'" matPrefix></mat-icon>
-                        <input formControlName="email" placeholder="contact@entreprise.com" matInput />
+                        <input formControlName="email" placeholder="contact@company.com" matInput />
                     </mat-form-field>
                 </div>
 
                 <!-- Company Status -->
                 <div class="form-field half-width">
                     <mat-form-field [subscriptSizing]="'dynamic'">
-                        <mat-label>Statut de l'entreprise</mat-label>
+                        <mat-label>Company Status</mat-label>
                         <mat-icon class="icon-size-5" [svgIcon]="'heroicons_solid:check-circle'" matPrefix></mat-icon>
                         <mat-select formControlName="status" disabled>
                             <mat-option value="Active">Active</mat-option>
                             <mat-option value="Inactive">Inactive</mat-option>
-                            <mat-option value="NeedsValidation">En attente de validation</mat-option>
+                            <mat-option value="NeedsValidation">Pending Validation</mat-option>
                         </mat-select>
                     </mat-form-field>
                 </div>
@@ -349,7 +349,7 @@
                 <!-- Phone Number -->
                 <div class="form-field half-width">
                     <mat-form-field [subscriptSizing]="'dynamic'">
-                        <mat-label>Téléphone de l'entreprise</mat-label>
+                        <mat-label>Company Phone</mat-label>
                         <mat-icon class="icon-size-5" [svgIcon]="'heroicons_solid:phone'" matPrefix></mat-icon>
                         <input formControlName="phoneNumber" placeholder="+237 6XX XXX XXX" matInput />
                     </mat-form-field>
@@ -358,20 +358,20 @@
                 <!-- Country -->
                 <div class="form-field half-width">
                     <mat-form-field [subscriptSizing]="'dynamic'">
-                        <mat-label>Pays</mat-label>
+                        <mat-label>Country</mat-label>
                         <mat-icon class="icon-size-5" [svgIcon]="'heroicons_solid:flag'" matPrefix></mat-icon>
-                        <input formControlName="country" placeholder="Cameroun" matInput />
+                        <input formControlName="country" placeholder="Cameroon" matInput />
                     </mat-form-field>
                 </div>
 
                 <!-- Agreements -->
                 <div class="form-field half-width">
                     <mat-form-field [subscriptSizing]="'dynamic'">
-                        <mat-label>Acceptation des conditions</mat-label>
+                        <mat-label>Terms Acceptance</mat-label>
                         <mat-icon class="icon-size-5" [svgIcon]="'heroicons_solid:document-check'" matPrefix></mat-icon>
                         <mat-select formControlName="agreements" disabled>
-                            <mat-option [value]="true">Acceptées</mat-option>
-                            <mat-option [value]="false">Non acceptées</mat-option>
+                            <mat-option [value]="true">Accepted</mat-option>
+                            <mat-option [value]="false">Not Accepted</mat-option>
                         </mat-select>
                     </mat-form-field>
                 </div>
@@ -379,11 +379,11 @@
                 <!-- Address with Autocomplete -->
                 <div class="form-field full-width">
                     <mat-form-field [subscriptSizing]="'dynamic'">
-                        <mat-label>Adresse de l'entreprise</mat-label>
+                        <mat-label>Company Address</mat-label>
                         <mat-icon class="icon-size-5" [svgIcon]="'heroicons_solid:map-pin'" matPrefix></mat-icon>
                         <textarea 
                             formControlName="address" 
-                            placeholder="Adresse complète de l'entreprise" 
+                            placeholder="Complete company address" 
                             matInput 
                             rows="2"
                             [matAutocomplete]="companyAddressAuto"
@@ -394,7 +394,7 @@
                     <mat-autocomplete #companyAddressAuto="matAutocomplete" (optionSelected)="onCompanyAddressSelected($event)">
                         <mat-option *ngIf="isLoadingCompanyAddressSuggestions" class="text-center" disabled>
                             <mat-icon class="animate-spin">refresh</mat-icon>
-                            Recherche en cours...
+                            Searching...
                         </mat-option>
                         <mat-option *ngFor="let suggestion of companyAddressSuggestions" [value]="suggestion.display_name">
                             <div class="flex flex-col">
@@ -403,7 +403,7 @@
                             </div>
                         </mat-option>
                         <mat-option *ngIf="!isLoadingCompanyAddressSuggestions && companyAddressSuggestions?.length === 0 && companyAddressQuery" disabled>
-                            Aucun résultat trouvé
+                            No results found
                         </mat-option>
                     </mat-autocomplete>
                 </div>
@@ -411,19 +411,19 @@
                 <!-- Description -->
                 <div class="form-field full-width">
                     <mat-form-field [subscriptSizing]="'dynamic'">
-                        <mat-label>Description de l'entreprise</mat-label>
+                        <mat-label>Company Description</mat-label>
                         <mat-icon class="icon-size-5" [svgIcon]="'heroicons_solid:document-text'" matPrefix></mat-icon>
-                        <textarea formControlName="description" placeholder="Décrivez votre entreprise et ses activités" matInput rows="3"></textarea>
+                        <textarea formControlName="description" placeholder="Describe your company and its activities" matInput rows="3"></textarea>
                     </mat-form-field>
                 </div>
 
                 <!-- Logo Upload -->
                 <div class="form-field half-width">
                     <div class="file-upload">
-                        <label class="file-upload-label">Logo de l'entreprise</label>
+                        <label class="file-upload-label">Company Logo</label>
                         <div class="file-upload-button">
                             <button type="button" mat-raised-button (click)="logoInput.click()">
-                                Choisir un logo
+                                Choose a logo
                             </button>
                             <input hidden (change)="onLogoSelected($event)" #logoInput type="file" accept="image/*">
                             <div class="file-name" *ngIf="selectedLogo">{{selectedLogo?.name}}</div>
@@ -439,7 +439,7 @@
                         <label class="file-upload-label">Signature</label>
                         <div class="file-upload-button">
                             <button type="button" mat-raised-button (click)="signatureInput.click()">
-                                Choisir une signature
+                                Choose a signature
                             </button>
                             <input hidden (change)="onFileSelectedToSignature($event)" #signatureInput type="file" accept="image/*">
                             <div class="file-name" *ngIf="selectedSignature">{{selectedSignature?.name}}</div>
@@ -454,12 +454,12 @@
         <!-- Actions -->
         <div class="form-actions">
             <button mat-stroked-button type="button" class="cancel-btn">
-                Annuler
+                Cancel
             </button>
             <button mat-flat-button type="submit" class="save-btn" [color]="'primary'" [disabled]="!accountForm.valid || isSaving">
                 <mat-icon class="mr-2" *ngIf="!isSaving">save</mat-icon>
                 <mat-icon class="mr-2 animate-spin" *ngIf="isSaving">refresh</mat-icon>
-                {{ isSaving ? 'Sauvegarde...' : 'Sauvegarder' }}
+                {{ isSaving ? 'Saving...' : 'Save' }}
             </button>
         </div>
     </form>

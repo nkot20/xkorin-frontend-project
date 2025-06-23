@@ -136,8 +136,8 @@
                                 [matMenuTriggerFor]="programMenuResourcesRatio"
                                 [disabled]="isLoadingPrograms">
                             <span class="mr-2 text-sm">
-                                {{ isLoadingPrograms ? 'Chargement...' : 
-                                   (selectedProgramForResourcesRatio?.name || 'Sélectionnez un programme') }}
+                                {{ isLoadingPrograms ? 'Loading...' : 
+                                   (selectedProgramForResourcesRatio?.name || 'Select a program') }}
                             </span>
                             <mat-icon class="text-gray-400">expand_more</mat-icon>
                         </button>
@@ -150,7 +150,7 @@
                                 <span class="text-sm">{{ program.name }}</span>
                             </button>
                             <div *ngIf="programs.length === 0 && !isLoadingPrograms" class="px-4 py-2 text-sm text-gray-500">
-                                Aucun programme disponible
+                                No programs available
                             </div>
                         </mat-menu>
                     </div>
@@ -284,7 +284,7 @@
                                 [disabled]="isLoadingPrograms">
                             <span class="mr-2 text-sm text-gray-600">
                                 {{ isLoadingPrograms ? 'Chargement...' : 
-                                   (selectedProgramForJourney?.name || 'Sélectionnez un programme') }}
+                                   (selectedProgramForJourney?.name || 'Select a program') }}
                             </span>
                             <mat-icon class="text-gray-600 text-sm">expand_more</mat-icon>
                         </button>
@@ -297,7 +297,7 @@
                                 <span class="text-sm">{{ program.name }}</span>
                             </button>
                             <div *ngIf="programs.length === 0 && !isLoadingPrograms" class="px-4 py-2 text-sm text-gray-500">
-                                Aucun programme disponible
+                                No program available
                             </div>
                         </mat-menu>
                     </div>
@@ -442,7 +442,7 @@
                                 [disabled]="isLoadingPrograms">
                             <span class="mr-2 text-sm text-gray-600">
                                 {{ isLoadingPrograms ? 'Chargement...' : 
-                                   (selectedProgramForProgressionTunnel?.name || 'Sélectionnez un programme') }}
+                                   (selectedProgramForProgressionTunnel?.name || 'Select a program') }}
                             </span>
                             <mat-icon class="text-gray-600 text-sm">expand_more</mat-icon>
                         </button>
@@ -455,7 +455,7 @@
                                 <span class="text-sm">{{ program.name }}</span>
                             </button>
                             <div *ngIf="programs.length === 0 && !isLoadingPrograms" class="px-4 py-2 text-sm text-gray-500">
-                                Aucun programme disponible
+                                No program available
                             </div>
                         </mat-menu>
                     </div>
@@ -553,7 +553,7 @@
                                 [disabled]="isLoadingPrograms">
                             <span class="mr-2 text-sm text-gray-600">
                                 {{ isLoadingPrograms ? 'Chargement...' : 
-                                   (selectedProgramForComparison?.name || 'Sélectionnez un programme') }}
+                                   (selectedProgramForComparison?.name || 'Select a program') }}
                             </span>
                             <mat-icon class="text-gray-600 text-sm">expand_more</mat-icon>
                         </button>
@@ -566,7 +566,7 @@
                                 <span class="text-sm">{{ program.name }}</span>
                             </button>
                             <div *ngIf="programs.length === 0 && !isLoadingPrograms" class="px-4 py-2 text-sm text-gray-500">
-                                Aucun programme disponible
+                                No program available
                             </div>
                         </mat-menu>
                     </div>

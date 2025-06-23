@@ -421,7 +421,7 @@ export class SettingsAccountComponent implements OnInit {
                 }
             })
             .catch(error => {
-                console.warn('Impossible de récupérer l\'adresse:', error);
+                
             });
     }
 
@@ -509,7 +509,7 @@ export class SettingsAccountComponent implements OnInit {
             this.selectedSignature = file;
             
             if (!file.type.startsWith('image/')) {
-                console.error("Le fichier sélectionné n'est pas une image.");
+                
                 return;
             }
             
@@ -582,7 +582,7 @@ export class SettingsAccountComponent implements OnInit {
                     this._changeDetectorRef.markForCheck();
                 },
                 error: (error) => {
-                    console.error('Erreur lors de la recherche de localisation:', error);
+                    
                     this.userLocationSuggestions = [];
                     this.isLoadingUserLocationSuggestions = false;
                     this._changeDetectorRef.markForCheck();
@@ -607,7 +607,7 @@ export class SettingsAccountComponent implements OnInit {
             }
 
             this.currentCoordinates = [selectedLocation.lon, selectedLocation.lat];
-            this.toastr.success('Localisation sélectionnée avec succès');
+            this.toastr.success('Location successfully selected');
             this._changeDetectorRef.markForCheck();
         }
     }
@@ -652,7 +652,7 @@ export class SettingsAccountComponent implements OnInit {
                     this._changeDetectorRef.markForCheck();
                 },
                 error: (error) => {
-                    console.error('Erreur lors de la recherche d\'adresse d\'entreprise:', error);
+                    
                     this.companyAddressSuggestions = [];
                     this.isLoadingCompanyAddressSuggestions = false;
                     this._changeDetectorRef.markForCheck();
@@ -669,7 +669,7 @@ export class SettingsAccountComponent implements OnInit {
         );
 
         if (selectedAddress) {
-            this.toastr.success('Adresse d\'entreprise sélectionnée avec succès');
+            this.toastr.success('Company address successfully selected');
             this._changeDetectorRef.markForCheck();
         }
     }

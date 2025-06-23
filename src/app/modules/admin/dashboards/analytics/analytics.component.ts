@@ -309,7 +309,6 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
                     this.cdr.detectChanges();
                 },
                 error: (error) => {
-                    console.error('Erreur lors du chargement des programmes:', error);
                     this.isLoadingPrograms = false;
                     this.cdr.detectChanges();
                 }
@@ -323,7 +322,6 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
         this.selectedProgramForResourcesRatio = program;
         this.selectedProgramIdForResourcesRatio = program._id;
         // You can add logic here to refresh data specific to this section
-        console.log('Programme sélectionné pour Resources to Needs Ratio:', program.name, program._id);
     }
 
     /**
@@ -333,7 +331,6 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
         this.selectedProgramForJourney = program;
         this.selectedProgramIdForJourney = program._id;
         // You can add logic here to refresh data specific to this section
-        console.log('Programme sélectionné pour Program Journey:', program.name, program._id);
     }
 
     /**
@@ -343,7 +340,6 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
         this.selectedProgramForProgressionTunnel = program;
         this.selectedProgramIdForProgressionTunnel = program._id;
         // You can add logic here to refresh data specific to this section
-        console.log('Programme sélectionné pour Progression Tunnel:', program.name, program._id);
     }
 
     /**
@@ -353,7 +349,6 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
         this.selectedProgramForComparison = program;
         this.selectedProgramIdForComparison = program._id;
         // You can add logic here to refresh data specific to this section
-        console.log('Programme sélectionné pour Comparison:', program.name, program._id);
     }
 
     /**
@@ -381,16 +376,13 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
                     };
                     this.isLoadingLocation = false;
                     this.cdr.detectChanges();
-                    console.log('Position actuelle:', this.currentUserLocation);
                 },
                 (error) => {
-                    console.error('Erreur lors de la récupération de la position:', error);
                     this.isLoadingLocation = false;
                     this.cdr.detectChanges();
                 }
             );
         } else {
-            console.error('La géolocalisation n\'est pas supportée par ce navigateur.');
         }
     }
 
@@ -417,7 +409,6 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
         });
         
         this.availableLocations = Array.from(locationMap.values());
-        console.log('Localisations disponibles:', this.availableLocations);
     }
 
     /**
@@ -427,7 +418,6 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
         this.selectedLocation = location;
         this.isLocationFilterActive = true;
         this.filterProgramsByLocation();
-        console.log('Localisation sélectionnée:', location);
     }
 
     /**
@@ -464,7 +454,6 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
             return programWithLocation.location.name === this.selectedLocation?.name;
         });
 
-        console.log('Programmes filtrés par localisation:', this.filteredProgramsByLocation);
     }
 
     /**
@@ -500,7 +489,6 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
         this.selectedLocation = null;
         this.isLocationFilterActive = false;
         this.filteredProgramsByLocation = [...this.programs];
-        console.log('Filtre de localisation supprimé');
     }
 
     /**
