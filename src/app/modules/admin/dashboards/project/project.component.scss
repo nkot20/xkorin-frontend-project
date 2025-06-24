@@ -199,6 +199,44 @@ div.bg-green-100.rounded-lg {
   transition: transform 0.2s;
 }
 
+/* Evolution indicator styling for time-based value visibility */
+.evolution-indicator {
+  min-width: 55px;
+  min-height: 29px;
+  padding: 0.125rem 0.25rem;
+  background: #D6E4DA !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  transition: all 0.2s ease;
+  z-index: 10;
+  border: 2px solid #ffffff;
+  
+  &:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  }
+  
+  span {
+    font-weight: 600;
+    font-size: 0.75rem;
+  }
+  
+  .mat-icon {
+    font-size: 12px;
+    width: 12px;
+    height: 12px;
+    line-height: 12px;
+  }
+}
+
+/* Ensure parent containers allow overflow for evolution indicators */
+div.bg-green-100.rounded-lg {
+  background-color: #d1fae5;
+  border-radius: 0.5rem;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  transition: transform 0.2s;
+  overflow: visible;
+}
+
 /* Vertical separator border */
 .border-b.border-gray-100 {
   border-color: #f3f4f6;
