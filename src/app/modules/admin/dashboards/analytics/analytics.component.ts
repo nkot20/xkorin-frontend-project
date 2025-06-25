@@ -1024,7 +1024,7 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
                     this.cdr.detectChanges();
                 },
                 error: (error) => {
-                    console.error('Erreur lors du chargement des ratios de ressources:', error);
+                    
                     this.isLoadingProgramResourceRatios = false;
                     this.cdr.detectChanges();
                 }
