@@ -1196,7 +1196,7 @@ export class ProjectComponent implements OnInit, AfterViewInit, OnDestroy {
    * Navigate to programs view
    */
   viewAllPrograms(): void {
-    this._router.navigate(['/programs']);
+    this._router.navigate(['/program/list']);
   }
 
   /**
