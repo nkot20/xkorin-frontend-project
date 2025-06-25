@@ -128,7 +128,9 @@
                         <div class="flex items-center justify-center bg-indigo-50 h-9 w-9 rounded-lg mr-3">
                             <mat-icon class="text-indigo-600">view_in_ar</mat-icon>
                         </div>
-                        <div class="text-lg font-medium text-gray-800">Resources-to-Needs Ratio - Entrepreneurship vs Xkorin Global</div>
+                        <div class="text-lg font-medium text-gray-800">Resources-to-Needs Ratio - 
+                            {{ isLoadingPrograms ? 'Loading...' : 
+                               (selectedProgramForResourcesRatio?.name || 'Select a program') }} vs Xkorin Global</div>
                     </div>
                     <div>
                         <button mat-button 
@@ -164,7 +166,8 @@
                         <div class="flex justify-end items-center space-x-6 mb-2">
                             <div class="flex items-center">
                                 <div class="w-4 h-4 bg-indigo-600 rounded mr-2"></div>
-                                <span class="text-xs text-gray-600">Entrepreneurship program</span>
+                                <span class="text-xs text-gray-600">{{ isLoadingPrograms ? 'Loading...' : 
+                               (selectedProgramForResourcesRatio?.name || 'Select a program') }}</span>
                             </div>
                             <div class="flex items-center">
                                 <div class="w-4 h-4 bg-green-500 rounded mr-2"></div>
@@ -172,37 +175,20 @@
                             </div>
                         </div>
                         
-                        <!-- Y-axis Labels and Chart -->
-                        <div class="flex">
-                            <div class="y-axis-labels flex flex-col justify-between pr-2 w-12">
-                                <div class="text-xs text-gray-500 text-right">100</div>
-                                <div class="text-xs text-gray-500 text-right">90</div>
-                                <div class="text-xs text-gray-500 text-right">80</div>
-                                <div class="text-xs text-gray-500 text-right">70</div>
-                                <div class="text-xs text-gray-500 text-right">60</div>
-                                <div class="text-xs text-gray-500 text-right">50</div>
-                                <div class="text-xs text-gray-500 text-right">40</div>
-                                <div class="text-xs text-gray-500 text-right">30</div>
-                                <div class="text-xs text-gray-500 text-right">20</div>
-                                <div class="text-xs text-gray-500 text-right">10</div>
-                                <div class="text-xs text-gray-500 text-right">0</div>
-                            </div>
-                            
-                            <!-- Chart -->
-                            <div class="flex-1">
-                                <div class="chart-container h-80">
-                                    <apx-chart
-                                        [series]="resourcesRatioSeries"
-                                        [chart]="resourcesRatioOptions.chart"
-                                        [xaxis]="resourcesRatioOptions.xaxis"
-                                        [yaxis]="resourcesRatioOptions.yaxis"
-                                        [stroke]="resourcesRatioOptions.stroke"
-                                        [colors]="resourcesRatioOptions.colors"
-                                        [grid]="resourcesRatioOptions.grid"
-                                        [dataLabels]="resourcesRatioOptions.dataLabels">
-                                    </apx-chart>
-                                </div>
-                            </div>
+                        <!-- Chart -->
+                        <div class="chart-container h-80">
+                            <apx-chart
+                                [series]="resourcesRatioSeries"
+                                [chart]="resourcesRatioOptions.chart"
+                                [xaxis]="resourcesRatioOptions.xaxis"
+                                [yaxis]="resourcesRatioOptions.yaxis"
+                                [stroke]="resourcesRatioOptions.stroke"
+                                [colors]="resourcesRatioOptions.colors"
+                                [grid]="resourcesRatioOptions.grid"
+                                [dataLabels]="resourcesRatioOptions.dataLabels"
+                                [tooltip]="resourcesRatioOptions.tooltip"
+                                [markers]="resourcesRatioOptions.markers">
+                            </apx-chart>
                         </div>
                     </div>
                     
@@ -215,40 +201,61 @@
                             <!-- Ratio 1 -->
                                 <div class="mb-8 md:mb-0 md:w-1/2 bg-white rounded-[20px] p-4">
                                 <div class="text-sm text-gray-500 mb-3 text-center">Allocated Resources / Estimated<br>Needs Ratio</div>
-                                <div class="text-4xl font-semibold text-gray-900 mb-4 text-center">0.40 <span class="text-base font-normal text-gray-500">(40.0%)</span></div>
+                                <div class="text-4xl font-semibold text-gray-900 mb-4 text-center">
+                                    {{ resourcesRatio | number:'1.2-2' }} 
+                                    <span class="text-base font-normal text-gray-500">({{ resourcesRatioPercentage }})</span>
+                                </div>
                                 
                                 <div class="w-full max-w-xs relative h-2 mb-2 mx-auto">
                                     <div class="w-full h-full bg-indigo-50 rounded-full"></div>
-                                    <div class="absolute top-0 left-0 h-full bg-indigo-600 rounded-full w-[40%]"></div>
+                                    <div class="absolute top-0 left-0 h-full bg-indigo-600 rounded-full" 
+                                         [style.width.%]="resourcesRatio * 100"></div>
                                 </div>
                                 
                                 <div class="w-full max-w-xs flex justify-between text-xs text-gray-500 mt-1 mx-auto">
-                                    <span>Sous-financement</span>
-                                    <span>75 000 / 95 000</span>
+                                    <span>{{ resourcesRatio < 0.75 ? 'Sous-financement' : 'Financement adéquat' }}</span>
+                                    <span>{{ allocatedResources | number }} / {{ estimatedNeeds | number }}</span>
                                 </div>
                             </div>
                             
                             <!-- Ratio 2 -->
                                 <div class="mb-8 md:mb-0 md:w-1/2 bg-white rounded-[20px] p-4">
                                 <div class="text-sm text-gray-500 mb-3 text-center">Allocated Resources Ratio / Audited<br>Resources</div>
-                                <div class="text-4xl font-semibold text-gray-900 mb-4 text-center">0.40 <span class="text-base font-normal text-gray-500">(40.0%)</span></div>
+                                <div class="text-4xl font-semibold text-gray-900 mb-4 text-center">
+                                    {{ allocatedToAuditedRatio | number:'1.2-2' }} 
+                                    <span class="text-base font-normal text-gray-500">({{ allocatedToAuditedRatioPercentage }})</span>
+                                </div>
                                 
                                 <div class="w-full max-w-xs relative h-2 mb-2 mx-auto">
                                     <div class="w-full h-full bg-indigo-50 rounded-full"></div>
-                                    <div class="absolute top-0 left-0 h-full bg-indigo-600 rounded-full w-[40%]"></div>
+                                    <div class="absolute top-0 left-0 h-full bg-indigo-600 rounded-full" 
+                                         [style.width.%]="allocatedToAuditedRatio * 100"></div>
                                 </div>
                                 
                                 <div class="w-full max-w-xs flex justify-between text-xs text-gray-500 mt-1 mx-auto">
                                     <span>Audit</span>
-                                    <span>75 000 / 95 000</span>
+                                    <span>{{ allocatedResources | number }} / {{ auditedResources | number }}</span>
                                     </div>
                                 </div>
                             </div>
                             
                             <!-- Analysis Box -->
                             <div class="flex flex-col items-center justify-center p-4 bg-indigo-50 rounded-lg mt-6">
-                                <div class="text-indigo-700 font-semibold mb-2 text-center">Analysis</div>
-                                <p class="text-sm text-indigo-700 text-center">For the Entrepreneurship program, the allocated resources cover 79.0% of the estimated needs, which is below the overall average.</p>
+                                <div class="text-indigo-700 font-semibold mb-2 text-center">Analyze</div>
+                                <p class="text-sm text-indigo-700 text-center" *ngIf="selectedProgramForResourcesRatio && programResourceRatios">
+                                    For the program {{ selectedProgramForResourcesRatio.name }}, the allocated resources cover 
+                                    {{ resourceCoverage | number:'1.1-1' }}% of the estimated needs
+                                    <span *ngIf="resourceCoverage < 75">, what is below average.</span>
+                                    <span *ngIf="resourceCoverage >= 75 && resourceCoverage < 90">, what is average.</span>
+                                    <span *ngIf="resourceCoverage >= 90">, what is above average.</span>
+                                </p>
+                                <p class="text-sm text-indigo-700 text-center" *ngIf="!selectedProgramForResourcesRatio">
+                                    Select a program to see the resource ratio analysis.
+                                </p>
+                                <div class="flex items-center justify-center mt-2" *ngIf="isLoadingProgramResourceRatios">
+                                    <div class="animate-spin rounded-full h-4 w-4 border-b-2 border-indigo-600"></div>
+                                    <span class="ml-2 text-sm text-indigo-700">Loading...</span>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -256,7 +263,8 @@
                 
                 <!-- Caption at the bottom of entire section -->
                 <div class="text-xs text-center text-gray-500 mt-4">
-                    This Chart Compares The Evolution Of The Resources-To-Needs Ratio For The Entrepreneurship Program With The Overall Average Ratio Across All Xkorin Programs.
+                    This Chart Compares The Evolution Of The Resources-To-Needs Ratio For The {{ isLoadingPrograms ? 'Loading...' : 
+                               (selectedProgramForResourcesRatio?.name || 'Select a program') }} With The Overall Average Ratio Across All Xkorin Programs.
                 </div>
             </div>
         </div>
@@ -598,7 +606,8 @@
                 </apx-chart>
                 
                 <div class="text-sm text-center text-gray-700 mt-5">
-                    Monthly trends in registrations and selections for the Entrepreneurship program.
+                    Monthly trends in registrations and selections for the {{ isLoadingPrograms ? 'Loading...' : 
+                    (selectedProgramForComparison?.name || 'Select a program') }} program.
                 </div>
             </div>
         </div>
