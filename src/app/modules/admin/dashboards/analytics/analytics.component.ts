@@ -27,6 +27,7 @@ import {TranslocoModule} from "@ngneat/transloco";
 import {MatSelectModule} from "@angular/material/select";
 import { ProgramService } from 'app/core/program/program.service';
 import { Program } from 'app/core/program/program.types';
+import { ResourceInstitutionService } from 'app/core/resource-institution/resource-institution.service';
 
 // Location interface for geolocation
 interface LocationData {
@@ -136,12 +137,20 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
     currentProgramId: string = '';
     
     // Resources to Needs Ratio
-    resourcesRatio: number = 0.40;
-    resourcesRatioPercentage: string = '40.0%';
-    allocatedResources: number = 75000;
-    estimatedNeeds: number = 95000;
-    auditedResources: number = 95000;
-    resourceCoverage: number = 79.0; 
+    resourcesRatio: number = 0;
+    resourcesRatioPercentage: string = '0%';
+    allocatedResources: number = 0;
+    estimatedNeeds: number = 0;
+    auditedResources: number = 0;
+    resourceCoverage: number = 0;
+    
+    // Allocated to Audited Ratio
+    allocatedToAuditedRatio: number = 0;
+    allocatedToAuditedRatioPercentage: string = '0%';
+    
+    // Program resource ratios data
+    programResourceRatios: any = null;
+    isLoadingProgramResourceRatios = false; 
     chartYAxisTicks: number[] = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
     
     // Program Journey data
@@ -192,6 +201,7 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
         private _imprintService: ImprintService,
         private _participantService: ParticipantService,
         private _programService: ProgramService,
+        private _resourceInstitutionService: ResourceInstitutionService,
         private cdr: ChangeDetectorRef
     ) {}
 
@@ -321,7 +331,7 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
     onProgramSelectionForResourcesRatio(program: Program): void {
         this.selectedProgramForResourcesRatio = program;
         this.selectedProgramIdForResourcesRatio = program._id;
-        // You can add logic here to refresh data specific to this section
+        this.loadProgramResourceRatios(program._id);
     }
 
     /**
@@ -995,6 +1005,61 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
             });
     }
 
+    /**
+     * Load program resource ratios
+     */
+    loadProgramResourceRatios(programId: string): void {
+        if (!programId) return;
+        
+        this.isLoadingProgramResourceRatios = true;
+        this._resourceInstitutionService.getProgramResourceRatios(programId)
+            .pipe(takeUntil(this._unsubscribeAll))
+            .subscribe({
+                next: (response) => {
+                    if (response.success && response.data) {
+                        this.programResourceRatios = response.data;
+                        this.updateResourceRatiosDisplay();
+                    }
+                    this.isLoadingProgramResourceRatios = false;
+                    this.cdr.detectChanges();
+                },
+                error: (error) => {
+                    console.error('Erreur lors du chargement des ratios de ressources:', error);
+                    this.isLoadingProgramResourceRatios = false;
+                    this.cdr.detectChanges();
+                }
+            });
+    }
+
+    /**
+     * Update resource ratios display values
+     */
+    updateResourceRatiosDisplay(): void {
+        if (!this.programResourceRatios) return;
+
+        const data = this.programResourceRatios;
+        
+        // Update first ratio: Allocated Resources / Estimated Needs Ratio
+        this.resourcesRatio = data.allowedToEstimatedRatio || 0;
+        this.resourcesRatioPercentage = ((this.resourcesRatio * 100) || 0).toFixed(1) + '%';
+        
+        // Update second ratio: Allocated Resources / Audited Resources Ratio
+        this.allocatedToAuditedRatio = data.allowedToAuditedRatio || 0;
+        this.allocatedToAuditedRatioPercentage = ((this.allocatedToAuditedRatio * 100) || 0).toFixed(1) + '%';
+        
+        // Update totals
+        this.allocatedResources = data.totalAllowed || 0;
+        this.estimatedNeeds = data.totalEstimated || 0;
+        this.auditedResources = data.totalAudited || 0;
+        
+        // Calculate coverage percentage for analysis
+        if (this.estimatedNeeds > 0) {
+            this.resourceCoverage = ((this.allocatedResources / this.estimatedNeeds) * 100);
+        } else {
+            this.resourceCoverage = 0;
+        }
+    }
+
     initStaticData(): void { }
     
     
@@ -1130,7 +1195,7 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
         this.resourcesRatioOptions = {
             chart: {
                 type: 'line',
-                height: 300,
+                height: 320,
                 fontFamily: 'inherit',
                 toolbar: {
                     show: false
@@ -1143,13 +1208,14 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
             },
             grid: {
                 show: true,
-                borderColor: '#f1f5f9',
-                strokeDashArray: 1,
+                borderColor: '#e2e8f0',
+                strokeDashArray: 0,
+                position: 'back',
                 padding: {
-                    top: 0,
-                    right: 0,
-                    bottom: 0,
-                    left: 0
+                    top: 20,
+                    right: 20,
+                    bottom: 10,
+                    left: 10
                 },
                 xaxis: {
                     lines: {
@@ -1163,26 +1229,57 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
                 }
             },
             xaxis: {
+                type: 'category',
                 categories: ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'],
+                position: 'bottom',
                 axisBorder: {
-                    show: false
+                    show: true,
+                    color: '#374151'
                 },
                 axisTicks: {
+                    show: true,
+                    color: '#374151'
+                },
+                crosshairs: {
                     show: false
                 },
                 labels: {
+                    show: true,
                     style: {
                         fontSize: '11px',
                         fontWeight: 400,
                         colors: '#64748b'
-                    }
+                    },
+                    offsetY: 5
                 }
             },
             yaxis: {
-                show: false, // Hide default y-axis since we're using our own
+                show: true,
                 min: 0,
                 max: 100,
-                tickAmount: 10
+                tickAmount: 10,
+                forceNiceScale: true,
+                axisBorder: {
+                    show: true,
+                    color: '#374151'
+                },
+                axisTicks: {
+                    show: true,
+                    color: '#374151'
+                },
+                crosshairs: {
+                    show: false
+                },
+                labels: {
+                    show: true,
+                    style: {
+                        fontSize: '11px',
+                        fontWeight: 400,
+                        colors: '#64748b'
+                    },
+                    offsetX: -5,
+                    formatter: (value) => { return value.toFixed(0); }
+                }
             },
             stroke: {
                 curve: 'smooth',
@@ -1209,7 +1306,8 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
                 y: {
                     formatter: (value) => { return value.toFixed(1) + '%'; }
                 }
-            }
+            },
+
         };
     }
     
