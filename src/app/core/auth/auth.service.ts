@@ -233,6 +233,7 @@ export class AuthService {
         localStorage.removeItem('accessToken');
         localStorage.removeItem('institutionId');
         localStorage.removeItem('usagerId');
+        localStorage.removeItem('userId');
         localStorage.removeItem('juryId');
         localStorage.removeItem('user');
         localStorage.removeItem('%institution%');

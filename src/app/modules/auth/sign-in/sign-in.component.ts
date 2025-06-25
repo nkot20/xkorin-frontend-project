@@ -124,7 +124,9 @@ export class AuthSignInComponent implements OnInit {
                     message: this.successMessage,
                 };
 
-                if (roleArray.includes(4)) {
+                if (roleArray.includes(3)) {
+                    this._router.navigate(['/dashboards/sme']);
+                } else if (roleArray.includes(4)) {
                     this._router.navigate(['/dashboards/sme']);
                 } else if (roleArray.includes(5)) {
                     this._router.navigate(['/dashboards/institution']);
@@ -142,6 +144,33 @@ export class AuthSignInComponent implements OnInit {
                 this.alert = {
                     type: 'error',
                     message: error.message || 'An error occurred',
+                };
+
+                // Enhanced error handling to capture different error formats
+                let errorMessage = 'An error occurred';
+
+                if (error.error && error.error.message) {
+                    // Case: error wrapped in HttpErrorResponse
+                    errorMessage = error.error.message;
+                } else if (error.message) {
+                    // Case: direct error message
+                    errorMessage = error.message;
+                } else if (typeof error === 'string') {
+                    // Case: error is a string
+                    errorMessage = error;
+                } else if (error.error && typeof error.error === 'string') {
+                    // Case: error.error is a string
+                    try {
+                        const parsedError = JSON.parse(error.error);
+                        errorMessage = parsedError.message || errorMessage;
+                    } catch (e) {
+                        errorMessage = error.error;
+                    }
+                }
+
+                this.alert = {
+                    type: 'error',
+                    message: errorMessage,
                 };
                 this.showAlert = true;
             },

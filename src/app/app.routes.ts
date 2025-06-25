@@ -170,7 +170,7 @@ export const appRoutes: Route[] = [
         component: LayoutComponent,
         // SME role
         data: {
-            roles: [UserRoles.COMPANY_EMPLOYEE],
+            roles: [UserRoles.COMPANY_EMPLOYEE, UserRoles.COMPANY_ADMIN],
         },
         resolve: {
             initialData: initialDataResolver,
@@ -427,6 +427,13 @@ export const appRoutes: Route[] = [
                         loadChildren: () =>
                             import(
                                 'app/modules/JURY/jury-home/jury-home.routes'
+                            ),
+                    },
+                    {
+                        path: 'criteria',
+                        loadChildren: () =>
+                            import(
+                                'app/modules/JURY/evaluation-critera/evaluation-criteria.routes'
                             ),
                     },
                 ],
