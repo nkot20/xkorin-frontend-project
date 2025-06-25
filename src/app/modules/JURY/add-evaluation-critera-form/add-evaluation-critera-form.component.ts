@@ -16,6 +16,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatRadioModule } from '@angular/material/radio';
 import { MatSelectModule } from '@angular/material/select';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { AssessmentCriteriaService } from 'app/core/assessment-criteria/assessment-criteria.service';
 import { OptionService } from 'app/core/option/option.service';
 import { Option } from 'app/core/option/option.types';
@@ -55,7 +56,9 @@ export class AddCriterieEvaluationFormComponent implements OnInit {
         private dialogRef: MatDialogRef<AddCriterieEvaluationFormComponent>,
         @Inject(MAT_DIALOG_DATA) public data: { programId: string },
         private optionService: OptionService,
-        private criteriaService: AssessmentCriteriaService
+        private criteriaService: AssessmentCriteriaService,
+
+        private snackBar: MatSnackBar
     ) {
         // Initialize form with validation
         this.criteriaForm = this.fb.group({
@@ -118,6 +121,15 @@ export class AddCriterieEvaluationFormComponent implements OnInit {
                 next: (response) => {
                     if (response.success) {
                         this.dialogRef.close(response.data?.criteria);
+                        //  Show success message if criteria was created successfully
+
+                        this.snackBar.open(
+                            'Criteria created successfuly!',
+                            'Close',
+                            {
+                                duration: 3000,
+                            }
+                        );
                     }
                 },
                 error: (error) => {

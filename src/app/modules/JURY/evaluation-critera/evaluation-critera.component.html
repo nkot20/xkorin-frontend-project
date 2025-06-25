@@ -1,7 +1,7 @@
 <div class="min-h-screen bg-gray-50">
     <!-- Main Content -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <!-- Page Title and Actions -->
+        <!-- Title and Actions -->
         <div class="flex items-center justify-between mb-4">
             <div>
                 <h2 class="text-lg text-gray-600 mb-2">
@@ -71,7 +71,10 @@
                     class="border rounded-lg bg-white"
                     [ngClass]="{
                         'border-orange-500': isEditing(criterion._id),
-                        'border-gray-200': !isEditing(criterion._id)
+                        'border-red-500': getCriteriaError(criterion._id),
+                        'border-gray-200':
+                            !isEditing(criterion._id) &&
+                            !getCriteriaError(criterion._id)
                     }"
                 >
                     <!-- Criteria Header -->
@@ -84,9 +87,12 @@
                                 'bg-orange-100 text-orange-800': isEditing(
                                     criterion._id
                                 ),
-                                'bg-blue-100 text-blue-800': !isEditing(
+                                'bg-red-100 text-red-800': getCriteriaError(
                                     criterion._id
-                                )
+                                ),
+                                'bg-blue-100 text-blue-800':
+                                    !isEditing(criterion._id) &&
+                                    !getCriteriaError(criterion._id)
                             }"
                         >
                             Criteria {{ i + 1 }}
@@ -132,7 +138,7 @@
                             </button>
                             <button
                                 mat-raised-button
-                                (click)="saveCriteria(criterion._id)"
+                                (click)="saveEdit()"
                                 class="bg-green-600 hover:bg-green-700 text-white font-medium flex items-center space-x-1 px-4 py-1 text-sm"
                                 [disabled]="
                                     updating || editCriteriaForm.invalid
@@ -146,6 +152,31 @@
                                 <span>{{
                                     updating ? "Saving..." : "Save"
                                 }}</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Error Message for Individual Criteria -->
+                    <div
+                        *ngIf="getCriteriaError(criterion._id)"
+                        class="px-4 py-2 bg-red-50 border-b border-red-200"
+                    >
+                        <div class="flex items-center space-x-2">
+                            <mat-icon class="text-red-500 text-sm"
+                                >error</mat-icon
+                            >
+                            <p class="text-red-600 text-sm font-medium">
+                                {{ getCriteriaError(criterion._id) }}
+                            </p>
+                            <button
+                                mat-icon-button
+                                (click)="clearCriteriaError(criterion._id)"
+                                class="text-red-500 hover:text-red-700"
+                                style="width: 20px; height: 20px"
+                            >
+                                <mat-icon style="font-size: 16px"
+                                    >close</mat-icon
+                                >
                             </button>
                         </div>
                     </div>

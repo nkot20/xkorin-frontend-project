@@ -170,7 +170,7 @@ export const appRoutes: Route[] = [
         component: LayoutComponent,
         // SME role
         data: {
-            roles: [UserRoles.COMPANY_EMPLOYEE],
+            roles: [UserRoles.COMPANY_EMPLOYEE, UserRoles.COMPANY_ADMIN],
         },
         resolve: {
             initialData: initialDataResolver,

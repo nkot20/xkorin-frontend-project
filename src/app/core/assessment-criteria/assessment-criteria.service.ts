@@ -185,13 +185,9 @@ export class AssessmentCriteriaService {
      * @param programId - The ID of the program
      * @param criteriaToDelete - Array of criteria to delete, each with optionId and description
      */
-    deleteCriteria(
-        programId: string,
-        criteriaToDelete: { optionId: string; description: string }[]
-    ): Observable<any> {
-        return this.http.post(
-            `${environment.api}jury/programs/${programId}/criteria-assessment/bulk`,
-            criteriaToDelete
+    deleteCriteria(criteriaId: string): Observable<any> {
+        return this.http.delete(
+            `${environment.api}jury/criteria-assessment/${criteriaId}`
         );
     }
 

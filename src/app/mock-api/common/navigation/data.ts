@@ -3,6 +3,48 @@ import { FuseNavigationItem } from '@fuse/components/navigation';
 import { UserRoles } from '../../../core/role/role.types';
 
 export const defaultNavigation: FuseNavigationItem[] = [
+    /***************** SME: COMPANY_ADMIN, role : 3 **************/
+
+    // SME's Dasboard
+    {
+        id: 'dashboard',
+        title: 'Dashboard',
+        type: 'basic',
+        icon: 'heroicons_outline:clipboard-document-check',
+        link: '/dashboards/sme',
+        classes: {
+            wrapper: 'text-white hover:bg-white/10 nav-item-active:bg-white ',
+        },
+        role: UserRoles.COMPANY_ADMIN,
+    },
+
+    // SME's program list
+    {
+        id: 'program',
+        title: 'Programs',
+        type: 'basic',
+        icon: 'heroicons_outline:document',
+        link: '/program/list',
+        classes: {
+            wrapper: 'text-white hover:bg-white/10 nav-item-active:bg-white ',
+        },
+        role: UserRoles.COMPANY_ADMIN,
+    },
+
+    // SME's project
+    {
+        id: 'project',
+        title: "My project's ICI",
+        type: 'basic',
+        icon: 'heroicons_outline:briefcase',
+        link: '/project/list',
+        classes: {
+            wrapper: 'text-white hover:bg-white/10 nav-item-active:bg-white ',
+        },
+        role: UserRoles.COMPANY_ADMIN,
+        featureFlag: 'PROJECT_LIST',
+    },
+
     /***************** SME: COMPANY_EMPLOYEE, role : 4 **************/
 
     // SME's Dasboard

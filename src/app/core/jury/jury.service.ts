@@ -98,9 +98,103 @@ export class JuryService {
      */
 
     acceptInvitation(token: string): Observable<any> {
-        return this._httpClient.get(
-            `${this.apiUrl}jury/invitation/${token}/accept`,
-            {}
-        );
+        return this._httpClient
+            .post(`${this.apiUrl}jury/invitation/${token}/accept`, {})
+            .pipe(
+                switchMap((response: any) => {
+                    // Store enriched user in local storage
+
+                    localStorage.setItem(
+                        'programJury',
+                        JSON.stringify(response.data.program)
+                    );
+                    localStorage.setItem('roleJury', response.data.roles);
+
+                    // Return the full response
+                    return of(response);
+                })
+            );
+    }
+    // ***************************************************************************
+
+    /**
+     * Get jury members by program ID
+     * @param programId - The ID of the program
+     * @returns Observable<JuryMembersResponse>
+     */
+    getJuryMembersByProgramId(
+        programId: string
+    ): Observable<JuryMembersResponse> {
+        return this._httpClient
+            .get<JuryMembersResponse>(
+                environment.api +
+                    this.pathJury +
+                    '/programs/' +
+                    programId +
+                    '/jury'
+            )
+            .pipe(tap((response: JuryMembersResponse) => {}));
+    }
+
+    /**
+     * Create jury member for a program
+     * @param programId - The ID of the program
+     * @param juryMember - The jury member data
+     * @returns Observable<any>
+     */
+    createJuryMember(programId: string, juryMember: any): Observable<any> {
+        return this._httpClient
+            .post<any>(
+                environment.api +
+                    this.pathJury +
+                    '/programs/' +
+                    programId +
+                    '/jury',
+                juryMember
+            )
+            .pipe(tap((response: any) => {}));
+    }
+
+    /**
+     * Get jury by program ID (legacy method - kept for compatibility)
+     * @param programId - The ID of the program
+     * @returns Observable<Jury[]>
+     */
+    getJuryByProgramId(programId: string): Observable<Jury[]> {
+        return this._httpClient
+            .get<Jury[]>(
+                environment.api +
+                    this.pathJury +
+                    '/program/' +
+                    programId +
+                    '/jury'
+            )
+            .pipe(
+                tap((response: any) => {
+                    this._jurys.next(response);
+                })
+            );
+    }
+
+    /**
+     * Create jury by program ID (legacy method - kept for compatibility)
+     * @param programId - The ID of the program
+     * @returns Observable<Jury[]>
+     */
+    createJuryByProgramId(programId: string): Observable<Jury[]> {
+        return this._httpClient
+            .post<Jury[]>(
+                environment.api +
+                    this.pathJury +
+                    '/program/' +
+                    programId +
+                    '/jury',
+                {}
+            )
+            .pipe(
+                tap((response: any) => {
+                    this._jurys.next(response);
+                })
+            );
     }
 }
