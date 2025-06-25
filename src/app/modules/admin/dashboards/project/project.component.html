@@ -22,9 +22,9 @@
                     </h2>
                 </div>
 
-                <div class="grid grid-cols-2 gap-4">
+                <div class="grid grid-cols-2 gap-4 relative">
                     <!-- Me section -->
-                    <div class="flex flex-col">
+                    <div class="flex flex-col pr-6 border-r vertical-separator">
                         <div class="flex items-center mb-2">
                             <mat-icon class="text-gray-500 text-sm mr-1">person</mat-icon>
                             <span class="text-sm text-gray-500">
@@ -81,7 +81,7 @@
                     </div>
                     
                     <!-- Community section -->
-                    <div class="flex flex-col">
+                    <div class="flex flex-col pl-6">
                         <div class="flex items-center mb-2">
                             <mat-icon class="text-gray-500 text-sm mr-1">people</mat-icon>
                             <span class="text-sm text-gray-500">
@@ -232,7 +232,7 @@
                 <!-- Horizontal layout for Me and Community sections -->
                 <div *ngIf="!iciError" class="flex">
                     <!-- Left section - Me -->
-                    <div class="flex-1 pr-6 border-r border-gray-100">
+                    <div class="flex-1 pr-6 border-r vertical-separator">
                         <div class="flex items-center mb-3">
                             <mat-icon class="text-gray-500 text-sm mr-1">person</mat-icon>
                             <span class="text-sm text-gray-500">
@@ -261,7 +261,9 @@
                                         {{ t('ProjectComponent.audited') }}
                                     </ng-container>
                                 </div>
-                                <div class="absolute bottom-2 right-2 px-2 py-0.5 rounded-full font-medium flex items-center text-xs"
+                                <!-- Evolution indicator for time-based value visibility -->
+                                <div class="absolute rounded-full font-medium flex items-center justify-center text-xs evolution-indicator"
+                                     style="width: 55px; height: 29px; bottom: -8px; right: -8px;"
                                      [ngClass]="{
                                          'bg-green-50 text-green-500': inclusiveIndexDetails.project.graduated > 0,
                                          'bg-red-50 text-red-500': inclusiveIndexDetails.project.graduated < 0,
@@ -305,7 +307,9 @@
                                         {{ t('ProjectComponent.audited') }}
                                     </ng-container>
                                 </div>
-                                <div class="absolute bottom-2 right-2 px-2 py-0.5 rounded-full font-medium flex items-center text-xs"
+                                <!-- Evolution indicator for time-based value visibility -->
+                                <div class="absolute rounded-full font-medium flex items-center justify-center text-xs evolution-indicator"
+                                     style="width: 55px; height: 29px; bottom: -8px; right: -8px;"
                                      [ngClass]="{
                                          'bg-green-50 text-green-500': inclusiveIndexDetails.global.graduated > 0,
                                          'bg-red-50 text-red-500': inclusiveIndexDetails.global.graduated < 0,
