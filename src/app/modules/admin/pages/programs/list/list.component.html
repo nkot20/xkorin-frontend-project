@@ -1,17 +1,23 @@
 <div class="sm:absolute sm:inset-0 flex flex-col flex-auto min-w-0 sm:overflow-hidden bg-card dark:bg-transparent">
 
     <!-- Header -->
-    <div class="relative flex flex-col sm:flex-row flex-0 sm:items-center sm:justify-between py-8 px-6 md:px-8 border-b">
+    <div class="relative flex flex-col sm:flex-row flex-0 sm:items-center sm:justify-between py-8 px-6 md:px-8 border-b bg-gray-50">
         <!-- Loader -->
         <div
             class="absolute inset-x-0 bottom-0"
-            *ngIf="isLoading">
+            *ngIf="isLoading && !isInitialLoad">
             <mat-progress-bar [mode]="'indeterminate'"></mat-progress-bar>
         </div>
-        <!-- Title -->
-        <div class="text-4xl font-extrabold tracking-tight">Programs</div>
-        <!-- Actions -->
-        <div class="flex shrink-0 items-center mt-6 sm:mt-0 sm:ml-4">
+        
+        <!-- Breadcrumb -->
+        <div class="flex items-center text-sm text-gray-500 mb-2">
+            <span>{{ 'ProgramList.dashboard' | transloco }}</span>
+            <mat-icon class="mx-2 text-gray-400">chevron_right</mat-icon>
+            <span class="text-gray-900 font-medium">{{ 'ProgramList.programs-list' | transloco }}</span>
+        </div>
+        
+        <!-- Actions Row -->
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between w-full">
             <!-- Search -->
             <mat-form-field
                 class="fuse-mat-dense fuse-mat-rounded min-w-64"
@@ -24,246 +30,391 @@
                     matInput
                     [formControl]="searchInputControl"
                     [autocomplete]="'off'"
-                    [placeholder]="'Search programs'">
+                    [placeholder]="'ProgramList.search-programs' | transloco">
             </mat-form-field>
-            <!-- Add suggestion button -->
-            <button
-                class="ml-4"
-                mat-flat-button
-                [color]="'primary'"
-                (click)="openDialog()">
-                <mat-icon [svgIcon]="'heroicons_outline:plus'"></mat-icon>
-                <span class="ml-2 mr-1">Add</span>
-            </button>
-
+            
+            <!-- Filters and Create Button -->
+            <div class="flex items-center space-x-4 mt-4 sm:mt-0">
+                <!-- Objectives Filter -->
+                <button
+                    mat-button
+                    class="flex items-center px-4 py-2 rounded-md border border-gray-300 bg-white"
+                    [matMenuTriggerFor]="objectiveMenu">
+                    <span class="mr-2 text-sm text-gray-700">{{ getSelectedObjectiveLabel() }}</span>
+                    <mat-icon class="text-gray-400">expand_more</mat-icon>
+                </button>
+                
+                <mat-menu #objectiveMenu="matMenu">
+                    <button 
+                        mat-menu-item 
+                        *ngFor="let option of objectiveOptions" 
+                        (click)="onObjectiveFilterChange(option.value)"
+                        [class.bg-blue-50]="objectiveFilterControl.value === option.value">
+                        <span class="text-sm">{{ option.labelKey | transloco }}</span>
+                    </button>
+                </mat-menu>
+                
+                <!-- Status Filter -->
+                <button
+                    mat-button
+                    class="flex items-center px-4 py-2 rounded-md border border-gray-300 bg-white"
+                    [matMenuTriggerFor]="statusMenu">
+                    <span class="mr-2 text-sm text-gray-700">{{ getSelectedStatusLabel() }}</span>
+                    <mat-icon class="text-gray-400">expand_more</mat-icon>
+                </button>
+                
+                <mat-menu #statusMenu="matMenu">
+                    <button 
+                        mat-menu-item 
+                        *ngFor="let option of statusOptions" 
+                        (click)="onStatusFilterChange(option.value)"
+                        [class.bg-blue-50]="statusFilterControl.value === option.value">
+                        <span class="text-sm">{{ option.labelKey | transloco }}</span>
+                    </button>
+                </mat-menu>
+                
+                <!-- Create Program Button -->
+                <button
+                    mat-flat-button
+                    [color]="'primary'"
+                    class="bg-green-600 hover:bg-green-700"
+                    (click)="openDialog()">
+                    <mat-icon [svgIcon]="'heroicons_outline:plus'"></mat-icon>
+                    <span class="ml-2 mr-1">{{ 'ProgramList.create-program' | transloco }}</span>
+                </button>
+            </div>
         </div>
     </div>
 
-    <!-- Main -->
+    <!-- Main Content -->
     <div class="flex flex-auto overflow-hidden">
-
-        <!-- Suggestion list -->
         <div class="flex flex-col flex-auto sm:mb-18 overflow-hidden sm:overflow-y-auto">
-            <ng-container *ngIf="(programs$ | async) as programs">
-                <ng-container *ngIf="programs.length > 0; else noPrograms">
-                    <div class="grid">
+            
+            <!-- Programs Grid/Table -->
+            <ng-container *ngIf="!isInitialLoad; else initialLoadingSkeleton">
+                <ng-container *ngIf="(programs$ | async) as programs">
+                    <ng-container *ngIf="programs.length > 0; else noPrograms">
+                        <div class="bg-white">
+                            
+                            <!-- Header -->
+                            <div class="grid grid-cols-8 gap-4 py-4 px-6 md:px-8 bg-gray-50 border-b text-xs font-semibold text-gray-600 uppercase tracking-wider"
+                                 matSort
+                                 matSortDisableClear>
+                                <div class="col-span-1 flex items-center">{{ 'ProgramList.logo' | transloco }}</div>
+                                <div class="col-span-1 flex items-center" [mat-sort-header]="'code'">{{ 'ProgramList.acronym' | transloco }}</div>
+                                <div class="col-span-1 flex items-center" [mat-sort-header]="'objective'">{{ 'ProgramList.objective' | transloco }}</div>
+                                <div class="col-span-1 flex items-center" [mat-sort-header]="'coordinator'">{{ 'ProgramList.coordinator' | transloco }}</div>
+                                <div class="col-span-1 flex items-center" [mat-sort-header]="'participants'">{{ 'ProgramList.participants' | transloco }}</div>
+                                <div class="col-span-1 flex items-center" [mat-sort-header]="'amount'">{{ 'ProgramList.amount' | transloco }}</div>
+                                <div class="col-span-1 flex items-center" [mat-sort-header]="'status'">{{ 'ProgramList.status' | transloco }}</div>
+                                <div class="col-span-1 flex items-center">{{ 'ProgramList.action' | transloco }}</div>
+                            </div>
 
-                        <!-- Header -->
-                        <div class="program-grid z-10 sticky top-0 grid gap-5 py-4 px-6 md:px-8 shadow text-md font-semibold text-secondary bg-gray-50 dark:bg-black dark:bg-opacity-5"
-                             matSort
-                             matSortDisableClear>
-                            <div
-                                class="hidden sm:block"
-                                [mat-sort-header]="'code'">
-                                Code
-                            </div>
-                            <div [mat-sort-header]="'name'" class="hidden sm:block">
-                                Title
-                            </div>
-                            <div
-                                class="hidden sm:block"
-                                [mat-sort-header]="'targetInstitution'">
-                                Target institution
-                            </div>
-                            <div
-                                class="hidden lg:block"
-                                [mat-sort-header]="'status'">
-                                Status
-                            </div>
-                            <div class="hidden sm:block">
-                                Details
-                            </div>
-                        </div>
-
-                        <!-- Rows -->
-                        <ng-container *ngIf="(programs$ | async) as programs">
-                            <ng-container *ngFor="let program of programs; trackBy: trackByFn">
-                                <div class="program-grid grid items-center gap-5 py-3 px-6 md:px-8 border-b">
-                                    <!-- ID -->
-                                    <div class="hidden md:block w-10">
-                                        {{program.code}}
+                            <!-- Loading Skeleton for Search/Filter -->
+                            <ng-container *ngIf="isLoading && !isInitialLoad">
+                                <div *ngFor="let item of skeletonArray; trackBy: trackByFn" 
+                                     class="grid grid-cols-8 gap-4 py-4 px-6 md:px-8 border-b border-gray-100 animate-pulse">
+                                    <!-- Logo Skeleton -->
+                                    <div class="col-span-1 flex items-center">
+                                        <div class="w-10 h-10 bg-gray-200 rounded-full"></div>
                                     </div>
-
-                                    <!-- Title -->
-                                    <div class="hidden md:block truncate">
-                                        {{program.name}}
+                                    <!-- Acronym Skeleton -->
+                                    <div class="col-span-1 flex items-center">
+                                        <div class="h-4 bg-gray-200 rounded w-12"></div>
                                     </div>
-
-                                    <!-- Description -->
-                                    <div class="hidden md:block truncate">
-                                        {{program.targetInstitution.name}}
+                                    <!-- Objective Skeleton -->
+                                    <div class="col-span-1 flex items-center">
+                                        <div class="h-4 bg-gray-200 rounded w-20"></div>
                                     </div>
-
-
-                                    <!-- Status -->
-                                    <div class="hidden md:block truncate">
-
-                                        <ng-container *ngIf="program.archived">
-                                            Archived
-                                        </ng-container>
-
-                                        <ng-container *ngIf="!program.archived">
-                                            Not archived
-                                        </ng-container>
-
-
+                                    <!-- Coordinator Skeleton -->
+                                    <div class="col-span-1 flex items-center">
+                                        <div class="h-4 bg-gray-200 rounded w-32"></div>
                                     </div>
-
-                                    <!-- Details Button -->
-                                    <div>
-                                        <button
-                                            class="min-w-10 min-h-7 h-7 px-2 leading-6"
-                                            mat-stroked-button
-                                            (click)="toggleDetails(program._id)">
-                                            <mat-icon
-                                                class="icon-size-5"
-                                                [svgIcon]="selectedProgram?._id === program._id ? 'heroicons_solid:chevron-up' : 'heroicons_solid:chevron-down'">
-                                            </mat-icon>
-                                        </button>
-
-                                        <a
-                                            [routerLink]="[program._id]"
-                                            class="min-w-10 min-h-7 h-7 mx-2 px-2 leading-6"
-                                            mat-stroked-button>
-                                            <mat-icon
-                                                class="icon-size-5"
-                                                [svgIcon]="'heroicons_solid:eye'">
-                                            </mat-icon>
-                                        </a>
+                                    <!-- Participants Skeleton -->
+                                    <div class="col-span-1 flex items-center">
+                                        <div class="h-4 bg-gray-200 rounded w-8"></div>
+                                    </div>
+                                    <!-- Amount Skeleton -->
+                                    <div class="col-span-1 flex items-center">
+                                        <div class="h-4 bg-gray-200 rounded w-24"></div>
+                                    </div>
+                                    <!-- Status Skeleton -->
+                                    <div class="col-span-1 flex items-center">
+                                        <div class="h-6 bg-gray-200 rounded-full w-20"></div>
+                                    </div>
+                                    <!-- Action Skeleton -->
+                                    <div class="col-span-1 flex items-center space-x-2">
+                                        <div class="w-6 h-6 bg-gray-200 rounded"></div>
+                                        <div class="w-6 h-6 bg-gray-200 rounded"></div>
+                                        <div class="w-6 h-6 bg-gray-200 rounded"></div>
                                     </div>
                                 </div>
-                                <div class="grid">
+                            </ng-container>
+
+                            <!-- Programs Rows -->
+                            <ng-container *ngIf="!isLoading || isInitialLoad">
+                                <ng-container *ngFor="let program of programs; trackBy: trackByFn">
+                                    <div class="grid grid-cols-8 gap-4 py-4 px-6 md:px-8 border-b border-gray-100 hover:bg-gray-50 transition-colors">
+                                        
+                                        <!-- Logo -->
+                                        <div class="col-span-1 flex items-center">
+                                            <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                                                <img src="assets/images/logo/unep-logo.png" 
+                                                     alt="UNEP" 
+                                                     class="w-8 h-8 object-contain"
+                                                     onError="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                                <div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white text-xs font-bold" style="display: none;">
+                                                    {{ program.code?.substring(0, 2) || 'PR' }}
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Acronym -->
+                                        <div class="col-span-1 flex items-center">
+                                            <span class="font-medium text-gray-900">{{ program.code || 'N/A' }}</span>
+                                        </div>
+
+                                        <!-- Objective -->
+                                        <div class="col-span-1 flex items-center">
+                                            <span class="text-gray-700">{{ program.objective || ('ProgramList.financing' | transloco) }}</span>
+                                        </div>
+
+                                        <!-- Coordinator -->
+                                        <div class="col-span-1 flex items-center">
+                                            <span class="text-gray-700">{{ program.coordinator || program.targetInstitution?.name || 'N/A' }}</span>
+                                        </div>
+
+                                        <!-- Participants -->
+                                        <div class="col-span-1 flex items-center">
+                                            <span class="font-medium text-gray-900">{{ program.participantCount || '200' }}</span>
+                                        </div>
+
+                                        <!-- Amount -->
+                                        <div class="col-span-1 flex items-center">
+                                            <span class="font-medium text-gray-900">{{ formatAmount(program.amount || 10000000000) }}</span>
+                                        </div>
+
+                                        <!-- Status -->
+                                        <div class="col-span-1 flex items-center">
+                                            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium"
+                                                  [ngClass]="getStatusClass(program)">
+                                                <mat-icon class="w-3 h-3 mr-1 text-xs">
+                                                    {{ program.archived ? 'pause_circle_filled' : 'pause' }}
+                                                </mat-icon>
+                                                {{ getStatusDisplay(program) }}
+                                            </span>
+                                        </div>
+
+                                        <!-- Actions -->
+                                        <div class="col-span-1 flex items-center space-x-2">
+                                            <!-- View -->
+                                            <button
+                                                mat-icon-button
+                                                class="w-8 h-8"
+                                                [matTooltip]="'ProgramList.view' | transloco"
+                                                [routerLink]="[program._id]">
+                                                <mat-icon class="text-gray-500 text-sm">visibility</mat-icon>
+                                            </button>
+                                            
+                                            <!-- Edit -->
+                                            <button
+                                                mat-icon-button
+                                                class="w-8 h-8"
+                                                [matTooltip]="'ProgramList.edit' | transloco"
+                                                (click)="toggleDetails(program._id)">
+                                                <mat-icon class="text-gray-500 text-sm">edit</mat-icon>
+                                            </button>
+                                            
+                                            <!-- Delete -->
+                                            <button
+                                                mat-icon-button
+                                                class="w-8 h-8"
+                                                [matTooltip]="'ProgramList.delete' | transloco"
+                                                (click)="archivedSelectedProgram()">
+                                                <mat-icon class="text-red-500 text-sm">delete</mat-icon>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <!-- Details Panel -->
                                     <ng-container *ngIf="selectedProgram?._id === program._id">
                                         <ng-container *ngTemplateOutlet="detailsTemplate; context: {$implicit: program}"></ng-container>
                                     </ng-container>
-                                </div>
-
+                                </ng-container>
                             </ng-container>
-                        </ng-container>
-                    </div>
-                </ng-container>
+                        </div>
+                    </ng-container>
 
-                <mat-paginator
-                    class="border-b sm:border-t sm:border-b-0 z-10 bg-gray-50 dark:bg-transparent"
-                    [ngClass]="{'pointer-events-none': isLoading}"
-                    [length]="pagination.totalDocs"
-                    [pageIndex]="pagination.page"
-                    [pageSize]="pagination.limit"
-                    [pageSizeOptions]="[5, 10, 25, 100]"
-                    [showFirstLastButtons]="true"></mat-paginator>
+                    <!-- Pagination -->
+                    <mat-paginator
+                        class="border-t bg-white"
+                        [ngClass]="{'pointer-events-none': isLoading}"
+                        [length]="pagination?.totalDocs || 0"
+                        [pageIndex]="pagination?.page || 0"
+                        [pageSize]="pagination?.limit || 10"
+                        [pageSizeOptions]="[10, 25, 50, 100]"
+                        [showFirstLastButtons]="true">
+                    </mat-paginator>
+                </ng-container>
             </ng-container>
 
-            <ng-template
-                #detailsTemplate
-                let-program>
-                <div class="shadow-lg overflow-hidden">
-                    <div class="flex border-b">
-                        <!-- Selected suggestion form -->
-                        <form
-                            class="flex flex-col w-full"
-                            [formGroup]="selectedProgramForm">
-
-                            <div class="flex flex-col flex-auto flex-wrap sm:flex-row p-8">
-
-                                <!-- Title, ID & etc. -->
-                                <div class="flex flex-col w-full lg:w-2/4 sm:pl-8">
-
-                                    <!-- ID -->
-                                    <mat-form-field class="w-full">
-                                        <mat-label>ID</mat-label>
-                                        <input
-                                            matInput
-                                            [formControlName]="'_id'"
-                                            readonly>
-                                    </mat-form-field>
-
-                                    <!-- Description -->
-                                    <mat-form-field class="w-full">
-                                        <mat-label>Name</mat-label>
-                                        <input
-                                            matInput
-                                            [formControlName]="'name'">
-                                    </mat-form-field>
-
-                                </div>
-
-                                <div class="flex flex-col w-full lg:w-2/4 sm:pl-8">
-
-                                    <!-- Title -->
-                                    <mat-form-field class="w-full">
-                                        <mat-label>Target institution</mat-label>
-                                        <mat-select [formControlName]="'targetInstitutionId'">
-                                            <mat-option *ngFor="let institution of institutions" value="{{institution._id}}">{{institution.name}}</mat-option>
-                                            <mat-option value="Nothing">Nothing</mat-option>
-                                        </mat-select>
-
-                                    </mat-form-field>
-<!--
-                                    &lt;!&ndash; Status &ndash;&gt;
-                                    <mat-form-field class="w-full">
-                                        <mat-label>Status</mat-label>
-                                        <mat-select [formControlName]="'archived'" placeholder="{{program.status}}">
-                                            <mat-option value="{{true}}" (selectionChange)="updateStatus(true)">
-                                                Archived
-                                            </mat-option>
-                                            <mat-option value="{{false}}" (selectionChange)="updateStatus(false)">
-                                                Not archived
-                                            </mat-option>
-
-                                        </mat-select>
-                                    </mat-form-field>-->
-                                </div>
-                            </div>
-
-                            <div class="flex items-center justify-between w-full border-t px-8 py-4">
-                                <button
-                                    class="-ml-4"
-                                    mat-button
-                                    [color]="'warn'"
-                                    (click)="archivedSelectedProgram()">
-                                    Archived
-                                </button>
-                                <div class="flex items-center">
-                                    <div
-                                        class="flex items-center mr-4"
-                                        *ngIf="flashMessage">
-                                        <ng-container *ngIf="flashMessage === 'success'">
-                                            <mat-icon
-                                                class="text-green-500"
-                                                [svgIcon]="'heroicons_outline:check'"></mat-icon>
-                                            <span class="ml-2">Program updated</span>
-                                        </ng-container>
-                                        <ng-container *ngIf="flashMessage === 'error'">
-                                            <mat-icon
-                                                class="text-red-500"
-                                                [svgIcon]="'heroicons_outline:x-mark'"></mat-icon>
-                                            <span class="ml-2">An error occurred, try again!</span>
-                                        </ng-container>
-                                    </div>
-                                    <button
-                                        mat-flat-button
-                                        type="submit"
-                                        [color]="'primary'"
-                                        (click)="updateSelectedProgram()">
-                                        Update
-                                    </button>
-                                </div>
-                            </div>
-                        </form>
+            <!-- Initial Loading Skeleton -->
+            <ng-template #initialLoadingSkeleton>
+                <div class="bg-white">
+                    <!-- Header Skeleton -->
+                    <div class="grid grid-cols-8 gap-4 py-4 px-6 md:px-8 bg-gray-50 border-b">
+                        <div class="col-span-1 h-4 bg-gray-200 rounded animate-pulse"></div>
+                        <div class="col-span-1 h-4 bg-gray-200 rounded animate-pulse"></div>
+                        <div class="col-span-1 h-4 bg-gray-200 rounded animate-pulse"></div>
+                        <div class="col-span-1 h-4 bg-gray-200 rounded animate-pulse"></div>
+                        <div class="col-span-1 h-4 bg-gray-200 rounded animate-pulse"></div>
+                        <div class="col-span-1 h-4 bg-gray-200 rounded animate-pulse"></div>
+                        <div class="col-span-1 h-4 bg-gray-200 rounded animate-pulse"></div>
+                        <div class="col-span-1 h-4 bg-gray-200 rounded animate-pulse"></div>
+                    </div>
+                    
+                    <!-- Rows Skeleton -->
+                    <div *ngFor="let item of skeletonArray; trackBy: trackByFn" 
+                         class="grid grid-cols-8 gap-4 py-4 px-6 md:px-8 border-b border-gray-100 animate-pulse">
+                        <!-- Logo Skeleton -->
+                        <div class="col-span-1 flex items-center">
+                            <div class="w-10 h-10 bg-gray-200 rounded-full"></div>
+                        </div>
+                        <!-- Acronym Skeleton -->
+                        <div class="col-span-1 flex items-center">
+                            <div class="h-4 bg-gray-200 rounded w-12"></div>
+                        </div>
+                        <!-- Objective Skeleton -->
+                        <div class="col-span-1 flex items-center">
+                            <div class="h-4 bg-gray-200 rounded w-20"></div>
+                        </div>
+                        <!-- Coordinator Skeleton -->
+                        <div class="col-span-1 flex items-center">
+                            <div class="h-4 bg-gray-200 rounded w-32"></div>
+                        </div>
+                        <!-- Participants Skeleton -->
+                        <div class="col-span-1 flex items-center">
+                            <div class="h-4 bg-gray-200 rounded w-8"></div>
+                        </div>
+                        <!-- Amount Skeleton -->
+                        <div class="col-span-1 flex items-center">
+                            <div class="h-4 bg-gray-200 rounded w-24"></div>
+                        </div>
+                        <!-- Status Skeleton -->
+                        <div class="col-span-1 flex items-center">
+                            <div class="h-6 bg-gray-200 rounded-full w-20"></div>
+                        </div>
+                        <!-- Action Skeleton -->
+                        <div class="col-span-1 flex items-center space-x-2">
+                            <div class="w-6 h-6 bg-gray-200 rounded"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded"></div>
+                            <div class="w-6 h-6 bg-gray-200 rounded"></div>
+                        </div>
                     </div>
                 </div>
             </ng-template>
 
+            <!-- No Programs -->
             <ng-template #noPrograms>
-                <div class="flex flex-auto flex-col items-center justify-center bg-gray-100 dark:bg-transparent">
+                <div class="flex flex-auto flex-col items-center justify-center bg-gray-100 dark:bg-transparent py-20">
                     <mat-icon
-                        class="icon-size-24"
+                        class="icon-size-24 text-gray-400"
                         [svgIcon]="'heroicons_outline:academic-cap'"></mat-icon>
-                    <div class="mt-6 text-2xl font-semibold tracking-tight text-secondary">No program found!</div>
+                    <div class="mt-6 text-2xl font-semibold tracking-tight text-secondary">{{ 'ProgramList.no-programs-found' | transloco }}</div>
+                    <div class="mt-2 text-sm text-gray-500">{{ 'ProgramList.no-programs-description' | transloco }}</div>
                 </div>
             </ng-template>
 
         </div>
     </div>
 </div>
+
+<!-- Details Template -->
+<ng-template
+    #detailsTemplate
+    let-program>
+    <div class="col-span-8 bg-gray-50 border-b">
+        <div class="shadow-lg overflow-hidden">
+            <div class="flex border-b">
+                <!-- Selected program form -->
+                <form
+                    class="flex flex-col w-full"
+                    [formGroup]="selectedProgramForm">
+
+                    <div class="flex flex-col flex-auto flex-wrap sm:flex-row p-8">
+
+                        <!-- Title, ID & etc. -->
+                        <div class="flex flex-col w-full lg:w-2/4 sm:pl-8">
+
+                            <!-- ID -->
+                            <mat-form-field class="w-full">
+                                <mat-label>{{ 'ProgramList.id' | transloco }}</mat-label>
+                                <input
+                                    matInput
+                                    [formControlName]="'_id'"
+                                    readonly>
+                            </mat-form-field>
+
+                            <!-- Name -->
+                            <mat-form-field class="w-full">
+                                <mat-label>{{ 'ProgramList.name' | transloco }}</mat-label>
+                                <input
+                                    matInput
+                                    [formControlName]="'name'">
+                            </mat-form-field>
+
+                        </div>
+
+                        <div class="flex flex-col w-full lg:w-2/4 sm:pl-8">
+
+                            <!-- Target Institution -->
+                            <mat-form-field class="w-full">
+                                <mat-label>{{ 'ProgramList.target-institution' | transloco }}</mat-label>
+                                <mat-select [formControlName]="'targetInstitutionId'">
+                                    <mat-option *ngFor="let institution of institutions" value="{{institution._id}}">{{institution.name}}</mat-option>
+                                    <mat-option value="Nothing">{{ 'ProgramList.nothing' | transloco }}</mat-option>
+                                </mat-select>
+                            </mat-form-field>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between w-full border-t px-8 py-4">
+                        <button
+                            class="-ml-4"
+                            mat-button
+                            [color]="'warn'"
+                            (click)="archivedSelectedProgram()">
+                            {{ 'ProgramList.archive' | transloco }}
+                        </button>
+                        <div class="flex items-center">
+                            <div
+                                class="flex items-center mr-4"
+                                *ngIf="flashMessage">
+                                <ng-container *ngIf="flashMessage === 'success'">
+                                    <mat-icon
+                                        class="text-green-500"
+                                        [svgIcon]="'heroicons_outline:check'"></mat-icon>
+                                    <span class="ml-2">{{ 'ProgramList.program-updated' | transloco }}</span>
+                                </ng-container>
+                                <ng-container *ngIf="flashMessage === 'error'">
+                                    <mat-icon
+                                        class="text-red-500"
+                                        [svgIcon]="'heroicons_outline:x-mark'"></mat-icon>
+                                    <span class="ml-2">{{ 'ProgramList.error-occurred' | transloco }}</span>
+                                </ng-container>
+                            </div>
+                            <button
+                                mat-flat-button
+                                type="submit"
+                                [color]="'primary'"
+                                (click)="updateSelectedProgram()">
+                                {{ 'ProgramList.update' | transloco }}
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</ng-template>
 
