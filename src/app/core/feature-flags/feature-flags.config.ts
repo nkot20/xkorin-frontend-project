@@ -1,4 +1,7 @@
 export const FEATURE_FLAGS = {
+    // sign in
+    OTHER_AUTH_OPTION: 'OTHER_AUTH_OPTION',
+
     // Project
     PROJECT_LIST: 'PROJECT_LIST',
     PROJECT_CREATION: 'PROJECT_CREATION',
