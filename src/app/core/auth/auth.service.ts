@@ -172,10 +172,7 @@ export class AuthService {
                     localStorage.setItem('user', JSON.stringify(enrichedUser));
                     localStorage.setItem('userId', response.user._id);
                     localStorage.setItem('usagerId', response.user.usagerId);
-                    localStorage.setItem(
-                        'institutionId',
-                        response.user.institutionId
-                    );
+                    localStorage.setItem('institutionId', response.user.institutionId);
                     localStorage.setItem('juryId', response.user.juryId);
                     localStorage.setItem('accessToken', response.access_token);
 
