@@ -117,8 +117,7 @@ export class ListComponent implements AfterViewInit {
     }
 
     initializeData(): void {
-        this.institutionId = localStorage.getItem('%institution%');
-        
+        this.institutionId = localStorage.getItem('institutionId');
         // Load institutions
         this._institutionService.institutions$.subscribe(value => {
             this.institutions = value.filter(item => item._id !== this.institutionId);
