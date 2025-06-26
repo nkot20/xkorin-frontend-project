@@ -41,11 +41,6 @@ export const networkErrorInterceptor: HttpInterceptorFn = (req, next) => {
             errors.pipe(
                 concatMap((error, index) => {
                     if (isClientSideError(error) && index < MAX_RETRIES) {
-                        console.log(
-                            `Retrying connection attempt ${
-                                index + 1
-                            }/${MAX_RETRIES}`
-                        );
                         return timer(RETRY_DELAY * (index + 1));
                     }
                     return throwError(() => error);
