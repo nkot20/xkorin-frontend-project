@@ -188,7 +188,7 @@ export class ResourceInstitutionService {
   }
 
   /**
-   * Get program resource ratios
+   * Get program resource ratios 
    */
   getProgramResourceRatios(programId: string): Observable<any> {
     return this._httpClient.get<any>(`${environment.api}${this.pathResource}/program/${programId}/ratios`)
