@@ -208,7 +208,7 @@ export class DetailsProgramComponent implements OnInit {
   phaseStatistics: PhaseStatistics[] = [];
   hasPhaseStatistics: boolean = false;
   isLoadingPhaseStats: boolean = false;
-  institutionId: string = '6675cc8228464981b4cbc539'; // TODO: Get this from user session/auth
+  institutionId: string = localStorage.getItem('institutionId');
 
   // Demographic statistics data
   demographicStats: DemographicStats | null = null;

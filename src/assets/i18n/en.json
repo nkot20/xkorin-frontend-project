@@ -58,6 +58,8 @@
       "no-programs-found": "No programs found!",
       "no-programs-description": "Try adjusting your search or filter criteria",
       "financing": "Financing",
+      "grant": "Grant",
+      "support": "Support",
       "entrepreneurship": "Entrepreneurship",
       "innovation": "Innovation",
       "sustainability": "Sustainability",
@@ -76,7 +78,10 @@
       "target-institution": "Target institution",
       "nothing": "Nothing",
       "loading-data": "Loading data...",
-      "try-adjusting-filters": "Try adjusting your search or filter criteria"
+      "try-adjusting-filters": "Try adjusting your search or filter criteria",
+      "showing": "Showing",
+      "of": "of",
+      "results": "results"
     },
     "common": {
         "you": "You",
