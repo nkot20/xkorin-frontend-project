@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
+import { environment } from '../../../environments/environment';
 import { Observable, BehaviorSubject } from 'rxjs';
 import { tap, map } from 'rxjs/operators';
 import { 
@@ -18,7 +19,7 @@ import {
   providedIn: 'root'
 })
 export class ResourceInstitutionService {
-  private _baseUrl = 'api/resources'; // Adjust the base URL as needed
+  private pathResource = 'resources'; // Adjust the base URL as needed
   private _resources: BehaviorSubject<ResourceInstitution[]> = new BehaviorSubject<ResourceInstitution[]>([]);
   private _resource: BehaviorSubject<ResourceInstitution | null> = new BehaviorSubject<ResourceInstitution | null>(null);
 
@@ -61,7 +62,7 @@ export class ResourceInstitutionService {
       });
     }
 
-    return this._httpClient.get<ResourceInstitutionListResponse>(this._baseUrl, { params })
+    return this._httpClient.get<ResourceInstitutionListResponse>(this.pathResource, { params })
       .pipe(
         tap((response) => {
           if (response.success && response.data) {
@@ -75,7 +76,7 @@ export class ResourceInstitutionService {
    * Get resources by program project ID
    */
   getResourcesByProgramProject(programProjectId: string): Observable<ResourceInstitutionListResponse> {
-    return this._httpClient.get<ResourceInstitutionListResponse>(`${this._baseUrl}/program-project/${programProjectId}`)
+    return this._httpClient.get<ResourceInstitutionListResponse>(`${this.pathResource}/program-project/${programProjectId}`)
       .pipe(
         tap((response) => {
           if (response.success && response.data) {
@@ -89,7 +90,7 @@ export class ResourceInstitutionService {
    * Get resource by ID
    */
   getResourceById(id: string): Observable<ResourceInstitutionResponse> {
-    return this._httpClient.get<ResourceInstitutionResponse>(`${this._baseUrl}/${id}`)
+    return this._httpClient.get<ResourceInstitutionResponse>(`${this.pathResource}/${id}`)
       .pipe(
         tap((response) => {
           if (response.success && response.data) {
@@ -103,7 +104,7 @@ export class ResourceInstitutionService {
    * Create a new resource
    */
   createResource(resource: CreateResourceInstitution): Observable<ResourceInstitutionResponse> {
-    return this._httpClient.post<ResourceInstitutionResponse>(this._baseUrl, resource)
+    return this._httpClient.post<ResourceInstitutionResponse>(this.pathResource, resource)
       .pipe(
         tap((response) => {
           if (response.success && response.data) {
@@ -119,7 +120,7 @@ export class ResourceInstitutionService {
    * Update an existing resource
    */
   updateResource(id: string, resource: UpdateResourceInstitution): Observable<ResourceInstitutionResponse> {
-    return this._httpClient.put<ResourceInstitutionResponse>(`${this._baseUrl}/${id}`, resource)
+    return this._httpClient.put<ResourceInstitutionResponse>(`${this.pathResource}/${id}`, resource)
       .pipe(
         tap((response) => {
           if (response.success && response.data) {
@@ -141,7 +142,7 @@ export class ResourceInstitutionService {
    * Delete a resource
    */
   deleteResource(id: string): Observable<ResourceInstitutionResponse> {
-    return this._httpClient.delete<ResourceInstitutionResponse>(`${this._baseUrl}/${id}`)
+    return this._httpClient.delete<ResourceInstitutionResponse>(`${this.pathResource}/${id}`)
       .pipe(
         tap((response) => {
           if (response.success) {
@@ -169,14 +170,42 @@ export class ResourceInstitutionService {
       params = params.set('programProjectId', programProjectId);
     }
 
-    return this._httpClient.get<ResourceStatistics>(`${this._baseUrl}/statistics`, { params });
+    return this._httpClient.get<ResourceStatistics>(`${this.pathResource}/statistics`, { params });
+  }
+
+  /**
+   * Get resources ratios evolution
+   */
+  getResourceRatiosEvolution(programId: string): Observable<any> {
+    return this._httpClient.get<any>(`${environment.api}${this.pathResource}/program/${programId}/ratios/evolution`)
+      .pipe(
+        tap((response) => {
+          if (response.success && response.data) {
+            this._resources.next(response.data);
+          }
+        })
+      );
+  }
+
+  /**
+   * Get program resource ratios 
+   */
+  getProgramResourceRatios(programId: string): Observable<any> {
+    return this._httpClient.get<any>(`${environment.api}${this.pathResource}/program/${programId}/ratios`)
+      .pipe(
+        tap((response) => {
+          if (response.success && response.data) {
+            this._resources.next(response.data);
+          }
+        })
+      );
   }
 
   /**
    * Bulk operations on resources
    */
   bulkOperation(operation: BulkResourceOperation): Observable<ResourceOperationResult[]> {
-    return this._httpClient.post<ResourceOperationResult[]>(`${this._baseUrl}/bulk`, operation);
+    return this._httpClient.post<ResourceOperationResult[]>(`${this.pathResource}/bulk`, operation);
   }
 
   /**
@@ -194,7 +223,7 @@ export class ResourceInstitutionService {
       });
     }
 
-    return this._httpClient.get<ResourceInstitutionListResponse>(`${this._baseUrl}/search`, { params })
+    return this._httpClient.get<ResourceInstitutionListResponse>(`${this.pathResource}/search`, { params })
       .pipe(
         tap((response) => {
           if (response.success && response.data) {
@@ -219,7 +248,7 @@ export class ResourceInstitutionService {
       });
     }
 
-    return this._httpClient.get(`${this._baseUrl}/export`, { 
+    return this._httpClient.get(`${this.pathResource}/export`, { 
       params, 
       responseType: 'blob' 
     });
@@ -229,7 +258,7 @@ export class ResourceInstitutionService {
    * Validate resource data
    */
   validateResource(resource: CreateResourceInstitution | UpdateResourceInstitution): Observable<ResourceOperationResult> {
-    return this._httpClient.post<ResourceOperationResult>(`${this._baseUrl}/validate`, resource);
+    return this._httpClient.post<ResourceOperationResult>(`${this.pathResource}/validate`, resource);
   }
 
   /**
