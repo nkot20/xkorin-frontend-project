@@ -1,4 +1,4 @@
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { ApplicationConfig, importProvidersFrom } from '@angular/core';
 import { LuxonDateAdapter } from '@angular/material-luxon-adapter';
 import { DateAdapter, MAT_DATE_FORMATS } from '@angular/material/core';
@@ -25,10 +25,13 @@ import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { SignInEffects } from './state/sign-in/sign-in.effects';
 import { signInReducer } from './state/sign-in/sign-in.reducer';
 import { TranslocoModule } from '@ngneat/transloco';
+import { networkErrorInterceptor } from './core/error/network-error.interceptor';
 
 export const appConfig: ApplicationConfig = {
     providers: [
-        // NgRx config
+        // Configuration of error detection
+        provideHttpClient(withInterceptors([networkErrorInterceptor])),
+        // Configuration NgRx
         importProvidersFrom(
             RouterModule.forRoot(appRoutes),
 
