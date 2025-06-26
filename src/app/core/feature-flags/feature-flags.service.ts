@@ -51,6 +51,15 @@ export class FeatureFlagsService {
             enabled: false,
             description: 'Continue a project assessment',
         },
+
+        // for sign
+
+        {
+            id: '7',
+            name: 'OTHER_AUTH_OPTION',
+            enabled: false,
+            description: 'Other authentification option',
+        },
     ];
 
     constructor(private http: HttpClient) {

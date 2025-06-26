@@ -19,6 +19,9 @@ import { fuseAnimations } from '@fuse/animations';
 import { FuseAlertComponent, FuseAlertType } from '@fuse/components/alert';
 import { AuthService } from 'app/core/auth/auth.service';
 import { User } from '../../../core/user/user.types';
+import { ErrorHandlingService } from 'app/core/error/error-handling.service';
+import { FeatureFlagsService } from 'app/core/feature-flags/feature-flags.service';
+import { FEATURE_FLAGS } from 'app/core/feature-flags/feature-flags.config';
 
 @Component({
     selector: 'auth-sign-in',
@@ -57,6 +60,11 @@ export class AuthSignInComponent implements OnInit {
     // for the user jury who come with a invitation
     isNewJury: boolean = false;
 
+    // Flag definituion for the template
+    isOtherAuthOption = this.featureFlagsService.isEnabled(
+        FEATURE_FLAGS.OTHER_AUTH_OPTION
+    );
+
     /**
      * Constructor
      */
@@ -64,7 +72,9 @@ export class AuthSignInComponent implements OnInit {
         private readonly _authService: AuthService,
         private readonly _formBuilder: UntypedFormBuilder,
         private readonly _router: Router,
-        private route: ActivatedRoute
+        private route: ActivatedRoute,
+        private readonly _errorHandlingService: ErrorHandlingService,
+        private featureFlagsService: FeatureFlagsService
     ) {}
 
     // -----------------------------------------------------------------------------------------------------
@@ -79,7 +89,6 @@ export class AuthSignInComponent implements OnInit {
         this.signInForm = this._formBuilder.group({
             email: ['', [Validators.required, Validators.email]],
             password: ['', Validators.required],
-            rememberMe: [false],
         });
 
         // Check if the user has just accepted a jury invitation
@@ -146,31 +155,13 @@ export class AuthSignInComponent implements OnInit {
                     message: error.message || 'An error occurred',
                 };
 
-                // Enhanced error handling to capture different error formats
-                let errorMessage = 'An error occurred';
-
-                if (error.error && error.error.message) {
-                    // Case: error wrapped in HttpErrorResponse
-                    errorMessage = error.error.message;
-                } else if (error.message) {
-                    // Case: direct error message
-                    errorMessage = error.message;
-                } else if (typeof error === 'string') {
-                    // Case: error is a string
-                    errorMessage = error;
-                } else if (error.error && typeof error.error === 'string') {
-                    // Case: error.error is a string
-                    try {
-                        const parsedError = JSON.parse(error.error);
-                        errorMessage = parsedError.message || errorMessage;
-                    } catch (e) {
-                        errorMessage = error.error;
-                    }
-                }
+                // Use service to manage error
+                const processedError =
+                    this._errorHandlingService.processError(error);
 
                 this.alert = {
                     type: 'error',
-                    message: errorMessage,
+                    message: processedError.message,
                 };
                 this.showAlert = true;
             },
