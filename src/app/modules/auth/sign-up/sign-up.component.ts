@@ -31,6 +31,8 @@ import { CategoryService } from 'app/core/category/category.service';
 import { Store } from '@ngrx/store';
 import { selectSelectedCategory } from 'app/state/category/category.selector';
 import { Category } from 'app/core/category/category.types';
+import { FeatureFlagsService } from 'app/core/feature-flags/feature-flags.service';
+import { ErrorHandlingService } from 'app/core/error/error-handling.service';
 
 @Component({
     selector: 'auth-sign-up',
@@ -81,7 +83,9 @@ export class AuthSignUpComponent implements OnInit {
         private _formBuilder: UntypedFormBuilder,
         private _router: Router,
         private categoryService: CategoryService,
-        private _store: Store
+        private _store: Store,
+
+        private readonly _errorHandlingService: ErrorHandlingService
     ) {}
 
     // -----------------------------------------------------------------------------------------------------
@@ -119,6 +123,7 @@ export class AuthSignUpComponent implements OnInit {
             profil: ['', Validators.required],
             agreements: ['', Validators.requiredTrue],
             type: [this.categoryType],
+            gender: ['', Validators.required],
         });
     }
 
@@ -208,7 +213,7 @@ export class AuthSignUpComponent implements OnInit {
                 // Navigate to the confirmation required page
                 this._router.navigateByUrl('/confirmation-required');
             },
-            (response) => {
+            (error) => {
                 // Re-enable the form
                 this.signUpForm.enable();
 
@@ -216,9 +221,12 @@ export class AuthSignUpComponent implements OnInit {
                 //this.signUpNgForm.resetForm();
 
                 // Set the alert
+                const processedError =
+                    this._errorHandlingService.processError(error);
+
                 this.alert = {
                     type: 'error',
-                    message: response.error.message,
+                    message: processedError.message,
                 };
 
                 // Show the alert
