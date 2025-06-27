@@ -1,12 +1,21 @@
+<!-- Overlay -->
+<div *ngIf="showSuccessOverlay" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+  <div class="bg-white rounded-lg p-8 sm:p-12 text-center shadow-2xl max-w-md mx-4 animate-bounce">
+    <div class="text-6xl sm:text-8xl mb-4">🎉</div>
+    <h2 class="text-2xl sm:text-3xl font-bold text-green-600 mb-4">{{ 'CreateProgram.success.congratulations' | transloco }}</h2>
+    <p class="text-gray-600 text-sm sm:text-base">{{ 'CreateProgram.success.program-created' | transloco }}</p>
+  </div>
+</div>
+
 <div class="bg-light-blue w-full bg-blue-50">
   <!-- Breadcrumbs -->
   <div class="p-4 bg-white border-b">
     <div class="flex items-center text-sm text-gray-600">
-      <a href="#" class="hover:text-primary">Dashboard</a>
+      <a href="#" class="hover:text-primary">{{ 'CreateProgram.breadcrumbs.dashboard' | transloco }}</a>
       <span class="mx-2">›</span>
-      <a href="#" class="hover:text-primary">Programs list</a>
+      <a href="#" class="hover:text-primary">{{ 'CreateProgram.breadcrumbs.programs-list' | transloco }}</a>
       <span class="mx-2">›</span>
-      <span class="font-medium">Create program form</span>
+      <span class="font-medium">{{ 'CreateProgram.breadcrumbs.create-program-form' | transloco }}</span>
     </div>  
   </div>
 
@@ -29,7 +38,7 @@
             </div>
             
             <!-- Step Label -->
-            <div class="step-label">{{ label }}</div>
+            <div class="step-label">{{ label | transloco }}</div>
           </div>
 
           <!-- Step Line -->
@@ -47,154 +56,453 @@
   </div>
 
   <!-- Form Content -->
-  <div class="mt-6 mx-auto w-4/5 max-w-5xl bg-white rounded-lg shadow-sm border">
+  <div class="mt-6 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 bg-white rounded-lg shadow-sm border">
     <!-- Step 1: General Information -->
     <div *ngIf="currentStep === 1" [formGroup]="generalInfoFormGroup">
-      <div class="p-6 border-b">
-        <h2 class="text-lg font-semibold text-blue-800">STEP 1 : Definition of general information</h2>
+      <div class="p-4 sm:p-6 border-b">
+        <h2 class="text-lg sm:text-xl font-semibold text-blue-800">{{ 'CreateProgram.step1.title' | transloco }}</h2>
       </div>
 
-      <div class="p-6">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+      <div class="p-4 sm:p-6 lg:p-8">
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-6 sm:gap-8 lg:gap-10 xl:gap-12">
           <!-- Basic Information -->
-          <div>
-            <h3 class="text-blue-600 font-medium mb-4">Basic Informations</h3>
+          <div class="space-y-4 sm:space-y-6">
+            <h3 class="text-blue-600 font-medium mb-4 text-sm sm:text-base">{{ 'CreateProgram.step1.basic-info' | transloco }}</h3>
   
-        <mat-form-field appearance="outline" class="w-full mb-4">
-          <input matInput placeholder="Program Name *" formControlName="name">
-        </mat-form-field>
+            <!-- Program Name with Skeleton -->
+            <div class="w-full">
+              <div *ngIf="isLoadingFormData" class="animate-pulse">
+                <div class="h-4 bg-gray-200 rounded w-1/3 mb-2"></div>
+                <div class="h-14 bg-gray-200 rounded"></div>
+              </div>
+              <mat-form-field *ngIf="!isLoadingFormData" appearance="outline" class="w-full">
+                <input matInput [placeholder]="('CreateProgram.step1.program-name' | transloco) + ' *'" formControlName="name">
+              </mat-form-field>
+            </div>
             
-            <mat-form-field appearance="outline" class="w-full mb-4">
-              <input matInput placeholder="Program acronym *" formControlName="acronym">
-            </mat-form-field>
+            <!-- Program Acronym with Skeleton -->
+            <div class="w-full">
+              <div *ngIf="isLoadingFormData" class="animate-pulse">
+                <div class="h-4 bg-gray-200 rounded w-1/4 mb-2"></div>
+                <div class="h-14 bg-gray-200 rounded"></div>
+              </div>
+              <mat-form-field *ngIf="!isLoadingFormData" appearance="outline" class="w-full">
+                <input matInput [placeholder]="('CreateProgram.step1.program-acronym' | transloco) + ' *'" formControlName="acronym">
+              </mat-form-field>
+            </div>
             
-            <mat-form-field appearance="outline" class="w-full mb-4">
-              <mat-select placeholder="General Objectives *" formControlName="generalObjectives">
-                <mat-option *ngFor="let obj of objectives" [value]="obj">{{obj}}</mat-option>
-              </mat-select>
-            </mat-form-field>
+            <!-- General Objectives with Loading State -->
+            <div class="w-full">
+              <div *ngIf="isLoadingObjectives" class="animate-pulse">
+                <div class="h-4 bg-gray-200 rounded w-1/3 mb-2"></div>
+                <div class="h-14 bg-gray-200 rounded"></div>
+              </div>
+              <mat-form-field *ngIf="!isLoadingObjectives" appearance="outline" class="w-full">
+                <mat-select [placeholder]="('CreateProgram.step1.general-objectives' | transloco) + ' *'" formControlName="generalObjectives">
+                  <mat-option *ngFor="let obj of objectives" [value]="obj">{{obj}}</mat-option>
+                </mat-select>
+                <mat-progress-spinner *ngIf="isLoadingObjectives" matSuffix diameter="20" mode="indeterminate"></mat-progress-spinner>
+              </mat-form-field>
+            </div>
             
-            <mat-form-field appearance="outline" class="w-full mb-4">
-              <textarea matInput placeholder="Specific Objectives" formControlName="specificObjectives" rows="3"></textarea>
-            </mat-form-field>
+            <!-- Specific Objectives -->
+            <div class="w-full">
+              <div *ngIf="isLoadingFormData" class="animate-pulse">
+                <div class="h-4 bg-gray-200 rounded w-1/3 mb-2"></div>
+                <div class="h-20 bg-gray-200 rounded"></div>
+              </div>
+              <mat-form-field *ngIf="!isLoadingFormData" appearance="outline" class="w-full">
+                <textarea matInput [placeholder]="'CreateProgram.step1.specific-objectives' | transloco" formControlName="specificObjectives" rows="3"></textarea>
+              </mat-form-field>
+            </div>
             
-            <mat-form-field appearance="outline" class="w-full mb-4">
-              <textarea matInput placeholder="Description" rows="3" formControlName="description"></textarea>
-            </mat-form-field>
+            <!-- Description -->
+            <div class="w-full">
+              <div *ngIf="isLoadingFormData" class="animate-pulse">
+                <div class="h-4 bg-gray-200 rounded w-1/4 mb-2"></div>
+                <div class="h-20 bg-gray-200 rounded"></div>
+              </div>
+              <mat-form-field *ngIf="!isLoadingFormData" appearance="outline" class="w-full">
+                <textarea matInput [placeholder]="'CreateProgram.step1.description' | transloco" rows="3" formControlName="description"></textarea>
+              </mat-form-field>
+            </div>
   
-        <div class="grid grid-cols-2 gap-4">
-          <mat-form-field appearance="outline" class="w-full">
-                <input matInput type="number" placeholder="Number of participant" formControlName="numberOfParticipants">
-          </mat-form-field>
+            <!-- Number of Participants and Amount - Responsive Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+              <div class="w-full">
+                <div *ngIf="isLoadingFormData" class="animate-pulse">
+                  <div class="h-4 bg-gray-200 rounded w-3/4 mb-2"></div>
+                  <div class="h-14 bg-gray-200 rounded"></div>
+                </div>
+                <mat-form-field *ngIf="!isLoadingFormData" appearance="outline" class="w-full">
+                  <input matInput 
+                         type="number" 
+                         min="0" 
+                         step="1"
+                         autocomplete="off"
+                         [placeholder]="'CreateProgram.step1.number-participants' | transloco" 
+                         formControlName="numberOfParticipants">
+                </mat-form-field>
+              </div>
+    
+              <div class="w-full">
+                <div *ngIf="isLoadingFormData" class="animate-pulse">
+                  <div class="h-4 bg-gray-200 rounded w-1/2 mb-2"></div>
+                  <div class="h-14 bg-gray-200 rounded"></div>
+                </div>
+                <mat-form-field *ngIf="!isLoadingFormData" appearance="outline" class="w-full">
+                  <input matInput 
+                         type="number" 
+                         min="0" 
+                         step="0.01"
+                         autocomplete="off"
+                         [placeholder]="'CreateProgram.step1.amount' | transloco" 
+                         formControlName="amount">
+                </mat-form-field>
+              </div>
+            </div>
   
-          <mat-form-field appearance="outline" class="w-full">
-                <input matInput type="number" placeholder="Amount(FCFA)" formControlName="amount">
-          </mat-form-field>
-      </div>
-  
-            <div class="grid grid-cols-2 gap-4">
-          <mat-form-field appearance="outline" class="w-full">
-            <input matInput [matDatepicker]="startPicker" placeholder="Start Date" formControlName="startDate">
-            <mat-datepicker-toggle matSuffix [for]="startPicker"></mat-datepicker-toggle>
-            <mat-datepicker #startPicker></mat-datepicker>
-          </mat-form-field>
-  
-          <mat-form-field appearance="outline" class="w-full">
-            <input matInput [matDatepicker]="endPicker" placeholder="End Date" formControlName="endDate">
-            <mat-datepicker-toggle matSuffix [for]="endPicker"></mat-datepicker-toggle>
-            <mat-datepicker #endPicker></mat-datepicker>
-          </mat-form-field>
-        </div>
+            <!-- Date Fields - Responsive Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+              <div class="w-full">
+                <div *ngIf="isLoadingFormData" class="animate-pulse">
+                  <div class="h-4 bg-gray-200 rounded w-1/2 mb-2"></div>
+                  <div class="h-14 bg-gray-200 rounded"></div>
+                </div>
+                <mat-form-field *ngIf="!isLoadingFormData" appearance="outline" class="w-full">
+                  <input matInput 
+                         [matDatepicker]="startPicker" 
+                         [placeholder]="'CreateProgram.step1.start-date' | transloco" 
+                         formControlName="startDate"
+                         (dateChange)="onStartDateChange($event)">
+                  <mat-datepicker-toggle matSuffix [for]="startPicker"></mat-datepicker-toggle>
+                  <mat-datepicker #startPicker></mat-datepicker>
+                  <mat-error *ngIf="generalInfoFormGroup.get('startDate')?.hasError('dateRange')">
+                    {{ 'CreateProgram.validation.start-date-after-end' | transloco }}
+                  </mat-error>
+                </mat-form-field>
+              </div>
+    
+              <div class="w-full">
+                <div *ngIf="isLoadingFormData" class="animate-pulse">
+                  <div class="h-4 bg-gray-200 rounded w-1/2 mb-2"></div>
+                  <div class="h-14 bg-gray-200 rounded"></div>
+                </div>
+                <mat-form-field *ngIf="!isLoadingFormData" appearance="outline" class="w-full">
+                  <input matInput 
+                         [matDatepicker]="endPicker" 
+                         [placeholder]="'CreateProgram.step1.end-date' | transloco" 
+                         formControlName="endDate"
+                         (dateChange)="onEndDateChange($event)">
+                  <mat-datepicker-toggle matSuffix [for]="endPicker"></mat-datepicker-toggle>
+                  <mat-datepicker #endPicker></mat-datepicker>
+                  <mat-error *ngIf="generalInfoFormGroup.get('endDate')?.hasError('dateRange')">
+                    {{ 'CreateProgram.validation.end-date-before-start' | transloco }}
+                  </mat-error>
+                </mat-form-field>
+              </div>
+            </div>
           </div>
           
           <!-- Additional Information -->
-          <div>
-            <h3 class="text-blue-600 font-medium mb-4">Additional Informations</h3>
+          <div class="space-y-4 sm:space-y-6">
+            <h3 class="text-blue-600 font-medium mb-4 text-sm sm:text-base">{{ 'CreateProgram.step1.additional-info' | transloco }}</h3>
   
-        <mat-form-field appearance="outline" class="w-full mb-4">
-              <input matInput placeholder="Coordinator Name *" formControlName="coordinatorName">
-        </mat-form-field>
+            <!-- Coordinator Name with Skeleton -->
+            <div class="w-full">
+              <div *ngIf="isLoadingFormData" class="animate-pulse">
+                <div class="h-4 bg-gray-200 rounded w-1/2 mb-2"></div>
+                <div class="h-14 bg-gray-200 rounded"></div>
+              </div>
+              <mat-form-field *ngIf="!isLoadingFormData" appearance="outline" class="w-full">
+                <input matInput [placeholder]="('CreateProgram.step1.coordinator-name' | transloco) + ' *'" formControlName="coordinatorName">
+              </mat-form-field>
+            </div>
   
-            <mat-form-field appearance="outline" class="w-full mb-4">
-              <input matInput placeholder="Project Manager Name *" formControlName="projectManagerName">
-        </mat-form-field>
-            
-            <mat-form-field appearance="outline" class="w-full mb-4">
-              <mat-select placeholder="Project Beneficiaries *" formControlName="projectBeneficiaries">
-                <mat-option *ngFor="let ben of beneficiaries" [value]="ben">{{ben}}</mat-option>
-              </mat-select>
-            </mat-form-field>
-            
-            <mat-form-field appearance="outline" class="w-full mb-4">
-              <input matInput placeholder="Execution Location" formControlName="executionLocation">
-            </mat-form-field>
-            
-            <!-- Imprint Selection -->
-            <p class="text-sm text-gray-600 mb-2">Select the imprint that will be important for this program</p>
-            <div class="flex flex-wrap gap-2 mb-4">
-              <button 
-                type="button"
-                *ngFor="let imprint of imprints"
-                (click)="selectImprint(imprint._id)"
-                [class.border-blue-600]="selectedImprintIds.includes(imprint._id)"
-                [class.ring-2]="selectedImprintIds.includes(imprint._id)"
-                [class.ring-blue-600]="selectedImprintIds.includes(imprint._id)"
-                [class.ring-offset-2]="selectedImprintIds.includes(imprint._id)"
-                [ngStyle]="{ 'background-color': imprint.color ? imprint.color : '#e5e7eb' }"
-                class="px-4 py-2 rounded-full text-white hover:opacity-80 transition relative">
-                {{ imprint.name }}
-                <span *ngIf="selectedImprintIds.includes(imprint._id)" 
-                      class="absolute -top-2 -right-2 bg-white text-blue-600 rounded-full w-5 h-5 flex items-center justify-center border border-blue-600 text-xs">
-                  ✓
-                </span>
-              </button>
+            <!-- Project Manager Name with Skeleton -->
+            <div class="w-full">
+              <div *ngIf="isLoadingFormData" class="animate-pulse">
+                <div class="h-4 bg-gray-200 rounded w-1/2 mb-2"></div>
+                <div class="h-14 bg-gray-200 rounded"></div>
+              </div>
+              <mat-form-field *ngIf="!isLoadingFormData" appearance="outline" class="w-full">
+                <input matInput [placeholder]="('CreateProgram.step1.project-manager-name' | transloco) + ' *'" formControlName="projectManagerName">
+              </mat-form-field>
             </div>
             
-            <!-- Display selected imprints for better visibility -->
-            <div *ngIf="selectedImprintIds.length > 0" class="mt-2 mb-4 p-3 bg-blue-50 rounded-lg">
-              <p class="text-sm font-medium text-blue-700 mb-2">Selected imprints:</p>
-              <div class="flex flex-wrap gap-2">
-                <span *ngFor="let imprintId of selectedImprintIds" 
-                      class="inline-flex items-center px-3 py-1 rounded-full text-sm"
-                      [ngStyle]="{ 'background-color': getImprintColor(imprintId), 'color': 'white' }">
-                  {{ getImprintName(imprintId) }}
-                </span>
+            <!-- Project Beneficiaries with Loading State -->
+            <div class="w-full">
+              <div *ngIf="isLoadingBeneficiaries" class="animate-pulse">
+                <div class="h-4 bg-gray-200 rounded w-1/2 mb-2"></div>
+                <div class="h-14 bg-gray-200 rounded"></div>
+              </div>
+              <mat-form-field *ngIf="!isLoadingBeneficiaries" appearance="outline" class="w-full">
+                <mat-select [placeholder]="('CreateProgram.step1.project-beneficiaries' | transloco) + ' *'" formControlName="projectBeneficiaries">
+                  <mat-option *ngFor="let ben of beneficiaries" [value]="ben">{{ben}}</mat-option>
+                </mat-select>
+                <mat-progress-spinner *ngIf="isLoadingBeneficiaries" matSuffix diameter="20" mode="indeterminate"></mat-progress-spinner>
+              </mat-form-field>
+            </div>
+            
+            <!-- Execution Location with Dynamic Geolocation -->
+            <div class="w-full">
+              <label class="block text-sm sm:text-base font-medium text-gray-700 mb-2">
+                {{ 'CreateProgram.step1.execution-location' | transloco }} <span class="text-red-500">*</span>
+              </label>
+              
+              <!-- Loading Skeleton for Location Field -->
+              <div *ngIf="isLoadingFormData" class="animate-pulse">
+                <div class="h-14 bg-gray-200 rounded-lg mb-2"></div>
+                <div class="h-4 bg-gray-200 rounded w-3/4"></div>
+              </div>
+              
+              <div *ngIf="!isLoadingFormData" class="relative">
+                <input 
+                  type="text" 
+                  [placeholder]="'CreateProgram.step1.search-location' | transloco"
+                  class="w-full p-3 pr-20 sm:pr-16 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all duration-200 text-sm sm:text-base"
+                  [(ngModel)]="locationSearchQuery"
+                  (input)="onLocationSearch($event)"
+                  (focus)="onLocationSearch($event)"
+                  [ngModelOptions]="{standalone: true}"
+                  autocomplete="off">
+                
+                <!-- Loading indicator -->
+                <div *ngIf="loadingLocation" class="absolute right-16 sm:right-12 top-1/2 transform -translate-y-1/2">
+                  <div class="animate-spin rounded-full h-4 w-4 border-2 border-blue-500 border-t-transparent"></div>
+                </div>
+                
+                <!-- Search icon when not loading -->
+                <div *ngIf="!loadingLocation && locationSearchQuery.length >= 3" class="absolute right-16 sm:right-12 top-1/2 transform -translate-y-1/2">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                  </svg>
+                </div>
+                
+                <!-- Current location button -->
+                <button 
+                  type="button"
+                  (click)="getCurrentLocation()"
+                  [disabled]="loadingLocation"
+                  title="Utiliser ma position actuelle"
+                  class="absolute right-2 top-1/2 transform -translate-y-1/2 p-2 text-blue-600 hover:text-blue-700 hover:bg-blue-50 rounded transition-all duration-200 disabled:opacity-50">
+                  <div *ngIf="loadingLocation && isGettingCurrentLocation" class="animate-spin rounded-full h-4 w-4 border-2 border-blue-500 border-t-transparent"></div>
+                  <svg *ngIf="!loadingLocation || !isGettingCurrentLocation" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                </button>
+                
+                <!-- Dynamic location suggestions dropdown -->
+                <div *ngIf="locationSuggestions.length > 0" 
+                     class="absolute z-20 w-full mt-1 bg-white border border-gray-300 rounded-lg shadow-xl max-h-64 sm:max-h-80 overflow-y-auto">
+                  <div class="p-2 sm:p-3 bg-gray-50 border-b text-xs sm:text-sm text-gray-600 flex items-center justify-between">
+                    <span>{{ locationSuggestions.length }} résultats trouvés</span>
+                    <span class="text-blue-600 hidden sm:inline">Cliquez pour sélectionner</span>
+                  </div>
+                  <div *ngFor="let suggestion of locationSuggestions; let i = index" 
+                       class="p-3 sm:p-4 hover:bg-blue-50 cursor-pointer border-b border-gray-100 last:border-b-0 transition-colors duration-150"
+                       (click)="selectLocation(suggestion)"
+                       [class.bg-blue-50]="i === 0">
+                    <div class="flex items-start justify-between gap-2 sm:gap-3">
+                      <div class="flex-1 min-w-0">
+                        <div class="font-medium text-gray-900 flex items-center text-sm sm:text-base">
+                          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-blue-500 mr-2 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                          </svg>
+                          <span class="truncate">{{ suggestion.city }}</span>
+                        </div>
+                        <div class="text-xs sm:text-sm text-gray-600 ml-6">
+                          <span *ngIf="suggestion.principalSubdivision" class="truncate inline-block">{{ suggestion.principalSubdivision }}, </span>
+                          <span class="font-medium truncate">{{ suggestion.countryName }}</span>
+                        </div>
+                        <div *ngIf="suggestion.displayName" class="text-xs text-gray-400 ml-6 mt-1 truncate">
+                          {{ suggestion.displayName }}
+                        </div>
+                      </div>
+                      <div *ngIf="suggestion.type" class="ml-2 flex-shrink-0">
+                        <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium"
+                              [ngClass]="{
+                                'bg-green-100 text-green-800': suggestion.type === 'city' || suggestion.type === 'administrative',
+                                'bg-blue-100 text-blue-800': suggestion.type === 'town' || suggestion.type === 'municipality',
+                                'bg-yellow-100 text-yellow-800': suggestion.type === 'village' || suggestion.type === 'hamlet',
+                                'bg-gray-100 text-gray-800': !['city', 'town', 'village', 'administrative', 'municipality', 'hamlet'].includes(suggestion.type)
+                              }">
+                          {{ suggestion.type }}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                
+                <!-- No results message -->
+                <div *ngIf="locationSearchQuery.length >= 3 && !loadingLocation && locationSuggestions.length === 0" 
+                     class="absolute z-20 w-full mt-1 bg-white border border-gray-300 rounded-lg shadow-lg p-4">
+                  <div class="text-center text-gray-500 text-sm">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 mx-auto mb-2 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                    Aucune localisation trouvée pour "{{ locationSearchQuery }}"
+                    <br>
+                    <span class="text-xs">Essayez avec un terme de recherche différent</span>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Selected location display -->
+              <div *ngIf="selectedLocation" class="mt-3 p-3 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg border border-blue-200">
+                <div class="flex items-start justify-between">
+                  <div class="flex items-start">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-blue-600 mt-0.5 mr-2 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                    <div>
+                      <div class="font-medium text-blue-800">{{ 'CreateProgram.step1.selected-location' | transloco }}</div>
+                      <div class="text-blue-700">
+                        <span class="font-semibold">{{ selectedLocation.city }}</span>
+                        <span *ngIf="selectedLocation.principalSubdivision">, {{ selectedLocation.principalSubdivision }}</span>
+                        <span>, {{ selectedLocation.countryName }}</span>
+                      </div>
+                      <div *ngIf="selectedLocation.latitude && selectedLocation.longitude" class="text-xs text-blue-600 mt-1">
+                        Coordonnées: {{ selectedLocation.latitude.toFixed(4) }}, {{ selectedLocation.longitude.toFixed(4) }}
+                      </div>
+                    </div>
+                  </div>
+                  <button 
+                    type="button"
+                    (click)="clearSelectedLocation()"
+                    class="text-gray-400 hover:text-gray-600 transition-colors duration-200 ml-2 flex-shrink-0"
+                    title="Effacer la localisation">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+              
+              <!-- Help text -->
+              <div class="mt-2 text-xs text-gray-500">
+                Tapez au moins 3 caractères pour rechercher une localisation en temps réel ou utilisez le bouton pour obtenir votre position actuelle
+              </div>
+            </div>
+            
+            <!-- Imprint Selection -->
+            <div class="w-full">
+              <p class="text-sm sm:text-base text-gray-600 mb-3">{{ 'CreateProgram.step1.select-imprint' | transloco }}</p>
+              
+              <!-- Loading Skeleton for Imprints -->
+              <div *ngIf="isLoadingImprints" class="animate-pulse">
+                <div class="flex flex-wrap gap-2 mb-4">
+                  <div *ngFor="let item of [1,2,3,4]" class="h-10 w-24 bg-gray-200 rounded-full"></div>
+                </div>
+                <div class="h-4 bg-gray-200 rounded w-1/2"></div>
+              </div>
+              
+              <div *ngIf="!isLoadingImprints" class="space-y-4">
+                <div class="flex flex-wrap gap-2 sm:gap-3">
+                  <button 
+                    type="button"
+                    *ngFor="let imprint of imprints"
+                    (click)="selectImprint(imprint._id)"
+                    [class.border-blue-600]="selectedImprintIds.includes(imprint._id)"
+                    [class.ring-2]="selectedImprintIds.includes(imprint._id)"
+                    [class.ring-blue-600]="selectedImprintIds.includes(imprint._id)"
+                    [class.ring-offset-2]="selectedImprintIds.includes(imprint._id)"
+                    [ngStyle]="{ 'background-color': imprint.color ? imprint.color : '#e5e7eb' }"
+                    class="px-3 py-2 sm:px-4 sm:py-2 rounded-full text-white hover:opacity-80 transition relative text-sm sm:text-base">
+                    <span class="truncate max-w-[120px] sm:max-w-none">{{ imprint.name }}</span>
+                    <span *ngIf="selectedImprintIds.includes(imprint._id)" 
+                          class="absolute -top-1 -right-1 sm:-top-2 sm:-right-2 bg-white text-blue-600 rounded-full w-4 h-4 sm:w-5 sm:h-5 flex items-center justify-center border border-blue-600 text-xs">
+                      ✓
+                    </span>
+                  </button>
+                </div>
+                
+                <!-- Display selected imprints for better visibility -->
+                <div *ngIf="selectedImprintIds.length > 0" class="p-3 sm:p-4 bg-blue-50 rounded-lg">
+                  <p class="text-sm sm:text-base font-medium text-blue-700 mb-2">{{ 'CreateProgram.step1.selected-imprints' | transloco }}</p>
+                  <div class="flex flex-wrap gap-2">
+                    <span *ngFor="let imprintId of selectedImprintIds" 
+                          class="inline-flex items-center px-2 py-1 sm:px-3 sm:py-1 rounded-full text-xs sm:text-sm"
+                          [ngStyle]="{ 'background-color': getImprintColor(imprintId), 'color': 'white' }">
+                      <span class="truncate max-w-[100px] sm:max-w-none">{{ getImprintName(imprintId) }}</span>
+                    </span>
+                  </div>
+                </div>
               </div>
             </div>
   
             <!-- Program Logo -->
-            <div class="bg-gray-50 rounded-lg p-6 text-center border mb-4">
-          <p class="text-sm text-gray-600 mb-4">Program Logo</p>
-          <input type="file" #fileInput hidden (change)="onFileSelected($event)" accept="image/*">
-              <div class="flex justify-center">
-          <button type="button" 
-                  (click)="fileInput.click()"
-                  class="bg-blue-700 text-white px-4 py-2 rounded-lg hover:bg-blue-800">
-            Open folder
-          </button>
+            <div class="w-full">
+              <div *ngIf="isLoadingFormData" class="animate-pulse">
+                <div class="h-32 sm:h-40 bg-gray-200 rounded-lg mb-3"></div>
+                <div class="h-4 bg-gray-200 rounded w-1/3 mx-auto"></div>
               </div>
-  
-              <!-- Logo Preview -->
-              <div *ngIf="imagePreview" class="mt-4 flex justify-center">
-            <img [src]="imagePreview" alt="Logo Preview" class="w-32 h-32 object-cover rounded-lg border">
+              
+              <div *ngIf="!isLoadingFormData" class="bg-gray-50 rounded-lg p-4 sm:p-6 text-center border">
+                <p class="text-sm sm:text-base text-gray-600 mb-4">{{ 'CreateProgram.step1.program-logo' | transloco }}</p>
+                <input type="file" #fileInput hidden (change)="onFileSelected($event)" accept="image/*">
+                <div class="flex justify-center">
+                  <button type="button" 
+                          (click)="fileInput.click()"
+                          [disabled]="isUploadingLogo"
+                          class="bg-blue-700 text-white px-4 py-2 sm:px-6 sm:py-3 rounded-lg hover:bg-blue-800 transition-colors duration-200 disabled:opacity-50 text-sm sm:text-base flex items-center gap-2">
+                    <div *ngIf="isUploadingLogo" class="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></div>
+                    <span>{{ isUploadingLogo ? ('CreateProgram.step1.uploading' | transloco) : ('CreateProgram.step1.open-folder' | transloco) }}</span>
+                  </button>
+                </div>
+      
+                <!-- Logo Preview -->
+                <div *ngIf="imagePreview" class="mt-4 flex justify-center">
+                  <div class="relative">
+                    <img [src]="imagePreview" alt="Logo Preview" class="w-24 h-24 sm:w-32 sm:h-32 object-cover rounded-lg border shadow-sm">
+                    <button type="button" 
+                            (click)="clearLogo()"
+                            class="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center hover:bg-red-600 transition-colors duration-200">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
             
             <!-- Coordinator's Signature -->
-            <div class="bg-gray-50 rounded-lg p-6 text-center border mb-4">
-              <p class="text-sm text-gray-600 mb-4">Coordinator's Signature</p>
-              <input type="file" #signatureFileInput hidden (change)="onSignatureFileSelected($event)" accept="image/*">
-              <div class="flex justify-center">
-                <button type="button" 
-                        (click)="signatureFileInput.click()"
-                        class="bg-blue-700 text-white px-4 py-2 rounded-lg hover:bg-blue-800">
-                  Select the signature
-                </button>
+            <div class="w-full">
+              <div *ngIf="isLoadingFormData" class="animate-pulse">
+                <div class="h-32 sm:h-40 bg-gray-200 rounded-lg mb-3"></div>
+                <div class="h-4 bg-gray-200 rounded w-1/2 mx-auto"></div>
               </div>
+              
+              <div *ngIf="!isLoadingFormData" class="bg-gray-50 rounded-lg p-4 sm:p-6 text-center border">
+                <p class="text-sm sm:text-base text-gray-600 mb-4">{{ 'CreateProgram.step1.coordinator-signature' | transloco }}</p>
+                <input type="file" #signatureFileInput hidden (change)="onSignatureFileSelected($event)" accept="image/*">
+                <div class="flex justify-center">
+                  <button type="button" 
+                          (click)="signatureFileInput.click()"
+                          [disabled]="isUploadingSignature"
+                          class="bg-blue-700 text-white px-4 py-2 sm:px-6 sm:py-3 rounded-lg hover:bg-blue-800 transition-colors duration-200 disabled:opacity-50 text-sm sm:text-base flex items-center gap-2">
+                    <div *ngIf="isUploadingSignature" class="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></div>
+                    <span>{{ isUploadingSignature ? ('CreateProgram.step1.uploading' | transloco) : ('CreateProgram.step1.select-signature' | transloco) }}</span>
+                  </button>
+                </div>
 
-              <!-- Signature Preview -->
-              <div *ngIf="signaturePreview" class="mt-4 flex justify-center">
-                <img [src]="signaturePreview" alt="Signature Preview" class="w-32 h-32 object-cover rounded-lg border">
+                <!-- Signature Preview -->
+                <div *ngIf="signaturePreview" class="mt-4 flex justify-center">
+                  <div class="relative">
+                    <img [src]="signaturePreview" alt="Signature Preview" class="w-24 h-24 sm:w-32 sm:h-32 object-cover rounded-lg border shadow-sm">
+                    <button type="button" 
+                            (click)="clearSignature()"
+                            class="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center hover:bg-red-600 transition-colors duration-200">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -204,137 +512,261 @@
 
     <!-- Step 2: Eligibility Criteria -->
     <div *ngIf="currentStep === 2" [formGroup]="eligibityCriteriaFormGroup">
-      <div class="p-6 border-b">
-        <h2 class="text-lg font-semibold text-blue-800">STEP 2 : Definition of eligibility criteria</h2>
+      <div class="p-4 sm:p-6 border-b">
+        <h2 class="text-base sm:text-lg font-semibold text-blue-800">{{ 'CreateProgram.step2.title' | transloco }}</h2>
       </div>
 
-      <div class="p-6">
-        <p class="text-sm text-gray-700 mb-6">
-          Select the criteria that will determine program eligibility. You can add criteria from the catalog or create new ones.
+      <div class="p-4 sm:p-6">
+        <p class="text-xs sm:text-sm text-gray-700 mb-4 sm:mb-6">
+          {{ 'CreateProgram.step2.description' | transloco }}
         </p>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Loading state for entire section -->
+        <div *ngIf="isLoadingEligibilityCriteria" class="animate-pulse">
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
+            <!-- Skeleton for criteria catalog -->
+            <div class="border rounded-lg">
+              <div class="p-4 border-b">
+                <div class="h-10 bg-gray-200 rounded-lg"></div>
+              </div>
+              <div class="p-4 space-y-4">
+                <div class="h-4 bg-gray-200 rounded w-3/4"></div>
+                <div class="space-y-2">
+                  <div *ngFor="let item of [1,2,3,4,5]" class="h-8 bg-gray-200 rounded"></div>
+                </div>
+                <div class="h-10 bg-gray-200 rounded"></div>
+              </div>
+            </div>
+            
+            <!-- Skeleton for selected criteria -->
+            <div class="lg:col-span-2 border rounded-lg">
+              <div class="p-4 border-b">
+                <div class="h-6 bg-gray-200 rounded w-1/2 mx-auto"></div>
+              </div>
+              <div class="p-4 space-y-4">
+                <div *ngFor="let item of [1,2]" class="border rounded-lg overflow-hidden">
+                  <div class="bg-gray-50 p-3">
+                    <div class="h-5 bg-gray-200 rounded w-1/3"></div>
+                  </div>
+                  <div class="p-4 space-y-3">
+                    <div class="h-4 bg-gray-200 rounded w-1/2"></div>
+                    <div class="h-16 bg-gray-200 rounded"></div>
+                    <div class="h-20 bg-gray-200 rounded"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Main content when loaded -->
+        <div *ngIf="!isLoadingEligibilityCriteria" class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
           <!-- Criteria Catalog -->
-          <div class="border rounded-lg">
-            <div class="p-4 border-b">
+          <div class="border rounded-lg order-2 lg:order-1">
+            <div class="p-3 sm:p-4 border-b">
               <div class="relative">
-                <input type="text" placeholder="Search field..." 
-                       class="w-full pl-8 pr-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 absolute left-2 top-2.5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <input type="text" [placeholder]="'CreateProgram.step2.search-field' | transloco" 
+                       [(ngModel)]="criteriaSearchQuery"
+                       (input)="onCriteriaSearch($event)"
+                       [ngModelOptions]="{standalone: true}"
+                       class="w-full pl-8 pr-4 py-2 sm:py-3 text-sm sm:text-base rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all duration-200">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 sm:h-5 sm:w-5 absolute left-2 sm:left-3 top-2.5 sm:top-3 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                 </svg>
+                
+                <!-- Loading indicator for search -->
+                <div *ngIf="isSearchingCriteria" class="absolute right-3 top-2.5 sm:top-3">
+                  <div class="animate-spin rounded-full h-4 w-4 sm:h-5 sm:w-5 border-2 border-blue-500 border-t-transparent"></div>
+                </div>
               </div>
             </div>
 
             <!-- Criteria Categories -->
-            <div class="p-4">
-              <div class="mb-4">
-                <h3 class="text-sm font-semibold text-gray-800 mb-2">General Informations</h3>
+            <div class="p-3 sm:p-4">
+              <!-- Loading state for criteria list -->
+              <div *ngIf="isLoadingCriteriaList" class="animate-pulse mb-4">
+                <div class="h-4 bg-gray-200 rounded w-3/4 mb-3"></div>
                 <div class="space-y-2">
-                  <div *ngFor="let field of generalInformationFields" class="flex justify-between items-center text-sm p-2 hover:bg-gray-50 rounded">
-                    <span>{{ field.name }}</span>
+                  <div *ngFor="let item of [1,2,3,4,5]" class="h-8 bg-gray-200 rounded"></div>
+                </div>
+              </div>
+              
+              <!-- Actual criteria list -->
+              <div *ngIf="!isLoadingCriteriaList" class="mb-4">
+                <h3 class="text-xs sm:text-sm font-semibold text-gray-800 mb-2 sm:mb-3">{{ 'CreateProgram.step2.general-informations' | transloco }}</h3>
+                <div class="space-y-1 sm:space-y-2 max-h-64 sm:max-h-80 overflow-y-auto">
+                  <div *ngFor="let field of filteredGeneralInformationFields" class="flex justify-between items-center text-xs sm:text-sm p-2 sm:p-3 hover:bg-gray-50 rounded transition-colors duration-200">
+                    <span class="flex-1 mr-2 truncate" [title]="field.name">{{ field.name }}</span>
                     <input type="checkbox" 
                            [checked]="selectedOptions.includes(field.name)"
                            (change)="selectOption(field.name)"
-                           class="checkbox-custom">
+                           class="checkbox-custom flex-shrink-0">
+                  </div>
+                  
+                  <!-- No results message -->
+                  <div *ngIf="filteredGeneralInformationFields.length === 0 && criteriaSearchQuery.length > 0" 
+                       class="text-center text-gray-500 text-xs sm:text-sm py-4">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 mx-auto mb-2 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                    Aucun critère trouvé pour "{{ criteriaSearchQuery }}"
                   </div>
                 </div>
               </div>
 
-              <div class="mt-6">
-                <button class="w-full py-2 border border-blue-600 text-blue-600 rounded-lg hover:bg-blue-50">
-                  Add a new field
+              <div class="mt-4 sm:mt-6">
+                <button type="button" 
+                        class="w-full py-2 sm:py-3 text-xs sm:text-sm border border-blue-600 text-blue-600 rounded-lg hover:bg-blue-50 transition-colors duration-200 font-medium">
+                  {{ 'CreateProgram.step2.add-new-field' | transloco }}
                 </button>
               </div>
             </div>
           </div>
 
           <!-- Selected Criteria -->
-          <div class="col-span-2 border rounded-lg">
-            <div class="p-4 border-b text-center">
-              <h3 class="font-medium">Selected eligibility criteria</h3>
+          <div class="lg:col-span-2 border rounded-lg order-1 lg:order-2">
+            <div class="p-3 sm:p-4 border-b text-center bg-gray-50">
+              <h3 class="text-sm sm:text-base font-medium text-gray-800">{{ 'CreateProgram.step2.selected-criteria' | transloco }}</h3>
+              <div *ngIf="selectedFields.length > 0" class="text-xs text-gray-500 mt-1">
+                {{ selectedFields.length }} critère(s) sélectionné(s)
+              </div>
             </div>
 
-            <div class="p-4" *ngIf="selectedFields.length > 0; else noCriteria">
-              <div *ngFor="let field of selectedFields" class="border rounded-lg mb-4 overflow-hidden">
-                <div class="bg-gray-50 p-3 flex justify-between items-center">
-                  <span class="font-medium">{{ field.name }}</span>
-                  <button class="bg-red-500 text-white p-1 rounded" (click)="removeField(field.name)">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5">
+            <!-- Loading state for selected criteria -->
+            <div *ngIf="isLoadingSelectedCriteria" class="p-3 sm:p-4 animate-pulse">
+              <div *ngFor="let item of [1,2]" class="border rounded-lg mb-4 overflow-hidden">
+                <div class="bg-gray-50 p-3">
+                  <div class="h-5 bg-gray-200 rounded w-1/3"></div>
+                </div>
+                <div class="p-4 space-y-3">
+                  <div class="h-4 bg-gray-200 rounded w-1/2"></div>
+                  <div class="h-16 bg-gray-200 rounded"></div>
+                  <div class="h-20 bg-gray-200 rounded"></div>
+                </div>
+              </div>
+            </div>
+
+            <div *ngIf="!isLoadingSelectedCriteria && selectedFields.length > 0; else noCriteria" 
+                 class="p-3 sm:p-4 max-h-96 sm:max-h-[500px] lg:max-h-[600px] overflow-y-auto">
+              <div *ngFor="let field of selectedFields" class="border rounded-lg mb-3 sm:mb-4 overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-200">
+                <div class="bg-gray-50 p-2 sm:p-3 flex justify-between items-center">
+                  <span class="font-medium text-sm sm:text-base truncate mr-2" [title]="field.name">{{ field.name }}</span>
+                  <button type="button" 
+                          class="bg-red-500 hover:bg-red-600 text-white p-1 sm:p-1.5 rounded transition-colors duration-200 flex-shrink-0" 
+                          (click)="removeField(field.name)"
+                          [title]="'Supprimer le critère'">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-3 h-3 sm:w-4 sm:h-4">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
                     </svg>
                   </button>
                 </div>
-                <div class="p-4">
-                  <div class="flex justify-between mb-2">
-                    <div>
-                      <span class="text-sm text-gray-600">Type: </span>
-                      <span class="text-sm font-medium">{{ field.type }}</span>
+                <div class="p-3 sm:p-4">
+                  <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-3 sm:mb-4 gap-2 sm:gap-0">
+                    <div class="text-xs sm:text-sm">
+                      <span class="text-gray-600">{{ 'CreateProgram.step2.type' | transloco }}: </span>
+                      <span class="font-medium bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full text-xs">{{ field.type }}</span>
                     </div>
                     <div class="flex items-center">
                       <input type="checkbox" [id]="field._id" 
-                             class="checkbox-custom mr-1" 
+                             class="checkbox-custom mr-1 sm:mr-2" 
                              [checked]="getFieldConfiguration(field._id)?.isRequired"
                              (change)="updateRequiredField(field._id, $event.target.checked)">
-                      <label [for]="field._id" class="text-sm">Required Field ?</label>
+                      <label [for]="field._id" class="text-xs sm:text-sm cursor-pointer">{{ 'CreateProgram.step2.required-field' | transloco }}</label>
                     </div>
                   </div>
 
                   <!-- Importance section -->
-                  <div class="eligibility-importance-section mt-4 mb-4">
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Importance Level</label>
-                    <div class="importance-scale flex items-center justify-center space-x-4">
-                      <div *ngFor="let option of ImportanceOptions; trackBy: trackByOptionId" class="flex flex-col items-center text-center">
-                        <div class="radio-container mb-1">
+                  <div class="eligibility-importance-section mt-3 sm:mt-4 mb-3 sm:mb-4">
+                    <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-2 sm:mb-3">{{ 'CreateProgram.step2.importance-level' | transloco }}</label>
+                    
+                    <!-- Loading state for importance options -->
+                    <div *ngIf="isLoadingImportanceOptions" class="animate-pulse">
+                      <div class="flex justify-center space-x-2 sm:space-x-4">
+                        <div *ngFor="let item of [1,2,3,4]" class="flex flex-col items-center">
+                          <div class="w-4 h-4 bg-gray-200 rounded-full mb-1"></div>
+                          <div class="h-3 w-12 bg-gray-200 rounded"></div>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <!-- Importance options -->
+                    <div *ngIf="!isLoadingImportanceOptions" class="importance-scale">
+                      <!-- Mobile: Vertical layout -->
+                      <div class="block sm:hidden space-y-2">
+                        <div *ngFor="let option of ImportanceOptions; trackBy: trackByOptionId" 
+                             class="flex items-center justify-between p-2 border rounded-lg hover:bg-gray-50 transition-colors duration-200">
+                          <label [for]="'eligibility-importance-' + field._id + '-' + option._id" 
+                                 class="flex-1 text-xs cursor-pointer">{{ option.label }}</label>
                           <input type="radio" 
                                  [id]="'eligibility-importance-' + field._id + '-' + option._id"
                                  [name]="'eligibility-importance-' + field._id" 
-                                 class="form-radio h-4 w-4" 
+                                 class="form-radio h-3 w-3" 
                                  [value]="option._id" 
                                  [checked]="getEligibilityFieldImportance(field._id) === option._id"
                                  (change)="setEligibilityFieldImportance(field._id, option._id)">
                         </div>
-                        <label [for]="'eligibility-importance-' + field._id + '-' + option._id" class="text-xs whitespace-nowrap cursor-pointer">{{ option.label }}</label>
+                      </div>
+                      
+                      <!-- Desktop/Tablet: Horizontal layout -->
+                      <div class="hidden sm:flex items-center justify-center space-x-2 lg:space-x-4">
+                        <div *ngFor="let option of ImportanceOptions; trackBy: trackByOptionId" class="flex flex-col items-center text-center">
+                          <div class="radio-container mb-1">
+                            <input type="radio" 
+                                   [id]="'eligibility-importance-' + field._id + '-' + option._id"
+                                   [name]="'eligibility-importance-' + field._id" 
+                                   class="form-radio h-3 w-3 sm:h-4 sm:w-4" 
+                                   [value]="option._id" 
+                                   [checked]="getEligibilityFieldImportance(field._id) === option._id"
+                                   (change)="setEligibilityFieldImportance(field._id, option._id)">
+                          </div>
+                          <label [for]="'eligibility-importance-' + field._id + '-' + option._id" 
+                                 class="text-xs whitespace-nowrap cursor-pointer text-center max-w-16 lg:max-w-none">{{ option.label }}</label>
+                        </div>
                       </div>
                     </div>
+                    
                     <!-- Display selected option -->
-                    <div *ngIf="getEligibilityFieldImportance(field._id)" class="mt-2 text-center">
-                      <span class="text-xs text-gray-600">Selected importance: </span>
-                      <span class="text-xs font-medium text-blue-600">{{ getOptionLabel(getEligibilityFieldImportance(field._id)) }}</span>
+                    <div *ngIf="getEligibilityFieldImportance(field._id)" class="mt-2 sm:mt-3 text-center">
+                      <span class="text-xs text-gray-600">{{ 'CreateProgram.step2.selected-importance' | transloco }}: </span>
+                      <span class="text-xs font-medium text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full">{{ getOptionLabel(getEligibilityFieldImportance(field._id)) }}</span>
                     </div>
                   </div>
 
                   <!-- Display options of the standardField if it has any -->
-                  <div class="mt-3" *ngIf="field.options && field.options.length > 0">
-                    <div class="text-sm text-gray-600 mb-2">Available options:</div>
-                    <div class="bg-gray-50 p-2 rounded border">
-                      <div *ngFor="let option of field.options; let i = index" class="flex items-center py-1 border-b last:border-b-0">
-                        <span class="text-xs bg-blue-100 text-blue-800 rounded-full px-2 py-0.5 mr-2">{{ i + 1 }}</span>
-                        <span class="text-sm flex-grow">{{ option }}</span>
+                  <div class="mt-3 sm:mt-4" *ngIf="field.options && field.options.length > 0">
+                    <div class="text-xs sm:text-sm text-gray-600 mb-2">{{ 'CreateProgram.step2.available-options' | transloco }}</div>
+                    <div class="bg-gray-50 p-2 sm:p-3 rounded border max-h-48 overflow-y-auto">
+                      <div *ngFor="let option of field.options; let i = index" 
+                           class="flex flex-col sm:flex-row sm:items-center py-2 border-b last:border-b-0 gap-2 sm:gap-0">
+                        <div class="flex items-center flex-1 min-w-0">
+                          <span class="text-xs bg-blue-100 text-blue-800 rounded-full px-2 py-0.5 mr-2 flex-shrink-0">{{ i + 1 }}</span>
+                          <span class="text-xs sm:text-sm flex-grow truncate" [title]="option">{{ option }}</span>
+                        </div>
                         <!-- Selection button for each option -->
                         <button type="button"
-                                class="ml-2 px-3 py-1 text-xs rounded transition-colors option-select-button"
+                                class="ml-0 sm:ml-2 px-2 sm:px-3 py-1 text-xs rounded transition-colors option-select-button self-start sm:self-auto flex-shrink-0"
                                 [class.option-selected]="isOptionSelected(field._id, option)"
                                 [class.option-not-selected]="!isOptionSelected(field._id, option)"
                                 (click)="toggleFieldOption(field._id, option, true)">
-                          {{ isOptionSelected(field._id, option) ? 'Selected' : 'Select' }}
+                          {{ isOptionSelected(field._id, option) ? ('CreateProgram.step2.selected' | transloco) : ('CreateProgram.step2.select' | transloco) }}
                         </button>
                       </div>
-                      <div *ngIf="!field.options || field.options.length === 0" class="text-sm text-gray-500 italic py-1">
-                        No options available
+                      <div *ngIf="!field.options || field.options.length === 0" class="text-xs sm:text-sm text-gray-500 italic py-2 text-center">
+                        {{ 'CreateProgram.step2.no-options' | transloco }}
                       </div>
                     </div>
                     
                     <!-- Display selected options -->
-                    <div *ngIf="getFieldConfiguration(field._id)?.selectedOptions?.length > 0" class="mt-2 p-2 bg-blue-50 rounded">
-                      <div class="text-sm font-medium text-blue-700 mb-1">Selected options:</div>
-                      <div class="flex flex-wrap gap-1">
+                    <div *ngIf="getFieldConfiguration(field._id)?.selectedOptions?.length > 0" class="mt-2 sm:mt-3 p-2 sm:p-3 bg-blue-50 rounded">
+                      <div class="text-xs sm:text-sm font-medium text-blue-700 mb-2">{{ 'CreateProgram.step2.selected-options' | transloco }}</div>
+                      <div class="flex flex-wrap gap-1 sm:gap-2">
                         <span *ngFor="let selectedOption of getFieldConfiguration(field._id)?.selectedOptions" 
-                              class="selected-option-tag">
-                          {{ selectedOption }}
+                              class="selected-option-tag inline-flex items-center text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded-full">
+                          <span class="truncate max-w-24 sm:max-w-none" [title]="selectedOption">{{ selectedOption }}</span>
                           <button type="button" 
-                                  class="ml-1 text-blue-600 hover:text-blue-800"
-                                  (click)="toggleFieldOption(field._id, selectedOption, true)">
+                                  class="ml-1 text-blue-600 hover:text-blue-800 flex-shrink-0"
+                                  (click)="toggleFieldOption(field._id, selectedOption, true)"
+                                  [title]="'Désélectionner'">
                             ×
                           </button>
                         </span>
@@ -343,21 +775,33 @@
                   </div>
 
                   <!-- If it's a RANGE type field, display min/max inputs -->
-                  <div class="mt-3" *ngIf="field.type === 'RANGE'">
-                    <div class="text-sm text-gray-600 mb-2">Configuration of the interval:</div>
-                    <div class="grid grid-cols-2 gap-2">
+                  <div class="mt-3 sm:mt-4" *ngIf="field.type === 'RANGE'">
+                    <div class="text-xs sm:text-sm text-gray-600 mb-2">{{ 'CreateProgram.step2.interval-config' | transloco }}</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
                       <div>
-                        <label class="block text-xs text-gray-500 mb-1">Minimum value</label>
-                        <input type="number" class="w-full p-2 text-sm border rounded" placeholder="Min"
+                        <label class="block text-xs text-gray-500 mb-1 sm:mb-2">{{ 'CreateProgram.step2.min-value' | transloco }}</label>
+                        <input type="number" 
+                               class="w-full p-2 sm:p-3 text-xs sm:text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all duration-200" 
+                               placeholder="Min"
                                [value]="getFieldConfiguration(field._id)?.min || ''"
                                (change)="configureRangeField(field._id, $event.target.value, getFieldConfiguration(field._id)?.max || 0)">
                       </div>
                       <div>
-                        <label class="block text-xs text-gray-500 mb-1">Maximum value</label>
-                        <input type="number" class="w-full p-2 text-sm border rounded" placeholder="Max"
+                        <label class="block text-xs text-gray-500 mb-1 sm:mb-2">{{ 'CreateProgram.step2.max-value' | transloco }}</label>
+                        <input type="number" 
+                               class="w-full p-2 sm:p-3 text-xs sm:text-sm border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all duration-200" 
+                               placeholder="Max"
                                [value]="getFieldConfiguration(field._id)?.max || ''"
                                (change)="configureRangeField(field._id, getFieldConfiguration(field._id)?.min || 0, $event.target.value)">
                       </div>
+                    </div>
+                    
+                    <!-- Range preview -->
+                    <div *ngIf="getFieldConfiguration(field._id)?.min !== undefined && getFieldConfiguration(field._id)?.max !== undefined" 
+                         class="mt-2 p-2 bg-green-50 rounded text-center">
+                      <span class="text-xs text-green-700">
+                        Intervalle configuré: {{ getFieldConfiguration(field._id)?.min }} - {{ getFieldConfiguration(field._id)?.max }}
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -365,7 +809,26 @@
             </div>
 
             <ng-template #noCriteria>
-              <p class="text-sm text-gray-600">No criteria selected.</p>
+              <div *ngIf="isLoadingSelectedCriteria" class="p-3 sm:p-4 animate-pulse">
+                <div *ngFor="let item of [1,2]" class="border rounded-lg mb-4 overflow-hidden">
+                  <div class="bg-gray-50 p-3">
+                    <div class="h-5 bg-gray-200 rounded w-1/3"></div>
+                  </div>
+                  <div class="p-4 space-y-3">
+                    <div class="h-4 bg-gray-200 rounded w-1/2"></div>
+                    <div class="h-16 bg-gray-200 rounded"></div>
+                    <div class="h-20 bg-gray-200 rounded"></div>
+                  </div>
+                </div>
+              </div>
+              
+              <div *ngIf="!isLoadingSelectedCriteria" class="text-center py-8 sm:py-12">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 sm:h-16 sm:w-16 mx-auto text-gray-300 mb-3 sm:mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                </svg>
+                <p class="text-sm sm:text-base text-gray-600 mb-2">{{ 'CreateProgram.step2.no-criteria' | transloco }}</p>
+                <p class="text-xs sm:text-sm text-gray-500">Sélectionnez des critères dans le catalogue pour commencer</p>
+              </div>
             </ng-template>
           </div>
         </div>
@@ -374,190 +837,498 @@
 
     <!-- Step 3: Evaluation Criteria -->
     <div *ngIf="currentStep === 3" [formGroup]="assessmentCriteriaFormGroup">
-      <div class="p-6 border-b">
-        <h2 class="form-title">STEP 3 : Définition des critères d'évaluation</h2>
+      <div class="p-4 sm:p-6 border-b">
+        <h2 class="text-lg sm:text-xl font-semibold text-blue-800">{{ 'CreateProgram.step3.title' | transloco }}</h2>
       </div>
 
-      <div class="p-6">
-        <p class="text-sm text-gray-700 mb-6">
-          Définissez les critères qui seront utilisés pour évaluer les candidatures et attribuez-leur un niveau d'importance. Vous pouvez ajouter autant de critères que nécessaire.
+      <div class="p-4 sm:p-6 lg:p-8">
+        <p class="text-sm sm:text-base text-gray-700 mb-4 sm:mb-6">
+          {{ 'CreateProgram.step3.description' | transloco }}
         </p>
 
-        <!-- Dynamic Criteria -->
-        <div *ngFor="let criterion of criteria; let i = index" class="border rounded-lg mb-6 p-6">
-          <div class="flex justify-between items-center mb-4">
-            <h3 class="font-medium">Critère {{ i + 1 }}</h3>
-            <button class="text-red-500" (click)="removeCriterion(i)">
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
-          </div>
-          
-          <div class="mb-4">
-            <mat-form-field appearance="outline" class="w-full">
-              <mat-label>Titre du critère</mat-label>
-              <input matInput [value]="criterion.title" (input)="criterion.title = $event.target.value" class="p-2">
-            </mat-form-field>
-          </div>
-
-          <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">Importance</label>
-            
-            <!-- Debug section to check content -->
-            <div *ngIf="ImportanceOptions.length === 0" class="mb-4 p-2 bg-gray-100 rounded">
-              <p class="text-sm">Loading importance options...</p>
-            </div>
-            
-            <!-- Importance options horizontal style with visible radio buttons -->
-            <div class="importance-scale flex items-center mb-4">
-              <div *ngFor="let option of ImportanceOptions; trackBy: trackByOptionId" class="flex flex-col items-center text-center mx-2">
-                <div class="radio-container mb-2">
-                  <input type="radio" 
-                         [id]="'importance-' + i + '-' + option._id"
-                         [name]="'importance-' + i + '-' + (criterion.tempId || '')" 
-                         class="form-radio h-4 w-4" 
-                         [value]="option._id" 
-                         [checked]="criterion.importanceId === option._id"
-                         (change)="setCriterionImportance(i, option._id)">
+        <!-- Loading state for entire section -->
+        <div *ngIf="isLoadingAssessmentCriteria" class="animate-pulse">
+          <div class="space-y-4 sm:space-y-6">
+            <!-- Skeleton for criteria items -->
+            <div *ngFor="let item of [1,2,3]" class="border rounded-lg p-4 sm:p-6">
+              <div class="flex justify-between items-center mb-4">
+                <div class="h-6 bg-gray-200 rounded w-1/3"></div>
+                <div class="h-6 w-6 bg-gray-200 rounded"></div>
+              </div>
+              <div class="h-14 bg-gray-200 rounded mb-4"></div>
+              <div class="space-y-3">
+                <div class="h-4 bg-gray-200 rounded w-1/4"></div>
+                <div class="flex justify-center space-x-2 sm:space-x-4">
+                  <div *ngFor="let opt of [1,2,3,4]" class="flex flex-col items-center">
+                    <div class="w-4 h-4 bg-gray-200 rounded-full mb-1"></div>
+                    <div class="h-3 w-12 bg-gray-200 rounded"></div>
+                  </div>
                 </div>
-                <label [for]="'importance-' + i + '-' + option._id" class="text-xs whitespace-nowrap">{{ option.label }}</label>
               </div>
             </div>
-            
-            <!-- Display selected value -->
-            <div *ngIf="criterion.importanceId" class="mt-2 text-sm text-gray-600">
-              Selected option: {{ getOptionLabel(criterion.importanceId) }}
-            </div>
+          </div>
+          <!-- Skeleton for action buttons -->
+          <div class="flex flex-col sm:flex-row justify-end space-y-2 sm:space-y-0 sm:space-x-4 mt-6">
+            <div class="h-10 w-20 bg-gray-200 rounded"></div>
+            <div class="h-10 w-16 bg-gray-200 rounded"></div>
+          </div>
+          <div class="flex justify-end mt-4">
+            <div class="h-12 w-40 bg-gray-200 rounded-lg"></div>
           </div>
         </div>
 
-        <!-- Buttons and actions at the bottom of step 3 -->
-        <div class="flex justify-end mb-6">
-          <div class="flex space-x-4">
-            <button class="btn-secondary" (click)="onCancel()">Cancel</button>
-            <button type="button" class="btn-primary" (click)="saveAssessmentCriteria()">Save</button>
+        <!-- Main content when loaded -->
+        <div *ngIf="!isLoadingAssessmentCriteria">
+          <!-- Dynamic Criteria -->
+          <div *ngFor="let criterion of criteria; let i = index" 
+               class="border rounded-lg mb-4 sm:mb-6 p-4 sm:p-6 shadow-sm hover:shadow-md transition-shadow duration-200">
+            
+            <!-- Criterion Header -->
+            <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-4 gap-2 sm:gap-0">
+              <h3 class="font-medium text-base sm:text-lg text-gray-800">
+                {{ 'CreateProgram.step3.criterion' | transloco }} {{ i + 1 }}
+              </h3>
+              <button 
+                type="button"
+                class="self-start sm:self-auto text-red-500 hover:text-red-700 hover:bg-red-50 p-2 rounded-lg transition-colors duration-200" 
+                (click)="removeCriterion(i)"
+                [title]="'Supprimer le critère'">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 sm:w-5 sm:h-5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+            
+            <!-- Criterion Title Input -->
+            <div class="mb-4 sm:mb-6">
+              <div *ngIf="isLoadingCriteriaDetails" class="animate-pulse">
+                <div class="h-14 bg-gray-200 rounded"></div>
+              </div>
+              <mat-form-field *ngIf="!isLoadingCriteriaDetails" appearance="outline" class="w-full">
+                <mat-label>{{ 'CreateProgram.step3.criterion-title' | transloco }}</mat-label>
+                <input matInput 
+                       [value]="criterion.title" 
+                       (input)="criterion.title = $event.target.value" 
+                       class="text-sm sm:text-base"
+                       [placeholder]="'Entrez le titre du critère'">
+              </mat-form-field>
+            </div>
+
+            <!-- Importance Section -->
+            <div class="space-y-3 sm:space-y-4">
+              <label class="block text-sm sm:text-base font-medium text-gray-700">
+                {{ 'CreateProgram.step3.importance' | transloco }}
+              </label>
+              
+              <!-- Loading state for importance options -->
+              <div *ngIf="isLoadingImportanceOptions" class="animate-pulse">
+                <div class="flex justify-center space-x-2 sm:space-x-4">
+                  <div *ngFor="let item of [1,2,3,4]" class="flex flex-col items-center">
+                    <div class="w-4 h-4 bg-gray-200 rounded-full mb-1"></div>
+                    <div class="h-3 w-12 bg-gray-200 rounded"></div>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Importance options when loaded -->
+              <div *ngIf="!isLoadingImportanceOptions && ImportanceOptions.length > 0" class="importance-scale">
+                <!-- Mobile: Vertical layout -->
+                <div class="block sm:hidden space-y-2">
+                  <div *ngFor="let option of ImportanceOptions; trackBy: trackByOptionId" 
+                       class="flex items-center justify-between p-3 border rounded-lg hover:bg-gray-50 transition-colors duration-200">
+                    <label [for]="'importance-' + i + '-' + option._id" 
+                           class="flex-1 text-sm cursor-pointer font-medium">{{ option.label }}</label>
+                    <input type="radio" 
+                           [id]="'importance-' + i + '-' + option._id"
+                           [name]="'importance-' + i + '-' + (criterion.tempId || '')" 
+                           class="form-radio h-4 w-4 text-blue-600" 
+                           [value]="option._id" 
+                           [checked]="criterion.importanceId === option._id"
+                           (change)="setCriterionImportance(i, option._id)">
+                  </div>
+                </div>
+                
+                <!-- Tablet/Desktop: Horizontal layout -->
+                <div class="hidden sm:flex items-center justify-center space-x-3 lg:space-x-6">
+                  <div *ngFor="let option of ImportanceOptions; trackBy: trackByOptionId" 
+                       class="flex flex-col items-center text-center">
+                    <div class="radio-container mb-2">
+                      <input type="radio" 
+                             [id]="'importance-' + i + '-' + option._id"
+                             [name]="'importance-' + i + '-' + (criterion.tempId || '')" 
+                             class="form-radio h-4 w-4 lg:h-5 lg:w-5 text-blue-600" 
+                             [value]="option._id" 
+                             [checked]="criterion.importanceId === option._id"
+                             (change)="setCriterionImportance(i, option._id)">
+                    </div>
+                    <label [for]="'importance-' + i + '-' + option._id" 
+                           class="text-xs lg:text-sm whitespace-nowrap cursor-pointer text-center max-w-20 lg:max-w-none">
+                      {{ option.label }}
+                    </label>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- No options available message -->
+              <div *ngIf="!isLoadingImportanceOptions && ImportanceOptions.length === 0" 
+                   class="text-center py-4 text-gray-500 text-sm">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 mx-auto mb-2 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2M4 13h2m8-5v.01M12 17v.01" />
+                </svg>
+                {{ 'CreateProgram.step3.loading-options' | transloco }}
+              </div>
+              
+              <!-- Display selected value -->
+              <div *ngIf="criterion.importanceId" class="mt-3 text-center">
+                <span class="text-xs sm:text-sm text-gray-600">{{ 'CreateProgram.step3.selected-option' | transloco }}: </span>
+                <span class="text-xs sm:text-sm font-medium text-blue-600 bg-blue-50 px-2 py-1 rounded-full">
+                  {{ getOptionLabel(criterion.importanceId) }}
+                </span>
+              </div>
+            </div>
           </div>
-        </div>
-        
-        <!-- Add criteria button -->
-        <div class="flex justify-end">
-          <button class="criteria-add-button" (click)="addCriterion()">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5 text-white">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+
+          <!-- Empty state when no criteria -->
+          <div *ngIf="criteria.length === 0" class="text-center py-8 sm:py-12">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 sm:h-16 sm:w-16 mx-auto text-gray-300 mb-3 sm:mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
             </svg>
-            <span>Add a new criteria</span>
-          </button>
+            <p class="text-sm sm:text-base text-gray-600 mb-2">{{ 'CreateProgram.step3.no-criteria' | transloco }}</p>
+            <p class="text-xs sm:text-sm text-gray-500">Cliquez sur "Ajouter un nouveau critère" pour commencer</p>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-col sm:flex-row justify-between items-center mt-6 sm:mt-8 space-y-4 sm:space-y-0">
+            <!-- Left side: Add criteria button -->
+            <div class="w-full sm:w-auto order-2 sm:order-1">
+              <button 
+                type="button"
+                class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 sm:px-6 sm:py-3 rounded-lg transition-colors duration-200 font-medium text-sm sm:text-base flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed" 
+                (click)="addCriterion()"
+                [disabled]="isAddingCriterion">
+                <div *ngIf="isAddingCriterion" class="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></div>
+                <svg *ngIf="!isAddingCriterion" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4 sm:w-5 sm:h-5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                </svg>
+                <span>{{ 'CreateProgram.step3.add-new-criteria' | transloco }}</span>
+              </button>
+            </div>
+            
+            <!-- Right side: Cancel and Save buttons -->
+            <div class="w-full sm:w-auto order-1 sm:order-2">
+              <div class="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-4">
+                <button 
+                  type="button"
+                  class="w-full sm:w-auto px-4 py-2 sm:px-6 sm:py-3 text-sm sm:text-base border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors duration-200 font-medium" 
+                  (click)="onCancel()"
+                  [disabled]="isSavingCriteria">
+                  {{ 'CreateProgram.step3.cancel' | transloco }}
+                </button>
+                <button 
+                  type="button" 
+                  class="w-full sm:w-auto bg-green-600 hover:bg-green-700 text-white px-4 py-2 sm:px-6 sm:py-3 rounded-lg transition-colors duration-200 font-medium text-sm sm:text-base flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed" 
+                  (click)="saveAssessmentCriteria()"
+                  [disabled]="isSavingCriteria">
+                  <div *ngIf="isSavingCriteria" class="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></div>
+                  <span>{{ 'CreateProgram.step3.save' | transloco }}</span>
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
 
     <!-- Step 4 - Program Phases -->
     <div *ngIf="currentStep === 4" [formGroup]="phasesFormGroup">
-      <div class="p-6 border-b">
-        <h2 class="form-title">STEP 4 : definition of the deadline dates for the program phases</h2>
+      <div class="p-4 sm:p-6 border-b">
+        <h2 class="text-lg sm:text-xl font-semibold text-blue-800">{{ 'CreateProgram.step4.title' | transloco }}</h2>
       </div>
 
-      <div class="p-6">
-        <p class="text-sm text-gray-700 mb-6">
-          Please set the dates for each phase and stage of the program. The app provides predefined phases and stages; you simply need to enter the corresponding dates.
+      <div class="p-4 sm:p-6 lg:p-8">
+        <p class="text-sm sm:text-base text-gray-700 mb-4 sm:mb-6">
+          {{ 'CreateProgram.step4.description' | transloco }}
         </p>
 
-        <!-- Section 4: Program Phases - dynamic version -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-          <!-- Loop over phases -->
-          <div *ngFor="let phase of phases; let phaseIndex = index" class="relative border border-gray-100 rounded-lg overflow-hidden shadow">
-            <!-- Numbered circle for the phase -->
-            <div class="absolute -top-3 -left-3 w-8 h-8 rounded-full bg-white text-indigo-800 flex items-center justify-center font-bold border-2 border-indigo-800 z-10">
-              {{ phaseIndex + 1 }}
-            </div>
-            
-            <!-- Phase header - different background color depending on index -->
-            <div class="p-5 text-white" 
-                [ngClass]="{
-                  'bg-indigo-800': phaseIndex % 3 === 0,
-                  'bg-indigo-600': phaseIndex % 3 === 1,
-                  'bg-blue-600': phaseIndex % 3 === 2
-                }">
-              <h3 class="text-lg font-medium ml-4">Phase {{ phaseIndex + 1 }} : {{ phase.name }}</h3>
-              
-              <!-- Phase dates -->
-              <div class="grid grid-cols-2 gap-4 mt-4">
-                <div>
-                  <label class="text-sm text-white/80 mb-1 block">Start Date</label>
-                  <div class="relative">
-                    <input 
-                      type="date" 
-                      class="w-full p-3 pr-10 bg-white rounded border-0 text-gray-700" 
-                      [value]="formatDateForInput(phase.startDate)"
-                      (change)="handlePhaseChange(phase, 'startDate', $event.target.value)"
-                      placeholder="jj/mm/aaaa">
-                    <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
-                      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                      </svg>
-                    </div>
+        <!-- Loading state for entire section -->
+        <div *ngIf="isLoadingPhases" class="animate-pulse">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+            <!-- Skeleton for phase cards -->
+            <div *ngFor="let item of [1,2,3,4]" class="border rounded-lg overflow-hidden shadow">
+              <!-- Phase header skeleton -->
+              <div class="p-4 sm:p-5 bg-gray-200">
+                <div class="h-6 bg-gray-300 rounded w-1/2 mb-4"></div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <div class="h-4 bg-gray-300 rounded w-1/3 mb-2"></div>
+                    <div class="h-12 bg-gray-300 rounded"></div>
+                  </div>
+                  <div>
+                    <div class="h-4 bg-gray-300 rounded w-1/3 mb-2"></div>
+                    <div class="h-12 bg-gray-300 rounded"></div>
                   </div>
                 </div>
-                <div>
-                  <label class="text-sm text-white/80 mb-1 block">End Date</label>
-                  <div class="relative">
-                    <input 
-                      type="date" 
-                      class="w-full p-3 pr-10 bg-white rounded border-0 text-gray-700" 
-                      [value]="formatDateForInput(phase.endDate)"
-                      (change)="handlePhaseChange(phase, 'endDate', $event.target.value)"
-                      placeholder="jj/mm/aaaa">
-                    <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
-                      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                      </svg>
+              </div>
+              <!-- Steps skeleton -->
+              <div class="p-4 space-y-4">
+                <div *ngFor="let step of [1,2]" class="border-l-4 border-gray-200 bg-gray-50 rounded-r-lg p-3 sm:p-4">
+                  <div class="h-5 bg-gray-200 rounded w-1/2 mb-3"></div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                    <div>
+                      <div class="h-3 bg-gray-200 rounded w-1/3 mb-2"></div>
+                      <div class="h-10 bg-gray-200 rounded"></div>
+                    </div>
+                    <div>
+                      <div class="h-3 bg-gray-200 rounded w-1/3 mb-2"></div>
+                      <div class="h-10 bg-gray-200 rounded"></div>
                     </div>
                   </div>
                 </div>
               </div>
             </div>
-            
-            <!-- Steps of the phase -->
-            <div class="p-4 bg-white">
-              <!-- Loop over steps of each phase -->
-              <div *ngFor="let step of phase.steps; let stepIndex = index" class="mb-4 relative border-l-4 border-indigo-600 bg-blue-50 rounded-r-lg p-4">
-                <h4 class="text-indigo-800 font-medium mb-3">Step {{ stepIndex + 1 }} : {{ step.name }}</h4>
+          </div>
+          <!-- Action buttons skeleton -->
+          <div class="flex flex-col sm:flex-row justify-between items-center mt-6 space-y-4 sm:space-y-0">
+            <div class="h-10 w-32 bg-gray-200 rounded"></div>
+            <div class="flex space-x-3">
+              <div class="h-10 w-20 bg-gray-200 rounded"></div>
+              <div class="h-10 w-24 bg-gray-200 rounded"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Main content when loaded -->
+        <div *ngIf="!isLoadingPhases">
+          <!-- Phase Management Actions -->
+          <div class="mb-4 sm:mb-6">
+            <div class="text-sm text-gray-600">
+              <span class="font-medium">{{ phases?.length || 0 }}</span> phase(s) configurée(s)
+            </div>
+          </div>
+
+          <!-- Program Phases Grid -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 mb-6">
+            <!-- Loop over phases -->
+            <div *ngFor="let phase of phases; let phaseIndex = index; trackBy: trackPhaseByIndex" 
+                 class="relative rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-all duration-200"
+                 [ngClass]="{
+                   'border-2 border-green-500 bg-green-50': isPhaseCompletelyFilled(phase),
+                   'border border-gray-100': !isPhaseCompletelyFilled(phase)
+                 }">
+              
+              <!-- Numbered circle for the phase -->
+              <div class="absolute -top-2 -left-2 sm:-top-3 sm:-left-3 w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-white text-indigo-800 flex items-center justify-center font-bold border-2 border-indigo-800 z-10 text-xs sm:text-sm">
+                {{ phaseIndex + 1 }}
+              </div>
+              
+              <!-- Complete badge for fully filled phases -->
+              <div *ngIf="isPhaseCompletelyFilled(phase)" 
+                   class="absolute -top-2 -right-2 bg-green-500 text-white text-xs px-2 py-1 rounded-full z-10 shadow-md">
+                ✓ Complète
+              </div>
+              
+
+              
+              <!-- Phase header - different background color depending on index -->
+              <div class="p-3 sm:p-4 lg:p-5 text-white" 
+                  [ngClass]="{
+                    'bg-indigo-800': phaseIndex % 3 === 0,
+                    'bg-indigo-600': phaseIndex % 3 === 1,
+                    'bg-blue-600': phaseIndex % 3 === 2
+                  }">
                 
-                <div class="grid grid-cols-2 gap-4">
+                <!-- Phase title - editable -->
+                <div class="mb-3 sm:mb-4 ml-2 sm:ml-4">
+                  <input 
+                    type="text"
+                    class="bg-transparent border-b border-white/30 text-white placeholder-white/70 text-sm sm:text-lg font-medium w-full focus:outline-none focus:border-white transition-colors duration-200"
+                    [value]="phase.name"
+                    (input)="updatePhaseName(phaseIndex, $event.target.value)"
+                    [placeholder]="'Nom de la phase ' + (phaseIndex + 1)">
+                </div>
+                
+                <!-- Phase dates - responsive grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                   <div>
-                    <label class="text-xs text-gray-600 mb-1 block">Start Date</label>
+                    <label class="text-xs sm:text-sm text-white/80 mb-1 sm:mb-2 block">{{ 'CreateProgram.step4.start-date' | transloco }}</label>
                     <div class="relative">
                       <input 
                         type="date" 
-                        class="w-full p-2 pr-8 bg-white rounded border border-gray-200 text-gray-700" 
-                        [value]="formatDateForInput(step.startDate)"
-                        (change)="handleStepChange(step, 'startDate', $event.target.value)"
+                        class="w-full p-2 sm:p-3 pr-8 sm:pr-10 bg-white rounded border-0 text-gray-700 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-white/30 transition-all duration-200" 
+                        [value]="formatDateForInput(phase.startDate)"
+                        [min]="getMinDateForPhase(phaseIndex, 'start')"
+                        [max]="getMaxDateForPhase(phaseIndex, 'start')"
+                        (change)="handlePhaseChange(phase, 'startDate', $event.target.value, phaseIndex)"
                         placeholder="jj/mm/aaaa">
-                      <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <div class="absolute inset-y-0 right-0 flex items-center pr-2 sm:pr-3 pointer-events-none">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 sm:h-4 sm:w-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                         </svg>
                       </div>
                     </div>
+                    <!-- Date validation error -->
+                    <div *ngIf="phase.startDateError" class="text-xs text-red-200 mt-1">
+                      {{ phase.startDateError }}
+                    </div>
                   </div>
                   <div>
-                    <label class="text-xs text-gray-600 mb-1 block">End Date</label>
+                    <label class="text-xs sm:text-sm text-white/80 mb-1 sm:mb-2 block">{{ 'CreateProgram.step4.end-date' | transloco }}</label>
                     <div class="relative">
                       <input 
                         type="date" 
-                        class="w-full p-2 pr-8 bg-white rounded border border-gray-200 text-gray-700" 
-                        [value]="formatDateForInput(step.endDate)"
-                        (change)="handleStepChange(step, 'endDate', $event.target.value)"
+                        class="w-full p-2 sm:p-3 pr-8 sm:pr-10 bg-white rounded border-0 text-gray-700 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-white/30 transition-all duration-200" 
+                        [value]="formatDateForInput(phase.endDate)"
+                        [min]="getMinDateForPhase(phaseIndex, 'end')"
+                        [max]="getMaxDateForPhase(phaseIndex, 'end')"
+                        (change)="handlePhaseChange(phase, 'endDate', $event.target.value, phaseIndex)"
                         placeholder="jj/mm/aaaa">
-                      <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <div class="absolute inset-y-0 right-0 flex items-center pr-2 sm:pr-3 pointer-events-none">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 sm:h-4 sm:w-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                         </svg>
+                      </div>
+                    </div>
+                    <!-- Date validation error -->
+                    <div *ngIf="phase.endDateError" class="text-xs text-red-200 mt-1">
+                      {{ phase.endDateError }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Steps of the phase -->
+              <div class="p-3 sm:p-4 bg-white">
+                <!-- Steps header -->
+                <div class="flex justify-between items-center mb-3 sm:mb-4">
+                  <h4 class="text-sm sm:text-base font-medium text-gray-700">
+                    Étapes ({{ phase.steps?.length || 0 }})
+                  </h4>
+                  <div class="flex gap-2">
+                    <button 
+                      type="button"
+                      class="text-blue-600 hover:text-blue-700 hover:bg-blue-50 p-1.5 rounded transition-colors duration-200"
+                      (click)="addStepToPhase(phaseIndex)"
+                      title="Ajouter une étape">
+                      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                      </svg>
+                    </button>
+                    <button 
+                      type="button"
+                      class="text-red-500 hover:text-red-700 hover:bg-red-50 p-1.5 rounded transition-colors duration-200"
+                      (click)="removePhase(phaseIndex)"
+                      title="Supprimer la phase">
+                      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+                
+                <!-- Loop over steps of each phase -->
+                <div *ngFor="let step of phase.steps; let stepIndex = index; trackBy: trackStepByIndex" 
+                     class="mb-3 sm:mb-4 last:mb-0 relative border-l-4 border-indigo-600 bg-blue-50 rounded-r-lg p-3 sm:p-4">
+                  
+                  <!-- Step header -->
+                  <div class="flex justify-between items-start mb-2 sm:mb-3">
+                    <input 
+                      type="text"
+                      class="bg-transparent border-b border-indigo-300 text-indigo-800 placeholder-indigo-600 text-xs sm:text-sm font-medium focus:outline-none focus:border-indigo-600 transition-colors duration-200 flex-1 mr-2"
+                      [value]="step.name"
+                      (input)="updateStepName(phaseIndex, stepIndex, $event.target.value)"
+                      [placeholder]="'Nom de l\'étape ' + (stepIndex + 1)">
+                    <button 
+                      type="button"
+                      class="text-red-500 hover:text-red-700 hover:bg-red-50 p-1 rounded transition-colors duration-200 ml-2"
+                      (click)="removeStepFromPhase(phaseIndex, stepIndex)"
+                      title="Supprimer l'étape">
+                      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-3 h-3">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                      </svg>
+                    </button>
+                  </div>
+                  
+                  <!-- Step dates - responsive grid -->
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3 lg:gap-4">
+                    <div>
+                      <label class="text-xs text-gray-600 mb-1 block">{{ 'CreateProgram.step4.start-date' | transloco }}</label>
+                      <div class="relative">
+                        <input 
+                          type="date" 
+                          class="w-full p-2 pr-6 sm:pr-8 bg-white rounded border border-gray-200 text-gray-700 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200" 
+                          [value]="formatDateForInput(step.startDate)"
+                          [min]="getMinDateForStep(phaseIndex, stepIndex, 'start')"
+                          [max]="getMaxDateForStep(phaseIndex, stepIndex, 'start')"
+                          (change)="handleStepChange(step, 'startDate', $event.target.value, phaseIndex, stepIndex)"
+                          placeholder="jj/mm/aaaa">
+                        <div class="absolute inset-y-0 right-0 flex items-center pr-2 pointer-events-none">
+                          <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                          </svg>
+                        </div>
+                      </div>
+                      <!-- Step date validation error -->
+                      <div *ngIf="step.startDateError" class="text-xs text-red-600 mt-1">
+                        {{ step.startDateError }}
+                      </div>
+                    </div>
+                    <div>
+                      <label class="text-xs text-gray-600 mb-1 block">{{ 'CreateProgram.step4.end-date' | transloco }}</label>
+                      <div class="relative">
+                        <input 
+                          type="date" 
+                          class="w-full p-2 pr-6 sm:pr-8 bg-white rounded border border-gray-200 text-gray-700 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200" 
+                          [value]="formatDateForInput(step.endDate)"
+                          [min]="getMinDateForStep(phaseIndex, stepIndex, 'end')"
+                          [max]="getMaxDateForStep(phaseIndex, stepIndex, 'end')"
+                          (change)="handleStepChange(step, 'endDate', $event.target.value, phaseIndex, stepIndex)"
+                          placeholder="jj/mm/aaaa">
+                        <div class="absolute inset-y-0 right-0 flex items-center pr-2 pointer-events-none">
+                          <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                          </svg>
+                        </div>
+                      </div>
+                      <!-- Step date validation error -->
+                      <div *ngIf="step.endDateError" class="text-xs text-red-600 mt-1">
+                        {{ step.endDateError }}
                       </div>
                     </div>
                   </div>
                 </div>
+                
+                <!-- No steps message -->
+                <div *ngIf="!phase.steps || phase.steps.length === 0" class="text-center py-4 sm:py-6 text-gray-500">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 sm:h-10 sm:w-10 mx-auto mb-2 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                  </svg>
+                  <p class="text-xs sm:text-sm">Aucune étape configurée</p>
+                  <p class="text-xs text-gray-400">Cliquez sur "+ Étape" pour commencer</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- No phases message -->
+          <div *ngIf="!phases || phases.length === 0" class="text-center py-8 sm:py-12">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 sm:h-16 sm:w-16 mx-auto text-gray-300 mb-3 sm:mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+            </svg>
+            <p class="text-sm sm:text-base text-gray-600 mb-2">Aucune phase configurée</p>
+            <p class="text-xs sm:text-sm text-gray-500">Cliquez sur "Ajouter une phase" pour commencer</p>
+          </div>
+
+
+
+          <!-- Date validation summary -->
+          <div *ngIf="hasDateValidationErrors()" class="mt-4 sm:mt-6 p-3 sm:p-4 bg-red-50 border border-red-200 rounded-lg">
+            <div class="flex items-start">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-red-500 mr-2 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.728-.833-2.498 0L3.316 16.5c-.77.833.192 2.5 1.732 2.5z" />
+              </svg>
+              <div class="flex-1">
+                <h4 class="text-sm font-medium text-red-800">Erreurs de validation des dates</h4>
+                <p class="text-xs text-red-700 mt-1">Veuillez corriger les dates en erreur avant de continuer.</p>
               </div>
             </div>
           </div>
@@ -567,219 +1338,401 @@
 
     <!-- Step 5 - Summary -->
     <div *ngIf="currentStep === 5">
-      <div class="p-6 border-b">
-        <h2 class="form-title">STEP 5 : Summary</h2>
+      <div class="summary-header-responsive">
+        <h2 class="summary-title-responsive">{{ 'CreateProgram.step5.title' | transloco }}</h2>
       </div>
 
-      <div class="p-6 bg-white-50">
-        <!-- Synthetic view of the program -->
-        <div class="mb-8 max-w-5xl mx-auto">
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <!-- General Information - first line -->
-            <div class="bg-white p-4 rounded-lg shadow-sm">
-              <div class="text-sm text-gray-500 mb-1">Program Name</div>
-              <div class="font-medium">{{ generalInfoFormGroup.get('name')?.value || 'Not specified' }}</div>
+      <!-- Loading state for entire summary -->
+      <div *ngIf="isLoadingSummary" class="summary-loading-state">
+        <div class="summary-loading-spinner">
+          <mat-spinner diameter="40"></mat-spinner>
+        </div>
+        <p class="summary-loading-text">{{ 'CreateProgram.step5.loading' | transloco }}</p>
+      </div>
+
+      <div *ngIf="!isLoadingSummary" class="summary-content-responsive">
+        <!-- Section 1: General Information -->
+        <div class="summary-section-responsive">
+          <h3 class="summary-section-title-responsive">
+            {{ 'CreateProgram.step5.general_info' | transloco }}
+          </h3>
+          
+          <!-- Loading skeleton for general info -->
+          <div *ngIf="isLoadingGeneralInfo" class="summary-skeleton-grid">
+            <div *ngFor="let item of [1,2,3,4,5,6,7,8,9]" class="summary-skeleton-card">
+              <div class="skeleton-loader skeleton-title"></div>
+              <div class="skeleton-loader skeleton-content"></div>
+            </div>
+          </div>
+
+          <!-- General Information Cards -->
+          <div *ngIf="!isLoadingGeneralInfo" class="summary-info-grid-responsive">
+            <!-- Program basic info -->
+            <div class="summary-card-responsive">
+              <div class="summary-card-label">{{ 'CreateProgram.form.name' | transloco }}</div>
+              <div class="summary-card-value">{{ generalInfoFormGroup.get('name')?.value || ('CreateProgram.summary.not_specified' | transloco) }}</div>
             </div>
             
-            <div class="bg-white p-4 rounded-lg shadow-sm">
-              <div class="text-sm text-gray-500 mb-1">Acronym</div>
-              <div class="font-medium">{{ generalInfoFormGroup.get('acronym')?.value || 'Not specified' }}</div>
+            <div class="summary-card-responsive">
+              <div class="summary-card-label">{{ 'CreateProgram.form.acronym' | transloco }}</div>
+              <div class="summary-card-value">{{ generalInfoFormGroup.get('acronym')?.value || ('CreateProgram.summary.not_specified' | transloco) }}</div>
             </div>
             
-            <div class="bg-white p-4 rounded-lg shadow-sm">
-              <div class="text-sm text-gray-500 mb-1">Objective</div>
-              <div class="font-medium uppercase">{{ generalInfoFormGroup.get('generalObjectives')?.value || 'Not specified' }}</div>
+            <div class="summary-card-responsive">
+              <div class="summary-card-label">{{ 'CreateProgram.form.objective' | transloco }}</div>
+              <div class="summary-card-value summary-card-uppercase">{{ generalInfoFormGroup.get('generalObjectives')?.value || ('CreateProgram.summary.not_specified' | transloco) }}</div>
             </div>
             
-            <!-- General Information - second line -->
-            <div class="bg-white p-4 rounded-lg shadow-sm">
-              <div class="text-sm text-gray-500 mb-1">Start Date</div>
-              <div class="font-medium">{{ generalInfoFormGroup.get('startDate')?.value | date:'dd/MM/yyyy' || 'Not specified' }}</div>
+            <!-- Dates and numbers -->
+            <div class="summary-card-responsive">
+              <div class="summary-card-label">{{ 'CreateProgram.form.start_date' | transloco }}</div>
+              <div class="summary-card-value">{{ generalInfoFormGroup.get('startDate')?.value | date:'dd/MM/yyyy' || ('CreateProgram.summary.not_specified' | transloco) }}</div>
             </div>
             
-            <div class="bg-white p-4 rounded-lg shadow-sm">
-              <div class="text-sm text-gray-500 mb-1">End Date</div>
-              <div class="font-medium">{{ generalInfoFormGroup.get('endDate')?.value | date:'dd/MM/yyyy' || 'Not specified' }}</div>
+            <div class="summary-card-responsive">
+              <div class="summary-card-label">{{ 'CreateProgram.form.end_date' | transloco }}</div>
+              <div class="summary-card-value">{{ generalInfoFormGroup.get('endDate')?.value | date:'dd/MM/yyyy' || ('CreateProgram.summary.not_specified' | transloco) }}</div>
             </div>
             
-            <div class="bg-white p-4 rounded-lg shadow-sm">
-              <div class="text-sm text-gray-500 mb-1">Number Participants</div>
-              <div class="font-medium">{{ generalInfoFormGroup.get('numberOfParticipants')?.value || 'Not specified' }}</div>
+            <div class="summary-card-responsive">
+              <div class="summary-card-label">{{ 'CreateProgram.form.participants' | transloco }}</div>
+              <div class="summary-card-value">{{ generalInfoFormGroup.get('numberOfParticipants')?.value || ('CreateProgram.summary.not_specified' | transloco) }}</div>
             </div>
             
-            <!-- General Information - third line -->
-            <div class="bg-white p-4 rounded-lg shadow-sm">
-              <div class="text-sm text-gray-500 mb-1">Coordinator</div>
-              <div class="font-medium">{{ generalInfoFormGroup.get('coordinatorName')?.value || 'Not specified' }}</div>
+            <!-- Coordinator and budget -->
+            <div class="summary-card-responsive">
+              <div class="summary-card-label">{{ 'CreateProgram.form.coordinator' | transloco }}</div>
+              <div class="summary-card-value">{{ generalInfoFormGroup.get('coordinatorName')?.value || ('CreateProgram.summary.not_specified' | transloco) }}</div>
             </div>
             
-            <div class="bg-white p-4 rounded-lg shadow-sm">
-              <div class="text-sm text-gray-500 mb-1">Amount</div>
-              <div class="font-medium">{{ generalInfoFormGroup.get('amount')?.value | number }} FCFA</div>
+            <div class="summary-card-responsive">
+              <div class="summary-card-label">{{ 'CreateProgram.form.amount' | transloco }}</div>
+              <div class="summary-card-value">{{ generalInfoFormGroup.get('amount')?.value | number }} FCFA</div>
             </div>
             
-            <div class="bg-white p-4 rounded-lg shadow-sm">
-              <div class="text-sm text-gray-500 mb-1">Imprint</div>
-              <div class="flex flex-wrap gap-1 mt-1">
-                <span *ngFor="let imprintId of selectedImprintIds" 
-                      class="inline-flex items-center px-2 py-0.5 rounded-full text-xs"
-                      [ngStyle]="{ 'background-color': getImprintColor(imprintId), 'color': 'white' }">
-                  {{ getImprintName(imprintId) }}
+            <!-- Imprints with responsive handling -->
+            <div class="summary-card-responsive summary-card-full-width">
+              <div class="summary-card-label">{{ 'CreateProgram.form.imprint' | transloco }}</div>
+              <div class="summary-imprints-container">
+                <div *ngIf="selectedImprintIds.length > 0" class="summary-imprints-list">
+                  <span *ngFor="let imprintId of selectedImprintIds" 
+                        class="summary-imprint-tag"
+                        [ngStyle]="{ 'background-color': getImprintColor(imprintId), 'color': 'white' }">
+                    {{ getImprintName(imprintId) }}
+                  </span>
+                </div>
+                <span *ngIf="selectedImprintIds.length === 0" class="summary-empty-state">
+                  {{ 'CreateProgram.summary.not_specified' | transloco }}
                 </span>
-                <span *ngIf="selectedImprintIds.length === 0" class="text-gray-500 text-sm">Not specified</span>
               </div>
             </div>
           </div>
           
-          <!-- Description -->
-          <div class="bg-white p-4 rounded-lg shadow-sm mt-4">
-            <div class="text-sm text-gray-500 mb-1">Description</div>
-            <div class="text-sm">{{ generalInfoFormGroup.get('description')?.value || 'No description provided.' }}</div>
+          <!-- Description card -->
+          <div *ngIf="!isLoadingGeneralInfo" class="summary-card-responsive summary-card-full-width summary-description-card">
+            <div class="summary-card-label">{{ 'CreateProgram.form.description' | transloco }}</div>
+            <div class="summary-card-description">{{ generalInfoFormGroup.get('description')?.value || ('CreateProgram.summary.no_description' | transloco) }}</div>
           </div>
           
-          <!-- Logo -->
-          <div *ngIf="imagePreview" class="bg-white p-4 rounded-lg shadow-sm mt-4">
-            <div class="text-sm text-gray-500 mb-2">Logo</div>
-            <div class="w-24 h-24 flex items-center justify-center border border-gray-200 rounded">
-              <img [src]="imagePreview" alt="Program Logo" class="max-h-20 max-w-20 object-contain">
+          <!-- Logo card (only if exists) -->
+          <div *ngIf="imagePreview && !isLoadingGeneralInfo" class="summary-card-responsive summary-logo-card">
+            <div class="summary-card-label">{{ 'CreateProgram.form.logo' | transloco }}</div>
+            <div class="summary-logo-container">
+              <img [src]="imagePreview" alt="Program Logo" class="summary-logo-image">
             </div>
           </div>
         </div>
         
         <!-- Section 2: Eligibility Criteria -->
-        <div class="mb-8 max-w-5xl mx-auto">
-          <h3 class="text-lg font-semibold text-gray-800 mb-3">2. Eligibility Criteria</h3>
+        <div class="summary-section-responsive">
+          <h3 class="summary-section-title-responsive">
+            2. {{ 'CreateProgram.step5.eligibility_criteria' | transloco }}
+          </h3>
           
-          <div *ngIf="selectedFields.length > 0; else noEligibilityCriteria" class="bg-white rounded-lg shadow-sm">
-            <div class="p-4 border-b">
-              <div class="grid grid-cols-4 gap-4 font-medium text-gray-600">
-                <div>Field</div>
-                <div>Configuration</div>
-                <div>Importance</div>
-                <div>Options</div>
-              </div>
+          <!-- Loading skeleton for eligibility criteria -->
+          <div *ngIf="isLoadingEligibilityCriteria" class="summary-skeleton-table">
+            <div class="summary-skeleton-table-header">
+              <div class="skeleton-loader skeleton-header" *ngFor="let col of [1,2,3,4]"></div>
             </div>
-            <div class="divide-y">
-              <div *ngFor="let field of selectedFields" class="p-4 grid grid-cols-4 gap-4">
-                <div class="font-medium">{{ field.name }}</div>
-                <div>
-                  <ng-container *ngIf="field.type === 'RANGE'">
-                    <div class="text-sm">
-                      Min: {{ getFieldConfiguration(field._id)?.min || 'Not specified' }}, 
-                      Max: {{ getFieldConfiguration(field._id)?.max || 'Not specified' }}
-                    </div>
-                  </ng-container>
-                  <ng-container *ngIf="field.type === 'SELECT' || field.type === 'MULTI_SELECT'">
-                    <div class="text-sm">Type: {{ field.type }}</div>
-                  </ng-container>
-                  <div class="mt-1">
-                    <span *ngIf="getFieldConfiguration(field._id)?.isRequired" class="inline-flex items-center px-2 py-0.5 rounded-full text-xs bg-blue-100 text-blue-800">Required</span>
-                    <span *ngIf="!getFieldConfiguration(field._id)?.isRequired" class="inline-flex items-center px-2 py-0.5 rounded-full text-xs bg-gray-100 text-gray-600">Optional</span>
-                  </div>
-                </div>
-                <div>
-                  <ng-container *ngIf="getEligibilityFieldImportance(field._id)">
-                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs"
-                          [ngClass]="{
-                            'bg-red-100 text-red-800': getImportanceBadgeClass(getEligibilityFieldImportance(field._id)) === 'importance-extremely',
-                            'bg-orange-100 text-orange-800': getImportanceBadgeClass(getEligibilityFieldImportance(field._id)) === 'importance-important',
-                            'bg-yellow-100 text-yellow-800': getImportanceBadgeClass(getEligibilityFieldImportance(field._id)) === 'importance-moderately',
-                            'bg-gray-100 text-gray-600': getImportanceBadgeClass(getEligibilityFieldImportance(field._id)) === 'importance-not'
-                          }">
-                      {{ getOptionLabel(getEligibilityFieldImportance(field._id)) }}
-                    </span>
-                  </ng-container>
-                  <span *ngIf="!getEligibilityFieldImportance(field._id)" class="text-sm text-gray-500">Not defined</span>
-                </div>
-                <div>
-                  <ng-container *ngIf="getFieldConfiguration(field._id)?.selectedOptions?.length > 0">
-                    <div class="flex flex-wrap gap-1">
-                      <span *ngFor="let option of getFieldConfiguration(field._id)?.selectedOptions" 
-                            class="inline-flex items-center px-2 py-0.5 rounded-full text-xs bg-blue-100 text-blue-800">
-                        {{ option }}
-                      </span>
-                    </div>
-                  </ng-container>
-                  <span *ngIf="!getFieldConfiguration(field._id)?.selectedOptions?.length" class="text-sm text-gray-500">No option selected</span>
-                </div>
-              </div>
+            <div *ngFor="let row of [1,2,3]" class="summary-skeleton-table-row">
+              <div class="skeleton-loader skeleton-cell" *ngFor="let col of [1,2,3,4]"></div>
             </div>
           </div>
-          
-          <ng-template #noEligibilityCriteria>
-            <div class="bg-white p-4 rounded-lg shadow-sm text-center text-gray-500">
-              No eligibility criteria defined
+
+          <div *ngIf="!isLoadingEligibilityCriteria">
+            <div *ngIf="selectedFields.length > 0; else noEligibilityCriteria" class="summary-criteria-container-responsive">
+              <!-- Mobile view -->
+              <div class="summary-criteria-mobile">
+                <div *ngFor="let field of selectedFields" class="summary-criteria-card-mobile">
+                  <div class="summary-criteria-mobile-header">
+                    <h4 class="summary-criteria-mobile-title">{{ field.name }}</h4>
+                  </div>
+                  <div class="summary-criteria-mobile-content">
+                    <div class="summary-criteria-mobile-item">
+                      <span class="summary-criteria-mobile-label">{{ 'CreateProgram.summary.configuration' | transloco }}:</span>
+                      <div class="summary-criteria-mobile-value">
+                        <ng-container *ngIf="field.type === 'RANGE'">
+                          <div class="summary-range-config">
+                            Min: {{ getFieldConfiguration(field._id)?.min || ('CreateProgram.summary.not_specified' | transloco) }}, 
+                            Max: {{ getFieldConfiguration(field._id)?.max || ('CreateProgram.summary.not_specified' | transloco) }}
+                          </div>
+                        </ng-container>
+                        <ng-container *ngIf="field.type === 'SELECT' || field.type === 'MULTI_SELECT'">
+                          <div class="summary-type-config">Type: {{ field.type }}</div>
+                        </ng-container>
+                        <div class="summary-criteria-status">
+                          <span *ngIf="getFieldConfiguration(field._id)?.isRequired" 
+                                class="summary-status-badge summary-status-required">
+                            {{ 'CreateProgram.form.required' | transloco }}
+                          </span>
+                          <span *ngIf="!getFieldConfiguration(field._id)?.isRequired" 
+                                class="summary-status-badge summary-status-optional">
+                            {{ 'CreateProgram.form.optional' | transloco }}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div class="summary-criteria-mobile-item">
+                      <span class="summary-criteria-mobile-label">{{ 'CreateProgram.summary.importance' | transloco }}:</span>
+                      <div class="summary-criteria-mobile-value">
+                        <ng-container *ngIf="getEligibilityFieldImportance(field._id)">
+                          <span class="summary-importance-badge"
+                                [ngClass]="{
+                                  'summary-importance-extremely': getImportanceBadgeClass(getEligibilityFieldImportance(field._id)) === 'importance-extremely',
+                                  'summary-importance-important': getImportanceBadgeClass(getEligibilityFieldImportance(field._id)) === 'importance-important',
+                                  'summary-importance-moderately': getImportanceBadgeClass(getEligibilityFieldImportance(field._id)) === 'importance-moderately',
+                                  'summary-importance-not': getImportanceBadgeClass(getEligibilityFieldImportance(field._id)) === 'importance-not'
+                                }">
+                            {{ getOptionLabel(getEligibilityFieldImportance(field._id)) }}
+                          </span>
+                        </ng-container>
+                        <span *ngIf="!getEligibilityFieldImportance(field._id)" class="summary-empty-state">
+                          {{ 'CreateProgram.summary.not_defined' | transloco }}
+                        </span>
+                      </div>
+                    </div>
+                    
+                    <div class="summary-criteria-mobile-item">
+                      <span class="summary-criteria-mobile-label">{{ 'CreateProgram.summary.options' | transloco }}:</span>
+                      <div class="summary-criteria-mobile-value">
+                        <ng-container *ngIf="getFieldConfiguration(field._id)?.selectedOptions?.length > 0">
+                          <div class="summary-options-list">
+                            <span *ngFor="let option of getFieldConfiguration(field._id)?.selectedOptions" 
+                                  class="summary-option-tag">
+                              {{ option }}
+                            </span>
+                          </div>
+                        </ng-container>
+                        <span *ngIf="!getFieldConfiguration(field._id)?.selectedOptions?.length" class="summary-empty-state">
+                          {{ 'CreateProgram.summary.no_options' | transloco }}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Desktop/Tablet view -->
+              <div class="summary-criteria-table-responsive">
+                <div class="summary-table-header-responsive">
+                  <div class="summary-table-cell-responsive">{{ 'CreateProgram.summary.field' | transloco }}</div>
+                  <div class="summary-table-cell-responsive">{{ 'CreateProgram.summary.configuration' | transloco }}</div>
+                  <div class="summary-table-cell-responsive">{{ 'CreateProgram.summary.importance' | transloco }}</div>
+                  <div class="summary-table-cell-responsive">{{ 'CreateProgram.summary.options' | transloco }}</div>
+                </div>
+                <div class="summary-table-body-responsive">
+                  <div *ngFor="let field of selectedFields" class="summary-table-row-responsive">
+                    <div class="summary-table-cell-responsive summary-field-name">{{ field.name }}</div>
+                    <div class="summary-table-cell-responsive">
+                      <ng-container *ngIf="field.type === 'RANGE'">
+                        <div class="summary-range-display">
+                          Min: {{ getFieldConfiguration(field._id)?.min || ('CreateProgram.summary.not_specified' | transloco) }}, 
+                          Max: {{ getFieldConfiguration(field._id)?.max || ('CreateProgram.summary.not_specified' | transloco) }}
+                        </div>
+                      </ng-container>
+                      <ng-container *ngIf="field.type === 'SELECT' || field.type === 'MULTI_SELECT'">
+                        <div class="summary-type-display">Type: {{ field.type }}</div>
+                      </ng-container>
+                      <div class="summary-status-container">
+                        <span *ngIf="getFieldConfiguration(field._id)?.isRequired" 
+                              class="summary-status-badge summary-status-required">
+                          {{ 'CreateProgram.form.required' | transloco }}
+                        </span>
+                        <span *ngIf="!getFieldConfiguration(field._id)?.isRequired" 
+                              class="summary-status-badge summary-status-optional">
+                          {{ 'CreateProgram.form.optional' | transloco }}
+                        </span>
+                      </div>
+                    </div>
+                    <div class="summary-table-cell-responsive">
+                      <ng-container *ngIf="getEligibilityFieldImportance(field._id)">
+                        <span class="summary-importance-badge"
+                              [ngClass]="{
+                                'summary-importance-extremely': getImportanceBadgeClass(getEligibilityFieldImportance(field._id)) === 'importance-extremely',
+                                'summary-importance-important': getImportanceBadgeClass(getEligibilityFieldImportance(field._id)) === 'importance-important',
+                                'summary-importance-moderately': getImportanceBadgeClass(getEligibilityFieldImportance(field._id)) === 'importance-moderately',
+                                'summary-importance-not': getImportanceBadgeClass(getEligibilityFieldImportance(field._id)) === 'importance-not'
+                              }">
+                          {{ getOptionLabel(getEligibilityFieldImportance(field._id)) }}
+                        </span>
+                      </ng-container>
+                      <span *ngIf="!getEligibilityFieldImportance(field._id)" class="summary-empty-state">
+                        {{ 'CreateProgram.summary.not_defined' | transloco }}
+                      </span>
+                    </div>
+                    <div class="summary-table-cell-responsive">
+                      <ng-container *ngIf="getFieldConfiguration(field._id)?.selectedOptions?.length > 0">
+                        <div class="summary-options-grid">
+                          <span *ngFor="let option of getFieldConfiguration(field._id)?.selectedOptions" 
+                                class="summary-option-tag">
+                            {{ option }}
+                          </span>
+                        </div>
+                      </ng-container>
+                      <span *ngIf="!getFieldConfiguration(field._id)?.selectedOptions?.length" class="summary-empty-state">
+                        {{ 'CreateProgram.summary.no_options' | transloco }}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
-          </ng-template>
+            
+            <ng-template #noEligibilityCriteria>
+              <div class="summary-empty-section">
+                <div class="summary-empty-icon">📋</div>
+                <div class="summary-empty-title">{{ 'CreateProgram.summary.no_eligibility' | transloco }}</div>
+                <div class="summary-empty-description">{{ 'CreateProgram.summary.no_eligibility_desc' | transloco }}</div>
+              </div>
+            </ng-template>
+          </div>
         </div>
         
         <!-- Section 3: Evaluation Criteria -->
-        <div class="mb-8 max-w-5xl mx-auto">
-          <h3 class="text-lg font-semibold text-gray-800 mb-3">3. Evaluation Criteria</h3>
+        <div class="summary-section-responsive">
+          <h3 class="summary-section-title-responsive">
+            3. {{ 'CreateProgram.step5.evaluation_criteria' | transloco }}
+          </h3>
           
-          <div *ngIf="hasValidCriteria(); else noCriteria" class="bg-white rounded-lg shadow-sm">
-            <div class="divide-y">
-              <div *ngFor="let criterion of criteria" class="p-4 flex items-center">
-                <div class="w-2 h-2 rounded-full bg-green-500 mr-3"></div>
-                <div class="flex-grow">{{ criterion.title }}</div>
-                <div class="ml-auto">
-                  <span class="px-3 py-1 rounded-full text-xs" 
+          <!-- Loading skeleton for evaluation criteria -->
+          <div *ngIf="isLoadingAssessmentCriteria" class="summary-skeleton-list">
+            <div *ngFor="let item of [1,2,3]" class="summary-skeleton-list-item">
+              <div class="skeleton-loader skeleton-circle"></div>
+              <div class="skeleton-loader skeleton-text"></div>
+              <div class="skeleton-loader skeleton-badge"></div>
+            </div>
+          </div>
+
+          <div *ngIf="!isLoadingAssessmentCriteria">
+            <div *ngIf="hasValidCriteria(); else noCriteria" class="summary-evaluation-container">
+              <div *ngFor="let criterion of criteria" class="summary-evaluation-item">
+                <div class="summary-evaluation-indicator"></div>
+                <div class="summary-evaluation-content">
+                  <div class="summary-evaluation-title">{{ criterion.title }}</div>
+                </div>
+                <div class="summary-evaluation-importance">
+                  <span class="summary-importance-badge" 
                         [ngClass]="{
-                          'bg-green-100 text-green-800': getImportanceBadgeClass(criterion.importanceId) === 'importance-extremely',
-                          'bg-blue-100 text-blue-800': getImportanceBadgeClass(criterion.importanceId) === 'importance-important'
+                          'summary-importance-extremely': getImportanceBadgeClass(criterion.importanceId) === 'importance-extremely',
+                          'summary-importance-important': getImportanceBadgeClass(criterion.importanceId) === 'importance-important',
+                          'summary-importance-moderately': getImportanceBadgeClass(criterion.importanceId) === 'importance-moderately',
+                          'summary-importance-not': getImportanceBadgeClass(criterion.importanceId) === 'importance-not'
                         }">
                     {{ getOptionLabel(criterion.importanceId) }}
                   </span>
                 </div>
               </div>
             </div>
+            
+            <ng-template #noCriteria>
+              <div class="summary-empty-section">
+                <div class="summary-empty-icon">⭐</div>
+                <div class="summary-empty-title">{{ 'CreateProgram.summary.no_evaluation' | transloco }}</div>
+                <div class="summary-empty-description">{{ 'CreateProgram.summary.no_evaluation_desc' | transloco }}</div>
+              </div>
+            </ng-template>
           </div>
-          
-          <ng-template #noCriteria>
-            <div class="bg-white p-4 rounded-lg shadow-sm text-center text-gray-500">
-              No evaluation criteria defined
-            </div>
-          </ng-template>
         </div>
         
         <!-- Section 4: Program Phases -->
-        <div class="mb-8 max-w-5xl mx-auto">
-          <h3 class="text-lg font-semibold text-gray-800 mb-3">4. Program Phases</h3>
+        <div class="summary-section-responsive">
+          <h3 class="summary-section-title-responsive">
+            4. {{ 'CreateProgram.step5.program_phases' | transloco }}
+          </h3>
           
-          <div class="bg-white rounded-lg shadow-sm overflow-hidden">
-            <table class="w-full">
-              <thead class="bg-gray-100">
-                <tr>
-                  <th class="text-left py-3 px-4 font-medium text-gray-600">PHASE</th>
-                  <th class="text-left py-3 px-4 font-medium text-gray-600">START DATE</th>
-                  <th class="text-left py-3 px-4 font-medium text-gray-600">END DATE</th>
-                  <th class="text-left py-3 px-4 font-medium text-gray-600">STEPS</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y">
+          <!-- Loading skeleton for phases -->
+          <div *ngIf="isLoadingPhases" class="summary-skeleton-phases">
+            <div *ngFor="let phase of [1,2]" class="summary-skeleton-phase-card">
+              <div class="skeleton-loader skeleton-phase-header"></div>
+              <div class="skeleton-loader skeleton-phase-dates"></div>
+              <div class="summary-skeleton-steps">
+                <div *ngFor="let step of [1,2,3]" class="skeleton-loader skeleton-step"></div>
+              </div>
+            </div>
+          </div>
+
+          <div *ngIf="!isLoadingPhases" class="summary-phases-container">
+            <!-- Mobile phases view -->
+            <div class="summary-phases-mobile">
+              <ng-container *ngFor="let phase of phases; let i = index">
+                <div *ngIf="phase.steps && phase.steps.length > 0" class="summary-phase-card-mobile">
+                  <div class="summary-phase-header-mobile">
+                    <h4 class="summary-phase-title-mobile">Phase {{ i + 1 }}: {{ phase.name }}</h4>
+                    <div class="summary-phase-dates-mobile">
+                      <span class="summary-phase-date">{{ phase.startDate | date:'dd/MM/yyyy' || ('CreateProgram.summary.not_specified' | transloco) }}</span>
+                      <span class="summary-phase-separator">-</span>
+                      <span class="summary-phase-date">{{ phase.endDate | date:'dd/MM/yyyy' || ('CreateProgram.summary.not_specified' | transloco) }}</span>
+                    </div>
+                  </div>
+                  <div class="summary-phase-steps-mobile">
+                    <h5 class="summary-steps-title-mobile">{{ 'CreateProgram.summary.steps' | transloco }}:</h5>
+                    <div *ngFor="let step of phase.steps; let j = index" class="summary-step-item-mobile">
+                      <div class="summary-step-name-mobile">Step {{ j + 1 }}: {{ step.name }}</div>
+                      <div class="summary-step-dates-mobile">
+                        {{ step.startDate | date:'dd/MM/yyyy' || '??/??/????' }} - 
+                        {{ step.endDate | date:'dd/MM/yyyy' || '??/??/????' }}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </ng-container>
+            </div>
+
+            <!-- Desktop/Tablet phases table -->
+            <div class="summary-phases-table-responsive">
+              <div class="summary-phases-table-header">
+                <div class="summary-phases-table-cell summary-phases-header-phase">{{ 'CreateProgram.summary.phase' | transloco }}</div>
+                <div class="summary-phases-table-cell summary-phases-header-start">{{ 'CreateProgram.summary.start_date' | transloco }}</div>
+                <div class="summary-phases-table-cell summary-phases-header-end">{{ 'CreateProgram.summary.end_date' | transloco }}</div>
+                <div class="summary-phases-table-cell summary-phases-header-steps">{{ 'CreateProgram.summary.steps' | transloco }}</div>
+              </div>
+              <div class="summary-phases-table-body">
                 <ng-container *ngFor="let phase of phases; let i = index">
-                  <tr *ngIf="phase.steps && phase.steps.length > 0" class="hover:bg-gray-50">
-                    <td class="py-3 px-4 align-top">Phase {{ i + 1 }}: {{ phase.name }}</td>
-                    <td class="py-3 px-4 align-top">{{ phase.startDate | date:'dd/MM/yyyy' || 'Not specified' }}</td>
-                    <td class="py-3 px-4 align-top">{{ phase.endDate | date:'dd/MM/yyyy' || 'Not specified' }}</td>
-                    <td class="py-3 px-4 align-top">
-                      <div *ngFor="let step of phase.steps; let j = index" class="mb-2 last:mb-0">
-                        <div class="font-medium text-sm">Step {{ j + 1 }}: {{ step.name }}</div>
-                        <div class="text-xs text-gray-500">
+                  <div *ngIf="phase.steps && phase.steps.length > 0" class="summary-phases-table-row">
+                    <div class="summary-phases-table-cell summary-phase-name-cell">Phase {{ i + 1 }}: {{ phase.name }}</div>
+                    <div class="summary-phases-table-cell summary-phase-date-cell">{{ phase.startDate | date:'dd/MM/yyyy' || ('CreateProgram.summary.not_specified' | transloco) }}</div>
+                    <div class="summary-phases-table-cell summary-phase-date-cell">{{ phase.endDate | date:'dd/MM/yyyy' || ('CreateProgram.summary.not_specified' | transloco) }}</div>
+                    <div class="summary-phases-table-cell summary-phase-steps-cell">
+                      <div *ngFor="let step of phase.steps; let j = index" class="summary-step-item-desktop">
+                        <div class="summary-step-name-desktop">Step {{ j + 1 }}: {{ step.name }}</div>
+                        <div class="summary-step-dates-desktop">
                           {{ step.startDate | date:'dd/MM/yyyy' || '??/??/????' }} - 
                           {{ step.endDate | date:'dd/MM/yyyy' || '??/??/????' }}
                         </div>
                       </div>
-                    </td>
-                  </tr>
+                    </div>
+                  </div>
                 </ng-container>
-                <tr *ngIf="!phases || phases.length === 0">
-                  <td colspan="4" class="py-4 px-4 text-center text-gray-500">
-                    No phases defined for this program
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+              </div>
+            </div>
+            
+            <!-- Empty phases state -->
+            <div *ngIf="!phases || phases.length === 0" class="summary-empty-section">
+              <div class="summary-empty-icon">📅</div>
+              <div class="summary-empty-title">{{ 'CreateProgram.summary.no_phases' | transloco }}</div>
+              <div class="summary-empty-description">{{ 'CreateProgram.summary.no_phases_desc' | transloco }}</div>
+            </div>
           </div>
         </div>
       </div>
@@ -791,20 +1744,24 @@
   </div>
 
   <!-- Navigation Buttons for other steps -->
-  <div class="mx-auto w-4/5 max-w-5xl p-6 flex justify-end space-x-4 rounded-b-lg">
+  <div class="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 p-4 sm:p-6 flex flex-col sm:flex-row justify-end space-y-2 sm:space-y-0 sm:space-x-4 rounded-b-lg">
         <button  *ngIf="currentStep !== 1" type="button" class="preview-button"
         (click)="prevStep()" >
-          Preview
+          {{ 'CreateProgram.navigation.preview' | transloco }}
         </button>
         <button 
           *ngIf="currentStep < totalSteps" 
           type="button" 
           (click)="nextStep()" 
-          class="next-button">
-          Next
+          [disabled]="currentStep === 3 && !isAssessmentCriteriaSaved"
+          [ngClass]="{
+            'next-button': !(currentStep === 3 && !isAssessmentCriteriaSaved),
+            'next-button-disabled': currentStep === 3 && !isAssessmentCriteriaSaved
+          }">
+          {{ 'CreateProgram.navigation.next' | transloco }}
         </button>
         <button *ngIf="currentStep === 5" type="button" (click)="submitProgram()" class="btn-primary flex items-center">
-          <span class="mr-2">Submit</span>
+          <span class="mr-2">{{ 'CreateProgram.navigation.submit' | transloco }}</span>
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
           </svg>

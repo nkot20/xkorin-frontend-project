@@ -53,9 +53,9 @@ export class ParticipantService {
   /**
    * Get participant count evolution
    */
-  getParticipantCountEvolution(institutionId: string): Observable<ParticipantCountEvolution> {
+  getParticipantCountEvolution(programId: string): Observable<ParticipantCountEvolution> {
     return this._httpClient.get<ParticipantCountEvolution>(
-      `${environment.api}${this.pathParticipant}/institution/${institutionId}/participants/evolution`
+      `${environment.api}${this.pathParticipant}/program/${programId}/participants/evolution`
     );
   }
   
