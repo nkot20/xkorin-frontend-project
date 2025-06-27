@@ -23,6 +23,8 @@ import { ShortcutsComponent } from 'app/layout/common/shortcuts/shortcuts.compon
 import { UserComponent } from 'app/layout/common/user/user.component';
 import { Subject, takeUntil } from 'rxjs';
 
+import { BreadcrumbComponent } from '../../../common/breadcrumb/breadcrumb.component';
+
 @Component({
     selector: 'classy-layout',
     templateUrl: './classy.component.html',
@@ -43,6 +45,7 @@ import { Subject, takeUntil } from 'rxjs';
         MessagesComponent,
         RouterOutlet,
         QuickChatComponent,
+        BreadcrumbComponent,
     ],
 })
 export class ClassyLayoutComponent implements OnInit, OnDestroy {

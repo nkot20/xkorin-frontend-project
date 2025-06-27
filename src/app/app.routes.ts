@@ -249,6 +249,7 @@ export const appRoutes: Route[] = [
                     },
                     {
                         path: 'details',
+                        data: { breadcrumb: 'Details' },
                         loadChildren: () =>
                             import(
                                 'app/modules/project/project-details/project-details.routes'
