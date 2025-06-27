@@ -122,8 +122,8 @@
         },
         "step1": {
             "title": "STEP 1 : Definition of general information",
-            "basic-info": "Basic Informations",
-            "additional-info": "Additional Informations",
+            "basic-info": "Basic Information",
+            "additional-info": "Additional Information",
             "program-name": "Program Name",
             "program-acronym": "Program acronym",
             "general-objectives": "General Objectives",
@@ -145,7 +145,15 @@
             "select-signature": "Select the signature",
             "search-location": "Search for a location...",
             "selected-location": "Selected location",
-            "uploading": "Uploading..."
+            "uploading": "Uploading...",
+            "no-location-found": "No location found for \"{{query}}\"",
+            "try-different-search": "Try with a different search term",
+            "coordinates": "Coordinates:",
+            "location-search-help": "Type at least 3 characters to search for a location in real time or use the button to get your current position",
+            "use-current-location": "Use my current location",
+            "results-found": "results found",
+            "click-to-select": "Click to select",
+            "clear-location": "Clear location"
         },
         "step2": {
             "title": "STEP 2 : Definition of eligibility criteria",
@@ -166,7 +174,13 @@
             "selected": "Selected",
             "interval-config": "Configuration of the interval:",
             "min-value": "Minimum value",
-            "max-value": "Maximum value"
+            "max-value": "Maximum value",
+            "no-criteria-found": "No criteria found for \"{{query}}\"",
+            "configured-interval": "Configured interval:",
+            "criteria-count": "criteria selected",
+            "remove-criterion": "Remove criterion",
+            "deselect": "Deselect",
+            "select-criteria-to-start": "Select criteria from the catalog to get started"
         },
         "step3": {
             "title": "STEP 3 : Definition of evaluation criteria",
@@ -179,7 +193,10 @@
             "cancel": "Cancel",
             "save": "Save",
             "add-new-criteria": "Add a new criteria",
-            "no-criteria": "No criteria defined"
+            "no-criteria": "No criteria defined",
+            "enter-criterion-title": "Enter the criterion title",
+            "delete-criterion": "Delete criterion",
+            "get-started-add-criterion": "Click on \"Add a new criteria\" to get started"
         },
         "step4": {
             "title": "STEP 4 : definition of the deadline dates for the program phases",
@@ -187,7 +204,19 @@
             "phase": "Phase",
             "start-date": "Start Date",
             "end-date": "End Date",
-            "step": "Step"
+            "step": "Step",
+            "no-steps-configured": "No steps configured",
+            "click-add-step": "Click on \"+ Step\" to get started",
+            "no-phases-configured": "No phases configured",
+            "click-add-phase": "Click on \"Add a phase\" to get started",
+            "date-validation-errors": "Date validation errors",
+            "fix-date-errors": "Please fix the date errors before continuing.",
+            "steps": "Steps",
+            "step-name-placeholder": "Step name",
+            "add-step": "Add a step",
+            "remove-step": "Remove step",
+            "remove-phase": "Remove phase",
+            "phase-complete": "✓ Complete"
         },
         "step5": {
             "title": "STEP 5 : Summary",

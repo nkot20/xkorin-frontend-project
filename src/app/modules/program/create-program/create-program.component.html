@@ -280,12 +280,12 @@
                 </div>
                 
                 <!-- Current location button -->
-                <button 
-                  type="button"
-                  (click)="getCurrentLocation()"
-                  [disabled]="loadingLocation"
-                  title="Utiliser ma position actuelle"
-                  class="absolute right-2 top-1/2 transform -translate-y-1/2 p-2 text-blue-600 hover:text-blue-700 hover:bg-blue-50 rounded transition-all duration-200 disabled:opacity-50">
+                                      <button 
+                        type="button"
+                        (click)="getCurrentLocation()"
+                        [disabled]="loadingLocation"
+                        [title]="'CreateProgram.step1.use-current-location' | transloco"
+                        class="absolute right-2 top-1/2 transform -translate-y-1/2 p-2 text-blue-600 hover:text-blue-700 hover:bg-blue-50 rounded transition-all duration-200 disabled:opacity-50">
                   <div *ngIf="loadingLocation && isGettingCurrentLocation" class="animate-spin rounded-full h-4 w-4 border-2 border-blue-500 border-t-transparent"></div>
                   <svg *ngIf="!loadingLocation || !isGettingCurrentLocation" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
@@ -297,8 +297,8 @@
                 <div *ngIf="locationSuggestions.length > 0" 
                      class="absolute z-20 w-full mt-1 bg-white border border-gray-300 rounded-lg shadow-xl max-h-64 sm:max-h-80 overflow-y-auto">
                   <div class="p-2 sm:p-3 bg-gray-50 border-b text-xs sm:text-sm text-gray-600 flex items-center justify-between">
-                    <span>{{ locationSuggestions.length }} résultats trouvés</span>
-                    <span class="text-blue-600 hidden sm:inline">Cliquez pour sélectionner</span>
+                    <span>{{ locationSuggestions.length }} {{ 'CreateProgram.step1.results-found' | transloco }}</span>
+                    <span class="text-blue-600 hidden sm:inline">{{ 'CreateProgram.step1.click-to-select' | transloco }}</span>
                   </div>
                   <div *ngFor="let suggestion of locationSuggestions; let i = index" 
                        class="p-3 sm:p-4 hover:bg-blue-50 cursor-pointer border-b border-gray-100 last:border-b-0 transition-colors duration-150"
@@ -343,9 +343,9 @@
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 mx-auto mb-2 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                     </svg>
-                    Aucune localisation trouvée pour "{{ locationSearchQuery }}"
+                    {{ 'CreateProgram.step1.no-location-found' | transloco:{ query: locationSearchQuery } }}
                     <br>
-                    <span class="text-xs">Essayez avec un terme de recherche différent</span>
+                    <span class="text-xs">{{ 'CreateProgram.step1.try-different-search' | transloco }}</span>
                   </div>
                 </div>
               </div>
@@ -366,7 +366,7 @@
                         <span>, {{ selectedLocation.countryName }}</span>
                       </div>
                       <div *ngIf="selectedLocation.latitude && selectedLocation.longitude" class="text-xs text-blue-600 mt-1">
-                        Coordonnées: {{ selectedLocation.latitude.toFixed(4) }}, {{ selectedLocation.longitude.toFixed(4) }}
+                        {{ 'CreateProgram.step1.coordinates' | transloco }} {{ selectedLocation.latitude.toFixed(4) }}, {{ selectedLocation.longitude.toFixed(4) }}
                       </div>
                     </div>
                   </div>
@@ -374,7 +374,7 @@
                     type="button"
                     (click)="clearSelectedLocation()"
                     class="text-gray-400 hover:text-gray-600 transition-colors duration-200 ml-2 flex-shrink-0"
-                    title="Effacer la localisation">
+                    [title]="'CreateProgram.step1.clear-location' | transloco">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
                     </svg>
@@ -384,7 +384,7 @@
               
               <!-- Help text -->
               <div class="mt-2 text-xs text-gray-500">
-                Tapez au moins 3 caractères pour rechercher une localisation en temps réel ou utilisez le bouton pour obtenir votre position actuelle
+                {{ 'CreateProgram.step1.location-search-help' | transloco }}
               </div>
             </div>
             
@@ -609,7 +609,7 @@
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 mx-auto mb-2 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                     </svg>
-                    Aucun critère trouvé pour "{{ criteriaSearchQuery }}"
+                    {{ 'CreateProgram.step2.no-criteria-found' | transloco:{ query: criteriaSearchQuery } }}
                   </div>
                 </div>
               </div>
@@ -628,7 +628,7 @@
             <div class="p-3 sm:p-4 border-b text-center bg-gray-50">
               <h3 class="text-sm sm:text-base font-medium text-gray-800">{{ 'CreateProgram.step2.selected-criteria' | transloco }}</h3>
               <div *ngIf="selectedFields.length > 0" class="text-xs text-gray-500 mt-1">
-                {{ selectedFields.length }} critère(s) sélectionné(s)
+                {{ selectedFields.length }} {{ 'CreateProgram.step2.criteria-count' | transloco }}
               </div>
             </div>
 
@@ -654,7 +654,7 @@
                   <button type="button" 
                           class="bg-red-500 hover:bg-red-600 text-white p-1 sm:p-1.5 rounded transition-colors duration-200 flex-shrink-0" 
                           (click)="removeField(field.name)"
-                          [title]="'Supprimer le critère'">
+                          [title]="'CreateProgram.step2.remove-criterion' | transloco">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-3 h-3 sm:w-4 sm:h-4">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
                     </svg>
@@ -766,7 +766,7 @@
                           <button type="button" 
                                   class="ml-1 text-blue-600 hover:text-blue-800 flex-shrink-0"
                                   (click)="toggleFieldOption(field._id, selectedOption, true)"
-                                  [title]="'Désélectionner'">
+                                  [title]="'CreateProgram.step2.deselect' | transloco">
                             ×
                           </button>
                         </span>
@@ -800,7 +800,7 @@
                     <div *ngIf="getFieldConfiguration(field._id)?.min !== undefined && getFieldConfiguration(field._id)?.max !== undefined" 
                          class="mt-2 p-2 bg-green-50 rounded text-center">
                       <span class="text-xs text-green-700">
-                        Intervalle configuré: {{ getFieldConfiguration(field._id)?.min }} - {{ getFieldConfiguration(field._id)?.max }}
+                        {{ 'CreateProgram.step2.configured-interval' | transloco }} {{ getFieldConfiguration(field._id)?.min }} - {{ getFieldConfiguration(field._id)?.max }}
                       </span>
                     </div>
                   </div>
@@ -827,7 +827,7 @@
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
                 </svg>
                 <p class="text-sm sm:text-base text-gray-600 mb-2">{{ 'CreateProgram.step2.no-criteria' | transloco }}</p>
-                <p class="text-xs sm:text-sm text-gray-500">Sélectionnez des critères dans le catalogue pour commencer</p>
+                <p class="text-xs sm:text-sm text-gray-500">{{ 'CreateProgram.step2.select-criteria-to-start' | transloco }}</p>
               </div>
             </ng-template>
           </div>
@@ -892,7 +892,7 @@
                 type="button"
                 class="self-start sm:self-auto text-red-500 hover:text-red-700 hover:bg-red-50 p-2 rounded-lg transition-colors duration-200" 
                 (click)="removeCriterion(i)"
-                [title]="'Supprimer le critère'">
+                [title]="'CreateProgram.step3.delete-criterion' | transloco">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 sm:w-5 sm:h-5">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
                 </svg>
@@ -910,7 +910,7 @@
                        [value]="criterion.title" 
                        (input)="criterion.title = $event.target.value" 
                        class="text-sm sm:text-base"
-                       [placeholder]="'Entrez le titre du critère'">
+                       [placeholder]="'CreateProgram.step3.enter-criterion-title' | transloco">
               </mat-form-field>
             </div>
 
@@ -989,13 +989,13 @@
           </div>
 
           <!-- Empty state when no criteria -->
-          <div *ngIf="criteria.length === 0" class="text-center py-8 sm:py-12">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 sm:h-16 sm:w-16 mx-auto text-gray-300 mb-3 sm:mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-            </svg>
-            <p class="text-sm sm:text-base text-gray-600 mb-2">{{ 'CreateProgram.step3.no-criteria' | transloco }}</p>
-            <p class="text-xs sm:text-sm text-gray-500">Cliquez sur "Ajouter un nouveau critère" pour commencer</p>
-          </div>
+                      <div *ngIf="criteria.length === 0" class="text-center py-8 sm:py-12">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 sm:h-16 sm:w-16 mx-auto text-gray-300 mb-3 sm:mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+              </svg>
+              <p class="text-sm sm:text-base text-gray-600 mb-2">{{ 'CreateProgram.step3.no-criteria' | transloco }}</p>
+              <p class="text-xs sm:text-sm text-gray-500">{{ 'CreateProgram.step3.get-started-add-criterion' | transloco }}</p>
+            </div>
 
           <!-- Action Buttons -->
           <div class="flex flex-col sm:flex-row justify-between items-center mt-6 sm:mt-8 space-y-4 sm:space-y-0">
@@ -1124,7 +1124,7 @@
               <!-- Complete badge for fully filled phases -->
               <div *ngIf="isPhaseCompletelyFilled(phase)" 
                    class="absolute -top-2 -right-2 bg-green-500 text-white text-xs px-2 py-1 rounded-full z-10 shadow-md">
-                ✓ Complète
+                {{ 'CreateProgram.step4.phase-complete' | transloco }}
               </div>
               
 
@@ -1198,17 +1198,17 @@
               
               <!-- Steps of the phase -->
               <div class="p-3 sm:p-4 bg-white">
-                <!-- Steps header -->
-                <div class="flex justify-between items-center mb-3 sm:mb-4">
-                  <h4 class="text-sm sm:text-base font-medium text-gray-700">
-                    Étapes ({{ phase.steps?.length || 0 }})
-                  </h4>
+                            <!-- Steps header -->
+            <div class="flex justify-between items-center mb-3 sm:mb-4">
+              <h4 class="text-sm sm:text-base font-medium text-gray-700">
+                {{ 'CreateProgram.step4.steps' | transloco }} ({{ phase.steps?.length || 0 }})
+              </h4>
                   <div class="flex gap-2">
                     <button 
                       type="button"
                       class="text-blue-600 hover:text-blue-700 hover:bg-blue-50 p-1.5 rounded transition-colors duration-200"
                       (click)="addStepToPhase(phaseIndex)"
-                      title="Ajouter une étape">
+                      [title]="'CreateProgram.step4.add-step' | transloco">
                       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
                       </svg>
@@ -1217,7 +1217,7 @@
                       type="button"
                       class="text-red-500 hover:text-red-700 hover:bg-red-50 p-1.5 rounded transition-colors duration-200"
                       (click)="removePhase(phaseIndex)"
-                      title="Supprimer la phase">
+                      [title]="'CreateProgram.step4.remove-phase' | transloco">
                       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
                       </svg>
@@ -1236,12 +1236,12 @@
                       class="bg-transparent border-b border-indigo-300 text-indigo-800 placeholder-indigo-600 text-xs sm:text-sm font-medium focus:outline-none focus:border-indigo-600 transition-colors duration-200 flex-1 mr-2"
                       [value]="step.name"
                       (input)="updateStepName(phaseIndex, stepIndex, $event.target.value)"
-                      [placeholder]="'Nom de l\'étape ' + (stepIndex + 1)">
+                      [placeholder]="('CreateProgram.step4.step-name-placeholder' | transloco) + ' ' + (stepIndex + 1)">
                     <button 
                       type="button"
                       class="text-red-500 hover:text-red-700 hover:bg-red-50 p-1 rounded transition-colors duration-200 ml-2"
                       (click)="removeStepFromPhase(phaseIndex, stepIndex)"
-                      title="Supprimer l'étape">
+                      [title]="'CreateProgram.step4.remove-step' | transloco">
                       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-3 h-3">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
                       </svg>
@@ -1302,8 +1302,8 @@
                   <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 sm:h-10 sm:w-10 mx-auto mb-2 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
                   </svg>
-                  <p class="text-xs sm:text-sm">Aucune étape configurée</p>
-                  <p class="text-xs text-gray-400">Cliquez sur "+ Étape" pour commencer</p>
+                  <p class="text-xs sm:text-sm">{{ 'CreateProgram.step4.no-steps-configured' | transloco }}</p>
+                  <p class="text-xs text-gray-400">{{ 'CreateProgram.step4.click-add-step' | transloco }}</p>
                 </div>
               </div>
             </div>
@@ -1314,8 +1314,8 @@
             <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 sm:h-16 sm:w-16 mx-auto text-gray-300 mb-3 sm:mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
             </svg>
-            <p class="text-sm sm:text-base text-gray-600 mb-2">Aucune phase configurée</p>
-            <p class="text-xs sm:text-sm text-gray-500">Cliquez sur "Ajouter une phase" pour commencer</p>
+            <p class="text-sm sm:text-base text-gray-600 mb-2">{{ 'CreateProgram.step4.no-phases-configured' | transloco }}</p>
+            <p class="text-xs sm:text-sm text-gray-500">{{ 'CreateProgram.step4.click-add-phase' | transloco }}</p>
           </div>
 
 
@@ -1327,8 +1327,8 @@
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.728-.833-2.498 0L3.316 16.5c-.77.833.192 2.5 1.732 2.5z" />
               </svg>
               <div class="flex-1">
-                <h4 class="text-sm font-medium text-red-800">Erreurs de validation des dates</h4>
-                <p class="text-xs text-red-700 mt-1">Veuillez corriger les dates en erreur avant de continuer.</p>
+                <h4 class="text-sm font-medium text-red-800">{{ 'CreateProgram.step4.date-validation-errors' | transloco }}</h4>
+                <p class="text-xs text-red-700 mt-1">{{ 'CreateProgram.step4.fix-date-errors' | transloco }}</p>
               </div>
             </div>
           </div>

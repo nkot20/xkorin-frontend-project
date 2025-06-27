@@ -145,7 +145,15 @@
             "select-signature": "Sélectionner la signature",
             "search-location": "Rechercher une localisation...",
             "selected-location": "Localisation sélectionnée",
-            "uploading": "Téléchargement en cours..."
+            "uploading": "Téléchargement en cours...",
+            "no-location-found": "Aucune localisation trouvée pour \"{{query}}\"",
+            "try-different-search": "Essayez avec un terme de recherche différent",
+            "coordinates": "Coordonnées:",
+            "location-search-help": "Tapez au moins 3 caractères pour rechercher une localisation en temps réel ou utilisez le bouton pour obtenir votre position actuelle",
+            "use-current-location": "Utiliser ma position actuelle",
+            "results-found": "résultats trouvés",
+            "click-to-select": "Cliquez pour sélectionner",
+            "clear-location": "Effacer la localisation"
         },
         "step2": {
             "title": "ÉTAPE 2 : Définition des critères d'éligibilité",
@@ -166,7 +174,13 @@
             "selected": "Sélectionné",
             "interval-config": "Configuration de l'intervalle :",
             "min-value": "Valeur minimale",
-            "max-value": "Valeur maximale"
+            "max-value": "Valeur maximale",
+            "no-criteria-found": "Aucun critère trouvé pour \"{{query}}\"",
+            "configured-interval": "Intervalle configuré:",
+            "criteria-count": "critère(s) sélectionné(s)",
+            "remove-criterion": "Supprimer le critère",
+            "deselect": "Désélectionner",
+            "select-criteria-to-start": "Sélectionnez des critères dans le catalogue pour commencer"
         },
         "step3": {
             "title": "ÉTAPE 3 : Définition des critères d'évaluation",
@@ -179,7 +193,10 @@
             "cancel": "Annuler",
             "save": "Sauvegarder",
             "add-new-criteria": "Ajouter un nouveau critère",
-            "no-criteria": "Aucun critère défini"
+            "no-criteria": "Aucun critère défini",
+            "enter-criterion-title": "Entrez le titre du critère",
+            "delete-criterion": "Supprimer le critère",
+            "get-started-add-criterion": "Cliquez sur \"Ajouter un nouveau critère\" pour commencer"
         },
         "step4": {
             "title": "ÉTAPE 4 : définition des dates limites pour les phases du programme",
@@ -187,7 +204,19 @@
             "phase": "Phase",
             "start-date": "Date de début",
             "end-date": "Date de fin",
-            "step": "Étape"
+            "step": "Étape",
+            "no-steps-configured": "Aucune étape configurée",
+            "click-add-step": "Cliquez sur \"+ Étape\" pour commencer",
+            "no-phases-configured": "Aucune phase configurée",
+            "click-add-phase": "Cliquez sur \"Ajouter une phase\" pour commencer",
+            "date-validation-errors": "Erreurs de validation des dates",
+            "fix-date-errors": "Veuillez corriger les dates en erreur avant de continuer.",
+            "steps": "Étapes",
+            "step-name-placeholder": "Nom de l'étape",
+            "add-step": "Ajouter une étape",
+            "remove-step": "Supprimer l'étape",
+            "remove-phase": "Supprimer la phase",
+            "phase-complete": "✓ Complète"
         },
         "step5": {
             "title": "ÉTAPE 5 : Résumé",
