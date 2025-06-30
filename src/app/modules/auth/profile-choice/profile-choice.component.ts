@@ -20,7 +20,8 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatStepperModule } from '@angular/material/stepper';
 import { Router } from '@angular/router';
 import { fuseAnimations } from '@fuse/animations';
-import { FuseAlertType } from '@fuse/components/alert';
+import { FuseAlertComponent, FuseAlertType } from '@fuse/components/alert';
+
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
 import { Category } from 'app/core/category/category.types';
@@ -53,6 +54,7 @@ import {
         MatButtonModule,
         MatCheckboxModule,
         MatRadioModule,
+        FuseAlertComponent,
     ],
 })
 export class ProfileChoiceComponent implements OnInit {
@@ -113,7 +115,7 @@ export class ProfileChoiceComponent implements OnInit {
     // -----------------------------------------------------------------------------------------------------
 
     /**
-     * Sign in
+     * profile choice
      */
     profileChoice(category: Category): void {
         this.showAlert = false;
@@ -128,5 +130,13 @@ export class ProfileChoiceComponent implements OnInit {
         if (!this.profileChoiceForm.disabled) {
             this._router.navigate(['/sign-up']);
         }
+    }
+
+    isDisabledCategory(category: any): boolean {
+        const enabledLabels = [
+            'Program Providers Actors',
+            'Ressources Seekers',
+        ];
+        return !enabledLabels.includes(category.label);
     }
 }

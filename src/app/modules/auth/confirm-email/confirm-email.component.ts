@@ -16,6 +16,8 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { FeatureFlagsService } from 'app/core/feature-flags/feature-flags.service';
+import { ErrorHandlingService } from 'app/core/error/error-handling.service';
 
 @Component({
     selector: 'app-confirm-email',
@@ -45,7 +47,9 @@ export class ConfirmEmailComponent implements OnInit {
 
     constructor(
         private readonly authService: AuthService,
-        private readonly route: ActivatedRoute
+        private readonly route: ActivatedRoute,
+
+        private readonly _errorHandlingService: ErrorHandlingService
     ) {}
 
     ngOnInit(): void {
@@ -53,7 +57,14 @@ export class ConfirmEmailComponent implements OnInit {
         if (token) {
             this.authService.confirmEmail(token).subscribe({
                 error: (error) => {
-                    console.error('Error confirming email:', error);
+                    // Use service to manage error
+                    const processedError =
+                        this._errorHandlingService.processError(error);
+
+                    this.alert = {
+                        type: 'error',
+                        message: processedError.message,
+                    };
                 },
             });
         }
