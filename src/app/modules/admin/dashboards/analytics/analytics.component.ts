@@ -21,6 +21,7 @@ import {ProjectService} from "../project/project.service";
 import {UserService} from "../../../../core/user/user.service";
 import {ExamService} from "../../../../core/exam/exam.service";
 import {ParticipantService} from "../../../../core/participant/participant.service";
+import { ParticipantEvolutionByProgramResponse } from "../../../../core/participant/participant.types";
 import {ImprintService} from "../../../../core/imprint/imprint.service";
 import {MatCardModule} from "@angular/material/card";
 import {TranslocoModule} from "@ngneat/transloco";
@@ -81,6 +82,23 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
     // Comparison program selection
     selectedProgramForComparison: Program | null = null;
     selectedProgramIdForComparison: string = '';
+    
+    // Comparison status selection
+    selectedStatusForComparison1: string = 'registered';
+    selectedStatusForComparison2: string = 'completed';
+    participantEvolutionByProgram: any = null;
+    isLoadingParticipantEvolutionByProgram = false;
+    
+    // Available statuses for comparison
+    availableStatuses = [
+        { key: 'pending', label: 'Pending' },
+        { key: 'invited', label: 'Invited' },
+        { key: 'registered', label: 'Registered' },
+        { key: 'approved', label: 'Approved' },
+        { key: 'preselected', label: 'Preselected' },
+        { key: 'rejected', label: 'Rejected' },
+        { key: 'completed', label: 'Completed' }
+    ];
     
     // Geolocation properties
     availableLocations: LocationData[] = [];
@@ -152,6 +170,10 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
     programResourceRatios: any = null;
     isLoadingProgramResourceRatios = false; 
     chartYAxisTicks: number[] = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
+    
+    // Resource ratios evolution data
+    resourceRatiosEvolution: any = null;
+    isLoadingResourceRatiosEvolution = false;
     
     // Program Journey data
     journeyPhases: any[] = [];
@@ -306,6 +328,9 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
                         this.selectedProgramForResourcesRatio = this.programs[0];
                         this.selectedProgramIdForResourcesRatio = this.programs[0]._id;
                         
+                        // Load resource ratios evolution for the first program
+                        this.loadResourceRatiosEvolution(this.programs[0]._id);
+                        
                         this.selectedProgramForJourney = this.programs[0];
                         this.selectedProgramIdForJourney = this.programs[0]._id;
                         
@@ -314,6 +339,9 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
                         
                         this.selectedProgramForComparison = this.programs[0];
                         this.selectedProgramIdForComparison = this.programs[0]._id;
+                        
+                        // Load comparison data for the first program
+                        this.loadParticipantEvolutionByProgram();
                     }
                     
                     this.cdr.detectChanges();
@@ -332,6 +360,7 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
         this.selectedProgramForResourcesRatio = program;
         this.selectedProgramIdForResourcesRatio = program._id;
         this.loadProgramResourceRatios(program._id);
+        this.loadResourceRatiosEvolution(program._id);
     }
 
     /**
@@ -358,7 +387,31 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
     onProgramSelectionForComparison(program: Program): void {
         this.selectedProgramForComparison = program;
         this.selectedProgramIdForComparison = program._id;
-        // You can add logic here to refresh data specific to this section
+        this.loadParticipantEvolutionByProgram();
+    }
+
+    /**
+     * Handle status selection for Comparison section (first status)
+     */
+    onStatusSelectionForComparison1(status: string): void {
+        this.selectedStatusForComparison1 = status;
+        this.updateComparisonChart();
+    }
+
+    /**
+     * Handle status selection for Comparison section (second status)
+     */
+    onStatusSelectionForComparison2(status: string): void {
+        this.selectedStatusForComparison2 = status;
+        this.updateComparisonChart();
+    }
+
+    /**
+     * Get status label by key
+     */
+    getStatusLabel(statusKey: string): string {
+        const status = this.availableStatuses.find(s => s.key === statusKey);
+        return status ? status.label : statusKey;
     }
 
     /**
@@ -630,6 +683,31 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
                 },
                 error: (error) => {
                     this.isLoadingParticipantEvolution = false;
+                }
+            });
+    }
+
+    /**
+     * Load participant evolution by program for comparison
+     */
+    loadParticipantEvolutionByProgram(): void {
+        if (!this.selectedProgramIdForComparison) {
+            return;
+        }
+
+        this.isLoadingParticipantEvolutionByProgram = true;
+        this._participantService.getParticipantCountEvolutionByProgram(this.selectedProgramIdForComparison)
+            .pipe(takeUntil(this._unsubscribeAll))
+            .subscribe({
+                next: (response) => {
+                    this.participantEvolutionByProgram = response.data;
+                    this.isLoadingParticipantEvolutionByProgram = false;
+                    this.updateComparisonChart();
+                    this.cdr.detectChanges();
+                },
+                error: (error) => {
+                    this.isLoadingParticipantEvolutionByProgram = false;
+                    this.cdr.detectChanges();
                 }
             });
     }
@@ -1032,6 +1110,31 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
     }
 
     /**
+     * Load resource ratios evolution for chart
+     */
+    loadResourceRatiosEvolution(programId: string): void {
+        if (!programId) return;
+        
+        this.isLoadingResourceRatiosEvolution = true;
+        this._resourceInstitutionService.getResourceRatiosEvolution(programId)
+            .pipe(takeUntil(this._unsubscribeAll))
+            .subscribe({
+                next: (response) => {
+                    if (response.success && response.data) {
+                        this.resourceRatiosEvolution = response.data;
+                        this.updateResourcesRatioChart();
+                    }
+                    this.isLoadingResourceRatiosEvolution = false;
+                    this.cdr.detectChanges();
+                },
+                error: (error) => {
+                    this.isLoadingResourceRatiosEvolution = false;
+                    this.cdr.detectChanges();
+                }
+            });
+    }
+
+    /**
      * Update resource ratios display values
      */
     updateResourceRatiosDisplay(): void {
@@ -1180,6 +1283,48 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
     }
     
     
+    /**
+     * Update resources ratio chart with dynamic data
+     */
+    updateResourcesRatioChart(): void {
+        if (!this.resourceRatiosEvolution || !this.resourceRatiosEvolution.evolution) {
+            this.renderResourcesRatioChart(); // Fallback to static data
+            return;
+        }
+
+        const evolution = this.resourceRatiosEvolution.evolution;
+        const programData: number[] = [];
+        const globalData: number[] = [];
+        const categories: string[] = [];
+
+        evolution.forEach((monthData: any) => {
+            categories.push(monthData.month);
+            // Convert ratio to percentage (multiply by 100)
+            programData.push((monthData.programRatios.allowedToEstimatedRatio || 0) * 100);
+            globalData.push((monthData.globalAverageRatios.allowedToEstimatedRatio || 0) * 100);
+        });
+
+        this.resourcesRatioSeries = [
+            {
+                name: this.selectedProgramForResourcesRatio?.name || 'Program selected',
+                data: programData
+            },
+            {
+                name: 'Xkorin Overall Average',
+                data: globalData
+            }
+        ];
+
+        // Update the resources ratio options with new categories
+        this.resourcesRatioOptions = {
+            ...this.resourcesRatioOptions,
+            xaxis: {
+                ...this.resourcesRatioOptions.xaxis,
+                categories: categories
+            }
+        };
+    }
+
     renderResourcesRatioChart(): void {
         this.resourcesRatioSeries = [
             {
@@ -1312,6 +1457,47 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
     }
     
     
+    /**
+     * Update comparison chart with dynamic data
+     */
+    updateComparisonChart(): void {
+        if (!this.participantEvolutionByProgram || !this.participantEvolutionByProgram.evolution) {
+            this.renderComparisonChart(); // Fallback to static data
+            return;
+        }
+
+        const evolution = this.participantEvolutionByProgram.evolution;
+        const status1Data: number[] = [];
+        const status2Data: number[] = [];
+        const categories: string[] = [];
+
+        evolution.forEach((periodData: any) => {
+            categories.push(periodData.period);
+            status1Data.push(periodData.byStatus[this.selectedStatusForComparison1] || 0);
+            status2Data.push(periodData.byStatus[this.selectedStatusForComparison2] || 0);
+        });
+
+        this.comparisonSeries = [
+            {
+                name: this.getStatusLabel(this.selectedStatusForComparison1),
+                data: status1Data
+            },
+            {
+                name: this.getStatusLabel(this.selectedStatusForComparison2),
+                data: status2Data
+            }
+        ];
+
+        // Update the comparison options with new categories
+        this.comparisonOptions = {
+            ...this.comparisonOptions,
+            xaxis: {
+                ...this.comparisonOptions.xaxis,
+                categories: categories
+            }
+        };
+    }
+
     renderComparisonChart(): void {
         this.comparisonSeries = [
             {
