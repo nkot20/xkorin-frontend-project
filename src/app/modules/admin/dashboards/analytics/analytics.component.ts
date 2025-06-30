@@ -1306,11 +1306,11 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
 
         this.resourcesRatioSeries = [
             {
-                name: this.selectedProgramForResourcesRatio?.name || 'Programme sélectionné',
+                name: this.selectedProgramForResourcesRatio?.name || 'Program selected',
                 data: programData
             },
             {
-                name: 'Moyenne globale Xkorin',
+                name: 'Xkorin Overall Average',
                 data: globalData
             }
         ];
