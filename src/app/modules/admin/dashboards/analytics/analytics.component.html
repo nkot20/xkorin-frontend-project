@@ -555,40 +555,40 @@
                     
                     <!-- Right Side: Pathway Details -->
                     <div>
-                        <div class="text-blue-700 font-medium mb-4 text-center">{{ 'Analytics.candidate-funding-pathway' | transloco }}</div>
+                        <div class="text-blue-700 font-medium mb-4 text-center">Candidate Funding Pathway</div>
                         
                         <!-- Phase 1 -->
                         <div class="mb-4 text-center">
-                            <div class="font-medium text-gray-800">{{ 'Analytics.phase-1' | transloco }}</div>
-                            <div class="text-sm text-gray-600">{{ 'Analytics.phase-1-description' | transloco: { admitted: phaseStats.phase1.admitted, percentage: phaseStats.phase1.percentage } }}</div>
+                            <div class="font-medium text-gray-800">Phase 1: Identification of Beneficiaries</div>
+                            <div class="text-sm text-gray-600">{{ phaseStats.phase1.admitted }} candidates ({{ phaseStats.phase1.percentage }}%) were admitted to Phase 1.</div>
                         </div>
                         
                         <!-- Phase 2 -->
                         <div class="mb-4 text-center">
-                            <div class="font-medium text-gray-800">{{ 'Analytics.phase-2' | transloco }}</div>
-                            <div class="text-sm text-gray-600">{{ 'Analytics.phase-2-description' | transloco: { admitted: phaseStats.phase2.admitted, percentage: phaseStats.phase2.percentage } }}</div>
+                            <div class="font-medium text-gray-800">Phase 2: Access to Pre-financing</div>
+                            <div class="text-sm text-gray-600">{{ phaseStats.phase2.admitted }} candidates ({{ phaseStats.phase2.percentage }}%) gained access to pre-financing.</div>
                         </div>
                         
                         <!-- Phase 3 -->
                         <div class="mb-4 text-center">
-                            <div class="font-medium text-gray-800">{{ 'Analytics.phase-3' | transloco }}</div>
-                            <div class="text-sm text-gray-600">{{ 'Analytics.phase-3-description' | transloco: { admitted: phaseStats.phase3.admitted, percentage: phaseStats.phase3.percentage } }}</div>
+                            <div class="font-medium text-gray-800">Phase 3: Support Financing</div>
+                            <div class="text-sm text-gray-600">{{ phaseStats.phase3.admitted }} candidates ({{ phaseStats.phase3.percentage }}%) accessed support financing after pre-financing.</div>
                         </div>
                         
                         <!-- Phase 4 -->
                         <div class="mb-4 text-center">
-                            <div class="font-medium text-gray-800">{{ 'Analytics.phase-4' | transloco }}</div>
-                            <div class="text-sm text-gray-600">{{ 'Analytics.phase-4-description' | transloco: { admitted: phaseStats.phase4.admitted, percentage: phaseStats.phase4.percentage } }}</div>
+                            <div class="font-medium text-gray-800">Phase 4: Post-financing</div>
+                            <div class="text-sm text-gray-600">{{ phaseStats.phase4.admitted }} candidates ({{ phaseStats.phase4.percentage }}%) obtained post-financing.</div>
                         </div>
                         
                         <!-- Leave No One Behind -->
-                        <div class="font-medium text-gray-800 mt-6 mb-2 text-center">{{ 'Analytics.leave-no-one-behind' | transloco }}</div>
-                        <div class="text-sm text-gray-600 mb-6 text-center">{{ 'Analytics.leave-no-one-behind-description' | transloco: { notCompleted: phaseStats.totalNotCompleted, percentage: phaseStats.totalNotCompletedPercentage } }}</div>
+                        <div class="font-medium text-gray-800 mt-6 mb-2 text-center">"Leave No One Behind"</div>
+                        <div class="text-sm text-gray-600 mb-6 text-center">In total, {{ phaseStats.totalNotCompleted }} candidates ({{ phaseStats.totalNotCompletedPercentage }}%) did not complete the full journey.</div>
                         
                         <!-- Analysis Box -->
                         <div class="bg-blue-50 rounded-lg p-5">
-                            <div class="text-blue-700 font-medium mb-2 text-center">{{ 'Analytics.journey-analysis' | transloco }}</div>
-                            <p class="text-sm text-blue-700 text-center">{{ 'Analytics.journey-analysis-description' | transloco: { totalInitial: phaseStats.totalInitialCandidates, totalFinal: phaseStats.totalFinalCompleted, percentage: phaseStats.finalCompletionPercentage } }}</p>
+                            <div class="text-blue-700 font-medium mb-2 text-center">Analysis</div>
+                            <p class="text-sm text-blue-700 text-center">Out of the initial {{ phaseStats.totalInitialCandidates }} candidates, only {{ phaseStats.totalFinalCompleted }} ({{ phaseStats.finalCompletionPercentage }}%) completed the entire program journey.</p>
                         </div>
                     </div>
                 </div>
@@ -871,11 +871,7 @@
                     </apx-chart>
                     
                     <div class="text-sm text-center text-gray-700 mt-5">
-                        {{ 'Analytics.monthly-evolution' | transloco: { 
-                            status1: getStatusLabel(selectedStatusForComparison1), 
-                            status2: getStatusLabel(selectedStatusForComparison2), 
-                            programName: (selectedProgramForComparison?.name || ('Analytics.select-a-program' | transloco))
-                        } }}
+                        Évolution mensuelle des candidats {{ getStatusLabel(selectedStatusForComparison1) }} et {{ getStatusLabel(selectedStatusForComparison2) }} pour le programme {{ selectedProgramForComparison?.name || 'Sélectionner un programme' }}
                     </div>
                 </ng-container>
             </div>
