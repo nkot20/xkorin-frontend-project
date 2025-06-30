@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule, formatDate } from '@angular/common';
+import { trigger, state, style, transition, animate } from '@angular/animations';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -14,9 +15,11 @@ import { MatCardModule } from '@angular/material/card';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatSliderModule } from '@angular/material/slider';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
+import { TranslocoModule } from '@ngneat/transloco';
 // services and types
 import { ProgramService } from 'app/core/program/program.service';
 import { ParticipantService } from 'app/core/participant/participant.service';
@@ -25,8 +28,10 @@ import { Option } from 'app/core/option/option.types';
 import { Phase } from 'app/core/phase/phase.types';
 import { PhaseService } from 'app/core/phase/phase.service';
 import { ProgramProjectService } from 'app/core/program-project/program-project.service';
-import { ActivitySector, ActivitySectorsResponse } from 'app/core/program-project/program-project.types';
+import { ActivitySector as ProjectActivitySector, ActivitySectorsResponse } from 'app/core/program-project/program-project.types';
 import { DemographicStats, DemographicStatsResponse } from 'app/core/program/program.types';
+import { ActivitySectorService } from 'app/core/activitySector/activity-sector.service';
+import { ActivitySector, ActivitySectorResponse } from 'app/core/activitySector/activity-sector.types';
 import { StakeholdersComponent } from "./stakeholders/stakeholders.component";
 
 
@@ -152,11 +157,24 @@ interface ParticipantsEligibilityResponse {
     MatCheckboxModule,
     MatDividerModule,
     MatSliderModule,
+    MatTooltipModule,
     FormsModule,
+    TranslocoModule,
     StakeholdersComponent
 ],
   templateUrl: './details-program.component.html',
-  styleUrls: ['./details-program.component.scss']
+  styleUrls: ['./details-program.component.scss'],
+  animations: [
+    trigger('slideInOut', [
+      transition(':enter', [
+        style({ height: '0px', opacity: 0 }),
+        animate('300ms ease-in', style({ height: '*', opacity: 1 }))
+      ]),
+      transition(':leave', [
+        animate('300ms ease-out', style({ height: '0px', opacity: 0 }))
+      ])
+    ])
+  ]
 })
 export class DetailsProgramComponent implements OnInit {
   programId: any;
@@ -168,6 +186,9 @@ export class DetailsProgramComponent implements OnInit {
   // Navigation des phases
   selectedPhaseIndex: number = 0;
   selectedStepIndex: number = 0;
+  
+  // Phases accordion state
+  expandedPhases: boolean[] = [];
 
   participants: any;
   filteredParticipants: Participant[] = [];
@@ -195,14 +216,22 @@ export class DetailsProgramComponent implements OnInit {
   eligibilityMax: number = 100;
   
   // Loading state
+  isLoadingGlobal: boolean = false;
+  isLoadingProgramDetails: boolean = false;
   isLoadingParticipants: boolean = false;
+  isLoadingStakeholders: boolean = false;
   isLoadingPreselected: boolean = false;
 
   // Activity sectors data
-  activitySectors: ActivitySector[] = [];
+  activitySectors: ProjectActivitySector[] = [];
   totalProjects: number = 0;
   hasActivitySectors: boolean = false;
   isLoadingSectors: boolean = false;
+
+  // Program activity sectors data (new)
+  programActivitySectors: ActivitySector[] = [];
+  hasProgramActivitySectors: boolean = false;
+  isLoadingProgramSectors: boolean = false;
 
   // Phase statistics data
   phaseStatistics: PhaseStatistics[] = [];
@@ -230,7 +259,7 @@ export class DetailsProgramComponent implements OnInit {
   generalObjective = 'Supporting SMEs in their digital transition to improve their productivity, resilience and environmental impact.';
   
   
-  // Sectors of activity
+  // Sectors of activity (will be replaced by dynamic data)
   sectors = ['Technology', 'Agriculture', 'Business', 'Health'];
   
   // Program beneficiaries
@@ -360,6 +389,7 @@ export class DetailsProgramComponent implements OnInit {
       private _phaseService: PhaseService,
       private _route: ActivatedRoute,
       private _programProjectService: ProgramProjectService,
+      private _activitySectorService: ActivitySectorService,
       private _router: Router) {}
   
   ngOnInit(): void {
@@ -374,6 +404,9 @@ export class DetailsProgramComponent implements OnInit {
           this.programId = params['programId'];
         }
         
+        // Start global loading
+        this.isLoadingGlobal = true;
+        
         // Load eligibility settings
         this.loadEligibilitySettings();
         
@@ -381,6 +414,7 @@ export class DetailsProgramComponent implements OnInit {
         this.loadProgramDetails();
         this.getPhases();
         this.getActivitySectorsByProgramId();
+        this.getProgramActivitySectors();
         this.getParticipantsByPhase();
         this.getDemographicStats();
         this.loadParticipantsEligibility();
@@ -459,6 +493,7 @@ export class DetailsProgramComponent implements OnInit {
   }
 
   loadProgramDetails(): void {
+      this.isLoadingProgramDetails = true;
       this._programService.getProgramDetails(this.programId).subscribe({
         next: (response) => {
           this.programDetails = response;
@@ -479,9 +514,13 @@ export class DetailsProgramComponent implements OnInit {
           }
           
           this.isLoading = false;
+          this.isLoadingProgramDetails = false;
+          this.isLoadingGlobal = false;
         },
         error: (err) => {
           this.isLoading = false;
+          this.isLoadingProgramDetails = false;
+          this.isLoadingGlobal = false;
         }
       });
   }
@@ -512,6 +551,13 @@ export class DetailsProgramComponent implements OnInit {
             endDate: step.endDate || null
           }))
         }));
+        
+        // Initialize expandedPhases array with false values
+        this.expandedPhases = new Array(this.phases.length).fill(false);
+        // Optionally expand the first phase by default
+        if (this.phases.length > 0) {
+          this.expandedPhases[0] = true;
+        }
       },
       error: (error) => {
       }
@@ -588,6 +634,29 @@ export class DetailsProgramComponent implements OnInit {
         this.isLoadingSectors = false;
         this.totalProjects = 0;
         this.activitySectors = [];
+      }
+    });
+  }
+
+  /**
+   * Get program activity sectors
+   */
+  getProgramActivitySectors(): void {
+    if (!this.programId) return;
+    
+    this.isLoadingProgramSectors = true;
+    this._activitySectorService.getActivitySectorsByProgram(this.programId).subscribe({
+      next: (response: ActivitySectorResponse) => {
+        this.programActivitySectors = response.data;
+        this.hasProgramActivitySectors = response.data && response.data.length > 0;
+        console.log('programActivitySectors',this.programActivitySectors)
+        this.isLoadingProgramSectors = false;
+        
+      },
+      error: (error) => {
+        this.hasProgramActivitySectors = false;
+        this.isLoadingProgramSectors = false;
+        this.programActivitySectors = [];
       }
     });
   }
@@ -878,6 +947,16 @@ export class DetailsProgramComponent implements OnInit {
   }
 
   /**
+   * Toggle the expansion state of a phase
+   */
+  togglePhase(phaseIndex: number): void {
+    if (!this.expandedPhases[phaseIndex]) {
+      this.expandedPhases[phaseIndex] = false;
+    }
+    this.expandedPhases[phaseIndex] = !this.expandedPhases[phaseIndex];
+  }
+
+  /**
    * Select a specific step
    */
   selectStep(stepIndex: number): void {
@@ -1001,6 +1080,50 @@ export class DetailsProgramComponent implements OnInit {
       this._router.navigate(['/programs/confirm-distribution', this.programId], {
         queryParams: eligibilityData
       });
+    }
+  }
+
+  /**
+   * Gets dynamic padding for Program Beneficiaries section based on text length
+   * @param text The beneficiaries text
+   * @returns CSS padding value
+   */
+  getBeneficiariesPadding(text: string): string {
+    if (!text) return '0.5rem 0.75rem';
+    
+    const textLength = text.length;
+    
+    if (textLength <= 50) {
+      return '0.5rem 0.75rem'; // Small padding for short text
+    } else if (textLength <= 100) {
+      return '0.75rem 1rem'; // Medium padding for medium text
+    } else if (textLength <= 200) {
+      return '1rem 1.25rem'; // Larger padding for longer text
+    } else {
+      return '1.25rem 1.5rem'; // Maximum padding for very long text
+    }
+  }
+
+  /**
+   * Gets dynamic border radius for Program Beneficiaries section based on text length
+   * @param text The beneficiaries text
+   * @returns CSS border-radius value
+   */
+  getBeneficiariesBorderRadius(text: string): string {
+    if (!text) return '0.375rem';
+    
+    const textLength = text.length;
+    
+    if (textLength <= 30) {
+      return '0.375rem'; // 6px - Small radius for very short text
+    } else if (textLength <= 60) {
+      return '0.5rem'; // 8px - Medium-small radius
+    } else if (textLength <= 120) {
+      return '0.75rem'; // 12px - Medium radius
+    } else if (textLength <= 200) {
+      return '1rem'; // 16px - Large radius
+    } else {
+      return '1.25rem'; // 20px - Maximum radius for very long text
     }
   }
 }
