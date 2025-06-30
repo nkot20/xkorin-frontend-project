@@ -116,3 +116,49 @@ export interface ParticipantEvolutionStatusResponse {
   data: any[];
   message: string;
 }
+
+/**
+ * Participant status by period interface
+ */
+export interface ParticipantStatusByPeriod {
+  period: string;
+  month: number;
+  year: number;
+  total: number;
+  byStatus: {
+    pending: number;
+    invited: number;
+    registered: number;
+    approved: number;
+    preselected: number;
+    rejected: number;
+    completed: number;
+  };
+}
+
+/**
+ * Participant evolution by program response interface
+ */
+export interface ParticipantEvolutionByProgramResponse {
+  success: boolean;
+  data: {
+    programId: string;
+    programName: string;
+    period: string;
+    evolution: ParticipantStatusByPeriod[];
+    summary: {
+      currentTotal: number;
+      currentByStatus: {
+        pending: number;
+        invited: number;
+        registered: number;
+        approved: number;
+        preselected: number;
+        rejected: number;
+        completed: number;
+      };
+      availableStatuses: string[];
+    };
+  };
+  message: string;
+}

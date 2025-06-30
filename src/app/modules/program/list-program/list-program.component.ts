@@ -1,8 +1,8 @@
-import { Component, OnInit, OnDestroy, ViewEncapsulation } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewEncapsulation, ChangeDetectorRef, AfterViewInit } from '@angular/core';
 import { AsyncPipe, CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
-import { filter, map, Observable, Subject, take, takeUntil, tap, finalize } from 'rxjs';
+import { filter, map, Observable, Subject, take, takeUntil, tap, finalize, combineLatest, startWith } from 'rxjs';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatTableModule } from '@angular/material/table';
@@ -10,11 +10,14 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
+import { MatMenuModule } from '@angular/material/menu';
 import { Store } from '@ngrx/store';
 import { selectAllPrograms, selectProgramsError, selectProgramsLoading } from 'app/state/programs/program.selectors';
 import { ProgramState } from 'app/state/programs/program.reducer';
 import { loadPrograms } from 'app/state/programs/program.actions';
 import { TranslocoModule } from '@ngneat/transloco';
+import { AuthService } from 'app/core/auth/auth.service';
+import { LayoutUpdateService } from 'app/core/layout/layout-update.service';
 
 @Component({
   selector: 'list-program',
@@ -27,6 +30,7 @@ import { TranslocoModule } from '@ngneat/transloco';
     MatIconModule,
     MatInputModule,
     MatSelectModule,
+    MatMenuModule,
     AsyncPipe,
     TranslocoModule
   ],
@@ -39,21 +43,54 @@ import { TranslocoModule } from '@ngneat/transloco';
     }
   `]
 })
-export class ListProgramComponent implements OnInit, OnDestroy {
+export class ListProgramComponent implements OnInit, OnDestroy, AfterViewInit {
   displayedColumns: string[] = ['logo', 'acronym', 'objective', 'coordinator', 'participants', 'amount', 'status', 'action'];
   searchControl = new FormControl('');
+  aimFilterControl = new FormControl('all');
+  statusFilterControl = new FormControl('all');
   destroy$ = new Subject<void>();
-  institutionId: string = (localStorage.getItem('institutionId') ?? '').toString();
 
   programs$: Observable<any[]>;
+  filteredPrograms$: Observable<any[]>;
+  paginatedPrograms$: Observable<any[]>;
   error$: Observable<any>;
   loading$: Observable<boolean>;
   isLoading: boolean = true;
 
+  // Pagination properties
+  currentPage: number = 1;
+  itemsPerPage: number = 10;
+  totalItems: number = 0;
+  totalPages: number = 0;
+
+  // Filter options
+  aimOptions = [
+    { value: 'all', key: 'all-objectives' },
+    { value: 'Financing', key: 'financing' },
+    { value: 'Grant', key: 'grant' },
+    { value: 'Support', key: 'support' }
+  ];
+
+  statusOptions = [
+    { value: 'all', key: 'all-status' },
+    { value: 'Open', key: 'open' },
+    { value: 'Not open', key: 'not-open' },
+    { value: 'Identification of the beneficiaries', key: 'identification-beneficiaries' }
+  ];
+
+  selectedAimLabel: string = 'all-objectives';
+  selectedStatusLabel: string = 'all-status';
+
+  // Expose Math functions for template
+  Math = Math;
+
   constructor(
     private readonly store: Store<ProgramState>, 
     private readonly router: Router,
-    private readonly dialog: MatDialog
+    private readonly dialog: MatDialog,
+    private readonly authService: AuthService,
+    private readonly cdr: ChangeDetectorRef,
+    private readonly layoutUpdateService: LayoutUpdateService
   ) {
   }
 
@@ -62,14 +99,88 @@ export class ListProgramComponent implements OnInit, OnDestroy {
     this.error$ = this.store.select(selectProgramsError);
     this.loading$ = this.store.select(selectProgramsLoading);
     
+    // Setup filtered programs
+    this.filteredPrograms$ = combineLatest([
+      this.programs$,
+      this.searchControl.valueChanges.pipe(startWith('')),
+      this.aimFilterControl.valueChanges.pipe(startWith('all')),
+      this.statusFilterControl.valueChanges.pipe(startWith('all'))
+    ]).pipe(
+      map(([programs, searchTerm, aimFilter, statusFilter]) => {
+        const filteredPrograms = this.filterPrograms(programs, searchTerm, aimFilter, statusFilter);
+        this.totalItems = filteredPrograms.length;
+        this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
+        // Force detection after data changes
+        this.cdr.detectChanges();
+        return filteredPrograms;
+      })
+    );
+
+    // Setup paginated programs
+    this.paginatedPrograms$ = this.filteredPrograms$.pipe(
+      map(programs => {
+        const startIndex = (this.currentPage - 1) * this.itemsPerPage;
+        const endIndex = startIndex + this.itemsPerPage;
+        return programs.slice(startIndex, endIndex);
+      })
+    );
+    
     // Show loading indicator
     this.loading$.pipe(
       takeUntil(this.destroy$)
     ).subscribe(loading => {
       this.isLoading = loading;
+      if (!loading) {
+        // Force layout recalculation when loading completes
+        setTimeout(() => {
+          this.cdr.detectChanges();
+          this.triggerLayoutUpdate();
+        }, 100);
+      }
+    });
+
+    // Listen to filter changes to update labels and reset pagination
+    this.aimFilterControl.valueChanges.pipe(
+      takeUntil(this.destroy$)
+    ).subscribe(value => {
+      const option = this.aimOptions.find(opt => opt.value === value);
+      this.selectedAimLabel = option ? option.key : 'all-objectives';
+      this.currentPage = 1; // Reset to first page when filter changes
+      this.updatePagination();
+    });
+
+    this.statusFilterControl.valueChanges.pipe(
+      takeUntil(this.destroy$)
+    ).subscribe(value => {
+      const option = this.statusOptions.find(opt => opt.value === value);
+      this.selectedStatusLabel = option ? option.key : 'all-status';
+      this.currentPage = 1; // Reset to first page when filter changes
+      this.updatePagination();
+    });
+
+    // Listen to search changes to reset pagination
+    this.searchControl.valueChanges.pipe(
+      takeUntil(this.destroy$)
+    ).subscribe(() => {
+      this.currentPage = 1; // Reset to first page when search changes
+      this.updatePagination();
     });
 
     this.loadPrograms();
+    console.log('Institution ID:', this.authService.institutionId);
+  }
+
+  ngAfterViewInit(): void {
+    // Force layout update after view initialization
+    setTimeout(() => {
+      this.triggerLayoutUpdate();
+    }, 200);
+  }
+
+  private triggerLayoutUpdate(): void {
+    // Use the layout service to trigger updates
+    this.layoutUpdateService.forceLayoutRecalculation();
+    this.cdr.detectChanges();
   }
 
   private loadPrograms(): void {
@@ -77,7 +188,7 @@ export class ListProgramComponent implements OnInit, OnDestroy {
       take(1),
       filter(loading => !loading),
       tap(() => {
-        this.store.dispatch(loadPrograms({ institutionId: this.institutionId }));
+        this.store.dispatch(loadPrograms({ institutionId: this.authService.institutionId }));
       }),
     ).subscribe();
   }
@@ -93,5 +204,92 @@ export class ListProgramComponent implements OnInit, OnDestroy {
 
   viewParticipants(programId: string): void {
     this.router.navigate(['/programs/details', programId]);
+  }
+
+  private filterPrograms(programs: any[], searchTerm: string, aimFilter: string, statusFilter: string): any[] {
+    if (!programs) return [];
+
+    return programs.filter(program => {
+      // Search filter
+      const matchesSearch = !searchTerm || 
+        program.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        program.acronym?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        program.coordinatorName?.toLowerCase().includes(searchTerm.toLowerCase());
+
+      // Aim filter
+      const matchesAim = aimFilter === 'all' || program.aim === aimFilter;
+
+      // Status filter
+      const matchesStatus = statusFilter === 'all' || program.status === statusFilter;
+
+      return matchesSearch && matchesAim && matchesStatus;
+    });
+  }
+
+  selectAimFilter(option: any): void {
+    this.aimFilterControl.setValue(option.value);
+  }
+
+  selectStatusFilter(option: any): void {
+    this.statusFilterControl.setValue(option.value);
+  }
+
+  // Pagination methods
+  goToPage(page: number): void {
+    if (page >= 1 && page <= this.totalPages) {
+      this.currentPage = page;
+      // Trigger pagination update
+      this.updatePagination();
+    }
+  }
+
+  goToPreviousPage(): void {
+    if (this.currentPage > 1) {
+      this.currentPage--;
+      this.updatePagination();
+    }
+  }
+
+  goToNextPage(): void {
+    if (this.currentPage < this.totalPages) {
+      this.currentPage++;
+      this.updatePagination();
+    }
+  }
+
+  private updatePagination(): void {
+    // Force update of paginated programs
+    this.paginatedPrograms$ = this.filteredPrograms$.pipe(
+      map(programs => {
+        const startIndex = (this.currentPage - 1) * this.itemsPerPage;
+        const endIndex = startIndex + this.itemsPerPage;
+        return programs.slice(startIndex, endIndex);
+      })
+    );
+  }
+
+  // Generate page numbers for pagination display
+  getPageNumbers(): number[] {
+    const pages: number[] = [];
+    const maxVisiblePages = 5;
+    
+    if (this.totalPages <= maxVisiblePages) {
+      for (let i = 1; i <= this.totalPages; i++) {
+        pages.push(i);
+      }
+    } else {
+      const half = Math.floor(maxVisiblePages / 2);
+      let start = Math.max(1, this.currentPage - half);
+      let end = Math.min(this.totalPages, start + maxVisiblePages - 1);
+      
+      if (end - start + 1 < maxVisiblePages) {
+        start = Math.max(1, end - maxVisiblePages + 1);
+      }
+      
+      for (let i = start; i <= end; i++) {
+        pages.push(i);
+      }
+    }
+    return pages;
   }
 }
