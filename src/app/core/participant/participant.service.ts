@@ -3,7 +3,7 @@ import { BehaviorSubject, Observable, ReplaySubject, tap } from 'rxjs';
 import { Profil } from '../profil/profil.types';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
-import { Participant, ParticipantCountEvolution, ParticipantEvolutionStatusResponse, ParticipantGrowthRateResponse, ParticipantsByInstitution, ParticipantsByPhaseResponse, ParticipantSelectionRateResponse, SelectedParticipantsCountResponse, SelectionRateComparisonResponse } from './participant.types';
+import { Participant, ParticipantCountEvolution, ParticipantEvolutionStatusResponse, ParticipantGrowthRateResponse, ParticipantsByInstitution, ParticipantsByPhaseResponse, ParticipantSelectionRateResponse, SelectedParticipantsCountResponse, SelectionRateComparisonResponse, ParticipantEvolutionByProgramResponse } from './participant.types';
 import { Program } from '../program/program.types';
 
 
@@ -56,6 +56,15 @@ export class ParticipantService {
   getParticipantCountEvolution(institutionId: string): Observable<ParticipantCountEvolution> {
     return this._httpClient.get<ParticipantCountEvolution>(
       `${environment.api}${this.pathParticipant}/institution/${institutionId}/participants/evolution`
+    );
+  }
+  
+  /**
+   * Get participant count evolution by program
+   */
+  getParticipantCountEvolutionByProgram(programId: string): Observable<ParticipantEvolutionByProgramResponse> {
+    return this._httpClient.get<ParticipantEvolutionByProgramResponse>(
+      `${environment.api}${this.pathParticipant}/program/${programId}/participants/evolution`
     );
   }
   

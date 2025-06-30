@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule, AbstractControl, ValidationErrors } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -10,6 +10,10 @@ import { Router } from '@angular/router';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatNativeDateModule } from '@angular/material/core';
 import { MatStepperModule } from '@angular/material/stepper';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
+import { HttpClient, HttpClientModule } from '@angular/common/http';
+import { debounceTime, distinctUntilChanged, switchMap, of } from 'rxjs';
 import { ProgramService } from 'app/core/program/program.service';
 import { Program } from 'app/core/program/program.types';
 import { ImprintService } from 'app/core/imprint/imprint.service';
@@ -19,6 +23,8 @@ import { OptionService } from 'app/core/option/option.service';
 import { PhaseService } from 'app/core/phase/phase.service';
 import { Option } from 'app/core/option/option.types';
 import { Phase } from 'app/core/phase/phase.types';
+
+// Use any type for phases to handle additional properties like validation errors
 
 @Component({
   selector: 'app-create-program',
@@ -35,7 +41,10 @@ import { Phase } from 'app/core/phase/phase.types';
     MatChipsModule,
     MatDatepickerModule,
     MatNativeDateModule,
-    MatStepperModule
+    MatStepperModule,
+    MatProgressSpinnerModule,
+    TranslocoModule,
+    HttpClientModule
   ],
   templateUrl: './create-program.component.html',
   styleUrls: ['./create-program.component.css']
@@ -64,18 +73,18 @@ export class CreateProgramComponent implements OnInit {
   currentStep = 1;
   totalSteps = 5;
   
-  // Labels of steps
+  // Labels of steps - will be translated
   stepLabels = [
-    'General Information',
-    'Eligibility Criteria',
-    'Evaluation Criteria',
-    'Program process',
-    'Summary'
+    'CreateProgram.steps.general-information',
+    'CreateProgram.steps.eligibility-criteria',
+    'CreateProgram.steps.evaluation-criteria',
+    'CreateProgram.steps.program-process',
+    'CreateProgram.steps.summary'
   ];
 
   private standardFields: StandardField[] = [];
   private options: Option[] = [];
-  private phases: Phase[] = [];
+  private phases: any[] = [];
 
   generalInformationFields = [];
 
@@ -94,6 +103,86 @@ export class CreateProgramComponent implements OnInit {
   // New property to store the importance of eligibility fields
   eligibilityFieldImportance: { [fieldId: string]: string } = {};
 
+  // Location properties
+  locationSearchQuery: string = '';
+  locationSuggestions: any[] = [];
+  selectedLocation: any = null;
+  loadingLocation: boolean = false;
+  isGettingCurrentLocation: boolean = false;
+
+  // Loading states for responsive UI
+  isLoadingFormData: boolean = false;
+  isLoadingObjectives: boolean = false;
+  isLoadingBeneficiaries: boolean = false;
+  isLoadingImprints: boolean = false;
+  isUploadingLogo: boolean = false;
+  isUploadingSignature: boolean = false;
+
+  // Loading states for Step 2 - Eligibility Criteria
+  isLoadingEligibilityCriteria: boolean = false;
+  isLoadingCriteriaList: boolean = false;
+  isSearchingCriteria: boolean = false;
+  isLoadingSelectedCriteria: boolean = false;
+  isLoadingImportanceOptions: boolean = false;
+  
+  // Loading states for Step 3 - Assessment Criteria
+  isLoadingAssessmentCriteria: boolean = false;
+  isLoadingCriteriaDetails: boolean = false;
+  isAddingCriterion: boolean = false;
+  isSavingCriteria: boolean = false;
+  isAssessmentCriteriaSaved: boolean = false;
+  
+  // Loading states for Step 4 - Program Phases
+  isLoadingPhases: boolean = false;
+  isAddingPhase: boolean = false;
+  isSavingPhases: boolean = false;
+  
+  // Loading states for Step 5 - Summary
+  isLoadingSummary: boolean = false;
+  isLoadingGeneralInfo: boolean = false;
+  
+  // Search and filtering for Step 2
+  criteriaSearchQuery: string = '';
+  filteredGeneralInformationFields: StandardField[] = [];
+
+  // Success overlay state
+  showSuccessOverlay: boolean = false;
+
+  // Date range validator
+  dateRangeValidator = (control: AbstractControl): ValidationErrors | null => {
+    const startDate = control.get('startDate')?.value;
+    const endDate = control.get('endDate')?.value;
+    
+    if (startDate && endDate && new Date(startDate) > new Date(endDate)) {
+      control.get('startDate')?.setErrors({ dateRange: true });
+      control.get('endDate')?.setErrors({ dateRange: true });
+      return { dateRange: true };
+    }
+    
+    // Clear date range errors if dates are valid
+    if (control.get('startDate')?.hasError('dateRange')) {
+      const startErrors = control.get('startDate')?.errors;
+      if (startErrors) {
+        delete startErrors['dateRange'];
+        if (Object.keys(startErrors).length === 0) {
+          control.get('startDate')?.setErrors(null);
+        }
+      }
+    }
+    
+    if (control.get('endDate')?.hasError('dateRange')) {
+      const endErrors = control.get('endDate')?.errors;
+      if (endErrors) {
+        delete endErrors['dateRange'];
+        if (Object.keys(endErrors).length === 0) {
+          control.get('endDate')?.setErrors(null);
+        }
+      }
+    }
+    
+    return null;
+  };
+
   constructor(
     private readonly fb: FormBuilder,
     private readonly router: Router,
@@ -101,17 +190,19 @@ export class CreateProgramComponent implements OnInit {
     private readonly imprintService: ImprintService,
     private readonly standardFieldService: StandardFieldService,
     private readonly optionService: OptionService,
-    private readonly phaseService: PhaseService
+    private readonly phaseService: PhaseService,
+    private readonly translocoService: TranslocoService,
+    private readonly http: HttpClient
   ) {
-    // General information form
+    // General information form with date validation
     this.generalInfoFormGroup = this.fb.group({
       name: ['', Validators.required],
       acronym: ['', Validators.required],
       generalObjectives: ['', Validators.required],
       specificObjectives: ['', Validators.required],
       description: ['', Validators.required],
-      numberOfParticipants: ['', Validators.required],
-      amount: ['', Validators.required],
+      numberOfParticipants: ['', [Validators.required, Validators.min(1)]],
+      amount: ['', [Validators.required, Validators.min(0)]],
       startDate: ['', Validators.required],
       endDate: ['', Validators.required],
       coordinatorName: ['', Validators.required],
@@ -121,7 +212,7 @@ export class CreateProgramComponent implements OnInit {
       logoProgram: ['', Validators.required],
       imprintIds: ['', Validators.required],
       coordinatorSignature: ['', Validators.required],
-    });
+    }, { validators: this.dateRangeValidator });
 
     // Eligibility criteria form
     this.eligibityCriteriaFormGroup = this.fb.group({
@@ -178,6 +269,7 @@ export class CreateProgramComponent implements OnInit {
     this.loadOptions();
     this.loadStandardFields();
     this.getPhases();
+    this.initializeEligibilityCriteria();
     
     // Initialize a single empty criterion by default
     if (this.criteria.length === 0) {
@@ -185,6 +277,16 @@ export class CreateProgramComponent implements OnInit {
         { title: '', importanceId: '', tempId: 'criterion-' + new Date().getTime() }
       );
     }
+  }
+
+  // Method to handle step 3 initialization
+  initializeAssessmentCriteria(): void {
+    this.isLoadingAssessmentCriteria = true;
+    
+    // Simulate loading time for assessment criteria
+    setTimeout(() => {
+      this.isLoadingAssessmentCriteria = false;
+    }, 1000);
   }
 
   onSubmit(): void {
@@ -216,11 +318,14 @@ export class CreateProgramComponent implements OnInit {
   }
 
   loadImprints(): void {
+    this.isLoadingImprints = true;
     this.imprintService.getImprints().subscribe({
       next: (response) => {
         this.imprints = response;
+        this.isLoadingImprints = false;
       },
       error: (error) => {
+        this.isLoadingImprints = false;
       }
     });
   }
@@ -276,14 +381,34 @@ export class CreateProgramComponent implements OnInit {
   onFileSelected(event: any): void {
     const file = event.target.files[0];
     if (file) {
+      this.isUploadingLogo = true;
       this.selectedFile = file;
       
-      // Create preview
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        this.imagePreview = e.target?.result as string;
-      };
-      reader.readAsDataURL(file);
+      // Simulate upload delay (remove this in real implementation)
+      setTimeout(() => {
+        // Create preview
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          this.imagePreview = e.target?.result as string;
+          this.isUploadingLogo = false;
+        };
+        reader.readAsDataURL(file);
+        
+        // Update form control
+        this.generalInfoFormGroup.patchValue({ logoProgram: file });
+      }, 1000);
+    }
+  }
+
+  clearLogo(): void {
+    this.selectedFile = null;
+    this.imagePreview = null;
+    this.generalInfoFormGroup.patchValue({ logoProgram: null });
+    
+    // Reset file input
+    const fileInput = document.querySelector('input[type="file"]') as HTMLInputElement;
+    if (fileInput) {
+      fileInput.value = '';
     }
   }
 
@@ -293,14 +418,34 @@ export class CreateProgramComponent implements OnInit {
   onSignatureFileSelected(event: any): void {
     const file = event.target.files[0];
     if (file) {
+      this.isUploadingSignature = true;
       this.selectedSignatureFile = file;
       
-      // Create preview
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        this.signaturePreview = e.target?.result as string;
-      };
-      reader.readAsDataURL(file);
+      // Simulate upload delay (remove this in real implementation)
+      setTimeout(() => {
+        // Create preview
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          this.signaturePreview = e.target?.result as string;
+          this.isUploadingSignature = false;
+        };
+        reader.readAsDataURL(file);
+        
+        // Update form control
+        this.generalInfoFormGroup.patchValue({ coordinatorSignature: file });
+      }, 1000);
+    }
+  }
+
+  clearSignature(): void {
+    this.selectedSignatureFile = null;
+    this.signaturePreview = null;
+    this.generalInfoFormGroup.patchValue({ coordinatorSignature: null });
+    
+    // Reset signature file input
+    const signatureFileInput = document.querySelector('input[type="file"]#signatureFileInput') as HTMLInputElement;
+    if (signatureFileInput) {
+      signatureFileInput.value = '';
     }
   }
   
@@ -310,7 +455,26 @@ export class CreateProgramComponent implements OnInit {
     this.syncCurrentStepFormData();
     
     if (this.currentStep < this.totalSteps) {
-      this.currentStep++;
+      const previousStep = this.currentStep;
+      
+      // Show congratulations message for completing the previous step
+      this.showStepCompletionMessage(previousStep);
+      
+      // Move to next step after showing message
+      setTimeout(() => {
+        this.currentStep++;
+        
+        // Initialize loading states for specific steps
+        if (this.currentStep === 2) {
+          this.initializeEligibilityCriteria();
+        } else if (this.currentStep === 3) {
+          this.initializeAssessmentCriteria();
+        } else if (this.currentStep === 4) {
+          this.getPhases();
+        } else if (this.currentStep === 5) {
+          this.loadSummaryData();
+        }
+      }, 1500); // Allow time to read the congratulations message
     }
   }
   
@@ -357,6 +521,7 @@ export class CreateProgramComponent implements OnInit {
 
   // Redirect to the new method
   loadOptions(): void {
+    this.isLoadingObjectives = true;
     this.optionService.getOptions().subscribe({
       next: (response) => {
         // Check if the response contains importance options
@@ -397,6 +562,7 @@ export class CreateProgramComponent implements OnInit {
             { _id: 'default_5', label: 'Pas important', value: 1, position: 'left' }
           ];
         }
+        this.isLoadingObjectives = false;
       },
       error: (error) => {
         // Create default options in case of error
@@ -407,50 +573,104 @@ export class CreateProgramComponent implements OnInit {
           { _id: 'default_4', label: 'Peu important', value: 2, position: 'left' },
           { _id: 'default_5', label: 'Pas important', value: 1, position: 'left' }
         ];
+        this.isLoadingObjectives = false;
       }
     });
   }
 
   // Get the phases
   getPhases(): void {
+    this.isLoadingPhases = true;
     this.phaseService.getPhaseWithStep().subscribe({
       next: (response: any) => {
-        // Add startDate and endDate properties with default values
-        const currentDate = new Date();
-        
         this.phases = response.map((phase, phaseIndex) => {
-          // Calculate start and end dates for each phase
-          const phaseStartDate = new Date(currentDate);
-          phaseStartDate.setMonth(currentDate.getMonth() + phaseIndex);
+          // Initialize phase dates based on step dates or general form dates
+          const stepsWithDates = phase.steps.map((step, stepIndex) => {
+            let stepStartDate = step.startDate || null;
+            let stepEndDate = step.endDate || null;
+            
+            // Pre-fill first and last step dates with general form dates
+            const generalStartDate = this.generalInfoFormGroup?.get('startDate')?.value;
+            const generalEndDate = this.generalInfoFormGroup?.get('endDate')?.value;
+            
+            if (phaseIndex === 0 && stepIndex === 0 && !stepStartDate && generalStartDate) {
+              stepStartDate = generalStartDate;
+            }
+            
+            if (phaseIndex === response.length - 1 && stepIndex === phase.steps.length - 1 && !stepEndDate && generalEndDate) {
+              stepEndDate = generalEndDate;
+            }
+            
+            return {
+              ...step,
+              startDate: stepStartDate,
+              endDate: stepEndDate,
+              startDateError: null,
+              endDateError: null
+            };
+          });
           
-          const phaseEndDate = new Date(phaseStartDate);
-          phaseEndDate.setMonth(phaseStartDate.getMonth() + 1);
+          // Calculate phase dates from steps
+          const phaseStartDate = this.calculatePhaseStartDate(stepsWithDates);
+          const phaseEndDate = this.calculatePhaseEndDate(stepsWithDates);
           
           return {
             ...phase,
-            startDate: phase.startDate || phaseStartDate,
-            endDate: phase.endDate || phaseEndDate,
-            steps: phase.steps.map((step, stepIndex) => {
-              // Calculate start and end dates for each step
-              const stepStartDate = new Date(phaseStartDate);
-              stepStartDate.setDate(phaseStartDate.getDate() + (stepIndex * 7));
-              
-              const stepEndDate = new Date(stepStartDate);
-              stepEndDate.setDate(stepStartDate.getDate() + 6);
-              
-              return {
-                ...step,
-                startDate: step.startDate || stepStartDate,
-                endDate: step.endDate || stepEndDate
-              };
-            })
+            startDate: phaseStartDate,
+            endDate: phaseEndDate,
+            startDateError: null,
+            endDateError: null,
+            steps: stepsWithDates
           };
         });
         
+        this.isLoadingPhases = false;
       },
       error: (error) => {
+        this.isLoadingPhases = false;
+        
       }
     });
+  }
+
+  // Calculate phase start date from its steps
+  calculatePhaseStartDate(steps: any[]): Date | null {
+    const stepDates = steps
+      .map(step => step.startDate)
+      .filter(date => date !== null && date !== undefined)
+      .map(date => new Date(date));
+    
+    if (stepDates.length === 0) return null;
+    
+    return new Date(Math.min(...stepDates.map(date => date.getTime())));
+  }
+
+  // Calculate phase end date from its steps
+  calculatePhaseEndDate(steps: any[]): Date | null {
+    const stepDates = steps
+      .map(step => step.endDate)
+      .filter(date => date !== null && date !== undefined)
+      .map(date => new Date(date));
+    
+    if (stepDates.length === 0) return null;
+    
+    return new Date(Math.max(...stepDates.map(date => date.getTime())));
+  }
+
+  // Synchronize phase dates when step dates change
+  syncPhaseDatesWithSteps(phaseIndex: number): void {
+    const phase = this.phases[phaseIndex];
+    if (!phase || !phase.steps) return;
+    
+    const newStartDate = this.calculatePhaseStartDate(phase.steps);
+    const newEndDate = this.calculatePhaseEndDate(phase.steps);
+    
+    phase.startDate = newStartDate;
+    phase.endDate = newEndDate;
+    
+    // Clear any existing phase date errors
+    phase.startDateError = null;
+    phase.endDateError = null;
   }
 
   loadStandardFields(): void {
@@ -476,22 +696,21 @@ export class CreateProgramComponent implements OnInit {
 
   // Method to add a criterion
   addCriterion(): void {
-    // Create a new criterion with a unique ID
-    const newCriterion = { 
-      title: '', 
-      importanceId: '',
-      tempId: 'criterion_' + new Date().getTime()
-    };
+    this.isAddingCriterion = true;
     
-    // Add the criterion to the array
-    this.criteria.push(newCriterion);
-    
-    // Log for debugging
-    
-    // Force Angular to detect changes (if necessary)
+    // Simulate API call delay for better UX
     setTimeout(() => {
-      // This timeout forces Angular to execute a change detection cycle
-    }, 0);
+      // Create a new criterion with a unique ID
+      const newCriterion = { 
+        title: '', 
+        importanceId: '',
+        tempId: 'criterion_' + new Date().getTime()
+      };
+      
+      // Add the criterion to the array
+      this.criteria.push(newCriterion);
+      this.isAddingCriterion = false;
+    }, 500);
   }
 
   // Method to remove a criterion
@@ -559,40 +778,122 @@ export class CreateProgramComponent implements OnInit {
     return `${d.getFullYear()}-${month}-${day}`;
   }
 
-  handlePhaseChange(phase: any, field: string, value: any): void {
+  handlePhaseChange(phase: any, field: string, value: any, phaseIndex: number): void {
+    const newDate = new Date(value);
+    
     if (field === 'startDate') {
-      phase.startDate = new Date(value);
+      phase.startDate = newDate;
+      phase.startDateError = null;
+      
+      // Validate against previous phase end date
+      if (phaseIndex > 0) {
+        const previousPhase = this.phases[phaseIndex - 1];
+        if (previousPhase.endDate && newDate < previousPhase.endDate) {
+          phase.startDateError = this.translocoService.translate('CreateProgram.errors.phase-start-after-previous');
+        }
+      }
+      
+      // Validate against program start date
+      const programStartDate = this.generalInfoFormGroup.get('startDate')?.value;
+      if (programStartDate && newDate < new Date(programStartDate)) {
+        phase.startDateError = this.translocoService.translate('CreateProgram.errors.phase-start-before-program');
+      }
+      
+      // Validate against phase end date
+      if (phase.endDate && newDate >= phase.endDate) {
+        phase.startDateError = this.translocoService.translate('CreateProgram.errors.phase-start-before-end');
+      }
+      
     } else if (field === 'endDate') {
-      phase.endDate = new Date(value);
+      phase.endDate = newDate;
+      phase.endDateError = null;
+      
+      // Validate against next phase start date
+      if (phaseIndex < this.phases.length - 1) {
+        const nextPhase = this.phases[phaseIndex + 1];
+        if (nextPhase.startDate && newDate > nextPhase.startDate) {
+          phase.endDateError = this.translocoService.translate('CreateProgram.errors.phase-end-before-next');
+        }
+      }
+      
+      // Validate against program end date
+      const programEndDate = this.generalInfoFormGroup.get('endDate')?.value;
+      if (programEndDate && newDate > new Date(programEndDate)) {
+        phase.endDateError = this.translocoService.translate('CreateProgram.errors.phase-end-after-program');
+      }
+      
+      // Validate against phase start date
+      if (phase.startDate && newDate <= phase.startDate) {
+        phase.endDateError = this.translocoService.translate('CreateProgram.errors.phase-end-after-start');
+      }
     }
+    
+    this.validateDateSequence();
     this.syncForms();
   }
 
-  handleStepChange(step: any, field: string, value: any): void {
-    if (field === 'startDate') {
-      step.startDate = new Date(value);
-    } else if (field === 'endDate') {
-      step.endDate = new Date(value);
+  handleStepChange(step: any, field: string, value: any, phaseIndex: number, stepIndex: number): void {
+    const date = new Date(value);
+    const isValidDate = !isNaN(date.getTime());
+    
+    if (!isValidDate && value) {
+      step[field + 'Error'] = this.translocoService.translate('CreateProgram.errors.invalid-date');
+      return;
     }
-    this.syncForms();
+    
+    // Clear previous errors
+    step[field + 'Error'] = null;
+    
+    // Update the step date
+    step[field] = isValidDate ? date : null;
+    
+    // Validate step date constraints
+    const currentPhase = this.phases[phaseIndex];
+    const currentStep = currentPhase.steps[stepIndex];
+    
+    if (field === 'startDate') {
+      // Check if start date is after end date
+      if (currentStep.endDate && isValidDate && date > new Date(currentStep.endDate)) {
+        step.startDateError = this.translocoService.translate('CreateProgram.errors.step-start-after-end');
+        return;
+      }
+      
+      // Check if start date is before previous step's end date
+      if (stepIndex > 0) {
+        const previousStep = currentPhase.steps[stepIndex - 1];
+        if (previousStep.endDate && isValidDate && date < new Date(previousStep.endDate)) {
+          step.startDateError = this.translocoService.translate('CreateProgram.errors.step-start-before-previous');
+          return;
+        }
+      }
+    } else if (field === 'endDate') {
+      // Check if end date is before start date
+      if (currentStep.startDate && isValidDate && date < new Date(currentStep.startDate)) {
+        step.endDateError = this.translocoService.translate('CreateProgram.errors.step-end-before-start');
+        return;
+      }
+      
+      // Check if end date is after next step's start date
+      if (stepIndex < currentPhase.steps.length - 1) {
+        const nextStep = currentPhase.steps[stepIndex + 1];
+        if (nextStep.startDate && isValidDate && date > new Date(nextStep.startDate)) {
+          step.endDateError = this.translocoService.translate('CreateProgram.errors.step-end-after-next');
+          return;
+        }
+      }
+    }
+    
+    // Synchronize phase dates with steps after a valid step date change
+    if (isValidDate) {
+      this.syncPhaseDatesWithSteps(phaseIndex);
+    }
+    
+    // Revalidate the entire date sequence
+    this.validateDateSequence();
   }
 
   // Keep existing methods for backward compatibility
-  updatePhaseStartDate(phase: any, event: any): void {
-    this.handlePhaseChange(phase, 'startDate', event.target.value);
-  }
-
-  updatePhaseEndDate(phase: any, event: any): void {
-    this.handlePhaseChange(phase, 'endDate', event.target.value);
-  }
-
-  updateStepStartDate(step: any, event: any): void {
-    this.handleStepChange(step, 'startDate', event.target.value);
-  }
-
-  updateStepEndDate(step: any, event: any): void {
-    this.handleStepChange(step, 'endDate', event.target.value);
-  }
+  // Removed deprecated methods - using direct calls in template with proper arguments
 
   /**
    * Synchronize generalInfoFormGroup with programForm
@@ -938,25 +1239,19 @@ export class CreateProgramComponent implements OnInit {
 
   // Functions to display success/error messages
   showSuccessMessage(): void {
-    // Create a lightweight success notification
-    const successMessageElement = document.createElement('div');
-    successMessageElement.textContent = 'Les critères ont été sauvegardés avec succès.';
-    successMessageElement.style.cssText = 'position: fixed; top: 20px; right: 20px; background-color: #4CAF50; color: white; padding: 16px; border-radius: 4px; z-index: 1000; box-shadow: 0 2px 4px rgba(0,0,0,0.2);';
+    // Show overlay with congratulations message
+    this.showSuccessOverlay = true;
     
-    document.body.appendChild(successMessageElement);
-    
-    // Remove the message after 3 seconds
+    // Hide the overlay after 3 seconds
     setTimeout(() => {
-      if (document.body.contains(successMessageElement)) {
-        document.body.removeChild(successMessageElement);
-      }
+      this.showSuccessOverlay = false;
     }, 3000);
   }
 
   showErrorMessage(message: string): void {
     // Create a lightweight error notification
     const errorMessageElement = document.createElement('div');
-    errorMessageElement.textContent = message || 'Une erreur est survenue.';
+    errorMessageElement.textContent = message || this.translocoService.translate('CreateProgram.validation.error-message');
     errorMessageElement.style.cssText = 'position: fixed; top: 20px; right: 20px; background-color: #F44336; color: white; padding: 16px; border-radius: 4px; z-index: 1000; box-shadow: 0 2px 4px rgba(0,0,0,0.2);';
     
     document.body.appendChild(errorMessageElement);
@@ -967,6 +1262,91 @@ export class CreateProgramComponent implements OnInit {
         document.body.removeChild(errorMessageElement);
       }
     }, 5000);
+  }
+
+  /**
+   * Show congratulations message when completing a step
+   */
+  showStepCompletionMessage(completedStep: number): void {
+    // Get the step name for the message
+    const stepName = this.translocoService.translate(this.stepLabels[completedStep - 1]);
+    const congratsMessage = this.translocoService.translate('CreateProgram.congratulations.step-completed', { stepName });
+    
+    // Create congratulations notification
+    const congratsElement = document.createElement('div');
+    congratsElement.innerHTML = `
+      <div style="display: flex; align-items: center; margin-bottom: 8px;">
+        <div style="font-size: 24px; margin-right: 8px;">🎉</div>
+        <div style="font-weight: bold; font-size: 16px;">${this.translocoService.translate('CreateProgram.congratulations.title')}</div>
+      </div>
+      <div style="font-size: 14px;">${congratsMessage}</div>
+      <div style="margin-top: 8px; font-size: 12px; opacity: 0.9;">${this.translocoService.translate('CreateProgram.congratulations.loading-next')}</div>
+    `;
+    
+    congratsElement.style.cssText = `
+      position: fixed; 
+      top: 50%; 
+      left: 50%; 
+      transform: translate(-50%, -50%); 
+      background: linear-gradient(135deg, #10B981, #059669); 
+      color: white; 
+      padding: 24px 32px; 
+      border-radius: 12px; 
+      z-index: 1001; 
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2); 
+      text-align: center;
+      max-width: 400px;
+      animation: slideIn 0.3s ease-out;
+    `;
+    
+    // Add CSS animation
+    const style = document.createElement('style');
+    style.textContent = `
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translate(-50%, -60%);
+        }
+        to {
+          opacity: 1;
+          transform: translate(-50%, -50%);
+        }
+      }
+    `;
+    document.head.appendChild(style);
+    
+    document.body.appendChild(congratsElement);
+    
+    // Remove the message after 1.3 seconds (slightly before step transition)
+    setTimeout(() => {
+      if (document.body.contains(congratsElement)) {
+        congratsElement.style.animation = 'slideOut 0.2s ease-in forwards';
+        setTimeout(() => {
+          if (document.body.contains(congratsElement)) {
+            document.body.removeChild(congratsElement);
+          }
+          if (document.head.contains(style)) {
+            document.head.removeChild(style);
+          }
+        }, 200);
+      }
+    }, 1300);
+    
+    // Add slide out animation
+    const slideOutStyle = document.createElement('style');
+    slideOutStyle.textContent = `
+      @keyframes slideOut {
+        from {
+          opacity: 1;
+          transform: translate(-50%, -50%);
+        }
+        to {
+          opacity: 0;
+          transform: translate(-50%, -40%);
+        }
+      }
+    `;
+    document.head.appendChild(slideOutStyle);
   }
 
   /**
@@ -1294,6 +1674,8 @@ export class CreateProgramComponent implements OnInit {
    * and saves them in the format the system expects.
    */
   saveAssessmentCriteria(): void {
+    this.isSavingCriteria = true;
+    
     // Validate each criterion
     const isValid = this.criteria.every(criterion => 
       criterion.title && criterion.title.trim() !== '' && 
@@ -1301,23 +1683,29 @@ export class CreateProgramComponent implements OnInit {
     );
 
     if (!isValid) {
-      this.showErrorMessage('Tous les critères doivent avoir un titre et un niveau d\'importance.');
+      this.isSavingCriteria = false;
+      this.showErrorMessage(this.translocoService.translate('CreateProgram.validation.all-criteria-required'));
       return;
     }
 
-    // Format criteria according to the expected format: { optionId, description }
-    const formattedCriteria = this.criteria.map(criterion => ({
-      optionId: criterion.importanceId,
-      description: criterion.title
-    }));
+    // Simulate API call delay for better UX
+    setTimeout(() => {
+      // Format criteria according to the expected format: { optionId, description }
+      const formattedCriteria = this.criteria.map(criterion => ({
+        optionId: criterion.importanceId,
+        description: criterion.title
+      }));
 
-    // Save to the form group
-    this.assessmentCriteriaFormGroup.patchValue({
-      evaluationCriteria: formattedCriteria
-    });
+      // Save to the form group
+      this.assessmentCriteriaFormGroup.patchValue({
+        evaluationCriteria: formattedCriteria
+      });
 
-    // Provide user feedback
-    this.showSuccessMessage();
+      this.isSavingCriteria = false;
+      this.isAssessmentCriteriaSaved = true; // Mark as saved
+      // Provide user feedback
+      this.showSuccessMessage();
+    }, 800);
   }
 
   /**
@@ -1380,4 +1768,463 @@ export class CreateProgramComponent implements OnInit {
     return config?.selectedOptions?.includes(option) || false;
   }
 
+  // Date change handlers
+  onStartDateChange(event: any): void {
+    this.generalInfoFormGroup.updateValueAndValidity();
+  }
+
+  onEndDateChange(event: any): void {
+    this.generalInfoFormGroup.updateValueAndValidity();
+  }
+
+  // Location search methods - fully dynamic using real APIs
+  onLocationSearch(event: any): void {
+    const query = event.target.value.trim();
+    if (query.length < 3) {
+      this.locationSuggestions = [];
+      return;
+    }
+
+    // Debounce search to avoid too many API calls
+    setTimeout(() => {
+      if (this.locationSearchQuery === query) {
+        this.searchLocations(query);
+      }
+    }, 500);
+  }
+
+  private searchLocations(query: string): void {
+    this.loadingLocation = true;
+    
+    // Use Nominatim API (OpenStreetMap) for fully dynamic geocoding
+    const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=10&addressdetails=1&accept-language=fr`;
+    
+    this.http.get(url).subscribe({
+      next: (response: any[]) => {
+        this.loadingLocation = false;
+        this.locationSuggestions = this.formatLocationSuggestions(response);
+      },
+      error: (error) => {
+        this.loadingLocation = false;
+        
+        this.locationSuggestions = [];
+        this.showErrorMessage(this.translocoService.translate('CreateProgram.errors.location-search'));
+      }
+    });
+  }
+
+  private formatLocationSuggestions(nominatimResults: any[]): any[] {
+    return nominatimResults
+      .map(result => {
+        const address = result.address || {};
+        return {
+          city: address.city || address.town || address.village || address.hamlet || address.municipality || result.name,
+          principalSubdivision: address.state || address.region || address.county || address.province || '',
+          countryName: address.country || '',
+          latitude: parseFloat(result.lat),
+          longitude: parseFloat(result.lon),
+          displayName: result.display_name,
+          type: result.type || 'location',
+          importance: result.importance || 0,
+          placeId: result.place_id
+        };
+      })
+      .filter(location => location.city && location.countryName) // Only keep valid results
+      .sort((a, b) => b.importance - a.importance) // Sort by importance
+      .slice(0, 8); // Limit to 8 results
+  }
+
+  selectLocation(location: any): void {
+    this.selectedLocation = location;
+    this.locationSearchQuery = `${location.city}, ${location.principalSubdivision}, ${location.countryName}`;
+    this.locationSuggestions = [];
+    
+    // Update the form control
+    this.generalInfoFormGroup.patchValue({
+      executionLocation: `${location.city}, ${location.principalSubdivision}, ${location.countryName}`
+    });
+  }
+
+  clearSelectedLocation(): void {
+    this.selectedLocation = null;
+    this.locationSearchQuery = '';
+    this.locationSuggestions = [];
+    
+    // Clear the form control
+    this.generalInfoFormGroup.patchValue({
+      executionLocation: ''
+    });
+  }
+
+  getCurrentLocation(): void {
+    this.loadingLocation = true;
+    this.isGettingCurrentLocation = true;
+    
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          const lat = position.coords.latitude;
+          const lng = position.coords.longitude;
+          this.reverseGeocode(lat, lng);
+        },
+        (error) => {
+          this.loadingLocation = false;
+          this.isGettingCurrentLocation = false;
+          this.showErrorMessage(this.translocoService.translate('CreateProgram.errors.geolocation-unavailable'));
+        }
+      );
+    } else {
+      this.loadingLocation = false;
+      this.isGettingCurrentLocation = false;
+      this.showErrorMessage(this.translocoService.translate('CreateProgram.errors.geolocation-unsupported'));
+    }
+  }
+
+  private reverseGeocode(lat: number, lng: number): void {
+    const url = `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lng}&localityLanguage=fr`;
+    
+    this.http.get(url).subscribe({
+      next: (response: any) => {
+        this.loadingLocation = false;
+        this.isGettingCurrentLocation = false;
+        const location = {
+          city: response.city || response.locality || 'Unknown City',
+          principalSubdivision: response.principalSubdivision || 'Unknown Region',
+          countryName: response.countryName || 'Unknown Country',
+          latitude: lat,
+          longitude: lng
+        };
+        this.selectLocation(location);
+      },
+      error: (error) => {
+        this.loadingLocation = false;
+        this.isGettingCurrentLocation = false;
+        this.showErrorMessage(this.translocoService.translate('CreateProgram.errors.location-retrieval'));
+      }
+    });
+  }
+
+  /**
+   * Initialize eligibility criteria section with loading states
+   */
+  initializeEligibilityCriteria(): void {
+    this.isLoadingEligibilityCriteria = true;
+    this.isLoadingCriteriaList = true;
+    this.isLoadingImportanceOptions = true;
+    
+    // Initialize filtered fields when standardFields are available
+    setTimeout(() => {
+      this.filteredGeneralInformationFields = [...this.generalInformationFields];
+      this.isLoadingEligibilityCriteria = false;
+      this.isLoadingCriteriaList = false;
+      this.isLoadingImportanceOptions = false;
+    }, 800);
+  }
+
+  /**
+   * Handle criteria search with debouncing
+   */
+  onCriteriaSearch(event: any): void {
+    const query = event.target.value.toLowerCase().trim();
+    this.criteriaSearchQuery = query;
+    
+    if (query.length >= 1) {
+      this.isSearchingCriteria = true;
+      
+      // Simulate search delay for better UX
+      setTimeout(() => {
+        this.filteredGeneralInformationFields = this.generalInformationFields.filter(field => 
+          field.name.toLowerCase().includes(query) ||
+          (field.description && field.description.toLowerCase().includes(query)) ||
+          (field.type && field.type.toLowerCase().includes(query))
+        );
+        this.isSearchingCriteria = false;
+      }, 300);
+    } else {
+      this.filteredGeneralInformationFields = [...this.generalInformationFields];
+      this.isSearchingCriteria = false;
+    }
+  }
+
+  // Phase management methods
+  addPhase(): void {
+    this.isAddingPhase = true;
+    
+    // Create a new phase with default values
+    const newPhase = {
+      _id: `temp-phase-${Date.now()}`,
+      name: `Phase ${this.phases.length + 1}`,
+      startDate: null,
+      endDate: null,
+      startDateError: null,
+      endDateError: null,
+      steps: [{
+        _id: `temp-step-${Date.now()}`,
+        name: 'Étape 1',
+        phaseId: `temp-phase-${Date.now()}`,
+        startDate: null,
+        endDate: null,
+        startDateError: null,
+        endDateError: null
+      }]
+    };
+    
+    this.phases.push(newPhase);
+    this.isAddingPhase = false;
+  }
+
+  removePhase(phaseIndex: number): void {
+    this.phases.splice(phaseIndex, 1);
+    this.validateDateSequence();
+  }
+
+  addStepToPhase(phaseIndex: number): void {
+    const phase = this.phases[phaseIndex];
+    const stepCount = phase.steps.length;
+    
+    const newStep = {
+      _id: `temp-step-${Date.now()}`,
+      name: `Étape ${stepCount + 1}`,
+      phaseId: phase._id,
+      startDate: null,
+      endDate: null,
+      startDateError: null,
+      endDateError: null
+    };
+    
+    phase.steps.push(newStep);
+  }
+
+  removeStepFromPhase(phaseIndex: number, stepIndex: number): void {
+    this.phases[phaseIndex].steps.splice(stepIndex, 1);
+  }
+
+  updatePhaseName(phaseIndex: number, name: string): void {
+    this.phases[phaseIndex].name = name;
+  }
+
+  updateStepName(phaseIndex: number, stepIndex: number, name: string): void {
+    this.phases[phaseIndex].steps[stepIndex].name = name;
+  }
+
+  validateAndSavePhases(): void {
+    this.isSavingPhases = true;
+    
+    // Validate all dates before saving
+    this.validateDateSequence();
+    
+    if (!this.hasDateValidationErrors()) {
+      // Save phases logic here
+      setTimeout(() => {
+        this.isSavingPhases = false;
+        
+      }, 1000);
+    } else {
+      this.isSavingPhases = false;
+      
+    }
+  }
+
+  validateDateSequence(): void {
+    // Clear all errors first
+    this.phases.forEach((phase: any) => {
+      phase.startDateError = null;
+      phase.endDateError = null;
+      phase.steps.forEach((step: any) => {
+        step.startDateError = null;
+        step.endDateError = null;
+      });
+    });
+
+    // Validate phase sequence
+    for (let i = 0; i < this.phases.length; i++) {
+      const phase = this.phases[i];
+      
+      // Validate against previous phase
+      if (i > 0) {
+        const previousPhase = this.phases[i - 1];
+        if (phase.startDate && previousPhase.endDate && new Date(phase.startDate) < new Date(previousPhase.endDate)) {
+          phase.startDateError = this.translocoService.translate('CreateProgram.errors.phase-date-sequence');
+        }
+      }
+      
+      // Validate step sequence within phase
+      for (let j = 0; j < phase.steps.length; j++) {
+        const step = phase.steps[j];
+        
+        // Validate against previous step
+        if (j > 0) {
+          const previousStep = phase.steps[j - 1];
+          if (step.startDate && previousStep.endDate && new Date(step.startDate) < new Date(previousStep.endDate)) {
+            step.startDateError = this.translocoService.translate('CreateProgram.errors.step-date-sequence');
+          }
+        }
+      }
+    }
+  }
+
+  hasDateValidationErrors(): boolean {
+    return this.phases.some(phase => 
+      phase.startDateError || phase.endDateError ||
+      phase.steps.some(step => step.startDateError || step.endDateError)
+    );
+  }
+
+  getMinDateForPhase(phaseIndex: number, field: 'start' | 'end'): string {
+    if (field === 'start') {
+      if (phaseIndex === 0) {
+        const programStartDate = this.generalInfoFormGroup.get('startDate')?.value;
+        return programStartDate ? this.formatDateForInput(programStartDate) : '';
+      } else {
+        const previousPhase = this.phases[phaseIndex - 1];
+        return previousPhase?.endDate ? this.formatDateForInput(previousPhase.endDate) : '';
+      }
+    } else {
+      const currentPhase = this.phases[phaseIndex];
+      return currentPhase?.startDate ? this.formatDateForInput(currentPhase.startDate) : '';
+    }
+  }
+
+  getMaxDateForPhase(phaseIndex: number, field: 'start' | 'end'): string {
+    if (field === 'end') {
+      if (phaseIndex === this.phases.length - 1) {
+        const programEndDate = this.generalInfoFormGroup.get('endDate')?.value;
+        return programEndDate ? this.formatDateForInput(programEndDate) : '';
+      } else {
+        const nextPhase = this.phases[phaseIndex + 1];
+        return nextPhase?.startDate ? this.formatDateForInput(nextPhase.startDate) : '';
+      }
+    } else {
+      const currentPhase = this.phases[phaseIndex];
+      return currentPhase?.endDate ? this.formatDateForInput(currentPhase.endDate) : '';
+    }
+  }
+
+  getMinDateForStep(phaseIndex: number, stepIndex: number, field: 'start' | 'end'): string {
+    const currentPhase = this.phases[phaseIndex];
+    
+    if (field === 'start') {
+      if (stepIndex === 0) {
+        return currentPhase?.startDate ? this.formatDateForInput(currentPhase.startDate) : '';
+      } else {
+        const previousStep = currentPhase.steps[stepIndex - 1];
+        return previousStep?.endDate ? this.formatDateForInput(previousStep.endDate) : '';
+      }
+    } else {
+      const currentStep = currentPhase.steps[stepIndex];
+      return currentStep?.startDate ? this.formatDateForInput(currentStep.startDate) : '';
+    }
+  }
+
+  getMaxDateForStep(phaseIndex: number, stepIndex: number, field: 'start' | 'end'): string {
+    const currentPhase = this.phases[phaseIndex];
+    
+    if (field === 'end') {
+      if (stepIndex === currentPhase.steps.length - 1) {
+        return currentPhase?.endDate ? this.formatDateForInput(currentPhase.endDate) : '';
+      } else {
+        const nextStep = currentPhase.steps[stepIndex + 1];
+        return nextStep?.startDate ? this.formatDateForInput(nextStep.startDate) : '';
+      }
+    } else {
+      return currentPhase?.endDate ? this.formatDateForInput(currentPhase.endDate) : '';
+    }
+  }
+
+  trackPhaseByIndex(index: number, phase: any): any {
+    return phase._id || index;
+  }
+
+  trackStepByIndex(index: number, step: any): any {
+    return step._id || index;
+  }
+
+  // =====================================
+  // SUMMARY LOADING METHODS
+  // =====================================
+
+  /**
+   * Load summary data with proper loading states
+   */
+  loadSummaryData(): void {
+    this.isLoadingSummary = true;
+    
+    // Simulate loading with proper timing
+    setTimeout(() => {
+      this.loadGeneralInfoData();
+    }, 300);
+    
+    setTimeout(() => {
+      this.isLoadingSummary = false;
+    }, 800);
+  }
+
+  /**
+   * Load general information section data
+   */
+  private loadGeneralInfoData(): void {
+    this.isLoadingGeneralInfo = true;
+    
+    // Simulate API call delay
+    setTimeout(() => {
+      this.isLoadingGeneralInfo = false;
+    }, 600);
+  }
+
+  /**
+   * Reset all summary loading states
+   */
+  private resetSummaryLoadingStates(): void {
+    this.isLoadingSummary = false;
+    this.isLoadingGeneralInfo = false;
+    this.isLoadingEligibilityCriteria = false;
+    this.isLoadingAssessmentCriteria = false;
+    this.isLoadingPhases = false;
+  }
+
+  /**
+   * Simulate loading states for better UX
+   */
+  private simulateLoadingSequence(): void {
+    // Start with general loading
+    this.isLoadingSummary = true;
+    
+    // Load sections sequentially for better UX
+    setTimeout(() => {
+      this.isLoadingGeneralInfo = true;
+    }, 200);
+    
+    setTimeout(() => {
+      this.isLoadingGeneralInfo = false;
+      this.isLoadingEligibilityCriteria = true;
+    }, 800);
+    
+    setTimeout(() => {
+      this.isLoadingEligibilityCriteria = false;
+      this.isLoadingAssessmentCriteria = true;
+    }, 1200);
+    
+    setTimeout(() => {
+      this.isLoadingAssessmentCriteria = false;
+      this.isLoadingPhases = true;
+    }, 1600);
+    
+    setTimeout(() => {
+      this.isLoadingPhases = false;
+      this.isLoadingSummary = false;
+    }, 2000);
+  }
+
+  // Check if a phase has all dates filled (including all steps)
+  isPhaseCompletelyFilled(phase: any): boolean {
+    if (!phase.startDate || !phase.endDate) {
+      return false;
+    }
+    
+    if (!phase.steps || phase.steps.length === 0) {
+      return true; // Phase without steps is complete if phase dates are filled
+    }
+    
+    return phase.steps.every((step: any) => step.startDate && step.endDate);
+  }
 }

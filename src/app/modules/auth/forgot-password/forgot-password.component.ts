@@ -120,8 +120,9 @@ export class AuthForgotPasswordComponent implements OnInit {
                     // Set the alert
                     this.alert = {
                         type: 'error',
-                        message: 'An error occurred',
+                        message: processedError.message,
                     };
+                    this.showAlert = true;
                 }
             );
     }

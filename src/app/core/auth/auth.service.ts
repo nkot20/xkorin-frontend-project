@@ -86,7 +86,19 @@ export class AuthService {
     forgotPassword(email: string): Observable<any> {
         return this._httpClient.post(
             environment.apiAuth + 'auth/forgot-password',
-            email
+            { email }
+        );
+    }
+
+    /**
+     * Change Forgot password
+     *
+     * @param newPassword
+     */
+    ResetforgotPassword(token: string, newPassword: string): Observable<any> {
+        return this._httpClient.post(
+            environment.apiAuth + 'auth/confirm-password-reset',
+            { token, newPassword }
         );
     }
 
@@ -172,10 +184,7 @@ export class AuthService {
                     localStorage.setItem('user', JSON.stringify(enrichedUser));
                     localStorage.setItem('userId', response.user._id);
                     localStorage.setItem('usagerId', response.user.usagerId);
-                    localStorage.setItem(
-                        'institutionId',
-                        response.user.institutionId
-                    );
+                    localStorage.setItem('institutionId', response.user.institutionId);
                     localStorage.setItem('juryId', response.user.juryId);
                     localStorage.setItem('accessToken', response.access_token);
 
@@ -261,6 +270,7 @@ export class AuthService {
         profil: string;
         subcategory: string;
         agreements: boolean;
+        gender: string;
     }): Observable<any> {
         return this._httpClient.post(environment.apiAuth + 'auth/signup', user);
     }

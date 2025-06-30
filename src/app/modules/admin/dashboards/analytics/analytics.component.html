@@ -1,162 +1,254 @@
 <div class="flex flex-col flex-1 p-6 bg-light-blue">
     <!-- Header -->
     <div class="mb-4 text-lg font-medium text-gray-700">
-        Dashboard
+        {{ 'Analytics.dashboard' | transloco }}
     </div>
 
     <!-- Top Stats Cards -->
     <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-        <!-- Card 1: Total Registered Candidates -->
-        <div class="bg-white rounded-lg shadow overflow-hidden">
-            <div class="p-5 flex justify-between items-start">
-                <div class="flex flex-col">
-                    <div class="text-sm text-gray-600 mb-1">Total Registered Candidates</div>
-                    <div class="text-3xl font-bold text-gray-800 mb-1" *ngIf="!isLoadingSelectionRate && globalParticipantSelectionRate?.data?.totalParticipants; else loadingTotal">
-                        {{ globalParticipantSelectionRate.data.totalParticipants | number }}
-                    </div>
-                    <ng-template #loadingTotal>
-                        <div class="text-3xl font-bold text-gray-400 mb-1">
-                            <span *ngIf="isLoadingSelectionRate">Loading...</span>
-                            <span *ngIf="!isLoadingSelectionRate && !globalParticipantSelectionRate?.data?.totalParticipants">-</span>
+        
+        <!-- Skeleton Loading State -->
+        <ng-container *ngIf="isLoadingSelectionRate">
+            <div *ngFor="let i of [1,2,3,4]" class="bg-white rounded-lg shadow overflow-hidden animate-pulse">
+                <div class="p-5 flex justify-between items-start">
+                    <div class="flex flex-col flex-1">
+                        <!-- Title skeleton -->
+                        <div class="h-4 bg-gray-200 rounded w-32 mb-3"></div>
+                        <!-- Value skeleton -->
+                        <div class="h-8 bg-gray-200 rounded w-16 mb-3"></div>
+                        <!-- Subtitle skeleton -->
+                        <div class="h-3 bg-gray-100 rounded w-24 mb-2"></div>
+                        <!-- Change indicator skeleton -->
+                        <div class="flex items-center">
+                            <div class="h-3 bg-gray-100 rounded w-12 mr-1"></div>
+                            <div class="h-3 w-3 bg-gray-100 rounded"></div>
                         </div>
-                    </ng-template>
-                    <div class="text-xs text-gray-500 mb-2">All Programs Combined</div>
-                    <div class="flex items-center text-xs" 
-                         [ngClass]="getChangeColorClass(globalParticipantSelectionRate?.data?.selectionRateChange)"
-                         *ngIf="!isLoadingSelectionRate && globalParticipantSelectionRate?.data?.selectionRateChange !== undefined; else loadingChange">
-                        {{ globalParticipantSelectionRate.data.selectionRateChange }}% 
-                        <mat-icon class="ml-1 text-xs">{{ getChangeIcon(globalParticipantSelectionRate.data.selectionRateChange) }}</mat-icon>
                     </div>
-                    <ng-template #loadingChange>
-                        <div class="flex items-center text-xs text-gray-400">
-                            <span *ngIf="isLoadingSelectionRate">Loading...</span>
-                            <span *ngIf="!isLoadingSelectionRate">No change data</span>
-                        </div>
-                    </ng-template>
-                </div>
-                <div class="flex items-center justify-center bg-green-100 p-3 rounded-md">
-                    <mat-icon class="text-green-600">person</mat-icon>
+                    <!-- Icon skeleton -->
+                    <div class="flex items-center justify-center bg-gray-100 p-3 rounded-md">
+                        <div class="h-6 w-6 bg-gray-200 rounded"></div>
+                    </div>
                 </div>
             </div>
-        </div>
+        </ng-container>
 
-        <!-- Card 2: Selected Candidates -->
-        <div class="bg-white rounded-lg shadow overflow-hidden">
-            <div class="p-5 flex justify-between items-start">
-                <div class="flex flex-col">
-                    <div class="text-sm text-gray-600 mb-1">Selected Candidates</div>
-                    <div class="text-3xl font-bold text-gray-800 mb-1" *ngIf="!isLoadingSelectionRate && globalParticipantSelectionRate?.data?.selectedParticipants !== undefined; else loadingSelected">
-                        {{ globalParticipantSelectionRate.data.selectedParticipants | number }}
-                    </div>
-                    <ng-template #loadingSelected>
-                        <div class="text-3xl font-bold text-gray-400 mb-1">
-                            <span *ngIf="isLoadingSelectionRate">Loading...</span>
-                            <span *ngIf="!isLoadingSelectionRate">-</span>
+        <!-- Loaded Content -->
+        <ng-container *ngIf="!isLoadingSelectionRate">
+            <!-- Card 1: Total Registered Candidates -->
+            <div class="bg-white rounded-lg shadow overflow-hidden">
+                <div class="p-5 flex justify-between items-start">
+                    <div class="flex flex-col">
+                        <div class="text-sm text-gray-600 mb-1">{{ 'Analytics.total-registered-candidates' | transloco }}</div>
+                        <div class="text-3xl font-bold text-gray-800 mb-1" *ngIf="globalParticipantSelectionRate?.data?.totalParticipants; else loadingTotal">
+                            {{ globalParticipantSelectionRate.data.totalParticipants | number }}
                         </div>
-                    </ng-template>
-                    <div class="text-xs text-gray-500 mb-2" *ngIf="!isLoadingSelectionRate && globalParticipantSelectionRate?.data?.selectionRate !== undefined; else loadingRate">
-                        Selection rate: {{ globalParticipantSelectionRate.data.selectionRate }}%
-                    </div>
-                    <ng-template #loadingRate>
-                        <div class="text-xs text-gray-400 mb-2">
-                            <span *ngIf="isLoadingSelectionRate">Loading rate...</span>
-                            <span *ngIf="!isLoadingSelectionRate">Selection rate: -%</span>
+                        <ng-template #loadingTotal>
+                            <div class="text-3xl font-bold text-gray-400 mb-1">-</div>
+                        </ng-template>
+                        <div class="text-xs text-gray-500 mb-2">{{ 'Analytics.all-programs-combined' | transloco }}</div>
+                        <div class="flex items-center text-xs" 
+                             [ngClass]="getChangeColorClass(globalParticipantSelectionRate?.data?.selectionRateChange)"
+                             *ngIf="globalParticipantSelectionRate?.data?.selectionRateChange !== undefined; else loadingChange">
+                            {{ globalParticipantSelectionRate.data.selectionRateChange }}% 
+                            <mat-icon class="ml-1 text-xs">{{ getChangeIcon(globalParticipantSelectionRate.data.selectionRateChange) }}</mat-icon>
                         </div>
-                    </ng-template>
-                    <div class="flex items-center text-xs text-blue-600" *ngIf="globalParticipantSelectionRate?.data?.lastMonthSelectionRate !== undefined; else trendOnly">
-                        Last month: {{ globalParticipantSelectionRate.data.lastMonthSelectionRate }}%
+                        <ng-template #loadingChange>
+                            <div class="flex items-center text-xs text-gray-400">
+                                <span>{{ 'Analytics.no-change-data' | transloco }}</span>
+                            </div>
+                        </ng-template>
                     </div>
-                    <ng-template #trendOnly>
-                        <div class="flex items-center text-xs text-blue-600">
-                            Trend: {{ globalParticipantSelectionRate?.data?.trend || 'stable' }}
-                        </div>
-                    </ng-template>
-                </div>
-                <div class="flex items-center justify-center bg-indigo-100 p-3 rounded-md">
-                    <mat-icon class="text-indigo-600">check_circle</mat-icon>
+                    <div class="flex items-center justify-center bg-green-100 p-3 rounded-md">
+                        <mat-icon class="text-green-600">person</mat-icon>
+                    </div>
                 </div>
             </div>
-        </div>
 
-        <!-- Card 3: Programs -->
-        <div class="bg-white rounded-lg shadow overflow-hidden">
-            <div class="p-5 flex justify-between items-start">
-                <div class="flex flex-col">
-                    <div class="text-sm text-gray-600 mb-1">Programs</div>
-                    <div class="text-3xl font-bold text-gray-800 mb-1" *ngIf="!isLoadingSelectionRate && globalParticipantSelectionRate?.data?.totalPrograms; else loadingPrograms">
-                        {{ globalParticipantSelectionRate.data.totalPrograms | number }}
-                    </div>
-                    <ng-template #loadingPrograms>
-                        <div class="text-3xl font-bold text-gray-400 mb-1">
-                            <span *ngIf="isLoadingSelectionRate">Loading...</span>
-                            <span *ngIf="!isLoadingSelectionRate">-</span>
+            <!-- Card 2: Selected Candidates -->
+            <div class="bg-white rounded-lg shadow overflow-hidden">
+                <div class="p-5 flex justify-between items-start">
+                    <div class="flex flex-col">
+                        <div class="text-sm text-gray-600 mb-1">{{ 'Analytics.selected-candidates' | transloco }}</div>
+                        <div class="text-3xl font-bold text-gray-800 mb-1" *ngIf="globalParticipantSelectionRate?.data?.selectedParticipants !== undefined; else loadingSelected">
+                            {{ globalParticipantSelectionRate.data.selectedParticipants | number }}
                         </div>
-                    </ng-template>
-                    <div class="text-xs text-gray-500 mb-2">See program list</div>
-                    <div class="flex items-center text-xs text-gray-600">
-                        Current participants <span class="ml-1 text-green-600 font-medium">{{ globalParticipantSelectionRate?.data?.totalParticipants || '-' }}</span>
+                        <ng-template #loadingSelected>
+                            <div class="text-3xl font-bold text-gray-400 mb-1">-</div>
+                        </ng-template>
+                        <div class="text-xs text-gray-500 mb-2" *ngIf="globalParticipantSelectionRate?.data?.selectionRate !== undefined; else loadingRate">
+                            {{ 'Analytics.selection-rate' | transloco }} {{ globalParticipantSelectionRate.data.selectionRate }}%
+                        </div>
+                        <ng-template #loadingRate>
+                            <div class="text-xs text-gray-400 mb-2">
+                                <span>{{ 'Analytics.selection-rate-no-data' | transloco }}</span>
+                            </div>
+                        </ng-template>
+                        <div class="flex items-center text-xs text-blue-600" *ngIf="globalParticipantSelectionRate?.data?.lastMonthSelectionRate !== undefined; else trendOnly">
+                            {{ 'Analytics.last-month' | transloco }} {{ globalParticipantSelectionRate.data.lastMonthSelectionRate }}%
+                        </div>
+                        <ng-template #trendOnly>
+                            <div class="flex items-center text-xs text-blue-600">
+                                {{ 'Analytics.trend' | transloco }} {{ globalParticipantSelectionRate?.data?.trend || ('Analytics.stable' | transloco) }}
+                            </div>
+                        </ng-template>
+                    </div>
+                    <div class="flex items-center justify-center bg-indigo-100 p-3 rounded-md">
+                        <mat-icon class="text-indigo-600">check_circle</mat-icon>
                     </div>
                 </div>
-                <div class="flex items-center justify-center bg-green-100 p-3 rounded-md">
-                    <mat-icon class="text-green-600">business_center</mat-icon>
-                </div>
             </div>
-        </div>
 
-        <!-- Card 4: Active Programs -->
-        <div class="bg-white rounded-lg shadow overflow-hidden">
-            <div class="p-5 flex justify-between items-start">
-                <div class="flex flex-col">
-                    <div class="text-sm text-gray-600 mb-1">Active Programs</div>
-                    <div class="text-3xl font-bold text-gray-800 mb-1">{{ activePrograms }}</div>
-                    <div class="text-xs text-gray-500 mb-2">See program list</div>
-                </div>
-                <div class="flex items-center justify-center bg-indigo-100 p-3 rounded-md">
-                    <mat-icon class="text-indigo-600">business_center</mat-icon>
+            <!-- Card 3: Programs -->
+            <div class="bg-white rounded-lg shadow overflow-hidden">
+                <div class="p-5 flex justify-between items-start">
+                    <div class="flex flex-col">
+                        <div class="text-sm text-gray-600 mb-1">{{ 'Analytics.programs' | transloco }}</div>
+                        <div class="text-3xl font-bold text-gray-800 mb-1" *ngIf="globalParticipantSelectionRate?.data?.totalPrograms; else loadingPrograms">
+                            {{ globalParticipantSelectionRate.data.totalPrograms | number }}
+                        </div>
+                        <ng-template #loadingPrograms>
+                            <div class="text-3xl font-bold text-gray-400 mb-1">-</div>
+                        </ng-template>
+                        <div class="text-xs text-gray-500 mb-2">{{ 'Analytics.see-program-list' | transloco }}</div>
+                        <div class="flex items-center text-xs text-gray-600">
+                            {{ 'Analytics.current-participants' | transloco }} <span class="ml-1 text-green-600 font-medium">{{ globalParticipantSelectionRate?.data?.totalParticipants || '-' }}</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-center bg-green-100 p-3 rounded-md">
+                        <mat-icon class="text-green-600">business_center</mat-icon>
+                    </div>
                 </div>
             </div>
-        </div>
+
+            <!-- Card 4: Active Programs -->
+            <div class="bg-white rounded-lg shadow overflow-hidden">
+                <div class="p-5 flex justify-between items-start">
+                    <div class="flex flex-col">
+                        <div class="text-sm text-gray-600 mb-1">{{ 'Analytics.active-programs' | transloco }}</div>
+                        <div class="text-3xl font-bold text-gray-800 mb-1">{{ activePrograms }}</div>
+                        <div class="text-xs text-gray-500 mb-2">{{ 'Analytics.see-program-list' | transloco }}</div>
+                    </div>
+                    <div class="flex items-center justify-center bg-indigo-100 p-3 rounded-md">
+                        <mat-icon class="text-indigo-600">business_center</mat-icon>
+                    </div>
+                </div>
+            </div>
+        </ng-container>
     </div>
     
     <!-- Resources to Needs Ratio Section -->
     <div class="mb-6">
         <div class="bg-white rounded-lg shadow overflow-hidden">
             <div class="p-5">
-                <!-- Header -->
-                <div class="flex justify-between items-center mb-6">
-                    <div class="flex items-center">
-                        <div class="flex items-center justify-center bg-indigo-50 h-9 w-9 rounded-lg mr-3">
-                            <mat-icon class="text-indigo-600">view_in_ar</mat-icon>
+                <!-- Loading Skeleton State -->
+                <ng-container *ngIf="isLoadingPrograms || isLoadingProgramResourceRatios || isLoadingResourceRatiosEvolution">
+                    <!-- Header Skeleton -->
+                    <div class="flex justify-between items-center mb-6 animate-pulse">
+                        <div class="flex items-center">
+                            <div class="h-9 w-9 bg-gray-200 rounded-lg mr-3"></div>
+                            <div class="h-6 bg-gray-200 rounded w-72"></div>
                         </div>
-                        <div class="text-lg font-medium text-gray-800">Resources-to-Needs Ratio - 
-                            {{ isLoadingPrograms ? 'Loading...' : 
-                               (selectedProgramForResourcesRatio?.name || 'Select a program') }} vs Xkorin Global</div>
+                        <div class="h-10 bg-gray-200 rounded w-48"></div>
                     </div>
-                    <div>
-                        <button mat-button 
-                                class="flex items-center px-4 py-2 rounded-md border border-gray-200"
-                                [matMenuTriggerFor]="programMenuResourcesRatio"
-                                [disabled]="isLoadingPrograms">
-                            <span class="mr-2 text-sm">
-                                {{ isLoadingPrograms ? 'Loading...' : 
-                                   (selectedProgramForResourcesRatio?.name || 'Select a program') }}
-                            </span>
-                            <mat-icon class="text-gray-400">expand_more</mat-icon>
-                        </button>
-                        
-                        <mat-menu #programMenuResourcesRatio="matMenu">
-                            <button mat-menu-item 
-                                    *ngFor="let program of programs" 
-                                    (click)="onProgramSelectionForResourcesRatio(program)"
-                                    [class.bg-blue-50]="selectedProgramForResourcesRatio?._id === program._id">
-                                <span class="text-sm">{{ program.name }}</span>
-                            </button>
-                            <div *ngIf="programs.length === 0 && !isLoadingPrograms" class="px-4 py-2 text-sm text-gray-500">
-                                No program available
+                    
+                    <!-- Main content skeleton -->
+                    <div class="flex flex-col md:flex-row md:space-x-[38px] animate-pulse">
+                        <!-- Chart Section Skeleton -->
+                        <div class="md:w-1/2 md:order-2 mb-6 md:mb-0">
+                            <!-- Legend Skeleton -->
+                            <div class="flex justify-end items-center space-x-6 mb-2">
+                                <div class="flex items-center">
+                                    <div class="w-4 h-4 bg-gray-200 rounded mr-2"></div>
+                                    <div class="h-3 bg-gray-200 rounded w-20"></div>
+                                </div>
+                                <div class="flex items-center">
+                                    <div class="w-4 h-4 bg-gray-200 rounded mr-2"></div>
+                                    <div class="h-3 bg-gray-200 rounded w-24"></div>
+                                </div>
                             </div>
-                        </mat-menu>
+                            <!-- Chart Skeleton -->
+                            <div class="h-80 bg-gray-100 rounded-lg flex items-center justify-center">
+                                <div class="text-center">
+                                    <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mx-auto mb-4"></div>
+                                    <div class="h-4 bg-gray-200 rounded w-32 mx-auto"></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Ratios and Analysis Skeleton -->
+                        <div class="md:w-1/2 md:order-1">
+                            <div class="bg-gray-50 rounded-xl p-6">
+                                <!-- Ratios Skeleton -->
+                                <div class="flex flex-col md:flex-row md:space-x-[26px] md:justify-between">
+                                    <div class="mb-8 md:mb-0 md:w-1/2 bg-white rounded-[20px] p-4">
+                                        <div class="h-4 bg-gray-200 rounded w-32 mb-3 mx-auto"></div>
+                                        <div class="h-10 bg-gray-200 rounded w-24 mb-4 mx-auto"></div>
+                                        <div class="h-2 bg-gray-200 rounded w-full mb-2 mx-auto"></div>
+                                        <div class="flex justify-between">
+                                            <div class="h-3 bg-gray-100 rounded w-16"></div>
+                                            <div class="h-3 bg-gray-100 rounded w-20"></div>
+                                        </div>
+                                    </div>
+                                    <div class="mb-8 md:mb-0 md:w-1/2 bg-white rounded-[20px] p-4">
+                                        <div class="h-4 bg-gray-200 rounded w-32 mb-3 mx-auto"></div>
+                                        <div class="h-10 bg-gray-200 rounded w-24 mb-4 mx-auto"></div>
+                                        <div class="h-2 bg-gray-200 rounded w-full mb-2 mx-auto"></div>
+                                        <div class="flex justify-between">
+                                            <div class="h-3 bg-gray-100 rounded w-16"></div>
+                                            <div class="h-3 bg-gray-100 rounded w-20"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Analysis Box Skeleton -->
+                                <div class="bg-indigo-50 rounded-lg p-5 mt-6">
+                                    <div class="h-5 bg-gray-200 rounded w-20 mb-2 mx-auto"></div>
+                                    <div class="h-4 bg-gray-200 rounded w-full mb-2"></div>
+                                    <div class="h-4 bg-gray-200 rounded w-3/4 mx-auto"></div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                </div>
+                    
+                    <!-- Caption Skeleton -->
+                    <div class="h-3 bg-gray-200 rounded w-96 mx-auto mt-4"></div>
+                </ng-container>
+
+                <!-- Loaded Content -->
+                <ng-container *ngIf="!isLoadingPrograms && !isLoadingProgramResourceRatios && !isLoadingResourceRatiosEvolution">
+                    <!-- Header -->
+                    <div class="flex justify-between items-center mb-6">
+                        <div class="flex items-center">
+                            <div class="flex items-center justify-center bg-indigo-50 h-9 w-9 rounded-lg mr-3">
+                                <mat-icon class="text-indigo-600">view_in_ar</mat-icon>
+                            </div>
+                            <div class="text-lg font-medium text-gray-800">{{ 'Analytics.resources-to-needs-ratio' | transloco }} - 
+                                {{ selectedProgramForResourcesRatio?.name || ('Analytics.select-a-program' | transloco) }} {{ 'Analytics.vs-xkorin-global' | transloco }}</div>
+                        </div>
+                        <div>
+                            <button mat-button 
+                                    class="flex items-center px-4 py-2 rounded-md border border-gray-200"
+                                    [matMenuTriggerFor]="programMenuResourcesRatio">
+                                <span class="mr-2 text-sm">
+                                    {{ selectedProgramForResourcesRatio?.name || ('Analytics.select-a-program' | transloco) }}
+                                </span>
+                                <mat-icon class="text-gray-400">expand_more</mat-icon>
+                            </button>
+                            
+                            <mat-menu #programMenuResourcesRatio="matMenu">
+                                <button mat-menu-item 
+                                        *ngFor="let program of programs" 
+                                        (click)="onProgramSelectionForResourcesRatio(program)"
+                                        [class.bg-blue-50]="selectedProgramForResourcesRatio?._id === program._id">
+                                    <span class="text-sm">{{ program.name }}</span>
+                                </button>
+                                <div *ngIf="programs.length === 0" class="px-4 py-2 text-sm text-gray-500">
+                                    {{ 'Analytics.no-program-available' | transloco }}
+                                </div>
+                            </mat-menu>
+                        </div>
+                    </div>
+                </ng-container>
                 
                 <!-- Main content area with side-by-side layout -->
                 <div class="flex flex-col md:flex-row md:space-x-[38px]">
@@ -166,12 +258,12 @@
                         <div class="flex justify-end items-center space-x-6 mb-2">
                             <div class="flex items-center">
                                 <div class="w-4 h-4 bg-indigo-600 rounded mr-2"></div>
-                                <span class="text-xs text-gray-600">{{ isLoadingPrograms ? 'Loading...' : 
-                               (selectedProgramForResourcesRatio?.name || 'Select a program') }}</span>
+                                <span class="text-xs text-gray-600">{{ isLoadingPrograms ? ('Analytics.loading' | transloco) : 
+                               (selectedProgramForResourcesRatio?.name || ('Analytics.select-a-program' | transloco)) }}</span>
                             </div>
                             <div class="flex items-center">
                                 <div class="w-4 h-4 bg-green-500 rounded mr-2"></div>
-                                <span class="text-xs text-gray-600">All Xkorin programs</span>
+                                <span class="text-xs text-gray-600">{{ 'Analytics.all-programs' | transloco }}</span>
                             </div>
                         </div>
                         
@@ -200,7 +292,7 @@
                             <div class="flex flex-col md:flex-row md:space-x-[26px] md:justify-between">
                             <!-- Ratio 1 -->
                                 <div class="mb-8 md:mb-0 md:w-1/2 bg-white rounded-[20px] p-4">
-                                <div class="text-sm text-gray-500 mb-3 text-center">Allocated Resources / Estimated<br>Needs Ratio</div>
+                                <div class="text-sm text-gray-500 mb-3 text-center">{{ 'Analytics.allocated-resources-estimated-needs' | transloco }}</div>
                                 <div class="text-4xl font-semibold text-gray-900 mb-4 text-center">
                                     {{ resourcesRatio | number:'1.2-2' }} 
                                     <span class="text-base font-normal text-gray-500">({{ resourcesRatioPercentage }})</span>
@@ -213,14 +305,14 @@
                                 </div>
                                 
                                 <div class="w-full max-w-xs flex justify-between text-xs text-gray-500 mt-1 mx-auto">
-                                    <span>{{ resourcesRatio < 0.75 ? 'Sous-financement' : 'Financement adéquat' }}</span>
+                                    <span>{{ resourcesRatio < 0.75 ? ('Analytics.under-funding' | transloco) : ('Analytics.adequate-funding' | transloco) }}</span>
                                     <span>{{ allocatedResources | number }} / {{ estimatedNeeds | number }}</span>
                                 </div>
                             </div>
                             
                             <!-- Ratio 2 -->
                                 <div class="mb-8 md:mb-0 md:w-1/2 bg-white rounded-[20px] p-4">
-                                <div class="text-sm text-gray-500 mb-3 text-center">Allocated Resources Ratio / Audited<br>Resources</div>
+                                <div class="text-sm text-gray-500 mb-3 text-center">{{ 'Analytics.allocated-resources-audited' | transloco }}</div>
                                 <div class="text-4xl font-semibold text-gray-900 mb-4 text-center">
                                     {{ allocatedToAuditedRatio | number:'1.2-2' }} 
                                     <span class="text-base font-normal text-gray-500">({{ allocatedToAuditedRatioPercentage }})</span>
@@ -233,7 +325,7 @@
                                 </div>
                                 
                                 <div class="w-full max-w-xs flex justify-between text-xs text-gray-500 mt-1 mx-auto">
-                                    <span>Audit</span>
+                                    <span>{{ 'Analytics.audit' | transloco }}</span>
                                     <span>{{ allocatedResources | number }} / {{ auditedResources | number }}</span>
                                     </div>
                                 </div>
@@ -241,20 +333,19 @@
                             
                             <!-- Analysis Box -->
                             <div class="flex flex-col items-center justify-center p-4 bg-indigo-50 rounded-lg mt-6">
-                                <div class="text-indigo-700 font-semibold mb-2 text-center">Analyze</div>
+                                <div class="text-indigo-700 font-semibold mb-2 text-center">{{ 'Analytics.analyze' | transloco }}</div>
                                 <p class="text-sm text-indigo-700 text-center" *ngIf="selectedProgramForResourcesRatio && programResourceRatios">
-                                    For the program {{ selectedProgramForResourcesRatio.name }}, the allocated resources cover 
-                                    {{ resourceCoverage | number:'1.1-1' }}% of the estimated needs
-                                    <span *ngIf="resourceCoverage < 75">, what is below average.</span>
-                                    <span *ngIf="resourceCoverage >= 75 && resourceCoverage < 90">, what is average.</span>
-                                    <span *ngIf="resourceCoverage >= 90">, what is above average.</span>
+                                    {{ 'Analytics.program-analysis' | transloco: { programName: selectedProgramForResourcesRatio.name, coverage: (resourceCoverage | number:'1.1-1') } }}
+                                    <span *ngIf="resourceCoverage < 75">{{ 'Analytics.below-average' | transloco }}</span>
+                                    <span *ngIf="resourceCoverage >= 75 && resourceCoverage < 90">{{ 'Analytics.average' | transloco }}</span>
+                                    <span *ngIf="resourceCoverage >= 90">{{ 'Analytics.above-average' | transloco }}</span>
                                 </p>
                                 <p class="text-sm text-indigo-700 text-center" *ngIf="!selectedProgramForResourcesRatio">
-                                    Select a program to see the resource ratio analysis.
+                                    {{ 'Analytics.select-program-analysis' | transloco }}
                                 </p>
-                                <div class="flex items-center justify-center mt-2" *ngIf="isLoadingProgramResourceRatios">
+                                <div class="flex items-center justify-center mt-2" *ngIf="isLoadingProgramResourceRatios || isLoadingResourceRatiosEvolution">
                                     <div class="animate-spin rounded-full h-4 w-4 border-b-2 border-indigo-600"></div>
-                                    <span class="ml-2 text-sm text-indigo-700">Loading...</span>
+                                    <span class="ml-2 text-sm text-indigo-700">{{ 'Analytics.loading-data' | transloco }}</span>
                                 </div>
                             </div>
                         </div>
@@ -263,8 +354,8 @@
                 
                 <!-- Caption at the bottom of entire section -->
                 <div class="text-xs text-center text-gray-500 mt-4">
-                    This Chart Compares The Evolution Of The Resources-To-Needs Ratio For The {{ isLoadingPrograms ? 'Loading...' : 
-                               (selectedProgramForResourcesRatio?.name || 'Select a program') }} With The Overall Average Ratio Across All Xkorin Programs.
+                    {{ 'Analytics.chart-comparison-description' | transloco: { programName: (isLoadingPrograms ? ('Analytics.loading' | transloco) : 
+                               (selectedProgramForResourcesRatio?.name || ('Analytics.select-a-program' | transloco))) } }}
                 </div>
             </div>
         </div>
@@ -277,39 +368,118 @@
     <div class="mb-6">
         <div class="bg-[#FBFBFB] rounded-[20px] shadow overflow-hidden">
             <div class="p-5">
-                <!-- Header with icon and program selector -->
-                <div class="flex justify-between items-center mb-6">
-                    <div class="flex items-center">
-                        <div class="flex items-center justify-center bg-[#E4F0E9] h-10 w-10 rounded-md mr-3">
-                            <mat-icon class="text-blue-800">view_in_ar</mat-icon>
+                <!-- Journey Loading Skeleton -->
+                <ng-container *ngIf="isLoadingPrograms">
+                    <!-- Header Skeleton -->
+                    <div class="flex justify-between items-center mb-6 animate-pulse">
+                        <div class="flex items-center">
+                            <div class="h-10 w-10 bg-gray-200 rounded-md mr-3"></div>
+                            <div class="h-6 bg-gray-200 rounded w-64"></div>
                         </div>
-                        <div class="text-lg font-medium text-gray-800">Program Journey - All Programs</div>
+                        <div class="h-10 bg-gray-200 rounded w-48"></div>
                     </div>
-                    <div>
-                        <button mat-button 
-                                class="flex items-center px-4 py-2 rounded-md border border-gray-300 bg-white shadow-sm"
-                                [matMenuTriggerFor]="programMenuJourney"
-                                [disabled]="isLoadingPrograms">
-                            <span class="mr-2 text-sm text-gray-600">
-                                {{ isLoadingPrograms ? 'Chargement...' : 
-                                   (selectedProgramForJourney?.name || 'Select a program') }}
-                            </span>
-                            <mat-icon class="text-gray-600 text-sm">expand_more</mat-icon>
-                        </button>
-                        
-                        <mat-menu #programMenuJourney="matMenu">
-                            <button mat-menu-item 
-                                    *ngFor="let program of programs" 
-                                    (click)="onProgramSelectionForJourney(program)"
-                                    [class.bg-blue-50]="selectedProgramForJourney?._id === program._id">
-                                <span class="text-sm">{{ program.name }}</span>
-                            </button>
-                            <div *ngIf="programs.length === 0 && !isLoadingPrograms" class="px-4 py-2 text-sm text-gray-500">
-                                No program available
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 md:gap-[19px] animate-pulse">
+                        <!-- Left Side: Journey Chart Skeleton -->
+                        <div>
+                            <!-- Phase Labels + Chart Skeleton -->
+                            <div class="mb-10 relative">
+                                <!-- Vertical axis skeleton -->
+                                <div class="absolute left-16 top-0 bottom-0 w-0.5 bg-gray-300"></div>
+                                
+                                <!-- Phase rows skeleton -->
+                                <div *ngFor="let i of [1,2,3,4]" class="mb-8">
+                                    <div class="flex items-center mb-1">
+                                        <div class="w-16 h-4 bg-gray-200 rounded"></div>
+                                        <div class="flex-1 relative h-16 ml-4 bg-gray-100 rounded"></div>
+                                    </div>
+                                </div>
                             </div>
-                        </mat-menu>
+                            
+                            <!-- X-axis skeleton -->
+                            <div class="pl-16 mb-4 flex justify-between">
+                                <div *ngFor="let i of [1,2,3,4,5,6]" class="h-3 w-8 bg-gray-200 rounded"></div>
+                            </div>
+                            
+                            <!-- Legend skeleton -->
+                            <div class="flex mb-8 justify-center space-x-6">
+                                <div class="flex items-center">
+                                    <div class="w-3 h-3 bg-gray-200 rounded-sm mr-2"></div>
+                                    <div class="h-3 bg-gray-200 rounded w-20"></div>
+                                </div>
+                                <div class="flex items-center">
+                                    <div class="w-3 h-3 bg-gray-200 rounded-sm mr-2"></div>
+                                    <div class="h-3 bg-gray-200 rounded w-24"></div>
+                                </div>
+                                <div class="flex items-center">
+                                    <div class="w-3 h-3 bg-gray-200 rounded-sm mr-2"></div>
+                                    <div class="h-3 bg-gray-200 rounded w-32"></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Right Side: Pathway Details Skeleton -->
+                        <div>
+                            <div class="h-5 bg-gray-200 rounded w-48 mb-4 mx-auto"></div>
+                            
+                            <!-- Phase descriptions skeleton -->
+                            <div *ngFor="let i of [1,2,3,4]" class="mb-4 text-center">
+                                <div class="h-5 bg-gray-200 rounded w-24 mb-2 mx-auto"></div>
+                                <div class="h-4 bg-gray-100 rounded w-full mb-1"></div>
+                                <div class="h-4 bg-gray-100 rounded w-3/4 mx-auto"></div>
+                            </div>
+                            
+                            <!-- Leave No One Behind skeleton -->
+                            <div class="mt-6 mb-2 text-center">
+                                <div class="h-5 bg-gray-200 rounded w-40 mb-2 mx-auto"></div>
+                                <div class="h-4 bg-gray-100 rounded w-full mb-1"></div>
+                                <div class="h-4 bg-gray-100 rounded w-2/3 mx-auto mb-6"></div>
+                            </div>
+                            
+                            <!-- Analysis Box Skeleton -->
+                            <div class="bg-blue-50 rounded-lg p-5">
+                                <div class="h-5 bg-gray-200 rounded w-32 mb-2 mx-auto"></div>
+                                <div class="h-4 bg-gray-200 rounded w-full mb-2"></div>
+                                <div class="h-4 bg-gray-200 rounded w-5/6 mx-auto"></div>
+                            </div>
+                        </div>
                     </div>
-                </div>
+                </ng-container>
+
+                <!-- Loaded Content -->
+                <ng-container *ngIf="!isLoadingPrograms">
+                    <!-- Header with icon and program selector -->
+                    <div class="flex justify-between items-center mb-6">
+                        <div class="flex items-center">
+                            <div class="flex items-center justify-center bg-[#E4F0E9] h-10 w-10 rounded-md mr-3">
+                                <mat-icon class="text-blue-800">view_in_ar</mat-icon>
+                            </div>
+                            <div class="text-lg font-medium text-gray-800">{{ 'Analytics.program-journey' | transloco }} - {{ 'Analytics.all-programs' | transloco }}</div>
+                        </div>
+                        <div>
+                            <button mat-button 
+                                    class="flex items-center px-4 py-2 rounded-md border border-gray-300 bg-white shadow-sm"
+                                    [matMenuTriggerFor]="programMenuJourney">
+                                <span class="mr-2 text-sm text-gray-600">
+                                    {{ selectedProgramForJourney?.name || ('Analytics.select-a-program' | transloco) }}
+                                </span>
+                                <mat-icon class="text-gray-600 text-sm">expand_more</mat-icon>
+                            </button>
+                            
+                            <mat-menu #programMenuJourney="matMenu">
+                                <button mat-menu-item 
+                                        *ngFor="let program of programs" 
+                                        (click)="onProgramSelectionForJourney(program)"
+                                        [class.bg-blue-50]="selectedProgramForJourney?._id === program._id">
+                                    <span class="text-sm">{{ program.name }}</span>
+                                </button>
+                                <div *ngIf="programs.length === 0" class="px-4 py-2 text-sm text-gray-500">
+                                    {{ 'Analytics.no-program-available' | transloco }}
+                                </div>
+                            </mat-menu>
+                        </div>
+                    </div>
+                </ng-container>
                 
                 <div class="grid grid-cols-1 md:grid-cols-2 md:gap-[19px]">
                     <!-- Left Side: Journey Phases Chart -->
@@ -369,15 +539,15 @@
                         <div class="flex mb-8 text-xs text-[#6B7280] justify-center">
                             <div class="flex items-center mr-6">
                                 <div class="w-3 h-3 bg-[#34D399] rounded-sm mr-2"></div>
-                                <span>Admis à la phase</span>
+                                <span>{{ 'Analytics.admitted-to-phase' | transloco }}</span>
                             </div>
                             <div class="flex items-center mr-6">
                                 <div class="w-3 h-3 bg-[#F87171] rounded-sm mr-2"></div>
-                                <span>Non retenus à cette phase</span>
+                                <span>{{ 'Analytics.not-admitted-phase' | transloco }}</span>
                             </div>
                             <div class="flex items-center">
                                 <div class="w-3 h-3 bg-[#A78BFA] rounded-sm mr-2"></div>
-                                <span>Leave No One Behind (cumulatif)</span>
+                                <span>{{ 'Analytics.leave-no-one-behind-cumulative' | transloco }}</span>
                             </div>
                         </div>
                         
@@ -385,40 +555,40 @@
                     
                     <!-- Right Side: Pathway Details -->
                     <div>
-                        <div class="text-blue-700 font-medium mb-4 text-center">Candidate Funding Pathway</div>
+                        <div class="text-blue-700 font-medium mb-4 text-center">{{ 'Analytics.candidate-funding-pathway' | transloco }}</div>
                         
                         <!-- Phase 1 -->
                         <div class="mb-4 text-center">
-                            <div class="font-medium text-gray-800">Phase 1: Identification of Beneficiaries</div>
-                            <div class="text-sm text-gray-600">{{ phaseStats.phase1.admitted }} candidates ({{ phaseStats.phase1.percentage }}%) were admitted to Phase 1.</div>
+                            <div class="font-medium text-gray-800">{{ 'Analytics.phase-1' | transloco }}</div>
+                            <div class="text-sm text-gray-600">{{ 'Analytics.phase-1-description' | transloco: { admitted: phaseStats.phase1.admitted, percentage: phaseStats.phase1.percentage } }}</div>
                         </div>
                         
                         <!-- Phase 2 -->
                         <div class="mb-4 text-center">
-                            <div class="font-medium text-gray-800">Phase 2: Access to Pre-financing</div>
-                            <div class="text-sm text-gray-600">{{ phaseStats.phase2.admitted }} candidates ({{ phaseStats.phase2.percentage }}%) gained access to pre-financing.</div>
+                            <div class="font-medium text-gray-800">{{ 'Analytics.phase-2' | transloco }}</div>
+                            <div class="text-sm text-gray-600">{{ 'Analytics.phase-2-description' | transloco: { admitted: phaseStats.phase2.admitted, percentage: phaseStats.phase2.percentage } }}</div>
                         </div>
                         
                         <!-- Phase 3 -->
                         <div class="mb-4 text-center">
-                            <div class="font-medium text-gray-800">Phase 3: Support Financing</div>
-                            <div class="text-sm text-gray-600">{{ phaseStats.phase3.admitted }} candidates ({{ phaseStats.phase3.percentage }}%) accessed support financing after pre-financing.</div>
+                            <div class="font-medium text-gray-800">{{ 'Analytics.phase-3' | transloco }}</div>
+                            <div class="text-sm text-gray-600">{{ 'Analytics.phase-3-description' | transloco: { admitted: phaseStats.phase3.admitted, percentage: phaseStats.phase3.percentage } }}</div>
                         </div>
                         
                         <!-- Phase 4 -->
                         <div class="mb-4 text-center">
-                            <div class="font-medium text-gray-800">Phase 4: Post-financing</div>
-                            <div class="text-sm text-gray-600">{{ phaseStats.phase4.admitted }} candidates ({{ phaseStats.phase4.percentage }}%) obtained post-financing.</div>
+                            <div class="font-medium text-gray-800">{{ 'Analytics.phase-4' | transloco }}</div>
+                            <div class="text-sm text-gray-600">{{ 'Analytics.phase-4-description' | transloco: { admitted: phaseStats.phase4.admitted, percentage: phaseStats.phase4.percentage } }}</div>
                         </div>
                         
                         <!-- Leave No One Behind -->
-                        <div class="font-medium text-gray-800 mt-6 mb-2 text-center">"Leave No One Behind"</div>
-                        <div class="text-sm text-gray-600 mb-6 text-center">In total, {{ phaseStats.totalNotCompleted }} candidates ({{ phaseStats.totalNotCompletedPercentage }}%) did not complete the full journey.</div>
+                        <div class="font-medium text-gray-800 mt-6 mb-2 text-center">{{ 'Analytics.leave-no-one-behind' | transloco }}</div>
+                        <div class="text-sm text-gray-600 mb-6 text-center">{{ 'Analytics.leave-no-one-behind-description' | transloco: { notCompleted: phaseStats.totalNotCompleted, percentage: phaseStats.totalNotCompletedPercentage } }}</div>
                         
                         <!-- Analysis Box -->
                         <div class="bg-blue-50 rounded-lg p-5">
-                            <div class="text-blue-700 font-medium mb-2 text-center">Analysis</div>
-                            <p class="text-sm text-blue-700 text-center">Out of the initial {{ phaseStats.totalInitialCandidates }} candidates, only {{ phaseStats.totalFinalCompleted }} ({{ phaseStats.finalCompletionPercentage }}%) completed the entire program journey.</p>
+                            <div class="text-blue-700 font-medium mb-2 text-center">{{ 'Analytics.journey-analysis' | transloco }}</div>
+                            <p class="text-sm text-blue-700 text-center">{{ 'Analytics.journey-analysis-description' | transloco: { totalInitial: phaseStats.totalInitialCandidates, totalFinal: phaseStats.totalFinalCompleted, percentage: phaseStats.finalCompletionPercentage } }}</p>
                         </div>
                     </div>
                 </div>
@@ -431,43 +601,75 @@
         <!-- Progression Tunnel -->
         <div class="bg-white rounded-[20px] shadow overflow-hidden">
             <div class="p-5">
-                <!-- Header with icon and selectors -->
-                <div class="flex justify-between items-center mb-8">
-                    <div class="flex items-center">
-                        <div class="flex items-center justify-center bg-[#E4F0E9] h-10 w-10 rounded-md mr-3">
-                            <mat-icon class="text-blue-800">view_in_ar</mat-icon>
+                <!-- Progression Tunnel Loading Skeleton -->
+                <ng-container *ngIf="isLoadingPrograms">
+                    <!-- Header Skeleton -->
+                    <div class="flex justify-between items-center mb-8 animate-pulse">
+                        <div class="flex items-center">
+                            <div class="h-10 w-10 bg-gray-200 rounded-md mr-3"></div>
+                            <div class="h-6 bg-gray-200 rounded w-48"></div>
                         </div>
-                        <div class="text-lg font-medium text-gray-800">Progression Tunnel</div>
+                        <div class="flex space-x-3">
+                            <div class="h-10 bg-gray-200 rounded w-24"></div>
+                            <div class="h-10 bg-gray-200 rounded w-32"></div>
+                        </div>
                     </div>
-                    <div class="flex space-x-3">
-                        <button mat-button class="flex items-center px-4 py-2 rounded-md border border-gray-300 bg-white shadow-sm">
-                            <span class="mr-2 text-sm text-gray-600">Candidat</span>
-                            <mat-icon class="text-gray-600 text-sm">expand_more</mat-icon>
-                        </button>
-                        <button mat-button 
-                                class="flex items-center px-4 py-2 rounded-md border border-gray-300 bg-white shadow-sm"
-                                [matMenuTriggerFor]="programMenuProgressionTunnel"
-                                [disabled]="isLoadingPrograms">
-                            <span class="mr-2 text-sm text-gray-600">
-                                {{ isLoadingPrograms ? 'Chargement...' : 
-                                   (selectedProgramForProgressionTunnel?.name || 'Select a program') }}
-                            </span>
-                            <mat-icon class="text-gray-600 text-sm">expand_more</mat-icon>
-                        </button>
-                        
-                        <mat-menu #programMenuProgressionTunnel="matMenu">
-                            <button mat-menu-item 
-                                    *ngFor="let program of programs" 
-                                    (click)="onProgramSelectionForProgressionTunnel(program)"
-                                    [class.bg-blue-50]="selectedProgramForProgressionTunnel?._id === program._id">
-                                <span class="text-sm">{{ program.name }}</span>
-                            </button>
-                            <div *ngIf="programs.length === 0 && !isLoadingPrograms" class="px-4 py-2 text-sm text-gray-500">
-                                No program available
+                    
+                    <!-- Stats section skeleton -->
+                    <div class="flex mb-6 border-b border-gray-100 animate-pulse">
+                        <div *ngFor="let i of [1,2,3,4]" class="px-4 py-4 text-center flex-1" [class.border-r]="i < 4" [class.border-gray-200]="i < 4">
+                            <div class="h-3 bg-gray-200 rounded w-16 mb-2 mx-auto"></div>
+                            <div class="h-6 bg-gray-200 rounded w-8 mx-auto"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Funnel Visualization skeleton -->
+                    <div class="relative h-64 w-full overflow-hidden bg-gray-100 rounded-lg flex items-center justify-center animate-pulse">
+                        <div class="text-center">
+                            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500 mx-auto mb-2"></div>
+                            <div class="h-4 bg-gray-200 rounded w-32 mx-auto"></div>
+                        </div>
+                    </div>
+                </ng-container>
+
+                <!-- Progression Tunnel Loaded Content -->
+                <ng-container *ngIf="!isLoadingPrograms">
+                    <!-- Header with icon and selectors -->
+                    <div class="flex justify-between items-center mb-8">
+                        <div class="flex items-center">
+                            <div class="flex items-center justify-center bg-[#E4F0E9] h-10 w-10 rounded-md mr-3">
+                                <mat-icon class="text-blue-800">view_in_ar</mat-icon>
                             </div>
-                        </mat-menu>
+                            <div class="text-lg font-medium text-gray-800">{{ 'Analytics.progression-tunnel' | transloco }}</div>
+                        </div>
+                        <div class="flex space-x-3">
+                            <button mat-button class="flex items-center px-4 py-2 rounded-md border border-gray-300 bg-white shadow-sm">
+                                <span class="mr-2 text-sm text-gray-600">{{ 'Analytics.candidate' | transloco }}</span>
+                                <mat-icon class="text-gray-600 text-sm">expand_more</mat-icon>
+                            </button>
+                            <button mat-button 
+                                    class="flex items-center px-4 py-2 rounded-md border border-gray-300 bg-white shadow-sm"
+                                    [matMenuTriggerFor]="programMenuProgressionTunnel">
+                                <span class="mr-2 text-sm text-gray-600">
+                                    {{ selectedProgramForProgressionTunnel?.name || ('Analytics.select-a-program' | transloco) }}
+                                </span>
+                                <mat-icon class="text-gray-600 text-sm">expand_more</mat-icon>
+                            </button>
+                            
+                            <mat-menu #programMenuProgressionTunnel="matMenu">
+                                <button mat-menu-item 
+                                        *ngFor="let program of programs" 
+                                        (click)="onProgramSelectionForProgressionTunnel(program)"
+                                        [class.bg-blue-50]="selectedProgramForProgressionTunnel?._id === program._id">
+                                    <span class="text-sm">{{ program.name }}</span>
+                                </button>
+                                <div *ngIf="programs.length === 0" class="px-4 py-2 text-sm text-gray-500">
+                                    {{ 'Analytics.no-program-available' | transloco }}
+                                </div>
+                            </mat-menu>
+                        </div>
                     </div>
-                </div>
+                </ng-container>
                 
                 <!-- Stats section with values -->
                 <div class="flex mb-6 border-b border-gray-100" *ngIf="progressionTunnel.statusCounts && progressionTunnel.statusCounts.length > 0; else noDataStats">
@@ -484,7 +686,7 @@
                 <ng-template #noDataStats>
                     <div class="flex mb-6 border-b border-gray-100">
                         <div class="px-4 py-4 text-center flex-1">
-                            <div class="text-xs text-gray-500 mb-2">No data available</div>
+                            <div class="text-xs text-gray-500 mb-2">{{ 'Analytics.no-data-available-title' | transloco }}</div>
                             <div class="text-xl font-bold text-gray-800">-</div>
                         </div>
                     </div>
@@ -528,8 +730,8 @@
                 <ng-template #noDataVisualization>
                     <div class="relative h-64 w-full overflow-hidden bg-gray-100 flex items-center justify-center">
                         <div class="text-center text-gray-500">
-                            <div class="text-lg font-medium">No data available</div>
-                            <div class="text-sm">The data will be displayed when it is available.</div>
+                            <div class="text-lg font-medium">{{ 'Analytics.no-data-available-title' | transloco }}</div>
+                            <div class="text-sm">{{ 'Analytics.no-data-available-description' | transloco }}</div>
                         </div>
                     </div>
                 </ng-template>
@@ -539,83 +741,150 @@
         <!-- Comparison -->
         <div class="bg-white rounded-[20px] shadow overflow-hidden">
             <div class="p-5">
-                <div class="flex justify-between items-center mb-6">
-                    <div class="flex items-center">
-                        <div class="flex items-center justify-center bg-[#E4F0E9] h-10 w-10 rounded-md mr-3">
-                            <mat-icon class="text-blue-800">menu_book</mat-icon>
+                <!-- Comparison Loading Skeleton -->
+                <ng-container *ngIf="isLoadingPrograms || isLoadingParticipantEvolutionByProgram">
+                    <!-- Header Skeleton -->
+                    <div class="flex justify-between items-center mb-6 animate-pulse">
+                        <div class="flex items-center">
+                            <div class="h-10 w-10 bg-gray-200 rounded-md mr-3"></div>
+                            <div class="h-6 bg-gray-200 rounded w-32"></div>
                         </div>
-                        <div class="text-lg font-medium text-gray-800">Comparison</div>
+                        <div class="flex space-x-3">
+                            <div class="h-10 bg-gray-200 rounded w-24"></div>
+                            <div class="h-10 bg-gray-200 rounded w-24"></div>
+                            <div class="h-10 bg-gray-200 rounded w-32"></div>
+                        </div>
                     </div>
-                    <div class="flex space-x-3">
-                        <button mat-button class="flex items-center px-4 py-2 rounded-md border border-gray-300 bg-white shadow-sm">
-                            <span class="mr-2 text-sm text-gray-600">Inscrit</span>
-                            <mat-icon class="text-gray-600 text-sm">expand_more</mat-icon>
-                        </button>
-                        <button mat-button class="flex items-center px-4 py-2 rounded-md border border-gray-300 bg-white shadow-sm">
-                            <span class="mr-2 text-sm text-gray-600">In progress</span>
-                            <mat-icon class="text-gray-600 text-sm">expand_more</mat-icon>
-                        </button>
-                        <button mat-button 
-                                class="flex items-center px-4 py-2 rounded-md border border-gray-300 bg-white shadow-sm"
-                                [matMenuTriggerFor]="programMenuComparison"
-                                [disabled]="isLoadingPrograms">
-                            <span class="mr-2 text-sm text-gray-600">
-                                {{ isLoadingPrograms ? 'Chargement...' : 
-                                   (selectedProgramForComparison?.name || 'Select a program') }}
-                            </span>
-                            <mat-icon class="text-gray-600 text-sm">expand_more</mat-icon>
-                        </button>
-                        
-                        <mat-menu #programMenuComparison="matMenu">
-                            <button mat-menu-item 
-                                    *ngFor="let program of programs" 
-                                    (click)="onProgramSelectionForComparison(program)"
-                                    [class.bg-blue-50]="selectedProgramForComparison?._id === program._id">
-                                <span class="text-sm">{{ program.name }}</span>
-                            </button>
-                            <div *ngIf="programs.length === 0 && !isLoadingPrograms" class="px-4 py-2 text-sm text-gray-500">
-                                No program available
+                    
+                    <!-- Legend Skeleton -->
+                    <div class="flex gap-8 mb-4 ml-2 animate-pulse">
+                        <div class="flex items-center">
+                            <div class="w-4 h-4 bg-gray-200 rounded-sm mr-2"></div>
+                            <div class="h-4 bg-gray-200 rounded w-20"></div>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="w-4 h-4 bg-gray-200 rounded-sm mr-2"></div>
+                            <div class="h-4 bg-gray-200 rounded w-24"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Chart Skeleton -->
+                    <div class="h-64 bg-gray-100 rounded-lg flex items-center justify-center mb-5 animate-pulse">
+                        <div class="text-center">
+                            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500 mx-auto mb-2"></div>
+                            <div class="h-4 bg-gray-200 rounded w-32 mx-auto"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Description Skeleton -->
+                    <div class="h-4 bg-gray-200 rounded w-full mx-auto animate-pulse"></div>
+                </ng-container>
+
+                <!-- Comparison Loaded Content -->
+                <ng-container *ngIf="!isLoadingPrograms && !isLoadingParticipantEvolutionByProgram">
+                    <div class="flex justify-between items-center mb-6">
+                        <div class="flex items-center">
+                            <div class="flex items-center justify-center bg-[#E4F0E9] h-10 w-10 rounded-md mr-3">
+                                <mat-icon class="text-blue-800">menu_book</mat-icon>
                             </div>
-                        </mat-menu>
+                            <div class="text-lg font-medium text-gray-800">{{ 'Analytics.comparison' | transloco }}</div>
+                        </div>
+                        <div class="flex space-x-3">
+                            <button mat-button 
+                                    class="flex items-center px-4 py-2 rounded-md border border-gray-300 bg-white shadow-sm"
+                                    [matMenuTriggerFor]="statusMenu1">
+                                <span class="mr-2 text-sm text-gray-600">{{ getStatusLabel(selectedStatusForComparison1) }}</span>
+                                <mat-icon class="text-gray-600 text-sm">expand_more</mat-icon>
+                            </button>
+                            
+                            <mat-menu #statusMenu1="matMenu">
+                                <button mat-menu-item 
+                                        *ngFor="let status of availableStatuses" 
+                                        (click)="onStatusSelectionForComparison1(status.key)"
+                                        [class.bg-blue-50]="selectedStatusForComparison1 === status.key">
+                                    <span class="text-sm">{{ status.label }}</span>
+                                </button>
+                            </mat-menu>
+                            
+                            <button mat-button 
+                                    class="flex items-center px-4 py-2 rounded-md border border-gray-300 bg-white shadow-sm"
+                                    [matMenuTriggerFor]="statusMenu2">
+                                <span class="mr-2 text-sm text-gray-600">{{ getStatusLabel(selectedStatusForComparison2) }}</span>
+                                <mat-icon class="text-gray-600 text-sm">expand_more</mat-icon>
+                            </button>
+                            
+                            <mat-menu #statusMenu2="matMenu">
+                                <button mat-menu-item 
+                                        *ngFor="let status of availableStatuses" 
+                                        (click)="onStatusSelectionForComparison2(status.key)"
+                                        [class.bg-blue-50]="selectedStatusForComparison2 === status.key">
+                                    <span class="text-sm">{{ status.label }}</span>
+                                </button>
+                            </mat-menu>
+                            <button mat-button 
+                                    class="flex items-center px-4 py-2 rounded-md border border-gray-300 bg-white shadow-sm"
+                                    [matMenuTriggerFor]="programMenuComparison">
+                                <span class="mr-2 text-sm text-gray-600">
+                                    {{ selectedProgramForComparison?.name || ('Analytics.select-a-program' | transloco) }}
+                                </span>
+                                <mat-icon class="text-gray-600 text-sm">expand_more</mat-icon>
+                            </button>
+                            
+                            <mat-menu #programMenuComparison="matMenu">
+                                <button mat-menu-item 
+                                        *ngFor="let program of programs" 
+                                        (click)="onProgramSelectionForComparison(program)"
+                                        [class.bg-blue-50]="selectedProgramForComparison?._id === program._id">
+                                    <span class="text-sm">{{ program.name }}</span>
+                                </button>
+                                <div *ngIf="programs.length === 0" class="px-4 py-2 text-sm text-gray-500">
+                                    {{ 'Analytics.no-program-available' | transloco }}
+                                </div>
+                            </mat-menu>
+                        </div>
                     </div>
-                </div>
-                
-                <!-- Legend -->
-                <div class="flex gap-8 mb-4 ml-2">
-                    <div class="flex items-center">
-                        <div class="w-4 h-4 bg-blue-500 rounded-sm mr-2"></div>
-                        <span class="text-sm text-gray-700">Registered Candidates</span>
+                    
+                    <!-- Legend -->
+                    <div class="flex gap-8 mb-4 ml-2">
+                        <div class="flex items-center">
+                            <div class="w-4 h-4 bg-blue-500 rounded-sm mr-2"></div>
+                            <span class="text-sm text-gray-700">{{ getStatusLabel(selectedStatusForComparison1) }}</span>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="w-4 h-4 bg-green-500 rounded-sm mr-2"></div>
+                            <span class="text-sm text-gray-700">{{ getStatusLabel(selectedStatusForComparison2) }}</span>
+                        </div>
                     </div>
-                    <div class="flex items-center">
-                        <div class="w-4 h-4 bg-green-500 rounded-sm mr-2"></div>
-                        <span class="text-sm text-gray-700">Inprogress candidates</span>
+                    
+                    <!-- Chart -->
+                    <apx-chart
+                        [series]="comparisonSeries"
+                        [chart]="comparisonOptions.chart"
+                        [xaxis]="comparisonOptions.xaxis"
+                        [yaxis]="comparisonOptions.yaxis"
+                        [stroke]="comparisonOptions.stroke"
+                        [colors]="comparisonOptions.colors"
+                        [dataLabels]="comparisonOptions.dataLabels"
+                        [legend]="comparisonOptions.legend"
+                        [grid]="comparisonOptions.grid"
+                        [tooltip]="comparisonOptions.tooltip">
+                    </apx-chart>
+                    
+                    <div class="text-sm text-center text-gray-700 mt-5">
+                        {{ 'Analytics.monthly-evolution' | transloco: { 
+                            status1: getStatusLabel(selectedStatusForComparison1), 
+                            status2: getStatusLabel(selectedStatusForComparison2), 
+                            programName: (selectedProgramForComparison?.name || ('Analytics.select-a-program' | transloco))
+                        } }}
                     </div>
-                </div>
-                
-                <apx-chart
-                    [series]="comparisonSeries"
-                    [chart]="comparisonOptions.chart"
-                    [xaxis]="comparisonOptions.xaxis"
-                    [yaxis]="comparisonOptions.yaxis"
-                    [stroke]="comparisonOptions.stroke"
-                    [colors]="comparisonOptions.colors"
-                    [dataLabels]="comparisonOptions.dataLabels"
-                    [legend]="comparisonOptions.legend"
-                    [grid]="comparisonOptions.grid"
-                    [tooltip]="comparisonOptions.tooltip">
-                </apx-chart>
-                
-                <div class="text-sm text-center text-gray-700 mt-5">
-                    Monthly trends in registrations and selections for the {{ isLoadingPrograms ? 'Loading...' : 
-                    (selectedProgramForComparison?.name || 'Select a program') }} program.
-                </div>
+                </ng-container>
             </div>
         </div>
     </div>
 
     <!-- Footer -->
     <div class="mt-5 text-xs text-gray-500 footer-text">
-        © 2025-Xkorin
+        {{ 'Analytics.copyright' | transloco }}
     </div>
 </div>
 
