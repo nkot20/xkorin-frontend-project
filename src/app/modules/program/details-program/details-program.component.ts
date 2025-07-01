@@ -255,12 +255,9 @@ export class DetailsProgramComponent implements OnInit {
   // Program description
   programDescription = 'The Innovation Support Initiative (ISI) is a program designed to provide financial and technical support to innovative startups and SMEs in their early stages of development. The program aims to stimulate the entrepreneurial ecosystem by providing essential resources to promising companies that have the potential to generate sustainable economic growth.';
   
-  // General objective
-  generalObjective = 'Supporting SMEs in their digital transition to improve their productivity, resilience and environmental impact.';
   
   
-  // Sectors of activity (will be replaced by dynamic data)
-  sectors = ['Technology', 'Agriculture', 'Business', 'Health'];
+  
   
   // Program beneficiaries
   beneficiaries = ['Women', 'Youth'];
@@ -649,7 +646,6 @@ export class DetailsProgramComponent implements OnInit {
       next: (response: ActivitySectorResponse) => {
         this.programActivitySectors = response.data;
         this.hasProgramActivitySectors = response.data && response.data.length > 0;
-        console.log('programActivitySectors',this.programActivitySectors)
         this.isLoadingProgramSectors = false;
         
       },

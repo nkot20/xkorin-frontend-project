@@ -871,7 +871,11 @@
                     </apx-chart>
                     
                     <div class="text-sm text-center text-gray-700 mt-5">
-                        Évolution mensuelle des candidats {{ getStatusLabel(selectedStatusForComparison1) }} et {{ getStatusLabel(selectedStatusForComparison2) }} pour le programme {{ selectedProgramForComparison?.name || 'Sélectionner un programme' }}
+                        {{ 'Analytics.monthly-evolution' | transloco: {
+                            status1: getStatusLabel(selectedStatusForComparison1),
+                            status2: getStatusLabel(selectedStatusForComparison2),
+                            programName: (selectedProgramForComparison?.name || ('Analytics.select-a-program' | transloco))
+                        } }}
                     </div>
                 </ng-container>
             </div>
