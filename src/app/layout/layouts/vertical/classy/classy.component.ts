@@ -1,8 +1,8 @@
 import { NgIf } from '@angular/common';
-import { Component, OnDestroy, OnInit, ViewEncapsulation } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewEncapsulation, ChangeDetectorRef, AfterViewChecked } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { ActivatedRoute, Router, RouterOutlet } from '@angular/router';
+import { ActivatedRoute, Router, RouterOutlet, NavigationEnd } from '@angular/router';
 import { FuseFullscreenComponent } from '@fuse/components/fullscreen';
 import { FuseLoadingBarComponent } from '@fuse/components/loading-bar';
 import {
@@ -21,7 +21,8 @@ import { QuickChatComponent } from 'app/layout/common/quick-chat/quick-chat.comp
 import { SearchComponent } from 'app/layout/common/search/search.component';
 import { ShortcutsComponent } from 'app/layout/common/shortcuts/shortcuts.component';
 import { UserComponent } from 'app/layout/common/user/user.component';
-import { Subject, takeUntil } from 'rxjs';
+import { Subject, takeUntil, filter } from 'rxjs';
+import { LayoutUpdateService } from 'app/core/layout/layout-update.service';
 
 import { BreadcrumbComponent } from '../../../common/breadcrumb/breadcrumb.component';
 
@@ -48,7 +49,7 @@ import { BreadcrumbComponent } from '../../../common/breadcrumb/breadcrumb.compo
         BreadcrumbComponent,
     ],
 })
-export class ClassyLayoutComponent implements OnInit, OnDestroy {
+export class ClassyLayoutComponent implements OnInit, OnDestroy, AfterViewChecked {
     isScreenSmall: boolean;
     navigation: Navigation;
     user: User;
@@ -63,7 +64,9 @@ export class ClassyLayoutComponent implements OnInit, OnDestroy {
         private _navigationService: NavigationService,
         private _userService: UserService,
         private _fuseMediaWatcherService: FuseMediaWatcherService,
-        private _fuseNavigationService: FuseNavigationService
+        private _fuseNavigationService: FuseNavigationService,
+        private _cdr: ChangeDetectorRef,
+        private _layoutUpdateService: LayoutUpdateService
     ) {}
 
     // -----------------------------------------------------------------------------------------------------
@@ -106,7 +109,39 @@ export class ClassyLayoutComponent implements OnInit, OnDestroy {
                 // Check if the screen is small
                 this.isScreenSmall = !matchingAliases.includes('md');
             });
+
+        // Listen to route changes to trigger sidebar update
+        this._router.events
+            .pipe(
+                filter(event => event instanceof NavigationEnd),
+                takeUntil(this._unsubscribeAll)
+            )
+            .subscribe(() => {
+                setTimeout(() => {
+                    this.updateSidebarLayout();
+                }, 300);
+            });
+
+        // Listen to layout update service
+        this._layoutUpdateService.update$
+            .pipe(takeUntil(this._unsubscribeAll))
+            .subscribe(() => {
+                this.updateSidebarLayout();
+            });
     }
+
+    ngAfterViewChecked(): void {
+        // Throttle the layout updates to avoid performance issues
+        if (!this.layoutUpdatePending) {
+            this.layoutUpdatePending = true;
+            setTimeout(() => {
+                this.updateSidebarLayout();
+                this.layoutUpdatePending = false;
+            }, 100);
+        }
+    }
+
+    private layoutUpdatePending = false;
 
     /**
      * On destroy
@@ -138,4 +173,38 @@ export class ClassyLayoutComponent implements OnInit, OnDestroy {
             navigation.toggle();
         }
     }
+/**
+ * Update sidebar layout to match content height
+ */
+private updateSidebarLayout(): void {
+    setTimeout(() => {
+        // Get the navigation component from the service
+        const navigation = this._fuseNavigationService.getComponent('mainNavigation');
+
+        if (navigation) {
+            // Try to get the DOM element via ViewChild or ElementRef
+            const sidebarElement = (navigation as any).elementRef?.nativeElement;
+
+            if (sidebarElement) {
+                const content = document.querySelector('router-outlet')?.parentElement;
+
+                if (content) {
+                    const contentHeight = content.scrollHeight;
+                    const viewportHeight = window.innerHeight;
+                    const finalHeight = Math.max(contentHeight, viewportHeight);
+
+                    sidebarElement.style.minHeight = `${finalHeight}px`;
+                    sidebarElement.style.height = `${finalHeight}px`;
+                }
+
+                // Trigger layout recalculation (optional)
+                window.dispatchEvent(new Event('resize'));
+
+                // Detect changes
+                this._cdr.detectChanges();
+            }
+        }
+    }, 50);
+}
+
 }

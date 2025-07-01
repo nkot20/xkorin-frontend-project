@@ -17,7 +17,9 @@
             <div class="flex flex-col md:flex-row gap-4 flex-grow mr-4">
                 <div class="w-full md:w-64 relative">
                     <ng-container *transloco="let t">
-                        <input type="text" class="w-full border border-gray-300 rounded-md px-4 py-2 pl-10 focus:outline-none focus:ring-2 focus:ring-blue-500" 
+                        <input type="text" 
+                               [formControl]="searchControl"
+                               class="w-full border border-gray-300 rounded-md px-4 py-2 pl-10 focus:outline-none focus:ring-2 focus:ring-blue-500" 
                                placeholder="{{ t('ProgramList.search-programs') }}">
                         <span class="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400">
                             <mat-icon>search</mat-icon>
@@ -28,19 +30,35 @@
                 <div class="flex gap-4">
                     <div class="relative">
                         <ng-container *transloco="let t">
-                            <div class="flex items-center cursor-pointer justify-between bg-white border border-gray-300 rounded-md px-4 py-2 w-48">
-                                <span>{{ t('ProgramList.all-objectives') }}</span>
+                            <button [matMenuTriggerFor]="aimMenu" 
+                                    class="flex items-center cursor-pointer justify-between bg-white border border-gray-300 rounded-md px-4 py-2 w-48 hover:bg-gray-50">
+                                <span>{{ t('ProgramList.' + selectedAimLabel) }}</span>
                                 <mat-icon class="text-gray-400">expand_more</mat-icon>
-                            </div>
+                            </button>
+                            <mat-menu #aimMenu="matMenu">
+                                <button mat-menu-item 
+                                        *ngFor="let option of aimOptions" 
+                                        (click)="selectAimFilter(option)">
+                                    {{ t('ProgramList.' + option.key) }}
+                                </button>
+                            </mat-menu>
                         </ng-container>
                     </div>
 
                     <div class="relative">
                         <ng-container *transloco="let t">
-                            <div class="flex items-center cursor-pointer justify-between bg-white border border-gray-300 rounded-md px-4 py-2 w-48">
-                                <span>{{ t('ProgramList.all-status') }}</span>
+                            <button [matMenuTriggerFor]="statusMenu" 
+                                    class="flex items-center cursor-pointer justify-between bg-white border border-gray-300 rounded-md px-4 py-2 w-48 hover:bg-gray-50">
+                                <span>{{ t('ProgramList.' + selectedStatusLabel) }}</span>
                                 <mat-icon class="text-gray-400">expand_more</mat-icon>
-                            </div>
+                            </button>
+                            <mat-menu #statusMenu="matMenu">
+                                <button mat-menu-item 
+                                        *ngFor="let option of statusOptions" 
+                                        (click)="selectStatusFilter(option)">
+                                    {{ t('ProgramList.' + option.key) }}
+                                </button>
+                            </mat-menu>
                         </ng-container>
                     </div>
                 </div>
@@ -88,7 +106,7 @@
             </div>
 
             <!-- Table with data -->
-            <table class="min-w-full divide-y divide-gray-200" *ngIf="!isLoading && (programs$ | async)?.length > 0">
+            <table class="min-w-full divide-y divide-gray-200" *ngIf="!isLoading && (paginatedPrograms$ | async)?.length > 0">
                 <thead>
                     <tr class="h-[50px] bg-light-blue">
                         <ng-container *transloco="let t">
@@ -104,7 +122,7 @@
                     </tr>
                 </thead>
                 <tbody class="bg-white divide-y divide-gray-200">
-                    <tr *ngFor="let program of programs$ | async" 
+                    <tr *ngFor="let program of paginatedPrograms$ | async" 
                         class="cursor-pointer hover:bg-gray-50"
                         (click)="viewParticipants(program._id)">
                         <td class="px-6 py-4 whitespace-nowrap">
@@ -164,23 +182,48 @@
             </table>
 
             <!-- Message when no program is found -->
-            <div *ngIf="!isLoading && !(programs$ | async)?.length" class="p-8 text-center">
+            <div *ngIf="!isLoading && totalItems === 0" class="p-8 text-center">
                 <ng-container *transloco="let t">
                     <p class="text-gray-500">{{ t('ProgramList.no-programs-found') }}</p>
                 </ng-container>
             </div>
         </div>
 
-            <!-- Pagination (if necessary) -->
-        <div *ngIf="!isLoading && (programs$ | async)?.length > 0" class="flex justify-center mt-4">
-            <button class="px-2 py-1 rounded-full bg-gray-200 text-gray-600 mr-1 hover:bg-gray-300">
-                <mat-icon class="h-4 w-4">keyboard_arrow_left</mat-icon>
-            </button>
-            <button class="px-3 py-1 rounded-full bg-blue-600 text-white mx-1">1</button>
-            <button class="px-3 py-1 rounded-full bg-gray-200 text-gray-600 mx-1 hover:bg-gray-300">2</button>
-            <button class="px-2 py-1 rounded-full bg-gray-200 text-gray-600 ml-1 hover:bg-gray-300">
-                <mat-icon class="h-4 w-4">keyboard_arrow_right</mat-icon>
-            </button>
+            <!-- Dynamic Pagination -->
+        <div *ngIf="!isLoading && totalItems > 0" class="flex flex-col items-center mt-6 space-y-4">
+            <!-- Pagination info -->
+            <div class="text-sm text-gray-500">
+                <ng-container *transloco="let t">
+                    {{ t('ProgramList.showing') }} {{ (currentPage - 1) * itemsPerPage + 1 }} - 
+                    {{ Math.min(currentPage * itemsPerPage, totalItems) }} {{ t('ProgramList.of') }} {{ totalItems }} {{ t('ProgramList.results') }}
+                </ng-container>
+            </div>
+            
+            <!-- Pagination controls -->
+            <div *ngIf="totalPages > 1" class="flex items-center space-x-1">
+                <!-- Previous button -->
+                <button (click)="goToPreviousPage()" 
+                        [disabled]="currentPage === 1"
+                        class="px-3 py-1 rounded-md border border-gray-300 text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed">
+                    <mat-icon class="h-4 w-4">keyboard_arrow_left</mat-icon>
+                </button>
+                
+                <!-- Page numbers -->
+                <button *ngFor="let page of getPageNumbers()" 
+                        (click)="goToPage(page)"
+                        [class]="page === currentPage ? 
+                            'px-3 py-1 rounded-md bg-blue-600 text-white' : 
+                            'px-3 py-1 rounded-md border border-gray-300 text-gray-500 hover:bg-gray-50'">
+                    {{ page }}
+                </button>
+                
+                <!-- Next button -->
+                <button (click)="goToNextPage()" 
+                        [disabled]="currentPage === totalPages"
+                        class="px-3 py-1 rounded-md border border-gray-300 text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed">
+                    <mat-icon class="h-4 w-4">keyboard_arrow_right</mat-icon>
+                </button>
+            </div>
         </div>
     </div>
 
