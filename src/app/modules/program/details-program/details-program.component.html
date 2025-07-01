@@ -1,268 +1,626 @@
-<div class="full-screen-container bg-blue-50">
+<div class="full-screen-container bg-blue-50 min-h-screen">
+    <!-- Global Loading Overlay -->
+    <div *ngIf="isLoadingGlobal" class="fixed inset-0 bg-white bg-opacity-90 flex items-center justify-center z-50">
+      <div class="text-center">
+        <div class="animate-spin rounded-full h-12 w-12 sm:h-16 sm:w-16 border-b-2 border-blue-600 mx-auto mb-4"></div>
+        <div class="text-base sm:text-lg font-medium text-gray-700 mb-2">{{ 'Loading.program-details' | transloco }}</div>
+        <div class="text-xs sm:text-sm text-gray-500">{{ 'Loading.please-wait' | transloco }}</div>
+      </div>
+    </div>
+
     <!-- Breadcrumb -->
-    <div class="p-4 text-sm">
-      <span class="text-gray-500">Dashboard</span>
-      <span class="mx-2">></span>
-      <span class="text-gray-500">Programs list</span>
-      <span class="mx-2">></span>
-      <span class="text-blue-600 font-medium">Programs of Financing Acess</span>
+    <div class="p-2 sm:p-4 text-xs sm:text-sm">
+      <!-- Loading Skeleton -->
+      <ng-container *ngIf="isLoadingProgramDetails">
+        <div class="animate-pulse flex items-center overflow-hidden">
+          <div class="h-3 sm:h-4 bg-gray-200 rounded w-12 sm:w-16"></div>
+          <div class="mx-1 sm:mx-2 h-3 sm:h-4 bg-gray-200 rounded w-2 sm:w-4"></div>
+          <div class="h-3 sm:h-4 bg-gray-200 rounded w-16 sm:w-24"></div>
+          <div class="mx-1 sm:mx-2 h-3 sm:h-4 bg-gray-200 rounded w-2 sm:w-4"></div>
+          <div class="h-3 sm:h-4 bg-gray-200 rounded w-32 sm:w-48"></div>
+        </div>
+      </ng-container>
+
+      <!-- Loaded Content -->
+      <ng-container *ngIf="!isLoadingProgramDetails">
+        <div class="flex flex-wrap items-center gap-1 sm:gap-2">
+          <span class="text-gray-500 text-xs sm:text-sm">{{ 'ProgramDetails.breadcrumb.dashboard' | transloco }}</span>
+          <span class="text-gray-400">></span>
+          <span class="text-gray-500 text-xs sm:text-sm">{{ 'ProgramDetails.breadcrumb.programs-list' | transloco }}</span>
+          <span class="text-gray-400">></span>
+          <span class="text-blue-600 font-medium text-xs sm:text-sm truncate max-w-xs sm:max-w-none">{{ programDetails?.program?.name || 'Programs of Financing Acess' }}</span>
+        </div>
+      </ng-container>
     </div>
     
     <!-- Back button -->
-    <div class="px-4 mb-4">
-      <button mat-icon-button>
-        <mat-icon>arrow_back</mat-icon>
-      </button>
+    <div class="px-2 sm:px-4 mb-2 sm:mb-4">
+      <!-- Loading Skeleton -->
+      <ng-container *ngIf="isLoadingProgramDetails">
+        <div class="animate-pulse">
+          <div class="w-10 h-10 bg-gray-200 rounded-full"></div>
+        </div>
+      </ng-container>
+
+      <!-- Loaded Content -->
+      <ng-container *ngIf="!isLoadingProgramDetails">
+        <button mat-icon-button>
+          <mat-icon>arrow_back</mat-icon>
+        </button>
+      </ng-container>
     </div>
     
     <!-- Program header -->
-    <div class="program-header mx-4 bg-white rounded-lg p-6">
-      <div class="badge-container">
-        <div class="application-status-badge">{{ programDetails.program.status }}</div>
-      </div>
-      <div class="program-header-content">
-        <div class="flex justify-between items-center">
-          <div class="flex items-center">
-            <div class="program-logo mr-4">
-              <img src="assets/icons/shape-2.png.png" alt="Program Logo" class="w-16 h-16">
-            </div>
-            <div>
-              <h1 class="text-xl font-bold">{{ programDetails.program.name }}</h1>
-              <p class="text-gray-600">{{ ministry }}</p>
-            </div>
-            <div class="ml-4">
-              <span class="pfa-badge">PFA</span>
-            </div>
+    <div class="program-header mx-2 sm:mx-4 bg-white rounded-lg p-3 sm:p-6">
+      <!-- Loading Skeleton -->
+      <ng-container *ngIf="isLoadingProgramDetails">
+        <div class="animate-pulse">
+          <div class="badge-container mb-3 sm:mb-4">
+            <div class="h-5 sm:h-6 bg-gray-200 rounded w-16 sm:w-20"></div>
           </div>
-          <div class="header-buttons-container">
-            <button class="modify-button">Modify</button>
-            <button class="download-button">Download</button>
+          <div class="flex flex-col lg:flex-row lg:justify-between lg:items-center space-y-4 lg:space-y-0">
+            <div class="flex flex-col sm:flex-row sm:items-center space-y-3 sm:space-y-0">
+              <div class="w-12 h-12 sm:w-16 sm:h-16 bg-gray-200 rounded mr-0 sm:mr-4 self-center sm:self-auto"></div>
+              <div class="text-center sm:text-left">
+                <div class="h-5 sm:h-6 bg-gray-200 rounded w-48 sm:w-64 mb-2 mx-auto sm:mx-0"></div>
+                <div class="h-3 sm:h-4 bg-gray-100 rounded w-32 sm:w-40 mx-auto sm:mx-0"></div>
+              </div>
+              <div class="ml-0 sm:ml-4 text-center sm:text-left">
+                <div class="h-5 sm:h-6 bg-gray-200 rounded w-8 sm:w-12 mx-auto sm:mx-0"></div>
+              </div>
+            </div>
+            <div class="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-3">
+              <div class="h-8 sm:h-10 bg-gray-200 rounded w-full sm:w-20"></div>
+              <div class="h-8 sm:h-10 bg-gray-200 rounded w-full sm:w-24"></div>
+            </div>
           </div>
         </div>
-      </div>
+      </ng-container>
+
+      <!-- Loaded Content -->
+      <ng-container *ngIf="!isLoadingProgramDetails">
+        <div class="badge-container mb-3 sm:mb-4">
+          <div class="application-status-badge text-xs sm:text-sm px-2 py-1 bg-blue-100 text-blue-800 rounded-full inline-block">{{ programDetails?.program?.status }}</div>
+        </div>
+        <div class="program-header-content">
+          <div class="flex flex-col lg:flex-row lg:justify-between lg:items-center space-y-4 lg:space-y-0">
+            <div class="flex flex-col sm:flex-row sm:items-center space-y-3 sm:space-y-0">
+              <div class="program-logo mr-0 sm:mr-4 self-center sm:self-auto">
+                <img [src]="programDetails?.program?.logoProgram || 'assets/icons/shape-2.png.png'" 
+                     alt="Program Logo" 
+                     class="w-12 h-12 sm:w-16 sm:h-16 object-cover rounded"
+                     (error)="$event.target.src='assets/icons/shape-2.png.png'">
+              </div>
+              <div class="text-center sm:text-left">
+                <h1 class="text-lg sm:text-xl font-bold text-gray-900 break-words">{{ programDetails?.program?.name }}</h1>
+                <p class="text-sm sm:text-base text-gray-600 mt-1">{{ ministry }}</p>
+              </div>
+              <div class="ml-0 sm:ml-4 text-center sm:text-left">
+                <span class="pfa-badge text-xs sm:text-sm bg-green-100 text-green-800 px-2 py-1 rounded-full inline-block">PFA</span>
+              </div>
+            </div>
+            <div class="header-buttons-container flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-3 w-full sm:w-auto">
+              <button class="modify-button text-xs sm:text-sm px-3 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors w-full sm:w-auto">{{ 'ProgramDetails.header.modify' | transloco }}</button>
+              <button class="download-button text-xs sm:text-sm px-3 py-2 border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50 transition-colors w-full sm:w-auto">{{ 'ProgramDetails.header.download' | transloco }}</button>
+            </div>
+          </div>
+        </div>
+      </ng-container>
     </div>
     
     <!-- Separator Line -->
-    <div class="mx-4 separation-line"></div>
+    <div class="mx-2 sm:mx-4 separation-line border-t border-gray-200 my-4"></div>
     
     <!-- Progress tracker -->
-    <div class="mx-4 progress-tracker bg-white rounded-lg p-6 mb-4">
-      <div class="steps-container flex justify-between items-center relative">
-        <!-- Progress bar -->
-        <div class="progress-line-container">
-          <div class="progress-line bg-gray-200">
-            <div class="progress-line-fill bg-blue-500" style="width: 20%;"></div>
+    <div class="mx-2 sm:mx-4 progress-tracker bg-white rounded-lg p-3 sm:p-6 mb-4">
+      <!-- Loading Skeleton -->
+      <ng-container *ngIf="isLoadingPhaseStats">
+        <div class="animate-pulse">
+          <div class="steps-container flex justify-between items-center relative mb-4">
+            <!-- Progress bar skeleton -->
+            <div class="progress-line-container">
+              <div class="progress-line bg-gray-200 h-2 rounded-full"></div>
+            </div>
+            
+            <!-- Steps skeleton -->
+            <div *ngFor="let i of [1,2,3,4]" class="step-item flex flex-col items-center z-10">
+              <div class="w-12 h-12 bg-gray-200 rounded-full mb-2"></div>
+              <div class="h-3 bg-gray-200 rounded w-16"></div>
+            </div>
           </div>
+          
+          <!-- Status badge skeleton -->
+          <div class="h-6 bg-gray-200 rounded w-24"></div>
+        </div>
+      </ng-container>
+
+      <!-- Loaded Content -->
+      <ng-container *ngIf="!isLoadingPhaseStats">
+        <div class="steps-container flex justify-between items-center relative">
+          <!-- Progress bar -->
+          <div class="progress-line-container">
+            <div class="progress-line bg-gray-200">
+              <div class="progress-line-fill bg-blue-500" style="width: 20%;"></div>
+            </div>
+          </div>
+          
+          <!-- Steps -->
+          <ng-container *ngFor="let phase of phases; let i = index">
+            <div class="step-item flex flex-col items-center z-10">
+              <div [ngClass]="{'bg-blue-500 text-white': i+1 === currentPhase, 'bg-gray-200 text-gray-700': i+1 !== currentPhase}" 
+                    class="phase-circle flex items-center justify-center font-medium mb-2">
+                {{ i + 1 }}
+              </div>
+              <span class="phase-label">{{ phase.name }}</span>
+            </div>
+          </ng-container>
         </div>
         
-        <!-- Steps -->
-        <ng-container *ngFor="let phase of phases; let i = index">
-          <div class="step-item flex flex-col items-center z-10">
-            <div [ngClass]="{'bg-blue-500 text-white': i+1 === currentPhase, 'bg-gray-200 text-gray-700': i+1 !== currentPhase}" 
-                  class="phase-circle flex items-center justify-center font-medium mb-2">
-              {{ i + 1 }}
-            </div>
-            <span class="phase-label">{{ phase.name }}</span>
-          </div>
-        </ng-container>
-      </div>
-      
-      <!-- Current phase status -->
-      <div class="mt-4 flex">
-        <span class="phase-status-badge">In Progress</span>
-      </div>
+        <!-- Current phase status -->
+        <div class="mt-4 flex">
+          <span class="phase-status-badge">{{ 'ProgramDetails.phases.in-progress' | transloco }}</span>
+        </div>
+      </ng-container>
     </div>
     
     <!-- Main content area with tabs -->
-    <div class="flex mx-4 gap-4 main-area">
+    <div class="flex flex-col xl:flex-row mx-2 sm:mx-4 gap-2 sm:gap-4 main-area">
       <!-- Left panel with tabs -->
-      <div class="bg-white rounded-lg flex-grow">
+      <div class="bg-white rounded-lg flex-grow order-2 xl:order-1">
         <!-- Tabs -->
         <mat-tab-group [selectedIndex]="selectedTabIndex" (selectedIndexChange)="changeTab($event)" mat-stretch-tabs="false" animationDuration="0ms">
-          <mat-tab label="General Informations">
+          <mat-tab [label]="'ProgramDetails.tabs.general-information' | transloco">
             <div class="p-6">
-              <!-- Program description -->
-              <div class="mb-6">
-                <div class="flex items-center mb-2">
-                  <mat-icon class="text-blue-600 mr-2">description</mat-icon>
-                  <h3 class="text-lg font-medium">Program description</h3>
-                </div>
-                <p class="text-gray-700 text-sm pl-8">
-                  {{ programDetails.program.description }}
-                </p>
-              </div>
-              
-              <!-- General Objective -->
-              <div class="mb-6">
-                <div class="flex items-center mb-2">
-                  <mat-icon class="text-blue-600 mr-2">gps_fixed</mat-icon>
-                  <h3 class="text-lg font-medium">General Objective</h3>
-                </div>
-                <p class="text-gray-700 text-sm pl-8">
-                  {{ programDetails.program.aim }}
-                </p>
-              </div>
-              
-              <!-- Specific Objective -->
-              <div class="mb-6">
-                <div class="flex items-center mb-2">
-                  <mat-icon class="text-blue-600 mr-2">list</mat-icon>
-                  <h3 class="text-lg font-medium">Specific Objective</h3>
-                </div>
-                <div class="pl-8">
-                  <div *ngFor="let objective of programDetails.program.specificObjectives" class="flex items-center mb-1">
-                    <mat-icon class="text-blue-600 text-sm mr-2">check</mat-icon>
-                    <span class="text-gray-700 text-sm">{{ objective }}</span>
+              <!-- Loading Skeleton -->
+              <ng-container *ngIf="isLoadingProgramDetails">
+                <div class="animate-pulse space-y-6">
+                  <!-- Program description skeleton -->
+                  <div class="mb-6">
+                    <div class="flex items-center mb-2">
+                      <div class="w-6 h-6 bg-gray-200 rounded mr-2"></div>
+                      <div class="h-6 bg-gray-200 rounded w-48"></div>
+                    </div>
+                    <div class="pl-8 space-y-2">
+                      <div class="h-4 bg-gray-100 rounded w-full"></div>
+                      <div class="h-4 bg-gray-100 rounded w-5/6"></div>
+                      <div class="h-4 bg-gray-100 rounded w-4/6"></div>
+                    </div>
+                  </div>
+                  
+                  <!-- General Objective skeleton -->
+                  <div class="mb-6">
+                    <div class="flex items-center mb-2">
+                      <div class="w-6 h-6 bg-gray-200 rounded mr-2"></div>
+                      <div class="h-6 bg-gray-200 rounded w-40"></div>
+                    </div>
+                    <div class="pl-8 space-y-2">
+                      <div class="h-4 bg-gray-100 rounded w-full"></div>
+                      <div class="h-4 bg-gray-100 rounded w-3/4"></div>
+                    </div>
+                  </div>
+                  
+                  <!-- Specific Objective skeleton -->
+                  <div class="mb-6">
+                    <div class="flex items-center mb-2">
+                      <div class="w-6 h-6 bg-gray-200 rounded mr-2"></div>
+                      <div class="h-6 bg-gray-200 rounded w-44"></div>
+                    </div>
+                    <div class="pl-8 space-y-2">
+                      <div *ngFor="let i of [1,2,3]" class="flex items-center">
+                        <div class="w-4 h-4 bg-gray-200 rounded mr-2"></div>
+                        <div class="h-4 bg-gray-100 rounded w-64"></div>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <!-- Sectors skeleton -->
+                  <div class="mb-6">
+                    <div class="flex items-center mb-2">
+                      <div class="w-6 h-6 bg-gray-200 rounded mr-2"></div>
+                      <div class="h-6 bg-gray-200 rounded w-56"></div>
+                    </div>
+                    <div class="pl-8 flex flex-wrap gap-2">
+                      <div *ngFor="let i of [1,2,3,4]" class="h-8 bg-gray-100 rounded w-20"></div>
+                    </div>
+                  </div>
+                  
+                  <!-- Beneficiaries skeleton -->
+                  <div class="mb-6">
+                    <div class="flex items-center mb-2">
+                      <div class="w-6 h-6 bg-gray-200 rounded mr-2"></div>
+                      <div class="h-6 bg-gray-200 rounded w-48"></div>
+                    </div>
+                    <div class="pl-8 flex flex-wrap gap-2">
+                      <div *ngFor="let i of [1,2,3]" class="h-8 bg-gray-100 rounded w-24"></div>
+                    </div>
                   </div>
                 </div>
-              </div>
-              
-              <!-- Sectors of activity concerned -->
-              <div class="mb-6">
-                <div class="flex items-center mb-2">
-                  <mat-icon class="text-blue-600 mr-2">business</mat-icon>
-                  <h3 class="text-lg font-medium">Sectors of activity concerned</h3>
+              </ng-container>
+
+              <!-- Loaded Content -->
+              <ng-container *ngIf="!isLoadingProgramDetails">
+                <!-- Program description -->
+                <div class="mb-6">
+                  <div class="flex items-center mb-2">
+                    <mat-icon class="text-blue-600 mr-2">description</mat-icon>
+                    <h3 class="text-lg font-medium">{{ 'ProgramDetails.general.program-description' | transloco }}</h3>
+                  </div>
+                  <p class="text-gray-700 text-sm pl-8">
+                    {{ programDetails?.program?.description }}
+                  </p>
                 </div>
-                <div class="pl-8 flex flex-wrap gap-2">
-                  <div *ngFor="let sector of sectors" class="sector-item p-2 bg-gray-100 rounded-md text-sm">
-                    {{ sector }}
+                
+                <!-- General Objective -->
+                <div class="mb-6">
+                  <div class="flex items-center mb-2">
+                    <mat-icon class="text-blue-600 mr-2">gps_fixed</mat-icon>
+                    <h3 class="text-lg font-medium">{{ 'ProgramDetails.general.general-objective' | transloco }}</h3>
+                  </div>
+                  <div class="pl-8">
+                    <p *ngIf="programDetails?.program?.aim; else noGeneralObjective" class="text-gray-700 text-sm">
+                      {{ programDetails?.program?.aim }}
+                    </p>
+                    <ng-template #noGeneralObjective>
+                      <div class="text-sm text-gray-500 italic">{{ 'ProgramDetails.general.no-general-objective-available' | transloco }}</div>
+                    </ng-template>
                   </div>
                 </div>
-              </div>
-              
-              <!-- Program Beneficiaries -->
-              <div class="mb-6">
-                <div class="flex items-center mb-2">
-                  <mat-icon class="text-blue-600 mr-2">people</mat-icon>
-                  <h3 class="text-lg font-medium">Program Beneficiaries</h3>
-                </div>
-                <div class="pl-8 flex flex-wrap gap-2">
-                  <div *ngFor="let beneficiary of beneficiaries" class="p-2 bg-gray-100 rounded-md text-sm">
-                    {{ beneficiary }}
+                
+                <!-- Specific Objective -->
+                <div class="mb-6">
+                  <div class="flex items-center mb-2">
+                    <mat-icon class="text-blue-600 mr-2">list</mat-icon>
+                    <h3 class="text-lg font-medium">{{ 'ProgramDetails.general.specific-objective' | transloco }}</h3>
+                  </div>
+                  <div class="pl-8">
+                    <ng-container *ngIf="programDetails?.program?.specificObjectives && programDetails?.program?.specificObjectives.length > 0; else noSpecificObjectives">
+                      <div *ngFor="let objective of programDetails?.program?.specificObjectives" class="flex items-center mb-1">
+                        <mat-icon class="text-blue-600 text-sm mr-2">check</mat-icon>
+                        <span class="text-gray-700 text-sm">{{ objective }}</span>
+                      </div>
+                    </ng-container>
+                    <ng-template #noSpecificObjectives>
+                      <div class="text-sm text-gray-500 italic">{{ 'ProgramDetails.general.no-specific-objectives-available' | transloco }}</div>
+                    </ng-template>
                   </div>
                 </div>
-              </div>
+                
+                <!-- Sectors of activity concerned -->
+                <div class="mb-6">
+                  <div class="flex items-center mb-2">
+                    <mat-icon class="text-blue-600 mr-2">business</mat-icon>
+                    <h3 class="text-lg font-medium">{{ 'ProgramDetails.general.sectors-activity' | transloco }}</h3>
+                  </div>
+                  <div class="pl-8 flex flex-wrap gap-2">
+                    <!-- Loading skeleton -->
+                    <ng-container *ngIf="isLoadingProgramSectors">
+                      <div *ngFor="let i of [1,2,3,4]" class="h-8 bg-gray-100 rounded w-20 animate-pulse"></div>
+                    </ng-container>
+                    
+                    <!-- No data message -->
+                    <ng-container *ngIf="!isLoadingProgramSectors && !hasProgramActivitySectors">
+                      <div class="text-sm text-gray-500 italic">{{ 'ProgramDetails.general.no-sectors-available' | transloco }}</div>
+                    </ng-container>
+                    
+                    <!-- Dynamic sectors data -->
+                    <div *ngFor="let sector of programActivitySectors" class="sector-item p-2 bg-gray-100 rounded-md text-sm">
+                      {{ sector.ACTIVITY_SECTOR.Title.fr }} ({{ sector.number }})
+                    </div>
+                  </div>
+                </div>
+                
+                <!-- Program Beneficiaries -->
+                <div class="mb-6">
+                  <div class="flex items-center mb-2">
+                    <mat-icon class="text-blue-600 mr-2">people</mat-icon>
+                    <h3 class="text-sm sm:text-lg font-medium">{{ 'ProgramDetails.general.program-beneficiaries' | transloco }}</h3>
+                  </div>
+                  <div class="pl-4 sm:pl-8">
+                    <ng-container *ngIf="programDetails?.program?.projectBeneficiaries; else noBeneficiaries">
+                      <div class="inline-block bg-gray-100 text-xs sm:text-sm leading-relaxed"
+                           [style.padding]="getBeneficiariesPadding(programDetails?.program?.projectBeneficiaries)"
+                           [style.border-radius]="getBeneficiariesBorderRadius(programDetails?.program?.projectBeneficiaries)"
+                           style="max-width: 100%; word-wrap: break-word; box-decoration-break: clone;">
+                        {{ programDetails?.program?.projectBeneficiaries }}
+                      </div>
+                    </ng-container>
+                    <ng-template #noBeneficiaries>
+                      <div class="text-xs sm:text-sm text-gray-500 italic">{{ 'ProgramDetails.general.no-beneficiaries-available' | transloco }}</div>
+                    </ng-template>
+                  </div>
+                </div>
+              </ng-container>
             </div>
           </mat-tab>
           
           <!-- Phases -->
-          <mat-tab label="Phases">
+          <mat-tab [label]="'ProgramDetails.tabs.phases' | transloco">
+            <div class="p-3 sm:p-6">
+              <!-- Loading Skeleton -->
+              <ng-container *ngIf="isLoadingPhaseStats">
+                <div class="animate-pulse">
+                  <!-- Phase header skeleton -->
+                  <div class="flex items-center mb-6">
+                    <div class="w-12 h-12 bg-gray-200 rounded-full mr-4"></div>
+                    <div class="h-6 bg-gray-200 rounded w-80 mr-4"></div>
+                    <div class="h-6 bg-gray-200 rounded w-24"></div>
+                  </div>
+                  
+                  <!-- Steps skeleton -->
+                  <div class="space-y-6">
+                    <div *ngFor="let i of [1,2,3]" class="border border-gray-200 rounded-lg p-4">
+                      <!-- Step header skeleton -->
+                      <div class="flex items-center mb-3">
+                        <div class="w-6 h-6 bg-gray-200 rounded-full mr-3"></div>
+                        <div class="h-5 bg-gray-200 rounded w-48 mr-4"></div>
+                        <div class="h-5 bg-gray-200 rounded w-20"></div>
+                      </div>
+                      
+                      <!-- Step content skeleton -->
+                      <div class="ml-9 space-y-2 mb-4">
+                        <div class="h-4 bg-gray-100 rounded w-full"></div>
+                        <div class="h-4 bg-gray-100 rounded w-3/4"></div>
+                      </div>
+                      
+                      <!-- Action button skeleton -->
+                      <div class="ml-9">
+                        <div class="h-10 bg-gray-200 rounded w-24"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </ng-container>
+
+              <!-- Loaded Content -->
+              <ng-container *ngIf="!isLoadingPhaseStats">
+                <!-- Main container with blue border -->
+                <div class="border border-blue-500 rounded-lg p-4 sm:p-6 bg-white">
+                  <!-- Title -->
+                  <div class="flex items-center mb-6">
+                    <mat-icon class="text-blue-600 mr-3 text-2xl">timeline</mat-icon>
+                    <h2 class="text-lg sm:text-xl font-semibold text-gray-800">
+                      {{ 'ProgramDetails.phases.program-phases' | transloco }}
+                    </h2>
+                  </div>
+
+                  <!-- Dynamic Phases Container -->
+                  <div class="phases-accordion space-y-4" *ngIf="phases && phases.length > 0">
+                    <!-- Phase Item -->
+                    <div *ngFor="let phase of phases; let phaseIndex = index" 
+                         class="phase-item border border-gray-200 rounded-lg bg-gray-50">
+                      
+                      <!-- Phase Header (Clickable) -->
+                      <div class="phase-header cursor-pointer p-4 sm:p-6 hover:bg-gray-100 transition-colors duration-200"
+                           (click)="togglePhase(phaseIndex)">
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between space-y-3 sm:space-y-0">
+                          <!-- Phase Info -->
+                          <div class="flex items-center">
+                            <!-- Phase Number Circle -->
+                            <div class="w-8 h-8 sm:w-10 sm:h-10 bg-blue-600 text-white rounded-full flex items-center justify-center text-sm sm:text-base font-bold mr-3 sm:mr-4">
+                              {{ phase.number || phaseIndex + 1 }}
+                            </div>
+                            
+                            <!-- Phase Title -->
+                            <div class="flex-1">
+                              <h3 class="text-base sm:text-lg font-semibold text-gray-900 mb-1">
+                                {{ phase.name }}
+                              </h3>
+                              <div class="text-xs sm:text-sm text-gray-600">
+                                {{ phase.steps?.length || 0 }} {{ 'ProgramDetails.phases.steps' | transloco }}
+                              </div>
+                            </div>
+                          </div>
+
+                          <!-- Phase Status and Toggle Icon -->
+                          <div class="flex items-center justify-between sm:justify-end w-full sm:w-auto">
+                            <!-- Status Badge -->
+                            <div class="flex items-center">
+                              <span class="px-2 sm:px-3 py-1 text-xs sm:text-sm rounded-full font-medium"
+                                    [ngClass]="{
+                                      'bg-green-100 text-green-700': phaseIndex === 0,
+                                      'bg-yellow-100 text-yellow-700': phaseIndex === 1,
+                                      'bg-gray-100 text-gray-600': phaseIndex > 1
+                                    }">
+                                <span *ngIf="phaseIndex === 0">{{ 'ProgramDetails.phases.in-progress' | transloco }}</span>
+                                <span *ngIf="phaseIndex === 1">{{ 'ProgramDetails.phases.upcoming' | transloco }}</span>
+                                <span *ngIf="phaseIndex > 1">{{ 'ProgramDetails.phases.locked' | transloco }}</span>
+                              </span>
+                            </div>
+
+                            <!-- Toggle Icon -->
+                            <mat-icon class="text-gray-500 ml-2 sm:ml-4 transform transition-transform duration-200"
+                                      [class.rotate-180]="expandedPhases[phaseIndex]">
+                              expand_more
+                            </mat-icon>
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- Phase Steps (Collapsible) -->
+                      <div class="steps-container w-full" 
+                           *ngIf="expandedPhases[phaseIndex]"
+                           [@slideInOut]>
+                        <div class="border-t border-gray-200 bg-white rounded-b-lg w-full">
+                          
+                          <!-- Steps List -->
+                          <div class="p-4 sm:p-6 space-y-4 w-full" *ngIf="phase.steps && phase.steps.length > 0">
+                            <div *ngFor="let step of phase.steps; let stepIndex = index" 
+                                 class="step-item w-full border border-gray-100 rounded-lg p-3 sm:p-4 hover:bg-gray-50 transition-colors duration-200">
+                              
+                              <!-- Step Header -->
+                              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between space-y-2 sm:space-y-0 mb-3 w-full">
+                                <div class="flex items-center flex-1 min-w-0">
+                                  <!-- Step Number -->
+                                  <div class="w-6 h-6 sm:w-7 sm:h-7 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-xs sm:text-sm font-semibold mr-3 flex-shrink-0">
+                                    {{ stepIndex + 1 }}
+                                  </div>
+                                  
+                                  <!-- Step Title -->
+                                  <h4 class="text-sm sm:text-base font-medium text-gray-900 break-words flex-1 min-w-0">
+                                    {{ step.name }}
+                                  </h4>
+                                </div>
+
+                                <!-- Step Status -->
+                                <div class="flex items-center flex-shrink-0 ml-3">
+                                  <span class="px-2 py-1 text-xs rounded-full font-medium whitespace-nowrap"
+                                        [ngClass]="{
+                                          'bg-green-100 text-green-700': phaseIndex === 0 && stepIndex === 0,
+                                          'bg-yellow-100 text-yellow-700': phaseIndex === 0 && stepIndex === 1,
+                                          'bg-gray-100 text-gray-600': phaseIndex > 0 || stepIndex > 1
+                                        }">
+                                    <span *ngIf="phaseIndex === 0 && stepIndex === 0">{{ 'ProgramDetails.phases.in-progress' | transloco }}</span>
+                                    <span *ngIf="phaseIndex === 0 && stepIndex === 1">{{ 'ProgramDetails.phases.upcoming' | transloco }}</span>
+                                    <span *ngIf="phaseIndex > 0 || stepIndex > 1">{{ 'ProgramDetails.phases.locked' | transloco }}</span>
+                                  </span>
+                                </div>
+                              </div>
+
+                              <!-- Step Actions (only for active step) -->
+                              <div class="step-actions w-full ml-6 sm:ml-9" *ngIf="phaseIndex === 0 && stepIndex === 0">
+                                <div class="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-3 w-full">
+                                  <button class="px-3 sm:px-4 py-2 bg-blue-600 text-white rounded-md text-xs sm:text-sm font-medium hover:bg-blue-700 transition-colors w-full sm:w-auto"
+                                          (click)="applyNow()">
+                                    {{ 'ProgramDetails.phases.apply-now' | transloco }}
+                                  </button>
+                                  <button class="px-3 sm:px-4 py-2 border border-gray-300 text-gray-700 rounded-md text-xs sm:text-sm font-medium hover:bg-gray-50 transition-colors w-full sm:w-auto">
+                                    {{ 'ProgramDetails.phases.view-details' | transloco }}
+                                  </button>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+
+                          <!-- No steps message -->
+                          <div *ngIf="!phase.steps || phase.steps.length === 0" 
+                               class="p-4 sm:p-6 text-center text-gray-500 text-sm w-full">
+                            {{ 'ProgramDetails.phases.no-steps-available' | transloco }}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- No phases message -->
+                  <div *ngIf="!phases || phases.length === 0" 
+                       class="text-center py-8">
+                    <mat-icon class="text-gray-400 text-4xl mb-4">timeline</mat-icon>
+                    <div class="text-gray-500 text-base mb-2">{{ 'ProgramDetails.phases.no-phases-available' | transloco }}</div>
+                    <div class="text-gray-400 text-sm">{{ 'ProgramDetails.phases.phases-will-appear-here' | transloco }}</div>
+                  </div>
+                </div>
+              </ng-container>
+            </div>
+          </mat-tab>
+          
+          <mat-tab [label]="'ProgramDetails.tabs.criteria' | transloco">
             <div class="p-6">
-              <!-- Phase details -->
-              <div class="phases-container">
-                <div class="phase-header">
-                  <div class="phase-circle">1</div>
-                  <div class="phase-title">PHASE 1: IDENTIFICATION OF BENEFICIARY</div>
-                  <div class="phase-status">In Progress</div>
+              <!-- Loading Skeleton -->
+              <ng-container *ngIf="isLoadingProgramDetails">
+                <div class="animate-pulse space-y-6">
+                  <!-- Eligibility Criteria skeleton -->
+                  <div class="mb-6">
+                    <div class="flex items-center mb-4">
+                      <div class="w-6 h-6 bg-gray-200 rounded mr-2"></div>
+                      <div class="h-6 bg-gray-200 rounded w-72"></div>
+                    </div>
+                    <div class="pl-8 space-y-2">
+                      <div *ngFor="let i of [1,2,3,4]" class="flex items-center">
+                        <div class="w-4 h-4 bg-gray-200 rounded mr-2"></div>
+                        <div class="h-4 bg-gray-100 rounded w-80"></div>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <!-- Evaluation Criteria skeleton -->
+                  <div class="mb-6">
+                    <div class="flex items-center mb-4">
+                      <div class="w-6 h-6 bg-gray-200 rounded mr-2"></div>
+                      <div class="h-6 bg-gray-200 rounded w-64"></div>
+                    </div>
+                    <div class="pl-8 space-y-2">
+                      <div *ngFor="let i of [1,2,3]" class="flex items-center">
+                        <div class="w-4 h-4 bg-gray-200 rounded mr-2"></div>
+                        <div class="h-4 bg-gray-100 rounded w-72"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </ng-container>
+
+              <!-- Loaded Content -->
+              <ng-container *ngIf="!isLoadingProgramDetails">
+                <!-- Eligibility Criteria -->
+                <div class="mb-6">
+                  <div class="flex items-center mb-4">
+                    <mat-icon class="text-blue-600 mr-2">verified</mat-icon>
+                    <h3 class="text-lg font-medium">{{ 'ProgramDetails.criteria.eligibility-criteria' | transloco }}</h3>
+                  </div>
+                  <div class="pl-8">
+                    <ng-container *ngIf="programDetails?.program?.eligibilityCriteria && programDetails?.program?.eligibilityCriteria.length > 0; else noEligibilityCriteria">
+                      <div *ngFor="let criteria of programDetails?.program?.eligibilityCriteria" class="flex items-center mb-2">
+                        <mat-icon class="text-blue-600 text-sm mr-2">check</mat-icon>
+                        <span class="text-gray-700 text-sm">{{ criteria.name }}</span>
+                      </div>
+                    </ng-container>
+                    <ng-template #noEligibilityCriteria>
+                      <div class="text-sm text-gray-500 italic">{{ 'ProgramDetails.criteria.no-eligibility-criteria-available' | transloco }}</div>
+                    </ng-template>
+                  </div>
                 </div>
                 
-                <!-- Steps -->
-                <div>
-                  <!-- Step 1 -->
-                  <div class="step-container">
-                    <div class="step-header">
-                      <div class="step-dot"></div>
-                      <div class="step-title">STEP 1 : APPLICATION</div>
-                      <div class="step-status no-start">No Start</div>
-                    </div>
-                    <div class="step-content">
-                      For this sub-phase, you must complete a form to apply for the program. You will be approved for this step if you meet the program's criteria.
-                    </div>
-                    <div class="step-action">
-                      <button class="apply-btn" (click)="applyNow()">Apply Now</button>
-                    </div>
+                <!-- Evaluation Criteria -->
+                <div class="mb-6">
+                  <div class="flex items-center mb-4">
+                    <mat-icon class="text-blue-600 mr-2">stars</mat-icon>
+                    <h3 class="text-lg font-medium">{{ 'ProgramDetails.criteria.evaluation-criteria' | transloco }}</h3>
                   </div>
-                  
-                  <!-- Step 2 -->
-                  <div class="step-container">
-                    <div class="step-header">
-                      <div class="step-dot"></div>
-                      <div class="step-title">STEP 2 : PRESELECTION</div>
-                      <div class="step-status locked">Locked</div>
-                    </div>
-                    <div class="step-content">
-                      
-                    </div>
-                  </div>
-                  
-                  <!-- Step 3 -->
-                  <div class="step-container">
-                    <div class="step-header">
-                      <div class="step-dot"></div>
-                      <div class="step-title">STEP 2 : SELECTION</div>
-                      <div class="step-status locked">Locked</div>
-                    </div>
-                    <div class="step-content">
-                      for this sub-phase, you will need to enter your requirements into the application and appear before a physical panel. the panel will decide whether or not you pass this step and will provide the information in the application.
-                    </div>
+                  <div class="pl-8">
+                    <ng-container *ngIf="programDetails?.program?.evaluationCriteria && programDetails?.program?.evaluationCriteria.length > 0; else noEvaluationCriteria">
+                      <div *ngFor="let criteria of programDetails?.program?.evaluationCriteria" class="flex items-center mb-2">
+                        <mat-icon class="text-blue-600 text-sm mr-2">check</mat-icon>
+                        <span class="text-gray-700 text-sm">{{ criteria.description }}</span>
+                      </div>
+                    </ng-container>
+                    <ng-template #noEvaluationCriteria>
+                      <div class="text-sm text-gray-500 italic">{{ 'ProgramDetails.criteria.no-evaluation-criteria-available' | transloco }}</div>
+                    </ng-template>
                   </div>
                 </div>
-              </div>
+              </ng-container>
             </div>
           </mat-tab>
           
-          <mat-tab label="Criteria">
-            <div class="p-6">
-              <!-- Eligibility Criteria -->
-              <div class="mb-6">
-                <div class="flex items-center mb-4">
-                  <mat-icon class="text-blue-600 mr-2">verified</mat-icon>
-                  <h3 class="text-lg font-medium">Eligibility Criteria (Application phase)</h3>
-                </div>
-                <div class="pl-8">
-                  <div *ngFor="let criteria of programDetails.program.eligibilityCriteria" class="flex items-center mb-2">
-                    <mat-icon class="text-blue-600 text-sm mr-2">check</mat-icon>
-                    <span class="text-gray-700 text-sm">{{ criteria.name }}</span>
-                  </div>
-                </div>
-              </div>
-              
-              <!-- Evaluation Criteria -->
-              <div class="mb-6">
-                <div class="flex items-center mb-4">
-                  <mat-icon class="text-blue-600 mr-2">stars</mat-icon>
-                  <h3 class="text-lg font-medium">Evaluation Criteria (Selection phase)</h3>
-                </div>
-                <div class="pl-8">
-                  <div *ngFor="let criteria of programDetails.program.evaluationCriteria" class="flex items-center mb-2">
-                    <mat-icon class="text-blue-600 text-sm mr-2">check</mat-icon>
-                    <span class="text-gray-700 text-sm">{{ criteria.description }}</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </mat-tab>
-          
-          <mat-tab label="Participants">
+          <mat-tab [label]="'ProgramDetails.tabs.participants' | transloco">
             <div class="p-6 participants-section">
               
 
               <!-- Phases navigation section -->
-              <div class="phases-navigation-section mb-6" style="background: #EEF3FB; border-radius: 10px; padding: 16px;">
-                <h3 class="text-sm font-medium text-gray-700 mb-4">Phases Navigation</h3>
+              <div class="phases-navigation-section mb-6" style="background: #EEF3FB; border-radius: 10px;" class="p-3 sm:p-4">
+                <h3 class="text-xs sm:text-sm font-medium text-gray-700 mb-4">{{ 'ProgramDetails.participants.phases-navigation' | transloco }}</h3>
                 
                 <!-- Phase buttons -->
-                <div class="flex space-x-3 mb-4">
+                <div class="flex flex-wrap gap-2 sm:gap-3 mb-4">
                   <button 
                     *ngFor="let phase of phases; let i = index"
                     (click)="selectPhase(i)"
                     [style.background]="selectedPhaseIndex === i ? '#3B82F6' : '#E5E7EB'"
                     [style.color]="selectedPhaseIndex === i ? 'white' : '#6B7280'"
-                    style="padding: 8px 16px; border-radius: 10px; border: none; font-size: 12px; font-weight: 500; cursor: pointer;">
-                    Phase {{ i + 1 }} : {{ phase.name }}
+                    class="px-2 sm:px-4 py-2 rounded-lg border-none text-xs sm:text-sm font-medium cursor-pointer">
+                    <span class="hidden sm:inline">{{ 'ProgramDetails.participants.phase' | transloco }} {{ i + 1 }} : </span>{{ phase.name }}
                   </button>
                 </div>
 
                 <!-- Step buttons -->
-                <div class="flex space-x-3" *ngIf="getSelectedPhase()?.steps">
+                <div class="flex flex-wrap gap-2 sm:gap-3" *ngIf="getSelectedPhase()?.steps">
                   <button 
                     *ngFor="let step of getSelectedPhase()?.steps; let j = index"
                     (click)="selectStep(j)"
                     [style.background]="selectedStepIndex === j ? 'transparent' : 'transparent'"
                     [style.color]="selectedStepIndex === j ? '#3B82F6' : '#9CA3AF'"
                     [style.border]="selectedStepIndex === j ? '1px solid #3B82F6' : '1px solid #D1D5DB'"
-                    style="padding: 6px 12px; border-radius: 10px; font-size: 11px; font-weight: 500; cursor: pointer;">
-                    Step {{ j + 1 }} : {{ step.name }}
+                    class="px-2 sm:px-3 py-1 sm:py-2 rounded-lg text-xs sm:text-sm font-medium cursor-pointer">
+                    <span class="hidden sm:inline">{{ 'ProgramDetails.participants.step' | transloco }} {{ j + 1 }} : </span>{{ step.name }}
                   </button>
                 </div>
               </div>
@@ -277,47 +635,47 @@
                 </h2>
 
                 <!-- Statistics cards -->
-                <div class="grid grid-cols-4 gap-4 mb-6">
-                  <div style="background: #FFFFFF; border-radius: 10px; box-shadow: 0px 4px 10px 0px #00000040; padding: 24px;">
-                    <div class="text-sm text-gray-600 mb-2">
-                      {{ isPreselectionStep() ? 'Preselected Candidates' : 'Applications Received' }}
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
+                  <div style="background: #FFFFFF; border-radius: 10px; box-shadow: 0px 4px 10px 0px #00000040;" class="p-4 sm:p-6">
+                    <div class="text-xs sm:text-sm text-gray-600 mb-2">
+                      {{ isPreselectionStep() ? ('ProgramDetails.participants.preselected-candidates' | transloco) : ('ProgramDetails.participants.applications-received' | transloco) }}
                     </div>
-                    <div class="text-3xl font-bold text-gray-900">{{ getEligibleParticipantsCount() }} </div>
+                    <div class="text-2xl sm:text-3xl font-bold text-gray-900">{{ getEligibleParticipantsCount() }} </div>
                   </div>
-                  <div style="background: #FFFFFF; border-radius: 10px; box-shadow: 0px 4px 10px 0px #00000040; padding: 24px;">
-                    <div class="text-sm text-gray-600 mb-2">
-                      {{ isPreselectionStep() ? 'Max Score' : '100% Eligible' }}
+                  <div style="background: #FFFFFF; border-radius: 10px; box-shadow: 0px 4px 10px 0px #00000040;" class="p-4 sm:p-6">
+                    <div class="text-xs sm:text-sm text-gray-600 mb-2">
+                      {{ isPreselectionStep() ? ('ProgramDetails.participants.max-score' | transloco) : ('ProgramDetails.participants.hundred-percent-eligible' | transloco) }}
                     </div>
-                    <div class="text-3xl font-bold text-gray-900">
+                    <div class="text-2xl sm:text-3xl font-bold text-gray-900">
                       {{ isPreselectionStep() ? '2890' : getPerfectEligibleCount() }}
                     </div>
                   </div>
-                  <div style="background: #FFFFFF; border-radius: 10px; box-shadow: 0px 4px 10px 0px #00000040; padding: 24px;">
-                    <div class="text-sm text-gray-600 mb-2">
-                      {{ isPreselectionStep() ? 'Average Score' : 'Eligibility Rate' }}
+                  <div style="background: #FFFFFF; border-radius: 10px; box-shadow: 0px 4px 10px 0px #00000040;" class="p-4 sm:p-6">
+                    <div class="text-xs sm:text-sm text-gray-600 mb-2">
+                      {{ isPreselectionStep() ? ('ProgramDetails.participants.average-score' | transloco) : ('ProgramDetails.participants.eligibility-rate' | transloco) }}
                     </div>
-                    <div class="text-3xl font-bold text-gray-900">
+                    <div class="text-2xl sm:text-3xl font-bold text-gray-900">
                       {{ isPreselectionStep() ? '1900' : getAverageEligibilityRate() + ' %' }}
                     </div>
                   </div>
-                  <div style="background: #FFFFFF; border-radius: 10px; box-shadow: 0px 4px 10px 0px #00000040; padding: 24px;">
-                    <div class="text-sm text-gray-600 mb-2">
-                      {{ isPreselectionStep() ? 'Remaining Day' : 'Objective Selection' }}
+                  <div style="background: #FFFFFF; border-radius: 10px; box-shadow: 0px 4px 10px 0px #00000040;" class="p-4 sm:p-6">
+                    <div class="text-xs sm:text-sm text-gray-600 mb-2">
+                      {{ isPreselectionStep() ? ('ProgramDetails.participants.remaining-day' | transloco) : ('ProgramDetails.participants.objective-selection' | transloco) }}
                     </div>
-                    <div class="text-3xl font-bold text-gray-900">
+                    <div class="text-2xl sm:text-3xl font-bold text-gray-900">
                       {{ isPreselectionStep() ? '23' : programDetails.program.numberOfParticipants }}
                     </div>
                   </div>
                 </div>
 
                 <!-- Eligibility threshold with action buttons -->
-                <div class="flex items-center justify-between mb-6" style="background: #F1F6FE; border-radius: 10px; padding: 12px 24px; height: 50px;">
+                <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between mb-6 space-y-4 lg:space-y-0" style="background: #F1F6FE; border-radius: 10px;" class="p-3 sm:p-4 lg:p-6">
                   <!-- Eligibility threshold section - only show for Step 1 -->
-                  <div class="flex items-center space-x-4" *ngIf="!isPreselectionStep()">
-                    <span class="text-sm font-medium text-gray-700">Eligibility threshold :</span>
+                  <div class="flex flex-col sm:flex-row sm:items-center space-y-2 sm:space-y-0 sm:space-x-4" *ngIf="!isPreselectionStep()">
+                    <span class="text-xs sm:text-sm font-medium text-gray-700 text-center sm:text-left">{{ 'ProgramDetails.participants.eligibility-threshold' | transloco }} :</span>
                     <!-- Dynamic slider -->
-                    <div class="flex items-center space-x-2">
-                      <div class="w-32 h-2 bg-gray-300 rounded-full relative">
+                    <div class="flex flex-col sm:flex-row sm:items-center space-y-2 sm:space-y-0 sm:space-x-2">
+                      <div class="w-full sm:w-32 h-2 bg-gray-300 rounded-full relative">
                         <!-- Progress bar -->
                         <div class="h-2 bg-blue-500 rounded-full transition-all duration-300" 
                              [style.width.%]="eligibilityThreshold"></div>
@@ -329,66 +687,67 @@
                                (input)="onEligibilityThresholdChange(eligibilityThreshold)"
                                class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
                       </div>
-                      <span class="text-blue-600 font-semibold">{{ eligibilityThreshold }} %</span>
+                      <span class="text-blue-600 font-semibold text-sm text-center">{{ eligibilityThreshold }} %</span>
                     </div>
-                    <span class="text-gray-500 text-sm">( {{ getEligibleParticipantsCount() }} Candidats )</span>
+                    <span class="text-gray-500 text-xs sm:text-sm text-center sm:text-left">( {{ getEligibleParticipantsCount() }} {{ 'ProgramDetails.participants.candidates' | transloco }} )</span>
                   </div>
 
                   <!-- Preselection info - show for Step 2 -->
-                  <div class="flex items-center space-x-4" *ngIf="isPreselectionStep()">
-                    <span class="text-sm font-medium text-gray-700">Preselected Candidates:</span>
-                    <span class="text-blue-600 font-semibold">{{ getTotalParticipantsCount() }} candidates</span>
-                    <span class="text-gray-500 text-sm">from the application phase</span>
+                  <div class="flex flex-col sm:flex-row sm:items-center space-y-2 sm:space-y-0 sm:space-x-4 text-center sm:text-left" *ngIf="isPreselectionStep()">
+                    <span class="text-xs sm:text-sm font-medium text-gray-700">{{ 'ProgramDetails.participants.preselected-candidates' | transloco }}:</span>
+                    <span class="text-blue-600 font-semibold text-sm">{{ getTotalParticipantsCount() }} {{ 'ProgramDetails.participants.candidates' | transloco }}</span>
+                    <span class="text-gray-500 text-xs sm:text-sm">{{ 'ProgramDetails.participants.from-application-phase' | transloco }}</span>
                   </div>
 
                   <!-- Action buttons -->
-                  <div class="flex items-center space-x-3">
+                  <div class="flex flex-col sm:flex-row items-center space-y-2 sm:space-y-0 sm:space-x-3">
                     <!-- Step 1 buttons -->
                     <ng-container *ngIf="!isPreselectionStep()">
                       <button (click)="navigateToConfirmDistribution()" 
-                              class="px-4 py-2 bg-green-500 text-white rounded-md text-sm font-medium hover:bg-green-600">
-                        Distribute result
+                              class="w-full sm:w-auto px-3 sm:px-4 py-2 bg-green-500 text-white rounded-md text-xs sm:text-sm font-medium hover:bg-green-600">
+                        {{ 'ProgramDetails.participants.distribute-result' | transloco }}
                       </button>
-                      <button class="px-4 py-2 border border-gray-300 text-gray-700 rounded-md text-sm font-medium hover:bg-gray-50">
-                        Export list
+                      <button class="w-full sm:w-auto px-3 sm:px-4 py-2 border border-gray-300 text-gray-700 rounded-md text-xs sm:text-sm font-medium hover:bg-gray-50">
+                        {{ 'ProgramDetails.participants.export-list' | transloco }}
                       </button>
                     </ng-container>
                     
                     <!-- Step 2 buttons -->
                     <ng-container *ngIf="isPreselectionStep()">
-                    <button class="px-4 py-2 bg-green-500 text-white rounded-md text-sm font-medium hover:bg-green-600">
-                      Distribute result
+                    <button class="w-full sm:w-auto px-3 sm:px-4 py-2 bg-green-500 text-white rounded-md text-xs sm:text-sm font-medium hover:bg-green-600">
+                      {{ 'ProgramDetails.participants.distribute-result' | transloco }}
                     </button>
-                    <button class="px-4 py-2 border border-gray-300 text-gray-700 rounded-md text-sm font-medium hover:bg-gray-50">
-                      Export list
+                    <button class="w-full sm:w-auto px-3 sm:px-4 py-2 border border-gray-300 text-gray-700 rounded-md text-xs sm:text-sm font-medium hover:bg-gray-50">
+                      {{ 'ProgramDetails.participants.export-list' | transloco }}
                     </button>
                     </ng-container>
                   </div>
                 </div>
 
                 <!-- Search and filter controls with table header -->
-                <div style="background: #F3F2F6; border-radius: 10px; padding: 16px; margin-bottom: 16px;">
+                <div style="background: #F3F2F6; border-radius: 10px;" class="p-3 sm:p-4 mb-4">
                   <!-- Search and filter row -->
-                  <div class="flex justify-between items-center mb-4">
-                    <div class="flex items-center space-x-4">
-                      <div class="relative w-64">
-                        <input type="text" placeholder="Search Programs" class="pl-10 pr-4 py-2 border border-gray-300 rounded-md w-full bg-white" 
+                  <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-4 space-y-3 sm:space-y-0">
+                    <div class="flex flex-col sm:flex-row sm:items-center space-y-3 sm:space-y-0 sm:space-x-4 w-full sm:w-auto">
+                      <div class="relative w-full sm:w-64">
+                        <input type="text" [placeholder]="'ProgramDetails.participants.search-programs' | transloco" 
+                               class="pl-8 sm:pl-10 pr-4 py-2 border border-gray-300 rounded-md w-full bg-white text-xs sm:text-sm" 
                               [(ngModel)]="searchTerm" (input)="filterParticipants()">
-                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400" viewBox="0 0 20 20" fill="currentColor">
+                        <div class="absolute inset-y-0 left-0 pl-2 sm:pl-3 flex items-center pointer-events-none">
+                          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 sm:h-5 sm:w-5 text-gray-400" viewBox="0 0 20 20" fill="currentColor">
                             <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" />
                           </svg>
                         </div>
                       </div>
                       
-                      <select class="py-2 px-3 border border-gray-300 rounded-md w-40 text-sm bg-white" 
+                      <select class="py-2 px-3 border border-gray-300 rounded-md w-full sm:w-40 text-xs sm:text-sm bg-white" 
                               [(ngModel)]="statusFilter" 
                               (change)="filterParticipants()">
-                        <option value="">Status</option>
-                        <option value="approved">Approved</option>
-                        <option value="pending">Pending</option>
-                        <option value="rejected">Rejected</option>
-                        <option value="in-review">In Review</option>
+                        <option value="">{{ 'ProgramDetails.participants.status' | transloco }}</option>
+                        <option value="approved">{{ 'ProgramDetails.status.approved' | transloco }}</option>
+                        <option value="pending">{{ 'ProgramDetails.status.pending' | transloco }}</option>
+                        <option value="rejected">{{ 'ProgramDetails.status.rejected' | transloco }}</option>
+                        <option value="in-review">{{ 'ProgramDetails.status.in-review' | transloco }}</option>
                       </select>
                     </div>
                   </div>
@@ -397,106 +756,174 @@
                   <div class="w-full h-px mb-4" style="background: #E5E7EB;"></div>
 
                   <!-- Table header -->
-                  <div class="grid grid-cols-7 gap-4 py-3 px-4">
-                    <div class="text-xs font-semibold text-gray-600 uppercase tracking-wider">NAME</div>
-                    <div class="text-xs font-semibold text-gray-600 uppercase tracking-wider">COMPANY</div>
+                  <div class="hidden sm:grid grid-cols-7 gap-2 sm:gap-4 py-3 px-2 sm:px-4">
+                    <div class="text-xs font-semibold text-gray-600 uppercase tracking-wider">{{ 'ProgramDetails.participants.name' | transloco }}</div>
+                    <div class="text-xs font-semibold text-gray-600 uppercase tracking-wider">{{ 'ProgramDetails.participants.company' | transloco }}</div>
                     <div class="text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                      {{ isPreselectionStep() ? 'PROJECT' : 'SECTOR' }}
+                      {{ isPreselectionStep() ? ('ProgramDetails.participants.project' | transloco) : ('ProgramDetails.participants.sector' | transloco) }}
                     </div>
-                    <div class="text-xs font-semibold text-gray-600 uppercase tracking-wider">PROJECT</div>
+                    <div class="text-xs font-semibold text-gray-600 uppercase tracking-wider">{{ 'ProgramDetails.participants.project' | transloco }}</div>
                     <div class="text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                      {{ isPreselectionStep() ? 'INDEX SCORE' : 'ELIGIBILITY' }}
+                      {{ isPreselectionStep() ? ('ProgramDetails.participants.index-score' | transloco) : ('ProgramDetails.participants.eligibility' | transloco) }}
                     </div>
                     <div class="text-xs font-semibold text-gray-600 uppercase tracking-wider">
-                      {{ isPreselectionStep() ? 'ASSESSMENT DATE' : 'STATUS' }}
+                      {{ isPreselectionStep() ? ('ProgramDetails.participants.assessment-date' | transloco) : ('ProgramDetails.participants.status' | transloco) }}
                     </div>
-                    <div class="text-xs font-semibold text-gray-600 uppercase tracking-wider">ACTION</div>
+                    <div class="text-xs font-semibold text-gray-600 uppercase tracking-wider">{{ 'ProgramDetails.participants.action' | transloco }}</div>
                   </div>
                 </div>
 
                 <!-- Participants list -->
                 <div class="participants-table-body bg-white rounded-b-lg border border-t-0">
                   <!-- Static participant data for now -->
-                  <div class="participant-row grid grid-cols-7 gap-4 py-4 px-4 border-b border-gray-100 hover:bg-gray-50" 
+                  <div class="participant-row border-b border-gray-100 hover:bg-gray-50" 
                        *ngFor="let participant of displayedParticipants">
                     
-                    <!-- Name -->
-                    <div class="flex items-center">
-                      <div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white text-sm font-medium mr-3">
-                        {{ (participant.promoterName || participant.email || 'N/A').charAt(0).toUpperCase() }}
+                    <!-- Desktop view -->
+                    <div class="hidden sm:grid grid-cols-7 gap-2 sm:gap-4 py-4 px-2 sm:px-4">
+                      <!-- Name -->
+                      <div class="flex items-center">
+                        <div class="w-6 h-6 sm:w-8 sm:h-8 bg-blue-500 rounded-full flex items-center justify-center text-white text-xs sm:text-sm font-medium mr-2 sm:mr-3">
+                          {{ (participant.promoterName || participant.email || 'N/A').charAt(0).toUpperCase() }}
+                        </div>
+                        <span class="text-xs sm:text-sm font-medium text-gray-900 truncate">{{ participant.promoterName || participant.email || 'N/A' }}</span>
                       </div>
-                      <span class="text-sm font-medium text-gray-900">{{ participant.promoterName || participant.email || 'N/A' }}</span>
-                    </div>
 
-                    <!-- Company -->
-                    <div class="text-sm text-gray-700">{{ participant.companyName || participant.project?.usager?.function || 'N/A' }}</div>
+                      <!-- Company -->
+                      <div class="text-xs sm:text-sm text-gray-700 truncate">{{ participant.companyName || participant.project?.usager?.function || 'N/A' }}</div>
 
-                    <!-- Sector / Project (Step 2) -->
-                    <div class="text-sm text-gray-700">
-                      {{ isPreselectionStep() ? (participant.project?.title || 'No project') : 'Technology' }}
-                    </div>
+                      <!-- Sector / Project (Step 2) -->
+                      <div class="text-xs sm:text-sm text-gray-700 truncate">
+                        {{ isPreselectionStep() ? (participant.project?.title || 'No project') : 'Technology' }}
+                      </div>
 
-                    <!-- Project -->
-                    <div class="text-sm text-gray-700">{{ participant.project?.title || 'no project' }}</div>
+                      <!-- Project -->
+                      <div class="text-xs sm:text-sm text-gray-700 truncate">{{ participant.project?.title || ('ProgramDetails.participants.no-project' | transloco) }}</div>
 
-                    <!-- Eligibility / Index Score -->
-                    <div class="flex items-center">
-                      <span class="text-sm font-medium" 
-                            [style.color]="getEligibilityColor(participant.eligibilityPercentage)">
-                        {{ isPreselectionStep() ? 'N/A' : participant.eligibilityPercentage + ' %' }}
-                      </span>
-                    </div>
-
-                    <!-- Status / Assessment Date -->
-                    <div>
-                      <ng-container *ngIf="!isPreselectionStep()">
-                      <span class="px-2 py-1 rounded-full text-xs font-medium"
-                            [ngClass]="{
-                              'bg-green-100 text-green-700': participant.status === 'approved',
-                              'bg-yellow-100 text-yellow-700': participant.status === 'pending',
-                              'bg-red-100 text-red-700': participant.status === 'rejected',
-                              'bg-blue-100 text-blue-700': participant.status === 'in-review'
-                            }">
-                        {{ participant.status | titlecase }}
-                      </span>
-                      </ng-container>
-                      <ng-container *ngIf="isPreselectionStep()">
-                        <span class="text-sm text-gray-700">
-                          {{ formatDate(participant.createdAt) }}
+                      <!-- Eligibility / Index Score -->
+                      <div class="flex items-center">
+                        <span class="text-xs sm:text-sm font-medium" 
+                              [style.color]="getEligibilityColor(participant.eligibilityPercentage)">
+                          {{ isPreselectionStep() ? 'N/A' : participant.eligibilityPercentage + ' %' }}
                         </span>
-                      </ng-container>
+                      </div>
+
+                      <!-- Status / Assessment Date -->
+                      <div>
+                        <ng-container *ngIf="!isPreselectionStep()">
+                        <span class="px-2 py-1 rounded-full text-xs font-medium"
+                              [ngClass]="{
+                                'bg-green-100 text-green-700': participant.status === 'approved',
+                                'bg-yellow-100 text-yellow-700': participant.status === 'pending',
+                                'bg-red-100 text-red-700': participant.status === 'rejected',
+                                'bg-blue-100 text-blue-700': participant.status === 'in-review'
+                              }">
+                          {{ participant.status | titlecase }}
+                        </span>
+                        </ng-container>
+                        <ng-container *ngIf="isPreselectionStep()">
+                          <span class="text-xs sm:text-sm text-gray-700">
+                            {{ formatDate(participant.createdAt) }}
+                          </span>
+                        </ng-container>
+                      </div>
+
+                      <!-- Action -->
+                      <div class="flex items-center justify-center">
+                        <button class="w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center text-green-500 hover:text-green-600 rounded-full hover:bg-green-50" 
+                                [matTooltip]="'ProgramDetails.participants.view-details' | transloco">
+                          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 sm:h-5 sm:w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                          </svg>
+                        </button>
+                      </div>
                     </div>
 
-                    <!-- Action -->
-                    <div class="flex items-center justify-center">
-                      <button class="w-8 h-8 flex items-center justify-center text-green-500 hover:text-green-600 rounded-full hover:bg-green-50" 
-                              matTooltip="Voir les détails">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                        </svg>
-                      </button>
+                    <!-- Mobile view -->
+                    <div class="sm:hidden p-4 space-y-3">
+                      <!-- Header with name and action -->
+                      <div class="flex items-center justify-between">
+                        <div class="flex items-center">
+                          <div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white text-sm font-medium mr-3">
+                            {{ (participant.promoterName || participant.email || 'N/A').charAt(0).toUpperCase() }}
+                          </div>
+                          <div>
+                            <div class="text-sm font-medium text-gray-900">{{ participant.promoterName || participant.email || 'N/A' }}</div>
+                            <div class="text-xs text-gray-500">{{ participant.companyName || participant.project?.usager?.function || 'N/A' }}</div>
+                          </div>
+                        </div>
+                        <button class="w-8 h-8 flex items-center justify-center text-green-500 hover:text-green-600 rounded-full hover:bg-green-50">
+                          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                          </svg>
+                        </button>
+                      </div>
+
+                      <!-- Project info -->
+                      <div class="bg-gray-50 rounded-lg p-3">
+                        <div class="text-xs text-gray-600 mb-1">{{ 'ProgramDetails.participants.project' | transloco }}</div>
+                        <div class="text-sm text-gray-900">{{ participant.project?.title || ('ProgramDetails.participants.no-project' | transloco) }}</div>
+                      </div>
+
+                      <!-- Status and eligibility -->
+                      <div class="flex justify-between items-center">
+                        <div>
+                          <div class="text-xs text-gray-600 mb-1">
+                            {{ isPreselectionStep() ? ('ProgramDetails.participants.index-score' | transloco) : ('ProgramDetails.participants.eligibility' | transloco) }}
+                          </div>
+                          <span class="text-sm font-medium" 
+                                [style.color]="getEligibilityColor(participant.eligibilityPercentage)">
+                            {{ isPreselectionStep() ? 'N/A' : participant.eligibilityPercentage + ' %' }}
+                          </span>
+                        </div>
+                        <div class="text-right">
+                          <div class="text-xs text-gray-600 mb-1">
+                            {{ isPreselectionStep() ? ('ProgramDetails.participants.assessment-date' | transloco) : ('ProgramDetails.participants.status' | transloco) }}
+                          </div>
+                          <ng-container *ngIf="!isPreselectionStep()">
+                            <span class="px-2 py-1 rounded-full text-xs font-medium"
+                                  [ngClass]="{
+                                    'bg-green-100 text-green-700': participant.status === 'approved',
+                                    'bg-yellow-100 text-yellow-700': participant.status === 'pending',
+                                    'bg-red-100 text-red-700': participant.status === 'rejected',
+                                    'bg-blue-100 text-blue-700': participant.status === 'in-review'
+                                  }">
+                              {{ participant.status | titlecase }}
+                            </span>
+                          </ng-container>
+                          <ng-container *ngIf="isPreselectionStep()">
+                            <span class="text-sm text-gray-700">
+                              {{ formatDate(participant.createdAt) }}
+                            </span>
+                          </ng-container>
+                        </div>
+                      </div>
                     </div>
                   </div>
 
                   <!-- Empty state if no participants -->
                   <div *ngIf="!displayedParticipants || displayedParticipants.length === 0" 
                        class="text-center py-12">
-                    <div class="text-gray-500 text-sm">No participants found</div>
+                    <img src="assets/images/illustration/empty-state-illustration 1.svg" 
+                         alt="No participants" 
+                         class="mx-auto mb-4 w-24 h-24 object-contain">
+                    <div class="text-gray-500 text-sm">{{ 'ProgramDetails.participants.no-participants-found' | transloco }}</div>
                   </div>
                 </div>
 
                 <!-- Pagination -->
                 <div class="flex items-center justify-between mt-6" *ngIf="displayedParticipants && displayedParticipants.length > 0">
                   <div class="text-sm text-gray-500">
-                    Showing {{ displayedParticipants.length }} of {{ getTotalParticipantsCount() }} results
+                    {{ 'ProgramDetails.participants.showing' | transloco }} {{ displayedParticipants.length }} {{ 'ProgramDetails.participants.of' | transloco }} {{ getTotalParticipantsCount() }} {{ 'ProgramDetails.participants.results' | transloco }}
                   </div>
                   <div class="flex items-center space-x-2" *ngIf="getCurrentPaginationData()">
                     <button class="px-3 py-1 text-sm border rounded hover:bg-gray-50" 
-                            [disabled]="!getCurrentPaginationData().hasPrevPage">Previous</button>
+                            [disabled]="!getCurrentPaginationData().hasPrevPage">{{ 'ProgramDetails.participants.previous' | transloco }}</button>
                     <button class="px-3 py-1 text-sm bg-blue-500 text-white rounded">{{ getCurrentPaginationData().currentPage || 1 }}</button>
                     <button class="px-3 py-1 text-sm border rounded hover:bg-gray-50" 
-                            [disabled]="!getCurrentPaginationData().hasNextPage">Next</button>
+                            [disabled]="!getCurrentPaginationData().hasNextPage">{{ 'ProgramDetails.participants.next' | transloco }}</button>
                   </div>
                 </div>
               </div>
@@ -505,7 +932,7 @@
               <!-- Loading state -->
               <div *ngIf="isLoadingParticipants || isLoadingPreselected" class="text-center py-8">
                 <div class="text-gray-500">
-                  {{ isLoadingPreselected ? 'Loading preselected participants...' : 'Loading participants...' }}
+                  {{ isLoadingPreselected ? ('Loading.loading-preselected' | transloco) : ('Loading.loading-participants' | transloco) }}
                 </div>
               </div>
 
@@ -516,25 +943,29 @@
             </div>
           </mat-tab>
           
-          <mat-tab label="Statistics">
-            <div class="p-6">
+          <mat-tab [label]="'ProgramDetails.tabs.statistics' | transloco">
+            <div class="p-3 sm:p-6">
               <!-- Statistics cards -->
-              <div class="grid grid-cols-4 gap-4 mb-6">
-                <div class="bg-blue-50 rounded-md p-4 rounded-lg shadow-[0px_4px_10px_0px_rgba(0,0,0,0.25)] p-6 border border-gray-200">
-                  <div class="text-sm text-gray-600 mb-2">Applications Received</div>
-                  <div class="text-2xl font-bold">{{ statisticsData.applicationsReceived }}</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
+                <!-- Applications received -->
+                <div class="bg-blue-50 rounded-lg shadow-[0px_4px_10px_0px_rgba(0,0,0,0.25)] p-4 sm:p-6 border border-gray-200">
+                  <div class="text-xs sm:text-sm text-gray-600 mb-2">{{ 'ProgramDetails.statistics.applications-received' | transloco }}</div>
+                  <div class="text-xl sm:text-2xl font-bold">{{ statisticsData.applicationsReceived }}</div>
                 </div>
-                <div class="bg-blue-50 rounded-md p-4 rounded-lg shadow-[0px_4px_10px_0px_rgba(0,0,0,0.25)] p-6 border border-gray-200">
-                  <div class="text-sm text-gray-600 mb-2">Approved Applications</div>
-                  <div class="text-2xl font-bold">{{ statisticsData.approvedApplications }}</div>
+                <!-- Approved applications -->
+                <div class="bg-blue-50 rounded-lg shadow-[0px_4px_10px_0px_rgba(0,0,0,0.25)] p-4 sm:p-6 border border-gray-200">
+                  <div class="text-xs sm:text-sm text-gray-600 mb-2">{{ 'ProgramDetails.statistics.approved-applications' | transloco }}</div>
+                  <div class="text-xl sm:text-2xl font-bold">{{ statisticsData.approvedApplications }}</div>
                 </div>
-                <div class="bg-blue-50 rounded-md p-4 rounded-lg shadow-[0px_4px_10px_0px_rgba(0,0,0,0.25)] p-6 border border-gray-200">
-                  <div class="text-sm text-gray-600 mb-2">Participant Sought</div>
-                  <div class="text-2xl font-bold">{{ programDetails.program.numberOfParticipants }}</div>
+                <!-- Participants sought -->
+                <div class="bg-blue-50 rounded-lg shadow-[0px_4px_10px_0px_rgba(0,0,0,0.25)] p-4 sm:p-6 border border-gray-200">
+                  <div class="text-xs sm:text-sm text-gray-600 mb-2">{{ 'ProgramDetails.statistics.participant-sought' | transloco }}</div>
+                  <div class="text-xl sm:text-2xl font-bold">{{ programDetails.program.numberOfParticipants }}</div>
                 </div>
-                <div class="bg-blue-50 rounded-md p-4 rounded-lg shadow-[0px_4px_10px_0px_rgba(0,0,0,0.25)] p-6 border border-gray-200">
-                  <div class="text-sm text-gray-600 mb-2">Allocated Resources</div>
-                  <div class="text-2xl font-bold">{{ statisticsData.applicationsReceived }}</div>
+                <!-- Allocated resources -->
+                <div class="bg-blue-50 rounded-lg shadow-[0px_4px_10px_0px_rgba(0,0,0,0.25)] p-4 sm:p-6 border border-gray-200">
+                  <div class="text-xs sm:text-sm text-gray-600 mb-2">{{ 'ProgramDetails.statistics.allocated-resources' | transloco }}</div>
+                  <div class="text-xl sm:text-2xl font-bold">{{ statisticsData.applicationsReceived }}</div>
                 </div>
               </div>
               
@@ -542,25 +973,25 @@
               <div class="mb-6">
                 <div class="flex items-center mb-4">
                   <mat-icon class="text-blue-600 mr-2">pie_chart</mat-icon>
-                  <h3 class="text-lg font-medium">Distribution of participants</h3>
+                  <h3 class="text-base sm:text-lg font-medium">{{ 'ProgramDetails.statistics.distribution-participants' | transloco }}</h3>
                 </div>
                 
-                <div class="grid grid-cols-2 gap-6 ">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
                   <!-- Gender and Age distribution -->
-                  <div class="distribution-chart rounded-lg shadow-[0px_4px_10px_0px_rgba(0,0,0,0.25)] p-6 border border-gray-200">
-                    <div class="chart-title mb-4 text-sm font-medium">Distributions By Gender And Age</div>
+                  <div class="distribution-chart rounded-lg shadow-[0px_4px_10px_0px_rgba(0,0,0,0.25)] p-4 sm:p-6 border border-gray-200">
+                    <div class="chart-title mb-4 text-xs sm:text-sm font-medium">{{ 'ProgramDetails.statistics.distributions-gender-age' | transloco }}</div>
                     
                     <!-- Loading state -->
                     <div *ngIf="isLoadingDemographicStats" class="flex items-center justify-center p-8">
-                      <div class="text-sm text-gray-500">Loading demographic statistics...</div>
+                      <div class="text-sm text-gray-500">{{ 'Loading.loading-demographic-stats' | transloco }}</div>
                     </div>
                     
                     <!-- No data message -->
                     <div *ngIf="!isLoadingDemographicStats && !hasDemographicStats" class="flex items-center justify-center p-8">
                       <div class="text-center">
                         <mat-icon class="text-gray-400 text-4xl mb-2">people</mat-icon>
-                        <div class="text-sm text-gray-500">No demographic statistics found</div>
-                        <div class="text-xs text-gray-400 mt-1">Demographic data is not yet available</div>
+                        <div class="text-sm text-gray-500">{{ 'ProgramDetails.statistics.no-demographic-stats' | transloco }}</div>
+                        <div class="text-xs text-gray-400 mt-1">{{ 'ProgramDetails.statistics.demographic-data-not-available' | transloco }}</div>
                       </div>
                     </div>
                     
@@ -569,7 +1000,7 @@
                       <!-- Gender Distribution Bar -->
                       <div class="mb-6">
                         <div class="flex items-center mb-3">
-                          <span class="text-sm font-medium text-gray-700 mr-3">Gender</span>
+                          <span class="text-sm font-medium text-gray-700 mr-3">{{ 'ProgramDetails.statistics.gender' | transloco }}</span>
                         </div>
                         
                         <!-- Gender Progress Bar -->
@@ -579,7 +1010,7 @@
                             class="absolute top-0 left-0 h-full transition-all duration-500 ease-in-out flex items-center justify-center text-white text-sm font-medium"
                             style="background: #3B82F6; border-top-left-radius: 10px; border-bottom-left-radius: 10px;"
                             [style.width.%]="demographicStats.gender.male.percentage">
-                            <span *ngIf="demographicStats.gender.male.percentage > 10">Men ({{ demographicStats.gender.male.percentage }}%)</span>
+                            <span *ngIf="demographicStats.gender.male.percentage > 10">{{ 'ProgramDetails.statistics.men' | transloco }} ({{ demographicStats.gender.male.percentage }}%)</span>
                           </div>
                           
                           <!-- Female segment -->
@@ -588,7 +1019,7 @@
                             style="background: #F894D3; border-top-right-radius: 10px; border-bottom-right-radius: 10px;"
                             [style.left.%]="demographicStats.gender.male.percentage"
                             [style.width.%]="demographicStats.gender.female.percentage">
-                            <span *ngIf="demographicStats.gender.female.percentage > 10">Women ({{ demographicStats.gender.female.percentage }}%)</span>
+                            <span *ngIf="demographicStats.gender.female.percentage > 10">{{ 'ProgramDetails.statistics.women' | transloco }} ({{ demographicStats.gender.female.percentage }}%)</span>
                           </div>
                         </div>
                         
@@ -596,11 +1027,11 @@
                         <div class="flex items-center justify-center mt-3 space-x-6">
                           <div class="flex items-center">
                             <div class="w-4 h-4 rounded mr-2" style="background: #3B82F6;"></div>
-                            <span class="text-sm text-gray-700">Men ({{ demographicStats.gender.male.percentage }}%)</span>
+                            <span class="text-sm text-gray-700">{{ 'ProgramDetails.statistics.men' | transloco }} ({{ demographicStats.gender.male.percentage }}%)</span>
                           </div>
                           <div class="flex items-center">
                             <div class="w-4 h-4 rounded mr-2" style="background: #F894D3;"></div>
-                            <span class="text-sm text-gray-700">Women ({{ demographicStats.gender.female.percentage }}%)</span>
+                            <span class="text-sm text-gray-700">{{ 'ProgramDetails.statistics.women' | transloco }} ({{ demographicStats.gender.female.percentage }}%)</span>
                           </div>
                         </div>
                       </div>
@@ -608,7 +1039,7 @@
                       <!-- Age Distribution Bar -->
                       <div>
                         <div class="flex items-center mb-3">
-                          <span class="text-sm font-medium text-gray-700 mr-3">Age</span>
+                          <span class="text-sm font-medium text-gray-700 mr-3">{{ 'ProgramDetails.statistics.age' | transloco }}</span>
                         </div>
                         
                         <!-- Age Progress Bar -->
@@ -660,20 +1091,20 @@
                   </div>
                   
                   <!-- Activity sector distribution -->
-                  <div class="rounded-lg shadow-[0px_4px_10px_0px_rgba(0,0,0,0.25)] p-6 border border-gray-200">
-                    <div class="mb-2 text-sm font-medium">Distributions By Activity Sector</div>
+                  <div class="rounded-lg shadow-[0px_4px_10px_0px_rgba(0,0,0,0.25)] p-4 sm:p-6 border border-gray-200">
+                    <div class="mb-2 text-xs sm:text-sm font-medium">{{ 'ProgramDetails.statistics.distributions-activity-sector' | transloco }}</div>
                     
                     <!-- Loading state -->
                     <div *ngIf="isLoadingSectors" class="flex items-center justify-center p-8">
-                      <div class="text-sm text-gray-500">Loading...</div>
+                      <div class="text-sm text-gray-500">{{ 'Loading.loading-sectors' | transloco }}</div>
                     </div>
                     
                     <!-- No sectors message -->
                     <div *ngIf="!isLoadingSectors && !hasActivitySectors" class="flex items-center justify-center p-8">
                       <div class="text-center">
                         <mat-icon class="text-gray-400 text-4xl mb-2">business_center</mat-icon>
-                        <div class="text-sm text-gray-500">No activity sector found</div>
-                        <div class="text-xs text-gray-400 mt-1">Activity sector data is not yet available</div>
+                        <div class="text-sm text-gray-500">{{ 'ProgramDetails.statistics.no-activity-sector' | transloco }}</div>
+                        <div class="text-xs text-gray-400 mt-1">{{ 'ProgramDetails.statistics.activity-sector-not-available' | transloco }}</div>
                       </div>
                     </div>
                     
@@ -697,14 +1128,14 @@
               <div class="mb-6">
                 <div class="flex items-center mb-4">
                   <mat-icon class="text-blue-600 mr-2">pie_chart</mat-icon>
-                  <h3 class="text-lg font-medium">Distribution of Projects By Sustainable Goals (SDGs)</h3>
+                  <h3 class="text-base sm:text-lg font-medium">{{ 'ProgramDetails.statistics.distribution-projects-sdgs' | transloco }}</h3>
                 </div>
                 
-                <div class="grid grid-cols-2 gap-6 rounded-lg shadow-[0px_4px_10px_0px_rgba(0,0,0,0.25)] p-6 border border-gray-200">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 rounded-lg shadow-[0px_4px_10px_0px_rgba(0,0,0,0.25)] p-4 sm:p-6 border border-gray-200">
 
                   <!-- Donut Chart -->
-                  <div class="relative mb-6 lg:mb-0">
-                    <svg width="280" height="280" class="transform -rotate-90">
+                  <div class="relative mb-6 lg:mb-0 flex justify-center">
+                    <svg width="240" height="240" class="transform -rotate-90 sm:w-[280px] sm:h-[280px]">
                       <!-- Background circle -->
                       <circle
                         cx="140"
@@ -746,7 +1177,7 @@
                           dominant-baseline="middle"
                           class="text-sm fill-gray-600"
                           style="font-size: 0.875rem;">
-                          Projects
+                          {{ 'ProgramDetails.statistics.projects' | transloco }}
                         </text>
                       </g>
                     </svg>
@@ -766,20 +1197,20 @@
               <div class="bg-white">
                 <div class="flex items-center mb-6">
                   <div class="w-5 h-5 bg-blue-600 rounded mr-3"></div>
-                  <h2 class="text-lg font-semibold text-gray-800">Program Phases</h2>
+                  <h2 class="text-lg font-semibold text-gray-800">{{ 'ProgramDetails.statistics.program-phases' | transloco }}</h2>
                 </div>
                 
                 <!-- Loading state -->
                 <div *ngIf="isLoadingPhaseStats" class="flex items-center justify-center p-8">
-                  <div class="text-sm text-gray-500">Loading phase statistics...</div>
+                  <div class="text-sm text-gray-500">{{ 'Loading.loading-phase-stats' | transloco }}</div>
                 </div>
                 
                 <!-- No data message -->
                 <div *ngIf="!isLoadingPhaseStats && !hasPhaseStatistics" class="flex items-center justify-center p-8">
                   <div class="text-center">
                     <mat-icon class="text-gray-400 text-4xl mb-2">timeline</mat-icon>
-                    <div class="text-sm text-gray-500">No phase statistics found</div>
-                    <div class="text-xs text-gray-400 mt-1">Phase data is not yet available</div>
+                    <div class="text-sm text-gray-500">{{ 'ProgramDetails.statistics.no-phase-statistics' | transloco }}</div>
+                    <div class="text-xs text-gray-400 mt-1">{{ 'ProgramDetails.statistics.phase-data-not-available' | transloco }}</div>
                   </div>
                 </div>
                 
@@ -794,7 +1225,7 @@
                         </div>
                         <h3 class="text-base font-medium text-gray-800">{{ phase.phaseName }}</h3>
                       </div>
-                      <span class="text-sm text-gray-600">{{ getTotalCandidatesForPhase(phase) }} Candidates</span>
+                      <span class="text-sm text-gray-600">{{ getTotalCandidatesForPhase(phase) }} {{ 'ProgramDetails.participants.candidates' | transloco }}</span>
                     </div>
                     
                     <!-- Progress Bars for each status -->
@@ -807,12 +1238,12 @@
                             [style.width.%]="getTotalCandidatesForPhase(phase) > 0 ? getProgressWidth(getStatusCount(phase, 'Current Phase'), getTotalCandidatesForPhase(phase)) : 0"
                           >
                             <span *ngIf="getStatusCount(phase, 'Current Phase') > 0" class="text-sm text-white px-2 py-1 rounded text-xs whitespace-nowrap">
-                              {{ getStatusCount(phase, 'Current Phase') }} Current Phase
+                              {{ getStatusCount(phase, 'Current Phase') }} {{ 'ProgramDetails.statistics.current-phase' | transloco }}
                             </span>
                           </div>
                         </div>
                         <span *ngIf="getStatusCount(phase, 'Current Phase') === 0" class="absolute left-2 top-0 text-sm text-gray-600 px-2 py-1 text-xs whitespace-nowrap">
-                          {{ getStatusCount(phase, 'Current Phase') }} Current Phase
+                          {{ getStatusCount(phase, 'Current Phase') }} {{ 'ProgramDetails.statistics.current-phase' | transloco }}
                         </span>
                       </div>
                       
@@ -824,12 +1255,12 @@
                             [style.width.%]="getTotalCandidatesForPhase(phase) > 0 ? getProgressWidth(getStatusCount(phase, 'Completed'), getTotalCandidatesForPhase(phase)) : 0"
                           >
                             <span *ngIf="getStatusCount(phase, 'Completed') > 0" class="text-sm text-white px-2 py-1 rounded text-xs whitespace-nowrap">
-                              {{ getStatusCount(phase, 'Completed') }} Completed
+                              {{ getStatusCount(phase, 'Completed') }} {{ 'ProgramDetails.statistics.completed' | transloco }}
                             </span>
                           </div>
                         </div>
                         <span *ngIf="getStatusCount(phase, 'Completed') === 0" class="absolute left-2 top-0 text-sm text-gray-600 px-2 py-1 text-xs whitespace-nowrap">
-                          {{ getStatusCount(phase, 'Completed') }} Completed
+                          {{ getStatusCount(phase, 'Completed') }} {{ 'ProgramDetails.statistics.completed' | transloco }}
                         </span>
                       </div>
                       
@@ -841,12 +1272,12 @@
                             [style.width.%]="getTotalCandidatesForPhase(phase) > 0 ? getProgressWidth(getStatusCount(phase, 'Locked'), getTotalCandidatesForPhase(phase)) : 0"
                           >
                             <span *ngIf="getStatusCount(phase, 'Locked') > 0" class="text-sm text-white px-2 py-1 rounded text-xs whitespace-nowrap">
-                              {{ getStatusCount(phase, 'Locked') }} Locked
+                              {{ getStatusCount(phase, 'Locked') }} {{ 'ProgramDetails.statistics.locked' | transloco }}
                             </span>
                           </div>
                         </div>
                         <span *ngIf="getStatusCount(phase, 'Locked') === 0" class="absolute left-2 top-0 text-sm text-gray-600 px-2 py-1 text-xs whitespace-nowrap">
-                          {{ getStatusCount(phase, 'Locked') }} Locked
+                          {{ getStatusCount(phase, 'Locked') }} {{ 'ProgramDetails.statistics.locked' | transloco }}
                         </span>
                       </div>
                     </div>
@@ -857,15 +1288,15 @@
                 <div *ngIf="!isLoadingPhaseStats && hasPhaseStatistics" class="flex flex-wrap gap-6 mt-8 pt-6 border-t border-gray-200">
                   <div class="flex items-center">
                     <div class="w-3 h-3 bg-blue-500 rounded mr-2"></div>
-                    <span class="text-sm text-gray-600">Current Phase</span>
+                    <span class="text-sm text-gray-600">{{ 'ProgramDetails.statistics.current-phase' | transloco }}</span>
                   </div>
                   <div class="flex items-center">
                     <div class="w-3 h-3 bg-emerald-500 rounded mr-2"></div>
-                    <span class="text-sm text-gray-600">Completed</span>
+                    <span class="text-sm text-gray-600">{{ 'ProgramDetails.statistics.completed' | transloco }}</span>
                   </div>
                   <div class="flex items-center">
                     <div class="w-3 h-3 bg-red-500 rounded mr-2"></div>
-                    <span class="text-sm text-gray-600">Locked</span>
+                    <span class="text-sm text-gray-600">{{ 'ProgramDetails.statistics.locked' | transloco }}</span>
                   </div>
                 </div>
               </div>
@@ -873,86 +1304,172 @@
             </div>
           </mat-tab>
           
-          <mat-tab label="Stakeholders">
-            <app-stakeholders></app-stakeholders>
+          <mat-tab [label]="'ProgramDetails.tabs.stakeholders' | transloco">
+            <!-- Loading Skeleton -->
+            <ng-container *ngIf="isLoadingStakeholders">
+              <div class="p-6 animate-pulse">
+                <div class="space-y-6">
+                  <!-- Stakeholders header skeleton -->
+                  <div class="flex items-center justify-between mb-6">
+                    <div class="h-6 bg-gray-200 rounded w-48"></div>
+                    <div class="h-10 bg-gray-200 rounded w-32"></div>
+                  </div>
+                  
+                  <!-- Stakeholders list skeleton -->
+                  <div class="space-y-4">
+                    <div *ngFor="let i of [1,2,3,4]" class="flex items-center p-4 border border-gray-200 rounded-lg">
+                      <div class="w-12 h-12 bg-gray-200 rounded-full mr-4"></div>
+                      <div class="flex-1">
+                        <div class="h-5 bg-gray-200 rounded w-40 mb-2"></div>
+                        <div class="h-4 bg-gray-100 rounded w-32 mb-1"></div>
+                        <div class="h-3 bg-gray-100 rounded w-24"></div>
+                      </div>
+                      <div class="flex space-x-2">
+                        <div class="h-8 w-8 bg-gray-200 rounded"></div>
+                        <div class="h-8 w-8 bg-gray-200 rounded"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </ng-container>
+
+            <!-- Loaded Content -->
+            <ng-container *ngIf="!isLoadingStakeholders">
+              <app-stakeholders></app-stakeholders>
+            </ng-container>
           </mat-tab>
         </mat-tab-group>
       </div>
       
       <!-- Right panel with program state -->
-      <div class="sidebar w-72 flex-shrink-0">
-        <div class="bg-white rounded-lg p-4 mb-4">
-          <div class="mb-4">
-            <h3 class="text-sm font-medium mb-2">Program State</h3>
-            <div class="border-l-4 border-blue-500 pl-2 mb-1">
-              <div class="text-xs">PHASE 1</div>
-              <div class="text-sm font-medium">Identification Of Beneficiary</div>
-            </div>
-            <div class="border-l-4 border-blue-500 pl-2">
-              <div class="text-xs">STEP 1</div>
-              <div class="text-sm font-medium">Application</div>
-            </div>
-          </div>
-          
-          <!-- Key Information -->
-          <div class="mb-4">
-            <h3 class="text-sm font-medium mb-2">Key Information</h3>
-            <div class="space-y-2">
-              <div class="flex justify-between">
-                <span class="text-sm text-gray-600">Opening Date</span>
-                <span class="text-sm font-medium">{{ formatDate(programDetails.program.startDate) }}</span>
+      <div class="sidebar w-full xl:w-72 xl:flex-shrink-0 order-1 xl:order-2">
+        <div class="bg-white rounded-lg p-3 sm:p-4 mb-4">
+          <!-- Loading Skeleton -->
+          <ng-container *ngIf="isLoadingProgramDetails">
+            <div class="animate-pulse">
+              <!-- Program State skeleton -->
+              <div class="mb-4">
+                <div class="h-4 bg-gray-200 rounded w-24 mb-2"></div>
+                <div class="border-l-4 border-gray-200 pl-2 mb-1">
+                  <div class="h-3 bg-gray-100 rounded w-16 mb-1"></div>
+                  <div class="h-4 bg-gray-100 rounded w-40"></div>
+                </div>
+                <div class="border-l-4 border-gray-200 pl-2">
+                  <div class="h-3 bg-gray-100 rounded w-12 mb-1"></div>
+                  <div class="h-4 bg-gray-100 rounded w-32"></div>
+                </div>
               </div>
-              <div class="flex justify-between">
-                <span class="text-sm text-gray-600">Closing Date</span>
-                <span class="text-sm font-medium">{{ formatDate(programDetails.program.endDate) }}</span>
+              
+              <!-- Key Information skeleton -->
+              <div class="mb-4">
+                <div class="h-4 bg-gray-200 rounded w-28 mb-2"></div>
+                <div class="space-y-2">
+                  <div *ngFor="let i of [1,2,3,4,5]" class="flex justify-between">
+                    <div class="h-3 bg-gray-100 rounded w-20"></div>
+                    <div class="h-3 bg-gray-100 rounded w-16"></div>
+                  </div>
+                </div>
               </div>
-              <div class="flex justify-between">
-                <span class="text-sm text-gray-600">Program Duration</span>
-                <span class="text-sm font-medium">{{ calculateDuration(programDetails.program.startDate, programDetails.program.endDate) }}</span>
+              
+              <!-- Key Indicator skeleton -->
+              <div class="mb-4">
+                <div class="h-4 bg-gray-200 rounded w-24 mb-2"></div>
+                <div class="grid grid-cols-3 gap-2">
+                  <div *ngFor="let i of [1,2,3]" class="bg-gray-100 rounded-md p-2 flex flex-col items-center">
+                    <div class="h-6 bg-gray-200 rounded w-8 mb-1"></div>
+                    <div class="h-3 bg-gray-200 rounded w-12"></div>
+                  </div>
+                </div>
               </div>
-              <div class="flex justify-between">
-                <span class="text-sm text-gray-600">Total Amount</span>
-                <span class="text-sm font-medium">{{ programDetails.program.amount }}</span>
-              </div>
-              <div class="flex justify-between">
-                <span class="text-sm text-gray-600">Participants Sought</span>
-                <span class="text-sm font-medium">{{ programDetails.program.numberOfParticipants }}</span>
-              </div>
-            </div>
-          </div>
-          
-          <!-- Key Indicator -->
-          <div class="mb-4">
-            <h3 class="text-sm font-medium mb-2">Key Indicator</h3>
-            <div class="grid grid-cols-3 gap-2">
-              <div class="bg-gray-100 rounded-md p-2 flex flex-col items-center">
-                <div class="text-xl font-bold">{{ keyIndicators.applications }}</div>
-                <div class="text-xs text-gray-600 text-center">Application</div>
-              </div>
-              <div class="bg-gray-100 rounded-md p-2 flex flex-col items-center">
-                <div class="text-xl font-bold">{{ keyIndicators.remainingDays }}</div>
-                <div class="text-xs text-gray-600 text-center">Remaining Days</div>
-              </div>
-              <div class="bg-gray-100 rounded-md p-2 flex flex-col items-center">
-                <div class="text-xl font-bold">{{ keyIndicators.budgetUsed }}</div>
-                <div class="text-xs text-gray-600 text-center">Budget Used</div>
-              </div>
-            </div>
-          </div>
-          
-          <div>
-            <h3 class="text-sm font-medium mb-2">Program Managers</h3>
-            <div class="space-y-2">
+              
+              <!-- Program Managers skeleton -->
               <div>
-                <div class="text-xs text-gray-600">Coordinator</div>
-                <div class="text-sm font-medium">{{ programDetails.program.coordinatorName }}</div>
-              </div>
-              <div>
-                <div class="text-xs text-gray-600">Project Manager</div>
-                <div class="text-sm font-medium">{{ programDetails.program.projectManagerName }}</div>
+                <div class="h-4 bg-gray-200 rounded w-32 mb-2"></div>
+                <div class="space-y-2">
+                  <div *ngFor="let i of [1,2]">
+                    <div class="h-3 bg-gray-100 rounded w-20 mb-1"></div>
+                    <div class="h-4 bg-gray-100 rounded w-32"></div>
+                  </div>
+                </div>
               </div>
             </div>
-          </div>
+          </ng-container>
+
+          <!-- Loaded Content -->
+          <ng-container *ngIf="!isLoadingProgramDetails">
+            <div class="mb-4">
+              <h3 class="text-sm font-medium mb-2">{{ 'ProgramDetails.sidebar.program-state' | transloco }}</h3>
+              <div class="border-l-4 border-blue-500 pl-2 mb-1">
+                <div class="text-xs">{{ 'ProgramDetails.participants.phase' | transloco | uppercase }} 1</div>
+                <div class="text-sm font-medium">{{ 'ProgramDetails.phases.phase-1-title' | transloco }}</div>
+              </div>
+              <div class="border-l-4 border-blue-500 pl-2">
+                <div class="text-xs">{{ 'ProgramDetails.participants.step' | transloco | uppercase }} 1</div>
+                <div class="text-sm font-medium">{{ 'ProgramDetails.sidebar.application' | transloco }}</div>
+              </div>
+            </div>
+            
+            <!-- Key Information -->
+            <div class="mb-4">
+              <h3 class="text-xs sm:text-sm font-medium mb-2">{{ 'ProgramDetails.sidebar.key-information' | transloco }}</h3>
+              <div class="space-y-2">
+                <div class="flex flex-col sm:flex-row sm:justify-between">
+                  <span class="text-xs sm:text-sm text-gray-600">{{ 'ProgramDetails.sidebar.opening-date' | transloco }}</span>
+                  <span class="text-xs sm:text-sm font-medium">{{ formatDate(programDetails?.program?.startDate) }}</span>
+                </div>
+                <div class="flex flex-col sm:flex-row sm:justify-between">
+                  <span class="text-xs sm:text-sm text-gray-600">{{ 'ProgramDetails.sidebar.closing-date' | transloco }}</span>
+                  <span class="text-xs sm:text-sm font-medium">{{ formatDate(programDetails?.program?.endDate) }}</span>
+                </div>
+                <div class="flex flex-col sm:flex-row sm:justify-between">
+                  <span class="text-xs sm:text-sm text-gray-600">{{ 'ProgramDetails.sidebar.program-duration' | transloco }}</span>
+                  <span class="text-xs sm:text-sm font-medium">{{ calculateDuration(programDetails?.program?.startDate, programDetails?.program?.endDate) }}</span>
+                </div>
+                <div class="flex flex-col sm:flex-row sm:justify-between">
+                  <span class="text-xs sm:text-sm text-gray-600">{{ 'ProgramDetails.sidebar.total-amount' | transloco }}</span>
+                  <span class="text-xs sm:text-sm font-medium">{{ programDetails?.program?.amount }}</span>
+                </div>
+                <div class="flex flex-col sm:flex-row sm:justify-between">
+                  <span class="text-xs sm:text-sm text-gray-600">{{ 'ProgramDetails.sidebar.participants-sought' | transloco }}</span>
+                  <span class="text-xs sm:text-sm font-medium">{{ programDetails?.program?.numberOfParticipants }}</span>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Key Indicator -->
+            <div class="mb-4">
+              <h3 class="text-xs sm:text-sm font-medium mb-2">{{ 'ProgramDetails.sidebar.key-indicator' | transloco }}</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div class="bg-gray-100 rounded-md p-2 flex flex-col items-center">
+                  <div class="text-lg sm:text-xl font-bold">{{ keyIndicators?.applications }}</div>
+                  <div class="text-xs text-gray-600 text-center">{{ 'ProgramDetails.sidebar.application' | transloco }}</div>
+                </div>
+                <div class="bg-gray-100 rounded-md p-2 flex flex-col items-center">
+                  <div class="text-lg sm:text-xl font-bold">{{ keyIndicators?.remainingDays }}</div>
+                  <div class="text-xs text-gray-600 text-center">{{ 'ProgramDetails.sidebar.remaining-days' | transloco }}</div>
+                </div>
+                <div class="bg-gray-100 rounded-md p-2 flex flex-col items-center">
+                  <div class="text-lg sm:text-xl font-bold">{{ keyIndicators?.budgetUsed }}</div>
+                  <div class="text-xs text-gray-600 text-center">{{ 'ProgramDetails.sidebar.budget-used' | transloco }}</div>
+                </div>
+              </div>
+            </div>
+            
+            <div>
+              <h3 class="text-sm font-medium mb-2">{{ 'ProgramDetails.sidebar.program-managers' | transloco }}</h3>
+              <div class="space-y-2">
+                <div>
+                  <div class="text-xs text-gray-600">{{ 'ProgramDetails.sidebar.coordinator' | transloco }}</div>
+                  <div class="text-sm font-medium">{{ programDetails?.program?.coordinatorName }}</div>
+                </div>
+                <div>
+                  <div class="text-xs text-gray-600">{{ 'ProgramDetails.sidebar.project-manager' | transloco }}</div>
+                  <div class="text-sm font-medium">{{ programDetails?.program?.projectManagerName }}</div>
+                </div>
+              </div>
+            </div>
+          </ng-container>
         </div>
       </div>
     </div>
