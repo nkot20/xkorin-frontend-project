@@ -1,11 +1,9 @@
-<div
-    class="flex flex-col sm:flex-row items-center md:items-start sm:justify-center md:justify-start flex-auto min-w-0"
->
+<div class="flex flex-col md:flex-row min-h-screen w-full">
+    <!-- Left side (illustration / welcome) -->
     <div
-        class="relative hidden md:flex flex-auto items-center justify-center sm:w-[60%] h-full p-16 lg:px-28 overflow-hidden bg-auth-s1 dark:border-r fixed top-0 left-0"
+        class="relative hidden md:flex flex-auto items-center justify-center h-96 md:h-auto p-6 sm:p-10 lg:p-16 overflow-hidden bg-auth-s1 dark:border-r"
     >
-        <!-- Background - @formatter:off -->
-        <!-- Rings -->
+        <!-- Backgrounds -->
         <svg
             class="absolute inset-0 pointer-events-none"
             viewBox="0 0 960 540"
@@ -24,7 +22,6 @@
                 <circle r="234" cx="790" cy="491"></circle>
             </g>
         </svg>
-        <!-- Dots -->
         <svg
             class="absolute -top-16 -right-16 text-gray-700"
             viewBox="0 0 220 192"
@@ -34,7 +31,7 @@
         >
             <defs>
                 <pattern
-                    id="837c3e70-6c3a-44e6-8854-cc48c737b659"
+                    id="pattern-dots"
                     x="0"
                     y="0"
                     width="20"
@@ -47,63 +44,64 @@
                         width="4"
                         height="4"
                         fill="currentColor"
-                    ></rect>
+                    />
                 </pattern>
             </defs>
-            <rect
-                width="220"
-                height="192"
-                fill="url(#837c3e70-6c3a-44e6-8854-cc48c737b659)"
-            ></rect>
+            <rect width="220" height="192" fill="url(#pattern-dots)" />
         </svg>
-        <!-- @formatter:on -->
+
         <!-- Content -->
         <div
-            class="z-10 relative w-full max-w-2xl flex flex-col items-center justify-center text-center"
+            class="z-10 relative w-full max-w-2xl flex flex-col items-center justify-center text-center md:text-left"
         >
-            <div class="text-7xl font-bold leading-none text-gray-100">
+            <div
+                class="text-4xl sm:text-5xl md:text-6xl font-bold leading-none text-gray-100"
+            >
                 <div>Step 2: Personal informations</div>
             </div>
-            <div class="mt-6 text-3xl tracking-tight leading-10 text-gray-300">
-                "Please provide your personal information so that we can create
-                your account and contact you if necessary."
+            <div
+                class="mt-4 sm:mt-6 text-lg sm:text-2xl leading-snug text-gray-300"
+            >
+                Please provide your personal information so that we can create
+                your account and contact you if necessary.
             </div>
-            <div class="flex items-center mt-8 justify-center">
-                <div class="flex flex-0 items-center -space-x-1.5">
+            <div class="flex items-center mt-6 sm:mt-8">
+                <div class="flex -space-x-1.5">
                     <img
-                        class="flex-0 w-10 h-10 rounded-full ring-4 ring-offset-1 ring-green-800 ring-offset-white-800 object-cover"
+                        class="w-8 h-8 sm:w-10 sm:h-10 rounded-full ring-2 ring-offset-1 ring-green-800 object-cover"
                         src="assets/images/avatars/female-afro.jpg"
                         alt=""
                     />
                     <img
-                        class="flex-0 w-10 h-10 rounded-full ring-4 ring-offset-1 ring-green-800 ring-offset-white-800 object-cover"
+                        class="w-8 h-8 sm:w-10 sm:h-10 rounded-full ring-2 ring-offset-1 ring-green-800 object-cover"
                         src="assets/images/avatars/male-afro-01.jpg"
                         alt=""
                     />
                     <img
-                        class="flex-0 w-10 h-10 rounded-full ring-4 ring-offset-1 ring-green-800 ring-offset-white-800 object-cover"
+                        class="w-8 h-8 sm:w-10 sm:h-10 rounded-full ring-2 ring-offset-1 ring-green-800 object-cover"
                         src="assets/images/avatars/male-05.jpg"
                         alt=""
                     />
                     <img
-                        class="flex-0 w-10 h-10 rounded-full ring-4 ring-offset-1 ring-green-800 ring-offset-white-800 object-cover"
+                        class="w-8 h-8 sm:w-10 sm:h-10 rounded-full ring-2 ring-offset-1 ring-green-800 object-cover"
                         src="assets/images/avatars/male-afro-02.jpg"
                         alt=""
                     />
                 </div>
                 <div
-                    class="ml-4 font-medium tracking-tight text-gray-300 text-center"
+                    class="ml-4 text-sm sm:text-base font-medium text-gray-300"
                 >
-                    More than 17k people joined us, it's your turn
+                    More than 17k people joined us
                 </div>
             </div>
         </div>
     </div>
 
+    <!-- Right side (form) -->
     <div
-        class="w-full sm:w-[40%] py-8 px-4 sm:p-12 md:p-16 flex flex-col items-center justify-center bg-auth-s2"
+        class="w-full md:w-[50%] lg:w-[40%] flex items-center justify-center bg-white py-8 px-4 sm:p-10 md:p-16 min-h-screen md:min-h-0"
     >
-        <div class="w-full max-w-80 sm:w-80 mx-auto sm:mx-0">
+        <div class="w-full max-w-sm mx-auto">
             <!-- Logo -->
             <div class="w-16">
                 <img
@@ -113,15 +111,15 @@
             </div>
 
             <!-- Title -->
-            <h1
-                class="mt-8 text-4xl font-extrabold tracking-tight leading-tight"
+            <div
+                class="mt-4 text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight"
             >
                 Sign up
-            </h1>
+            </div>
 
             <!-- Alert -->
             <fuse-alert
-                class="mt-8 -mb-4"
+                class="mt-6 -mb-2"
                 *ngIf="showAlert"
                 [appearance]="'outline'"
                 [showIcon]="false"
@@ -132,7 +130,7 @@
 
             <!-- Sign Up form -->
             <form
-                class="mt-8"
+                class="mt-6 sm:mt-8"
                 [formGroup]="signUpForm"
                 (ngSubmit)="signUp()"
                 novalidate
@@ -196,6 +194,20 @@
                         Password must contain at least 8 characters, including
                         an uppercase letter, a lowercase letter, a number, and a
                         special character.
+                    </mat-error>
+                </mat-form-field>
+
+                <!-- Gender field -->
+                <mat-form-field class="w-full">
+                    <mat-label>Gender</mat-label>
+                    <mat-select formControlName="gender">
+                        <mat-option value="female">Female</mat-option>
+                        <mat-option value="male">Male</mat-option>
+                    </mat-select>
+                    <mat-error
+                        *ngIf="signUpForm.get('gender').hasError('required')"
+                    >
+                        Gender is required
                     </mat-error>
                 </mat-form-field>
 
@@ -282,20 +294,26 @@
 
                 <!-- Submit button -->
                 <button
-                    class="fuse-mat-button-large w-full mt-6"
+                    class="fuse-mat-button-large w-full mt-6 bg-green-700"
                     mat-flat-button
-                    color="primary"
+                    [color]="'primary'"
                     [disabled]="signUpForm.invalid"
                 >
                     Sign Up
                 </button>
-            </form>
 
-            <!-- Link to sign in -->
-            <p class="mt-4 text-center">
-                Already have an account?
-                <a routerLink="/sign-in" class="text-primary-500">Sign in</a>
-            </p>
+                <!-- Form footer -->
+                <div
+                    class="flex items-center justify-center mt-6 sm:mt-8 text-center text-sm font-medium"
+                >
+                    <div>Already have an account?</div>
+                    <a
+                        class="ml-1 text-green-800 hover:underline"
+                        [routerLink]="['/sign-in']"
+                        >Sign in</a
+                    >
+                </div>
+            </form>
         </div>
     </div>
 </div>
