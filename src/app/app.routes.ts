@@ -168,7 +168,6 @@ export const appRoutes: Route[] = [
         canActivate: [AuthGuard],
         canActivateChild: [AuthGuard],
         component: LayoutComponent,
-        // SME role
         data: {
             roles: [UserRoles.COMPANY_EMPLOYEE, UserRoles.COMPANY_ADMIN],
         },
@@ -176,72 +175,63 @@ export const appRoutes: Route[] = [
             initialData: initialDataResolver,
         },
         children: [
-            // Dashboards
+            // Dashboard
             {
-                path: 'dashboards',
-                children: [
-                    {
-                        path: 'sme',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/dashboards/project/project.routes'
-                            ),
-                    },
-                ],
+                path: '',
+                redirectTo: 'dashboard',
+                pathMatch: 'full',
+            },
+            {
+                path: 'dashboard',
+                loadChildren: () =>
+                    import(
+                        'app/modules/admin/dashboards/project/project.routes'
+                    ),
             },
 
             // Assessment
             {
-                path: 'assessment',
-                data: { breadcrumb: 'Assessments' },
-                children: [
-                    {
-                        path: 'initiate',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/assessment/initiate-assessment/initiate-assessment.routes'
-                            ),
-                    },
-                    {
-                        path: 'empty',
-
-                        loadChildren: () =>
-                            import(
-                                'app/modules/assessment/empty-assessment/empty-assessment.routes'
-                            ),
-                    },
-                    {
-                        path: 'list',
-                        data: { breadcrumb: 'List' },
-
-                        loadChildren: () =>
-                            import(
-                                'app/modules/assessment/assessment-list/assessment-list.routes'
-                            ),
-                    },
-                    {
-                        path: 'quiz',
-                        data: { breadcrumb: 'Quiz' },
-
-                        loadChildren: () =>
-                            import(
-                                'app/modules/assessment/assessment-quiz/assessment-quiz.routes'
-                            ),
-                    },
-                ],
+                path: 'assessment/initiate',
+                data: { breadcrumb: 'Initiate Assessment' },
+                loadChildren: () =>
+                    import(
+                        'app/modules/assessment/initiate-assessment/initiate-assessment.routes'
+                    ),
+            },
+            {
+                path: 'assessment/empty',
+                data: { breadcrumb: 'Empty Assessment' },
+                loadChildren: () =>
+                    import(
+                        'app/modules/assessment/empty-assessment/empty-assessment.routes'
+                    ),
+            },
+            {
+                path: 'assessment/list',
+                data: { breadcrumb: 'Assessment List' },
+                loadChildren: () =>
+                    import(
+                        'app/modules/assessment/assessment-list/assessment-list.routes'
+                    ),
+            },
+            {
+                path: 'assessment/quiz',
+                data: { breadcrumb: 'Assessment Quiz' },
+                loadChildren: () =>
+                    import(
+                        'app/modules/assessment/assessment-quiz/assessment-quiz.routes'
+                    ),
             },
 
-            // project
+            // Project
             {
                 path: 'project',
-                data: { breadcrumb: 'Project' },
+                data: { breadcrumb: 'Project List' },
+                canActivate: [FeatureFlagGuard],
                 children: [
                     {
                         path: 'list',
-                        canActivate: [FeatureFlagGuard],
-                        data: {
-                            featureFlag: 'PROJECT_LIST', // Flag required for this route
-                        },
+                        data: { breadcrumb: null },
                         loadChildren: () =>
                             import(
                                 'app/modules/project/project-list/project-list.routes'
@@ -249,7 +239,7 @@ export const appRoutes: Route[] = [
                     },
                     {
                         path: 'details',
-                        data: { breadcrumb: 'Details' },
+                        data: { breadcrumb: null },
                         loadChildren: () =>
                             import(
                                 'app/modules/project/project-details/project-details.routes'
@@ -258,13 +248,19 @@ export const appRoutes: Route[] = [
                 ],
             },
 
-            // SME Program
+            // Program routes configuration - Main routing file
             {
                 path: 'program',
-                data: { breadcrumb: 'Programs' },
+                data: { breadcrumb: 'Program List' },
                 children: [
                     {
+                        path: '',
+                        redirectTo: 'list',
+                        pathMatch: 'full',
+                    },
+                    {
                         path: 'list',
+                        data: { breadcrumb: null }, // Inherit parent breadcrumb
                         loadChildren: () =>
                             import(
                                 'app/modules/program-sme/program-list/program-list.routes'
@@ -272,14 +268,15 @@ export const appRoutes: Route[] = [
                     },
                     {
                         path: 'detail',
+                        data: { breadcrumb: null }, // No breadcrumb for intermediate route
                         loadChildren: () =>
                             import(
                                 'app/modules/program-sme/program-detail/program-detail.routes'
                             ),
                     },
-                    // to delete after
                     {
                         path: 'needs',
+                        data: { breadcrumb: null }, // No breadcrumb for intermediate route
                         loadChildren: () =>
                             import(
                                 'app/modules/candidate-needs/candidate-needs-selection/candidate-needs-selection.routes'
@@ -288,23 +285,67 @@ export const appRoutes: Route[] = [
                 ],
             },
 
-            // SME Application
+            // Application routes (separate from program hierarchy)
             {
                 path: 'application',
                 data: { breadcrumb: 'Applications' },
                 children: [
                     {
                         path: 'detail',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/program-sme/application-details/application-details.routes'
-                            ),
+                        data: { breadcrumb: null },
+                        children: [
+                            {
+                                path: ':id',
+                                data: {
+                                    breadcrumb: 'DYNAMIC_APPLICATION_NAME',
+                                }, // If you need dynamic name
+                                loadChildren: () =>
+                                    import(
+                                        'app/modules/program-sme/application-details/application-details.routes'
+                                    ),
+                            },
+                        ],
                     },
                 ],
             },
+
+            // Program
+            // {
+            //     path: 'program/list',
+            //     data: { breadcrumb: 'Program List' },
+            //     loadChildren: () =>
+            //         import(
+            //             'app/modules/program-sme/program-list/program-list.routes'
+            //         ),
+            // },
+            // {
+            //     path: 'program/detail',
+            //     data: { breadcrumb: 'Program Details' },
+            //     loadChildren: () =>
+            //         import(
+            //             'app/modules/program-sme/program-detail/program-detail.routes'
+            //         ),
+            // },
+            // {
+            //     path: 'program/needs',
+            //     data: { breadcrumb: 'Candidate Needs' },
+            //     loadChildren: () =>
+            //         import(
+            //             'app/modules/candidate-needs/candidate-needs-selection/candidate-needs-selection.routes'
+            //         ),
+            // },
+
+            // // Application
+            // {
+            //     path: 'application/detail',
+            //     data: { breadcrumb: 'Application Details' },
+            //     loadChildren: () =>
+            //         import(
+            //             'app/modules/program-sme/application-details/application-details.routes'
+            //         ),
+            // },
         ],
     },
-
     // App routes for user Institution
     {
         path: '',

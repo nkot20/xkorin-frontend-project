@@ -1,34 +1,4 @@
 <div class="min-h-screen w-full">
-    <!-- Breadcrumb and navigation -->
-    <div class="bg-white border-b border-gray-200">
-        <div class="w-full px-4 py-4">
-            <div class="flex items-center gap-2 text-sm">
-                <button
-                    (click)="goBack()"
-                    class="flex items-center gap-1 text-gray-600 hover:text-xkorin-blue"
-                >
-                    <mat-icon class="text-lg">arrow_back</mat-icon>
-                </button>
-                <span class="text-gray-400">/</span>
-                <a
-                    routerLink="/dashboard"
-                    class="text-gray-600 hover:text-xkorin-blue"
-                    >Dashboard</a
-                >
-                <span class="text-gray-400">/</span>
-                <a
-                    routerLink="/program/list"
-                    class="text-gray-600 hover:text-xkorin-blue"
-                    >Programs list</a
-                >
-                <span class="text-gray-400">/</span>
-                <span class="text-xkorin-blue">{{
-                    programDetails?.program?.name || "Loading..."
-                }}</span>
-            </div>
-        </div>
-    </div>
-
     <!-- isloading State: Skeleton -->
     <div class="p-4" *ngIf="isLoading; else contentLoaded">
         <div class="mb-6 animate-pulse">
