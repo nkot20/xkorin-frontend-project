@@ -248,42 +248,10 @@ export class DetailsProgramComponent implements OnInit {
   ministry = 'Ministry Of Economy And Finance';
   applicationStatus = 'Application Under Study';
   currentPhase = 1;
-  //phases = ['IDENTIFICATION OF BENEFICIARY', 'PREFINANCING', 'FINANCING', 'EQUIPMENT'];
   
   selectedTabIndex = 0;
   
-  // Program description
-  programDescription = 'The Innovation Support Initiative (ISI) is a program designed to provide financial and technical support to innovative startups and SMEs in their early stages of development. The program aims to stimulate the entrepreneurial ecosystem by providing essential resources to promising companies that have the potential to generate sustainable economic growth.';
-  
-  
-  
-  
-  
-  // Program beneficiaries
-  beneficiaries = ['Women', 'Youth'];
-  
-  // Application phases
-  applicationPhases = [
-    {
-      step: 1,
-      name: 'APPLICATION',
-      status: 'No Start',
-      description: 'For this sub-phase, you must complete a form to apply for the program. you will be approved for this step if you meet the program\'s criteria.'
-    },
-    {
-      step: 2,
-      name: 'PRESELECTION',
-      status: 'Locked',
-      description: 'For this sub-phase, you will need to complete an assessment to obtain your inclusive trust index or submit it if it already exists. you will have the option to renew it or submit it as is. you will validate this step based on the value of your index.'
-    },
-    {
-      step: 3,
-      name: 'SELECTION',
-      status: 'Locked',
-      description: 'For this sub-phase, you will need to enter your requirements into the application and appear before a physical panel. the panel will decide whether or not you pass this step and will provide the information in the application.'
-    }
-  ];
- 
+
   
   // Participants data
   displayedColumns: string[] = ['select', 'name', 'email', 'code', 'company', 'sector', 'status', 'action'];
