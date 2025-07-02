@@ -1,5 +1,5 @@
 <div
-    class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center z-50 overflow-auto py-6"
+    class="fixed inset-0 bg-opacity-50 flex items-center justify-center z-50 overflow-auto py-6"
     *ngIf="creationState !== ProjectCreationState.SUCCESS"
 >
     <div
@@ -12,7 +12,7 @@
             <h1 class="text-xl font-semibold">Project Information</h1>
             <button
                 mat-icon-button
-                class="text-red hover:text-gray-600 focus:outline-none"
+                class="text-red hover:text-gray-800 bg-white"
                 (click)="onCancel()"
             >
                 <mat-icon class="text-red">close</mat-icon>
@@ -66,31 +66,48 @@
                         <label for="activitySector" class="block mb-2 font-bold"
                             >Activity Sector *</label
                         >
-                        <select
-                            id="activitySector"
-                            formControlName="activitySector"
-                            class="w-full p-2 border border-gray-300 rounded"
-                            required
+                        <!-- Show loader if sectors are loading -->
+                        <div
+                            *ngIf="sectorsLoading"
+                            class="mb-2 text-blue-600 flex items-center"
                         >
-                            <option value="">Select a sector</option>
-                            <option
-                                *ngFor="let sector of sectors"
-                                [value]="sector.id"
+                            <mat-spinner
+                                diameter="24"
+                                class="mr-2"
+                            ></mat-spinner>
+                            Loading activity sectors...
+                        </div>
+                        <!-- Show error if sectors failed to load -->
+                        <div *ngIf="sectorsError" class="mb-2 text-red-600">
+                            {{ sectorsError }}
+                        </div>
+                        <!-- Responsive Material select for activity sectors -->
+                        <mat-form-field appearance="outline" class="w-full">
+                            <mat-select
+                                id="activitySector"
+                                formControlName="activitySector"
+                                placeholder="Select a sector"
+                                required
                             >
-                                {{ sector.name }}
-                            </option>
-                        </select>
-                        <mat-error
-                            *ngIf="
-                                projectForm
-                                    .get('activitySector')
-                                    ?.hasError('required') &&
-                                projectForm.get('activitySector')?.touched
-                            "
-                            class="text-red-500 text-sm mt-1"
-                        >
-                            Activity sector is required
-                        </mat-error>
+                                <!-- Dynamically list activity sectors -->
+                                <mat-option
+                                    *ngFor="let sector of sectors"
+                                    [value]="sector._id"
+                                >
+                                    {{ sector.Title }}
+                                </mat-option>
+                            </mat-select>
+                            <mat-error
+                                *ngIf="
+                                    projectForm
+                                        .get('activitySector')
+                                        ?.hasError('required') &&
+                                    projectForm.get('activitySector')?.touched
+                                "
+                            >
+                                Activity sector is required
+                            </mat-error>
+                        </mat-form-field>
                     </div>
 
                     <div class="form-group mb-6">

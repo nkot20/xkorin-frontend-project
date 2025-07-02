@@ -48,7 +48,7 @@ export class FeatureFlagsService {
         {
             id: '6',
             name: 'PROJECT_CONTINUE_ASSESSMENT',
-            enabled: false,
+            enabled: true,
             description: 'Continue a project assessment',
         },
 

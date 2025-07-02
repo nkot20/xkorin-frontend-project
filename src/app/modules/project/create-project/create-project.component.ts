@@ -28,6 +28,8 @@ import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { ExamService } from 'app/core/exam/exam.service';
 import { AuthService } from 'app/core/auth/auth.service';
+import { ActivitySectorService } from 'app/core/activity-sector/activity-sector.service';
+import { ActivitySector } from 'app/core/activity-sector/activity-sector.types';
 
 // Enum for project creation states
 enum ProjectCreationState {
@@ -74,23 +76,10 @@ export class CreateProjectComponent {
     createdProject: any = null;
     creationError: ProjectCreationError | null = null;
 
-    // Predefined sectors list
-    sectors = [
-        {
-            id: '60d1b3f4b45e8b2f28b3d7f1',
-            name: 'Agriculture et agroalimentaire',
-        },
-        { id: '60d1b3f4b45e8b2f28b3d7f2', name: 'Technologie' },
-        { id: '60d1b3f4b45e8b2f28b3d7f3', name: 'Santé et bien-être' },
-        { id: '60d1b3f4b45e8b2f28b3d7f4', name: 'Énergie et environnement' },
-        { id: '60d1b3f4b45e8b2f28b3d7f5', name: 'Transport et logistique' },
-        { id: '60d1b3f4b45e8b2f28b3d7f6', name: 'Éducation et formation' },
-        { id: '60d1b3f4b45e8b2f28b3d7f7', name: 'Construction et immobilier' },
-        { id: '60d1b3f4b45e8b2f28b3d7f8', name: 'Tourisme et loisirs' },
-        { id: '60d1b3f4b45e8b2f28b3d7f9', name: 'Commerce et distribution' },
-        { id: '60d1b3f4b45e8b2f28b3d7fa', name: 'Services aux entreprises' },
-        { id: '60d1b3f4b45e8b2f28b3d7fb', name: 'Autre' },
-    ];
+    // Dynamic list of activity sectors
+    sectors: ActivitySector[] = [];
+    sectorsLoading = false;
+    sectorsError: string | null = null;
 
     // getter usagerId
     get currentUsagerId(): string {
@@ -105,9 +94,37 @@ export class CreateProjectComponent {
         private snackBar: MatSnackBar,
         private authService: AuthService,
         @Inject(MAT_DIALOG_DATA) private data: { moduleId: string },
-        private router: Router
+        private router: Router,
+        private activitySectorService: ActivitySectorService
     ) {
         this.createForm();
+        this.loadSectors();
+    }
+
+    /**
+     * Load activity sectors from the API
+     */
+    private loadSectors(): void {
+        this.sectorsLoading = true;
+        this.sectorsError = null;
+        // Disable the control while loading
+        this.projectForm.get('activitySector')?.disable();
+
+        this.activitySectorService.getActivitySectors().subscribe({
+            next: (sectors) => {
+                this.sectors = sectors;
+                this.sectorsLoading = false;
+                this.sectorsError = null;
+                // Enable the control when loaded
+                this.projectForm.get('activitySector')?.enable();
+            },
+            error: (err) => {
+                this.sectorsError = 'Failed to load activity sectors';
+                this.sectorsLoading = false;
+                // Keep the control disabled on error
+                this.projectForm.get('activitySector')?.disable();
+            },
+        });
     }
 
     // Create reactive form with validators
@@ -226,7 +243,7 @@ export class CreateProjectComponent {
     // Handle post-creation actions
     handlePostCreationAction(action: 'evaluate_now' | 'evaluate_later') {
         this.creationState = ProjectCreationState.INITIAL;
-        const usagerId = '679917d59a6df9f8e491f65e';
+        const usagerId = this.currentUsagerId;
 
         if (action === 'evaluate_now') {
             // close dialog
@@ -255,7 +272,6 @@ export class CreateProjectComponent {
                         this.router.navigate(['assessment/quiz', exam._id]);
                     },
                     error: (error) => {
-                        console.error('Error creating exam:', error);
                         this.snackBar.open('Could not create exam', 'Close', {
                             duration: 3000,
                         });

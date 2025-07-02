@@ -1,17 +1,4 @@
 <div class="p-4 bg-gray-100 min-h-screen w-full">
-    <!-- Breadcrumb -->
-    <div class="flex items-center mb-4 text-sm w-full">
-        <a routerLink="/dashboard" class="text-gray-600">Dashboard</a>
-        <span class="mx-2 text-gray-400">&gt;</span>
-        <a routerLink="/projects" class="text-gray-600">My project's ICI</a>
-        <span class="mx-2 text-gray-400">&gt;</span>
-        <span
-            class="text-blue-600"
-            *ngIf="projectDetails$ | async as project"
-            >{{ project.title }}</span
-        >
-    </div>
-
     <!-- Back button -->
     <button (click)="goBack()" class="mb-4 flex items-center text-gray-700">
         <mat-icon>arrow_back</mat-icon>
@@ -824,9 +811,9 @@
 
                 <mat-tab label="Affiliated Program">
                     <div class="p-6 w-full">
-                        <!-- Programs Table -->
+                        <!-- Desktop Table View -->
                         <div
-                            class="overflow-x-auto w-full"
+                            class="overflow-x-auto w-full hidden md:block"
                             *ngIf="
                                 !(programsLoading$ | async);
                                 else tabThreeSkeleton
@@ -936,6 +923,79 @@
                                     </tr>
                                 </tbody>
                             </table>
+                        </div>
+
+                        <!-- Mobile Card View -->
+                        <div
+                            class="md:hidden space-y-4"
+                            *ngIf="!(programsLoading$ | async)"
+                        >
+                            <div
+                                *ngIf="!(projectPrograms$ | async)?.length"
+                                class="text-center text-gray-500"
+                            >
+                                No affiliated program found
+                            </div>
+
+                            <div
+                                *ngFor="let program of projectPrograms$ | async"
+                                class="bg-white rounded-lg shadow px-4 py-3 space-y-1"
+                            >
+                                <div class="text-sm text-gray-600">
+                                    <span class="font-medium">Program:</span>
+                                    {{ program.program.name }}
+                                </div>
+                                <div class="text-sm text-gray-600">
+                                    <span class="font-medium">Init Index:</span>
+                                    {{ program.programProject.initIndex }}
+                                </div>
+                                <div class="text-sm text-gray-600">
+                                    <span class="font-medium"
+                                        >First Index:</span
+                                    >
+                                    <span
+                                        [class.text-green-600]="
+                                            program.programProject
+                                                .firstAuditedIndex !== '--'
+                                        "
+                                    >
+                                        {{
+                                            program.programProject
+                                                .firstAuditedIndex || "--"
+                                        }}
+                                    </span>
+                                </div>
+                                <div class="text-sm text-gray-600">
+                                    <span class="font-medium">Last Index:</span>
+                                    <span
+                                        [class.text-green-600]="
+                                            program.programProject
+                                                .lastAuditedIndex !== '--'
+                                        "
+                                    >
+                                        {{
+                                            program.programProject
+                                                .lastAuditedIndex || "--"
+                                        }}
+                                    </span>
+                                </div>
+                                <div class="text-sm text-gray-600">
+                                    <span class="font-medium"
+                                        >Last Modified:</span
+                                    >
+                                    {{
+                                        program.programProject
+                                            .lastModificationDate
+                                    }}
+                                </div>
+                                <div class="pt-2">
+                                    <button
+                                        class="px-3 py-1 text-sm bg-blue-50 text-blue-600 rounded hover:bg-blue-100"
+                                    >
+                                        Details
+                                    </button>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </mat-tab>
