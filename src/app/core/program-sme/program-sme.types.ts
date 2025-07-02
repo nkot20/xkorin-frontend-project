@@ -26,6 +26,7 @@ export interface Program {
     updatedAt: string;
     code: string;
     __v: number;
+    activitySector?: string;
 }
 
 // program details

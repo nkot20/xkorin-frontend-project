@@ -162,68 +162,142 @@
         </ng-container>
 
         <!---------------------------Sucess state ------------------------------------>
-        <!-- Sucess state : Search and filters -->
+
+        <!-- Search and filters -->
         <div
             *ngIf="!(programState$ | async)?.listLoading"
-            class="flex flex-wrap gap-4 mb-8"
+            class="flex flex-col lg:flex-row lg:justify-between lg:items-center gap-4 mb-8"
         >
-            <div class="flex-1 min-w-[300px] relative bg-white rounded-lg">
-                <div class="absolute inset-y-0 left-3 flex items-center">
-                    <mat-icon class="text-gray-400">search</mat-icon>
-                </div>
-                <input
-                    type="text"
-                    [(ngModel)]="searchQuery"
-                    placeholder="Search Programs ..."
-                    class="w-full h-[48px] pl-10 pr-4 bg-white border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                />
-            </div>
-
-            <div class="flex gap-4">
+            <div
+                class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 lg:gap-4 flex-1"
+            >
+                <!-- Search Input -->
                 <div
-                    class="bg-white rounded-lg h-[48px] border border-gray-200"
+                    class="relative flex-1 sm:flex-none rounded-lg border border-gray-200 h-[48px] overflow-hidden"
                 >
-                    <mat-select
-                        [(ngModel)]="selectedSector"
-                        class="h-full px-4"
+                    <input
+                        type="text"
+                        class="pl-10 pr-4 py-3 w-full sm:w-96 bg-white focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
+                        placeholder="Search Programs..."
+                        [(ngModel)]="searchQuery"
+                        (input)="onSearchChange()"
+                    />
+                    <mat-icon
+                        class="absolute left-3 top-3 text-gray-400 text-xl"
+                        >search</mat-icon
                     >
-                        <mat-option value="All Activity Sector"
-                            >All Activity Sector</mat-option
-                        >
-                        <mat-option value="Technology">Technology</mat-option>
-                        <mat-option value="Agriculture">Agriculture</mat-option>
-                        <mat-option value="Business">Business</mat-option>
-                        <mat-option value="Health">Health</mat-option>
-                    </mat-select>
                 </div>
 
+                <!-- Filters Row -->
                 <div
-                    class="bg-white rounded-lg h-[48px] border border-gray-200"
+                    class="flex flex-col sm:flex-row gap-2 sm:gap-3 w-full sm:w-auto"
                 >
-                    <mat-select
-                        [(ngModel)]="selectedObjective"
-                        class="h-full px-4"
+                    <!-- Sector Filter -->
+                    <div
+                        class="w-full md:flex-1 min-w-50 bg-white rounded-lg border border-gray-200 h-[48px] overflow-hidden"
                     >
-                        <mat-option value="All Objectives"
-                            >All Objectives</mat-option
+                        <mat-select
+                            [(ngModel)]="selectedSector"
+                            (selectionChange)="onSectorFilterChange()"
+                            class="w-full h-full px-4"
+                            disableRipple
+                            placeholder="Activity Sector"
                         >
-                        <mat-option value="Financing">Financing</mat-option>
-                        <mat-option value="Innovation">Innovation</mat-option>
-                    </mat-select>
+                            <mat-option value="All Activity Sector"
+                                >All Activity Sector</mat-option
+                            >
+                            <mat-option value="Technology"
+                                >Technology</mat-option
+                            >
+                            <mat-option value="Agriculture"
+                                >Agriculture</mat-option
+                            >
+                            <mat-option value="Business">Business</mat-option>
+                            <mat-option value="Health">Health</mat-option>
+                        </mat-select>
+                    </div>
+
+                    <!-- Objective Filter -->
+                    <div
+                        class="w-full md:flex-1 min-w-50 bg-white rounded-lg border border-gray-200 h-[48px] overflow-hidden"
+                    >
+                        <mat-select
+                            [(ngModel)]="selectedObjective"
+                            (selectionChange)="onObjectiveFilterChange()"
+                            class="w-full h-full px-4"
+                            disableRipple
+                            placeholder="Objectives"
+                        >
+                            <mat-option value="All Objectives"
+                                >All Objectives</mat-option
+                            >
+                            <mat-option value="Financing">Financing</mat-option>
+                            <mat-option value="Innovation"
+                                >Innovation</mat-option
+                            >
+                            <mat-option value="Development"
+                                >Development</mat-option
+                            >
+                            <mat-option value="Training">Training</mat-option>
+                        </mat-select>
+                    </div>
                 </div>
+
+                <!-- Clear Filters Button -->
+                <button
+                    *ngIf="getActiveFiltersCount() > 0"
+                    class="text-gray-600 hover:text-gray-800 px-4 py-3 text-sm border border-gray-300 rounded-xl hover:bg-gray-50 transition-all whitespace-nowrap"
+                    (click)="clearFilters()"
+                >
+                    Clear Filters ({{ getActiveFiltersCount() }})
+                </button>
             </div>
         </div>
 
-        <!-- Sucess state  : Programs list -->
+        <!-- Results Info Bar -->
         <div
             *ngIf="
                 !(programState$ | async)?.listLoading &&
-                !(programState$ | async)?.error
+                filteredPrograms.length > 0
+            "
+            class="px-4 lg:px-0 pb-4"
+        >
+            <div class="text-lg text-gray-800 bg-gray-200 px-4 py-2 rounded-lg">
+                TOTAL:
+                <span class="font-bold">{{ filteredPrograms.length }}</span>
+                Programs
+            </div>
+        </div>
+
+        <!-- Empty State with filter -->
+        <div
+            class="p-8 text-center rounded-2xl mt-20 bg-white"
+            *ngIf="
+                !(programState$ | async)?.listLoading &&
+                filteredPrograms.length === 0 &&
+                applyFilter
+            "
+        >
+            <mat-icon class="text-gray-400 text-5xl mb-4">search_off</mat-icon>
+            <h3 class="text-xl font-semibold text-gray-700 mb-2">
+                No programs found
+            </h3>
+            <p class="text-gray-600">
+                Try adjusting your filters to see more results.
+            </p>
+        </div>
+
+        <!-- Sucess state : Programs list -->
+        <div
+            *ngIf="
+                !(programState$ | async)?.listLoading &&
+                !(programState$ | async)?.error &&
+                paginatedPrograms.length > 0
             "
             class="w-full grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
         >
             <div
-                *ngFor="let program of (programState$ | async)?.programs"
+                *ngFor="let program of paginatedPrograms"
                 class="bg-white rounded-lg border border-gray-100 overflow-hidden"
             >
                 <!-- Status badge -->
@@ -331,6 +405,71 @@
                     </div>
                 </div>
             </div>
+        </div>
+
+        <!-- Pagination Component -->
+        <div
+            *ngIf="
+                !(programState$ | async)?.listLoading &&
+                filteredPrograms.length > 0 &&
+                totalPages > 1
+            "
+            class="flex flex-col sm:flex-row justify-between items-center gap-4 px-4 lg:px-0 py-6"
+        >
+            <!-- Pagination Info -->
+            <div class="text-lg text-gray-700">
+                Page {{ currentPage }} of {{ totalPages }}
+            </div>
+
+            <!-- Pagination Controls -->
+            <div class="flex items-center gap-2">
+                <!-- Previous Button -->
+                <button
+                    (click)="previousPage()"
+                    [disabled]="currentPage === 1"
+                    class="px-3 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                >
+                    <mat-icon class="text-sm">chevron_left</mat-icon>
+                </button>
+
+                <!-- Page Numbers -->
+                <ng-container *ngFor="let page of getPageNumbers()">
+                    <button
+                        (click)="goToPage(page)"
+                        [class.bg-[#40B43C]]="page === currentPage"
+                        [class.text-white]="page === currentPage"
+                        [class.text-gray-700]="page !== currentPage"
+                        [class.border-[#40B43C]]="page === currentPage"
+                        [class.border-gray-300]="page !== currentPage"
+                        class="px-3 py-2 rounded-lg border hover:bg-gray-50 transition-all min-w-[40px]"
+                    >
+                        {{ page }}
+                    </button>
+                </ng-container>
+
+                <!-- Next Button -->
+                <button
+                    (click)="nextPage()"
+                    [disabled]="currentPage === totalPages"
+                    class="px-3 py-2 rounded-lg border border-gray-300 text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                >
+                    <mat-icon class="text-sm">chevron_right</mat-icon>
+                </button>
+            </div>
+        </div>
+
+        <!-- No result (when no filters applied) -->
+        <div
+            *ngIf="
+                !(programState$ | async)?.loading &&
+                !(programState$ | async)?.error &&
+                filteredPrograms.length === 0 &&
+                !applyFilter
+            "
+            class="text-center p-8"
+        >
+            <mat-icon class="text-gray-400 text-5xl">search_off</mat-icon>
+            <p class="text-gray-600 mt-4">No programs found</p>
         </div>
 
         <!---------------------------Error state ------------------------------------>
