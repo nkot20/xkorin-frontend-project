@@ -16,8 +16,18 @@ export class ActivitySectorService {
      * Get all main activity sectors
      */
     getActivitySectors(): Observable<ActivitySector[]> {
-        return this.http
-            .get<any>(this.apiUrl + 'activity-sectors/all')
-            .pipe(map((response) => response.data as ActivitySector[]));
+        return this.http.get<any>(this.apiUrl + 'activity-sectors/all').pipe(
+            map((response) => {
+                // Normalize the data structure
+                return response.data.map((sector: any) => ({
+                    _id: sector._id,
+                    Title:
+                        sector.Title ||
+                        (sector.ACTIVITY_SECTOR &&
+                            sector.ACTIVITY_SECTOR.Title) ||
+                        'Unnamed Sector',
+                })) as ActivitySector[];
+            })
+        );
     }
 }
