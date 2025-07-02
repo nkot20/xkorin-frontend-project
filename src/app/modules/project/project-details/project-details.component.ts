@@ -195,7 +195,7 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
      * @param exam exam to do
      */
     startAssessment(examId: string) {
-        this.router.navigate(['/assessment/quiz', examId]);
+        this.router.navigate(['project/details/assessment/quiz', examId]);
     }
 
     /**
@@ -210,7 +210,7 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
             })
         );
 
-        this.router.navigate(['/assessment/quiz', examId]);
+        this.router.navigate(['project/details/assessment/quiz', examId]);
     }
 
     getIndexCategoryClass(category: string): string {

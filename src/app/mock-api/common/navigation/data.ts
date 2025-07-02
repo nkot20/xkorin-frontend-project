@@ -5,13 +5,13 @@ import { UserRoles } from '../../../core/role/role.types';
 export const defaultNavigation: FuseNavigationItem[] = [
     /***************** SME: COMPANY_ADMIN, role : 3 **************/
 
-    // SME's Dasboard
+    // SME's Dashboard
     {
         id: 'dashboard',
         title: 'Dashboard',
         type: 'basic',
         icon: 'heroicons_outline:clipboard-document-check',
-        link: '/dashboards/sme',
+        link: '/dashboard',
         classes: {
             wrapper: 'text-white hover:bg-white/10 nav-item-active:bg-white ',
         },
@@ -47,13 +47,13 @@ export const defaultNavigation: FuseNavigationItem[] = [
 
     /***************** SME: COMPANY_EMPLOYEE, role : 4 **************/
 
-    // SME's Dasboard
+    // SME's Dashboard
     {
         id: 'dashboard',
         title: 'Dashboard',
         type: 'basic',
         icon: 'heroicons_outline:clipboard-document-check',
-        link: '/dashboards/sme',
+        link: '/dashboard',
         classes: {
             wrapper: 'text-white hover:bg-white/10 nav-item-active:bg-white ',
         },

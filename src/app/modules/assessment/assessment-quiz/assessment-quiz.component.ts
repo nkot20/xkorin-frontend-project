@@ -22,6 +22,7 @@ import { Exam } from 'app/core/exam/exam.types';
 import { ProgramService } from 'app/core/program/program.service';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { ProjetsService } from 'app/core/projects/project.service';
+import { ErrorHandlingService } from 'app/core/error/error-handling.service';
 
 interface Project {
     _id: string;
@@ -81,7 +82,8 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
         private programService: ProgramService,
         private route: ActivatedRoute,
         private _cdr: ChangeDetectorRef,
-        private projetsService: ProjetsService
+        private projetsService: ProjetsService,
+        private readonly _errorHandlingService: ErrorHandlingService
     ) {}
 
     /**
@@ -100,18 +102,16 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
         this.route.params.subscribe((params) => {
             const examId = params['id'];
             if (examId) {
-                this.examService
-                    .getExamById(examId)
-                    .subscribe((examDetails) => {
+                this.examService.getExamById(examId).subscribe({
+                    next: (examDetails) => {
                         if (examDetails && examDetails.exam) {
-                            // Set the programId in the ProgramService---------------------------------
+                            // Set the programId in the ProgramService
                             if (examDetails.exam.programId?._id) {
                                 this.programService.setCurrentProgramId(
                                     examDetails.exam.programId._id
                                 );
                             }
-
-                            // Update localStorage with complete exam information----------------------------
+                            // Update localStorage with complete exam information
                             const examData = {
                                 _id: examDetails.exam._id,
                                 projectId: examDetails.exam.projectId?._id,
@@ -124,14 +124,12 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
                                 'currentExam',
                                 JSON.stringify(examData)
                             );
-
                             // Load project information
                             if (examDetails.exam.projectId) {
                                 this.loadProjectInfo(
                                     examDetails.exam.projectId
                                 );
                             }
-
                             // Initialize or continue the quiz based on exam status
                             if (examDetails.exam.status === 'in_progress') {
                                 this._quizService.initializeContinueQuiz(
@@ -145,34 +143,57 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
                             }
                         } else {
                         }
-                    });
+                    },
+                    // Handle errors using the centralized error handling service for consistent UX
+                    error: (error) => {
+                        const processedError =
+                            this._errorHandlingService.processError(error);
+                        this._snackBar.open(processedError.message, 'Close', {
+                            duration: 4000,
+                            horizontalPosition: 'center',
+                            verticalPosition: 'top',
+                        });
+                    },
+                });
             }
         });
-
         this._quizService.quiz$
             .pipe(takeUntil(this._unsubscribeAll))
-            .subscribe((quiz) => {
-                if (quiz) {
-                    this.quiz = quiz;
-                    this.isLoading = false;
-                    this._cdr.detectChanges();
-                    const currentQuestion = this.getCurrentQuestion();
-                    if (currentQuestion) {
-                        this.options = this._quizService.getOptionsByWeighting(
-                            currentQuestion.weighting
-                        );
-                        // Organize the options into groups based on their position
-                        this.leftOptions = this.options.filter(
-                            (opt) => opt.position === 'left'
-                        );
-                        this.middleOptions = this.options.filter(
-                            (opt) => opt.position === 'center'
-                        );
-                        this.rightOptions = this.options.filter(
-                            (opt) => opt.position === 'right'
-                        );
+            .subscribe({
+                next: (quiz) => {
+                    if (quiz) {
+                        this.quiz = quiz;
+                        this.isLoading = false;
+                        this._cdr.detectChanges();
+                        const currentQuestion = this.getCurrentQuestion();
+                        if (currentQuestion) {
+                            this.options =
+                                this._quizService.getOptionsByWeighting(
+                                    currentQuestion.weighting
+                                );
+                            // Organize the options into groups based on their position
+                            this.leftOptions = this.options.filter(
+                                (opt) => opt.position === 'left'
+                            );
+                            this.middleOptions = this.options.filter(
+                                (opt) => opt.position === 'center'
+                            );
+                            this.rightOptions = this.options.filter(
+                                (opt) => opt.position === 'right'
+                            );
+                        }
                     }
-                }
+                },
+                // Handle errors using the centralized error handling service for consistent UX
+                error: (error) => {
+                    const processedError =
+                        this._errorHandlingService.processError(error);
+                    this._snackBar.open(processedError.message, 'Close', {
+                        duration: 4000,
+                        horizontalPosition: 'center',
+                        verticalPosition: 'top',
+                    });
+                },
             });
     }
 
@@ -193,16 +214,15 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
                     };
                 }
             },
+            // Handle errors using the centralized error handling service for consistent UX
             error: (error) => {
-                this._snackBar.open(
-                    'Erreur lors du chargement des informations du projet',
-                    'Fermer',
-                    {
-                        duration: 3000,
-                        horizontalPosition: 'center',
-                        verticalPosition: 'bottom',
-                    }
-                );
+                const processedError =
+                    this._errorHandlingService.processError(error);
+                this._snackBar.open(processedError.message, 'Close', {
+                    duration: 4000,
+                    horizontalPosition: 'center',
+                    verticalPosition: 'top',
+                });
             },
         });
     }
@@ -759,6 +779,22 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
         return (
             this.isImportanceSection() &&
             this.quiz.currentVariable._id === variable._id
+        );
+    }
+
+    /**
+     * Returns the (1-based) index of the current module (currentVariable) in the list of variables of currentImprint
+     */
+    getCurrentVariableIndex(): number {
+        if (
+            !this.quiz?.currentImprint?.variables ||
+            !this.quiz?.currentVariable
+        )
+            return 0;
+        return (
+            this.quiz.currentImprint.variables.findIndex(
+                (v) => v._id === this.quiz.currentVariable._id
+            ) + 1
         );
     }
 }

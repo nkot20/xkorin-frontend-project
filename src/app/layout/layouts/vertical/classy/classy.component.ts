@@ -24,6 +24,8 @@ import { UserComponent } from 'app/layout/common/user/user.component';
 import { Subject, takeUntil, filter } from 'rxjs';
 import { LayoutUpdateService } from 'app/core/layout/layout-update.service';
 
+import { BreadcrumbComponent } from '../../../common/breadcrumb/breadcrumb.component';
+
 @Component({
     selector: 'classy-layout',
     templateUrl: './classy.component.html',
@@ -44,6 +46,7 @@ import { LayoutUpdateService } from 'app/core/layout/layout-update.service';
         MessagesComponent,
         RouterOutlet,
         QuickChatComponent,
+        BreadcrumbComponent,
     ],
 })
 export class ClassyLayoutComponent implements OnInit, OnDestroy, AfterViewChecked {

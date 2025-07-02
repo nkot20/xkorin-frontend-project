@@ -415,10 +415,9 @@ export class QuizService {
                         i++
                     ) {
                         const nextVar = quiz.currentImprint.variables[i];
+                        const oldVar = quiz.currentVariable;
                         if (this.hasIncompleteChildren([nextVar])) {
-                            this.showCongratulationsModal(
-                                Math.floor(Math.random() * 100)
-                            );
+                            this.showCongratulationsModal(oldVar);
                             quiz.currentVariable = nextVar;
                             nextVar.isExpanded = true;
 
@@ -499,7 +498,7 @@ export class QuizService {
                 nextVar.importanceQuestions?.length > 0 &&
                 !this.areAllQuestionsAnswered(nextVar.importanceQuestions)
             ) {
-                this.showCongratulationsModal(Math.floor(Math.random() * 100));
+                this.showCongratulationsModal(quiz.currentVariable);
                 quiz.currentVariable = nextVar;
                 quiz.currentChild = {
                     _id: 'importance_section',
@@ -521,9 +520,7 @@ export class QuizService {
             // Then check the evaluation questions
             for (const child of nextVar.children) {
                 if (!this.areAllQuestionsAnswered(child.questions)) {
-                    this.showCongratulationsModal(
-                        Math.floor(Math.random() * 100)
-                    );
+                    this.showCongratulationsModal(quiz.currentVariable);
                     quiz.currentVariable = nextVar;
                     quiz.currentChild = child;
                     quiz.currentQuestionIndex =
@@ -869,12 +866,12 @@ export class QuizService {
 
     /**
      * Display congratulations modal with achieved score
-     * @param score - Score achieved for the completed section
+     * @param dimension - Score achieved for the completed section
      */
-    private showCongratulationsModal(score: number): void {
+    private showCongratulationsModal(dimension: Variable): void {
         this._dialog.open(AssessmentCongratulationsModalComponent, {
             width: '500px',
-            data: { score },
+            data: { dimension },
         });
     }
 
