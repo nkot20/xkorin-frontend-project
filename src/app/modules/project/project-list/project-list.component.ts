@@ -113,13 +113,13 @@ export class ProjectListComponent implements OnInit, OnDestroy {
     searchTerm: string = ''; // Search term for project names
     selectedStatus: string = 'all'; // Selected status filter
     selectedDateFilter: string = 'all'; // Selected date filter
-    availableStatuses: string[] = ['all', 'Completed', 'In Progress']; // Available status options
+    availableStatuses: string[] = ['all', 'Completed', 'In progress']; // Available status options
     dateFilterOptions = [
-        { value: 'all', label: 'All Dates' },
-        { value: 'today', label: 'Today' },
-        { value: 'week', label: 'This Week' },
-        { value: 'month', label: 'This Month' },
-        { value: 'year', label: 'This Year' },
+        { value: 'all', label: 'All dates' },
+        { value: 'today', label: 'today' },
+        { value: 'week', label: 'This week' },
+        { value: 'month', label: 'This month' },
+        { value: 'year', label: 'This year' },
     ];
 
     // For tracking data changes and subscriptions
