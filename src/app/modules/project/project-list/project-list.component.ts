@@ -351,6 +351,38 @@ export class ProjectListComponent implements OnInit, OnDestroy {
      * @param exam exam to do
      */
     startAssessment(projectId: string) {
+        // D'abord vérifier si un examen existe déjà pour ce projet
+        this.projetService.getProjectAssessment(projectId).subscribe({
+            next: (exam) => {
+                if (exam) {
+                    // Examen existe, le démarrer/continuer
+                    this.clearLocalStorage();
+                    localStorage.setItem(
+                        'currentExam',
+                        JSON.stringify(exam.examId)
+                    );
+                    this.router.navigate([
+                        'project/details/assessment/quiz',
+                        exam.examId,
+                    ]);
+                } else {
+                    // Aucun examen trouvé, en créer un nouveau (cas d'urgence)
+                    this.createNewExam(projectId);
+                }
+            },
+            error: (error) => {
+                const processedError =
+                    this._errorHandlingService.processError(error);
+                this.snackBar.open(processedError.message, 'Close', {
+                    duration: 4000,
+                    horizontalPosition: 'center',
+                    verticalPosition: 'top',
+                });
+            },
+        });
+    }
+
+    private createNewExam(projectId: string): void {
         this.examService
             .createExam({
                 projectId: projectId,
@@ -358,18 +390,23 @@ export class ProjectListComponent implements OnInit, OnDestroy {
             })
             .subscribe({
                 next: (exam) => {
-                    // clear localStorage
                     this.clearLocalStorage();
-
-                    // set de current exam
-                    localStorage.setItem('currentExam', JSON.stringify(exam));
-
-                    // Navigate to project evaluation page
-                    this.router.navigate(['assessment/quiz', exam._id]);
+                    localStorage.setItem(
+                        'currentExam',
+                        JSON.stringify(exam._id)
+                    );
+                    this.router.navigate([
+                        'project/details/assessment/quiz',
+                        exam._id,
+                    ]);
                 },
                 error: (error) => {
-                    this.snackBar.open('Could not create exam', 'Close', {
-                        duration: 3000,
+                    const processedError =
+                        this._errorHandlingService.processError(error);
+                    this.snackBar.open(processedError.message, 'Close', {
+                        duration: 4000,
+                        horizontalPosition: 'center',
+                        verticalPosition: 'top',
                     });
                 },
             });
@@ -379,18 +416,10 @@ export class ProjectListComponent implements OnInit, OnDestroy {
      * Continue project assessment
      * @param exam The assessment to continue
      */
-    continueAssessment(exam: Exam) {
-        localStorage.setItem(
-            'currentExam',
-            JSON.stringify({
-                _id: exam._id,
-                projectId: exam.projectId,
-                audited: exam.progress === 100,
-                status: exam.status,
-            })
-        );
+    continueAssessment(exam: string) {
+        localStorage.setItem('currentExam', JSON.stringify(exam));
 
-        this.router.navigate(['/assessment/quiz', exam._id]);
+        this.router.navigate(['project/details/assessment/quiz', exam]);
     }
 
     // ********************************************** FILTER AND PAGINATION ********************************************************************************

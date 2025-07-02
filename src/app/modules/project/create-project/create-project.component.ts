@@ -30,6 +30,7 @@ import { ExamService } from 'app/core/exam/exam.service';
 import { AuthService } from 'app/core/auth/auth.service';
 import { ActivitySectorService } from 'app/core/activity-sector/activity-sector.service';
 import { ActivitySector } from 'app/core/activity-sector/activity-sector.types';
+import { ErrorHandlingService } from 'app/core/error/error-handling.service';
 
 // Enum for project creation states
 enum ProjectCreationState {
@@ -95,7 +96,8 @@ export class CreateProjectComponent {
         private authService: AuthService,
         @Inject(MAT_DIALOG_DATA) private data: { moduleId: string },
         private router: Router,
-        private activitySectorService: ActivitySectorService
+        private activitySectorService: ActivitySectorService,
+        private readonly _errorHandlingService: ErrorHandlingService
     ) {
         this.createForm();
         this.loadSectors();
@@ -118,13 +120,39 @@ export class CreateProjectComponent {
                 // Enable the control when loaded
                 this.projectForm.get('activitySector')?.enable();
             },
+            // Handle errors using the centralized error handling service for consistent UX
             error: (err) => {
-                this.sectorsError = 'Failed to load activity sectors';
+                const processedError =
+                    this._errorHandlingService.processError(err);
+                this.sectorsError = processedError.message;
                 this.sectorsLoading = false;
                 // Keep the control disabled on error
                 this.projectForm.get('activitySector')?.disable();
+                this.snackBar.open(processedError.message, 'Close', {
+                    duration: 4000,
+                    horizontalPosition: 'center',
+                    verticalPosition: 'top',
+                });
             },
         });
+    }
+
+    // Add this method to handle inconsistent sector title structure
+    getSectorTitle(sector: any): string {
+        // Handle different response structures from API
+        if (sector.Title) {
+            return sector.Title;
+        } else if (sector.ACTIVITY_SECTOR && sector.ACTIVITY_SECTOR.Title) {
+            return sector.ACTIVITY_SECTOR.Title;
+        } else if (sector.title) {
+            return sector.title;
+        }
+        return 'Unnamed Sector';
+    }
+
+    // Update the trackBy method
+    trackBySectorId(index: number, sector: any): string {
+        return sector._id || index.toString();
     }
 
     // Create reactive form with validators
@@ -216,26 +244,61 @@ export class CreateProjectComponent {
                 next: (response) => {
                     this.createdProject = response;
 
+                    // create exam for project
+                    this.createExamForProject(this.createdProject._id);
+                },
+                // Handle errors using the centralized error handling service for consistent UX
+                error: (error) => {
+                    const processedError =
+                        this._errorHandlingService.processError(error);
+                    this.creationState = ProjectCreationState.ERROR;
+                    this.creationError = {
+                        message: processedError.message,
+                    };
+                    this.snackBar.open(processedError.message, 'Close', {
+                        duration: 4000,
+                        horizontalPosition: 'center',
+                        verticalPosition: 'top',
+                    });
+                },
+            });
+    }
+
+    // Create exam for project
+    private createExamForProject(projectId: string): void {
+        this.examService
+            .createExam({
+                projectId: projectId,
+                usagerId: this.currentUsagerId,
+            })
+            .subscribe({
+                next: (exam) => {
                     // clean localStorage
                     this.clearLocalStorage();
 
-                    // save project on the local storage
+                    // save project and exam on the local storage
                     localStorage.setItem(
                         'currentProject',
                         JSON.stringify(this.createdProject)
                     );
+                    localStorage.setItem(
+                        'currentExam',
+                        JSON.stringify(exam._id)
+                    );
 
-                    // Set success state after a short delay to ensure smooth transition
+                    // Set success state after exam creation
                     setTimeout(() => {
                         this.creationState = ProjectCreationState.SUCCESS;
                     }, 500);
                 },
                 error: (error) => {
-                    this.creationState = ProjectCreationState.ERROR;
-                    this.creationError = {
-                        message:
-                            error.error.message || 'Project creation failed',
-                    };
+                    const processedError =
+                        this._errorHandlingService.processError(error);
+                    this.snackBar.open(processedError.message, 'Close', {
+                        duration: 4000,
+                        horizontalPosition: 'center',
+                        verticalPosition: 'top',
+                    });
                 },
             });
     }
@@ -243,44 +306,50 @@ export class CreateProjectComponent {
     // Handle post-creation actions
     handlePostCreationAction(action: 'evaluate_now' | 'evaluate_later') {
         this.creationState = ProjectCreationState.INITIAL;
-        const usagerId = this.currentUsagerId;
 
         if (action === 'evaluate_now') {
             // close dialog
             this.dialogRef.close(this.createdProject);
-            // Create exam with project ID and user ID
-            this.examService
-                .createExam({
-                    projectId: this.createdProject._id,
-                    usagerId: usagerId,
-                })
-                .subscribe({
-                    next: (exam) => {
-                        // close modal
-                        this.onCancel();
 
-                        // clear localStorage
-                        this.clearLocalStorage();
+            // L'examen existe déjà, récupérer depuis localStorage ou via service
+            const currentExam = JSON.parse(
+                localStorage.getItem('currentExam') || '{}'
+            );
 
-                        // set de current exam
-                        localStorage.setItem(
-                            'currentExam',
-                            JSON.stringify(exam)
-                        );
-
-                        // Navigate to project evaluation page
-                        this.router.navigate(['assessment/quiz', exam._id]);
-                    },
-                    error: (error) => {
-                        this.snackBar.open('Could not create exam', 'Close', {
-                            duration: 3000,
-                        });
-                    },
-                });
+            if (currentExam) {
+                // Navigate to project evaluation page avec l'examen existant
+                this.router.navigate(['assessment/quiz', currentExam]);
+            } else {
+                // Fallback: chercher l'examen du projet
+                this.findAndStartExam(this.createdProject._id);
+            }
         } else {
             // Close the dialog and return created project
             this.dialogRef.close(this.createdProject);
         }
+    }
+
+    //
+    private findAndStartExam(projectId: string): void {
+        // Vous devrez ajouter une méthode dans examService pour récupérer l'examen par projectId
+        this.projectService.getProjectAssessment(projectId).subscribe({
+            next: (exam) => {
+                localStorage.setItem(
+                    'currentExam',
+                    JSON.stringify(exam.examId)
+                );
+                this.router.navigate(['assessment/quiz', exam.examId]);
+            },
+            error: (error) => {
+                const processedError =
+                    this._errorHandlingService.processError(error);
+                this.snackBar.open(processedError.message, 'Close', {
+                    duration: 4000,
+                    horizontalPosition: 'center',
+                    verticalPosition: 'top',
+                });
+            },
+        });
     }
 
     // Prepare project data for submission
@@ -316,12 +385,6 @@ export class CreateProjectComponent {
             hasBusinessPlan: formValue.hasBusinessPlan,
             financingNeeds: formValue.financingNeeds,
         };
-
-        // Detailed log for debugging
-        console.log(
-            'Project data to send:',
-            JSON.stringify(projectData, null, 2)
-        );
 
         return projectData;
     }

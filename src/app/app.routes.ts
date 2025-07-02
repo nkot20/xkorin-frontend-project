@@ -214,14 +214,6 @@ export const appRoutes: Route[] = [
                         'app/modules/assessment/assessment-list/assessment-list.routes'
                     ),
             },
-            {
-                path: 'assessment/quiz',
-                data: { breadcrumb: 'Assessment Quiz' },
-                loadChildren: () =>
-                    import(
-                        'app/modules/assessment/assessment-quiz/assessment-quiz.routes'
-                    ),
-            },
 
             // Project
             {
@@ -240,11 +232,45 @@ export const appRoutes: Route[] = [
                     {
                         path: 'details',
                         data: { breadcrumb: null },
-                        loadChildren: () =>
-                            import(
-                                'app/modules/project/project-details/project-details.routes'
-                            ),
+                        children: [
+                            {
+                                path: '',
+                                data: { breadcrumb: null },
+                                loadChildren: () =>
+                                    import(
+                                        'app/modules/project/project-details/project-details.routes'
+                                    ),
+                            },
+                            {
+                                path: 'assessment/quiz',
+                                data: { breadcrumb: 'Assessment Quiz' },
+                                children: [
+                                    {
+                                        path: '',
+                                        data: { breadcrumb: null },
+                                        loadChildren: () =>
+                                            import(
+                                                'app/modules/assessment/assessment-quiz/assessment-quiz.routes'
+                                            ),
+                                    },
+                                ],
+                            },
+                        ],
                     },
+                    // {
+                    //     path: 'assessment/quiz',
+                    //     data: { breadcrumb: 'Assessment Quiz' },
+                    //     children: [
+                    //         {
+                    //             path: '',
+                    //             data: { breadcrumb: null },
+                    //             loadChildren: () =>
+                    //                 import(
+                    //                     'app/modules/assessment/assessment-quiz/assessment-quiz.routes'
+                    //                 ),
+                    //         },
+                    //     ],
+                    // },
                 ],
             },
 

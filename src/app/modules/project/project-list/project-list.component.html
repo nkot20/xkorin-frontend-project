@@ -391,7 +391,9 @@
                                             isProjectContinueEnabled$ | async
                                     "
                                     class="bg-xkorin-blue hover:bg-blue-800 text-white px-4 py-2 rounded-lg text-sm font-medium transition-all shadow-md hover:shadow-lg"
-                                    (click)="continueAssessment(project.exam)"
+                                    (click)="
+                                        continueAssessment(project.exam._id)
+                                    "
                                 >
                                     Continue Assessment
                                 </button>
@@ -614,7 +616,7 @@
                         isProjectContinueEnabled$ | async
                 "
                 class="flex-1 bg-xkorin-blue hover:bg-blue-800 text-white px-4 py-3 rounded-xl text-sm font-medium transition-all shadow-md hover:shadow-lg"
-                (click)="continueAssessment(project.exam)"
+                (click)="continueAssessment(project.exam._id)"
             >
                 Continue Assessment
             </button>

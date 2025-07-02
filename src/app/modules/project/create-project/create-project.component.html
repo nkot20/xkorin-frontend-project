@@ -1,9 +1,9 @@
 <div
-    class="fixed inset-0 bg-opacity-50 flex items-center justify-center z-50 overflow-auto py-6"
+    class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 overflow-auto py-6"
     *ngIf="creationState !== ProjectCreationState.SUCCESS"
 >
     <div
-        class="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-auto relative"
+        class="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-auto relative mx-4"
     >
         <!-- header -->
         <div
@@ -20,6 +20,25 @@
         </div>
 
         <div class="content p-6 max-h-[80vh] overflow-y-auto">
+            <!-- Error State  -->
+            <div
+                *ngIf="creationState === ProjectCreationState.ERROR"
+                class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-6"
+                role="alert"
+            >
+                <strong class="font-bold">Project Creation Failed!</strong>
+                <br />
+                <p class="block sm:inline">{{ creationError?.message }}</p>
+                <div class="mt-4 flex space-x-2">
+                    <button
+                        (click)="retryCreation()"
+                        class="btn btn-primary bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600 text-center"
+                    >
+                        Retry
+                    </button>
+                </div>
+            </div>
+            <!-- form content -->
             <div
                 *ngIf="
                     creationState === ProjectCreationState.INITIAL ||
@@ -94,7 +113,7 @@
                                     *ngFor="let sector of sectors"
                                     [value]="sector._id"
                                 >
-                                    {{ sector.Title }}
+                                    {{ getSectorTitle(sector) }}
                                 </mat-option>
                             </mat-select>
                             <mat-error
@@ -600,32 +619,5 @@
                 Evaluate Later
             </button>
         </div>
-    </div>
-</div>
-
-<!-- Error State -->
-<div
-    *ngIf="creationState === ProjectCreationState.ERROR"
-    class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative"
-    role="alert"
->
-    <strong class="font-bold">Project Creation Failed!</strong>
-    <p class="block sm:inline">{{ creationError?.message }}</p>
-    <p *ngIf="creationError?.details" class="text-sm mt-2">
-        Details: {{ creationError?.details }}
-    </p>
-    <div class="mt-4 flex space-x-2">
-        <button
-            (click)="retryCreation()"
-            class="btn btn-primary bg-red-500 text-white px-4 py-2 rounded"
-        >
-            Retry
-        </button>
-        <button
-            (click)="resetForm()"
-            class="btn btn-secondary bg-gray-200 text-gray-800 px-4 py-2 rounded"
-        >
-            Reset Form
-        </button>
     </div>
 </div>
