@@ -18,7 +18,7 @@ import {
   providedIn: 'root'
 })
 export class ProgramProjectService {
-  private apiUrl = `${environment.api}/program-project`;
+  private apiUrl = `${environment.api}program-project`;
 
   constructor(private _httpClient: HttpClient) {}
 
