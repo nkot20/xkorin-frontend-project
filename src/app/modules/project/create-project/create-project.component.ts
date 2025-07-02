@@ -2,6 +2,7 @@ import { Component, Inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
     ReactiveFormsModule,
+    FormsModule,
     FormBuilder,
     FormGroup,
     FormArray,
@@ -61,6 +62,7 @@ interface ProjectCreationError {
         MatIconModule,
         MatSnackBarModule,
         MatProgressSpinnerModule,
+        FormsModule,
     ],
     templateUrl: './create-project.component.html',
     styleUrls: ['./create-project.component.scss'],
@@ -81,6 +83,9 @@ export class CreateProjectComponent {
     sectors: ActivitySector[] = [];
     sectorsLoading = false;
     sectorsError: string | null = null;
+
+    selectedCurrency = 'EUR'; // default value
+    currencyOptions = ['FCFA', 'EUR'];
 
     // getter usagerId
     get currentUsagerId(): string {
@@ -308,30 +313,30 @@ export class CreateProjectComponent {
         this.creationState = ProjectCreationState.INITIAL;
 
         if (action === 'evaluate_now') {
-            // close dialog
+            // Close the dialog
             this.dialogRef.close(this.createdProject);
 
-            // L'examen existe déjà, récupérer depuis localStorage ou via service
+            // The exam already exists, retrieve it from localStorage or via a service
             const currentExam = JSON.parse(
                 localStorage.getItem('currentExam') || '{}'
             );
 
             if (currentExam) {
-                // Navigate to project evaluation page avec l'examen existant
+                // Navigate to project evaluation page with the existing exam
                 this.router.navigate(['assessment/quiz', currentExam]);
             } else {
-                // Fallback: chercher l'examen du projet
+                // Fallback: fetch the exam for the project
                 this.findAndStartExam(this.createdProject._id);
             }
         } else {
-            // Close the dialog and return created project
+            // Close the dialog and return the created project
             this.dialogRef.close(this.createdProject);
         }
     }
 
-    //
+    // Find and start the exam based on the project ID
     private findAndStartExam(projectId: string): void {
-        // Vous devrez ajouter une méthode dans examService pour récupérer l'examen par projectId
+        // You need to add a method in examService to retrieve the exam by projectId
         this.projectService.getProjectAssessment(projectId).subscribe({
             next: (exam) => {
                 localStorage.setItem(

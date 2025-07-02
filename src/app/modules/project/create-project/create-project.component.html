@@ -529,21 +529,41 @@
                             </div>
                         </div>
 
+                        <!-- Amount -->
                         <div>
-                            <label
-                                for="financingNeeds"
-                                class="block mb-2 font-bold"
-                                >Financing Needs (FCFA)</label
-                            >
-                            <input
-                                type="number"
-                                id="financingNeeds"
-                                formControlName="financingNeeds"
-                                placeholder="Amount in euros"
-                                class="w-full p-2 border border-gray-300 rounded"
-                                min="0"
-                                step="1000"
-                            />
+                            <label class="block mb-2 font-bold">
+                                Financing Needs ({{
+                                    selectedCurrency === "EUR" ? "€" : "FCFA"
+                                }})
+                            </label>
+
+                            <mat-form-field appearance="outline" class="w-full">
+                                <input
+                                    matInput
+                                    type="number"
+                                    formControlName="financingNeeds"
+                                    [placeholder]="
+                                        selectedCurrency === 'EUR'
+                                            ? 'Amount in euros'
+                                            : 'Amount in FCFA'
+                                    "
+                                    min="0"
+                                    step="1000"
+                                />
+
+                                <mat-select
+                                    matSuffix
+                                    [(value)]="selectedCurrency"
+                                    class="w-[80px]"
+                                >
+                                    <mat-option
+                                        *ngFor="let currency of currencyOptions"
+                                        [value]="currency"
+                                    >
+                                        {{ currency }}
+                                    </mat-option>
+                                </mat-select>
+                            </mat-form-field>
                         </div>
                     </div>
 
