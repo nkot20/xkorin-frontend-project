@@ -134,9 +134,9 @@ export class AuthSignInComponent implements OnInit {
                 };
 
                 if (roleArray.includes(3)) {
-                    this._router.navigate(['/dashboards/sme']);
+                    this._router.navigate(['/dashboard']);
                 } else if (roleArray.includes(4)) {
-                    this._router.navigate(['/dashboards/sme']);
+                    this._router.navigate(['/dashboard']);
                 } else if (roleArray.includes(5)) {
                     this._router.navigate(['/dashboards/institution']);
                 } else if (roleArray.includes(8)) {

@@ -1,6 +1,7 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
+import { FormsModule } from '@angular/forms';
 import { ProjetsService } from 'app/core/projects/project.service';
 import { Subscription } from 'rxjs';
 import { Router } from '@angular/router';
@@ -8,6 +9,13 @@ import { Exam } from 'app/core/exam/exam.types';
 import { FeatureFlagsService } from 'app/core/feature-flags/feature-flags.service';
 import { FEATURE_FLAGS } from 'app/core/feature-flags/feature-flags.config';
 import { AuthService } from 'app/core/auth/auth.service';
+import { ExamService } from 'app/core/exam/exam.service';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { ErrorHandlingService } from 'app/core/error/error-handling.service';
 
 export interface Assessment {
     id: string;
@@ -27,7 +35,7 @@ export interface Assessment {
 interface Project {
     _id: string; // Unique identifier for the project
     date: string; // Project creation date
-    name: string; // Project name
+    title: string; // Project name
     description: string; // Project description
     status: 'Completed' | 'In Progress'; // Project status
     score: number | string; // Project score
@@ -53,14 +61,21 @@ interface RelatedProgram {
 @Component({
     selector: 'app-project-list',
     standalone: true,
-    imports: [CommonModule, MatIconModule],
+    imports: [
+        CommonModule,
+        MatIconModule,
+        MatSnackBarModule,
+        FormsModule,
+        MatSelectModule,
+        MatFormFieldModule,
+    ],
     templateUrl: './project-list.component.html',
     styleUrls: ['./project-list.component.scss'],
 })
 export class ProjectListComponent implements OnInit, OnDestroy {
     // feature-flags
     isProjectListEnabled = false;
-    // Flag definituion for the template
+    // Flag definition for the template
     isProjectCreationEnabled$ = this.featureFlagsService.isEnabled$(
         FEATURE_FLAGS.PROJECT_CREATION
     );
@@ -88,32 +103,58 @@ export class ProjectListComponent implements OnInit, OnDestroy {
     // Component state
     expandedProject: Project | null = null; // Currently expanded project
     projects: Project[] = []; // List of all projects
+    filteredProjects: Project[] = []; // Filtered list of projects
     loading: boolean = false; // Loading state indicator
     error: string | null = null; // Error message if any
     private loadingPrograms: { [key: string]: boolean } = {}; // Loading state for each project's programs
     isEmpty: boolean = false;
+
+    // Search and filter properties
+    searchTerm: string = ''; // Search term for project names
+    selectedStatus: string = 'all'; // Selected status filter
+    selectedDateFilter: string = 'all'; // Selected date filter
+    availableStatuses: string[] = ['all', 'Completed', 'In progress']; // Available status options
+    dateFilterOptions = [
+        { value: 'all', label: 'All dates' },
+        { value: 'today', label: 'today' },
+        { value: 'week', label: 'This week' },
+        { value: 'month', label: 'This month' },
+        { value: 'year', label: 'This year' },
+    ];
 
     // For tracking data changes and subscriptions
     private lastLoadTime: number = 0;
     private subscriptions: Subscription[] = [];
     private dataVersion: string = '';
 
+    // To know if filter is apply
+    applyFilter: boolean;
+
+    // Pagination properties ****************
+    currentPage: number = 1;
+    itemsPerPage: number = 5;
+    totalPages: number = 0;
+    paginatedProjects: Project[] = [];
+
     constructor(
         private projetService: ProjetsService,
         private router: Router,
         private featureFlagsService: FeatureFlagsService,
-        private authService: AuthService
+        private authService: AuthService,
+        private examService: ExamService,
+        private snackBar: MatSnackBar,
+        private readonly _errorHandlingService: ErrorHandlingService
     ) {}
 
     /**
      * Initialize the component by loading projects
      */
     ngOnInit(): void {
-        // Verify if the flag of the fonctionality is active
+        // Verify if the flag of the functionality is active
         this.isProjectListEnabled =
             this.featureFlagsService.isEnabled('PROJECT_LIST');
 
-        // only load projects if the flag of the fonctionality is active and the user is authenticated
+        // only load projects if the flag of the functionality is active and the user is authenticated
         if (this.isProjectListEnabled && this.currentUsagerId) {
             this.checkAndLoadProjects();
         }
@@ -151,6 +192,7 @@ export class ProjectListComponent implements OnInit, OnDestroy {
      */
     loadProjects(): void {
         this.loading = true;
+        this.applyFilter = false;
 
         // Unsubscribe from previous subscriptions
         this.subscriptions.forEach((sub) => sub.unsubscribe());
@@ -167,9 +209,14 @@ export class ProjectListComponent implements OnInit, OnDestroy {
                     ...project,
                     date: this.formatDate(project.date),
                 }));
-                this.isEmpty = this.projects.length === 0;
+                this.applyFilters(); // Apply filters after loading projects
                 this.lastLoadTime = Date.now();
                 this.dataVersion = this.projetService.getCurrentDataVersion();
+            },
+            (error) => {
+                // Use service to manage error
+                this.error =
+                    this._errorHandlingService.processError(error).message;
             }
         );
 
@@ -249,7 +296,7 @@ export class ProjectListComponent implements OnInit, OnDestroy {
      * FEATURE FLAG ADDED-------------------
      */
     openProjetModal(): void {
-        // only open if the flag of this fonctionality is active
+        // only open if the flag of this functionality is active
         if (
             this.featureFlagsService.isEnabled(FEATURE_FLAGS.PROJECT_CREATION)
         ) {
@@ -294,12 +341,38 @@ export class ProjectListComponent implements OnInit, OnDestroy {
         }
     }
 
+    // clear localStorage
+    private clearLocalStorage(): void {
+        localStorage.removeItem('currentExam');
+    }
+
     /**
      * start project assessment
      * @param exam exam to do
      */
-    startAssessment(exam: Exam) {
-        this.router.navigate(['/assessment/quiz', exam._id]);
+    startAssessment(projectId: string) {
+        this.examService
+            .createExam({
+                projectId: projectId,
+                usagerId: this.currentUsagerId,
+            })
+            .subscribe({
+                next: (exam) => {
+                    // clear localStorage
+                    this.clearLocalStorage();
+
+                    // set de current exam
+                    localStorage.setItem('currentExam', JSON.stringify(exam));
+
+                    // Navigate to project evaluation page
+                    this.router.navigate(['assessment/quiz', exam._id]);
+                },
+                error: (error) => {
+                    this.snackBar.open('Could not create exam', 'Close', {
+                        duration: 3000,
+                    });
+                },
+            });
     }
 
     /**
@@ -318,5 +391,236 @@ export class ProjectListComponent implements OnInit, OnDestroy {
         );
 
         this.router.navigate(['/assessment/quiz', exam._id]);
+    }
+
+    // ********************************************** FILTER AND PAGINATION ********************************************************************************
+    /**
+     * Apply search and filter criteria to the projects list
+     */
+    applyFilters(): void {
+        let filtered = [...this.projects];
+
+        // Apply search filter
+        if (this.searchTerm.trim()) {
+            const searchLower = this.searchTerm.toLowerCase().trim();
+            filtered = filtered.filter(
+                (project) =>
+                    project.title.toLowerCase().includes(searchLower) ||
+                    project.description.toLowerCase().includes(searchLower) ||
+                    project.category.toLowerCase().includes(searchLower)
+            );
+        }
+
+        // Apply status filter
+        if (this.selectedStatus !== 'all') {
+            filtered = filtered.filter(
+                (project) => project.status === this.selectedStatus
+            );
+        }
+
+        // Apply date filter
+        if (this.selectedDateFilter !== 'all') {
+            filtered = this.filterByDate(filtered, this.selectedDateFilter);
+        }
+
+        this.filteredProjects = filtered;
+        this.isEmpty = this.filteredProjects.length === 0 && !this.loading;
+
+        // Apply pagination
+        this.updatePagination();
+    }
+
+    /**
+     * Filter projects by date range
+     * @param projects Array of projects to filter
+     * @param dateFilter Date filter criteria
+     * @returns Filtered array of projects
+     */
+    private filterByDate(projects: Project[], dateFilter: string): Project[] {
+        const now = new Date();
+        const today = new Date(
+            now.getFullYear(),
+            now.getMonth(),
+            now.getDate()
+        );
+
+        return projects.filter((project) => {
+            const projectDate = new Date(project.date);
+
+            switch (dateFilter) {
+                case 'today':
+                    const projectToday = new Date(
+                        projectDate.getFullYear(),
+                        projectDate.getMonth(),
+                        projectDate.getDate()
+                    );
+                    return projectToday.getTime() === today.getTime();
+
+                case 'week':
+                    const weekStart = new Date(today);
+                    weekStart.setDate(today.getDate() - today.getDay());
+                    return projectDate >= weekStart && projectDate <= now;
+
+                case 'month':
+                    const monthStart = new Date(
+                        now.getFullYear(),
+                        now.getMonth(),
+                        1
+                    );
+                    return projectDate >= monthStart && projectDate <= now;
+
+                case 'year':
+                    const yearStart = new Date(now.getFullYear(), 0, 1);
+                    return projectDate >= yearStart && projectDate <= now;
+
+                default:
+                    return true;
+            }
+        });
+    }
+
+    /**
+     * Handle search input changes
+     */
+    onSearchChange(): void {
+        this.currentPage = 1; // Reset to first page
+        this.applyFilters();
+        this.applyFilter = true;
+    }
+
+    /**
+     * Handle status filter changes
+     */
+    onStatusFilterChange(): void {
+        this.currentPage = 1; // Reset to first page
+        this.applyFilters();
+        this.applyFilter = true;
+    }
+
+    /**
+     * Handle date filter changes
+     */
+    onDateFilterChange(): void {
+        this.currentPage = 1; // Reset to first page
+        this.applyFilters();
+        this.applyFilter = true;
+    }
+
+    /**
+     * Clear all filters and search
+     */
+    clearFilters(): void {
+        this.searchTerm = '';
+        this.selectedStatus = 'all';
+        this.selectedDateFilter = 'all';
+        this.currentPage = 1; // Reset to first page
+        this.applyFilter = false;
+        this.applyFilters();
+    }
+
+    /**
+     * Get the count of active filters
+     * @returns Number of active filters
+     */
+    getActiveFiltersCount(): number {
+        let count = 0;
+        if (this.searchTerm.trim()) count++;
+        if (this.selectedStatus !== 'all') count++;
+        if (this.selectedDateFilter !== 'all') count++;
+        return count;
+    }
+
+    /**
+     * Update pagination based on filtered results
+     */
+    private updatePagination(): void {
+        this.totalPages = Math.ceil(
+            this.filteredProjects.length / this.itemsPerPage
+        );
+
+        // Reset to first page if current page is beyond total pages
+        if (this.currentPage > this.totalPages && this.totalPages > 0) {
+            this.currentPage = 1;
+        }
+
+        this.updatePaginatedProjects();
+    }
+
+    /**
+     * Update the projects shown on current page
+     */
+    private updatePaginatedProjects(): void {
+        const startIndex = (this.currentPage - 1) * this.itemsPerPage;
+        const endIndex = startIndex + this.itemsPerPage;
+        this.paginatedProjects = this.filteredProjects.slice(
+            startIndex,
+            endIndex
+        );
+    }
+
+    /**
+     * Navigate to a specific page
+     * @param page Page number to navigate to
+     */
+    goToPage(page: number): void {
+        if (page >= 1 && page <= this.totalPages) {
+            this.currentPage = page;
+            this.updatePaginatedProjects();
+        }
+    }
+
+    /**
+     * Navigate to previous page
+     */
+    previousPage(): void {
+        if (this.currentPage > 1) {
+            this.currentPage--;
+            this.updatePaginatedProjects();
+        }
+    }
+
+    /**
+     * Navigate to next page
+     */
+    nextPage(): void {
+        if (this.currentPage < this.totalPages) {
+            this.currentPage++;
+            this.updatePaginatedProjects();
+        }
+    }
+
+    /**
+     * Get array of page numbers for pagination display
+     * @returns Array of page numbers
+     */
+    getPageNumbers(): number[] {
+        const pages: number[] = [];
+        const maxVisiblePages = 5;
+        let startPage = Math.max(
+            1,
+            this.currentPage - Math.floor(maxVisiblePages / 2)
+        );
+        let endPage = Math.min(
+            this.totalPages,
+            startPage + maxVisiblePages - 1
+        );
+
+        // Adjust start page if we're near the end
+        if (endPage - startPage + 1 < maxVisiblePages) {
+            startPage = Math.max(1, endPage - maxVisiblePages + 1);
+        }
+
+        for (let i = startPage; i <= endPage; i++) {
+            pages.push(i);
+        }
+
+        return pages;
+    }
+
+    getMinDisplayedItems(): number {
+        return Math.min(
+            this.currentPage * this.itemsPerPage,
+            this.filteredProjects?.length || 0
+        );
     }
 }
