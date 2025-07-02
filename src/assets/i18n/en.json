@@ -379,6 +379,8 @@
             "phase-1-title": "PHASE 1: IDENTIFICATION OF BENEFICIARIES",
             "in-progress": "In progress",
             "upcoming": "Upcoming",
+            "completed": "Completed",
+            "not-started": "Not started",
             "step-1-title": "STEP 1 : APPLICATION",
             "step-2-preselection": "STEP 2 : PRESELECTION",
             "step-3-selection": "STEP 3 : SELECTION",
@@ -481,6 +483,16 @@
             "pending": "Pending",
             "rejected": "Rejected",
             "in-review": "In Review"
+        },
+        "errors": {
+            "no-current-phase-found": "No current phase has been found for this program",
+            "error-loading-participants": "Error loading participants"
+        },
+        "labels": {
+            "current-phase": "Current phase",
+            "no-current-phase": "No current phase",
+            "current-step": "Current step",
+            "no-current-step": "No current step"
         }
     },
     "Analytics": {
@@ -543,5 +555,67 @@
         "monthly-evolution": "Monthly evolution of {status1} and {status2} candidates for the program {programName}.",
         "copyright": "© 2025-Xkorin",
         "no-data-available-description": "Please select a program to view progression data."
+    },
+    "Stakeholders": {
+        "title": "Program stakeholders",
+        "description": "Manage the different actors involved in this financing program",
+        "jury": {
+            "title": "Jury members",
+            "description": "Application evaluators",
+            "statistics": {
+                "presidents": "Presidents",
+                "reporters": "Reporters",
+                "evaluators": "Evaluators"
+            },
+            "add-member": "Add jury member",
+            "loading": "Loading jury members...",
+            "error-loading": "Loading error",
+            "retry": "Retry",
+            "invitation": "Invitation",
+            "expired": "Expired",
+            "no-members": "No jury members",
+            "no-members-description": "There are currently no jury members assigned to this program.",
+            "add-first-member": "Add first member"
+        },
+        "project-managers": {
+            "title": "Project managers",
+            "description": "Operational managers",
+            "add-manager": "Add manager",
+            "name-undefined": "Name not defined",
+            "expertise-undefined": "Expertise not defined",
+            "email-undefined": "Email not defined",
+            "default-tag": "Manager",
+            "no-managers": "No project managers",
+            "no-managers-description": "There are currently no project managers assigned to this program.",
+            "add-first-manager": "Add first manager"
+        }
+    },
+    "AddJuryModal": {
+        "title": "Add jury member",
+        "form": {
+            "full-name": "Full name",
+            "email": "Email",
+            "phone": "Phone number",
+            "expertise": "Area of expertise",
+            "company": "Company name",
+            "expiration-date": "Expiration date",
+            "jury-functions": "Jury functions",
+            "placeholders": {
+                "full-name": "Enter full name",
+                "email": "Enter email address",
+                "phone": "Enter phone number",
+                "expertise": "Enter area of expertise",
+                "company": "Enter company name",
+                "expiration-date": "Select expiration date"
+            },
+            "required": "*",
+            "validation": {
+                "roles-required": "At least one function must be selected"
+            }
+        },
+        "actions": {
+            "cancel": "Cancel",
+            "save": "Save"
+        }
     }
 }

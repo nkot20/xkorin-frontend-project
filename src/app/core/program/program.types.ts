@@ -108,14 +108,38 @@ export interface DemographicStatsResponse {
 }
 
 /**
+ * Program step interface
+ */
+export interface ProgramStep {
+    stepId: string;
+    stepName: string;
+    description: string;
+    startDate: string;
+    endDate: string;
+    status: string;
+}
+
+/**
+ * Program phase interface
+ */
+export interface ProgramPhase {
+    id: string;
+    phaseId: string;
+    phaseName: string;
+    description: string;
+    startDate: string;
+    endDate: string;
+    status: string;
+    order: number;
+    steps: ProgramStep[];
+}
+
+/**
  * Phases with steps by program ID response interface
  */
 export interface PhasesWithStepsByProgramIdResponse {
     success: boolean;
-    programId: string;
-    programName: string;
-    phases: any[];
-    summary: any[];
+    phases: ProgramPhase[];
 }
 
 /**

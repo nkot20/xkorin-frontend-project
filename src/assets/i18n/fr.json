@@ -377,6 +377,8 @@
             "phase-1-title": "PHASE 1 : IDENTIFICATION DES BÉNÉFICIAIRES",
             "in-progress": "En cours",
             "upcoming": "À venir",
+            "completed": "Terminé",
+            "not-started": "Non démarré",
             "step-1-title": "ÉTAPE 1 : CANDIDATURE",
             "step-2-preselection": "ÉTAPE 2 : PRÉSÉLECTION",
             "step-3-selection": "ÉTAPE 3 : SÉLECTION",
@@ -479,6 +481,16 @@
             "pending": "En attente",
             "rejected": "Rejeté",
             "in-review": "En révision"
+        },
+        "errors": {
+            "no-current-phase-found": "Aucune phase en cours n'a été trouvée pour ce programme",
+            "error-loading-participants": "Erreur lors du chargement des participants"
+        },
+        "labels": {
+            "current-phase": "Phase en cours",
+            "no-current-phase": "Aucune phase en cours",
+            "current-step": "Étape en cours",
+            "no-current-step": "Aucune étape en cours"
         }
     },
     "Analytics": {
@@ -541,5 +553,67 @@
         "monthly-evolution": "Évolution mensuelle des candidats {status1} et {status2} pour le programme {programName}.",
         "copyright": "© 2025-Xkorin",
         "no-data-available-description": "Veuillez sélectionner un programme pour voir les données de progression."
+    },
+    "Stakeholders": {
+        "title": "Parties prenantes du programme",
+        "description": "Gérer les différents acteurs impliqués dans ce programme de financement",
+        "jury": {
+            "title": "Membres du jury",
+            "description": "Évaluateurs des candidatures",
+            "statistics": {
+                "presidents": "Présidents",
+                "reporters": "Rapporteurs",
+                "evaluators": "Évaluateurs"
+            },
+            "add-member": "Ajouter un membre du jury",
+            "loading": "Chargement des membres du jury...",
+            "error-loading": "Erreur de chargement",
+            "retry": "Réessayer",
+            "invitation": "Invitation",
+            "expired": "Expirée",
+            "no-members": "Aucun membre du jury",
+            "no-members-description": "Il n'y a actuellement aucun membre du jury assigné à ce programme.",
+            "add-first-member": "Ajouter le premier membre"
+        },
+        "project-managers": {
+            "title": "Gestionnaires de projet",
+            "description": "Responsables opérationnels",
+            "add-manager": "Ajouter un gestionnaire",
+            "name-undefined": "Nom non défini",
+            "expertise-undefined": "Domaine non défini",
+            "email-undefined": "Email non défini",
+            "default-tag": "Gestionnaire",
+            "no-managers": "Aucun gestionnaire de projet",
+            "no-managers-description": "Il n'y a actuellement aucun gestionnaire de projet assigné à ce programme.",
+            "add-first-manager": "Ajouter le premier gestionnaire"
+        }
+    },
+    "AddJuryModal": {
+        "title": "Ajouter un membre du jury",
+        "form": {
+            "full-name": "Nom complet",
+            "email": "Email",
+            "phone": "Numéro de téléphone",
+            "expertise": "Domaine d'expertise",
+            "company": "Nom de l'entreprise",
+            "expiration-date": "Date limite",
+            "jury-functions": "Fonctions du jury",
+            "placeholders": {
+                "full-name": "Saisir le nom complet",
+                "email": "Saisir l'adresse email",
+                "phone": "Saisir le numéro de téléphone",
+                "expertise": "Saisir le domaine d'expertise",
+                "company": "Saisir le nom de l'entreprise",
+                "expiration-date": "Sélectionner la date limite"
+            },
+            "required": "*",
+            "validation": {
+                "roles-required": "Au moins une fonction doit être sélectionnée"
+            }
+        },
+        "actions": {
+            "cancel": "Annuler",
+            "save": "Enregistrer"
+        }
     }
 }
