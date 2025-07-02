@@ -1,12 +1,13 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
+import { TranslocoModule } from '@ngneat/transloco';
 import { ModalAddJuryComponent } from '../../modal-add-jury/modal-add-jury.component';
 import { JuryService } from '../../../../core/jury/jury.service';
 import { takeUntil } from 'rxjs/operators';
 import { ActivatedRoute } from '@angular/router';
 import { Subject } from 'rxjs';
-import { JuryMember, JuryStatistics, JuryMembersResponse, CreateJuryMember, JuryFormData } from '../../../../core/jury/jury.types';
+import { JuryMember, JuryStatistics, JuryMembersResponse, CreateJuryMember, JuryFormData, NewJuryMember, NewJuryMembersResponse } from '../../../../core/jury/jury.types';
 
 @Component({
   selector: 'app-stakeholders',
@@ -14,22 +15,23 @@ import { JuryMember, JuryStatistics, JuryMembersResponse, CreateJuryMember, Jury
   imports: [
     MatIconModule,
     CommonModule,
+    TranslocoModule,
     ModalAddJuryComponent
   ],
   templateUrl: './stakeholders.component.html',
   styleUrls: ['./stakeholders.component.scss']
 })
-export class StakeholdersComponent implements OnInit {
+export class StakeholdersComponent implements OnInit, OnDestroy {
   private _unsubscribeAll: Subject<any> = new Subject<any>();
   showAddJuryModal = false;
   programId: string = '';
   
-  juryMembers: JuryMember[] = [];
+  juryMembers: NewJuryMember[] = [];
   juryStatistics: JuryStatistics | null = null;
   isLoading = false;
   error: string | null = null;
 
-  projectManagers = [];
+  projectManagers: any[] = [];
 
   constructor(private juryService: JuryService, private _route: ActivatedRoute) {}
 
@@ -55,21 +57,67 @@ export class StakeholdersComponent implements OnInit {
     this.error = null;
 
     this.juryService.getJuryMembersByProgramId(this.programId).subscribe({
-      next: (response: JuryMembersResponse) => {
+      next: (response: NewJuryMembersResponse) => {
         if (response.success) {
-          this.juryMembers = response.data.juryMembers;
-          this.juryStatistics = response.data.statistics;
+          this.juryMembers = response.data || [];
+          this.juryStatistics = this.calculateJuryStatisticsFromNewStructure(this.juryMembers);
         } else {
           this.error = response.message;
+          this.juryMembers = [];
+          this.juryStatistics = this.calculateJuryStatisticsFromNewStructure([]);
         }
         this.isLoading = false;
       },
       error: (error) => {
-      
-        this.error = error.message;
+        console.error('Error loading jury members:', error);
+        this.error = error.message || 'Une erreur est survenue lors du chargement des membres du jury';
+        this.juryMembers = [];
+        this.juryStatistics = this.calculateJuryStatisticsFromNewStructure([]);
         this.isLoading = false;
       }
     });
+  }
+
+  private calculateJuryStatistics(juryMembers: JuryMember[]): JuryStatistics {
+    const totalMembers = juryMembers.length;
+    const presidents = juryMembers.filter(member => member.roles?.includes('PRESIDENT')).length;
+    const reporters = juryMembers.filter(member => member.roles?.includes('REPORTER')).length;
+    const evaluators = juryMembers.filter(member => member.roles?.includes('EVALUATOR')).length;
+    const validAccess = juryMembers.filter(member => 
+      !member.expirationDate || new Date(member.expirationDate) >= new Date()
+    ).length;
+    const expiredAccess = totalMembers - validAccess;
+
+    return {
+      _id: null,
+      totalMembers,
+      presidents,
+      reporters,
+      evaluators,
+      validAccess,
+      expiredAccess
+    };
+  }
+
+  private calculateJuryStatisticsFromNewStructure(juryMembers: NewJuryMember[]): JuryStatistics {
+    const totalMembers = juryMembers.length;
+    const presidents = juryMembers.filter(member => member.programAccess.roles?.includes('PRESIDENT')).length;
+    const reporters = juryMembers.filter(member => member.programAccess.roles?.includes('REPORTER')).length;
+    const evaluators = juryMembers.filter(member => member.programAccess.roles?.includes('EVALUATOR')).length;
+    const validAccess = juryMembers.filter(member => 
+      !member.programAccess.expirationDate || new Date(member.programAccess.expirationDate) >= new Date()
+    ).length;
+    const expiredAccess = totalMembers - validAccess;
+
+    return {
+      _id: null,
+      totalMembers,
+      presidents,
+      reporters,
+      evaluators,
+      validAccess,
+      expiredAccess
+    };
   }
 
   addJuryMember() {
@@ -122,38 +170,41 @@ export class StakeholdersComponent implements OnInit {
   }
 
   // Utility functions for display
-  getJuryMemberName(juryMember: JuryMember): string {
-    return juryMember.juryId?.userId?.name || 'Undefined';
+  getJuryMemberName(juryMember: NewJuryMember): string {
+    return juryMember?.user?.name || 'Nom non défini';
   }
 
-  getJuryMemberEmail(juryMember: JuryMember): string {
-    return juryMember.juryId?.userId?.email || 'Undefined';
+  getJuryMemberEmail(juryMember: NewJuryMember): string {
+    return juryMember?.user?.email || 'Email non défini';
   }
 
-  getJuryMemberPhone(juryMember: JuryMember): string {
-    return juryMember.juryId?.userId?.mobile_no || 'Undefined';
+  getJuryMemberPhone(juryMember: NewJuryMember): string {
+    return juryMember?.user?.mobile || 'Téléphone non défini';
   }
 
-  getJuryMemberExpertise(juryMember: JuryMember): string {
-    return juryMember.juryId?.areaOfExpertise || 'Undefined';
+  getJuryMemberExpertise(juryMember: NewJuryMember): string {
+    return juryMember?.jury?.areaOfExpertise || 'Domaine d\'expertise non défini';
   }
 
-  getJuryMemberCompany(juryMember: JuryMember): string {
-    return juryMember.juryId?.companyName || 'Undefined';
+  getJuryMemberCompany(juryMember: NewJuryMember): string {
+    return juryMember?.jury?.companyName || 'Entreprise non définie';
   }
 
-  getPrimaryRole(juryMember: JuryMember): string {
-    if (juryMember.roles.includes('PRESIDENT')) return 'PRESIDENT';
-    if (juryMember.roles.includes('REPORTER')) return 'REPORTER';
+  getPrimaryRole(juryMember: NewJuryMember): string {
+    if (!juryMember?.programAccess?.roles || !Array.isArray(juryMember.programAccess.roles)) {
+      return 'EVALUATOR';
+    }
+    if (juryMember.programAccess.roles.includes('PRESIDENT')) return 'PRESIDENT';
+    if (juryMember.programAccess.roles.includes('REPORTER')) return 'REPORTER';
     return 'EVALUATOR';
   }
 
   getRoleDisplayName(role: string): string {
     switch (role) {
-      case 'PRESIDENT': return 'PRESIDENT';
-      case 'REPORTER': return 'REPORTER';
-      case 'EVALUATOR': return 'EVALUATOR';
-      default: return role;
+      case 'PRESIDENT': return 'PRÉSIDENT';
+      case 'REPORTER': return 'RAPPORTEUR';
+      case 'EVALUATOR': return 'ÉVALUATEUR';
+      default: return role || 'ÉVALUATEUR';
     }
   }
 
@@ -170,15 +221,15 @@ export class StakeholdersComponent implements OnInit {
     }
   }
 
-  getInvitationStatus(juryMember: JuryMember): string {
-    if (juryMember.invitationAccepted) return 'Accepted';
-    if (juryMember.invitationSentAt) return 'Sent';
-    return 'Not sent';
+  getInvitationStatus(juryMember: NewJuryMember): string {
+    if (juryMember?.programAccess?.invitationAccepted) return 'Acceptée';
+    if (juryMember?.programAccess?.invitationSentAt) return 'Envoyée';
+    return 'Non envoyée';
   }
 
-  isInvitationExpired(juryMember: JuryMember): boolean {
-    if (!juryMember.expirationDate) return false;
-    return new Date(juryMember.expirationDate) < new Date();
+  isInvitationExpired(juryMember: NewJuryMember): boolean {
+    if (!juryMember?.programAccess?.expirationDate) return false;
+    return new Date(juryMember.programAccess.expirationDate) < new Date();
   }
 
   addProjectManager() {}

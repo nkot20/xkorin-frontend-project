@@ -1,8 +1,8 @@
 // Enum for jury roles
 export enum JuryRoles {
-    EVALUATEUR = 'EVALUATEUR', // Base role for everyone
+    EVALUATOR = 'EVALUATOR', // Base role for everyone
     PRESIDENT = 'PRESIDENT',
-    RAPPORTEUR = 'RAPPORTEUR',
+    REPORTER = 'REPORTER',
 }
 
 // Interface for jury
@@ -118,11 +118,11 @@ export interface JuryMember {
 
 // Interface for jury statistics
 export interface JuryStatistics {
-  _id: null;w
+  _id: null;
   totalMembers: number;
   presidents: number;
-  rapporteurs: number;
-  evaluateurs: number;
+  reporters: number;
+  evaluators: number;
   validAccess: number;
   expiredAccess: number;
 }
@@ -157,5 +157,58 @@ export interface JuryFormData {
   mobile_no: string;
   areaOfExpertise: string;
   companyName: string;
+  expirationDate: string;
   juryFunction: string;
+}
+
+// ====== New types for the updated jury members API ======
+
+// Interface for jury details in the new API structure
+export interface NewJuryDetails {
+  id: string;
+  areaOfExpertise: string;
+  companyName: string;
+  isActive: boolean;
+}
+
+// Interface for user details in the new API structure
+export interface NewUserDetails {
+  id: string;
+  name: string;
+  email: string;
+  mobile: string;
+  status: string;
+  isValided: boolean;
+}
+
+// Interface for program access details
+export interface ProgramAccess {
+  roles: string[];
+  isActive: boolean;
+  activationDate: string;
+  expirationDate: string;
+  invitationAccepted: boolean;
+  invitationSentAt: string;
+}
+
+// Interface for metadata
+export interface JuryMetadata {
+  createdAt: string;
+  updatedAt: string;
+}
+
+// Interface for a single jury member in the new API structure
+export interface NewJuryMember {
+  programJuryId: string;
+  jury: NewJuryDetails;
+  user: NewUserDetails;
+  programAccess: ProgramAccess;
+  metadata: JuryMetadata;
+}
+
+// Interface for the new API response structure
+export interface NewJuryMembersResponse {
+  success: boolean;
+  message: string;
+  data: NewJuryMember[];
 }

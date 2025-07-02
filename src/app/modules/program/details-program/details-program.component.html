@@ -24,11 +24,11 @@
       <!-- Loaded Content -->
       <ng-container *ngIf="!isLoadingProgramDetails">
         <div class="flex flex-wrap items-center gap-1 sm:gap-2">
-          <span class="text-gray-500 text-xs sm:text-sm">{{ 'ProgramDetails.breadcrumb.dashboard' | transloco }}</span>
+          <a (click)="navigateToDashboard()" class="text-gray-500 text-xs sm:text-sm hover:text-blue-600 cursor-pointer transition-colors">{{ 'ProgramDetails.breadcrumb.dashboard' | transloco }}</a>
           <span class="text-gray-400">></span>
-          <span class="text-gray-500 text-xs sm:text-sm">{{ 'ProgramDetails.breadcrumb.programs-list' | transloco }}</span>
+          <a (click)="navigateToProgramsList()" class="text-gray-500 text-xs sm:text-sm hover:text-blue-600 cursor-pointer transition-colors">{{ 'ProgramDetails.breadcrumb.programs-list' | transloco }}</a>
           <span class="text-gray-400">></span>
-          <span class="text-blue-600 font-medium text-xs sm:text-sm truncate max-w-xs sm:max-w-none">{{ programDetails?.program?.name || 'Programs of Financing Acess' }}</span>
+          <span class="text-blue-600 font-medium text-xs sm:text-sm truncate max-w-xs sm:max-w-none">{{ programDetails?.program?.name || 'Programs name' }}</span>
         </div>
       </ng-container>
     </div>
@@ -93,10 +93,10 @@
               </div>
               <div class="text-center sm:text-left">
                 <h1 class="text-lg sm:text-xl font-bold text-gray-900 break-words">{{ programDetails?.program?.name }}</h1>
-                <p class="text-sm sm:text-base text-gray-600 mt-1">{{ ministry }}</p>
+                
               </div>
               <div class="ml-0 sm:ml-4 text-center sm:text-left">
-                <span class="pfa-badge text-xs sm:text-sm bg-green-100 text-green-800 px-2 py-1 rounded-full inline-block">PFA</span>
+                <span class="pfa-badge text-xs sm:text-sm bg-green-100 text-green-800 px-2 py-1 rounded-full inline-block">{{ programDetails?.program?.acronym }}</span>
               </div>
             </div>
             <div class="header-buttons-container flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-3 w-full sm:w-auto">
@@ -114,7 +114,7 @@
     <!-- Progress tracker -->
     <div class="mx-2 sm:mx-4 progress-tracker bg-white rounded-lg p-3 sm:p-6 mb-4">
       <!-- Loading Skeleton -->
-      <ng-container *ngIf="isLoadingPhaseStats">
+      <ng-container *ngIf="isLoadingProgramDetails">
         <div class="animate-pulse">
           <div class="steps-container flex justify-between items-center relative mb-4">
             <!-- Progress bar skeleton -->
@@ -135,30 +135,51 @@
       </ng-container>
 
       <!-- Loaded Content -->
-      <ng-container *ngIf="!isLoadingPhaseStats">
+      <ng-container *ngIf="!isLoadingProgramDetails">
         <div class="steps-container flex justify-between items-center relative">
           <!-- Progress bar -->
           <div class="progress-line-container">
             <div class="progress-line bg-gray-200">
-              <div class="progress-line-fill bg-blue-500" style="width: 20%;"></div>
+              <div class="progress-line-fill bg-blue-500" 
+                   [style.width.%]="getCurrentPhaseProgressPercentage()"></div>
             </div>
           </div>
           
-          <!-- Steps -->
-          <ng-container *ngFor="let phase of phases; let i = index">
+          <!-- Phases -->
+          <ng-container *ngFor="let phase of programDetails?.phases; let i = index">
             <div class="step-item flex flex-col items-center z-10">
-              <div [ngClass]="{'bg-blue-500 text-white': i+1 === currentPhase, 'bg-gray-200 text-gray-700': i+1 !== currentPhase}" 
-                    class="phase-circle flex items-center justify-center font-medium mb-2">
-                {{ i + 1 }}
+              <div [ngClass]="{
+                     'bg-blue-500 text-white': phase.status === 'Current',
+                     'bg-green-500 text-white': phase.status === 'Completed',
+                     'bg-gray-200 text-gray-700': phase.status === 'Locked' || phase.status === 'Upcoming'
+                   }" 
+                   class="phase-circle flex items-center justify-center font-medium mb-2">
+                {{ phase.phaseId?.number || i + 1 }}
               </div>
-              <span class="phase-label">{{ phase.name }}</span>
+              <span class="phase-label text-xs text-center">{{ phase.phaseId?.name }}</span>
             </div>
           </ng-container>
         </div>
         
         <!-- Current phase status -->
-        <div class="mt-4 flex">
-          <span class="phase-status-badge">{{ 'ProgramDetails.phases.in-progress' | transloco }}</span>
+        <div class="mt-4 flex items-center justify-between">
+          <span class="phase-status-badge px-3 py-1 rounded-full text-sm font-medium"
+                [ngClass]="{
+                  'bg-blue-100 text-blue-700': getCurrentPhaseStatus() === 'Current',
+                  'bg-green-100 text-green-700': getCurrentPhaseStatus() === 'Completed',
+                  'bg-yellow-100 text-yellow-700': getCurrentPhaseStatus() === 'Upcoming',
+                  'bg-gray-100 text-gray-600': getCurrentPhaseStatus() === 'Locked'
+                }">
+            <span *ngIf="getCurrentPhaseStatus() === 'Current'">{{ 'ProgramDetails.phases.in-progress' | transloco }}</span>
+            <span *ngIf="getCurrentPhaseStatus() === 'Completed'">{{ 'ProgramDetails.phases.completed' | transloco }}</span>
+            <span *ngIf="getCurrentPhaseStatus() === 'Upcoming'">{{ 'ProgramDetails.phases.upcoming' | transloco }}</span>
+            <span *ngIf="getCurrentPhaseStatus() === 'Locked'">{{ 'ProgramDetails.phases.locked' | transloco }}</span>
+          </span>
+          
+          <!-- Phase progression indicator -->
+          <span class="text-sm text-gray-600">
+            Phase {{ currentPhase }} / {{ programDetails?.phases?.length || 0 }}
+          </span>
         </div>
       </ng-container>
     </div>
@@ -167,9 +188,21 @@
     <div class="flex flex-col xl:flex-row mx-2 sm:mx-4 gap-2 sm:gap-4 main-area">
       <!-- Left panel with tabs -->
       <div class="bg-white rounded-lg flex-grow order-2 xl:order-1">
+
+        
         <!-- Tabs -->
-        <mat-tab-group [selectedIndex]="selectedTabIndex" (selectedIndexChange)="changeTab($event)" mat-stretch-tabs="false" animationDuration="0ms">
-          <mat-tab [label]="'ProgramDetails.tabs.general-information' | transloco">
+        <mat-tab-group 
+          #tabGroup
+          [selectedIndex]="selectedTabIndex" 
+          (selectedTabChange)="onTabChanged($event)"
+          animationDuration="300ms"
+          dynamicHeight="false">
+          <mat-tab>
+            <ng-template mat-tab-label>
+              <span class="cursor-pointer">
+                {{ 'ProgramDetails.tabs.general-information' | transloco }}
+              </span>
+            </ng-template>
             <div class="p-6">
               <!-- Loading Skeleton -->
               <ng-container *ngIf="isLoadingProgramDetails">
@@ -273,12 +306,9 @@
                     <h3 class="text-lg font-medium">{{ 'ProgramDetails.general.specific-objective' | transloco }}</h3>
                   </div>
                   <div class="pl-8">
-                    <ng-container *ngIf="programDetails?.program?.specificObjectives && programDetails?.program?.specificObjectives.length > 0; else noSpecificObjectives">
-                      <div *ngFor="let objective of programDetails?.program?.specificObjectives" class="flex items-center mb-1">
-                        <mat-icon class="text-blue-600 text-sm mr-2">check</mat-icon>
-                        <span class="text-gray-700 text-sm">{{ objective }}</span>
-                      </div>
-                    </ng-container>
+                    <p *ngIf="programDetails?.program?.specificObjectives; else noSpecificObjectives" class="text-gray-700 text-sm">
+                      {{ programDetails?.program?.specificObjectives }}
+                    </p>
                     <ng-template #noSpecificObjectives>
                       <div class="text-sm text-gray-500 italic">{{ 'ProgramDetails.general.no-specific-objectives-available' | transloco }}</div>
                     </ng-template>
@@ -334,10 +364,15 @@
           </mat-tab>
           
           <!-- Phases -->
-          <mat-tab [label]="'ProgramDetails.tabs.phases' | transloco">
+          <mat-tab>
+            <ng-template mat-tab-label>
+              <span class="cursor-pointer">
+                {{ 'ProgramDetails.tabs.phases' | transloco }}
+              </span>
+            </ng-template>
             <div class="p-3 sm:p-6">
               <!-- Loading Skeleton -->
-              <ng-container *ngIf="isLoadingPhaseStats">
+              <ng-container *ngIf="isLoadingProgramDetails">
                 <div class="animate-pulse">
                   <!-- Phase header skeleton -->
                   <div class="flex items-center mb-6">
@@ -372,7 +407,7 @@
               </ng-container>
 
               <!-- Loaded Content -->
-              <ng-container *ngIf="!isLoadingPhaseStats">
+              <ng-container *ngIf="!isLoadingProgramDetails">
                 <!-- Main container with blue border -->
                 <div class="border border-blue-500 rounded-lg p-4 sm:p-6 bg-white">
                   <!-- Title -->
@@ -384,9 +419,9 @@
                   </div>
 
                   <!-- Dynamic Phases Container -->
-                  <div class="phases-accordion space-y-4" *ngIf="phases && phases.length > 0">
+                  <div class="phases-accordion space-y-4" *ngIf="programDetails?.phases && programDetails?.phases.length > 0">
                     <!-- Phase Item -->
-                    <div *ngFor="let phase of phases; let phaseIndex = index" 
+                    <div *ngFor="let phase of programDetails?.phases; let phaseIndex = index" 
                          class="phase-item border border-gray-200 rounded-lg bg-gray-50">
                       
                       <!-- Phase Header (Clickable) -->
@@ -397,16 +432,19 @@
                           <div class="flex items-center">
                             <!-- Phase Number Circle -->
                             <div class="w-8 h-8 sm:w-10 sm:h-10 bg-blue-600 text-white rounded-full flex items-center justify-center text-sm sm:text-base font-bold mr-3 sm:mr-4">
-                              {{ phase.number || phaseIndex + 1 }}
+                              {{ phase.phaseId?.number || phaseIndex + 1 }}
                             </div>
                             
-                            <!-- Phase Title -->
+                            <!-- Phase Title and Dates -->
                             <div class="flex-1">
                               <h3 class="text-base sm:text-lg font-semibold text-gray-900 mb-1">
-                                {{ phase.name }}
+                                {{ phase.phaseId?.name }}
                               </h3>
-                              <div class="text-xs sm:text-sm text-gray-600">
+                              <div class="text-xs sm:text-sm text-gray-600 mb-1">
                                 {{ phase.steps?.length || 0 }} {{ 'ProgramDetails.phases.steps' | transloco }}
+                              </div>
+                              <div class="text-xs text-gray-500">
+                                {{ formatDate(phase.startDate) }} - {{ formatDate(phase.endDate) }}
                               </div>
                             </div>
                           </div>
@@ -417,13 +455,14 @@
                             <div class="flex items-center">
                               <span class="px-2 sm:px-3 py-1 text-xs sm:text-sm rounded-full font-medium"
                                     [ngClass]="{
-                                      'bg-green-100 text-green-700': phaseIndex === 0,
-                                      'bg-yellow-100 text-yellow-700': phaseIndex === 1,
-                                      'bg-gray-100 text-gray-600': phaseIndex > 1
+                                      'bg-blue-100 text-blue-700': phase.status === 'Current',
+                                      'bg-yellow-100 text-yellow-700': phase.status === 'Upcoming',
+                                      'bg-gray-100 text-gray-600': phase.status === 'Locked' || phase.status === 'Completed'
                                     }">
-                                <span *ngIf="phaseIndex === 0">{{ 'ProgramDetails.phases.in-progress' | transloco }}</span>
-                                <span *ngIf="phaseIndex === 1">{{ 'ProgramDetails.phases.upcoming' | transloco }}</span>
-                                <span *ngIf="phaseIndex > 1">{{ 'ProgramDetails.phases.locked' | transloco }}</span>
+                                <span *ngIf="phase.status === 'Current'">{{ 'ProgramDetails.phases.in-progress' | transloco }}</span>
+                                <span *ngIf="phase.status === 'Upcoming'">{{ 'ProgramDetails.phases.upcoming' | transloco }}</span>
+                                <span *ngIf="phase.status === 'Locked'">{{ 'ProgramDetails.phases.locked' | transloco }}</span>
+                                <span *ngIf="phase.status === 'Completed'">{{ 'ProgramDetails.phases.completed' | transloco }}</span>
                               </span>
                             </div>
 
@@ -455,29 +494,39 @@
                                     {{ stepIndex + 1 }}
                                   </div>
                                   
-                                  <!-- Step Title -->
-                                  <h4 class="text-sm sm:text-base font-medium text-gray-900 break-words flex-1 min-w-0">
-                                    {{ step.name }}
-                                  </h4>
+                                  <!-- Step Title and Details -->
+                                  <div class="flex-1 min-w-0">
+                                    <h4 class="text-sm sm:text-base font-medium text-gray-900 break-words mb-1">
+                                      {{ step.stepId?.name }}
+                                    </h4>
+                                    <div class="text-xs text-gray-500">
+                                      {{ formatDate(step.startDate) }} - {{ formatDate(step.endDate) }}
+                                    </div>
+                                    <div *ngIf="step.description" class="text-xs text-gray-600 mt-1">
+                                      {{ step.description }}
+                                    </div>
+                                  </div>
                                 </div>
 
                                 <!-- Step Status -->
                                 <div class="flex items-center flex-shrink-0 ml-3">
                                   <span class="px-2 py-1 text-xs rounded-full font-medium whitespace-nowrap"
                                         [ngClass]="{
-                                          'bg-green-100 text-green-700': phaseIndex === 0 && stepIndex === 0,
-                                          'bg-yellow-100 text-yellow-700': phaseIndex === 0 && stepIndex === 1,
-                                          'bg-gray-100 text-gray-600': phaseIndex > 0 || stepIndex > 1
+                                          'bg-green-100 text-green-700': step.status === 'Completed',
+                                          'bg-blue-100 text-blue-700': step.status === 'Current',
+                                          'bg-yellow-100 text-yellow-700': step.status === 'No Start',
+                                          'bg-gray-100 text-gray-600': step.status === 'Locked'
                                         }">
-                                    <span *ngIf="phaseIndex === 0 && stepIndex === 0">{{ 'ProgramDetails.phases.in-progress' | transloco }}</span>
-                                    <span *ngIf="phaseIndex === 0 && stepIndex === 1">{{ 'ProgramDetails.phases.upcoming' | transloco }}</span>
-                                    <span *ngIf="phaseIndex > 0 || stepIndex > 1">{{ 'ProgramDetails.phases.locked' | transloco }}</span>
+                                    <span *ngIf="step.status === 'Completed'">{{ 'ProgramDetails.phases.completed' | transloco }}</span>
+                                    <span *ngIf="step.status === 'Current'">{{ 'ProgramDetails.phases.in-progress' | transloco }}</span>
+                                    <span *ngIf="step.status === 'No Start'">{{ 'ProgramDetails.phases.not-started' | transloco }}</span>
+                                    <span *ngIf="step.status === 'Locked'">{{ 'ProgramDetails.phases.locked' | transloco }}</span>
                                   </span>
                                 </div>
                               </div>
 
                               <!-- Step Actions (only for active step) -->
-                              <div class="step-actions w-full ml-6 sm:ml-9" *ngIf="phaseIndex === 0 && stepIndex === 0">
+                              <div class="step-actions w-full ml-6 sm:ml-9" *ngIf="step.status === 'Current'">
                                 <div class="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-3 w-full">
                                   <button class="px-3 sm:px-4 py-2 bg-blue-600 text-white rounded-md text-xs sm:text-sm font-medium hover:bg-blue-700 transition-colors w-full sm:w-auto"
                                           (click)="applyNow()">
@@ -502,7 +551,7 @@
                   </div>
 
                   <!-- No phases message -->
-                  <div *ngIf="!phases || phases.length === 0" 
+                  <div *ngIf="!programDetails?.phases || programDetails?.phases.length === 0" 
                        class="text-center py-8">
                     <mat-icon class="text-gray-400 text-4xl mb-4">timeline</mat-icon>
                     <div class="text-gray-500 text-base mb-2">{{ 'ProgramDetails.phases.no-phases-available' | transloco }}</div>
@@ -513,7 +562,12 @@
             </div>
           </mat-tab>
           
-          <mat-tab [label]="'ProgramDetails.tabs.criteria' | transloco">
+          <mat-tab>
+            <ng-template mat-tab-label>
+              <span class="cursor-pointer">
+                {{ 'ProgramDetails.tabs.criteria' | transloco }}
+              </span>
+            </ng-template>
             <div class="p-6">
               <!-- Loading Skeleton -->
               <ng-container *ngIf="isLoadingProgramDetails">
@@ -557,10 +611,35 @@
                     <h3 class="text-lg font-medium">{{ 'ProgramDetails.criteria.eligibility-criteria' | transloco }}</h3>
                   </div>
                   <div class="pl-8">
-                    <ng-container *ngIf="programDetails?.program?.eligibilityCriteria && programDetails?.program?.eligibilityCriteria.length > 0; else noEligibilityCriteria">
-                      <div *ngFor="let criteria of programDetails?.program?.eligibilityCriteria" class="flex items-center mb-2">
-                        <mat-icon class="text-blue-600 text-sm mr-2">check</mat-icon>
-                        <span class="text-gray-700 text-sm">{{ criteria.name }}</span>
+                    <ng-container *ngIf="programDetails?.eligibilityCriteria && programDetails?.eligibilityCriteria.length > 0; else noEligibilityCriteria">
+                      <div *ngFor="let criteria of programDetails?.eligibilityCriteria" class="border border-gray-200 rounded-lg p-4 mb-3 bg-gray-50">
+                        <div class="flex items-start mb-2">
+                          <mat-icon class="text-blue-600 text-sm mr-2 mt-1">check</mat-icon>
+                          <div class="flex-1">
+                            <div class="font-medium text-gray-900 text-sm mb-1">{{ criteria.name }}</div>
+                            <div class="text-gray-600 text-xs mb-2">{{ criteria.description }}</div>
+                            
+                            <!-- Validation Rules -->
+                            <div *ngIf="criteria.validationRules && criteria.validationRules.length > 0" class="mt-2">
+                              <div class="text-xs font-medium text-gray-700 mb-1">Règles de validation :</div>
+                              <div *ngFor="let rule of criteria.validationRules" class="text-xs text-gray-600 mb-1">
+                                <span class="inline-block bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs mr-2">{{ rule.type }}</span>
+                                <span *ngIf="rule.values && rule.values.length > 0">
+                                  Valeurs acceptées : {{ rule.values.join(', ') }}
+                                </span>
+                                <span *ngIf="!rule.values || rule.values.length === 0">Champ requis</span>
+                              </div>
+                            </div>
+                            
+                            <!-- Standard Field Info -->
+                            <div *ngIf="criteria.standardFieldId" class="mt-2 text-xs text-gray-500">
+                              Type de champ : {{ criteria.standardFieldId.type }}
+                              <span *ngIf="criteria.standardFieldId.options && criteria.standardFieldId.options.length > 0">
+                                - Options : {{ criteria.standardFieldId.options.join(', ') }}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
                       </div>
                     </ng-container>
                     <ng-template #noEligibilityCriteria>
@@ -576,10 +655,32 @@
                     <h3 class="text-lg font-medium">{{ 'ProgramDetails.criteria.evaluation-criteria' | transloco }}</h3>
                   </div>
                   <div class="pl-8">
-                    <ng-container *ngIf="programDetails?.program?.evaluationCriteria && programDetails?.program?.evaluationCriteria.length > 0; else noEvaluationCriteria">
-                      <div *ngFor="let criteria of programDetails?.program?.evaluationCriteria" class="flex items-center mb-2">
-                        <mat-icon class="text-blue-600 text-sm mr-2">check</mat-icon>
-                        <span class="text-gray-700 text-sm">{{ criteria.description }}</span>
+                    <ng-container *ngIf="programDetails?.assessmentCriteria && programDetails?.assessmentCriteria.length > 0; else noEvaluationCriteria">
+                      <div *ngFor="let criteria of programDetails?.assessmentCriteria" class="border border-gray-200 rounded-lg p-4 mb-3 bg-gray-50">
+                        <div class="flex items-start justify-between">
+                          <div class="flex items-start flex-1">
+                            <mat-icon class="text-blue-600 text-sm mr-2 mt-1">stars</mat-icon>
+                            <div class="flex-1">
+                              <div class="font-medium text-gray-900 text-sm mb-1">{{ criteria.description }}</div>
+                              
+                              <!-- Importance Level -->
+                              <div *ngIf="criteria.optionId" class="mt-2">
+                                <div class="flex items-center">
+                                  <span class="text-xs text-gray-600 mr-2">Niveau d'importance :</span>
+                                  <span class="inline-block px-2 py-1 rounded text-xs font-medium"
+                                        [ngClass]="{
+                                          'bg-green-100 text-green-800': criteria.optionId.value >= 6,
+                                          'bg-yellow-100 text-yellow-800': criteria.optionId.value >= 4 && criteria.optionId.value < 6,
+                                          'bg-red-100 text-red-800': criteria.optionId.value < 4
+                                        }">
+                                    {{ criteria.optionId.fr || criteria.optionId.en }} ({{ criteria.optionId.value }}/7)
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                          
+                        </div>
                       </div>
                     </ng-container>
                     <ng-template #noEvaluationCriteria>
@@ -591,36 +692,71 @@
             </div>
           </mat-tab>
           
-          <mat-tab [label]="'ProgramDetails.tabs.participants' | transloco">
+          <mat-tab>
+            <ng-template mat-tab-label>
+              <span class="cursor-pointer">
+                {{ 'ProgramDetails.tabs.participants' | transloco }}
+              </span>
+            </ng-template>
             <div class="p-6 participants-section">
               
 
               <!-- Phases navigation section -->
               <div class="phases-navigation-section mb-6" style="background: #EEF3FB; border-radius: 10px;" class="p-3 sm:p-4">
-                <h3 class="text-xs sm:text-sm font-medium text-gray-700 mb-4">{{ 'ProgramDetails.participants.phases-navigation' | transloco }}</h3>
+                <h3 class="text-xs sm:text-sm font-medium text-gray-700 mb-4">
+                  {{ 'ProgramDetails.participants.phases-navigation' | transloco }}
+                  <span class="ml-2 text-blue-600">({{ programDetails?.phases?.length || 0 }} phases)</span>
+                </h3>
                 
                 <!-- Phase buttons -->
                 <div class="flex flex-wrap gap-2 sm:gap-3 mb-4">
                   <button 
-                    *ngFor="let phase of phases; let i = index"
+                    *ngFor="let phase of programDetails?.phases; let i = index"
                     (click)="selectPhase(i)"
                     [style.background]="selectedPhaseIndex === i ? '#3B82F6' : '#E5E7EB'"
                     [style.color]="selectedPhaseIndex === i ? 'white' : '#6B7280'"
-                    class="px-2 sm:px-4 py-2 rounded-lg border-none text-xs sm:text-sm font-medium cursor-pointer">
-                    <span class="hidden sm:inline">{{ 'ProgramDetails.participants.phase' | transloco }} {{ i + 1 }} : </span>{{ phase.name }}
+                    [attr.disabled]="phase.status === 'Locked' ? true : null"
+                    [style.opacity]="phase.status === 'Locked' ? '0.5' : '1'"
+                    class="px-2 sm:px-4 py-2 rounded-lg border-none text-xs sm:text-sm font-medium cursor-pointer relative">
+                    <span class="hidden sm:inline">{{ 'ProgramDetails.participants.phase' | transloco }} {{ phase.phaseId?.number || i + 1 }} : </span>
+                    {{ phase.phaseId?.name }}
+                    
+                    <!-- Status indicator -->
+                    <span class="absolute -top-1 -right-1 w-3 h-3 rounded-full"
+                          [ngClass]="{
+                            'bg-blue-500': phase.status === 'Current',
+                            'bg-green-500': phase.status === 'Completed',
+                            'bg-yellow-500': phase.status === 'Upcoming',
+                            'bg-gray-400': phase.status === 'Locked'
+                          }"></span>
                   </button>
                 </div>
 
                 <!-- Step buttons -->
                 <div class="flex flex-wrap gap-2 sm:gap-3" *ngIf="getSelectedPhase()?.steps">
+                  <div class="w-full text-xs text-gray-600 mb-2">
+                    Étapes de la phase sélectionnée ({{ getSelectedPhase()?.steps?.length || 0 }} étapes) :
+                  </div>
                   <button 
                     *ngFor="let step of getSelectedPhase()?.steps; let j = index"
                     (click)="selectStep(j)"
                     [style.background]="selectedStepIndex === j ? 'transparent' : 'transparent'"
                     [style.color]="selectedStepIndex === j ? '#3B82F6' : '#9CA3AF'"
                     [style.border]="selectedStepIndex === j ? '1px solid #3B82F6' : '1px solid #D1D5DB'"
-                    class="px-2 sm:px-3 py-1 sm:py-2 rounded-lg text-xs sm:text-sm font-medium cursor-pointer">
-                    <span class="hidden sm:inline">{{ 'ProgramDetails.participants.step' | transloco }} {{ j + 1 }} : </span>{{ step.name }}
+                    [attr.disabled]="step.status === 'Locked' ? true : null"
+                    [style.opacity]="step.status === 'Locked' ? '0.5' : '1'"
+                    class="px-2 sm:px-3 py-1 sm:py-2 rounded-lg text-xs sm:text-sm font-medium cursor-pointer relative">
+                    <span class="hidden sm:inline">{{ 'ProgramDetails.participants.step' | transloco }} {{ j + 1 }} : </span>
+                    {{ step.stepId?.name }}
+                    
+                    <!-- Status indicator -->
+                    <span class="absolute -top-1 -right-1 w-2 h-2 rounded-full"
+                          [ngClass]="{
+                            'bg-blue-500': step.status === 'Current',
+                            'bg-green-500': step.status === 'Completed',
+                            'bg-yellow-500': step.status === 'No Start',
+                            'bg-gray-400': step.status === 'Locked'
+                          }"></span>
                   </button>
                 </div>
               </div>
@@ -943,7 +1079,12 @@
             </div>
           </mat-tab>
           
-          <mat-tab [label]="'ProgramDetails.tabs.statistics' | transloco">
+          <mat-tab>
+            <ng-template mat-tab-label>
+              <span class="cursor-pointer">
+                {{ 'ProgramDetails.tabs.statistics' | transloco }}
+              </span>
+            </ng-template>
             <div class="p-3 sm:p-6">
               <!-- Statistics cards -->
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
@@ -1304,7 +1445,12 @@
             </div>
           </mat-tab>
           
-          <mat-tab [label]="'ProgramDetails.tabs.stakeholders' | transloco">
+          <mat-tab>
+            <ng-template mat-tab-label>
+              <span class="cursor-pointer">
+                {{ 'ProgramDetails.tabs.stakeholders' | transloco }}
+              </span>
+            </ng-template>
             <!-- Loading Skeleton -->
             <ng-container *ngIf="isLoadingStakeholders">
               <div class="p-6 animate-pulse">
@@ -1400,13 +1546,113 @@
           <ng-container *ngIf="!isLoadingProgramDetails">
             <div class="mb-4">
               <h3 class="text-sm font-medium mb-2">{{ 'ProgramDetails.sidebar.program-state' | transloco }}</h3>
-              <div class="border-l-4 border-blue-500 pl-2 mb-1">
-                <div class="text-xs">{{ 'ProgramDetails.participants.phase' | transloco | uppercase }} 1</div>
-                <div class="text-sm font-medium">{{ 'ProgramDetails.phases.phase-1-title' | transloco }}</div>
+              
+              <!-- Get current phase and step -->
+              <div *ngIf="hasCurrentPhase && currentProgramPhase" class="space-y-2">
+                <div class="border-l-4 border-blue-500 pl-2 mb-1">
+                  <div class="text-xs text-blue-600 font-medium">{{ 'ProgramDetails.participants.phase' | transloco | uppercase }} {{ currentPhase }}</div>
+                  <div class="text-sm font-medium text-gray-900">{{ getCurrentPhaseName() }}</div>
+                  <div class="text-xs text-gray-500 mt-1">
+                    <span class="inline-block px-2 py-1 rounded-full text-xs font-medium"
+                          [ngClass]="{
+                            'bg-blue-100 text-blue-700': currentProgramPhase.status === 'Current',
+                            'bg-green-100 text-green-700': currentProgramPhase.status === 'Completed',
+                            'bg-yellow-100 text-yellow-700': currentProgramPhase.status === 'Upcoming',
+                            'bg-gray-100 text-gray-600': currentProgramPhase.status === 'Locked'
+                          }">
+                      <span *ngIf="currentProgramPhase.status === 'Current'">En cours</span>
+                      <span *ngIf="currentProgramPhase.status === 'Completed'">Terminée</span>
+                      <span *ngIf="currentProgramPhase.status === 'Upcoming'">À venir</span>
+                      <span *ngIf="currentProgramPhase.status === 'Locked'">Verrouillée</span>
+                    </span>
+                  </div>
+                </div>
+                
+                <div *ngIf="currentProgramStep" class="border-l-4 border-green-500 pl-2">
+                  <div class="text-xs text-green-600 font-medium">{{ 'ProgramDetails.participants.step' | transloco | uppercase }}</div>
+                  <div class="text-sm font-medium text-gray-900">{{ getCurrentStepName() }}</div>
+                  <div class="text-xs text-gray-500 mt-1">
+                    <span class="inline-block px-2 py-1 rounded-full text-xs font-medium"
+                          [ngClass]="{
+                            'bg-blue-100 text-blue-700': currentProgramStep.status === 'Current',
+                            'bg-green-100 text-green-700': currentProgramStep.status === 'Completed',
+                            'bg-yellow-100 text-yellow-700': currentProgramStep.status === 'No Start',
+                            'bg-gray-100 text-gray-600': currentProgramStep.status === 'Locked'
+                          }">
+                      <span *ngIf="currentProgramStep.status === 'Current'">En cours</span>
+                      <span *ngIf="currentProgramStep.status === 'Completed'">Terminé</span>
+                      <span *ngIf="currentProgramStep.status === 'No Start'">Pas démarré</span>
+                      <span *ngIf="currentProgramStep.status === 'Locked'">Verrouillé</span>
+                    </span>
+                  </div>
+                </div>
+                
+                <!-- Affichage des dates de la phase courante -->
+                <div class="mt-3 p-2 bg-gray-50 rounded text-xs text-gray-600 space-y-1">
+                  <div class="flex items-center justify-between">
+                    <span class="font-medium text-gray-700">Phase actuelle:</span>
+                  </div>
+                  <div *ngIf="currentProgramPhase.startDate" class="flex items-center justify-between">
+                    <span class="text-gray-500">Début:</span>
+                    <span class="font-medium">{{ formatDate(currentProgramPhase.startDate) }}</span>
+                  </div>
+                  <div *ngIf="currentProgramPhase.endDate" class="flex items-center justify-between">
+                    <span class="text-gray-500">Fin:</span>
+                    <span class="font-medium">{{ formatDate(currentProgramPhase.endDate) }}</span>
+                  </div>
+                  <div class="flex items-center justify-between pt-1 border-t border-gray-200">
+                    <span class="text-gray-500">Progression:</span>
+                    <span class="font-medium text-blue-600">{{ getCurrentPhaseProgressPercentage() | number:'1.0-0' }}%</span>
+                  </div>
+                </div>
               </div>
-              <div class="border-l-4 border-blue-500 pl-2">
-                <div class="text-xs">{{ 'ProgramDetails.participants.step' | transloco | uppercase }} 1</div>
-                <div class="text-sm font-medium">{{ 'ProgramDetails.sidebar.application' | transloco }}</div>
+              
+              <!-- General objective -->
+              <div class="space-y-2">
+                <h3 class="text-sm font-medium mb-2">{{ 'ProgramDetails.sidebar.general-objective' | transloco }}</h3>
+                <p class="text-sm text-gray-600">{{ programDetails?.program?.generalObjective }}</p>
+              </div>
+              
+              <!-- Specific objective -->
+              <div *ngIf="!hasCurrentPhase" class="space-y-2">
+                <div class="border-l-4 border-orange-400 pl-2 mb-1">
+                  <div class="text-xs text-orange-600 font-medium">{{ 'ProgramDetails.participants.phase' | transloco | uppercase }}</div>
+                  <div class="text-sm font-medium text-gray-600">{{ getCurrentPhaseName() }}</div>
+                </div>
+                <div class="text-xs text-orange-700 bg-orange-50 p-3 rounded-lg border border-orange-200">
+                  <div class="flex items-center">
+                    <svg class="w-4 h-4 text-orange-500 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                      <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+                    </svg>
+                    <span class="font-medium">Attention</span>
+                  </div>
+                  <div class="mt-1">
+                    Aucune phase en cours n'a été trouvée pour ce programme. 
+                    <span *ngIf="programDetails?.phases && programDetails.phases.length > 0">
+                      ({{ programDetails.phases.length }} phase(s) configurée(s))
+                    </span>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Indicateur de chargement -->
+              <div *ngIf="isLoadingProgramDetails" class="space-y-2">
+                <div class="border-l-4 border-gray-300 pl-2 mb-1 animate-pulse">
+                  <div class="h-3 bg-gray-200 rounded w-20 mb-2"></div>
+                  <div class="h-4 bg-gray-200 rounded w-32 mb-2"></div>
+                  <div class="h-3 bg-gray-100 rounded w-16"></div>
+                </div>
+                <div class="border-l-4 border-gray-300 pl-2 animate-pulse">
+                  <div class="h-3 bg-gray-200 rounded w-16 mb-2"></div>
+                  <div class="h-4 bg-gray-200 rounded w-24"></div>
+                </div>
+                <div class="mt-3 p-2 bg-gray-100 rounded animate-pulse">
+                  <div class="space-y-2">
+                    <div class="h-3 bg-gray-200 rounded w-full"></div>
+                    <div class="h-3 bg-gray-200 rounded w-3/4"></div>
+                    <div class="h-3 bg-gray-200 rounded w-5/6"></div>
+                  </div>
+                </div>
               </div>
             </div>
             

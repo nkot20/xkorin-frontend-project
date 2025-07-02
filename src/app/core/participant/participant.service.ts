@@ -28,8 +28,8 @@ export class ParticipantService {
   }
 
   
-  getParticipantsByProgram(programId: string): Observable<Participant> {
-    return this._httpClient.get<Participant>(environment.api + this.pathParticipant + '/' + 'program' + '/' + programId);
+  getParticipantsByProgram(programId: string): Observable<Participant[]> {
+    return this._httpClient.get<Participant[]>(environment.api + this.pathParticipant + '/' + 'program' + '/' + programId);
   }
 
   createParticipantsOnProgram(participantData: any): Observable<any> {
