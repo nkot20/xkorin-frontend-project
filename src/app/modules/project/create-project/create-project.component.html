@@ -529,41 +529,90 @@
                             </div>
                         </div>
 
-                        <!-- Amount -->
+                        <!-- Amount with currency selector -->
                         <div>
                             <label class="block mb-2 font-bold">
-                                Financing Needs ({{
-                                    selectedCurrency === "EUR" ? "€" : "FCFA"
-                                }})
+                                Financing Needs *
                             </label>
 
-                            <mat-form-field appearance="outline" class="w-full">
-                                <input
-                                    matInput
-                                    type="number"
-                                    formControlName="financingNeeds"
-                                    [placeholder]="
-                                        selectedCurrency === 'EUR'
-                                            ? 'Amount in euros'
-                                            : 'Amount in FCFA'
-                                    "
-                                    min="0"
-                                    step="1000"
-                                />
-
-                                <mat-select
-                                    matSuffix
-                                    [(value)]="selectedCurrency"
-                                    class="w-[80px]"
-                                >
-                                    <mat-option
-                                        *ngFor="let currency of currencyOptions"
-                                        [value]="currency"
+                            <div class="flex gap-3 items-start">
+                                <!-- Amount field -->
+                                <div class="flex-grow">
+                                    <mat-form-field
+                                        appearance="outline"
+                                        class="w-full"
                                     >
-                                        {{ currency }}
-                                    </mat-option>
-                                </mat-select>
-                            </mat-form-field>
+                                        <mat-label>Amount</mat-label>
+                                        <input
+                                            matInput
+                                            type="number"
+                                            formControlName="financingNeeds"
+                                            placeholder="Enter amount"
+                                            [min]="1"
+                                            (keypress)="
+                                                preventInvalidInput($event)
+                                            "
+                                        />
+                                        <mat-error
+                                            *ngIf="
+                                                projectForm.get(
+                                                    'financingNeeds'
+                                                )?.invalid &&
+                                                projectForm.get(
+                                                    'financingNeeds'
+                                                )?.touched
+                                            "
+                                        >
+                                            Please enter a valid amount (minimum
+                                            1)
+                                        </mat-error>
+                                    </mat-form-field>
+                                </div>
+
+                                <!-- Currency selector aligned with amount field -->
+                                <div class="flex-shrink-0">
+                                    <mat-form-field
+                                        appearance="outline"
+                                        class="w-20"
+                                    >
+                                        <mat-select
+                                            [(value)]="selectedCurrency"
+                                            disableRipple
+                                            class="text-center font-medium"
+                                        >
+                                            <mat-option
+                                                value="FCFA"
+                                                class="text-center"
+                                            >
+                                                <span class="font-medium"
+                                                    >FCFA</span
+                                                >
+                                            </mat-option>
+                                            <mat-option
+                                                value="EUR"
+                                                class="text-center"
+                                            >
+                                                <span class="font-medium"
+                                                    >EUR</span
+                                                >
+                                            </mat-option>
+                                        </mat-select>
+                                    </mat-form-field>
+                                </div>
+                            </div>
+
+                            <!-- Visual indicator of selected currency -->
+                            <div class="text-sm text-gray-500 mt-1">
+                                <span class="inline-flex items-center">
+                                    <span class="mr-1">💰</span>
+                                    Currency:
+                                    <span class="font-medium ml-1">{{
+                                        selectedCurrency === "EUR"
+                                            ? "Euro (€)"
+                                            : "CFA Franc (FCFA)"
+                                    }}</span>
+                                </span>
+                            </div>
                         </div>
                     </div>
 

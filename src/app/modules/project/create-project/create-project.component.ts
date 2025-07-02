@@ -7,6 +7,8 @@ import {
     FormGroup,
     FormArray,
     Validators,
+    ValidationErrors,
+    AbstractControl,
 } from '@angular/forms';
 import {
     MatDialogRef,
@@ -181,7 +183,7 @@ export class CreateProjectComponent {
                 international: [false],
             }),
             hasBusinessPlan: [false],
-            financingNeeds: [null],
+            financingNeeds: [null, [Validators.required, this.validatePrice]],
         });
     }
 
@@ -205,6 +207,55 @@ export class CreateProjectComponent {
     }
     get installationSites(): FormArray {
         return this.projectForm.get('location.installationSites') as FormArray;
+    }
+
+    // to manage price
+    // Method to toggle between currencies
+    toggleCurrency(): void {
+        this.selectedCurrency =
+            this.selectedCurrency === 'EUR' ? 'FCFA' : 'EUR';
+    }
+
+    // Improved price validation (replaces validatePrice)
+    validatePrice(control: AbstractControl): ValidationErrors | null {
+        const value = control.value;
+
+        if (value === null || value === undefined || value === '') {
+            return { required: true };
+        }
+
+        const numericValue = Number(value);
+
+        if (
+            isNaN(numericValue) ||
+            numericValue < 1 ||
+            !Number.isInteger(numericValue)
+        ) {
+            return { invalidPrice: true };
+        }
+
+        return null;
+    }
+
+    // Improved method to prevent invalid characters
+    preventInvalidInput(event: KeyboardEvent): void {
+        const invalidChars = ['-', '+', 'e', 'E', '.', ','];
+        const key = event.key;
+
+        // Prevent invalid characters
+        if (invalidChars.includes(key)) {
+            event.preventDefault();
+            return;
+        }
+
+        // Prevent 0 as the first character (unless it's the only character)
+        const target = event.target as HTMLInputElement;
+        const currentValue = target.value;
+
+        if (key === '0' && currentValue === '') {
+            event.preventDefault();
+            return;
+        }
     }
 
     // Add a new location input field to the specified array
