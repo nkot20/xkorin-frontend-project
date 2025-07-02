@@ -351,11 +351,10 @@ export class ProjectListComponent implements OnInit, OnDestroy {
      * @param exam exam to do
      */
     startAssessment(projectId: string) {
-        // D'abord vérifier si un examen existe déjà pour ce projet
+        // firstly verify if an exam exist for this project
         this.projetService.getProjectAssessment(projectId).subscribe({
             next: (exam) => {
                 if (exam) {
-                    // Examen existe, le démarrer/continuer
                     this.clearLocalStorage();
                     localStorage.setItem(
                         'currentExam',
@@ -366,7 +365,7 @@ export class ProjectListComponent implements OnInit, OnDestroy {
                         exam.examId,
                     ]);
                 } else {
-                    // Aucun examen trouvé, en créer un nouveau (cas d'urgence)
+                    // if any exam, create it
                     this.createNewExam(projectId);
                 }
             },
