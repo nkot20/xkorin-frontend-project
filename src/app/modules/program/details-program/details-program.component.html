@@ -735,7 +735,7 @@
                 <!-- Step buttons -->
                 <div class="flex flex-wrap gap-2 sm:gap-3" *ngIf="getSelectedPhase()?.steps">
                   <div class="w-full text-xs text-gray-600 mb-2">
-                    {{ 'ProgramDetails.phases.selected-phase-steps' | transloco }} ({{ getSelectedPhase()?.steps?.length || 0 }} étapes) :
+                    {{ 'ProgramDetails.phases.selected-phase-steps' | transloco }} ({{ getSelectedPhase()?.steps?.length || 0 }} {{ 'ProgramDetails.phases.steps' | transloco }}) :
                   </div>
                   <button 
                     *ngFor="let step of getSelectedPhase()?.steps; let j = index"
