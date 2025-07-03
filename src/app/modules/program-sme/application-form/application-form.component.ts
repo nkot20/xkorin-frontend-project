@@ -260,7 +260,6 @@ export class ApplicationFormComponent implements OnInit, OnDestroy {
         // Use _id if available, otherwise fallback to id (for backend inconsistency)
         const programId = this.data.program._id || this.data.program.id;
         if (!programId) {
-            console.error('Program ID not available.');
             return;
         }
 
