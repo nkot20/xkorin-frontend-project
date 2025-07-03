@@ -11,7 +11,10 @@ import { ProgramService } from 'app/core/program/program.service';
 import { ExamService } from 'app/core/exam/exam.service';
 import { Exam } from 'app/core/exam/exam.types';
 import { MatCardModule } from '@angular/material/card';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
+import { ErrorHandlingService } from 'app/core/error/error-handling.service';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatSnackBarModule } from '@angular/material/snack-bar';
 
 @Component({
     selector: 'app-assessment-journey-modal',
@@ -22,6 +25,7 @@ import { Router } from '@angular/router';
         MatDialogModule,
         MatButtonModule,
         MatCardModule,
+        MatSnackBarModule,
     ],
     templateUrl: './assessment-journey-modal.component.html',
     styleUrls: ['./assessment-journey-modal.component.scss'],
@@ -47,7 +51,10 @@ export class AssessmentJourneyModalComponent implements OnInit {
         private readonly programService: ProgramService,
         private readonly examService: ExamService,
         private readonly cd: ChangeDetectorRef,
-        private readonly router: Router
+        private readonly router: Router,
+        private route: ActivatedRoute,
+        private readonly _errorHandlingService: ErrorHandlingService,
+        private readonly _snackBar: MatSnackBar
     ) {}
 
     ngOnInit(): void {
@@ -58,9 +65,9 @@ export class AssessmentJourneyModalComponent implements OnInit {
             const examData = JSON.parse(storedExam);
             this.examId = examData._id;
             // Load the initial score
-            if (this.examId) {
-                this.fetchIndexScore(this.examId);
-            }
+            // if (this.examId) {
+            //     this.fetchIndexScore(this.examId);
+            // }
         }
 
         // Combine the quiz and imprint loading to ensure both are available
@@ -111,7 +118,6 @@ export class AssessmentJourneyModalComponent implements OnInit {
         if (!imprintId || !examId) {
             return;
         }
-
         this.imprintService.getImprintScore(imprintId, examId).subscribe(
             (response) => {
                 // Handle different response formats - ensure we get a number
@@ -121,12 +127,10 @@ export class AssessmentJourneyModalComponent implements OnInit {
                     this.scoreImprint = response.imprintValue;
                     this.categoryImprint = response.category;
                 }
-
                 // Only store if we have a valid number (including 0)
                 if (score !== undefined) {
                     // Store score in the map by imprintId
                     this.imprintScores.set(imprintId, score);
-
                     // If this is the active imprint, also update scoreImprint
                     if (
                         this.activeImprint &&
@@ -134,18 +138,24 @@ export class AssessmentJourneyModalComponent implements OnInit {
                     ) {
                         this.scoreImprint = score;
                     }
-
                     this.cd.detectChanges(); // Force the update of the display
                 }
             },
+            // Handle errors using the centralized error handling service for consistent UX
             (error) => {
-                // Only reset scoreImprint if this is for the active imprint
                 if (
                     this.activeImprint &&
                     this.activeImprint._id === imprintId
                 ) {
                     this.scoreImprint = null;
                 }
+                const processedError =
+                    this._errorHandlingService.processError(error);
+                this._snackBar.open(processedError.message, 'Close', {
+                    duration: 4000,
+                    horizontalPosition: 'center',
+                    verticalPosition: 'top',
+                });
                 this.cd.detectChanges();
             }
         );
@@ -158,7 +168,6 @@ export class AssessmentJourneyModalComponent implements OnInit {
         if (!examId) {
             return;
         }
-
         this.imprintService.getExamScore(examId).subscribe(
             (data) => {
                 if (data && typeof data.globalIndex === 'number') {
@@ -170,8 +179,16 @@ export class AssessmentJourneyModalComponent implements OnInit {
                     this.cd.detectChanges();
                 }
             },
+            // Handle errors using the centralized error handling service for consistent UX
             (error) => {
                 this.scoreIndex = 0;
+                const processedError =
+                    this._errorHandlingService.processError(error);
+                this._snackBar.open(processedError.message, 'Close', {
+                    duration: 4000,
+                    horizontalPosition: 'center',
+                    verticalPosition: 'top',
+                });
                 this.cd.detectChanges();
             }
         );
@@ -207,7 +224,6 @@ export class AssessmentJourneyModalComponent implements OnInit {
             if (activeImprint.progress === 100) {
                 this.fetchImprintScore(activeImprint._id, this.examId);
             }
-            this.fetchIndexScore(this.examId);
         }
 
         // Update active imprint status based on progress
@@ -258,6 +274,16 @@ export class AssessmentJourneyModalComponent implements OnInit {
             this.imprintsSorted[i].progress = 0;
         }
 
+        // Only fetch the global index score when all imprints are completed
+        // This ensures the user has finished the quiz for all imprints
+        if (
+            this.examId &&
+            this.imprintsSorted.length > 0 &&
+            this.imprintsSorted.every((imp) => imp.status === 'completed')
+        ) {
+            this.fetchIndexScore(this.examId);
+        }
+
         // Force change detection
         this.cd.detectChanges();
     }
@@ -280,9 +306,6 @@ export class AssessmentJourneyModalComponent implements OnInit {
     /**
      * close modal
      */
-    cancel(): void {
-        this.close();
-    }
 
     /**
      * Starts the imprint process and closes the current dialog

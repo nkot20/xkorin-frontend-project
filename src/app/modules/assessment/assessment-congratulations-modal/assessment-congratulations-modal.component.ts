@@ -7,6 +7,7 @@ import {
 } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { Variable } from 'app/core/quiz/quiz.types';
 
 @Component({
     selector: 'app-assessment-congratulations-modal',
@@ -18,7 +19,7 @@ import { MatIconModule } from '@angular/material/icon';
 export class AssessmentCongratulationsModalComponent {
     constructor(
         public dialogRef: MatDialogRef<AssessmentCongratulationsModalComponent>,
-        @Inject(MAT_DIALOG_DATA) public data: { score: number }
+        @Inject(MAT_DIALOG_DATA) public data: { dimension: Variable }
     ) {}
 
     closeModal(): void {

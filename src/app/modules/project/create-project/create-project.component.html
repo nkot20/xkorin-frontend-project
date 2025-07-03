@@ -1,9 +1,9 @@
 <div
-    class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center z-50 overflow-auto py-6"
+    class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 overflow-auto py-6"
     *ngIf="creationState !== ProjectCreationState.SUCCESS"
 >
     <div
-        class="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-auto relative"
+        class="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-auto relative mx-4"
     >
         <!-- header -->
         <div
@@ -12,7 +12,7 @@
             <h1 class="text-xl font-semibold">Project Information</h1>
             <button
                 mat-icon-button
-                class="text-red hover:text-gray-600 focus:outline-none"
+                class="text-red hover:text-gray-800 bg-white"
                 (click)="onCancel()"
             >
                 <mat-icon class="text-red">close</mat-icon>
@@ -20,6 +20,25 @@
         </div>
 
         <div class="content p-6 max-h-[80vh] overflow-y-auto">
+            <!-- Error State  -->
+            <div
+                *ngIf="creationState === ProjectCreationState.ERROR"
+                class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-6"
+                role="alert"
+            >
+                <strong class="font-bold">Project creation failed!</strong>
+                <br />
+                <p class="block sm:inline">{{ creationError?.message }}</p>
+                <div class="mt-4 flex space-x-2">
+                    <button
+                        (click)="retryCreation()"
+                        class="btn btn-primary bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600 text-center"
+                    >
+                        Retry
+                    </button>
+                </div>
+            </div>
+            <!-- form content -->
             <div
                 *ngIf="
                     creationState === ProjectCreationState.INITIAL ||
@@ -66,31 +85,48 @@
                         <label for="activitySector" class="block mb-2 font-bold"
                             >Activity Sector *</label
                         >
-                        <select
-                            id="activitySector"
-                            formControlName="activitySector"
-                            class="w-full p-2 border border-gray-300 rounded"
-                            required
+                        <!-- Show loader if sectors are loading -->
+                        <div
+                            *ngIf="sectorsLoading"
+                            class="mb-2 text-blue-600 flex items-center"
                         >
-                            <option value="">Select a sector</option>
-                            <option
-                                *ngFor="let sector of sectors"
-                                [value]="sector.id"
+                            <mat-spinner
+                                diameter="24"
+                                class="mr-2"
+                            ></mat-spinner>
+                            Loading activity sectors...
+                        </div>
+                        <!-- Show error if sectors failed to load -->
+                        <div *ngIf="sectorsError" class="mb-2 text-red-600">
+                            {{ sectorsError }}
+                        </div>
+                        <!-- Responsive Material select for activity sectors -->
+                        <mat-form-field appearance="outline" class="w-full">
+                            <mat-select
+                                id="activitySector"
+                                formControlName="activitySector"
+                                placeholder="Select a sector"
+                                required
                             >
-                                {{ sector.name }}
-                            </option>
-                        </select>
-                        <mat-error
-                            *ngIf="
-                                projectForm
-                                    .get('activitySector')
-                                    ?.hasError('required') &&
-                                projectForm.get('activitySector')?.touched
-                            "
-                            class="text-red-500 text-sm mt-1"
-                        >
-                            Activity sector is required
-                        </mat-error>
+                                <!-- Dynamically list activity sectors -->
+                                <mat-option
+                                    *ngFor="let sector of sectors"
+                                    [value]="sector._id"
+                                >
+                                    {{ getSectorTitle(sector) }}
+                                </mat-option>
+                            </mat-select>
+                            <mat-error
+                                *ngIf="
+                                    projectForm
+                                        .get('activitySector')
+                                        ?.hasError('required') &&
+                                    projectForm.get('activitySector')?.touched
+                                "
+                            >
+                                Activity sector is required
+                            </mat-error>
+                        </mat-form-field>
                     </div>
 
                     <div class="form-group mb-6">
@@ -493,21 +529,90 @@
                             </div>
                         </div>
 
+                        <!-- Amount with currency selector -->
                         <div>
-                            <label
-                                for="financingNeeds"
-                                class="block mb-2 font-bold"
-                                >Financing Needs (FCFA)</label
-                            >
-                            <input
-                                type="number"
-                                id="financingNeeds"
-                                formControlName="financingNeeds"
-                                placeholder="Amount in euros"
-                                class="w-full p-2 border border-gray-300 rounded"
-                                min="0"
-                                step="1000"
-                            />
+                            <label class="block mb-2 font-bold">
+                                Financing Needs *
+                            </label>
+
+                            <div class="flex gap-3 items-start">
+                                <!-- Amount field -->
+                                <div class="flex-grow">
+                                    <mat-form-field
+                                        appearance="outline"
+                                        class="w-full"
+                                    >
+                                        <mat-label>Amount</mat-label>
+                                        <input
+                                            matInput
+                                            type="number"
+                                            formControlName="financingNeeds"
+                                            placeholder="Enter amount"
+                                            [min]="1"
+                                            (keypress)="
+                                                preventInvalidInput($event)
+                                            "
+                                        />
+                                        <mat-error
+                                            *ngIf="
+                                                projectForm.get(
+                                                    'financingNeeds'
+                                                )?.invalid &&
+                                                projectForm.get(
+                                                    'financingNeeds'
+                                                )?.touched
+                                            "
+                                        >
+                                            Please enter a valid amount (minimum
+                                            1)
+                                        </mat-error>
+                                    </mat-form-field>
+                                </div>
+
+                                <!-- Currency selector aligned with amount field -->
+                                <div class="flex-shrink-0">
+                                    <mat-form-field
+                                        appearance="outline"
+                                        class="w-20"
+                                    >
+                                        <mat-select
+                                            [(value)]="selectedCurrency"
+                                            disableRipple
+                                            class="text-center font-medium"
+                                        >
+                                            <mat-option
+                                                value="FCFA"
+                                                class="text-center"
+                                            >
+                                                <span class="font-medium"
+                                                    >FCFA</span
+                                                >
+                                            </mat-option>
+                                            <mat-option
+                                                value="EUR"
+                                                class="text-center"
+                                            >
+                                                <span class="font-medium"
+                                                    >EUR</span
+                                                >
+                                            </mat-option>
+                                        </mat-select>
+                                    </mat-form-field>
+                                </div>
+                            </div>
+
+                            <!-- Visual indicator of selected currency -->
+                            <div class="text-sm text-gray-500 mt-1">
+                                <span class="inline-flex items-center">
+                                    <span class="mr-1">💰</span>
+                                    Currency:
+                                    <span class="font-medium ml-1">{{
+                                        selectedCurrency === "EUR"
+                                            ? "Euro (€)"
+                                            : "CFA Franc (FCFA)"
+                                    }}</span>
+                                </span>
+                            </div>
                         </div>
                     </div>
 
@@ -583,32 +688,5 @@
                 Evaluate Later
             </button>
         </div>
-    </div>
-</div>
-
-<!-- Error State -->
-<div
-    *ngIf="creationState === ProjectCreationState.ERROR"
-    class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative"
-    role="alert"
->
-    <strong class="font-bold">Project Creation Failed!</strong>
-    <p class="block sm:inline">{{ creationError?.message }}</p>
-    <p *ngIf="creationError?.details" class="text-sm mt-2">
-        Details: {{ creationError?.details }}
-    </p>
-    <div class="mt-4 flex space-x-2">
-        <button
-            (click)="retryCreation()"
-            class="btn btn-primary bg-red-500 text-white px-4 py-2 rounded"
-        >
-            Retry
-        </button>
-        <button
-            (click)="resetForm()"
-            class="btn btn-secondary bg-gray-200 text-gray-800 px-4 py-2 rounded"
-        >
-            Reset Form
-        </button>
     </div>
 </div>

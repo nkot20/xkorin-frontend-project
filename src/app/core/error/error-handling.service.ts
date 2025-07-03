@@ -90,22 +90,38 @@ export class ErrorHandlingService {
     private handleBackendError(error: any): ErrorInfo {
         let message = 'An error occurred';
 
-        if (error.error && error.error.message) {
-            // Case: error wrapped in HttpErrorResponse
-            message = error.error.message;
-        } else if (error.message) {
-            // Case: direct error message
+        // Try to extract the message from common backend error structures
+        if (error?.error) {
+            if (typeof error.error === 'string') {
+                // If error.error is a string, try to parse it as JSON
+                try {
+                    const parsed = JSON.parse(error.error);
+                    if (parsed?.message) {
+                        message = parsed.message;
+                    } else if (parsed?.error?.message) {
+                        message = parsed.error.message;
+                    }
+                } catch {
+                    message = error.error;
+                }
+            } else if (error.error.message) {
+                message = error.error.message;
+            } else if (error.error.error && error.error.error.message) {
+                message = error.error.error.message;
+            }
+        } else if (error?.message) {
+            // Direct error message
             message = error.message;
         } else if (typeof error === 'string') {
-            // Case: error is a string
+            // Error is a string
             message = error;
-        } else if (error.error && typeof error.error === 'string') {
-            // Case: error.error is a string
-            try {
-                const parsedError = JSON.parse(error.error);
-                message = parsedError.message || message;
-            } catch (e) {
-                message = error.error;
+        }
+
+        // Fallback: try to find any 'message' property deeply
+        if (message === 'An error occurred') {
+            const deepMessage = this.findDeepMessage(error);
+            if (deepMessage) {
+                message = deepMessage;
             }
         }
 
@@ -115,6 +131,19 @@ export class ErrorHandlingService {
             canRetry: false,
             isTemporary: false,
         };
+    }
+
+    /**
+     * Recursively searches for a 'message' property in an object
+     */
+    private findDeepMessage(obj: any): string | null {
+        if (!obj || typeof obj !== 'object') return null;
+        if (obj.message && typeof obj.message === 'string') return obj.message;
+        for (const key of Object.keys(obj)) {
+            const found = this.findDeepMessage(obj[key]);
+            if (found) return found;
+        }
+        return null;
     }
 
     /**

@@ -332,6 +332,180 @@
             "loading-next": "Chargement de l'étape suivante en cours..."
         }
     },
+    "Loading": {
+        "program-details": "Chargement des détails du programme",
+        "please-wait": "Veuillez patienter",
+        "loading": "Chargement...",
+        "loading-participants": "Chargement des participants...",
+        "loading-preselected": "Chargement des candidats présélectionnés...",
+        "loading-demographic-stats": "Chargement des statistiques démographiques...",
+        "loading-phase-stats": "Chargement des statistiques de phase...",
+        "loading-sectors": "Chargement...",
+        "loading-data": "Chargement des données..."
+    },
+    "ProgramDetails": {
+        "breadcrumb": {
+            "dashboard": "Tableau de bord",
+            "programs-list": "Liste des programmes",
+            "program-details": "Détails du programme"
+        },
+        "header": {
+            "modify": "Modifier",
+            "download": "Télécharger"
+        },
+        "tabs": {
+            "general-information": "Informations générales",
+            "phases": "Phases",
+            "criteria": "Critères",
+            "participants": "Participants",
+            "statistics": "Statistiques",
+            "stakeholders": "Parties prenantes"
+        },
+        "general": {
+            "program-description": "Description du programme",
+            "general-objective": "Objectif général",
+            "specific-objective": "Objectifs spécifiques",
+            "sectors-activity": "Secteurs d'activité concernés",
+            "program-beneficiaries": "Bénéficiaires du programme",
+            "no-sectors-available": "Aucun secteur d'activité disponible",
+            "no-general-objective-available": "Aucun objectif général disponible",
+            "no-specific-objectives-available": "Aucun objectif spécifique disponible",
+            "no-beneficiaries-available": "Aucun bénéficiaire disponible"
+        },
+        "phases": {
+            "program-phases": "Phases du programme",
+            "phase-1-title": "PHASE 1 : IDENTIFICATION DES BÉNÉFICIAIRES",
+            "in-progress": "En cours",
+            "upcoming": "À venir",
+            "completed": "Terminé",
+            "not-started": "Non démarré",
+            "step-1-title": "ÉTAPE 1 : CANDIDATURE",
+            "step-2-preselection": "ÉTAPE 2 : PRÉSÉLECTION",
+            "step-3-selection": "ÉTAPE 3 : SÉLECTION",
+            "no-start": "Non démarré",
+            "locked": "Verrouillé",
+            "apply-now": "Postuler maintenant",
+            "view-details": "Voir les détails",
+            "steps": "étapes",
+            "step-1-description": "Pour cette sous-phase, vous devez remplir un formulaire pour postuler au programme. Vous serez approuvé pour cette étape si vous répondez aux critères du programme.",
+            "step-3-description": "Pour cette sous-phase, vous devrez saisir vos exigences dans la candidature et comparaître devant un panel physique. Le panel décidera si vous passez ou non cette étape et fournira les informations dans la candidature.",
+            "no-phases-available": "Aucune phase disponible",
+            "phases-will-appear-here": "Les phases apparaîtront ici",
+            "no-steps-available": "Aucune étape disponible pour cette phase",
+            "selected-phase-steps": "Étapes de la phase sélectionnée"
+        },
+        "criteria": {
+            "eligibility-criteria": "Critères d'éligibilité (Phase de candidature)",
+            "evaluation-criteria": "Critères d'évaluation (Phase de sélection)",
+            "no-eligibility-criteria-available": "Aucun critère d'éligibilité disponible",
+            "no-evaluation-criteria-available": "Aucun critère d'évaluation disponible",
+            "validation-rules": "Règles de validation",
+            "accepted-values": "Valeurs acceptées",
+            "field-type": "Type de champ",
+            "options": "Options",
+            "importance-level": "Niveau d'importance"
+        },
+        "participants": {
+            "phases-navigation": "Navigation des phases",
+            "phase": "Phase",
+            "step": "Étape",
+            "preselected-candidates": "Candidats présélectionnés",
+            "applications-received": "Candidatures reçues",
+            "max-score": "Score maximum",
+            "hundred-percent-eligible": "100% éligibles",
+            "average-score": "Score moyen",
+            "eligibility-rate": "Taux d'éligibilité",
+            "remaining-day": "Jours restants",
+            "objective-selection": "Sélection objective",
+            "eligibility-threshold": "Seuil d'éligibilité",
+            "candidates": "Candidats",
+            "from-application-phase": "de la phase de candidature",
+            "distribute-result": "Distribuer le résultat",
+            "export-list": "Exporter la liste",
+            "search-programs": "Rechercher des programmes",
+            "status": "Statut",
+            "name": "NOM",
+            "company": "ENTREPRISE",
+            "project": "PROJET",
+            "sector": "SECTEUR",
+            "index-score": "SCORE DE L'INDICE",
+            "eligibility": "ÉLIGIBILITÉ",
+            "assessment-date": "DATE D'ÉVALUATION",
+            "action": "ACTION",
+            "no-participants-found": "Aucun participant trouvé",
+            "showing": "Affichage de",
+            "of": "sur",
+            "results": "résultats",
+            "previous": "Précédent",
+            "next": "Suivant",
+            "no-project": "Aucun projet",
+            "view-details": "Voir les détails"
+        },
+        "statistics": {
+            "applications-received": "Candidatures reçues",
+            "approved-applications": "Candidatures approuvées",
+            "participant-sought": "Participants recherchés",
+            "allocated-resources": "Ressources allouées",
+            "distribution-participants": "Répartition des participants",
+            "distributions-gender-age": "Répartitions par genre et âge",
+            "gender": "Genre",
+            "men": "Hommes",
+            "women": "Femmes",
+            "age": "Âge",
+            "distributions-activity-sector": "Répartitions par secteur d'activité",
+            "no-activity-sector": "Aucun secteur d'activité trouvé",
+            "activity-sector-not-available": "Les données des secteurs d'activité ne sont pas encore disponibles",
+            "distribution-projects-sdgs": "Répartition des projets par objectifs de développement durable (ODD)",
+            "projects": "Projets",
+            "program-phases": "Phases du programme",
+            "no-phase-statistics": "Aucune statistique de phase trouvée",
+            "phase-data-not-available": "Les données de phase ne sont pas encore disponibles",
+            "current-phase": "Phase actuelle",
+            "completed": "Terminé",
+            "locked": "Verrouillé",
+            "no-demographic-stats": "Aucune statistique démographique trouvée",
+            "demographic-data-not-available": "Les données démographiques ne sont pas encore disponibles"
+        },
+        "sidebar": {
+            "program-state": "État du programme",
+            "key-information": "Informations clés",
+            "opening-date": "Date d'ouverture",
+            "closing-date": "Date de fermeture",
+            "program-duration": "Durée du programme",
+            "total-amount": "Montant total",
+            "participants-sought": "Participants recherchés",
+            "key-indicator": "Indicateurs clés",
+            "application": "Candidature",
+            "remaining-days": "Jours restants",
+            "budget-used": "Budget utilisé",
+            "program-managers": "Gestionnaires du programme",
+            "coordinator": "Coordinateur",
+            "project-manager": "Chef de projet",
+            "current-phase": "Phase actuelle",
+            "progress": "Progression"
+        },
+        "status": {
+            "approved": "Approuvé",
+            "pending": "En attente",
+            "rejected": "Rejeté",
+            "in-review": "En révision"
+        },
+        "errors": {
+            "no-current-phase-found": "Aucune phase en cours n'a été trouvée pour ce programme",
+            "error-loading-participants": "Erreur lors du chargement des participants"
+        },
+        "labels": {
+            "current-phase": "Phase en cours",
+            "no-current-phase": "Aucune phase en cours",
+            "current-step": "Étape en cours",
+            "no-current-step": "Aucune étape en cours"
+        },
+        "alerts": {
+            "attention": "Attention",
+            "no-current-phase-message": "Aucune phase en cours n'a été trouvée pour ce programme.",
+            "phases-configured": "phase(s) configurée(s)"
+        }
+    },
     "Analytics": {
         "dashboard": "Tableau de bord",
         "total-registered-candidates": "Total des candidats inscrits",
@@ -391,27 +565,73 @@
         "comparison": "Comparaison",
         "monthly-evolution": "Évolution mensuelle des candidats {status1} et {status2} pour le programme {programName}.",
         "copyright": "© 2025-Xkorin",
-        "no-change-data": "Aucune donnée de changement",
-        "selection-rate-no-data": "Taux de sélection : N/A",
-        "last-month": "Mois dernier :",
-        "trend": "Tendance :",
-        "stable": "Stable",
-        "see-program-list": "Voir la liste des programmes",
-        "current-participants": "Participants actuels :",
-        "all-programs": "Tous les programmes",
-        "no-program-available": "Aucun programme disponible",
-        "allocated-resources-audited": "Ressources Allouées / Auditées",
-        "audit": "Audit",
-        "below-average": " - en dessous de la moyenne.",
-        "average": " - performance moyenne.",
-        "above-average": " - au-dessus de la moyenne.",
-        "select-program-analysis": "Sélectionnez un programme pour voir l'analyse.",
-        "chart-comparison-description": "Graphique comparant l'allocation des ressources pour {programName} par rapport aux moyennes globales dans le temps.",
-        "admitted-to-phase": "Admis à la phase",
-        "not-admitted-phase": "Non admis à la phase",
-        "leave-no-one-behind-cumulative": "Ne laisser personne derrière (cumulatif)",
-        "leave-no-one-behind-description": "{notCompleted} candidats ({percentage}%) n'ont pas terminé toutes les phases et sont soutenus par des parcours alternatifs.",
-        "journey-analysis-description": "Sur {totalInitial} candidats initiaux, {totalFinal} ont terminé le parcours complet (taux de réussite de {percentage}%). Nos systèmes de soutien garantissent une assistance complète pour tous les participants.",
         "no-data-available-description": "Veuillez sélectionner un programme pour voir les données de progression."
+    },
+    "Stakeholders": {
+        "title": "Parties prenantes du programme",
+        "description": "Gérer les différents acteurs impliqués dans ce programme de financement",
+        "jury": {
+            "title": "Membres du jury",
+            "description": "Évaluateurs des candidatures",
+            "statistics": {
+                "presidents": "Présidents",
+                "reporters": "Rapporteurs",
+                "evaluators": "Évaluateurs"
+            },
+            "add-member": "Ajouter un membre du jury",
+            "loading": "Chargement des membres du jury...",
+            "error-loading": "Erreur de chargement",
+            "retry": "Réessayer",
+            "invitation": "Invitation",
+            "expired": "Expirée",
+            "no-members": "Aucun membre du jury",
+            "no-members-description": "Il n'y a actuellement aucun membre du jury assigné à ce programme.",
+            "add-first-member": "Ajouter le premier membre",
+            "roles": {
+                "president": "Président du jury",
+                "evaluator": "Évaluateur",
+                "reporter": "Rapporteur"
+            }
+        },
+        "project-managers": {
+            "title": "Gestionnaires de projet",
+            "description": "Responsables opérationnels",
+            "add-manager": "Ajouter un gestionnaire",
+            "name-undefined": "Nom non défini",
+            "expertise-undefined": "Domaine non défini",
+            "email-undefined": "Email non défini",
+            "default-tag": "Gestionnaire",
+            "no-managers": "Aucun gestionnaire de projet",
+            "no-managers-description": "Il n'y a actuellement aucun gestionnaire de projet assigné à ce programme.",
+            "add-first-manager": "Ajouter le premier gestionnaire"
+        }
+    },
+    "AddJuryModal": {
+        "title": "Ajouter un membre du jury",
+        "form": {
+            "full-name": "Nom complet",
+            "email": "Email",
+            "phone": "Numéro de téléphone",
+            "expertise": "Domaine d'expertise",
+            "company": "Nom de l'entreprise",
+            "expiration-date": "Date limite",
+            "jury-functions": "Fonctions du jury",
+            "placeholders": {
+                "full-name": "Saisir le nom complet",
+                "email": "Saisir l'adresse email",
+                "phone": "Saisir le numéro de téléphone",
+                "expertise": "Saisir le domaine d'expertise",
+                "company": "Saisir le nom de l'entreprise",
+                "expiration-date": "Sélectionner la date limite"
+            },
+            "required": "*",
+            "validation": {
+                "roles-required": "Au moins une fonction doit être sélectionnée"
+            }
+        },
+        "actions": {
+            "cancel": "Annuler",
+            "save": "Enregistrer"
+        }
     }
 }

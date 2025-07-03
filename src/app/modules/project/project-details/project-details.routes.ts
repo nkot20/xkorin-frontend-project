@@ -4,5 +4,6 @@ export default [
     {
         path: ':id',
         component: ProjectDetailsComponent,
+        data: { breadcrumb: 'DYNAMIC_PROJECT_NAME' },
     },
 ] as Routes;
