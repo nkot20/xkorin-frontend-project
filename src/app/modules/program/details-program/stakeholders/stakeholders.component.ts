@@ -69,7 +69,6 @@ export class StakeholdersComponent implements OnInit, OnDestroy {
         this.isLoading = false;
       },
       error: (error) => {
-        console.error('Error loading jury members:', error);
         this.error = error.message || 'Une erreur est survenue lors du chargement des membres du jury';
         this.juryMembers = [];
         this.juryStatistics = this.calculateJuryStatisticsFromNewStructure([]);

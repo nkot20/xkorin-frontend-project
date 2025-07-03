@@ -391,13 +391,19 @@
             "step-3-description": "Pour cette sous-phase, vous devrez saisir vos exigences dans la candidature et comparaître devant un panel physique. Le panel décidera si vous passez ou non cette étape et fournira les informations dans la candidature.",
             "no-phases-available": "Aucune phase disponible",
             "phases-will-appear-here": "Les phases apparaîtront ici",
-            "no-steps-available": "Aucune étape disponible pour cette phase"
+            "no-steps-available": "Aucune étape disponible pour cette phase",
+            "selected-phase-steps": "Étapes de la phase sélectionnée"
         },
         "criteria": {
             "eligibility-criteria": "Critères d'éligibilité (Phase de candidature)",
             "evaluation-criteria": "Critères d'évaluation (Phase de sélection)",
             "no-eligibility-criteria-available": "Aucun critère d'éligibilité disponible",
-            "no-evaluation-criteria-available": "Aucun critère d'évaluation disponible"
+            "no-evaluation-criteria-available": "Aucun critère d'évaluation disponible",
+            "validation-rules": "Règles de validation",
+            "accepted-values": "Valeurs acceptées",
+            "field-type": "Type de champ",
+            "options": "Options",
+            "importance-level": "Niveau d'importance"
         },
         "participants": {
             "phases-navigation": "Navigation des phases",
@@ -474,7 +480,9 @@
             "budget-used": "Budget utilisé",
             "program-managers": "Gestionnaires du programme",
             "coordinator": "Coordinateur",
-            "project-manager": "Chef de projet"
+            "project-manager": "Chef de projet",
+            "current-phase": "Phase actuelle",
+            "progress": "Progression"
         },
         "status": {
             "approved": "Approuvé",
@@ -491,6 +499,11 @@
             "no-current-phase": "Aucune phase en cours",
             "current-step": "Étape en cours",
             "no-current-step": "Aucune étape en cours"
+        },
+        "alerts": {
+            "attention": "Attention",
+            "no-current-phase-message": "Aucune phase en cours n'a été trouvée pour ce programme.",
+            "phases-configured": "phase(s) configurée(s)"
         }
     },
     "Analytics": {
@@ -573,7 +586,12 @@
             "expired": "Expirée",
             "no-members": "Aucun membre du jury",
             "no-members-description": "Il n'y a actuellement aucun membre du jury assigné à ce programme.",
-            "add-first-member": "Ajouter le premier membre"
+            "add-first-member": "Ajouter le premier membre",
+            "roles": {
+                "president": "Président du jury",
+                "evaluator": "Évaluateur",
+                "reporter": "Rapporteur"
+            }
         },
         "project-managers": {
             "title": "Gestionnaires de projet",

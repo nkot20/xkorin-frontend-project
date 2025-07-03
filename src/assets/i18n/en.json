@@ -393,13 +393,19 @@
             "step-3-description": "for this sub-phase, you will need to enter your requirements into the application and appear before a physical panel. the panel will decide whether or not you pass this step and will provide the information in the application.",
             "no-phases-available": "No phase available",
             "phases-will-appear-here": "Phases will appear here",
-            "no-steps-available": "No step available for this phase"
+            "no-steps-available": "No step available for this phase",
+            "selected-phase-steps": "Steps of the selected phase"
         },
         "criteria": {
             "eligibility-criteria": "Eligibility Criteria (Application phase)",
             "evaluation-criteria": "Evaluation Criteria (Selection phase)",
             "no-eligibility-criteria-available": "No eligibility criteria available",
-            "no-evaluation-criteria-available": "No evaluation criteria available"
+            "no-evaluation-criteria-available": "No evaluation criteria available",
+            "validation-rules": "Validation rules",
+            "accepted-values": "Accepted values",
+            "field-type": "Field type",
+            "options": "Options",
+            "importance-level": "Importance level"
         },
         "participants": {
             "phases-navigation": "Phases navigation",
@@ -476,7 +482,9 @@
             "budget-used": "Budget used",
             "program-managers": "Program managers",
             "coordinator": "Coordinator",
-            "project-manager": "Project manager"
+            "project-manager": "Project manager",
+            "current-phase": "Current phase",
+            "progress": "Progress"
         },
         "status": {
             "approved": "Approved",
@@ -493,6 +501,11 @@
             "no-current-phase": "No current phase",
             "current-step": "Current step",
             "no-current-step": "No current step"
+        },
+        "alerts": {
+            "attention": "Attention",
+            "no-current-phase-message": "No current phase has been found for this program.",
+            "phases-configured": "phase(s) configured"
         }
     },
     "Analytics": {
@@ -575,7 +588,12 @@
             "expired": "Expired",
             "no-members": "No jury members",
             "no-members-description": "There are currently no jury members assigned to this program.",
-            "add-first-member": "Add first member"
+            "add-first-member": "Add first member",
+            "roles": {
+                "president": "Jury President",
+                "evaluator": "Evaluator", 
+                "reporter": "Reporter"
+            }
         },
         "project-managers": {
             "title": "Project managers",

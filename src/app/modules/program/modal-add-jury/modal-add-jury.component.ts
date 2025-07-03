@@ -1,7 +1,7 @@
 import { Component, OnInit, EventEmitter, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { CreateJuryMember, JuryRoles } from '../../../core/jury/jury.types';
 
@@ -26,14 +26,14 @@ export class ModalAddJuryComponent implements OnInit {
   juryForm: FormGroup;
   
   juryFunctions = [
-    { value: JuryRoles.PRESIDENT, label: 'Président du jury' },
-    { value: JuryRoles.EVALUATOR, label: 'Évaluateur' },
-    { value: JuryRoles.REPORTER, label: 'Rapporteur' }
+    { value: JuryRoles.PRESIDENT, label: '' },
+    { value: JuryRoles.EVALUATOR, label: '' },
+    { value: JuryRoles.REPORTER, label: '' }
   ];
 
   selectedRoles: string[] = [];
 
-  constructor(private fb: FormBuilder) {
+  constructor(private fb: FormBuilder, private transloco: TranslocoService) {
     this.juryForm = this.fb.group({
       name: ['', [Validators.required]],
       email: ['', [Validators.required, Validators.email]],
@@ -45,7 +45,17 @@ export class ModalAddJuryComponent implements OnInit {
     });
   }
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+    this.initializeJuryFunctions();
+  }
+
+  private initializeJuryFunctions(): void {
+    this.juryFunctions = [
+      { value: JuryRoles.PRESIDENT, label: this.transloco.translate('Stakeholders.jury.roles.president') },
+      { value: JuryRoles.EVALUATOR, label: this.transloco.translate('Stakeholders.jury.roles.evaluator') },
+      { value: JuryRoles.REPORTER, label: this.transloco.translate('Stakeholders.jury.roles.reporter') }
+    ];
+  }
 
   onClose(): void {
     this.isOpen = false;
@@ -104,10 +114,10 @@ export class ModalAddJuryComponent implements OnInit {
 
   private getTagFromFunction(func: string): string {
     switch (func) {
-      case JuryRoles.PRESIDENT: return 'Président du jury';
-      case JuryRoles.EVALUATOR: return 'Évaluateur';
-      case JuryRoles.REPORTER: return 'Rapporteur';
-      default: return 'Évaluateur';
+      case JuryRoles.PRESIDENT: return this.transloco.translate('Stakeholders.jury.roles.president');
+      case JuryRoles.EVALUATOR: return this.transloco.translate('Stakeholders.jury.roles.evaluator');
+      case JuryRoles.REPORTER: return this.transloco.translate('Stakeholders.jury.roles.reporter');
+      default: return this.transloco.translate('Stakeholders.jury.roles.evaluator');
     }
   }
 

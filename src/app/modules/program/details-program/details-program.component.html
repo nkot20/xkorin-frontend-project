@@ -621,21 +621,21 @@
                             
                             <!-- Validation Rules -->
                             <div *ngIf="criteria.validationRules && criteria.validationRules.length > 0" class="mt-2">
-                              <div class="text-xs font-medium text-gray-700 mb-1">Règles de validation :</div>
+                              <div class="text-xs font-medium text-gray-700 mb-1">{{ 'ProgramDetails.criteria.validation-rules' | transloco }} :</div>
                               <div *ngFor="let rule of criteria.validationRules" class="text-xs text-gray-600 mb-1">
                                 <span class="inline-block bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs mr-2">{{ rule.type }}</span>
                                 <span *ngIf="rule.values && rule.values.length > 0">
-                                  Valeurs acceptées : {{ rule.values.join(', ') }}
+                                  {{ 'ProgramDetails.criteria.accepted-values' | transloco }} : {{ rule.values.join(', ') }}
                                 </span>
-                                <span *ngIf="!rule.values || rule.values.length === 0">Champ requis</span>
+                                                                  <span *ngIf="!rule.values || rule.values.length === 0">{{ 'CreateProgram.form.required' | transloco }}</span>
                               </div>
                             </div>
                             
                             <!-- Standard Field Info -->
                             <div *ngIf="criteria.standardFieldId" class="mt-2 text-xs text-gray-500">
-                              Type de champ : {{ criteria.standardFieldId.type }}
+                              {{ 'ProgramDetails.criteria.field-type' | transloco }} : {{ criteria.standardFieldId.type }}
                               <span *ngIf="criteria.standardFieldId.options && criteria.standardFieldId.options.length > 0">
-                                - Options : {{ criteria.standardFieldId.options.join(', ') }}
+                                                                  - {{ 'ProgramDetails.criteria.options' | transloco }} : {{ criteria.standardFieldId.options.join(', ') }}
                               </span>
                             </div>
                           </div>
@@ -666,7 +666,7 @@
                               <!-- Importance Level -->
                               <div *ngIf="criteria.optionId" class="mt-2">
                                 <div class="flex items-center">
-                                  <span class="text-xs text-gray-600 mr-2">Niveau d'importance :</span>
+                                  <span class="text-xs text-gray-600 mr-2">{{ 'ProgramDetails.criteria.importance-level' | transloco }} :</span>
                                   <span class="inline-block px-2 py-1 rounded text-xs font-medium"
                                         [ngClass]="{
                                           'bg-green-100 text-green-800': criteria.optionId.value >= 6,
@@ -735,7 +735,7 @@
                 <!-- Step buttons -->
                 <div class="flex flex-wrap gap-2 sm:gap-3" *ngIf="getSelectedPhase()?.steps">
                   <div class="w-full text-xs text-gray-600 mb-2">
-                    Étapes de la phase sélectionnée ({{ getSelectedPhase()?.steps?.length || 0 }} étapes) :
+                    {{ 'ProgramDetails.phases.selected-phase-steps' | transloco }} ({{ getSelectedPhase()?.steps?.length || 0 }} étapes) :
                   </div>
                   <button 
                     *ngFor="let step of getSelectedPhase()?.steps; let j = index"
@@ -1560,10 +1560,10 @@
                             'bg-yellow-100 text-yellow-700': currentProgramPhase.status === 'Upcoming',
                             'bg-gray-100 text-gray-600': currentProgramPhase.status === 'Locked'
                           }">
-                      <span *ngIf="currentProgramPhase.status === 'Current'">En cours</span>
-                      <span *ngIf="currentProgramPhase.status === 'Completed'">Terminée</span>
-                      <span *ngIf="currentProgramPhase.status === 'Upcoming'">À venir</span>
-                      <span *ngIf="currentProgramPhase.status === 'Locked'">Verrouillée</span>
+                      <span *ngIf="currentProgramPhase.status === 'Current'">{{ 'ProgramDetails.phases.in-progress' | transloco }}</span>
+                      <span *ngIf="currentProgramPhase.status === 'Completed'">{{ 'ProgramDetails.phases.completed' | transloco }}</span>
+                      <span *ngIf="currentProgramPhase.status === 'Upcoming'">{{ 'ProgramDetails.phases.upcoming' | transloco }}</span>
+                      <span *ngIf="currentProgramPhase.status === 'Locked'">{{ 'ProgramDetails.phases.locked' | transloco }}</span>
                     </span>
                   </div>
                 </div>
@@ -1579,10 +1579,10 @@
                             'bg-yellow-100 text-yellow-700': currentProgramStep.status === 'No Start',
                             'bg-gray-100 text-gray-600': currentProgramStep.status === 'Locked'
                           }">
-                      <span *ngIf="currentProgramStep.status === 'Current'">En cours</span>
-                      <span *ngIf="currentProgramStep.status === 'Completed'">Terminé</span>
-                      <span *ngIf="currentProgramStep.status === 'No Start'">Pas démarré</span>
-                      <span *ngIf="currentProgramStep.status === 'Locked'">Verrouillé</span>
+                      <span *ngIf="currentProgramStep.status === 'Current'">{{ 'ProgramDetails.phases.in-progress' | transloco }}</span>
+                      <span *ngIf="currentProgramStep.status === 'Completed'">{{ 'ProgramDetails.phases.completed' | transloco }}</span>
+                      <span *ngIf="currentProgramStep.status === 'No Start'">{{ 'ProgramDetails.phases.not-started' | transloco }}</span>
+                      <span *ngIf="currentProgramStep.status === 'Locked'">{{ 'ProgramDetails.phases.locked' | transloco }}</span>
                     </span>
                   </div>
                 </div>
@@ -1590,7 +1590,7 @@
                 <!-- Affichage des dates de la phase courante -->
                 <div class="mt-3 p-2 bg-gray-50 rounded text-xs text-gray-600 space-y-1">
                   <div class="flex items-center justify-between">
-                    <span class="font-medium text-gray-700">Phase actuelle:</span>
+                    <span class="font-medium text-gray-700">{{ 'ProgramDetails.sidebar.current-phase' | transloco }}:</span>
                   </div>
                   <div *ngIf="currentProgramPhase.startDate" class="flex items-center justify-between">
                     <span class="text-gray-500">Début:</span>
@@ -1601,7 +1601,7 @@
                     <span class="font-medium">{{ formatDate(currentProgramPhase.endDate) }}</span>
                   </div>
                   <div class="flex items-center justify-between pt-1 border-t border-gray-200">
-                    <span class="text-gray-500">Progression:</span>
+                    <span class="text-gray-500">{{ 'ProgramDetails.sidebar.progress' | transloco }}:</span>
                     <span class="font-medium text-blue-600">{{ getCurrentPhaseProgressPercentage() | number:'1.0-0' }}%</span>
                   </div>
                 </div>
@@ -1624,12 +1624,12 @@
                     <svg class="w-4 h-4 text-orange-500 mr-2" fill="currentColor" viewBox="0 0 20 20">
                       <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
                     </svg>
-                    <span class="font-medium">Attention</span>
+                    <span class="font-medium">{{ 'ProgramDetails.alerts.attention' | transloco }}</span>
                   </div>
                   <div class="mt-1">
-                    Aucune phase en cours n'a été trouvée pour ce programme. 
+                    {{ 'ProgramDetails.alerts.no-current-phase-message' | transloco }} 
                     <span *ngIf="programDetails?.phases && programDetails.phases.length > 0">
-                      ({{ programDetails.phases.length }} phase(s) configurée(s))
+                                              ({{ programDetails.phases.length }} {{ 'ProgramDetails.alerts.phases-configured' | transloco }})
                     </span>
                   </div>
                 </div>
