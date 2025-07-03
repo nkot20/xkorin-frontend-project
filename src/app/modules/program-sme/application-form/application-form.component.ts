@@ -19,7 +19,6 @@ import {
     MAT_DIALOG_DATA,
     MatDialog,
 } from '@angular/material/dialog';
-import { Program } from 'app/core/program/program.types';
 import { ProgramSmeService } from 'app/core/program-sme/program-sme.service';
 import { Subject, takeUntil } from 'rxjs';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -31,7 +30,10 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatIconModule } from '@angular/material/icon';
 import { ProjetsService } from 'app/core/projects/project.service';
 import { Criterion } from 'app/core/eligibility-criteria/eligibility-criteria.types';
-import { ProgramDetails } from 'app/core/program-sme/program-sme.types';
+import {
+    Program,
+    ProgramDetails,
+} from 'app/core/program-sme/program-sme.types';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { ApplicationPayload } from 'app/core/program-application/program-application.types';
 import { AuthService } from 'app/core/auth/auth.service';
@@ -255,14 +257,16 @@ export class ApplicationFormComponent implements OnInit, OnDestroy {
     }
 
     loadEligibilityCriteria(): void {
-        if (!this.data.program._id) {
+        // Use _id if available, otherwise fallback to id (for backend inconsistency)
+        const programId = this.data.program._id || this.data.program.id;
+        if (!programId) {
             console.error('Program ID not available.');
             return;
         }
 
         // Use the service to retrieve eligibility criteria
         this.programSmeService.getEligibilityCriteria(
-            this.data.program._id,
+            programId,
             this.currentUsagerId
         );
     }

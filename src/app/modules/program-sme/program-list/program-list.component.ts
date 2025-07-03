@@ -12,9 +12,19 @@ import {
     Program,
     ProgramSmeService,
 } from 'app/core/program-sme/program-sme.service';
-import { ProgramState } from 'app/core/program-sme/program-sme.types';
+import {
+    ProgramState,
+    ProgramDetails,
+} from 'app/core/program-sme/program-sme.types';
 import { ApplicationListComponent } from '../application-list/application-list.component';
 import { TabService } from 'app/core/tab/tab.service';
+import { MatDialog } from '@angular/material/dialog';
+import { ApplicationFormComponent } from '../application-form/application-form.component';
+import { ErrorHandlingService } from 'app/core/error/error-handling.service';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+
+import { MatSnackBarModule } from '@angular/material/snack-bar';
 
 @Component({
     selector: 'app-program-list',
@@ -29,6 +39,8 @@ import { TabService } from 'app/core/tab/tab.service';
         MatSelectModule,
         RouterModule,
         ApplicationListComponent,
+        MatSnackBarModule,
+        MatProgressSpinnerModule,
     ],
     templateUrl: './program-list.component.html',
     styles: [],
@@ -37,8 +49,7 @@ export class ProgramListComponent implements OnInit {
     // Existing properties
     activeTab: string = 'open-programs';
     searchQuery: string = '';
-    selectedSector: string = 'All activity sector';
-    selectedObjective: string = 'All objectives';
+    selectedSector: string = 'All Activity Sector';
     programState$: Observable<ProgramState>;
 
     // New properties for filtering and pagination
@@ -54,30 +65,66 @@ export class ProgramListComponent implements OnInit {
     // Filter tracking
     applyFilter: boolean = false;
 
+    // Date filter properties
+    selectedDateFilter: string = 'all';
+    dateFilterOptions = [
+        { value: 'all', label: 'All dates' },
+        { value: 'today', label: 'Today' },
+        { value: 'week', label: 'This week' },
+        { value: 'month', label: 'This month' },
+        { value: 'year', label: 'This year' },
+    ];
+
+    // Store the last loaded program details for modal use
+    private lastProgramDetails: ProgramDetails | null = null;
+
+    // Error message for the main program list (displayed in template)
+    public listErrorMessage: string | null = null;
+
+    // Indicates if the list is currently reloading (for spinner display)
+    public isReloading: boolean = false;
+
     constructor(
         private programService: ProgramSmeService,
         private router: Router,
-        public tabService: TabService
+        public tabService: TabService,
+        private dialog: MatDialog, // Inject MatDialog for modal dialogs
+        private errorHandlingService: ErrorHandlingService, // Centralized error handling
+        private snackBar: MatSnackBar // Snackbar for secondary errors
     ) {
         this.programState$ = this.programService.programState$;
+        // Subscribe to program details to keep the latest for modal
+        this.programState$.subscribe((state) => {
+            if (state.programs) {
+                this.allPrograms = [...state.programs];
+                this.applyFilters();
+                // Stop spinner when programs are loaded
+                this.isReloading = false;
+            }
+            if (state.programDetails) {
+                this.lastProgramDetails = state.programDetails;
+            }
+            // Centralized error handling for the main list
+            if (state.error) {
+                const processed = this.errorHandlingService.processError(
+                    state.error
+                );
+                this.listErrorMessage = processed.message;
+                // Stop spinner on error
+                this.isReloading = false;
+            } else {
+                this.listErrorMessage = null;
+            }
+        });
+        // Subscribe to tab changes
+        this.tabService.activeTab$.subscribe((tab) => {
+            this.activeTab = tab;
+        });
     }
 
     ngOnInit(): void {
         // Fetch opened programs
         this.programService.getOpenPrograms();
-
-        // Subscribe to program state changes
-        this.programState$.subscribe((state) => {
-            if (state.programs) {
-                this.allPrograms = [...state.programs];
-                this.applyFilters();
-            }
-        });
-
-        // Subscribe to tab changes
-        this.tabService.activeTab$.subscribe((tab) => {
-            this.activeTab = tab;
-        });
     }
 
     // Search functionality
@@ -92,10 +139,49 @@ export class ProgramListComponent implements OnInit {
         this.applyFilters();
     }
 
-    // Objective filter functionality
-    onObjectiveFilterChange(): void {
+    // Date filter functionality
+    onDateFilterChange(): void {
         this.currentPage = 1;
         this.applyFilters();
+    }
+
+    // Filter programs by date range
+    private filterByDate(programs: Program[], dateFilter: string): Program[] {
+        const now = new Date();
+        const today = new Date(
+            now.getFullYear(),
+            now.getMonth(),
+            now.getDate()
+        );
+
+        return programs.filter((program) => {
+            const programDate = new Date(program.endDate);
+            switch (dateFilter) {
+                case 'today':
+                    const programToday = new Date(
+                        programDate.getFullYear(),
+                        programDate.getMonth(),
+                        programDate.getDate()
+                    );
+                    return programToday.getTime() === today.getTime();
+                case 'week':
+                    const weekStart = new Date(today);
+                    weekStart.setDate(today.getDate() - today.getDay());
+                    return programDate >= weekStart && programDate <= now;
+                case 'month':
+                    const monthStart = new Date(
+                        now.getFullYear(),
+                        now.getMonth(),
+                        1
+                    );
+                    return programDate >= monthStart && programDate <= now;
+                case 'year':
+                    const yearStart = new Date(now.getFullYear(), 0, 1);
+                    return programDate >= yearStart && programDate <= now;
+                default:
+                    return true;
+            }
+        });
     }
 
     // Apply all filters
@@ -105,8 +191,8 @@ export class ProgramListComponent implements OnInit {
         // Check if any filter is active
         this.applyFilter =
             this.searchQuery.trim() !== '' ||
-            this.selectedSector !== 'All activity sector' ||
-            this.selectedObjective !== 'All objectives';
+            this.selectedSector !== 'All Activity Sector' ||
+            this.selectedDateFilter !== 'all';
 
         // Apply search filter
         if (this.searchQuery.trim()) {
@@ -126,11 +212,9 @@ export class ProgramListComponent implements OnInit {
             );
         }
 
-        // Apply objective filter
-        if (this.selectedObjective !== 'All Objectives') {
-            filtered = filtered.filter(
-                (program) => program.aim === this.selectedObjective
-            );
+        // Apply date filter
+        if (this.selectedDateFilter !== 'all') {
+            filtered = this.filterByDate(filtered, this.selectedDateFilter);
         }
 
         this.filteredPrograms = filtered;
@@ -140,8 +224,8 @@ export class ProgramListComponent implements OnInit {
     // Clear all filters
     clearFilters(): void {
         this.searchQuery = '';
-        this.selectedSector = 'All activity sector';
-        this.selectedObjective = 'All objectives';
+        this.selectedSector = 'All Activity Sector';
+        this.selectedDateFilter = 'all';
         this.currentPage = 1;
         this.applyFilters();
     }
@@ -151,7 +235,7 @@ export class ProgramListComponent implements OnInit {
         let count = 0;
         if (this.searchQuery.trim()) count++;
         if (this.selectedSector !== 'All Activity Sector') count++;
-        if (this.selectedObjective !== 'All Objectives') count++;
+        if (this.selectedDateFilter !== 'all') count++;
         return count;
     }
 
@@ -230,9 +314,48 @@ export class ProgramListComponent implements OnInit {
         this.router.navigate(['program/detail', programId]);
     }
 
+    /**
+     * Shows a snackbar with the given error message (for secondary errors)
+     */
+    private showErrorSnackBar(message: string): void {
+        this.snackBar.open(message, 'Close', {
+            duration: 6000,
+            panelClass: ['error-snackbar'],
+        });
+    }
+
+    /**
+     * Opens the application form modal for the selected program.
+     * If the details for this program are already loaded, they are passed to the modal.
+     * After closing, refreshes the list if a successful application was made.
+     */
     openApplicationModal(program: Program): void {
-        // Implementation for opening application modal
-        console.log('Opening application modal for:', program.name);
+        try {
+            let programDetailsToPass: ProgramDetails | null = null;
+            if (
+                this.lastProgramDetails &&
+                this.lastProgramDetails.program._id === program._id
+            ) {
+                programDetailsToPass = this.lastProgramDetails;
+            }
+            const dialogRef = this.dialog.open(ApplicationFormComponent, {
+                width: '800px',
+                maxHeight: '90vh',
+                data: {
+                    program: program,
+                    programDetails: programDetailsToPass,
+                },
+            });
+            dialogRef.afterClosed().subscribe((result) => {
+                if (result === 'success') {
+                    this.programService.getOpenPrograms();
+                }
+            });
+        } catch (error) {
+            // Use the centralized error handler and show via snackbar
+            const processed = this.errorHandlingService.processError(error);
+            this.showErrorSnackBar(processed.message);
+        }
     }
 
     formatDate(dateString: string): string {
@@ -242,5 +365,14 @@ export class ProgramListComponent implements OnInit {
             month: 'long',
             day: 'numeric',
         });
+    }
+
+    /**
+     * Reloads the program list (used by the Try Again button on error)
+     * Shows a spinner while loading
+     */
+    reloadPrograms(): void {
+        this.isReloading = true;
+        this.programService.getOpenPrograms();
     }
 }

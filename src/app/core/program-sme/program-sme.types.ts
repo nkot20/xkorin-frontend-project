@@ -6,6 +6,7 @@ import { Step } from '../step/step.types';
 // ****************************************** Program *****************************************************
 export interface Program {
     _id: string;
+    id?: string;
     institutionId: string;
     name: string;
     archived: boolean;
