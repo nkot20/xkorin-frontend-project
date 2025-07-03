@@ -10,7 +10,7 @@ import {
 import { Profil } from '../profil/profil.types';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
-import { Jury, JuryMembersResponse, CreateJuryMember } from './jury.types';
+import { Jury, JuryMembersResponse, CreateJuryMember, NewJuryMembersResponse } from './jury.types';
 import { Program } from '../program/program.types';
 
 @Injectable({
@@ -120,20 +120,20 @@ export class JuryService {
     /**
      * Get jury members by program ID
      * @param programId - The ID of the program
-     * @returns Observable<JuryMembersResponse>
+     * @returns Observable<NewJuryMembersResponse>
      */
     getJuryMembersByProgramId(
         programId: string
-    ): Observable<JuryMembersResponse> {
+    ): Observable<NewJuryMembersResponse> {
         return this._httpClient
-            .get<JuryMembersResponse>(
+            .get<NewJuryMembersResponse>(
                 environment.api +
                     this.pathJury +
                     '/programs/' +
                     programId +
                     '/jury'
             )
-            .pipe(tap((response: JuryMembersResponse) => {}));
+            .pipe(tap((response: NewJuryMembersResponse) => {}));
     }
 
     /**

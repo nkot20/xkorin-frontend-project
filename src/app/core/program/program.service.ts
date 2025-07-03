@@ -204,6 +204,13 @@ export class ProgramService {
     getPhasesWithStepsByProgramId(programId: string): Observable<PhasesWithStepsByProgramIdResponse> {
         return this._httpClient.get<PhasesWithStepsByProgramIdResponse>(`${environment.api}${this.pathProgram}/${programId}/phases-with-steps`);
     }
+    
+    /**
+     * Get phases with steps by program ID
+     */
+    getPhaseProgram(programId: string): Observable<PhasesWithStepsByProgramIdResponse> {
+        return this._httpClient.get<PhasesWithStepsByProgramIdResponse>(`${environment.api}${this.pathProgram}/${programId}/phases`);
+    }
 
     /**
      * Get program participants by phase and step NOT USED
