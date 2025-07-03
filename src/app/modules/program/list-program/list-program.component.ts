@@ -11,6 +11,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatMenuModule } from '@angular/material/menu';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { Store } from '@ngrx/store';
 import { selectAllPrograms, selectProgramsError, selectProgramsLoading } from 'app/state/programs/program.selectors';
 import { ProgramState } from 'app/state/programs/program.reducer';
@@ -31,6 +32,7 @@ import { LayoutUpdateService } from 'app/core/layout/layout-update.service';
     MatInputModule,
     MatSelectModule,
     MatMenuModule,
+    MatTooltipModule,
     AsyncPipe,
     TranslocoModule
   ],

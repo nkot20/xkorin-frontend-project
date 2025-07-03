@@ -1,8 +1,9 @@
 import { Component, OnInit, EventEmitter, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
+import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { JuryFormData } from '../../../core/jury/jury.types';
+import { CreateJuryMember, JuryRoles } from '../../../core/jury/jury.types';
 
 @Component({
   selector: 'app-modal-add-jury',
@@ -10,6 +11,7 @@ import { JuryFormData } from '../../../core/jury/jury.types';
   imports: [
     CommonModule,
     MatIconModule,
+    TranslocoModule,
     FormsModule,
     ReactiveFormsModule
   ],
@@ -24,23 +26,36 @@ export class ModalAddJuryComponent implements OnInit {
   juryForm: FormGroup;
   
   juryFunctions = [
-    { value: 'president', label: 'Jury\'s president' },
-    { value: 'assessor', label: 'Assessor' },
-    { value: 'observer', label: 'Observer' }
+    { value: JuryRoles.PRESIDENT, label: '' },
+    { value: JuryRoles.EVALUATOR, label: '' },
+    { value: JuryRoles.REPORTER, label: '' }
   ];
 
-  constructor(private fb: FormBuilder) {
+  selectedRoles: string[] = [];
+
+  constructor(private fb: FormBuilder, private transloco: TranslocoService) {
     this.juryForm = this.fb.group({
       name: ['', [Validators.required]],
       email: ['', [Validators.required, Validators.email]],
       mobile_no: ['', [Validators.required]],
       areaOfExpertise: [''],
       companyName: [''],
-      juryFunction: ['', [Validators.required]]
+      expirationDate: ['', [Validators.required]],
+      roles: [[], [this.validateRoles.bind(this)]]
     });
   }
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+    this.initializeJuryFunctions();
+  }
+
+  private initializeJuryFunctions(): void {
+    this.juryFunctions = [
+      { value: JuryRoles.PRESIDENT, label: this.transloco.translate('Stakeholders.jury.roles.president') },
+      { value: JuryRoles.EVALUATOR, label: this.transloco.translate('Stakeholders.jury.roles.evaluator') },
+      { value: JuryRoles.REPORTER, label: this.transloco.translate('Stakeholders.jury.roles.reporter') }
+    ];
+  }
 
   onClose(): void {
     this.isOpen = false;
@@ -53,7 +68,23 @@ export class ModalAddJuryComponent implements OnInit {
 
   onSave(): void {
     if (this.juryForm.valid) {
-      const formData: any = this.juryForm.value as any;
+      const formData: CreateJuryMember = { 
+        name: this.juryForm.value.name,
+        email: this.juryForm.value.email,
+        mobile_no: this.juryForm.value.mobile_no,
+        areaOfExpertise: this.juryForm.value.areaOfExpertise,
+        companyName: this.juryForm.value.companyName,
+        roles: this.selectedRoles
+      };
+      
+      // Format the expiration date to ISO string with end of day time
+      const expirationDate = this.juryForm.value.expirationDate;
+      if (expirationDate) {
+        const selectedDate = new Date(expirationDate);
+        // Set time to 23:59:59.999 and convert to ISO string
+        selectedDate.setHours(23, 59, 59, 999);
+        (formData as any).expirationDate = selectedDate.toISOString();
+      }
       
       this.save.emit(formData);
       this.onClose();
@@ -63,29 +94,47 @@ export class ModalAddJuryComponent implements OnInit {
     }
   }
 
+  onRoleChange(event: any, role: string): void {
+    if (event.target.checked) {
+      this.selectedRoles.push(role);
+    } else {
+      const index = this.selectedRoles.indexOf(role);
+      if (index > -1) {
+        this.selectedRoles.splice(index, 1);
+      }
+    }
+    
+    // Update the form control value
+    this.juryForm.patchValue({ roles: this.selectedRoles });
+  }
+
+  isRoleSelected(role: string): boolean {
+    return this.selectedRoles.includes(role);
+  }
+
   private getTagFromFunction(func: string): string {
     switch (func) {
-      case 'president': return 'Jury\'s president';
-      case 'assessor': return 'Assessor';
-      case 'observer': return 'Observer';
-      default: return 'Assessor';
+      case JuryRoles.PRESIDENT: return this.transloco.translate('Stakeholders.jury.roles.president');
+      case JuryRoles.EVALUATOR: return this.transloco.translate('Stakeholders.jury.roles.evaluator');
+      case JuryRoles.REPORTER: return this.transloco.translate('Stakeholders.jury.roles.reporter');
+      default: return this.transloco.translate('Stakeholders.jury.roles.evaluator');
     }
   }
 
   private getTagBgFromFunction(func: string): string {
     switch (func) {
-      case 'president': return '#E0E7FF';
-      case 'assessor': return '#E5E7EB';
-      case 'observer': return '#FEF3C7';
+      case JuryRoles.PRESIDENT: return '#E0E7FF';
+      case JuryRoles.EVALUATOR: return '#E5E7EB';
+      case JuryRoles.REPORTER: return '#FEF3C7';
       default: return '#E5E7EB';
     }
   }
 
   private getTagTextFromFunction(func: string): string {
     switch (func) {
-      case 'president': return '#2563EB';
-      case 'assessor': return '#374151';
-      case 'observer': return '#D97706';
+      case JuryRoles.PRESIDENT: return '#2563EB';
+      case JuryRoles.EVALUATOR: return '#374151';
+      case JuryRoles.REPORTER: return '#D97706';
       default: return '#374151';
     }
   }
@@ -93,5 +142,22 @@ export class ModalAddJuryComponent implements OnInit {
   isFieldInvalid(fieldName: string): boolean {
     const field = this.juryForm.get(fieldName);
     return !!(field && field.invalid && (field.dirty || field.touched));
+  }
+
+  validateRoles(control: any): { [key: string]: any } | null {
+    const validRoles = [JuryRoles.PRESIDENT, JuryRoles.EVALUATOR, JuryRoles.REPORTER];
+    const roles = control.value || [];
+    
+    if (roles.length === 0) {
+      return { 'required': true };
+    }
+    
+    // Check if all selected roles are valid
+    const hasInvalidRole = roles.some((role: string) => !validRoles.includes(role as JuryRoles));
+    if (hasInvalidRole) {
+      return { 'invalidRoles': true };
+    }
+    
+    return null;
   }
 } 

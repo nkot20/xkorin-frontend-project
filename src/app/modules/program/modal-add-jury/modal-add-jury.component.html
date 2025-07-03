@@ -2,7 +2,7 @@
   <div class="modal-container" (click)="$event.stopPropagation()">
     <!-- Header -->
     <div class="modal-header">
-      <h2 class="modal-title">Add jury member on program of financing access</h2>
+      <h2 class="modal-title">{{ 'AddJuryModal.title' | transloco }}</h2>
       <button class="close-button" (click)="onClose()">
         <mat-icon>close</mat-icon>
       </button>
@@ -13,94 +13,113 @@
       <!-- Name Field -->
       <div class="form-field">
         <label class="field-label">
-          Name <span class="required">*</span>
+          {{ 'AddJuryModal.form.full-name' | transloco }} <span class="required">{{ 'AddJuryModal.form.required' | transloco }}</span>
         </label>
         <input
           type="text"
           formControlName="name"
           class="form-input"
           [class.error]="isFieldInvalid('name')"
-          placeholder="Enter full name"
+          [placeholder]="'AddJuryModal.form.placeholders.full-name' | transloco"
         />
       </div>
 
       <!-- Email Field -->
       <div class="form-field">
         <label class="field-label">
-          Email <span class="required">*</span>
+          {{ 'AddJuryModal.form.email' | transloco }} <span class="required">{{ 'AddJuryModal.form.required' | transloco }}</span>
         </label>
         <input
           type="email"
           formControlName="email"
           class="form-input"
           [class.error]="isFieldInvalid('email')"
-          placeholder="Enter email address"
+          [placeholder]="'AddJuryModal.form.placeholders.email' | transloco"
         />
       </div>
 
       <!-- Phone Number Field -->
       <div class="form-field">
         <label class="field-label">
-          Phone Number <span class="required">*</span>
+          {{ 'AddJuryModal.form.phone' | transloco }} <span class="required">{{ 'AddJuryModal.form.required' | transloco }}</span>
         </label>
         <input
           type="tel"
           formControlName="mobile_no"
           class="form-input"
           [class.error]="isFieldInvalid('mobile_no')"
-          placeholder="Enter phone number"
+          [placeholder]="'AddJuryModal.form.placeholders.phone' | transloco"
         />
       </div>
 
       <!-- Area of Expertise Field -->
       <div class="form-field">
-        <label class="field-label">Area of expertise</label>
+        <label class="field-label">{{ 'AddJuryModal.form.expertise' | transloco }}</label>
         <input
           type="text"
           formControlName="areaOfExpertise"
           class="form-input"
-          placeholder="Enter area of expertise"
+          [placeholder]="'AddJuryModal.form.placeholders.expertise' | transloco"
         />
       </div>
 
       <!-- Company Name Field -->
       <div class="form-field">
-        <label class="field-label">Company Name</label>
+        <label class="field-label">{{ 'AddJuryModal.form.company' | transloco }}</label>
         <input
           type="text"
           formControlName="companyName"
           class="form-input"
-          placeholder="Enter company name"
+          [placeholder]="'AddJuryModal.form.placeholders.company' | transloco"
         />
       </div>
 
-      <!-- Jury Function Field -->
+      <!-- Expiration Date Field -->
       <div class="form-field">
         <label class="field-label">
-          Jury fonction <span class="required">*</span>
+          {{ 'AddJuryModal.form.expiration-date' | transloco }} <span class="required">{{ 'AddJuryModal.form.required' | transloco }}</span>
         </label>
-        <div class="select-wrapper">
-          <select
-            formControlName="juryFunction"
-            class="form-select"
-            [class.error]="isFieldInvalid('juryFunction')"
-          >
-            <option value="" disabled>Select jury function</option>
-            <option *ngFor="let func of juryFunctions" [value]="func.value">
+        <input
+          type="date"
+          formControlName="expirationDate"
+          class="form-input"
+          [class.error]="isFieldInvalid('expirationDate')"
+          [placeholder]="'AddJuryModal.form.placeholders.expiration-date' | transloco"
+        />
+      </div>
+
+      <!-- Jury Functions Field -->
+      <div class="form-field">
+        <label class="field-label">
+          {{ 'AddJuryModal.form.jury-functions' | transloco }} <span class="required">{{ 'AddJuryModal.form.required' | transloco }}</span>
+        </label>
+        <div class="checkbox-group" [class.error]="isFieldInvalid('roles')">
+          <div class="checkbox-item" *ngFor="let func of juryFunctions">
+            <input
+              type="checkbox"
+              [id]="'function-' + func.value"
+              [value]="func.value"
+              (change)="onRoleChange($event, func.value)"
+              [checked]="isRoleSelected(func.value)"
+              class="checkbox-input"
+            />
+            <label [for]="'function-' + func.value" class="checkbox-label">
               {{ func.label }}
-            </option>
-          </select>
-          <mat-icon class="select-arrow">keyboard_arrow_down</mat-icon>
+            </label>
+          </div>
+        </div>
+        <div *ngIf="isFieldInvalid('roles')" class="error-message">
+          {{ 'AddJuryModal.form.validation.roles-required' | transloco }}
         </div>
       </div>
 
       <!-- Action Buttons -->
       <div class="modal-actions">
         <button type="button" class="cancel-button" (click)="onCancel()">
-          Cancel
+          {{ 'AddJuryModal.actions.cancel' | transloco }}
         </button>
         <button type="submit" class="save-button" [disabled]="juryForm.invalid">
-          Save
+          {{ 'AddJuryModal.actions.save' | transloco }}
         </button>
       </div>
     </form>
