@@ -147,7 +147,6 @@ export class ProgramDetailComponent implements OnInit, OnDestroy {
 
         dialogRef.afterClosed().subscribe((result) => {
             if (result === 'success') {
-                // Rafraîchir les données si nécessaire
                 if (this.programDetails?.program._id) {
                     this.programService.getProgramDetails(
                         this.programDetails.program._id
