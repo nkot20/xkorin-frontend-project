@@ -1,7 +1,7 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ViewChild, AfterViewInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule, formatDate } from '@angular/common';
 import { trigger, state, style, transition, animate } from '@angular/animations';
-import { MatTabsModule } from '@angular/material/tabs';
+import { MatTabsModule, MatTabGroup, MatTabChangeEvent } from '@angular/material/tabs';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatChipsModule } from '@angular/material/chips';
@@ -19,7 +19,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, takeUntil } from 'rxjs';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
 // services and types
 import { ProgramService } from 'app/core/program/program.service';
 import { ParticipantService } from 'app/core/participant/participant.service';
@@ -29,7 +29,7 @@ import { Phase } from 'app/core/phase/phase.types';
 import { PhaseService } from 'app/core/phase/phase.service';
 import { ProgramProjectService } from 'app/core/program-project/program-project.service';
 import { ActivitySector as ProjectActivitySector, ActivitySectorsResponse } from 'app/core/program-project/program-project.types';
-import { DemographicStats, DemographicStatsResponse } from 'app/core/program/program.types';
+import { DemographicStats, DemographicStatsResponse, PhasesWithStepsByProgramIdResponse, ProgramPhase, ProgramStep } from 'app/core/program/program.types';
 import { ActivitySectorService } from 'app/core/activitySector/activity-sector.service';
 import { ActivitySector, ActivitySectorResponse } from 'app/core/activitySector/activity-sector.types';
 import { StakeholdersComponent } from "./stakeholders/stakeholders.component";
@@ -72,7 +72,7 @@ interface SDGData {
   color: string;
 }
 
-interface ProgramPhase {
+interface LocalProgramPhase {
   id: number;
   title: string;
   totalCandidates: number;
@@ -177,6 +177,9 @@ interface ParticipantsEligibilityResponse {
   ]
 })
 export class DetailsProgramComponent implements OnInit {
+  @ViewChild('tabGroup') tabGroup!: MatTabGroup;
+
+  
   programId: any;
   private _unsubscribeAll: Subject<any> = new Subject<any>();
   programDetails: any;
@@ -244,9 +247,12 @@ export class DetailsProgramComponent implements OnInit {
   hasDemographicStats: boolean = false;
   isLoadingDemographicStats: boolean = false;
 
-  programName = 'PROGRAM OF FINANCING ACESS';
-  ministry = 'Ministry Of Economy And Finance';
-  applicationStatus = 'Application Under Study';
+  // Program phases data
+  programPhases: ProgramPhase[] = [];
+  currentProgramPhase: ProgramPhase | null = null;
+  currentProgramStep: ProgramStep | null = null;
+  isLoadingProgramPhases: boolean = false;
+  hasCurrentPhase: boolean = false;
   currentPhase = 1;
   
   selectedTabIndex = 0;
@@ -329,7 +335,7 @@ export class DetailsProgramComponent implements OnInit {
     }
   ];
 
-  programPhases: ProgramPhase[] = [
+  localProgramPhases: LocalProgramPhase[] = [
     {
       id: 1,
       title: 'Identification Of Beneficiaries',
@@ -348,14 +354,16 @@ export class DetailsProgramComponent implements OnInit {
     }
   ];
 
-  constructor(
-      private _participantService: ParticipantService,
-      private _programService: ProgramService,
-      private _phaseService: PhaseService,
-      private _route: ActivatedRoute,
-      private _programProjectService: ProgramProjectService,
-      private _activitySectorService: ActivitySectorService,
-      private _router: Router) {}
+    constructor(
+    private _participantService: ParticipantService,
+    private _programService: ProgramService,
+    private _phaseService: PhaseService,
+    private _route: ActivatedRoute,
+    private _programProjectService: ProgramProjectService,
+    private _activitySectorService: ActivitySectorService,
+    private _router: Router,
+    private _cdr: ChangeDetectorRef,
+    private _translocoService: TranslocoService) {}
   
   ngOnInit(): void {
       // Get ID on the URL
@@ -377,7 +385,6 @@ export class DetailsProgramComponent implements OnInit {
         
         this.loadParticipants();
         this.loadProgramDetails();
-        this.getPhases();
         this.getActivitySectorsByProgramId();
         this.getProgramActivitySectors();
         this.getParticipantsByPhase();
@@ -385,7 +392,6 @@ export class DetailsProgramComponent implements OnInit {
         this.loadParticipantsEligibility();
       });
   }
-  
   //Statistics data
   getProgressWidth(value: number, total: number): number {
     return (value / total) * 100;
@@ -463,6 +469,16 @@ export class DetailsProgramComponent implements OnInit {
         next: (response) => {
           this.programDetails = response;
           
+          // Initialize expandedPhases array with false values for the phases from program details
+          if (this.programDetails?.phases && this.programDetails.phases.length > 0) {
+            this.expandedPhases = new Array(this.programDetails.phases.length).fill(false);
+            // Optionally expand the first phase by default
+            this.expandedPhases[0] = true;
+            
+            // Initialize phases data directly from programDetails
+            this.initializePhasesFromProgramDetails();
+          }
+          
           // Calculate the remaining days once the program details are loaded
           if (this.programDetails?.program?.startDate && this.programDetails?.program?.endDate) {
             const remainingDays = this.calculateRemainingDays(
@@ -491,10 +507,13 @@ export class DetailsProgramComponent implements OnInit {
   }
   loadParticipants(): void {
     this._participantService.getParticipantsByProgram(this.programId).subscribe({
-      next: (response) => {
+      next: (response: any[]) => {
         this.participants = response;
         this.filteredParticipants = [...this.participants];
         this.totalParticipants = this.participants.length;
+        
+        this.calculateStatistics(response);
+        
         this.isLoading = false;
       },
       error: (err) => {
@@ -502,6 +521,102 @@ export class DetailsProgramComponent implements OnInit {
       }
     });
   }
+
+  /**
+   * Calculate statistics based on participants data
+   */
+  calculateStatistics(participants: any[]): void {
+    if (!participants || !Array.isArray(participants)) {
+      return;
+    }
+
+    // Applications received = size of the array
+    this.statisticsData.applicationsReceived = participants.length;
+    
+    // Approved applications = number of participants with approvedAt not null or undefined (this is the number of participants that have been approved)
+    this.statisticsData.approvedApplications = participants.filter(
+      participant => participant.approvedAt !== null && participant.approvedAt !== undefined
+    ).length;
+
+  }
+  /**
+   * Initialize phases data directly from programDetails.phases
+   * This replaces the old getPhases() method that made a separate API call
+   */
+  initializePhasesFromProgramDetails(): void {
+    if (!this.programDetails?.phases) {
+      this.programPhases = [];
+      this.currentProgramPhase = null;
+      this.currentProgramStep = null;
+      this.hasCurrentPhase = false;
+      return;
+    }
+
+    // Convert programDetails.phases to the expected format for programPhases
+    this.programPhases = this.programDetails.phases.map(phase => ({
+      ...phase,
+      phaseId: phase.phaseId,
+      steps: phase.steps || []
+    }));
+
+    // Identify the current phase and step
+    this.identifyCurrentPhaseAndStepFromProgramDetails();
+  }
+
+  /**
+   * Identify the current phase and step from programDetails.phases
+   */
+  private identifyCurrentPhaseAndStepFromProgramDetails(): void {
+    if (!this.programDetails?.phases) {
+      this.hasCurrentPhase = false;
+      return;
+    }
+
+    // Find the phase with status "Current"
+    const currentPhase = this.programDetails.phases.find(phase => phase.status === 'Current');
+    
+    if (currentPhase) {
+      this.currentProgramPhase = currentPhase;
+      this.hasCurrentPhase = true;
+      
+      // Update currentPhase with the phase number
+      const phaseNumber = currentPhase.phaseId?.number || 
+                         this.programDetails.phases.findIndex(p => p._id === currentPhase._id) + 1;
+      this.currentPhase = phaseNumber;
+      
+      // Find the current step in this phase (status "Current" or first step available)
+      if (currentPhase.steps && currentPhase.steps.length > 0) {
+        const currentStep = currentPhase.steps.find(step => step.status === 'Current') ||
+                           currentPhase.steps.find(step => step.status === 'Completed') ||
+                           currentPhase.steps[0];
+        
+        this.currentProgramStep = currentStep || null;
+      } else {
+        this.currentProgramStep = null;
+      }
+    } else {
+      // If no phase is "Current", take the first available phase
+      const firstPhase = this.programDetails.phases[0];
+      if (firstPhase) {
+        this.currentProgramPhase = firstPhase;
+        this.hasCurrentPhase = true;
+        this.currentPhase = firstPhase.phaseId?.number || 1;
+        
+        if (firstPhase.steps && firstPhase.steps.length > 0) {
+          this.currentProgramStep = firstPhase.steps[0];
+        }
+      } else {
+        this.currentProgramPhase = null;
+        this.currentProgramStep = null;
+        this.hasCurrentPhase = false;
+      }
+    }
+  }
+
+  /**
+   * @deprecated This method is no longer used. Phases are now loaded directly from programDetails.phases
+   * in loadProgramDetails() method.
+   */
   getPhases(): void {
     this._phaseService.getPhaseWithStep().subscribe({
       next: (response: any) => {
@@ -556,6 +671,37 @@ export class DetailsProgramComponent implements OnInit {
 
   changeTab(index: number): void {
     this.selectedTabIndex = index;
+  }
+
+  onTabChanged(event: MatTabChangeEvent): void {
+    
+    if (this.selectedTabIndex !== event.index) {
+      this.selectedTabIndex = event.index;
+      
+      this._cdr.detectChanges();
+    }
+  }
+
+  setActiveTab(index: number): void {
+    if (index < 0 || index > 5) {
+      return;
+    }
+    
+    if (this.selectedTabIndex === index) {
+      return;
+    }
+    this.selectedTabIndex = index;
+    this._cdr.detectChanges();
+    
+    if (this.tabGroup) {
+      setTimeout(() => {
+        this.tabGroup.selectedIndex = index;
+        this._cdr.detectChanges();
+      }, 0);
+    }
+    
+    setTimeout(() => {
+    }, 100);
   }
   
   applyNow(): void {
@@ -668,6 +814,99 @@ export class DetailsProgramComponent implements OnInit {
     });
   }
 
+  getProgramPhases(): void {
+    if (this.programDetails?.phases) {
+      this.initializePhasesFromProgramDetails();
+    }
+  }
+
+  /**
+   * Identify the current phase and step based on the "In Progress" status
+   */
+  private identifyCurrentPhaseAndStep(): void {
+    this.currentProgramPhase = null;
+    this.currentProgramStep = null;
+    this.hasCurrentPhase = false;
+
+    // Search for the phase with the "In Progress" status
+    for (const phase of this.programPhases) {
+      if (phase.status === 'In Progress') {
+        this.currentProgramPhase = phase;
+        
+        // Search for the step with the "In Progress" status in this phase
+        if (phase.steps && phase.steps.length > 0) {
+          for (const step of phase.steps) {
+            if (step.status === 'In Progress') {
+              this.currentProgramStep = step;
+              break;
+            }
+          }
+        }
+        
+        this.hasCurrentPhase = true;
+        
+        // Update currentPhase for display (based on the phase order + 1)
+        this.currentPhase = phase.order + 1;
+        return;
+      }
+    }
+
+    // If no phase with "In Progress" is found, notify the user
+    if (!this.hasCurrentPhase) {
+      this.notifyUserNoCurrentPhase(this._translocoService.translate('ProgramDetails.errors.no-current-phase-found'));
+    }
+  }
+
+  /**
+   * Notify the user that no current phase has been found
+   */
+  private notifyUserNoCurrentPhase(message: string): void {
+    this.errorMessage = message;
+  }
+
+  /**
+   * Get the name of the current phase for display
+   */
+  getCurrentPhaseName(): string {
+    if (this.currentProgramPhase) {
+      // New structure from programDetails.phases
+      if (this.currentProgramPhase.phaseId && typeof this.currentProgramPhase.phaseId === 'object') {
+        return (this.currentProgramPhase.phaseId as any).name || this._translocoService.translate('ProgramDetails.labels.current-phase');
+      }
+      return this.currentProgramPhase.phaseName || this._translocoService.translate('ProgramDetails.labels.current-phase');
+    }
+    return this._translocoService.translate('ProgramDetails.labels.no-current-phase');
+  }
+
+  /**
+   * Get the name of the current step for display
+   */
+  getCurrentStepName(): string {
+    if (this.currentProgramStep) {
+      // New structure from programDetails.phases
+      if (this.currentProgramStep.stepId && typeof this.currentProgramStep.stepId === 'object') {
+        return (this.currentProgramStep.stepId as any).name || this._translocoService.translate('ProgramDetails.labels.current-step');
+      }
+      return this.currentProgramStep.stepName || this._translocoService.translate('ProgramDetails.labels.current-step');
+    }
+    return this._translocoService.translate('ProgramDetails.labels.no-current-step');
+  }
+
+  /**
+   * Get the progress information of the current phase
+   */
+  getCurrentPhaseProgress(): { current: number; total: number } {
+    if (!this.currentProgramPhase) {
+      return { current: 0, total: 0 };
+    }
+    
+    // Calculate the progress based on the phase order
+    const totalPhases = this.programPhases.length;
+    const currentPhaseNumber = this.currentProgramPhase.order + 1;
+    
+    return { current: currentPhaseNumber, total: totalPhases };
+  }
+
   /**
    * Calculate age segment width percentage for progress bars
    */
@@ -733,7 +972,7 @@ export class DetailsProgramComponent implements OnInit {
           this.isLoadingParticipants = false;
         },
         error: (error) => {
-          this.errorMessage = 'Erreur lors du chargement des participants';
+          this.errorMessage = this._translocoService.translate('ProgramDetails.errors.error-loading-participants');
           this.participantsData = [];
           this.displayedParticipants = [];
           this.isLoadingParticipants = false;
@@ -980,9 +1219,9 @@ export class DetailsProgramComponent implements OnInit {
   /**
    * Gets the currently selected phase
    */
-  getSelectedPhase(): Phase | null {
-    if (this.phases && this.phases.length > this.selectedPhaseIndex) {
-      return this.phases[this.selectedPhaseIndex];
+  getSelectedPhase(): any | null {
+    if (this.programDetails?.phases && this.programDetails.phases.length > this.selectedPhaseIndex) {
+      return this.programDetails.phases[this.selectedPhaseIndex];
     }
     return null;
   }
@@ -1089,5 +1328,71 @@ export class DetailsProgramComponent implements OnInit {
     } else {
       return '1.25rem'; // 20px - Maximum radius for very long text
     }
+  }
+
+  /**
+   * Get color based on importance value (1-7 scale)
+   * @param value The importance value from 1 to 7
+   * @returns Hex color string
+   */
+  getImportanceColor(value: number): string {
+    if (value >= 6) {
+      return '#10B981'; // Green for high importance (Very important/Extremely important)
+    } else if (value >= 4) {
+      return '#F59E0B'; // Yellow for medium importance (Important/Moderately important)
+    } else {
+      return '#EF4444'; // Red for low importance (Not important/Slightly important)
+    }
+  }
+
+  /**
+   * Calculate the progress percentage based on the current phase
+   */
+  getCurrentPhaseProgressPercentage(): number {
+    if (!this.programDetails?.phases || this.programDetails.phases.length === 0) {
+      return 0;
+    }
+
+    // Find the index of the current phase
+    const currentPhaseIndex = this.programDetails.phases.findIndex(phase => phase.status === 'Current');
+    
+    if (currentPhaseIndex === -1) {
+      // If no current phase, check if there are completed phases
+      const completedPhases = this.programDetails.phases.filter(phase => phase.status === 'Completed').length;
+      return (completedPhases / this.programDetails.phases.length) * 100;
+    }
+
+    // Calculate the percentage based on the current phase + completed phases
+    const completedPhases = this.programDetails.phases.filter(phase => phase.status === 'Completed').length;
+    const totalPhases = this.programDetails.phases.length;
+    
+    // Progress = (completed phases + 50% of the current phase) / total phases
+    return ((completedPhases + 0.5) / totalPhases) * 100;
+  }
+
+  /**
+   * Get the status of the current phase
+   */
+  getCurrentPhaseStatus(): string {
+    if (!this.programDetails?.phases) {
+      return 'Locked';
+    }
+
+    const currentPhase = this.programDetails.phases.find(phase => phase.status === 'Current');
+    return currentPhase ? currentPhase.status : 'Locked';
+  }
+
+  /**
+   * Navigate to dashboard
+   */
+  navigateToDashboard(): void {
+    this._router.navigate(['/dashboards/institution']);
+  }
+
+  /**
+   * Navigate to programs list
+   */
+  navigateToProgramsList(): void {
+    this._router.navigate(['/programs']);
   }
 }
