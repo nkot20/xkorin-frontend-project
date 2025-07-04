@@ -374,7 +374,10 @@ export class CreateProjectComponent {
 
             if (currentExam) {
                 // Navigate to project evaluation page with the existing exam
-                this.router.navigate(['assessment/quiz', currentExam]);
+                this.router.navigate([
+                    'project/details/assessment/quiz',
+                    currentExam,
+                ]);
             } else {
                 // Fallback: fetch the exam for the project
                 this.findAndStartExam(this.createdProject._id);
@@ -394,7 +397,10 @@ export class CreateProjectComponent {
                     'currentExam',
                     JSON.stringify(exam.examId)
                 );
-                this.router.navigate(['assessment/quiz', exam.examId]);
+                this.router.navigate([
+                    'project/details/assessment/quiz',
+                    exam.examId,
+                ]);
             },
             error: (error) => {
                 const processedError =
