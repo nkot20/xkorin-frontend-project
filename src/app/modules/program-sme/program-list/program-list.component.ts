@@ -310,7 +310,6 @@ export class ProgramListComponent implements OnInit {
 
     // Existing methods
     goToProgramDetail(programId: string): void {
-        console.log('ID du programme:', programId);
         this.router.navigate(['program/detail', programId]);
     }
 
