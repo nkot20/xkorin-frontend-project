@@ -36,6 +36,7 @@ import {
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { ApplicationPayload } from 'app/core/program-application/program-application.types';
 import { AuthService } from 'app/core/auth/auth.service';
+import { UserService } from 'app/core/user/user.service';
 import { ProjectFormComponent } from 'app/modules/shared/project-form/project-form.component';
 import { ErrorHandlingService } from 'app/core/error/error-handling.service';
 
@@ -110,9 +111,16 @@ export class ApplicationFormComponent implements OnInit, OnDestroy {
     errorMessage: string | null = null;
     responseTime: string | null = null;
 
+    // User data for pre-filling criteria
+    userCompleteData: any = null;
+
     // getter usagerId
     get currentUsagerId(): string {
         return this.authService.usagerId;
+    }
+    // getter userId
+    get currentUserId(): string {
+        return this.authService.userId;
     }
 
     constructor(
@@ -123,6 +131,7 @@ export class ApplicationFormComponent implements OnInit, OnDestroy {
         private dialog: MatDialog,
         private snackBar: MatSnackBar,
         private authService: AuthService,
+        private userService: UserService,
         private errorHandlingService: ErrorHandlingService,
         @Inject(MAT_DIALOG_DATA)
         public data: { program: Program; programDetails: ProgramDetails | null }
@@ -141,6 +150,9 @@ export class ApplicationFormComponent implements OnInit, OnDestroy {
     ngOnInit(): void {
         // Reset application state when opening the form
         this.programSmeService.resetApplicationState();
+
+        // Load user data for pre-filling
+        this.loadUserData();
 
         // load criteria
         this.loadEligibilityCriteria();
@@ -260,6 +272,25 @@ export class ApplicationFormComponent implements OnInit, OnDestroy {
         });
     }
 
+    loadUserData(): void {
+        if (!this.currentUsagerId) {
+            return;
+        }
+
+        this.userService
+            .getMe(this.currentUserId)
+            .pipe(takeUntil(this.destroy$))
+            .subscribe({
+                next: (userData) => {
+                    this.userCompleteData = userData;
+                },
+                error: (error) => {
+                    // Silently fail if user data can't be loaded
+                    // The form will still work without pre-filling
+                },
+            });
+    }
+
     loadEligibilityCriteria(): void {
         // Use _id if available, otherwise fallback to id (for backend inconsistency)
         const programId = this.data.program._id || this.data.program.id;
@@ -324,6 +355,55 @@ export class ApplicationFormComponent implements OnInit, OnDestroy {
         );
     }
 
+    /**
+     * Map user data to criterion field name to get pre-filled value
+     */
+    private getPreFilledValue(criterion: Criterion): string {
+        if (!this.userCompleteData) {
+            return '';
+        }
+
+        // If backend already provided a pre-filled value, use it
+        if (criterion.isPreFilled && criterion.userValue) {
+            return criterion.userValue;
+        }
+
+        // Map common field names to user data structure
+        const fieldMapping: { [key: string]: string } = {
+            // User basic info
+            name: this.userCompleteData.user?.name || '',
+            email: this.userCompleteData.user?.email || '',
+            gender: '', // Gender not in user data, keep empty
+
+            // Company info
+            "Nom de l'entreprise": this.userCompleteData.company?.name || '',
+
+            // Profile info
+            profil:
+                this.userCompleteData.usager?.profil_id?.[0]?.en ||
+                this.userCompleteData.usager?.profil_id?.[0]?.fr ||
+                '',
+        };
+
+        // Return mapped value or empty string
+        return fieldMapping[criterion.fieldName] || '';
+    }
+
+    /**
+     * Get error message with English fallback
+     */
+    getErrorMessage(rule: any, fallbackMessage: string): string {
+        // If error message exists and is in English (no French characters), use it
+        if (
+            rule.errorMessage &&
+            !/[àâäéèêëîïôöùûüÿç]/i.test(rule.errorMessage)
+        ) {
+            return rule.errorMessage;
+        }
+        // Otherwise use English fallback
+        return fallbackMessage;
+    }
+
     buildDynamicForm(): void {
         // Reset the form
         this.criteriaForm = this.fb.group({});
@@ -345,13 +425,13 @@ export class ApplicationFormComponent implements OnInit, OnDestroy {
                 }
             });
 
+            // Get pre-filled value from user data or backend
+            const preFilledValue = this.getPreFilledValue(criterion);
+
             // Add the field to the form with the pre-filled value if available
             this.criteriaForm.addControl(
                 criterion.fieldName,
-                this.fb.control(
-                    criterion.isPreFilled ? criterion.userValue : '',
-                    validators
-                )
+                this.fb.control(preFilledValue, validators)
             );
         });
     }
@@ -565,38 +645,6 @@ export class ApplicationFormComponent implements OnInit, OnDestroy {
                 (rule) => rule.type === 'REQUIRED'
             ) || false
         );
-    }
-
-    // Method to get the error message for a field
-    getErrorMessage(fieldName: string): string {
-        const field = this.criteriaForm.get(fieldName);
-        if (!field || !field.errors) return '';
-
-        const criterion = this.eligibilityCriteria.find(
-            (c) => c.fieldName === fieldName
-        );
-        if (!criterion) return 'Invalid field';
-
-        for (const rule of criterion.validationRules) {
-            if (field.errors['required'] && rule.type === 'REQUIRED') {
-                return rule.errorMessage || 'This field is required';
-            }
-            if (field.errors['min'] && rule.type === 'MIN') {
-                return (
-                    rule.errorMessage || `Minimum value is ${rule.values[0]}`
-                );
-            }
-            if (field.errors['max'] && rule.type === 'MAX') {
-                return (
-                    rule.errorMessage || `Maximum value is ${rule.values[0]}`
-                );
-            }
-            if (field.errors['pattern'] && rule.type === 'PATTERN') {
-                return rule.errorMessage || 'Invalid format';
-            }
-        }
-
-        return 'Invalid field';
     }
 
     // Helper method to check if current step is the last step

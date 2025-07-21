@@ -222,7 +222,7 @@
                         <ng-container
                             *ngFor="let criterion of eligibilityCriteria"
                         >
-                            <mat-form-field appearance="outline" class="w-full">
+                            <mat-form-field appearance="fill" class="w-full">
                                 <mat-label>{{
                                     criterion.displayName
                                 }}</mat-label>
@@ -233,14 +233,14 @@
                                     *ngIf="criterion.type === 'TEXT'"
                                     [formControlName]="criterion.fieldName"
                                     [placeholder]="criterion.description || ''"
-                                    class="transition-all duration-200 focus:ring-2 focus:ring-blue-500"
+                                    class="bg-white"
                                 />
 
                                 <!-- Select -->
                                 <mat-select
                                     *ngIf="criterion.type === 'SELECT'"
                                     [formControlName]="criterion.fieldName"
-                                    class="transition-all duration-200"
+                                    class="bg-white"
                                 >
                                     <mat-option [value]="''"
                                         >Select an option</mat-option
@@ -253,7 +253,7 @@
                                     </mat-option>
                                 </mat-select>
 
-                                <!-- Error message -->
+                                <!-- Error message with English fallback -->
                                 <mat-error
                                     *ngFor="
                                         let rule of criterion.validationRules
@@ -271,7 +271,12 @@
                                         <mat-icon class="mr-1 text-xs"
                                             >error</mat-icon
                                         >
-                                        {{ rule.errorMessage }}
+                                        {{
+                                            getErrorMessage(
+                                                rule,
+                                                "This field is required"
+                                            )
+                                        }}
                                     </ng-container>
                                     <ng-container
                                         *ngIf="
@@ -284,7 +289,66 @@
                                         <mat-icon class="mr-1 text-xs"
                                             >error</mat-icon
                                         >
-                                        {{ rule.errorMessage }}
+                                        {{
+                                            getErrorMessage(
+                                                rule,
+                                                "Please select a valid option"
+                                            )
+                                        }}
+                                    </ng-container>
+                                    <ng-container
+                                        *ngIf="
+                                            criteriaForm
+                                                .get(criterion.fieldName)
+                                                ?.hasError('min') &&
+                                            rule.type === 'MIN'
+                                        "
+                                    >
+                                        <mat-icon class="mr-1 text-xs"
+                                            >error</mat-icon
+                                        >
+                                        {{
+                                            getErrorMessage(
+                                                rule,
+                                                "Value is too low"
+                                            )
+                                        }}
+                                    </ng-container>
+                                    <ng-container
+                                        *ngIf="
+                                            criteriaForm
+                                                .get(criterion.fieldName)
+                                                ?.hasError('max') &&
+                                            rule.type === 'MAX'
+                                        "
+                                    >
+                                        <mat-icon class="mr-1 text-xs"
+                                            >error</mat-icon
+                                        >
+                                        {{
+                                            getErrorMessage(
+                                                rule,
+                                                "Value is too high"
+                                            )
+                                        }}
+                                    </ng-container>
+                                    <ng-container
+                                        *ngIf="
+                                            criteriaForm
+                                                .get(criterion.fieldName)
+                                                ?.hasError('pattern') &&
+                                            rule.type === 'PATTERN'
+                                        "
+                                    >
+                                        <mat-icon class="mr-1 text-xs"
+                                            >error</mat-icon
+                                        >
+                                        {{
+                                            getErrorMessage(
+                                                rule,
+                                                "Invalid format"
+                                            )
+                                        }}
                                     </ng-container>
                                 </mat-error>
                             </mat-form-field>
