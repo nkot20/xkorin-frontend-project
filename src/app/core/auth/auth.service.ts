@@ -4,6 +4,7 @@ import { AuthUtils } from 'app/core/auth/auth.utils';
 import { UserService } from 'app/core/user/user.service';
 import { catchError, map, Observable, of, switchMap, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { User } from '../user/user.types';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -41,8 +42,8 @@ export class AuthService {
     /**
      * Getter for user
      */
-    get user(): string {
-        return localStorage.getItem('user') ?? '';
+    get user(): User {
+        return JSON.parse(localStorage.getItem('user') ?? '{}');
     }
 
     /**
@@ -184,7 +185,10 @@ export class AuthService {
                     localStorage.setItem('user', JSON.stringify(enrichedUser));
                     localStorage.setItem('userId', response.user._id);
                     localStorage.setItem('usagerId', response.user.usagerId);
-                    localStorage.setItem('institutionId', response.user.institutionId);
+                    localStorage.setItem(
+                        'institutionId',
+                        response.user.institutionId
+                    );
                     localStorage.setItem('juryId', response.user.juryId);
                     localStorage.setItem('accessToken', response.access_token);
 

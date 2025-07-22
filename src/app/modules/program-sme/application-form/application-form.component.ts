@@ -12,7 +12,6 @@ import {
     FormGroup,
     Validators,
     ReactiveFormsModule,
-    FormArray,
 } from '@angular/forms';
 import {
     MatDialogRef,
@@ -37,11 +36,17 @@ import {
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { ApplicationPayload } from 'app/core/program-application/program-application.types';
 import { AuthService } from 'app/core/auth/auth.service';
+import { UserService } from 'app/core/user/user.service';
+import { ProjectFormComponent } from 'app/modules/shared/project-form/project-form.component';
+import { ErrorHandlingService } from 'app/core/error/error-handling.service';
 
 interface Project {
-    id: string;
-    name: string;
+    _id: string;
+    id?: string;
+    title: string;
+    name?: string;
     description: string;
+    financingNeeds: number;
     // other project properties
 }
 
@@ -59,6 +64,7 @@ interface Project {
         MatProgressSpinnerModule,
         MatIconModule,
         MatSnackBarModule,
+        ProjectFormComponent,
     ],
     templateUrl: './application-form.component.html',
     styleUrls: ['./application-form.component.scss'],
@@ -66,33 +72,26 @@ interface Project {
 export class ApplicationFormComponent implements OnInit, OnDestroy {
     @ViewChild('successModal') successModalTemplate!: TemplateRef<any>;
     @ViewChild('errorModal') errorModalTemplate!: TemplateRef<any>;
+    @ViewChild(ProjectFormComponent)
+    projectFormComponent!: ProjectFormComponent;
+
     currentStep = 0;
     totalSteps = 2; // Total number of steps
     criteriaForm: FormGroup;
-    projectForm: FormGroup;
+    projectSelectionForm: FormGroup; // Simplified form for project selection
     eligibilityCriteria: Criterion[] = [];
     userProjects: Project[] = [];
     isLoading = false;
 
-    activitySectors = [
-        {
-            id: '60d1b3f4b45e8b2f28b3d7f1',
-            name: 'Agriculture et agroalimentaire',
-        },
-        { id: '60d1b3f4b45e8b2f28b3d7f2', name: 'Technologie' },
-        { id: '60d1b3f4b45e8b2f28b3d7f3', name: 'Santé et bien-être' },
-        { id: '60d1b3f4b45e8b2f28b3d7f4', name: 'Énergie et environnement' },
-        { id: '60d1b3f4b45e8b2f28b3d7f5', name: 'Transport et logistique' },
-        { id: '60d1b3f4b45e8b2f28b3d7f6', name: 'Éducation et formation' },
-        { id: '60d1b3f4b45e8b2f28b3d7f7', name: 'Construction et immobilier' },
-        { id: '60d1b3f4b45e8b2f28b3d7f8', name: 'Tourisme et loisirs' },
-        { id: '60d1b3f4b45e8b2f28b3d7f9', name: 'Commerce et distribution' },
-        { id: '60d1b3f4b45e8b2f28b3d7fa', name: 'Services aux entreprises' },
-        { id: '60d1b3f4b45e8b2f28b3d7fb', name: 'Autre' },
-    ];
-
     private destroy$ = new Subject<void>();
     isCreatingNewProject: boolean = false;
+    isProjectFormValid: boolean = false;
+
+    // Add stepper state management
+    stepperStates: { [key: number]: 'pending' | 'active' | 'completed' } = {
+        0: 'active',
+        1: 'pending',
+    };
 
     savedCriteriaFormValues: any = null;
 
@@ -104,13 +103,24 @@ export class ApplicationFormComponent implements OnInit, OnDestroy {
     applicationSuccess: boolean = false;
     applicationError: string | null = null;
 
+    // Error states for different loading operations
+    criteriaLoadingError: string | null = null;
+    projectsLoadingError: string | null = null;
+
     successMessage: string | null = null;
     errorMessage: string | null = null;
     responseTime: string | null = null;
 
+    // User data for pre-filling criteria
+    userCompleteData: any = null;
+
     // getter usagerId
     get currentUsagerId(): string {
         return this.authService.usagerId;
+    }
+    // getter userId
+    get currentUserId(): string {
+        return this.authService.userId;
     }
 
     constructor(
@@ -121,52 +131,29 @@ export class ApplicationFormComponent implements OnInit, OnDestroy {
         private dialog: MatDialog,
         private snackBar: MatSnackBar,
         private authService: AuthService,
+        private userService: UserService,
+        private errorHandlingService: ErrorHandlingService,
         @Inject(MAT_DIALOG_DATA)
         public data: { program: Program; programDetails: ProgramDetails | null }
     ) {
         this.criteriaForm = this.fb.group({});
-        this.initProjectForm();
+        this.initProjectSelectionForm();
     }
 
-    private initProjectForm(): void {
-        this.projectForm = this.fb.group({
+    private initProjectSelectionForm(): void {
+        this.projectSelectionForm = this.fb.group({
             projectOption: ['existing', Validators.required],
             selectedProject: ['', Validators.required],
-
-            title: [''],
-            description: [''],
-            activitySector: [''],
-
-            location: this.fb.group({
-                cities: this.fb.array([this.fb.control('')]),
-                departments: this.fb.array([this.fb.control('')]),
-                regions: this.fb.array([this.fb.control('')]),
-                countries: this.fb.array([this.fb.control('')]),
-                installationSites: this.fb.array([this.fb.control('')]),
-            }),
-
-            marketAvailability: this.fb.group({
-                local: [false],
-                departmental: [false],
-                regional: [false],
-                national: [false],
-                international: [false],
-            }),
-
-            hasBusinessPlan: [false],
-            financingNeeds: [null],
         });
-
-        // this.criteriaForm = this.fb.group({});
-        // this.initProjectForm();
-
-        // // Add listener for dialog closing
-        // this.dialogRef.backdropClick().subscribe(() => {
-        //     this.resetForm();
-        // });
     }
 
     ngOnInit(): void {
+        // Reset application state when opening the form
+        this.programSmeService.resetApplicationState();
+
+        // Load user data for pre-filling
+        this.loadUserData();
+
         // load criteria
         this.loadEligibilityCriteria();
 
@@ -174,7 +161,7 @@ export class ApplicationFormComponent implements OnInit, OnDestroy {
         this.loadUserProjects();
 
         // Update validators based on project option
-        this.projectForm
+        this.projectSelectionForm
             .get('projectOption')
             ?.valueChanges.subscribe((value) => {
                 this.onProjectOptionChange({ value });
@@ -202,31 +189,48 @@ export class ApplicationFormComponent implements OnInit, OnDestroy {
                 // update criteria
                 if (state.eligibilityCriteria) {
                     this.eligibilityCriteria = state.eligibilityCriteria;
+                    this.criteriaLoadingError = null; // Clear any previous error
                     this.buildDynamicForm();
                 }
 
                 // update loading state
                 this.isLoading = state.criteriaLoading || state.detailsLoading;
 
-                // Handle errors
-                if (state.error) {
-                    state.error || 'error';
+                // Handle criteria loading errors
+                if (state.error && state.criteriaLoading === false) {
+                    const errorInfo = this.errorHandlingService.processError(
+                        state.error
+                    );
+                    this.criteriaLoadingError = errorInfo.message;
+                    this.showErrorPopup(state.error);
                 }
             });
     }
 
     ngOnDestroy(): void {
+        // Reset application state when component is destroyed
+        this.programSmeService.resetApplicationState();
+
         this.destroy$.next();
         this.destroy$.complete();
     }
 
     resetForm(): void {
+        // Reset application state in service
+        this.programSmeService.resetApplicationState();
+
         // Reset both forms
         this.criteriaForm.reset();
-        this.projectForm.reset();
+        this.projectSelectionForm.reset();
 
         // Reset steps
         this.currentStep = 0;
+
+        // Reset stepper states
+        this.stepperStates = {
+            0: 'active',
+            1: 'pending',
+        };
 
         // Reset any saved form values
         this.savedCriteriaFormValues = null;
@@ -238,9 +242,20 @@ export class ApplicationFormComponent implements OnInit, OnDestroy {
         // Reset any error/success messages
         this.errorMessage = null;
         this.successMessage = null;
+        this.criteriaLoadingError = null;
+        this.projectsLoadingError = null;
 
-        // Reinitialize the project form with default values
-        this.initProjectForm();
+        // Reset local application state properties
+        this.applicationSuccess = false;
+        this.applicationError = null;
+        this.eligibilityPercentage = 0;
+
+        // Reset project creation state
+        this.isCreatingNewProject = false;
+        this.isProjectFormValid = false;
+
+        // Reinitialize the project selection form with default values
+        this.initProjectSelectionForm();
     }
 
     // Update closeDialog method
@@ -249,19 +264,47 @@ export class ApplicationFormComponent implements OnInit, OnDestroy {
         this.dialogRef.close();
     }
 
-    showErrorPopup(error: string): void {
-        this.snackBar.open(error || 'Failed to submit application', 'Close', {
+    showErrorPopup(error: any): void {
+        const errorInfo = this.errorHandlingService.processError(error);
+        this.snackBar.open(errorInfo.message, 'Close', {
             duration: 7000,
             panelClass: ['error-snackbar'],
         });
+    }
+
+    loadUserData(): void {
+        if (!this.currentUsagerId) {
+            return;
+        }
+
+        this.userService
+            .getMe(this.currentUserId)
+            .pipe(takeUntil(this.destroy$))
+            .subscribe({
+                next: (userData) => {
+                    this.userCompleteData = userData;
+                },
+                error: (error) => {
+                    // Silently fail if user data can't be loaded
+                    // The form will still work without pre-filling
+                },
+            });
     }
 
     loadEligibilityCriteria(): void {
         // Use _id if available, otherwise fallback to id (for backend inconsistency)
         const programId = this.data.program._id || this.data.program.id;
         if (!programId) {
+            const errorMessage = 'Program ID not available';
+            const errorInfo =
+                this.errorHandlingService.processError(errorMessage);
+            this.criteriaLoadingError = errorInfo.message;
+            this.showErrorPopup(errorMessage);
             return;
         }
+
+        // Clear any previous error
+        this.criteriaLoadingError = null;
 
         // Use the service to retrieve eligibility criteria
         this.programSmeService.getEligibilityCriteria(
@@ -271,14 +314,26 @@ export class ApplicationFormComponent implements OnInit, OnDestroy {
     }
 
     loadUserProjects(): void {
+        // Clear any previous error
+        this.projectsLoadingError = null;
+
         // Use the existing project service to load projects
         this.projectsService.getUserProjects(this.currentUsagerId);
 
         // Subscribe to the service's observables
         this.projectsService.projects$
             .pipe(takeUntil(this.destroy$))
-            .subscribe((projects) => {
-                this.userProjects = projects;
+            .subscribe({
+                next: (projects) => {
+                    this.userProjects = projects;
+                    this.projectsLoadingError = null; // Clear error on success
+                },
+                error: (error) => {
+                    const errorInfo =
+                        this.errorHandlingService.processError(error);
+                    this.projectsLoadingError = errorInfo.message;
+                    this.showErrorPopup(error);
+                },
             });
 
         this.projectsService.loading$
@@ -289,6 +344,64 @@ export class ApplicationFormComponent implements OnInit, OnDestroy {
                     this.isLoading = true;
                 }
             });
+    }
+
+    // Method to check if step 1 can be proceeded (criteria loaded successfully)
+    canProceedFromStep1(): boolean {
+        return (
+            this.criteriaForm.valid &&
+            !this.criteriaLoadingError &&
+            this.eligibilityCriteria.length > 0
+        );
+    }
+
+    /**
+     * Map user data to criterion field name to get pre-filled value
+     */
+    private getPreFilledValue(criterion: Criterion): string {
+        if (!this.userCompleteData) {
+            return '';
+        }
+
+        // If backend already provided a pre-filled value, use it
+        if (criterion.isPreFilled && criterion.userValue) {
+            return criterion.userValue;
+        }
+
+        // Map common field names to user data structure
+        const fieldMapping: { [key: string]: string } = {
+            // User basic info
+            name: this.userCompleteData.user?.name || '',
+            email: this.userCompleteData.user?.email || '',
+            gender: '', // Gender not in user data, keep empty
+
+            // Company info
+            "Nom de l'entreprise": this.userCompleteData.company?.name || '',
+
+            // Profile info
+            profil:
+                this.userCompleteData.usager?.profil_id?.[0]?.en ||
+                this.userCompleteData.usager?.profil_id?.[0]?.fr ||
+                '',
+        };
+
+        // Return mapped value or empty string
+        return fieldMapping[criterion.fieldName] || '';
+    }
+
+    /**
+     * Get error message with English fallback
+     */
+    getErrorMessage(rule: any, fallbackMessage: string): string {
+        // If error message exists and is in English (no French characters), use it
+        if (
+            rule.errorMessage &&
+            !/[àâäéèêëîïôöùûüÿç]/i.test(rule.errorMessage)
+        ) {
+            return rule.errorMessage;
+        }
+        // Otherwise use English fallback
+        return fallbackMessage;
     }
 
     buildDynamicForm(): void {
@@ -312,84 +425,96 @@ export class ApplicationFormComponent implements OnInit, OnDestroy {
                 }
             });
 
+            // Get pre-filled value from user data or backend
+            const preFilledValue = this.getPreFilledValue(criterion);
+
             // Add the field to the form with the pre-filled value if available
             this.criteriaForm.addControl(
                 criterion.fieldName,
-                this.fb.control(
-                    criterion.isPreFilled ? criterion.userValue : '',
-                    validators
-                )
+                this.fb.control(preFilledValue, validators)
             );
         });
     }
 
     onProjectOptionChange(event: any): void {
-        this.isCreatingNewProject = event.value === 'new';
+        // Handle both event object and direct value
+        const value = event.value || event;
+        this.isCreatingNewProject = value === 'new';
 
-        const projectFields = ['title', 'description', 'activitySector'];
+        // Update the form control value
+        this.projectSelectionForm.get('projectOption')?.setValue(value);
 
         if (this.isCreatingNewProject) {
             // Reset the selected project
-            this.projectForm.get('selectedProject')?.clearValidators();
-            this.projectForm.get('selectedProject')?.updateValueAndValidity();
-            this.projectForm.get('selectedProject')?.setValue('');
-
-            // Enable the fields of the new project
-            projectFields.forEach((field) => {
-                this.projectForm
-                    .get(field)
-                    ?.setValidators([Validators.required]);
-                this.projectForm.get(field)?.updateValueAndValidity();
-            });
+            this.projectSelectionForm.get('selectedProject')?.clearValidators();
+            this.projectSelectionForm
+                .get('selectedProject')
+                ?.updateValueAndValidity();
+            this.projectSelectionForm.get('selectedProject')?.setValue('');
         } else {
-            // Reset the fields of the new project
-            projectFields.forEach((field) => {
-                this.projectForm.get(field)?.clearValidators();
-                this.projectForm.get(field)?.updateValueAndValidity();
-                this.projectForm.get(field)?.setValue('');
-            });
-
             // Enable existing project selection
-            this.projectForm
+            this.projectSelectionForm
                 .get('selectedProject')
                 ?.setValidators([Validators.required]);
-            this.projectForm.get('selectedProject')?.updateValueAndValidity();
+            this.projectSelectionForm
+                .get('selectedProject')
+                ?.updateValueAndValidity();
         }
+    }
+
+    // Handle project form validity changes
+    onProjectFormValidityChange(isValid: boolean): void {
+        this.isProjectFormValid = isValid;
     }
 
     nextStep(): void {
-        // Validate the form of the current step
         if (this.currentStep === 0) {
-            if (this.criteriaForm.valid) {
-                // Store the current form values before moving to next step
+            if (this.canProceedFromStep1()) {
                 this.savedCriteriaFormValues = { ...this.criteriaForm.value };
+                this.stepperStates[0] = 'completed';
+                this.stepperStates[1] = 'active';
                 this.currentStep++;
             } else {
-                // Mark all fields as touched to display errors
                 Object.keys(this.criteriaForm.controls).forEach((key) => {
                     this.criteriaForm.get(key)?.markAsTouched();
                 });
+
+                // Show specific error if criteria failed to load
+                if (this.criteriaLoadingError) {
+                    this.showErrorPopup(this.criteriaLoadingError);
+                }
             }
         } else if (this.currentStep === 1) {
-            if (this.projectForm.valid) {
+            // Check form validity based on project option
+            const isFormValid = this.isCreatingNewProject
+                ? this.isProjectFormValid
+                : this.projectSelectionForm.valid;
+
+            if (isFormValid) {
+                this.stepperStates[1] = 'completed';
                 this.submitCandidature();
             } else {
-                // Mark all fields as touched to display errors
-                Object.keys(this.projectForm.controls).forEach((key) => {
-                    // Rest of your validation code
-                });
+                // Mark forms as touched
+                if (this.isCreatingNewProject) {
+                    this.projectFormComponent?.markAllFieldsTouched();
+                } else {
+                    Object.keys(this.projectSelectionForm.controls).forEach(
+                        (key) => {
+                            this.projectSelectionForm.get(key)?.markAsTouched();
+                        }
+                    );
+                }
             }
         }
     }
 
-    // Update previousStep() method to restore the form data
     previousStep(): void {
         if (this.currentStep > 0) {
+            this.stepperStates[this.currentStep] = 'pending';
+            this.stepperStates[this.currentStep - 1] = 'active';
             this.currentStep--;
 
-            // If going back to Step 1, restore the form values
             if (this.currentStep === 0 && this.savedCriteriaFormValues) {
-                // Restore values to form controls
                 Object.keys(this.savedCriteriaFormValues).forEach((key) => {
                     const control = this.criteriaForm.get(key);
                     if (control) {
@@ -399,8 +524,8 @@ export class ApplicationFormComponent implements OnInit, OnDestroy {
             }
         }
     }
+
     async submitCandidature(): Promise<void> {
-        // Do not handle loading here, as it is now handled by the service
         try {
             // Prepare the eligibility form data
             const formData: any = {};
@@ -409,45 +534,78 @@ export class ApplicationFormComponent implements OnInit, OnDestroy {
             }
 
             let projectId = '';
+            let requestedAmount = 0;
 
             if (this.isCreatingNewProject) {
-                // Create a new project
+                // Create a new project using the reusable component
                 projectId = await this.createNewProject();
+
+                // Get the financing needs from the project form
+                const projectData = this.projectFormComponent?.getFormData();
+                requestedAmount = Number(projectData?.financingNeeds) || 0;
             } else {
-                projectId = this.projectForm.get('selectedProject')?.value;
+                // Get project ID from selected project
+                projectId =
+                    this.projectSelectionForm.get('selectedProject')?.value;
+
+                // For existing projects, get the financing needs from the project details
+                const selectedProject = this.userProjects.find(
+                    (p) => p._id === projectId
+                );
+                requestedAmount = Number(selectedProject?.financingNeeds) || 0;
+            }
+
+            // Validate project ID
+            if (!projectId || projectId.trim() === '') {
+                throw new Error('Project ID is required but not available');
+            }
+
+            // Validate program ID
+            const programId = this.data.program._id || this.data.program.id;
+            if (!programId) {
+                throw new Error('Program ID is required but not available');
             }
 
             // Prepare the payload for the application
             const payload: ApplicationPayload = {
                 projectId: projectId,
                 formData: formData,
-                requestedAmount: this.projectForm.get('amount')?.value,
+                requestedAmount: requestedAmount,
             };
 
             // Submit the application via the service
-
             this.programSmeService
-                .submitApplication(
-                    this.data.program._id,
-                    this.currentUsagerId,
-                    payload
-                )
+                .submitApplication(programId, this.currentUsagerId, payload)
                 .pipe(takeUntil(this.destroy$))
-                .subscribe();
+                .subscribe({
+                    next: (response) => {
+                        // Application submitted successfully - the success state is handled by the service
+                    },
+                    error: (error) => {
+                        this.showErrorPopup(error);
+                    },
+                });
         } catch (error) {
             // Handle errors that are not related to the HTTP request
-            this.showErrorPopup(
-                error?.message || 'An unexpected error occurred'
-            );
+            this.showErrorPopup(error);
         }
     }
 
-    // Method to create a new project using the service
+    // Method to create a new project using the reusable component
     private createNewProject(): Promise<string> {
-        // Use the service's utility function to prepare the data
-        const projectData = this.projectsService.prepareProjectData(
-            this.projectForm.value
-        );
+        if (!this.projectFormComponent) {
+            return Promise.reject('Project form component not available');
+        }
+
+        if (!this.projectFormComponent.isValid()) {
+            return Promise.reject('Project form is not valid');
+        }
+
+        const projectData = this.projectFormComponent.getFormData();
+
+        if (!projectData) {
+            return Promise.reject('Project data not available');
+        }
 
         return new Promise<string>((resolve, reject) => {
             this.projectsService
@@ -455,15 +613,23 @@ export class ApplicationFormComponent implements OnInit, OnDestroy {
                 .pipe(takeUntil(this.destroy$))
                 .subscribe({
                     next: (response) => {
-                        if (response && response._id) {
-                            resolve(response._id);
+                        if (response && (response._id || response.id)) {
+                            const projectId = response._id || response.id;
+                            resolve(projectId);
                         } else {
-                            reject('Project ID not available in the response');
+                            const errorMessage =
+                                'Project ID not available in the response';
+                            const errorInfo =
+                                this.errorHandlingService.processError(
+                                    errorMessage
+                                );
+                            reject(errorInfo.message);
                         }
                     },
                     error: (error) => {
-                        error = error;
-                        reject(error);
+                        const errorInfo =
+                            this.errorHandlingService.processError(error);
+                        reject(errorInfo.message);
                     },
                 });
         });
@@ -481,57 +647,18 @@ export class ApplicationFormComponent implements OnInit, OnDestroy {
         );
     }
 
-    // Method to get the error message for a field
-    getErrorMessage(fieldName: string): string {
-        const field = this.criteriaForm.get(fieldName);
-        if (!field || !field.errors) return '';
-
-        const criterion = this.eligibilityCriteria.find(
-            (c) => c.fieldName === fieldName
-        );
-        if (!criterion) return 'Invalid field';
-
-        for (const rule of criterion.validationRules) {
-            if (field.errors['required'] && rule.type === 'REQUIRED') {
-                return rule.errorMessage || 'This field is required';
-            }
-            if (field.errors['min'] && rule.type === 'MIN') {
-                return (
-                    rule.errorMessage || `Minimum value is ${rule.values[0]}`
-                );
-            }
-            if (field.errors['max'] && rule.type === 'MAX') {
-                return (
-                    rule.errorMessage || `Maximum value is ${rule.values[0]}`
-                );
-            }
-            if (field.errors['pattern'] && rule.type === 'PATTERN') {
-                return rule.errorMessage || 'Invalid format';
-            }
-        }
-
-        return 'Invalid field';
-    }
-
-    // Methods for location array manipulation
-    getLocationArray(fieldName: string): FormArray {
-        return this.projectForm.get('location')?.get(fieldName) as FormArray;
-    }
-
-    addLocationItem(fieldName: string): void {
-        const locationArray = this.getLocationArray(fieldName);
-        locationArray.push(this.fb.control(''));
-    }
-
-    removeLocationItem(fieldName: string, index: number): void {
-        const locationArray = this.getLocationArray(fieldName);
-        if (locationArray.length > 1) {
-            locationArray.removeAt(index);
-        }
-    }
-
     // Helper method to check if current step is the last step
     isLastStep(): boolean {
         return this.currentStep === this.totalSteps - 1;
+    }
+
+    // Helper method to check stepper state
+    getStepperState(step: number): string {
+        return this.stepperStates[step] || 'pending';
+    }
+
+    // Helper method to check if a step is completed
+    isStepCompleted(step: number): boolean {
+        return this.stepperStates[step] === 'completed';
     }
 }
