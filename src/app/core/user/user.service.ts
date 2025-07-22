@@ -108,7 +108,7 @@ export class UserService {
     }
 
     /**
-     * Update the user
+     * get the user
      *
      * @param userId
      * @param datas
