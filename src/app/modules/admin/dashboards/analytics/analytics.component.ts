@@ -51,7 +51,7 @@ interface ProgramWithLocation extends Program {
     encapsulation  : ViewEncapsulation.None,
     changeDetection: ChangeDetectionStrategy.OnPush,
     standalone     : true,
-    imports: [MatButtonModule, MatIconModule, MatMenuModule, MatButtonToggleModule, NgApexchartsModule, MatTooltipModule, NgFor, DecimalPipe, AsyncPipe, MatCardModule, NgIf, TranslocoModule, MatSelectModule],
+    imports: [MatButtonModule, MatIconModule, MatMenuModule, MatButtonToggleModule, NgApexchartsModule, MatTooltipModule, NgFor, DecimalPipe, MatCardModule, NgIf, TranslocoModule, MatSelectModule],
 })
 export class AnalyticsComponent implements OnInit, OnDestroy {
     data: any;
@@ -114,7 +114,7 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
     totalCandidates: number = 450;
     selectedCandidates: number = 175;
     totalPrograms: number = 24;
-    activePrograms: number = 4;
+    activePrograms: number = 0; // Will be calculated dynamically
     selectionRate: number = 39;
     growthRate: number = 12.5;
     currentParticipants: number = 91;
@@ -323,6 +323,9 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
                     this.programs = programs || [];
                     this.isLoadingPrograms = false;
                     
+                    // Calculate active programs count
+                    this.calculateActivePrograms();
+                    
                     // Select first program by default for all sections
                     if (this.programs.length > 0) {
                         this.selectedProgramForResourcesRatio = this.programs[0];
@@ -351,6 +354,22 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
                     this.cdr.detectChanges();
                 }
             });
+    }
+
+    /**
+     * Calculate the number of active programs based on their status
+     * Active programs are those with status "Open" or "In progress"
+     */
+    calculateActivePrograms(): void {
+        if (!this.programs || this.programs.length === 0) {
+            this.activePrograms = 0;
+            return;
+        }
+
+        this.activePrograms = this.programs.filter(program => {
+            const status = program.status?.toLowerCase();
+            return status === 'open' || status === 'in progress';
+        }).length;
     }
 
     /**
@@ -489,6 +508,8 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
     filterProgramsByLocation(): void {
         if (!this.selectedLocation || !this.isLocationFilterActive) {
             this.filteredProgramsByLocation = [...this.programs];
+            // Recalculate active programs when filter is cleared
+            this.calculateActivePrograms();
             return;
         }
 
@@ -517,6 +538,23 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
             return programWithLocation.location.name === this.selectedLocation?.name;
         });
 
+        // Recalculate active programs based on filtered programs
+        this.calculateActiveProgramsFromFiltered();
+    }
+
+    /**
+     * Calculate active programs from filtered programs (when location filter is active)
+     */
+    calculateActiveProgramsFromFiltered(): void {
+        if (!this.filteredProgramsByLocation || this.filteredProgramsByLocation.length === 0) {
+            this.activePrograms = 0;
+            return;
+        }
+
+        this.activePrograms = this.filteredProgramsByLocation.filter(program => {
+            const status = program.status?.toLowerCase();
+            return status === 'open' || status === 'in progress';
+        }).length;
     }
 
     /**
@@ -552,6 +590,8 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
         this.selectedLocation = null;
         this.isLocationFilterActive = false;
         this.filteredProgramsByLocation = [...this.programs];
+        // Recalculate active programs when filter is cleared
+        this.calculateActivePrograms();
     }
 
     /**
@@ -1673,4 +1713,6 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
     trackByFn(index: number, item: any): any {
         return item.id || index;
     }
+
+
 }
