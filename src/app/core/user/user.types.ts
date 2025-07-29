@@ -19,4 +19,9 @@ export interface User {
     employeeId?: string;
     juryId?: string;
     isTemporaryPassword?: boolean;
+    usager?: {
+        profil_id: {
+            id: string;
+        }[];
+    };
 }
