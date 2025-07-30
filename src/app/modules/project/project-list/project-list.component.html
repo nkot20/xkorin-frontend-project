@@ -40,7 +40,7 @@
                     <mat-option value="all">All Status</mat-option>
                     <mat-option value="todo">To Do</mat-option>
                     <mat-option value="Completed">Completed</mat-option>
-                    <mat-option value="in_progress">In Progress</mat-option>
+                    <mat-option value="in progress">In Progress</mat-option>
                 </mat-select>
             </div>
 
@@ -226,34 +226,34 @@
 </div>
 
 <!-- Empty State when user has no projects -->
-<div
-    *ngIf="!loading && isEmpty && applyFilter == false"
-    class="flex flex-col items-center justify-center h-full max-w-5xl mx-auto px-4 py-12"
->
-    <div class="mb-8">
-        <img
-            src="assets/images/illustration/empty-state-illustration 1.svg"
-            alt="Empty state illustration"
-            class="w-48 mx-auto"
-        />
-    </div>
-    <h1 class="text-2xl lg:text-3xl font-bold text-center mb-4 text-gray-800">
-        Create Your First Project
-    </h1>
-    <p class="text-gray-600 text-center mb-12 max-w-2xl text-lg">
-        Start managing your projects and tracking their progress. Create your
-        first project to get started.
-    </p>
-    <button
-        mat-flat-button
-        *ngIf="isProjectCreationEnabled$ | async"
-        class="flex items-center justify-center gap-3 px-8 py-4 rounded-2xl bg-green-600 hover:bg-green-700 text-white font-semibold transition-all shadow-lg hover:shadow-xl"
-        (click)="openProjetModal()"
-    >
-        <mat-icon class="text-xl">add</mat-icon>
-        <span>Create a project</span>
-    </button>
-</div>
+<app-empty-state
+    *ngIf="
+        !loading &&
+        isEmpty &&
+        !applyFilter &&
+        (isProjectCreationEnabled$ | async)
+    "
+    [title]="emptyStateConfig.title"
+    [description]="emptyStateConfig.description"
+    [illustration]="emptyStateConfig.illustration"
+    [illustrationAlt]="emptyStateConfig.illustrationAlt"
+    [button]="emptyStateConfig.button"
+    (buttonClick)="onEmptyStateButtonClick()"
+></app-empty-state>
+
+<!-- Empty State when user has no projects and project creation is disabled -->
+<app-empty-state
+    *ngIf="
+        !loading &&
+        isEmpty &&
+        !applyFilter &&
+        !(isProjectCreationEnabled$ | async)
+    "
+    [title]="emptyStateConfig.title"
+    [description]="emptyStateConfig.description"
+    [illustration]="emptyStateConfig.illustration"
+    [illustrationAlt]="emptyStateConfig.illustrationAlt"
+></app-empty-state>
 
 <!-- Empty State with filter -->
 <div
@@ -267,7 +267,7 @@
 
 <!-- Results Info Bar -->
 <div
-    *ngIf="!loading && !isEmpty && projects.length > 0"
+    *ngIf="!loading && !isEmpty && filteredProjects.length > 0"
     class="px-4 lg:px-8 pb-4"
 >
     <div class="text-lg text-gray-800 bg-gray-200 px-4 py-2 rounded-lg">
@@ -279,7 +279,7 @@
 
 <!-- Desktop Table View -->
 <div
-    *ngIf="!loading && !isEmpty"
+    *ngIf="!loading && !isEmpty && projects.length > 0"
     class="hidden lg:block bg-white rounded-2xl shadow-lg mx-8 mb-8 overflow-hidden"
 >
     <div class="overflow-x-auto">
@@ -387,7 +387,7 @@
                                 </button>
                                 <button
                                     *ngIf="
-                                        project.status === 'in_progress' &&
+                                        project.status === 'in progress' &&
                                             isProjectContinueEnabled$ | async
                                     "
                                     class="bg-xkorin-blue hover:bg-blue-800 text-white px-4 py-2 rounded-lg text-sm font-medium transition-all shadow-md hover:shadow-lg"
@@ -533,7 +533,10 @@
 </div>
 
 <!-- Mobile Card View -->
-<div *ngIf="!loading && !isEmpty" class="lg:hidden px-4 mb-8 space-y-4">
+<div
+    *ngIf="!loading && !isEmpty && projects.length > 0"
+    class="lg:hidden px-4 mb-8 space-y-4"
+>
     <div
         *ngFor="let project of paginatedProjects"
         class="bg-white rounded-2xl shadow-lg overflow-hidden"
@@ -612,7 +615,7 @@
             </button>
             <button
                 *ngIf="
-                    project.status === 'in_progress' &&
+                    project.status === 'in progress' &&
                         isProjectContinueEnabled$ | async
                 "
                 class="flex-1 bg-xkorin-blue hover:bg-blue-800 text-white px-4 py-3 rounded-xl text-sm font-medium transition-all shadow-md hover:shadow-lg"
@@ -709,7 +712,9 @@
 
 <!-- Pagination Component -->
 <div
-    *ngIf="!loading && !isEmpty && totalPages > 1"
+    *ngIf="
+        !loading && !isEmpty && filteredProjects.length > 0 && totalPages > 1
+    "
     class="flex flex-col sm:flex-row justify-between items-center gap-4 px-4 lg:px-8 py-6"
 >
     <!-- Pagination Info -->
