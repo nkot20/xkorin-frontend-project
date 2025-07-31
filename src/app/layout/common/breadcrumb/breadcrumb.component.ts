@@ -1,8 +1,7 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, NavigationEnd } from '@angular/router';
 import { filter, take } from 'rxjs/operators';
-import { Subscription } from 'rxjs';
 import { RouterModule } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { ProjetsService } from 'app/core/projects/project.service';
@@ -122,28 +121,16 @@ export class BreadcrumbComponent implements OnInit {
         if (this.router.url.includes('/program/list')) {
             // On program/list page, change breadcrumb based on active tab
             this.tabService.activeTab$.pipe(take(1)).subscribe((activeTab) => {
-                console.log('DEBUG: Current URL:', this.router.url);
-                console.log('DEBUG: Current Tab:', activeTab);
-                console.log(
-                    'DEBUG: Breadcrumbs before:',
-                    breadcrumbs.map((b) => b.label)
-                );
-
                 if (activeTab === 'my-candidatures') {
                     // Find and replace 'Program List' with 'Applications'
                     const programListIndex = breadcrumbs.findIndex(
                         (b) => b.label === 'Program List'
                     );
-                    console.log('DEBUG: Program List Index:', programListIndex);
                     if (programListIndex !== -1) {
                         breadcrumbs[programListIndex] = {
                             label: 'Applications',
                             url: breadcrumbs[programListIndex].url,
                         };
-                        console.log(
-                            'DEBUG: Breadcrumbs after replacement:',
-                            breadcrumbs.map((b) => b.label)
-                        );
                     }
                 }
 
@@ -169,9 +156,6 @@ export class BreadcrumbComponent implements OnInit {
                     url: '/program/list', // Redirect to program list
                 };
             }
-            console.log(
-                'DEBUG: Application detail - Modified Applications breadcrumb URL to /program/list'
-            );
         }
 
         // Process dynamic labels normally if not on program/list
