@@ -261,11 +261,23 @@ export class ProgramSmeService {
                     });
                 }),
                 catchError((error) => {
-                    this.updateCandidatureState({
-                        error: error?.message || 'Failed to load candidatures',
-                        loading: false,
-                        candidatures: [],
-                    });
+                    // Handle 404 as a normal case (no candidatures)
+                    if (error.status === 404) {
+                        this.updateCandidatureState({
+                            candidatures: [], // Empty array for 404
+                            loading: false,
+                            error: null, // No error for 404
+                        });
+                    } else {
+                        // Use centralized error handling service for other errors
+                        const processedError =
+                            this.errorHandlingService.processError(error);
+                        this.updateCandidatureState({
+                            error: processedError.message,
+                            loading: false,
+                            candidatures: [],
+                        });
+                    }
                     return of(null);
                 }),
                 finalize(() => {

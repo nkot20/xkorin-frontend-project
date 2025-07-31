@@ -1,0 +1,56 @@
+// Server Error Component Styles
+// Most styles are handled by Tailwind CSS utility classes
+
+// Custom animations for smooth interactions
+:host {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+// Enhanced button hover effects
+button {
+    &:focus {
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3);
+    }
+
+    &:disabled {
+        transform: none !important;
+        box-shadow: none !important;
+    }
+}
+
+// Status indicator pulse animation
+@keyframes status-pulse {
+    0%,
+    100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.5;
+    }
+}
+
+// Ensure proper backdrop blur support
+.backdrop-blur-sm {
+    @supports not (backdrop-filter: blur(4px)) {
+        background-color: rgba(255, 255, 255, 0.8);
+    }
+}
+
+// Smooth image load
+img {
+    transition: opacity 0.3s ease-in-out;
+
+    &:not([src]) {
+        opacity: 0;
+    }
+}
+
+// Responsive text scaling
+@media (max-width: 640px) {
+    .incident-id {
+        font-size: 10px;
+    }
+}
