@@ -123,9 +123,9 @@ export class AssessmentJourneyModalComponent implements OnInit {
                 // Handle different response formats - ensure we get a number
                 let score = null;
                 if (response !== null && response !== undefined) {
-                    score = response.imprintValue;
-                    this.scoreImprint = response.imprintValue;
-                    this.categoryImprint = response.category;
+                    score = response.data.imprintValue;
+                    this.scoreImprint = response.data.imprintValue;
+                    this.categoryImprint = response.data.category;
                 }
                 // Only store if we have a valid number (including 0)
                 if (score !== undefined) {
