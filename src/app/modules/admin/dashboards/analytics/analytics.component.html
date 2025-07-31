@@ -69,26 +69,26 @@
                 <div class="p-5 flex justify-between items-start">
                     <div class="flex flex-col">
                         <div class="text-sm text-gray-600 mb-1">{{ 'Analytics.selected-candidates' | transloco }}</div>
-                        <div class="text-3xl font-bold text-gray-800 mb-1" *ngIf="globalParticipantSelectionRate?.data?.selectedParticipants !== undefined; else loadingSelected">
-                            {{ globalParticipantSelectionRate.data.selectedParticipants | number }}
+                        <div class="text-3xl font-bold text-gray-800 mb-1" *ngIf="participantSelectionRateData?.data?.selectedParticipants !== undefined; else loadingSelected">
+                            {{ participantSelectionRateData.data.selectedParticipants | number }}
                         </div>
                         <ng-template #loadingSelected>
                             <div class="text-3xl font-bold text-gray-400 mb-1">-</div>
                         </ng-template>
-                        <div class="text-xs text-gray-500 mb-2" *ngIf="globalParticipantSelectionRate?.data?.selectionRate !== undefined; else loadingRate">
-                            {{ 'Analytics.selection-rate' | transloco }} {{ globalParticipantSelectionRate.data.selectionRate }}%
+                        <div class="text-xs text-gray-500 mb-2" *ngIf="participantSelectionRateData?.data?.selectionRate !== undefined; else loadingRate">
+                            {{ 'Analytics.selection-rate' | transloco }} {{ participantSelectionRateData.data.selectionRate }}%
                         </div>
                         <ng-template #loadingRate>
                             <div class="text-xs text-gray-400 mb-2">
                                 <span>{{ 'Analytics.selection-rate-no-data' | transloco }}</span>
                             </div>
                         </ng-template>
-                        <div class="flex items-center text-xs text-blue-600" *ngIf="globalParticipantSelectionRate?.data?.lastMonthSelectionRate !== undefined; else trendOnly">
-                            {{ 'Analytics.last-month' | transloco }} {{ globalParticipantSelectionRate.data.lastMonthSelectionRate }}%
+                        <div class="flex items-center text-xs text-blue-600" *ngIf="participantSelectionRateData?.data?.lastMonthSelectionRate !== undefined; else trendOnly">
+                            {{ 'Analytics.last-month' | transloco }} {{ participantSelectionRateData.data.lastMonthSelectionRate }}%
                         </div>
                         <ng-template #trendOnly>
                             <div class="flex items-center text-xs text-blue-600">
-                                {{ 'Analytics.trend' | transloco }} {{ globalParticipantSelectionRate?.data?.trend || ('Analytics.stable' | transloco) }}
+                                {{ 'Analytics.trend' | transloco }} {{ participantSelectionRateData?.data?.trend || ('Analytics.stable' | transloco) }}
                             </div>
                         </ng-template>
                     </div>
@@ -98,20 +98,20 @@
                 </div>
             </div>
 
-            <!-- Card 3: Programs -->
+            <!-- Card 3: Programs - Shows total number of programs for the current user's institution -->
             <div class="bg-white rounded-lg shadow overflow-hidden">
                 <div class="p-5 flex justify-between items-start">
                     <div class="flex flex-col">
                         <div class="text-sm text-gray-600 mb-1">{{ 'Analytics.programs' | transloco }}</div>
-                        <div class="text-3xl font-bold text-gray-800 mb-1" *ngIf="globalParticipantSelectionRate?.data?.totalPrograms; else loadingPrograms">
-                            {{ globalParticipantSelectionRate.data.totalPrograms | number }}
+                        <div class="text-3xl font-bold text-gray-800 mb-1" *ngIf="!isLoadingPrograms; else loadingPrograms">
+                            {{ programs.length | number }}
                         </div>
                         <ng-template #loadingPrograms>
                             <div class="text-3xl font-bold text-gray-400 mb-1">-</div>
                         </ng-template>
                         <div class="text-xs text-gray-500 mb-2">{{ 'Analytics.see-program-list' | transloco }}</div>
                         <div class="flex items-center text-xs text-gray-600">
-                            {{ 'Analytics.current-participants' | transloco }} <span class="ml-1 text-green-600 font-medium">{{ globalParticipantSelectionRate?.data?.totalParticipants || '-' }}</span>
+                            {{ 'Analytics.current-participants' | transloco }} <span class="ml-1 text-green-600 font-medium">{{ participantSelectionRateData?.data?.totalParticipants || '-' }}</span>
                         </div>
                     </div>
                     <div class="flex items-center justify-center bg-green-100 p-3 rounded-md">
@@ -125,7 +125,12 @@
                 <div class="p-5 flex justify-between items-start">
                     <div class="flex flex-col">
                         <div class="text-sm text-gray-600 mb-1">{{ 'Analytics.active-programs' | transloco }}</div>
-                        <div class="text-3xl font-bold text-gray-800 mb-1">{{ activePrograms }}</div>
+                        <div class="text-3xl font-bold text-gray-800 mb-1" *ngIf="!isLoadingPrograms; else loadingActivePrograms">
+                            {{ activePrograms }}
+                        </div>
+                        <ng-template #loadingActivePrograms>
+                            <div class="text-3xl font-bold text-gray-400 mb-1">-</div>
+                        </ng-template>
                         <div class="text-xs text-gray-500 mb-2">{{ 'Analytics.see-program-list' | transloco }}</div>
                     </div>
                     <div class="flex items-center justify-center bg-indigo-100 p-3 rounded-md">
