@@ -232,7 +232,7 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
         switch (status?.toLowerCase()) {
             case 'completed':
                 return 'bg-green-100 text-green-800';
-            case 'in_progress':
+            case 'in progress':
                 return 'bg-orange-100 text-orange-400';
             default:
                 return 'bg-gray-100 text-gray-500';
@@ -489,7 +489,7 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
                             type: 'primary',
                         });
                         break;
-                    case 'in_progress':
+                    case 'in progress':
                         buttons.push({
                             label: 'Continue assessment',
                             action: 'continue',

@@ -7,6 +7,8 @@ import { MatIconModule } from '@angular/material/icon';
 import { ProjetsService } from 'app/core/projects/project.service';
 import { ProgramProjectService } from 'app/core/program-project/program-project.service';
 import { ProgramSmeService } from 'app/core/program-sme/program-sme.service';
+import { ExamService } from 'app/core/exam/exam.service';
+import { TabService } from 'app/core/tab/tab.service';
 
 interface Breadcrumb {
     label: string;
@@ -27,7 +29,9 @@ export class BreadcrumbComponent implements OnInit {
         private router: Router,
         private projetsService: ProjetsService,
         private programProjectService: ProgramProjectService,
-        private programSmeService: ProgramSmeService
+        private programSmeService: ProgramSmeService,
+        private examService: ExamService,
+        private tabService: TabService
     ) {}
 
     ngOnInit(): void {
@@ -36,6 +40,13 @@ export class BreadcrumbComponent implements OnInit {
             .subscribe(() => {
                 this.buildBreadcrumbs();
             });
+
+        // Listen to tab changes to update breadcrumbs accordingly
+        this.tabService.activeTab$.subscribe(() => {
+            if (this.router.url.includes('/program/list')) {
+                setTimeout(() => this.buildBreadcrumbs(), 0);
+            }
+        });
     }
 
     private buildBreadcrumbs(): void {
@@ -44,8 +55,10 @@ export class BreadcrumbComponent implements OnInit {
         let url = '';
         let projectId: string | null = null;
         let programId: string | null = null;
+        let applicationId: string | null = null;
         let dynamicProjectIndex: number | null = null;
         let dynamicSmeProgramIndex: number | null = null;
+        let dynamicApplicationIndex: number | null = null;
 
         // Traverse from the root to the leaf route, including all levels
         do {
@@ -85,6 +98,13 @@ export class BreadcrumbComponent implements OnInit {
                         currentRoute.firstChild?.snapshot.params['id'];
                     dynamicSmeProgramIndex = breadcrumbs.length;
                     breadcrumbs.push({ label: '', url }); // Placeholder for dynamic label
+                } else if (label === 'DYNAMIC_APPLICATION_NAME') {
+                    // Look for application ID in current route or its children
+                    applicationId =
+                        currentRoute.snapshot.params['id'] ||
+                        currentRoute.firstChild?.snapshot.params['id'];
+                    dynamicApplicationIndex = breadcrumbs.length;
+                    breadcrumbs.push({ label: '', url }); // Placeholder for dynamic label
                 } else {
                     breadcrumbs.push({ label, url });
                 }
@@ -97,22 +117,119 @@ export class BreadcrumbComponent implements OnInit {
         // Always add Dashboard as the first breadcrumb
         breadcrumbs.unshift({ label: 'Dashboard', url: '/dashboard' });
 
-        // If a dynamic project label is needed, fetch the project name from the service
-        if (projectId && dynamicProjectIndex !== null) {
-            this.projetsService
-                .getProjectById(projectId)
-                .subscribe((project: any) => {
-                    // Find the correct index after unshift (dynamicProjectIndex + 1)
-                    const correctIndex = dynamicProjectIndex! + 1;
-                    if (correctIndex < breadcrumbs.length) {
-                        // Replace the placeholder with the real project name
-                        breadcrumbs[correctIndex] = {
-                            label: project?.title || 'Project',
-                            url: breadcrumbs[correctIndex].url,
+        // Handle breadcrumb modifications for application-related pages
+        if (this.router.url.includes('/program/list')) {
+            // On program/list page, change breadcrumb based on active tab
+            this.tabService.activeTab$.pipe(take(1)).subscribe((activeTab) => {
+                if (activeTab === 'my-candidatures') {
+                    // Find and replace 'Program List' with 'Applications'
+                    const programListIndex = breadcrumbs.findIndex(
+                        (b) => b.label === 'Program List'
+                    );
+                    if (programListIndex !== -1) {
+                        breadcrumbs[programListIndex] = {
+                            label: 'Applications',
+                            url: breadcrumbs[programListIndex].url,
                         };
                     }
-                    this.breadcrumbs = breadcrumbs;
-                });
+                }
+
+                this.handleDynamicLabels(
+                    breadcrumbs,
+                    projectId,
+                    programId,
+                    applicationId,
+                    dynamicProjectIndex,
+                    dynamicSmeProgramIndex,
+                    dynamicApplicationIndex
+                );
+            });
+            return; // Exit early, dynamic labels will be processed in the callback
+        } else if (this.router.url.includes('/application/detail/')) {
+            // On application detail page, modify "Applications" breadcrumb to redirect to program/list with candidatures tab
+            const applicationsIndex = breadcrumbs.findIndex(
+                (b) => b.label === 'Applications'
+            );
+            if (applicationsIndex !== -1) {
+                breadcrumbs[applicationsIndex] = {
+                    label: 'Applications',
+                    url: '/program/list', // Redirect to program list
+                };
+            }
+        }
+
+        // Process dynamic labels normally if not on program/list
+        this.handleDynamicLabels(
+            breadcrumbs,
+            projectId,
+            programId,
+            applicationId,
+            dynamicProjectIndex,
+            dynamicSmeProgramIndex,
+            dynamicApplicationIndex
+        );
+    }
+
+    private handleDynamicLabels(
+        breadcrumbs: Breadcrumb[],
+        projectId: string | null,
+        programId: string | null,
+        applicationId: string | null,
+        dynamicProjectIndex: number | null,
+        dynamicSmeProgramIndex: number | null,
+        dynamicApplicationIndex: number | null
+    ): void {
+        // If a dynamic project label is needed, fetch the project name from the service
+        if (projectId && dynamicProjectIndex !== null) {
+            // If the id is an exam id (quiz), fetch the exam first
+            if (this.router.url.includes('/assessment/quiz/')) {
+                this.examService
+                    .getExamById(projectId)
+                    .pipe(take(1))
+                    .subscribe((exam: any) => {
+                        const actualProjectId = exam?.projectId;
+                        if (actualProjectId) {
+                            this.projetsService
+                                .getProjectById(actualProjectId)
+                                .pipe(take(1))
+                                .subscribe((project: any) => {
+                                    const correctIndex =
+                                        dynamicProjectIndex! + 1;
+                                    if (correctIndex < breadcrumbs.length) {
+                                        breadcrumbs[correctIndex] = {
+                                            label: project?.title || 'Project',
+                                            url: breadcrumbs[correctIndex].url,
+                                        };
+                                    }
+                                    this.breadcrumbs = breadcrumbs;
+                                });
+                        } else {
+                            const correctIndex = dynamicProjectIndex! + 1;
+                            if (correctIndex < breadcrumbs.length) {
+                                breadcrumbs[correctIndex] = {
+                                    label: 'Project', // Fallback if project ID not found
+                                    url: breadcrumbs[correctIndex].url,
+                                };
+                            }
+                            this.breadcrumbs = breadcrumbs;
+                        }
+                    });
+            } else {
+                this.projetsService
+                    .getProjectById(projectId)
+                    .subscribe((project: any) => {
+                        // Find the correct index after unshift (dynamicProjectIndex + 1)
+                        const correctIndex = dynamicProjectIndex! + 1;
+                        if (correctIndex < breadcrumbs.length) {
+                            // Replace the placeholder with the real project name
+                            breadcrumbs[correctIndex] = {
+                                label: project?.title || 'Project',
+                                url: breadcrumbs[correctIndex].url,
+                            };
+                        }
+                        this.breadcrumbs = breadcrumbs;
+                    });
+            }
         } else if (programId && dynamicSmeProgramIndex !== null) {
             // Use ProgramSmeService to fetch SME program details
             this.programSmeService.getProgramDetails(programId);
@@ -132,8 +249,44 @@ export class BreadcrumbComponent implements OnInit {
                     }
                     this.breadcrumbs = breadcrumbs;
                 });
+        } else if (applicationId && dynamicApplicationIndex !== null) {
+            // Use ProgramSmeService to fetch application details
+            this.programSmeService.getCandidatureDetails(applicationId);
+            this.programSmeService.candidatureState$
+                .pipe(
+                    filter((state) => !!state.candidatureDetail?.program?.name), // Wait until the program name is available
+                    take(1) // Unsubscribe after the first valid value
+                )
+                .subscribe((state) => {
+                    const applicationName =
+                        state.candidatureDetail.program.name;
+                    const correctIndex = dynamicApplicationIndex! + 1;
+                    if (correctIndex < breadcrumbs.length) {
+                        breadcrumbs[correctIndex] = {
+                            label: applicationName,
+                            url: breadcrumbs[correctIndex].url,
+                        };
+                    }
+                    this.breadcrumbs = breadcrumbs;
+                });
         } else {
             this.breadcrumbs = breadcrumbs;
         }
+    }
+
+    /**
+     * Navigate to program list with candidatures tab active
+     */
+    navigateToApplications(): void {
+        // Set the active tab to 'my-candidatures' before navigation
+        this.tabService.setActiveTab('my-candidatures');
+
+        // Navigate to program list
+        this.router.navigate(['/program/list']).then(() => {
+            // Small delay to ensure the tab is set correctly
+            setTimeout(() => {
+                this.tabService.setActiveTab('my-candidatures');
+            }, 100);
+        });
     }
 }
