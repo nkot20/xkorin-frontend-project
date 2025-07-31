@@ -3,9 +3,17 @@
         <div>
             <!-- Clickable link except for the last item -->
             <a
-                *ngIf="!last"
+                *ngIf="!last && breadcrumb.label !== 'Applications'"
                 [routerLink]="breadcrumb.url"
                 class="whitespace-nowrap text-primary-500"
+            >
+                {{ breadcrumb.label }}
+            </a>
+            <!-- Special handling for Applications breadcrumb -->
+            <a
+                *ngIf="!last && breadcrumb.label === 'Applications'"
+                (click)="navigateToApplications()"
+                class="whitespace-nowrap text-primary-500 cursor-pointer"
             >
                 {{ breadcrumb.label }}
             </a>
