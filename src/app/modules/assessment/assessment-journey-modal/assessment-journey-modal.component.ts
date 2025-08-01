@@ -43,6 +43,7 @@ export class AssessmentJourneyModalComponent implements OnInit {
     categoryIndex: string;
     examId: string;
     imprintScores: Map<string, number> = new Map(); // New map to store scores for all completed imprints
+    imprintCategories: Map<string, string> = new Map(); // New map to store categories for all completed imprints
 
     constructor(
         private readonly imprintService: ImprintService,
@@ -131,12 +132,20 @@ export class AssessmentJourneyModalComponent implements OnInit {
                 if (score !== undefined) {
                     // Store score in the map by imprintId
                     this.imprintScores.set(imprintId, score);
+                    // Store category in the map by imprintId
+                    if (response.data.category) {
+                        this.imprintCategories.set(
+                            imprintId,
+                            response.data.category
+                        );
+                    }
                     // If this is the active imprint, also update scoreImprint
                     if (
                         this.activeImprint &&
                         this.activeImprint._id === imprintId
                     ) {
                         this.scoreImprint = score;
+                        this.categoryImprint = response.data.category;
                     }
                     this.cd.detectChanges(); // Force the update of the display
                 }
@@ -465,5 +474,14 @@ export class AssessmentJourneyModalComponent implements OnInit {
      */
     hasImprintScore(imprintId: string): boolean {
         return this.imprintScores.has(imprintId);
+    }
+
+    /**
+     * Get the category for a specific imprint from the categories map
+     * @param imprintId The ID of the imprint
+     * @returns The category for the imprint, or null if not available
+     */
+    getImprintCategory(imprintId: string): string | null {
+        return this.imprintCategories.get(imprintId) || null;
     }
 }
