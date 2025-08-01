@@ -220,7 +220,7 @@ export class ProgramService {
     }
 
     /**
-     * Get allocated to estimated ratio NOT USED
+     * Get allocated to estimated ratio NOT
      */
     getAllocatedToEstimatedRatio(programId: string): Observable<AllocatedToEstimatedRatioResponse> {
         return this._httpClient.get<AllocatedToEstimatedRatioResponse>(`${environment.api}${this.pathProgram}/ratio/allocated-needs/${programId}`);
