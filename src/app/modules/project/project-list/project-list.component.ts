@@ -16,6 +16,10 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { ErrorHandlingService } from 'app/core/error/error-handling.service';
+import {
+    EmptyStateComponent,
+    EmptyStateButton,
+} from 'app/modules/shared/empty-state';
 
 export interface Assessment {
     id: string;
@@ -25,7 +29,7 @@ export interface Assessment {
     program: string;
     programId: string;
     amount: number;
-    status: 'todo' | 'in_progress' | 'completed';
+    status: 'todo' | 'in progress' | 'completed';
     progress: number;
 }
 
@@ -68,6 +72,7 @@ interface RelatedProgram {
         FormsModule,
         MatSelectModule,
         MatFormFieldModule,
+        EmptyStateComponent,
     ],
     templateUrl: './project-list.component.html',
     styleUrls: ['./project-list.component.scss'],
@@ -136,6 +141,22 @@ export class ProjectListComponent implements OnInit, OnDestroy {
     totalPages: number = 0;
     paginatedProjects: Project[] = [];
 
+    // Empty state configuration
+    emptyStateConfig = {
+        title: 'Create Your First Project',
+        description:
+            'Start by creating your first project to document your innovative ideas. Once created, you can evaluate it across key impact areas to build credibility, earn validation certificates, and strengthen your position for funding opportunities with confidence.',
+        illustration:
+            'assets/images/illustration/empty-state-illustration 1.svg',
+        illustrationAlt: 'Project creation illustration',
+        button: {
+            text: 'Create Your First Project',
+            icon: 'add',
+            cssClass: 'bg-green-600 hover:bg-green-700',
+            enabled: true,
+        } as EmptyStateButton,
+    };
+
     constructor(
         private projetService: ProjetsService,
         private router: Router,
@@ -144,7 +165,10 @@ export class ProjectListComponent implements OnInit, OnDestroy {
         private examService: ExamService,
         private snackBar: MatSnackBar,
         private readonly _errorHandlingService: ErrorHandlingService
-    ) {}
+    ) {
+        // Initialize applyFilter to false by default
+        this.applyFilter = false;
+    }
 
     /**
      * Initialize the component by loading projects
@@ -217,6 +241,9 @@ export class ProjectListComponent implements OnInit, OnDestroy {
                 // Use service to manage error
                 this.error =
                     this._errorHandlingService.processError(error).message;
+                // Ensure isEmpty is set correctly even on error
+                this.isEmpty = this.projects.length === 0;
+                this.loading = false;
             }
         );
 
@@ -452,7 +479,8 @@ export class ProjectListComponent implements OnInit, OnDestroy {
         }
 
         this.filteredProjects = filtered;
-        this.isEmpty = this.filteredProjects.length === 0 && !this.loading;
+        // Fix isEmpty logic - it should be true when we have no projects at all (not filtered out)
+        this.isEmpty = this.projects.length === 0;
 
         // Apply pagination
         this.updatePagination();
@@ -650,5 +678,12 @@ export class ProjectListComponent implements OnInit, OnDestroy {
             this.currentPage * this.itemsPerPage,
             this.filteredProjects?.length || 0
         );
+    }
+
+    /**
+     * Handle empty state button click - opens the project creation modal
+     */
+    onEmptyStateButtonClick(): void {
+        this.openProjetModal();
     }
 }

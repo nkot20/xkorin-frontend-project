@@ -23,6 +23,10 @@ import { Router } from '@angular/router';
 import { Candidature } from 'app/core/program-application/program-application.types';
 import { TabService } from 'app/core/tab/tab.service';
 import { AuthService } from 'app/core/auth/auth.service';
+import {
+    EmptyStateComponent,
+    EmptyStateButton,
+} from 'app/modules/shared/empty-state';
 
 @Component({
     selector: 'app-application-list',
@@ -40,6 +44,7 @@ import { AuthService } from 'app/core/auth/auth.service';
         MatProgressBarModule,
         MatChipsModule,
         MatProgressSpinnerModule,
+        EmptyStateComponent,
     ],
     templateUrl: './application-list.component.html',
     styleUrls: ['./application-list.component.scss'],
@@ -79,6 +84,31 @@ export class ApplicationListComponent implements OnInit {
     // Loading state
     loading$: Observable<boolean>;
     error$: Observable<string | null>;
+
+    // Empty state configuration
+    emptyStateConfig = {
+        title: 'No Applications Found',
+        description:
+            "You haven't applied to any programs yet. Browse through available open programs and submit your applications to start tracking your progress here.",
+        illustration:
+            'assets/images/illustration/empty-state-illustration 1.svg',
+        illustrationAlt: 'No applications illustration',
+        button: {
+            text: 'Browse Open Programs',
+            icon: 'search',
+            enabled: true,
+        } as EmptyStateButton,
+    };
+
+    // Empty search state configuration
+    emptySearchConfig = {
+        title: 'No Applications Match Your Search',
+        description:
+            "Try adjusting your search criteria or filters to find the applications you're looking for.",
+        illustration:
+            'assets/images/illustration/empty-state-illustration 1.svg',
+        illustrationAlt: 'No search results illustration',
+    };
 
     constructor(
         private programSmeService: ProgramSmeService,
@@ -268,5 +298,37 @@ export class ApplicationListComponent implements OnInit {
             default:
                 return 'bg-gray-100 text-gray-700';
         }
+    }
+
+    /**
+     * Check if any filters are applied
+     */
+    get hasActiveFilters(): boolean {
+        return (
+            this.searchText.trim() !== '' ||
+            this.selectedStatus !== 'All Statuses' ||
+            this.selectedDate !== 'All Date'
+        );
+    }
+
+    /**
+     * Handle empty state button click - navigate to open programs list
+     */
+    onEmptyStateButtonClick(): void {
+        // Set the active tab to 'open-programs' before navigation
+        this.tabService.setActiveTab('open-programs');
+        // Navigate to the list of open programs where users can apply
+        // Using the correct route for SME program list
+        this.router.navigate(['/program/list']);
+    }
+
+    /**
+     * Clear all filters
+     */
+    clearFilters(): void {
+        this.searchText = '';
+        this.selectedStatus = 'All Statuses';
+        this.selectedDate = 'All Date';
+        this.filterCandidatures();
     }
 }

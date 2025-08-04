@@ -131,7 +131,7 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
                                 );
                             }
                             // Initialize or continue the quiz based on exam status
-                            if (examDetails.exam.status === 'in_progress') {
+                            if (examDetails.exam.status === 'in progress') {
                                 this._quizService.initializeContinueQuiz(
                                     examId
                                 );

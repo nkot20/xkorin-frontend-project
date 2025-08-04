@@ -319,18 +319,10 @@ export const appRoutes: Route[] = [
                     {
                         path: 'detail',
                         data: { breadcrumb: null },
-                        children: [
-                            {
-                                path: ':id',
-                                data: {
-                                    breadcrumb: 'DYNAMIC_APPLICATION_NAME',
-                                }, // If you need dynamic name
-                                loadChildren: () =>
-                                    import(
-                                        'app/modules/program-sme/application-details/application-details.routes'
-                                    ),
-                            },
-                        ],
+                        loadChildren: () =>
+                            import(
+                                'app/modules/program-sme/application-details/application-details.routes'
+                            ),
                     },
                 ],
             },
