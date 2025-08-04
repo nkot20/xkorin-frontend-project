@@ -464,7 +464,6 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
           this.updateProgressionTunnelDisplay();
         },
         error: (error) => {
-          console.error('Error loading participants by phase:', error);
           this.rawParticipantsByPhaseData = null;
           this.availablePhasesForProgressionTunnel = [];
           this.updateProgressionTunnelDisplay();

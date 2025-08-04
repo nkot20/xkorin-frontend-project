@@ -365,7 +365,7 @@
     <div style="height: 19px;"></div>
     
     <!-- Program Journey Section -->
-    <!-- Program Journey Diagram - Pyramide symétrique -->
+    <!-- Program Journey Diagram - Symmetric pyramid -->
     <div class="bg-[#FBFBFB] rounded-[20px] shadow overflow-hidden p-5 mb-6">
     <div class="flex justify-between items-center mb-6">
         <div class="flex items-center">
@@ -391,7 +391,7 @@
             {{ p.label }}
         </text>
 
-        <!-- Barre gauche (admis) -->
+        <!-- Left bar (admitted) -->
         <rect
             [attr.x]="centerX - (p.admitted * scale)"
             [attr.y]="paddingTop + i * groupHeight"
@@ -399,7 +399,7 @@
             [attr.height]="barHeight"
             fill="#34D399" />
 
-        <!-- Barre droite (total) -->
+        <!-- Right bar (total) -->
         <rect
             [attr.x]="centerX"
             [attr.y]="paddingTop + i * groupHeight"
@@ -407,7 +407,7 @@
             [attr.height]="barHeight"
             fill="#A78BFA" />
 
-        <!-- Valeur admis -->
+        <!-- Accepted value -->
         <text
             [attr.x]="centerX - (p.admitted * scale) - 6"
             [attr.y]="paddingTop + i * groupHeight + barHeight / 1.5"
@@ -417,7 +417,7 @@
             {{ p.admitted }}
         </text>
 
-        <!-- Valeur total -->
+        <!-- Total value -->
         <text
             [attr.x]="centerX + (p.total * scale) + 6"
             [attr.y]="paddingTop + i * groupHeight + barHeight / 1.5"
@@ -428,7 +428,7 @@
         </ng-container>
     </svg>
 
-    <!-- Légende -->
+    <!-- Legend -->
     <div class="flex justify-center gap-6 mt-6 text-xs text-gray-700">
         <div class="flex items-center">
         <div class="w-3 h-3 bg-[#34D399] rounded-sm mr-2"></div>
