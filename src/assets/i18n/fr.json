@@ -561,11 +561,14 @@
         "progression-tunnel": "Tunnel de progression",
         "candidate": "Candidat",
         "no-data-available-title": "Aucune donnée disponible",
-        "no-data-available-description": "Les données seront affichées lorsqu'elles seront disponibles.",
+        "no-data-available-description": "Veuillez sélectionner un programme pour voir les données de progression.",
         "comparison": "Comparaison",
         "monthly-evolution": "Évolution mensuelle des candidats {status1} et {status2} pour le programme {programName}.",
         "copyright": "© 2025-Xkorin",
-        "no-data-available-description": "Veuillez sélectionner un programme pour voir les données de progression."
+        "resources-breakdown": "Répartition des ressources",
+        "allocated": "Allouées",
+        "audited": "Auditées",
+        "estimated": "Estimées"
     },
     "Stakeholders": {
         "title": "Parties prenantes du programme",
