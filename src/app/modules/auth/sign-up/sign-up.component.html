@@ -218,6 +218,10 @@
                         <mat-option
                             *ngFor="let category of categories$ | async"
                             [value]="category"
+                            [disabled]="
+                                category.type !== 'company' &&
+                                category.type !== 'institution'
+                            "
                         >
                             {{ category.label }}
                         </mat-option>

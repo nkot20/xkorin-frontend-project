@@ -59,7 +59,6 @@ export class ProgramDetailComponent implements OnInit, OnDestroy {
         this.subscription.add(
             this.route.params.subscribe((params) => {
                 const programId = params['id'];
-                console.log('ID reçu dans le détail:', programId);
                 if (programId) {
                     this.isLoading = true; // Mark as loading
                     this.programService.getProgramDetails(programId);
@@ -91,8 +90,8 @@ export class ProgramDetailComponent implements OnInit, OnDestroy {
             managers: {
                 coordinator:
                     this.programDetails.program.coordinatorName ||
-                    'Non spécifié',
-                projectManager: 'Non spécifié',
+                    'Not specified',
+                projectManager: 'Not specified',
             },
         };
     }
@@ -159,92 +158,6 @@ export class ProgramDetailComponent implements OnInit, OnDestroy {
                 }
             }
         });
-    }
-
-    // Format criteria description with specific requirements
-    formatCriteriaDescription(criteria: any): string {
-        const baseName = criteria.name || '';
-        const description = criteria.description || '';
-
-        // Check if it has specific accepted values
-        const acceptedValues = this.getAcceptedValues(criteria);
-
-        if (acceptedValues && acceptedValues.length > 0) {
-            const valuesList = acceptedValues.join(', ');
-            return `Sought value: <span class="text-xkorin-blue font-medium">${valuesList}</span>`;
-        }
-
-        // For text fields and others - convert common French terms to English
-        if (
-            baseName.toLowerCase().includes('nom') ||
-            baseName.toLowerCase().includes('entreprise') ||
-            baseName.toLowerCase().includes('name') ||
-            baseName.toLowerCase().includes('company')
-        ) {
-            return 'The legal name of your company must be provided.';
-        }
-
-        // Convert description from French to English if needed
-        const englishDescription = this.translateToEnglish(description);
-        return (
-            englishDescription ||
-            'This information is required for eligibility.'
-        );
-    }
-
-    // Simple translation helper for common French terms
-    private translateToEnglish(text: string): string {
-        if (!text) return '';
-
-        const translations: { [key: string]: string } = {
-            "Secteur principal dans lequel l'entreprise opère":
-                'Main sector in which the company operates',
-            "Secteur principal d'activité": 'Main business sector',
-            "Nom légal de l'entreprise": 'Legal name of the company',
-            "Nom légal de l'entreprise tel qu'enregistré officiellement":
-                'Legal name of the company as officially registered',
-        };
-
-        return translations[text] || text;
-    }
-
-    // Format assessment criteria description
-    formatAssessmentCriteria(description: string): string {
-        if (!description) return 'Assessment criterion';
-
-        // Translation map for common assessment criteria
-        const assessmentTranslations: { [key: string]: string } = {
-            'Viabilité économique et financière':
-                'Economic and financial viability',
-            'Impact social et environnemental':
-                'Social and environmental impact',
-            'Innovation et créativité': 'Innovation and creativity',
-            'Faisabilité technique': 'Technical feasibility',
-            'Capacité de gestion': 'Management capacity',
-            'Potentiel de croissance': 'Growth potential',
-            'Expérience du porteur': 'Applicant experience',
-            'Qualité du business plan': 'Business plan quality',
-        };
-
-        return assessmentTranslations[description] || description;
-    }
-
-    // Get accepted values for criteria with validation rules
-    private getAcceptedValues(criteria: any): string[] | null {
-        if (criteria.standardFieldId?.type !== 'SELECT') {
-            return null;
-        }
-
-        // Look for IN_LIST validation rule
-        const inListRule = criteria.validationRules?.find(
-            (rule: any) => rule.type === 'IN_LIST'
-        );
-
-        if (inListRule && inListRule.values?.length > 0) {
-            return inListRule.values;
-        }
-
-        return null;
     }
 
     // Toggle phase expansion

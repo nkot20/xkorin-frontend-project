@@ -361,11 +361,11 @@
                                             *ngFor="
                                                 let criteria of programDetails.eligibilityCriteria
                                             "
-                                            class="bg-white border-l-4 border-xkorin-blue rounded-lg p-4"
+                                            class="bg-white border border-gray-200 rounded-lg p-4"
                                         >
                                             <div class="flex items-start gap-3">
                                                 <mat-icon
-                                                    class="text-xkorin-blue text-lg mt-1"
+                                                    class="text-xkorin-blue text-lg"
                                                     >check_circle</mat-icon
                                                 >
                                                 <div class="flex-1">
@@ -374,14 +374,53 @@
                                                     >
                                                         {{ criteria.name }}
                                                     </h3>
-                                                    <p
+                                                    <!-- <p
                                                         class="text-sm text-gray-700"
-                                                        [innerHTML]="
-                                                            formatCriteriaDescription(
-                                                                criteria
-                                                            )
+                                                    >
+                                                        {{
+                                                            criteria.description
+                                                        }}
+                                                    </p> -->
+                                                    <!-- List only IN_LIST values -->
+                                                    <div
+                                                        *ngIf="
+                                                            criteria
+                                                                .standardFieldId
+                                                                ?.type ===
+                                                            'SELECT'
                                                         "
-                                                    ></p>
+                                                        class="mt-3 flex flex-wrap gap-2"
+                                                    >
+                                                        <ng-container
+                                                            *ngFor="
+                                                                let rule of criteria.validationRules
+                                                            "
+                                                        >
+                                                            <ng-container
+                                                                *ngIf="
+                                                                    rule.type ===
+                                                                    'IN_LIST'
+                                                                "
+                                                            >
+                                                                <h2
+                                                                    class="text-sm text-gray-700"
+                                                                >
+                                                                    Value sought
+                                                                    :
+                                                                    <span
+                                                                        *ngFor="
+                                                                            let value of rule.values
+                                                                        "
+                                                                        class="px-3 py-1 bg-green-50 text-green-800 rounded-md text-sm mr-2"
+                                                                    >
+                                                                        {{
+                                                                            value
+                                                                        }}
+                                                                    </span>
+                                                                </h2>
+                                                            </ng-container>
+                                                        </ng-container>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
@@ -414,7 +453,7 @@
                                         >
                                             <div class="flex items-start gap-3">
                                                 <mat-icon
-                                                    class="text-xkorin-blue text-lg mt-1"
+                                                    class="text-xkorin-blue text-lg"
                                                     >check_circle</mat-icon
                                                 >
                                                 <div class="flex-1">
@@ -422,9 +461,7 @@
                                                         class="text-sm text-gray-700"
                                                     >
                                                         {{
-                                                            formatAssessmentCriteria(
-                                                                criteria.description
-                                                            )
+                                                            criteria.description
                                                         }}
                                                     </p>
                                                 </div>
