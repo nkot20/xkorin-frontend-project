@@ -22,16 +22,15 @@ import { fuseAnimations } from '@fuse/animations';
 import { FuseAlertComponent, FuseAlertType } from '@fuse/components/alert';
 import { AuthService } from 'app/core/auth/auth.service';
 import { MatSelectModule } from '@angular/material/select';
-import { SubCategory } from '../../../core/subCategory/sub-category.types';
 import { Observable } from 'rxjs';
-import { SubCategoryService } from '../../../core/subCategory/sub-category.service';
-import { Profil } from '../../../core/profil/profil.types';
-import { ProfilService } from '../../../core/profil/profil.service';
-import { CategoryService } from 'app/core/category/category.service';
 import { Store } from '@ngrx/store';
-import { selectSelectedCategory } from 'app/state/category/category.selector';
+import {
+    selectCategories,
+    selectCategoryError,
+    selectCategoryLoading,
+} from 'app/state/category/category.selector';
+import { loadCategories } from 'app/state/category/category.actions';
 import { Category } from 'app/core/category/category.types';
-import { FeatureFlagsService } from 'app/core/feature-flags/feature-flags.service';
 import { ErrorHandlingService } from 'app/core/error/error-handling.service';
 
 @Component({
@@ -66,27 +65,30 @@ export class AuthSignUpComponent implements OnInit {
     };
     signUpForm: UntypedFormGroup;
     showAlert: boolean = false;
-    subCategories$: Observable<SubCategory[]>;
-    profils$: Observable<Profil[]>;
-    categoryType: string;
+    isSubmitting: boolean = false;
 
-    selectedCategory$: Observable<Category>; // Observable for the selected category
-    subcategories: any[] = []; // List of loaded subcategories
+    // Category observables
+    categories$: Observable<Category[]>;
+    loading$: Observable<boolean>;
+    error$: Observable<string>;
+
+    // Selected category type
+    selectedCategoryType: string = '';
 
     /**
      * Constructor
      */
     constructor(
-        private _authService: AuthService,
-        private _subCategoryService: SubCategoryService,
-        private _profilService: ProfilService,
-        private _formBuilder: UntypedFormBuilder,
-        private _router: Router,
-        private categoryService: CategoryService,
-        private _store: Store,
-
+        private readonly _authService: AuthService,
+        private readonly _formBuilder: UntypedFormBuilder,
+        private readonly _router: Router,
+        private readonly _store: Store,
         private readonly _errorHandlingService: ErrorHandlingService
-    ) {}
+    ) {
+        this.categories$ = this._store.select(selectCategories);
+        this.loading$ = this._store.select(selectCategoryLoading);
+        this.error$ = this._store.select(selectCategoryError);
+    }
 
     // -----------------------------------------------------------------------------------------------------
     // @ Lifecycle hooks
@@ -96,19 +98,10 @@ export class AuthSignUpComponent implements OnInit {
      * On init
      */
     ngOnInit(): void {
-        // Example of defining the ISO code for the current language
         const isoCode = 'en';
 
-        // Retrieve the selected category from the store
-        this.selectedCategory$ = this._store.select(selectSelectedCategory);
-
-        // Load subcategories whenever the selected category changes
-        this.selectedCategory$.subscribe((category) => {
-            this.loadSubCategories(category._id, isoCode);
-            this.categoryType = category.type;
-        });
-
-        this.profils$ = this._profilService.getProfils();
+        // Load categories
+        this._store.dispatch(loadCategories({ isoCode }));
 
         // Initialize the sign-up form
         this.signUpForm = this._formBuilder.group({
@@ -118,37 +111,23 @@ export class AuthSignUpComponent implements OnInit {
                 '',
                 [Validators.required, this.strongPasswordValidator()],
             ],
-            company: ['', Validators.required],
-            subcategory: ['', Validators.required],
-            profil: ['', Validators.required],
+            category: ['', Validators.required],
             agreements: ['', Validators.requiredTrue],
-            type: [this.categoryType],
-            gender: ['', Validators.required],
         });
     }
 
-    institutionalEmailValidator(): ValidatorFn {
-        return (control: AbstractControl): ValidationErrors | null => {
-            if (!control.value) {
-                return null; // Don't validate empty values to allow for the required validator to handle it
-            }
-            const email = control.value;
-            const regex =
-                /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.(edu|ac|gov|mil|org|net|int)$/i;
+    // -----------------------------------------------------------------------------------------------------
+    // @ Private methods
+    // -----------------------------------------------------------------------------------------------------
 
-            if (regex.test(email)) {
-                return null; // Valid email
-            } else {
-                return { institutionalEmail: true }; // Invalid email
-            }
-        };
-    }
-
-    strongPasswordValidator(): ValidatorFn {
+    /**
+     * Strong password validator
+     */
+    private strongPasswordValidator(): ValidatorFn {
         return (control: AbstractControl): ValidationErrors | null => {
             const password = control.value;
             if (!password) {
-                return null; // Don't validate empty values to allow for the required validator to handle it
+                return null;
             }
 
             const hasUpperCase = /[A-Z]/.test(password);
@@ -177,50 +156,43 @@ export class AuthSignUpComponent implements OnInit {
     // -----------------------------------------------------------------------------------------------------
 
     /**
-     * Load subcategories based on the selected category and language
+     * Handle category selection change
      */
-    loadSubCategories(categoryId: string, isoCode: string): void {
-        this._subCategoryService
-            .getSubCategoriesByCategoryAndLanguage(isoCode, categoryId)
-            .subscribe(
-                (subCategories) => {
-                    // Assign the retrieved subcategories to the local property
-                    this.subcategories = subCategories;
-                },
-                (error) => {
-                    console.error('Error while fetching subcategories', error);
-                }
-            );
+    onCategoryChange(category: Category): void {
+        if (category) {
+            this.selectedCategoryType = category.type;
+        }
     }
 
     /**
      * Sign up
      */
     signUp(): void {
-        // Do nothing if the form is invalid
         if (this.signUpForm.invalid) {
             return;
         }
 
-        // Disable the form
         this.signUpForm.disable();
-
-        // Hide the alert
+        this.isSubmitting = true;
         this.showAlert = false;
 
-        this._authService.signUp(this.signUpForm.value).subscribe(
-            (response) => {
-                // Navigate to the confirmation required page
+        // Prepare the payload with the category type
+        const formValue = this.signUpForm.value;
+        const payload = {
+            username: formValue.username,
+            email: formValue.email,
+            password: formValue.password,
+            type: this.selectedCategoryType,
+        };
+
+        this._authService.signUp(payload).subscribe({
+            next: (response) => {
                 this._router.navigateByUrl('/confirmation-required');
             },
-            (error) => {
-                // Re-enable the form
+            error: (error) => {
                 this.signUpForm.enable();
+                this.isSubmitting = false;
 
-                // Reset the form
-                //this.signUpNgForm.resetForm();
-
-                // Set the alert
                 const processedError =
                     this._errorHandlingService.processError(error);
 
@@ -229,9 +201,8 @@ export class AuthSignUpComponent implements OnInit {
                     message: processedError.message,
                 };
 
-                // Show the alert
                 this.showAlert = true;
-            }
-        );
+            },
+        });
     }
 }

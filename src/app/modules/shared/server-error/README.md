@@ -1,184 +1,246 @@
-# ServerErrorComponent
+# Server Error Component
 
-A beautiful, responsive component for displaying server unavailability errors, specifically designed to handle CORS and 502 Bad Gateway errors. This component integrates with the existing centralized ErrorHandlingService.
+A modern, accessible, and user-friendly component for displaying server error states (502 Bad Gateway, 503 Service Unavailable, etc.) with proper integration to the centralized error handling service.
 
 ## Features
 
-✅ **Automatic Error Detection**: Detects CORS, 502, 503, 504 errors  
-✅ **Centralized Error Handling**: Uses existing ErrorHandlingService  
-✅ **Beautiful Design**: Modern gradient design with animations  
-✅ **Fully Responsive**: Mobile-first design with Tailwind CSS  
-✅ **Customizable**: Configurable messages, buttons, and illustrations  
-✅ **No Console Logging**: Clean production-ready code
+✅ **Modern Design**: Clean, professional UI following current UX patterns  
+✅ **Accessibility**: Full keyboard navigation and screen reader support  
+✅ **Responsive**: Works perfectly on all device sizes  
+✅ **Centralized Integration**: Uses existing `ErrorHandlingService`  
+✅ **Customizable**: Flexible configuration options  
+✅ **TypeScript**: Full type safety and IntelliSense support  
+✅ **Standalone**: No additional dependencies  
+✅ **Illustration**: Custom SVG illustration included
 
-## Usage
+## Quick Start
 
-### Basic Usage in Lists
-
-```html
-<!-- In your list component template -->
-<div *ngIf="hasServerError && !loading" class="server-error-container">
-    <app-server-error [error]="serverError" (retryClick)="retryLoadData()" (contactSupportClick)="openSupportModal()"> </app-server-error>
-</div>
-
-<!-- Normal list content (hidden when server error) -->
-<ng-container *ngIf="!hasServerError && !loading">
-    <!-- Your existing list content -->
-</ng-container>
-```
-
-### TypeScript Integration
+### 1. Import the Component
 
 ```typescript
-import { ServerErrorComponent, ServerErrorConfig } from "app/modules/shared/server-error";
+import { ServerErrorComponent } from './shared/server-error';
 
 @Component({
-    imports: [ServerErrorComponent],
+  imports: [ServerErrorComponent],
+  // ...
 })
-export class YourListComponent {
-    hasServerError: boolean = false;
-    serverError: any = null;
+```
 
-    loadData(): void {
-        this.loading = true;
-        this.hasServerError = false;
+### 2. Basic Usage
 
-        this.dataService.getData().subscribe({
-            next: (data) => {
-                this.hasServerError = false;
-                // Handle success
-            },
-            error: (error) => {
-                if (this.isServerUnavailable(error)) {
-                    this.hasServerError = true;
-                    this.serverError = error;
-                } else {
-                    // Handle other errors normally
-                    this.regularError = this.errorHandlingService.processError(error);
-                }
-                this.loading = false;
-            },
-        });
-    }
+```html
+<app-server-error *ngIf="errorInfo" [errorInfo]="errorInfo" (primaryActionClick)="retry()" (secondaryActionClick)="goBack()"> </app-server-error>
+```
 
-    private isServerUnavailable(error: any): boolean {
-        return error.status === 502 || error.status === 503 || error.status === 504 || error.status === 0 || error.message?.includes("CORS") || error.message?.includes("ERR_FAILED");
-    }
+### 3. Handle Errors in Your Service
 
-    retryLoadData(): void {
-        this.loadData();
-    }
+```typescript
+export class MyService {
+    constructor(private errorHandlingService: ErrorHandlingService) {}
 
-    openSupportModal(): void {
-        // Handle support contact
+    private handleHttpError(error: HttpErrorResponse): void {
+        const errorInfo = this.errorHandlingService.processError(error);
+        // Pass errorInfo to your component
     }
 }
 ```
-
-### Custom Configuration
-
-```html
-<app-server-error [error]="serverError" [config]="customConfig" (retryClick)="retryLoadData()"> </app-server-error>
-```
-
-```typescript
-customConfig: ServerErrorConfig = {
-    title: "Custom Server Error Title",
-    message: "Custom error message for your specific use case",
-    illustration: "assets/custom-server-error.svg",
-    showRetryButton: true,
-    showContactSupport: false,
-};
-```
-
-## Error Types Handled
-
-### 1. CORS Errors
-
--   **Detected when**: `error.message.includes('CORS')` or `error.status === 0`
--   **Title**: "Connection Issue Detected"
--   **Message**: "We're having trouble connecting to our servers..."
--   **Resolution**: "Usually resolved within 5-10 minutes"
-
-### 2. Server Down (502/503/504)
-
--   **Detected when**: `error.status === 502/503/504` or `error.message.includes('ERR_FAILED')`
--   **Title**: "Server Temporarily Unavailable"
--   **Message**: "Our servers are currently experiencing issues..."
--   **Resolution**: "Usually resolved within 15-30 minutes"
 
 ## Component API
 
 ### Inputs
 
-| Property | Type              | Default | Description                    |
-| -------- | ----------------- | ------- | ------------------------------ |
-| `error`  | any               | null    | Error object from HTTP request |
-| `config` | ServerErrorConfig | {}      | Custom configuration object    |
+| Property           | Type                 | Default                                        | Description                     |
+| ------------------ | -------------------- | ---------------------------------------------- | ------------------------------- |
+| `errorInfo`        | `ErrorInfo?`         | -                                              | Error from ErrorHandlingService |
+| `title`            | `string?`            | -                                              | Custom title override           |
+| `description`      | `string?`            | -                                              | Custom description override     |
+| `illustration`     | `string`             | `assets/images/illustrations/server-error.svg` | Illustration path               |
+| `illustrationAlt`  | `string`             | `Server error illustration`                    | Alt text                        |
+| `primaryAction`    | `ServerErrorAction?` | Auto-generated                                 | Primary button config           |
+| `secondaryAction`  | `ServerErrorAction?` | Auto-generated                                 | Secondary button config         |
+| `showIllustration` | `boolean`            | `true`                                         | Show/hide illustration          |
+| `containerClass`   | `string`             | `''`                                           | Additional CSS classes          |
 
 ### Outputs
 
-| Event                 | Type               | Description                             |
-| --------------------- | ------------------ | --------------------------------------- |
-| `retryClick`          | EventEmitter<void> | Emitted when retry button is clicked    |
-| `contactSupportClick` | EventEmitter<void> | Emitted when contact support is clicked |
+| Event                  | Type                 | Description              |
+| ---------------------- | -------------------- | ------------------------ |
+| `primaryActionClick`   | `EventEmitter<void>` | Primary action clicked   |
+| `secondaryActionClick` | `EventEmitter<void>` | Secondary action clicked |
 
-### Configuration Interface
+### Types
 
 ```typescript
-interface ServerErrorConfig {
-    title?: string;
-    message?: string;
-    illustration?: string;
-    showRetryButton?: boolean;
-    showContactSupport?: boolean;
+interface ServerErrorAction {
+    text: string;
+    icon?: string;
+    cssClass?: string;
+    enabled?: boolean;
 }
 ```
 
-## Design Features
+## Error Types Handled
 
--   **Gradient Header**: Beautiful red-to-orange gradient with pattern overlay
--   **Status Badge**: Shows error code when available
--   **Animated Elements**: Subtle animations for better UX
--   **Status Information**: Real-time status and estimated resolution
--   **Responsive Layout**: Mobile-first design with breakpoints
--   **Accessibility**: Proper ARIA labels and keyboard navigation
+The component automatically handles different error types from `ErrorHandlingService`:
 
-## Integration Examples
+-   **Backend Errors** (502, 503, 504): Server-side issues
+-   **Network Errors**: Connection problems
+-   **Timeout Errors**: Request timeouts
+-   **Offline Errors**: No internet connection
 
-### Project List
+## Use Cases
 
-```html
-<!-- In project-list.component.html -->
-<div *ngIf="hasServerError" class="min-h-96">
-    <app-server-error [error]="serverError" (retryClick)="loadProjects()"> </app-server-error>
-</div>
+### 1. HTTP Interceptor Integration
+
+```typescript
+export const errorInterceptor: HttpInterceptorFn = (req, next) => {
+    return next(req).pipe(
+        catchError((error: HttpErrorResponse) => {
+            if (error.status >= 500) {
+                // Navigate to error page or show error component
+                const errorInfo = errorService.processError(error);
+                // Handle error display...
+            }
+            return throwError(() => error);
+        })
+    );
+};
 ```
 
-### Application List
+### 2. Global Error Handler
+
+```typescript
+@Injectable()
+export class GlobalErrorHandler implements ErrorHandler {
+    handleError(error: any): void {
+        if (error instanceof HttpErrorResponse) {
+            const errorInfo = this.errorService.processError(error);
+            // Show server error component...
+        }
+    }
+}
+```
+
+### 3. Component-Level Error Handling
+
+```typescript
+@Component({
+    template: `
+        <div *ngIf="!errorInfo">
+            <!-- Normal content -->
+        </div>
+
+        <app-server-error *ngIf="errorInfo" [errorInfo]="errorInfo" (primaryActionClick)="retry()"> </app-server-error>
+    `,
+})
+export class MyComponent {
+    errorInfo?: ErrorInfo;
+
+    loadData(): void {
+        this.http.get("/api/data").subscribe({
+            next: (data) => {
+                /* handle success */
+            },
+            error: (error) => {
+                this.errorInfo = this.errorService.processError(error);
+            },
+        });
+    }
+}
+```
+
+## Customization
+
+### Custom Actions
+
+```typescript
+primaryAction: ServerErrorAction = {
+    text: "Reload Application",
+    icon: "refresh",
+    cssClass: "bg-green-600 hover:bg-green-700",
+};
+
+secondaryAction: ServerErrorAction = {
+    text: "Contact Support",
+    icon: "support_agent",
+    cssClass: "bg-blue-600 hover:bg-blue-700",
+};
+```
+
+### Custom Styling
 
 ```html
-<!-- In application-list.component.html -->
-<div *ngIf="hasServerError" class="min-h-96">
-    <app-server-error [error]="serverError" (retryClick)="loadCandidatures()"> </app-server-error>
-</div>
+<app-server-error containerClass="my-custom-error-styles" [primaryAction]="customAction"> </app-server-error>
 ```
+
+```scss
+::ng-deep .my-custom-error-styles {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+```
+
+### Custom Illustration
+
+```html
+<app-server-error illustration="assets/images/my-custom-error.svg" illustrationAlt="Custom error illustration"> </app-server-error>
+```
+
+## Accessibility Features
+
+-   **Keyboard Navigation**: Full keyboard support
+-   **Screen Readers**: Proper ARIA labels and semantics
+-   **High Contrast**: Supports high contrast mode
+-   **Focus Management**: Clear focus indicators
+-   **Responsive Text**: Scales appropriately with user font preferences
+
+## Browser Support
+
+-   ✅ Chrome 90+
+-   ✅ Firefox 88+
+-   ✅ Safari 14+
+-   ✅ Edge 90+
 
 ## Best Practices
 
-1. **Replace Entire List Content**: Show server error instead of list content
-2. **Hide Filters**: Don't show search/filter UI during server errors
-3. **Auto-Retry Logic**: Consider implementing automatic retry with exponential backoff
-4. **Error Persistence**: Clear server error state on successful retry
-5. **User Communication**: Always show estimated resolution time
+1. **Always use with ErrorHandlingService** for consistency
+2. **Provide meaningful action buttons** that help users recover
+3. **Test error scenarios** regularly in development
+4. **Monitor error rates** in production
+5. **Customize illustrations** to match your brand
+6. **Consider offline scenarios** for better UX
+
+## Related Components
+
+-   `EmptyStateComponent`: For empty data states
+-   `LoadingComponent`: For loading states
+-   `ErrorHandlingService`: Centralized error processing
 
 ## Troubleshooting
 
-**Q: Component not displaying properly?**  
-A: Ensure Tailwind CSS is properly configured and imported
+### Common Issues
 
-**Q: Error not being detected correctly?**  
-A: Check the error object structure and update detection logic if needed
+**Q: Component not displaying?**  
+A: Ensure `ErrorInfo` is properly set and component is imported.
 
-**Q: Custom illustration not showing?**  
-A: Verify the image path and add fallback handling with `onerror` attribute
+**Q: Illustration not loading?**  
+A: Check the SVG file path and ensure assets are properly configured.
+
+**Q: Styling issues?**  
+A: Verify Tailwind CSS is configured and Material icons are available.
+
+**Q: Actions not working?**  
+A: Check event handlers are properly bound and implemented.
+
+## Contributing
+
+When making changes to this component:
+
+1. Update tests for new functionality
+2. Update documentation for API changes
+3. Test accessibility with screen readers
+4. Verify responsive behavior on all screen sizes
+5. Test with different error scenarios
+
+## License
+
+This component is part of the Xkorin frontend application and follows the project's licensing terms.

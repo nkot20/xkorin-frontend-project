@@ -2,14 +2,16 @@ import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
-import { ErrorHandlingService } from 'app/core/error/error-handling.service';
+import {
+    ErrorHandlingService,
+    ErrorInfo,
+} from '../../../core/error/error-handling.service';
 
-export interface ServerErrorConfig {
-    title?: string;
-    message?: string;
-    illustration?: string;
-    showRetryButton?: boolean;
-    showContactSupport?: boolean;
+export interface ServerErrorAction {
+    text: string;
+    icon?: string;
+    cssClass?: string;
+    enabled?: boolean;
 }
 
 @Component({
@@ -21,183 +23,186 @@ export interface ServerErrorConfig {
 })
 export class ServerErrorComponent implements OnInit {
     /**
-     * Error object from HTTP request
+     * Error information from the centralized error service
      */
-    @Input() error: any = null;
+    @Input() errorInfo?: ErrorInfo;
 
     /**
-     * Custom configuration for the error display
+     * Custom title override (if not using ErrorInfo)
      */
-    @Input() config: ServerErrorConfig = {};
+    @Input() title?: string;
 
     /**
-     * Event emitted when retry button is clicked
+     * Custom description override (if not using ErrorInfo)
      */
-    @Output() retryClick = new EventEmitter<void>();
+    @Input() description?: string;
 
     /**
-     * Event emitted when contact support is clicked
+     * Path to the server error illustration
      */
-    @Output() contactSupportClick = new EventEmitter<void>();
+    @Input() illustration: string =
+        'assets/images/illustrations/server-error.svg';
 
-    // Default configuration
-    defaultConfig: ServerErrorConfig = {
-        title: 'Server Unavailable',
-        message:
-            "We're experiencing technical difficulties. Our team has been notified and is working to resolve this issue.",
-        illustration: 'assets/images/illustration/server-error.svg',
-        showRetryButton: true,
-        showContactSupport: true,
-    };
+    /**
+     * Alt text for the illustration
+     */
+    @Input() illustrationAlt: string = 'Server error illustration';
 
-    // Processed error information
-    processedError: any = null;
-    isRetrying: boolean = false;
+    /**
+     * Primary action button configuration
+     */
+    @Input() primaryAction?: ServerErrorAction;
+
+    /**
+     * Secondary action button configuration
+     */
+    @Input() secondaryAction?: ServerErrorAction;
+
+    /**
+     * Whether to show the illustration
+     */
+    @Input() showIllustration: boolean = true;
+
+    /**
+     * Custom CSS classes for the container
+     */
+    @Input() containerClass: string = '';
+
+    /**
+     * Event emitted when the primary action button is clicked
+     */
+    @Output() primaryActionClick = new EventEmitter<void>();
+
+    /**
+     * Event emitted when the secondary action button is clicked
+     */
+    @Output() secondaryActionClick = new EventEmitter<void>();
+
+    /**
+     * Computed display values
+     */
+    displayTitle: string = '';
+    displayDescription: string = '';
 
     constructor(private errorHandlingService: ErrorHandlingService) {}
 
     ngOnInit(): void {
-        this.processError();
+        this.setDisplayValues();
+        this.setDefaultActions();
     }
 
     /**
-     * Process the error using the centralized error handling service
+     * Set display values based on ErrorInfo or custom inputs
      */
-    private processError(): void {
-        if (this.error) {
-            this.processedError = this.errorHandlingService.processError(
-                this.error
-            );
+    private setDisplayValues(): void {
+        if (this.errorInfo) {
+            // Use ErrorInfo data
+            this.displayTitle = this.getErrorTitle(this.errorInfo);
+            this.displayDescription = this.getErrorDescription(this.errorInfo);
+        } else {
+            // Use custom inputs or defaults
+            this.displayTitle = this.title || 'Server Temporarily Unavailable';
+            this.displayDescription =
+                this.description ||
+                "We're experiencing technical difficulties. Please try again in a few moments.";
         }
     }
 
     /**
-     * Get the appropriate title based on error type
+     * Set default actions if none provided
      */
-    get displayTitle(): string {
-        if (this.config.title) {
-            return this.config.title;
+    private setDefaultActions(): void {
+        if (!this.primaryAction) {
+            this.primaryAction = {
+                text: 'Try Again',
+                icon: 'refresh',
+                cssClass: 'bg-blue-600 hover:bg-blue-700',
+                enabled: true,
+            };
         }
 
-        if (this.isServerDown()) {
-            return 'Server Temporarily Unavailable';
+        if (!this.secondaryAction) {
+            this.secondaryAction = {
+                text: 'Go Back',
+                icon: 'arrow_back',
+                cssClass: 'bg-gray-600 hover:bg-gray-700',
+                enabled: true,
+            };
         }
+    }
 
-        if (this.isCorsError()) {
-            return 'Connection Issue Detected';
+    /**
+     * Get appropriate title based on error type
+     */
+    private getErrorTitle(errorInfo: ErrorInfo): string {
+        switch (errorInfo.type) {
+            case 'network':
+                return 'Connection Problem';
+            case 'backend':
+                return 'Server Temporarily Unavailable';
+            case 'timeout':
+                return 'Request Timeout';
+            case 'offline':
+                return "You're Offline";
+            default:
+                return 'Service Unavailable';
         }
-
-        return this.defaultConfig.title!;
     }
 
     /**
-     * Get the appropriate message based on error type
+     * Get appropriate description based on error type
      */
-    get displayMessage(): string {
-        if (this.config.message) {
-            return this.config.message;
+    private getErrorDescription(errorInfo: ErrorInfo): string {
+        switch (errorInfo.type) {
+            case 'network':
+                return 'Unable to connect to our servers. Please check your internet connection and try again.';
+            case 'backend':
+                return "Our servers are experiencing temporary difficulties. We're working to resolve this issue.";
+            case 'timeout':
+                return 'The request took longer than expected. Please try again or check your connection.';
+            case 'offline':
+                return 'You appear to be offline. Please check your internet connection.';
+            default:
+                return "We're experiencing technical difficulties. Please try again in a few moments.";
         }
-
-        if (this.isServerDown()) {
-            return "Our servers are currently experiencing issues. We're working hard to restore service as quickly as possible. Please try again in a few minutes.";
-        }
-
-        if (this.isCorsError()) {
-            return "We're having trouble connecting to our servers. This is likely a temporary issue that our technical team is already addressing.";
-        }
-
-        return this.processedError?.message || this.defaultConfig.message!;
     }
 
     /**
-     * Get the illustration path
+     * Handle primary action click
      */
-    get displayIllustration(): string {
-        return this.config.illustration || this.defaultConfig.illustration!;
+    onPrimaryActionClick(): void {
+        this.primaryActionClick.emit();
     }
 
     /**
-     * Check if retry button should be shown
+     * Handle secondary action click
      */
-    get showRetryButton(): boolean {
-        return (
-            this.config.showRetryButton ?? this.defaultConfig.showRetryButton!
-        );
+    onSecondaryActionClick(): void {
+        this.secondaryActionClick.emit();
     }
 
     /**
-     * Check if contact support button should be shown
+     * Get button CSS classes
      */
-    get showContactSupport(): boolean {
-        return (
-            this.config.showContactSupport ??
-            this.defaultConfig.showContactSupport!
-        );
+    getButtonClasses(action: ServerErrorAction): string {
+        const baseClasses =
+            'flex items-center justify-center gap-3 px-8 py-4 rounded-xl text-white font-semibold transition-all shadow-lg hover:shadow-xl';
+        const customClasses =
+            action.cssClass || 'bg-blue-600 hover:bg-blue-700';
+        return `${baseClasses} ${customClasses}`;
     }
 
     /**
-     * Check if the error is a server down error (502, 503, etc.)
+     * Check if we should show retry functionality
      */
-    private isServerDown(): boolean {
-        return (
-            this.error?.status === 502 ||
-            this.error?.status === 503 ||
-            this.error?.status === 504 ||
-            this.error?.message?.includes('ERR_FAILED')
-        );
+    get canRetry(): boolean {
+        return this.errorInfo?.canRetry || true;
     }
 
     /**
-     * Check if the error is a CORS error
+     * Check if error is temporary
      */
-    private isCorsError(): boolean {
-        return (
-            this.error?.message?.includes('CORS') ||
-            this.error?.message?.includes('Access-Control-Allow-Origin') ||
-            this.error?.status === 0
-        );
-    }
-
-    /**
-     * Get the status code for display
-     */
-    get errorStatusCode(): string | null {
-        if (this.error?.status && this.error.status !== 0) {
-            return `Error ${this.error.status}`;
-        }
-        return null;
-    }
-
-    /**
-     * Handle retry button click
-     */
-    onRetryClick(): void {
-        this.isRetrying = true;
-        this.retryClick.emit();
-
-        // Reset retry state after 3 seconds
-        setTimeout(() => {
-            this.isRetrying = false;
-        }, 3000);
-    }
-
-    /**
-     * Handle contact support click
-     */
-    onContactSupportClick(): void {
-        this.contactSupportClick.emit();
-    }
-
-    /**
-     * Get estimated resolution time based on error type
-     */
-    get estimatedResolution(): string {
-        if (this.isServerDown()) {
-            return 'Usually resolved within 15-30 minutes';
-        }
-        if (this.isCorsError()) {
-            return 'Usually resolved within 5-10 minutes';
-        }
-        return "We're working to resolve this quickly";
+    get isTemporary(): boolean {
+        return this.errorInfo?.isTemporary || true;
     }
 }
