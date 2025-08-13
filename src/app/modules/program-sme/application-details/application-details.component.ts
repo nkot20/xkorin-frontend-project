@@ -38,6 +38,8 @@ export class ApplicationDetailsComponent implements OnInit, OnDestroy {
 
     private subscription: Subscription = new Subscription();
 
+    expandedPhases: Set<number> = new Set();
+
     constructor(
         private route: ActivatedRoute,
         private router: Router,
@@ -60,6 +62,8 @@ export class ApplicationDetailsComponent implements OnInit, OnDestroy {
             this.programSmeService.candidatureState$.subscribe((state) => {
                 if (state.candidatureDetail) {
                     this.candidatureDetail = state.candidatureDetail;
+                    // Initialize current phase as expanded
+                    this.initializeExpandedPhases();
                 } else {
                     this.candidatureDetail = null;
                 }
@@ -103,6 +107,32 @@ export class ApplicationDetailsComponent implements OnInit, OnDestroy {
                 return 'status-pending';
             default:
                 return 'status-default';
+        }
+    }
+
+    // To toggle phase
+    togglePhase(phaseIndex: number): void {
+        if (this.expandedPhases.has(phaseIndex)) {
+            this.expandedPhases.delete(phaseIndex);
+        } else {
+            this.expandedPhases.add(phaseIndex);
+        }
+    }
+
+    isPhaseExpanded(phaseIndex: number): boolean {
+        return this.expandedPhases.has(phaseIndex);
+    }
+
+    private initializeExpandedPhases(): void {
+        if (this.candidatureDetail?.phases) {
+            // Find current phase and expand it
+            const currentPhaseIndex = this.candidatureDetail.phases.findIndex(
+                (phase) => phase.isCurrentPhase
+            );
+            if (currentPhaseIndex !== -1) {
+                this.expandedPhases.clear();
+                this.expandedPhases.add(currentPhaseIndex);
+            }
         }
     }
 }
