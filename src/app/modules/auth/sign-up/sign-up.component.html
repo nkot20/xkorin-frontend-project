@@ -57,13 +57,17 @@
             <div
                 class="text-4xl sm:text-5xl md:text-6xl font-bold leading-none text-gray-100"
             >
-                <div>Step 2: Personal informations</div>
+                <div>Welcome to Xkorin</div>
             </div>
             <div
                 class="mt-4 sm:mt-6 text-lg sm:text-2xl leading-snug text-gray-300"
             >
-                Please provide your personal information so that we can create
-                your account and contact you if necessary.
+                Join our platform and start your journey.
+            </div>
+            <div
+                class="mt-1 sm:mt-2 text-lg sm:text-2xl leading-snug text-gray-300"
+            >
+                " Let's build a relationship of trust together "
             </div>
             <div class="flex items-center mt-6 sm:mt-8">
                 <div class="flex -space-x-1.5">
@@ -136,13 +140,9 @@
                 novalidate
             >
                 <!-- Name field -->
-                <mat-form-field class="w-full">
-                    <mat-label>Full Name</mat-label>
-                    <input
-                        matInput
-                        formControlName="username"
-                        placeholder="Enter your full name"
-                    />
+                <mat-form-field class="w-full" appearance="outline">
+                    <mat-label>Name</mat-label>
+                    <input matInput formControlName="username" />
                     <mat-error
                         *ngIf="signUpForm.get('username').hasError('required')"
                     >
@@ -151,13 +151,9 @@
                 </mat-form-field>
 
                 <!-- Email field -->
-                <mat-form-field class="w-full">
+                <mat-form-field class="w-full" appearance="outline">
                     <mat-label>Email</mat-label>
-                    <input
-                        matInput
-                        formControlName="email"
-                        placeholder="Enter your email address"
-                    />
+                    <input matInput formControlName="email" />
                     <mat-error
                         *ngIf="signUpForm.get('email').hasError('required')"
                     >
@@ -170,100 +166,66 @@
                     </mat-error>
                 </mat-form-field>
 
-                <!-- Password field -->
-                <mat-form-field class="w-full">
-                    <mat-label>Password</mat-label>
-                    <input
-                        matInput
-                        type="password"
-                        formControlName="password"
-                        placeholder="Enter your password"
-                    />
-                    <mat-error
-                        *ngIf="signUpForm.get('password').hasError('required')"
-                    >
-                        Password is required
-                    </mat-error>
-                    <mat-error
-                        *ngIf="
-                            signUpForm
-                                .get('password')
-                                .hasError('strongPassword')
-                        "
-                    >
-                        Password must contain at least 8 characters, including
-                        an uppercase letter, a lowercase letter, a number, and a
-                        special character.
-                    </mat-error>
-                </mat-form-field>
-
-                <!-- Gender field -->
-                <mat-form-field class="w-full">
-                    <mat-label>Gender</mat-label>
-                    <mat-select formControlName="gender">
-                        <mat-option value="female">Female</mat-option>
-                        <mat-option value="male">Male</mat-option>
-                    </mat-select>
-                    <mat-error
-                        *ngIf="signUpForm.get('gender').hasError('required')"
-                    >
-                        Gender is required
-                    </mat-error>
-                </mat-form-field>
-
-                <!-- Profile field -->
-                <mat-form-field class="w-full">
-                    <mat-label for="profil-select">Profile</mat-label>
-                    <mat-select id="profil-select" formControlName="profil">
-                        <mat-option
-                            *ngFor="let profil of profils$ | async"
-                            [value]="profil.profil._id"
+                <!-- Password field with conditional spacing -->
+                <div>
+                    <mat-form-field class="w-full" appearance="outline">
+                        <mat-label>Password</mat-label>
+                        <input
+                            matInput
+                            type="password"
+                            formControlName="password"
+                        />
+                        <mat-error
+                            *ngIf="
+                                signUpForm.get('password').hasError('required')
+                            "
                         >
-                            {{ profil.profil.en }}
-                        </mat-option>
-                    </mat-select>
-                    <mat-error
-                        *ngIf="signUpForm.get('profil').hasError('required')"
-                    >
-                        Profile is required
-                    </mat-error>
-                </mat-form-field>
+                            Password is required
+                        </mat-error>
+                        <mat-error
+                            *ngIf="
+                                signUpForm
+                                    .get('password')
+                                    .hasError('strongPassword')
+                            "
+                        >
+                            Password must contain at least 8 characters,
+                            including an uppercase letter, a lowercase letter, a
+                            number, and a special character.
+                        </mat-error>
+                    </mat-form-field>
 
-                <!-- Company field -->
-                <mat-form-field class="w-full">
-                    <mat-label>Company</mat-label>
-                    <input
-                        matInput
-                        formControlName="company"
-                        placeholder="Enter your company name"
-                    />
-                    <mat-error
-                        *ngIf="signUpForm.get('company').hasError('required')"
-                    >
-                        Company is required
-                    </mat-error>
-                </mat-form-field>
+                    <!-- Spacer div that appears ONLY when there's a password error visible -->
+                    <div
+                        class="h-10"
+                        *ngIf="
+                            (signUpForm.get('password').hasError('required') ||
+                                signUpForm
+                                    .get('password')
+                                    .hasError('strongPassword')) &&
+                            signUpForm.get('password').touched
+                        "
+                    ></div>
+                </div>
 
-                <!-- Subcategory field -->
-                <mat-form-field class="w-full">
-                    <mat-label for="compagny-select">Company Status</mat-label>
+                <!-- Category field -->
+                <mat-form-field class="w-full" appearance="outline">
+                    <mat-label>Profile Category</mat-label>
                     <mat-select
-                        id="compagny-select"
-                        formControlName="subcategory"
+                        formControlName="category"
+                        (selectionChange)="onCategoryChange($event.value)"
                     >
                         <mat-option
-                            *ngFor="let subcategory of subcategories"
-                            [value]="subcategory._id"
+                            *ngFor="let category of categories$ | async"
+                            [value]="category"
                         >
-                            {{ subcategory.label }}
+                            {{ category.label }}
                         </mat-option>
                     </mat-select>
                     <mat-error
-                        *ngIf="
-                            signUpForm.get('subcategory').hasError('required')
-                        "
+                        *ngIf="signUpForm.get('category').hasError('required')"
                     >
-                        Company status is required
+                        Profile category is required
                     </mat-error>
                 </mat-form-field>
 
@@ -297,9 +259,9 @@
                     class="fuse-mat-button-large w-full mt-6 bg-green-700"
                     mat-flat-button
                     [color]="'primary'"
-                    [disabled]="signUpForm.invalid"
+                    [disabled]="signUpForm.invalid || isSubmitting"
                 >
-                    Sign Up
+                    {{ isSubmitting ? "Creating Account..." : "Sign Up" }}
                 </button>
 
                 <!-- Form footer -->
