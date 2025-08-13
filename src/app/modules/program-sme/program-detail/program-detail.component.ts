@@ -25,6 +25,7 @@ export class ProgramDetailComponent implements OnInit, OnDestroy {
     error: string | null = null;
     activeTab = 0;
     currentProgram: Program | null = null;
+    expandedPhases: Set<number> = new Set([0]); // First phase expanded by default
 
     // Variables for display in the template
     program: any = {};
@@ -48,6 +49,8 @@ export class ProgramDetailComponent implements OnInit, OnDestroy {
                 // Prepare data for display
                 if (this.programDetails) {
                     this.setupProgramData();
+                    // Reset expanded phases when program changes
+                    this.expandedPhases = new Set([0]);
                 }
             })
         );
@@ -56,7 +59,6 @@ export class ProgramDetailComponent implements OnInit, OnDestroy {
         this.subscription.add(
             this.route.params.subscribe((params) => {
                 const programId = params['id'];
-                console.log('ID reçu dans le détail:', programId);
                 if (programId) {
                     this.isLoading = true; // Mark as loading
                     this.programService.getProgramDetails(programId);
@@ -88,8 +90,8 @@ export class ProgramDetailComponent implements OnInit, OnDestroy {
             managers: {
                 coordinator:
                     this.programDetails.program.coordinatorName ||
-                    'Non spécifié',
-                projectManager: 'Non spécifié',
+                    'Not specified',
+                projectManager: 'Not specified',
             },
         };
     }
@@ -156,5 +158,19 @@ export class ProgramDetailComponent implements OnInit, OnDestroy {
                 }
             }
         });
+    }
+
+    // Toggle phase expansion
+    togglePhase(phaseIndex: number): void {
+        if (this.expandedPhases.has(phaseIndex)) {
+            this.expandedPhases.delete(phaseIndex);
+        } else {
+            this.expandedPhases.add(phaseIndex);
+        }
+    }
+
+    // Check if phase is expanded
+    isPhaseExpanded(phaseIndex: number): boolean {
+        return this.expandedPhases.has(phaseIndex);
     }
 }

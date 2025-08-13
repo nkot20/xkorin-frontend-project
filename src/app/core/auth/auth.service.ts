@@ -270,11 +270,7 @@ export class AuthService {
         username: string;
         email: string;
         password: string;
-        company: string;
-        profil: string;
-        subcategory: string;
-        agreements: boolean;
-        gender: string;
+        type: string;
     }): Observable<any> {
         return this._httpClient.post(environment.apiAuth + 'auth/signup', user);
     }
