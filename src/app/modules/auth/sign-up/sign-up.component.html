@@ -161,6 +161,7 @@
                     </mat-error>
                     <mat-error
                         *ngIf="signUpForm.get('email').hasError('email')"
+                        class="pb-2"
                     >
                         Please enter a valid email address
                     </mat-error>
@@ -199,10 +200,9 @@
                     <div
                         class="h-10"
                         *ngIf="
-                            (signUpForm.get('password').hasError('required') ||
-                                signUpForm
-                                    .get('password')
-                                    .hasError('strongPassword')) &&
+                            signUpForm
+                                .get('password')
+                                .hasError('strongPassword') &&
                             signUpForm.get('password').touched
                         "
                     ></div>
