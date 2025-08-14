@@ -5,7 +5,8 @@ import {
     Component,
     OnDestroy,
     OnInit,
-    ViewEncapsulation,
+    ViewEncapsulation, OnChanges, SimpleChanges,
+    Input
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
@@ -44,6 +45,21 @@ interface ProgramWithLocation extends Program {
     location?: LocationData;
 }
 
+interface PhaseData {
+  label: string;
+  admitted: number;
+  total: number;
+}
+
+interface PyramidData {
+  phase: string;
+  admitted: number;
+  rejected: number;
+  total: number;
+  admittedPercentage: number;
+  rejectedPercentage: number;
+}
+
 @Component({
     selector       : 'analytics',
     templateUrl    : './analytics.component.html',
@@ -53,15 +69,45 @@ interface ProgramWithLocation extends Program {
     standalone     : true,
     imports: [MatButtonModule, MatIconModule, MatMenuModule, MatButtonToggleModule, NgApexchartsModule, MatTooltipModule, NgFor, DecimalPipe, MatCardModule, NgIf, TranslocoModule, MatSelectModule],
 })
-export class AnalyticsComponent implements OnInit, OnDestroy {
+export class AnalyticsComponent implements OnInit, OnDestroy, OnChanges {
+    @Input() programes: any[] = [
+        { _id: 'prog-1', name: 'Programme Master Data Science' },
+        { _id: 'prog-2', name: 'Programme Master IA' },
+        { _id: 'prog-3', name: 'Programme MBA' }
+    ];
+
+    // Données statiques pour test
+    private staticData: PhaseData[] = [
+        { label: 'Phase 1 - Candidature', admitted: 1081, total: 1100 },
+        { label: 'Phase 2 - Pré-sélection', admitted: 871, total: 1081 },
+        { label: 'Phase 3 - Entretien', admitted: 450, total: 871 },
+        { label: 'Phase 4 - Test technique', admitted: 320, total: 450 },
+        { label: 'Phase 5 - Admission finale', admitted: 180, total: 320 }
+    ];
+  
+      // Propriétés du SVG
+        svgWidth = 800;
+        svgHeight = 500;
+        paddingTop = 50;
+        paddingBottom = 80;
+        paddingLeft = 100;
+        paddingRight = 100;
+        barHeight = 30;
+        barSpacing = 60;
+
+        // Données calculées
+        pyramidData: PyramidData[] = [];
+        maxValue = 0;
+        scale = 1;
+        centerX = 400;
+
+        // Statistiques
+        totalParticipants = 0;
+        totalAdmitted = 0;
+        totalRejected = 0;
+
     diagramPhases: { label: string, admitted: number, total: number }[] = [];
-    svgWidth = 700;
-    svgHeight = 200;
-    centerX = this.svgWidth / 2;
-    scale = 1;
-    barHeight = 14;
-    groupHeight = 40;
-    paddingTop = 20;
+    
 
     data: any;
     infosDetails: any;
@@ -270,6 +316,7 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
         
         // Load programs first
         this.loadPrograms();
+        this.initializeComponent();
         
         // Load API data
         this.loadAllApiData();
@@ -402,12 +449,17 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
 
     /**
      * Handle program selection for Program Journey section
-     */
+     
     onProgramSelectionForJourney(program: Program): void {
         this.selectedProgramForJourney = program;
         this.selectedProgramIdForJourney = program._id;
-        // You can add logic here to refresh data specific to this section
-    }
+        
+        // Load participants by phase data for the selected program
+        this.loadParticipantsByPhaseForProgram(program._id);
+        
+        // Trigger change detection to update the display
+        this.cdr.detectChanges();
+    }*/
 
     /**
      * Handle program selection for Progression Tunnel section
@@ -505,8 +557,169 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
     this.calculateProgressionTunnelData(filteredData);
   }
 
+  ngOnChanges(changes: SimpleChanges) {
+    this.initializeComponent();
+  }
+
+  private initializeComponent() {
+    // Utilise les données d'entrée si disponibles, sinon utilise les données statiques
+    const dataToUse = this.diagramPhases && this.diagramPhases.length > 0 
+      ? this.diagramPhases 
+      : this.staticData;
+    
+    console.log('Data to use:', dataToUse);
+    this.transformData(dataToUse);
+    this.calculateDimensions();
+    this.calculateStatistics();
+  }
+
+  private transformData(phaseData: PhaseData[]) {
+    this.pyramidData = phaseData.map((phase, index) => {
+      const admitted = phase.admitted || 0;
+      const total = phase.total || 0;
+      const rejected = Math.max(0, total - admitted);
+      
+      const data = {
+        phase: phase.label || `Phase ${index + 1}`,
+        admitted: admitted,
+        rejected: rejected,
+        total: total,
+        admittedPercentage: total > 0 ? Math.round((admitted / total) * 100) : 0,
+        rejectedPercentage: total > 0 ? Math.round((rejected / total) * 100) : 0
+      };
+      
+      console.log(`Phase ${index + 1}:`, data);
+      return data;
+    });
+    
+    console.log('Transformed pyramidData:', this.pyramidData);
+  }
+
+  private calculateDimensions() {
+    if (this.pyramidData.length === 0) {
+      console.log('No pyramid data available');
+      return;
+    }
+
+    this.svgHeight = this.paddingTop + this.paddingBottom + 
+                    (this.pyramidData.length * this.barSpacing) + 50;
+    this.centerX = this.svgWidth / 2;
+    
+    // Calculer la valeur maximale pour l'échelle
+    const maxAdmitted = Math.max(...this.pyramidData.map(p => p.admitted));
+    const maxRejected = Math.max(...this.pyramidData.map(p => p.rejected));
+    this.maxValue = Math.max(maxAdmitted, maxRejected, 100);
+    
+    console.log('Max values - Admitted:', maxAdmitted, 'Rejected:', maxRejected, 'Overall Max:', this.maxValue);
+    
+    // Calculer l'échelle pour que les barres s'adaptent à la largeur disponible
+    const maxBarWidth = (this.svgWidth - this.paddingLeft - this.paddingRight) / 2 - 60;
+    this.scale = this.maxValue > 0 ? maxBarWidth / this.maxValue : 1;
+    
+    console.log('SVG dimensions:', {
+      width: this.svgWidth,
+      height: this.svgHeight,
+      centerX: this.centerX,
+      maxBarWidth: maxBarWidth,
+      scale: this.scale
+    });
+  }
+
+  private calculateStatistics() {
+    this.totalParticipants = this.pyramidData.reduce((sum, data) => sum + data.total, 0);
+    this.totalAdmitted = this.pyramidData.reduce((sum, data) => sum + data.admitted, 0);
+    this.totalRejected = this.pyramidData.reduce((sum, data) => sum + data.rejected, 0);
+    
+    console.log('Statistics:', {
+      totalParticipants: this.totalParticipants,
+      totalAdmitted: this.totalAdmitted,
+      totalRejected: this.totalRejected
+    });
+  }
 
 
+  getBarWidth(value: number): number {
+    const width = Math.max(5, value * this.scale);
+    return width;
+  }
+
+  getBarY(index: number): number {
+    return this.paddingTop + (index * this.barSpacing);
+  }
+
+  getLeftBarX(admittedWidth: number): number {
+    return this.centerX - admittedWidth;
+  }
+
+  getRightBarX(): number {
+    return this.centerX;
+  }
+
+  getLeftValueX(admittedWidth: number): number {
+    return this.centerX - admittedWidth - 15;
+  }
+
+  getRightValueX(rejectedWidth: number): number {
+    return this.centerX + rejectedWidth + 15;
+  }
+
+  getLeftPercentageX(admittedWidth: number): number {
+    return this.centerX - (admittedWidth / 2);
+  }
+
+  getRightPercentageX(rejectedWidth: number): number {
+    return this.centerX + (rejectedWidth / 2);
+  }
+
+  getTextY(index: number): number {
+    return this.getBarY(index) + (this.barHeight / 2) + 5;
+  }
+
+  getLabelY(index: number): number {
+    return this.getBarY(index) + this.barHeight + 25;
+  }
+
+  shouldShowPercentage(value: number): boolean {
+    const barWidth = this.getBarWidth(value);
+    return value > 0 && barWidth > 40;
+  }
+
+  onBarClick(type: 'admitted' | 'rejected', data: PyramidData, event: MouseEvent) {
+    event.preventDefault();
+    console.log(`Clicked on ${type} for phase ${data.phase}:`, {
+      phase: data.phase,
+      type: type,
+      value: type === 'admitted' ? data.admitted : data.rejected,
+      percentage: type === 'admitted' ? data.admittedPercentage : data.rejectedPercentage
+    });
+  }
+
+  onProgramSelectionForJourney(program: any) {
+    console.log('Program selected for journey:', program);
+    this.selectedProgramForJourney = program;
+  }
+
+  // Méthode de debug
+  debugData(): void {
+    console.log('=== DEBUG DATA ===');
+    console.log('Input diagramPhases:', this.diagramPhases);
+    console.log('Static data:', this.staticData);
+    console.log('Pyramid Data:', this.pyramidData);
+    console.log('SVG Dimensions:', {
+      width: this.svgWidth,
+      height: this.svgHeight,
+      centerX: this.centerX,
+      maxValue: this.maxValue,
+      scale: this.scale
+    });
+    console.log('Has data:', this.pyramidData.length > 0);
+  }
+
+  // Force l'utilisation des données statiques (pour test)
+  useStaticData(): void {
+    this.diagramPhases = [];
+    this.initializeComponent();
+  }
 
 
     /**
@@ -1055,6 +1268,9 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
         // Calculate phase statistics for the right panel
         this.calculatePhaseStats(totalInitialCandidates, totalFinalCompleted);
         
+        // Prepare diagram phases for the pyramid visualization
+        this.prepareDiagramPhases();
+        
         // Calculate progression tunnel data
         this.calculateProgressionTunnelData(data);
     }
@@ -1126,7 +1342,7 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
         const maxVal = Math.max(...this.diagramPhases.map(d => Math.max(d.admitted, d.total)));
         const halfWidth = (this.svgWidth / 2) - 100;
         this.scale = maxVal > 0 ? halfWidth / maxVal : 1;
-        this.svgHeight = this.diagramPhases.length * this.groupHeight + this.paddingTop;
+        this.svgHeight = this.diagramPhases.length + this.paddingTop;
     }
 
 

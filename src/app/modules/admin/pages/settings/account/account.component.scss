@@ -1,392 +1,488 @@
-// Container principal
-.account-container {
-  padding: 2rem;
-  max-width: 1200px;
-  margin: 0 auto;
-  background: #ffffff;
-  border-radius: 12px;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-}
+settings-account {
+    /* Sidebar Layout */
+    .mat-drawer-container {
+        position: relative;
+        z-index: 1;
+        box-sizing: border-box;
+        -webkit-overflow-scrolling: touch;
+        display: block;
+        overflow: hidden;
+        height: 100%;
+    }
 
-// Sections
-.section-header {
-  margin-bottom: 2rem;
-  
-  .section-title {
-    font-size: 1.5rem;
-    font-weight: 600;
-    color: #1f2937;
-    margin-bottom: 0.5rem;
-  }
-  
-  .section-description {
-    color: #6b7280;
-    font-size: 0.875rem;
-    line-height: 1.5;
-  }
-}
+    .mat-drawer-content {
+        position: relative;
+        z-index: 1;
+        display: block;
+        height: 100%;
+        overflow: auto;
+    }
 
-// Form section
-.form-section {
-  margin-bottom: 3rem;
-  
-  &:last-child {
-    margin-bottom: 0;
-  }
-}
+    .mat-drawer {
+        position: relative;
+        z-index: 4;
+        display: block;
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        z-index: 3;
+        outline: 0;
+        box-sizing: border-box;
+        overflow-y: auto;
+        transform: translate3d(-100%, 0, 0);
+        border-right: 1px solid rgb(229 231 235);
+    }
 
-// Grid of fields
-.form-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 1.5rem;
-  margin-top: 2rem;
-  
-  @media (max-width: 768px) {
-    grid-template-columns: 1fr;
-    gap: 1rem;
-  }
-}
+    .dark .mat-drawer {
+        background-color: rgb(17 24 39);
+        border-right: 1px solid rgb(55 65 81);
+    }
 
-// Formdslds
-.form-field {
-  &.full-width {
-    grid-column: span 4;
-    
+    /* Responsive adjustments */
+    @media (min-width: 1024px) {
+        .mat-drawer {
+            position: relative;
+            transform: none;
+            width: 24rem !important;
+        }
+
+        .mat-drawer-container {
+            display: flex;
+        }
+
+        .mat-drawer-content {
+            flex: 1;
+            margin-left: 0;
+        }
+    }
+
+    /* Sidebar hover effects */
+    .hover\:bg-gray-100:hover {
+        background-color: rgb(243 244 246);
+    }
+
+    .dark .hover\:bg-hover:hover {
+        background-color: rgb(55 65 81);
+    }
+
+    .bg-primary-50 {
+        background-color: rgba(59, 130, 246, 0.05);
+    }
+
+    .dark .bg-hover {
+        background-color: rgb(55 65 81);
+    }
+
+    .text-hint {
+        color: rgb(107 114 128);
+    }
+
+    .text-primary {
+        color: rgb(59 130 246);
+    }
+
+    .dark .text-primary-500 {
+        color: rgb(99 102 241);
+    }
+
+    .text-secondary {
+        color: rgb(107 114 128);
+    }
+
+    .dark .text-secondary {
+        color: rgb(156 163 175);
+    }
+
+    .account-container {
+        max-width: 100%;
+        width: 100%;
+    }
+
+    /* Form section styling */
+    .form-section {
+        margin-bottom: 2rem;
+        padding: 1.5rem;
+        background: white;
+        border-radius: 0.75rem;
+        box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+    }
+
+    .dark .form-section {
+        background: rgb(31 41 55);
+        box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.3), 0 1px 2px 0 rgba(0, 0, 0, 0.2);
+    }
+
+    .section-header {
+        margin-bottom: 1.5rem;
+    }
+
+    .section-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: rgb(17 24 39);
+        margin-bottom: 0.5rem;
+    }
+
+    .dark .section-title {
+        color: rgb(243 244 246);
+    }
+
+    .section-description {
+        color: rgb(107 114 128);
+        font-size: 0.875rem;
+    }
+
+    .dark .section-description {
+        color: rgb(156 163 175);
+    }
+
+    .section-divider {
+        border-top: 1px solid rgb(229 231 235);
+        margin: 2rem 0;
+    }
+
+    .dark .section-divider {
+        border-color: rgb(55 65 81);
+    }
+
+    /* Form grid layout */
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.5rem;
+        width: 100%;
+    }
+
     @media (max-width: 768px) {
-      grid-column: span 1;
-    }
-  }
-  
-  &.half-width {
-    grid-column: span 2;
-    
-    @media (max-width: 768px) {
-      grid-column: span 1;
-    }
-  }
-  
-  mat-form-field {
-    width: 100%;
-    
-    .mat-mdc-form-field-subscript-wrapper {
-      margin-top: 0.5rem;
-    }
-    
-    .mat-mdc-form-field-error {
-      color: #dc2626;
-      font-size: 0.75rem;
-    }
-  }
-  
-  mat-label {
-    color: #374151;
-    font-weight: 500;
-    margin-bottom: 0.5rem;
-    display: block;
-  }
-}
-
-// Upload file
-.file-upload {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  
-  .file-upload-label {
-    color: #374151;
-    font-weight: 500;
-    margin-bottom: 0.5rem;
-  }
-  
-  .file-upload-button {
-    background: #f3f4f6;
-    border: 2px dashed #d1d5db;
-    border-radius: 8px;
-    padding: 1rem;
-    text-align: center;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    
-    &:hover {
-      background: #e5e7eb;
-      border-color: #9ca3af;
-    }
-    
-    button {
-      background: #3b82f6;
-      color: white;
-      border: none;
-      padding: 0.5rem 1rem;
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 0.875rem;
-      transition: background-color 0.2s ease;
-      
-      &:hover {
-        background: #2563eb;
-      }
-    }
-  }
-  
-  .file-name {
-    margin-top: 0.5rem;
-    font-size: 0.875rem;
-    color: #6b7280;
-    font-style: italic;
-  }
-}
-
-// Actions
-.form-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 1rem;
-  margin-top: 2.5rem;
-  padding-top: 2rem;
-  border-top: 1px solid #e5e7eb;
-  
-  button {
-    padding: 0.75rem 1.5rem;
-    border-radius: 8px;
-    font-weight: 500;
-    transition: all 0.2s ease;
-    
-    &.cancel-btn {
-      background: #f9fafb;
-      color: #374151;
-      border: 1px solid #d1d5db;
-      
-      &:hover {
-        background: #f3f4f6;
-        border-color: #9ca3af;
-      }
-    }
-    
-    &.save-btn {
-      background: #3b82f6;
-      color: white;
-      border: none;
-      
-      &:hover:not(:disabled) {
-        background: #2563eb;
-      }
-      
-      &:disabled {
-        background: #9ca3af;
-        cursor: not-allowed;
-      }
-    }
-  }
-}
-
-// Preview avatar
-.avatar-preview {
-  width: 100px;
-  height: 100px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 3px solid #e5e7eb;
-  margin-bottom: 1rem;
-}
-
-// Responsive
-@media (max-width: 768px) {
-  .account-container {
-    padding: 1rem;
-    margin: 1rem;
-  }
-  
-  .form-actions {
-    flex-direction: column;
-    
-    button {
-      width: 100%;
-    }
-  }
-}
-
-// Animations
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.form-section {
-  animation: fadeIn 0.3s ease-out;
-}
-
-// States of fields
-.mat-mdc-form-field {
-  &.mat-form-field-invalid {
-    .mat-mdc-form-field-outline {
-      border-color: #dc2626;
-    }
-  }
-  
-  &.mat-focused {
-    .mat-mdc-form-field-outline {
-      border-color: #3b82f6;
-    }
-  }
-}
-
-// Icons
-.mat-icon {
-  color: #6b7280;
-  
-  &.mat-form-field-prefix-icon {
-    margin-right: 0.5rem;
-  }
-}
-
-// Visual separator
-.section-divider {
-  height: 1px;
-  background: linear-gradient(to right, transparent, #e5e7eb, transparent);
-  margin: 2rem 0;
-}
-
-// Loading state
-.loading-overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(255, 255, 255, 0.8);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1000;
-}
-
-// Success message
-.success-message {
-  background: #dcfce7;
-  color: #166534;
-  padding: 1rem;
-  border-radius: 8px;
-  margin-bottom: 1rem;
-  border-left: 4px solid #22c55e;
-}
-
-// Error message
-.error-message {
-  background: #fef2f2;
-  color: #dc2626;
-  padding: 1rem;
-  border-radius: 8px;
-  margin-bottom: 1rem;
-  border-left: 4px solid #ef4444;
-}
-
-/* Location section styles */
-.location-btn {
-    &:hover {
-        background-color: rgba(0, 0, 0, 0.04);
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
     }
 
-    &:disabled {
-        opacity: 0.6;
-        cursor: not-allowed;
+    .form-field {
+        display: flex;
+        flex-direction: column;
     }
-}
 
-/* Animate spinner */
-.animate-spin {
-    animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-    from {
-        transform: rotate(0deg);
+    .form-field.half-width {
+        grid-column: span 1;
     }
-    to {
-        transform: rotate(360deg);
-    }
-}
 
-/* Responsive adjustments for location info boxes */
-@media (max-width: 768px) {
     .form-field.full-width {
-        .mt-2 {
-            margin-top: 8px;
+        grid-column: span 2;
+    }
+
+    @media (max-width: 768px) {
+        .form-field.half-width,
+        .form-field.full-width {
+            grid-column: span 1;
         }
+    }
+
+    /* Mat-form-field styling - Critical fix for institution users */
+    .mat-mdc-form-field {
+        width: 100%;
+        margin-bottom: 0.5rem;
         
-        .p-3 {
-            padding: 12px;
+        .mat-mdc-text-field-wrapper {
+            background-color: transparent !important;
+            border-radius: 0.375rem;
+            border: 1px solid rgb(209 213 219);
+            transition: border-color 0.2s ease-in-out;
+
+            &:hover {
+                border-color: rgb(156 163 175);
+            }
+
+            &.mdc-text-field--focused {
+                border-color: rgb(59 130 246);
+                box-shadow: 0 0 0 1px rgb(59 130 246);
+            }
+
+            .mat-mdc-form-field-infix {
+                padding: 0.75rem;
+                min-height: auto;
+            }
         }
+
+        /* Dark mode support */
+        .dark & .mat-mdc-text-field-wrapper {
+            border-color: rgb(55 65 81);
+            background-color: rgb(31 41 55) !important;
+
+            &:hover {
+                border-color: rgb(75 85 99);
+            }
+
+            &.mdc-text-field--focused {
+                border-color: rgb(59 130 246);
+                box-shadow: 0 0 0 1px rgb(59 130 246);
+            }
+        }
+
+        /* Disabled state */
+        &.mat-form-field-disabled .mat-mdc-text-field-wrapper {
+            background-color: rgb(249 250 251) !important;
+            border-color: rgb(229 231 235);
+            opacity: 0.6;
+        }
+
+        .dark &.mat-form-field-disabled .mat-mdc-text-field-wrapper {
+            background-color: rgb(17 24 39) !important;
+            border-color: rgb(55 65 81);
+        }
+
+        /* Input text styling */
+        .mat-mdc-input-element {
+            color: rgb(17 24 39);
+            font-size: 0.875rem;
+            line-height: 1.25rem;
+
+            &::placeholder {
+                color: rgb(156 163 175);
+            }
+        }
+
+        .dark & .mat-mdc-input-element {
+            color: rgb(243 244 246);
+            
+            &::placeholder {
+                color: rgb(107 114 128);
+            }
+        }
+
+        /* Label styling */
+        .mat-mdc-floating-label {
+            color: rgb(107 114 128);
+            font-size: 0.875rem;
+        }
+
+        .dark & .mat-mdc-floating-label {
+            color: rgb(156 163 175);
+        }
+
+        /* Prefix icon styling */
+        .mat-mdc-form-field-icon-prefix {
+            margin-right: 0.75rem;
+            color: rgb(107 114 128);
+        }
+
+        .dark & .mat-mdc-form-field-icon-prefix {
+            color: rgb(156 163 175);
+        }
+    }
+
+    /* Select field specific styling */
+    .mat-mdc-select {
+        width: 100%;
         
-        .text-sm {
-            font-size: 13px;
+        .mat-mdc-select-trigger {
+            width: 100%;
+        }
+
+        .mat-mdc-select-value {
+            color: rgb(17 24 39);
+            font-size: 0.875rem;
+        }
+
+        .dark & .mat-mdc-select-value {
+            color: rgb(243 244 246);
         }
     }
-}
 
-/* Enhance the matIconSuffix container */
-mat-form-field .mat-mdc-form-field-icon-suffix {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-}
+    /* Date picker styling */
+    .mat-datepicker-input {
+        color: rgb(17 24 39);
+        font-size: 0.875rem;
+    }
 
-/* Custom styling for the coordinate display */
-.coordinates-display {
-    font-family: 'Courier New', monospace;
-    font-weight: 500;
-}
+    .dark .mat-datepicker-input {
+        color: rgb(243 244 246);
+    }
 
-/* Improve button spacing in suffix */
-.mat-mdc-form-field-icon-suffix .location-btn {
-    width: 32px;
-    height: 32px;
-    line-height: 32px;
-    
-    .mat-icon {
-        font-size: 18px;
-        width: 18px;
-        height: 18px;
+    /* File upload styling */
+    .file-upload {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .file-upload-label {
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: rgb(17 24 39);
+        margin-bottom: 0.5rem;
+    }
+
+    .dark .file-upload-label {
+        color: rgb(243 244 246);
+    }
+
+    .file-upload-button {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .file-name {
+        font-size: 0.75rem;
+        color: rgb(107 114 128);
+        font-style: italic;
+    }
+
+    .dark .file-name {
+        color: rgb(156 163 175);
+    }
+
+    /* Preview images */
+    .avatar-preview,
+    .logo-preview,
+    .signature-preview {
+        max-width: 150px;
+        max-height: 150px;
+        border-radius: 0.375rem;
+        border: 1px solid rgb(229 231 235);
+        object-fit: cover;
+        margin-top: 0.5rem;
+    }
+
+    .dark .avatar-preview,
+    .dark .logo-preview,
+    .dark .signature-preview {
+        border-color: rgb(55 65 81);
+    }
+
+    /* Location buttons */
+    .location-btn {
+        color: rgb(59 130 246);
+        
+        &:hover {
+            background-color: rgba(59, 130, 246, 0.1);
+        }
+
+        &:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+    }
+
+    /* Form actions */
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 1rem;
+        margin-top: 2rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid rgb(229 231 235);
+    }
+
+    .dark .form-actions {
+        border-color: rgb(55 65 81);
+    }
+
+    .cancel-btn {
+        color: rgb(107 114 128);
+        border-color: rgb(209 213 219);
+        
+        &:hover {
+            background-color: rgb(249 250 251);
+        }
+    }
+
+    .dark .cancel-btn {
+        color: rgb(156 163 175);
+        border-color: rgb(55 65 81);
+        
+        &:hover {
+            background-color: rgb(31 41 55);
+        }
+    }
+
+    .save-btn {
+        min-width: 120px;
+        
+        .mr-2 {
+            margin-right: 0.5rem;
+        }
+
+        .animate-spin {
+            animation: spin 1s linear infinite;
+        }
+    }
+
+    @keyframes spin {
+        from {
+            transform: rotate(0deg);
+        }
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    /* Error states */
+    .mat-mdc-form-field.mat-form-field-invalid .mat-mdc-text-field-wrapper {
+        border-color: rgb(239 68 68) !important;
+        box-shadow: 0 0 0 1px rgb(239 68 68);
+    }
+
+    /* Autocomplete styling */
+    .mat-mdc-autocomplete-panel {
+        background: white;
+        border-radius: 0.375rem;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    }
+
+    .dark .mat-mdc-autocomplete-panel {
+        background: rgb(31 41 55);
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3), 0 4px 6px -2px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Responsive design */
+    @media (max-width: 640px) {
+        .form-section {
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .form-actions {
+            flex-direction: column;
+            
+            button {
+                width: 100%;
+            }
+        }
+    }
+
+    /* Special styling for institution users - Critical Fix */
+    &.institution-user {
+        .mat-mdc-form-field {
+            .mat-mdc-text-field-wrapper {
+                background-color: white !important;
+                border: 1px solid rgb(209 213 219) !important;
+            }
+
+            .dark & .mat-mdc-text-field-wrapper {
+                background-color: rgb(31 41 55) !important;
+                border: 1px solid rgb(55 65 81) !important;
+            }
+        }
+    }
+
+    /* Ensure proper display for all user types */
+    .form-field mat-form-field {
+        display: block !important;
+        width: 100% !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+    }
+
+    /* Fix for potential CSS conflicts affecting institution users */
+    .mat-mdc-form-field-flex {
+        align-items: center !important;
+        display: flex !important;
+    }
+
+    .mat-mdc-form-field-outline {
+        display: none !important; /* Use custom border instead */
     }
 }
-
-/* Info boxes styling improvements */
-.info-box {
-    border-radius: 8px;
-    transition: all 0.2s ease-in-out;
-    
-    &:hover {
-        transform: translateY(-1px);
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-    }
-}
-
-/* Success state styling */
-.location-success {
-    background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
-    border-color: #22c55e;
-}
-
-/* Error state styling */
-.location-error {
-    background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
-    border-color: #ef4444;
-}
-
-/* Warning state styling */
-.location-warning {
-    background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
-    border-color: #f59e0b;
-}
-
-/* Info state styling */
-.location-info {
-    background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
-    border-color: #3b82f6;
-} 

@@ -6,4 +6,8 @@ export default [
         path     : '',
         component: SettingsComponent,
     },
+    {
+        path     : 'account',
+        component: SettingsComponent,
+    },
 ] as Routes;

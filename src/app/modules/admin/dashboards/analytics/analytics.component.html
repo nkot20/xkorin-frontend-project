@@ -39,8 +39,8 @@
                 <div class="p-5 flex justify-between items-start">
                     <div class="flex flex-col">
                         <div class="text-sm text-gray-600 mb-1">{{ 'Analytics.total-registered-candidates' | transloco }}</div>
-                        <div class="text-3xl font-bold text-gray-800 mb-1" *ngIf="globalParticipantSelectionRate?.data?.totalParticipants; else loadingTotal">
-                            {{ globalParticipantSelectionRate.data.totalParticipants | number }}
+                        <div class="text-3xl font-bold text-gray-800 mb-1" *ngIf="participantSelectionRateData?.data?.totalParticipants; else loadingTotal">
+                            {{ participantSelectionRateData?.data?.totalParticipants | number }}
                         </div>
                         <ng-template #loadingTotal>
                             <div class="text-3xl font-bold text-gray-400 mb-1">-</div>
@@ -365,81 +365,246 @@
     <div style="height: 19px;"></div>
     
     <!-- Program Journey Section -->
-    <!-- Program Journey Diagram - Symmetric pyramid -->
-    <div class="bg-[#FBFBFB] rounded-[20px] shadow overflow-hidden p-5 mb-6">
-    <div class="flex justify-between items-center mb-6">
-        <div class="flex items-center">
-        <div class="flex items-center justify-center bg-[#E4F0E9] h-10 w-10 rounded-md mr-3">
-            <mat-icon class="text-blue-800">view_in_ar</mat-icon>
-        </div>
-        <div class="text-lg font-medium text-gray-800">
-            {{ 'Analytics.program-journey' | transloco }} - {{ selectedProgramForJourney?.name }}
-        </div>
-        </div>
+    <!-- pyramid-phase-diagram.component.html -->
+<div class="bg-[#FBFBFB] rounded-[20px] shadow overflow-hidden p-5 mb-6">
+  <!-- En-tête avec sélection de programme -->
+  <div class="flex justify-between items-center mb-6">
+    <div class="flex items-center">
+      <div class="flex items-center justify-center bg-[#E4F0E9] h-10 w-10 rounded-md mr-3">
+        <mat-icon class="text-blue-800">view_in_ar</mat-icon>
+      </div>
+      <div class="text-lg font-medium text-gray-800">
+        {{ 'Analytics.program-journey' | transloco }} - {{ selectedProgramForJourney?.name || ('Analytics.select-a-program' | transloco) }}
+      </div>
     </div>
+    <div>
+      <button mat-button 
+              class="flex items-center px-4 py-2 rounded-md border border-gray-200"
+              [matMenuTriggerFor]="programMenuJourney">
+        <span class="mr-2 text-sm">
+          {{ selectedProgramForJourney?.name || ('Analytics.select-a-program' | transloco) }}
+        </span>
+        <mat-icon class="text-gray-400">expand_more</mat-icon>
+      </button>
+      
+      <mat-menu #programMenuJourney="matMenu">
+        <button mat-menu-item 
+                *ngFor="let program of programs" 
+                (click)="onProgramSelectionForJourney(program)"
+                [class.bg-blue-50]="selectedProgramForJourney?._id === program._id">
+          <span class="text-sm">{{ program.name }}</span>
+        </button>
+        <div *ngIf="programs.length === 0" class="px-4 py-2 text-sm text-gray-500">
+          {{ 'Analytics.no-program-available' | transloco }}
+        </div>
+      </mat-menu>
+    </div>
+  </div>
 
-    <!-- Diagramme SVG symétrique -->
-    <svg [attr.width]="svgWidth" [attr.height]="svgHeight" class="w-full">
-        <ng-container *ngFor="let p of diagramPhases; let i = index">
-        <!-- Libellé -->
-        <text
-            [attr.x]="centerX"
-            [attr.y]="paddingTop + i * groupHeight + barHeight"
-            text-anchor="middle"
-            font-size="12"
-            fill="#374151">
-            {{ p.label }}
-        </text>
-
-        <!-- Left bar (admitted) -->
-        <rect
-            [attr.x]="centerX - (p.admitted * scale)"
-            [attr.y]="paddingTop + i * groupHeight"
-            [attr.width]="p.admitted * scale"
-            [attr.height]="barHeight"
-            fill="#34D399" />
-
-        <!-- Right bar (total) -->
-        <rect
-            [attr.x]="centerX"
-            [attr.y]="paddingTop + i * groupHeight"
-            [attr.width]="p.total * scale"
-            [attr.height]="barHeight"
-            fill="#A78BFA" />
-
-        <!-- Accepted value -->
-        <text
-            [attr.x]="centerX - (p.admitted * scale) - 6"
-            [attr.y]="paddingTop + i * groupHeight + barHeight / 1.5"
-            text-anchor="end"
-            font-size="11"
-            fill="#4B5563">
-            {{ p.admitted }}
-        </text>
-
-        <!-- Total value -->
-        <text
-            [attr.x]="centerX + (p.total * scale) + 6"
-            [attr.y]="paddingTop + i * groupHeight + barHeight / 1.5"
-            font-size="11"
-            fill="#4B5563">
-            {{ p.total }}
-        </text>
+  <!-- Diagramme pyramide SVG -->
+  <div class="w-full overflow-x-auto">
+    <svg [attr.width]="svgWidth" 
+         [attr.height]="svgHeight" 
+         class="w-full min-w-[600px]"
+         *ngIf="pyramidData.length > 0">
+      
+      <!-- Ligne médiane centrale -->
+      <line 
+        [attr.x1]="centerX" 
+        [attr.y1]="paddingTop - 20" 
+        [attr.x2]="centerX" 
+        [attr.y2]="svgHeight - paddingBottom + 20" 
+        stroke="#D1D5DB" 
+        stroke-width="2" 
+        stroke-dasharray="4,4" />
+      
+      <!-- Lignes de grille horizontales (optionnel) -->
+      <g class="grid-lines" opacity="0.3">
+        <ng-container *ngFor="let tick of gridTicks">
+          <line 
+            [attr.x1]="paddingLeft" 
+            [attr.y1]="paddingTop + tick.value * scale" 
+            [attr.x2]="svgWidth - paddingRight" 
+            [attr.y2]="paddingTop + tick.value * scale" 
+            stroke="#E5E7EB" 
+            stroke-width="1" />
         </ng-container>
+      </g>
+      
+      <!-- Données des phases -->
+      <g *ngFor="let data of pyramidData; let i = index" class="phase-group">
+        
+        <!-- Barre gauche (Admis - Vert) -->
+        <rect
+          [attr.x]="getLeftBarX(getBarWidth(data.admitted))"
+          [attr.y]="getBarY(i)"
+          [attr.width]="getBarWidth(data.admitted)"
+          [attr.height]="barHeight"
+          fill="#10B981"
+          rx="3"
+          class="hover:opacity-80 transition-all duration-200 cursor-pointer"
+          (click)="onBarClick('admitted', data, $event)"
+          [attr.title]="'Admis: ' + data.admitted + ' (' + data.admittedPercentage + '%)'">
+        </rect>
+
+        <!-- Barre droite (Rejetés - Orange) -->
+        <rect
+          [attr.x]="getRightBarX()"
+          [attr.y]="getBarY(i)"
+          [attr.width]="getBarWidth(data.rejected)"
+          [attr.height]="barHeight"
+          fill="#F59E0B"
+          rx="3"
+          class="hover:opacity-80 transition-all duration-200 cursor-pointer"
+          (click)="onBarClick('rejected', data, $event)"
+          [attr.title]="'Rejetés: ' + data.rejected + ' (' + data.rejectedPercentage + '%)'">
+        </rect>
+
+        <!-- Label de la phase (centré) -->
+        <text
+          [attr.x]="centerX"
+          [attr.y]="getLabelY(i)"
+          text-anchor="middle"
+          font-size="12"
+          font-weight="600"
+          fill="#374151"
+          class="select-none">
+          {{ data.phase }}
+        </text>
+
+        <!-- Valeurs numériques à gauche (Admis) -->
+        <text *ngIf="data.admitted > 0"
+          [attr.x]="getLeftValueX(getBarWidth(data.admitted))"
+          [attr.y]="getTextY(i)"
+          text-anchor="end"
+          font-size="11"
+          font-weight="700"
+          fill="#059669"
+          class="select-none">
+          {{ data.admitted }}
+        </text>
+
+        <!-- Valeurs numériques à droite (Rejetés) -->
+        <text *ngIf="data.rejected > 0"
+          [attr.x]="getRightValueX(getBarWidth(data.rejected))"
+          [attr.y]="getTextY(i)"
+          text-anchor="start"
+          font-size="11"
+          font-weight="700"
+          fill="#D97706"
+          class="select-none">
+          {{ data.rejected }}
+        </text>
+
+        <!-- Pourcentages sur les barres (seulement si la barre est assez large) -->
+        <text *ngIf="shouldShowPercentage(data.admitted)"
+          [attr.x]="getLeftPercentageX(getBarWidth(data.admitted))"
+          [attr.y]="getTextY(i)"
+          text-anchor="middle"
+          font-size="10"
+          font-weight="600"
+          fill="white"
+          class="select-none">
+          {{ data.admittedPercentage }}%
+        </text>
+
+        <text *ngIf="shouldShowPercentage(data.rejected)"
+          [attr.x]="getRightPercentageX(getBarWidth(data.rejected))"
+          [attr.y]="getTextY(i)"
+          text-anchor="middle"
+          font-size="10"
+          font-weight="600"
+          fill="white"
+          class="select-none">
+          {{ data.rejectedPercentage }}%
+        </text>
+
+        <!-- Ligne de séparation subtile entre les phases -->
+        <line *ngIf="i < pyramidData.length - 1"
+          [attr.x1]="centerX - 100"
+          [attr.y1]="getBarY(i) + barHeight + 35"
+          [attr.x2]="centerX + 100"
+          [attr.y2]="getBarY(i) + barHeight + 35"
+          stroke="#F3F4F6"
+          stroke-width="1"
+          opacity="0.5" />
+      </g>
+
+      <!-- Échelle graduée sur les côtés (optionnel) -->
+      <g class="scale-labels" opacity="0.7">
+        <!-- Côté gauche -->
+        <text x="50" [attr.y]="paddingTop - 10" text-anchor="middle" font-size="10" fill="#6B7280" font-weight="500">
+          Admis
+        </text>
+        <!-- Côté droit -->
+        <text [attr.x]="svgWidth - 50" [attr.y]="paddingTop - 10" text-anchor="middle" font-size="10" fill="#6B7280" font-weight="500">
+          Rejetés
+        </text>
+      </g>
     </svg>
 
-    <!-- Legend -->
-    <div class="flex justify-center gap-6 mt-6 text-xs text-gray-700">
-        <div class="flex items-center">
-        <div class="w-3 h-3 bg-[#34D399] rounded-sm mr-2"></div>
-        <span>{{ 'Analytics.admitted-to-phase' | transloco }}</span>
-        </div>
-        <div class="flex items-center">
-        <div class="w-3 h-3 bg-[#A78BFA] rounded-sm mr-2"></div>
-        <span>{{ 'Analytics.total-in-phase' | transloco }}</span>
-        </div>
+    <!-- Message si aucune donnée -->
+    <div *ngIf="pyramidData.length === 0" 
+         class="flex items-center justify-center h-64 text-gray-500">
+      <div class="text-center">
+        <mat-icon class="text-4xl mb-2 opacity-50">assessment</mat-icon>
+        <p class="text-sm">Aucune donnée disponible</p>
+        <button mat-stroked-button (click)="useStaticData()" class="mt-2">
+          Charger des données de test
+        </button>
+      </div>
     </div>
+  </div>
+
+  <!-- Légende -->
+  <div class="flex justify-center gap-8 mt-6 text-sm text-gray-700">
+    <div class="flex items-center">
+      <div class="w-4 h-4 bg-[#10B981] rounded-sm mr-2"></div>
+      <span>{{ 'Analytics.admitted-to-phase' | transloco }}</span>
     </div>
+    <div class="flex items-center">
+      <div class="w-4 h-4 bg-[#F59E0B] rounded-sm mr-2"></div>
+      <span>{{ 'Analytics.not-admitted-to-phase' | transloco }}</span>
+    </div>
+    <div class="flex items-center text-gray-500">
+      <div class="w-6 h-0.5 bg-gray-400 border-dashed mr-2"></div>
+      <span>{{ 'Analytics.median-line' | transloco }}</span>
+    </div>
+  </div>
+
+  <!-- Statistiques résumées -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6 pt-4 border-t border-gray-200" 
+       *ngIf="totalParticipants > 0">
+    <div class="text-center bg-gray-50 rounded-lg p-3">
+      <div class="text-2xl font-bold text-gray-800">{{ totalParticipants | number }}</div>
+      <div class="text-sm text-gray-600 font-medium">Total Participants</div>
+    </div>
+    <div class="text-center bg-green-50 rounded-lg p-3">
+      <div class="text-2xl font-bold text-green-600">{{ totalAdmitted | number }}</div>
+      <div class="text-sm text-gray-600 font-medium">Total Admis</div>
+      <div class="text-xs text-green-600">
+        {{ totalParticipants > 0 ? ((totalAdmitted / totalParticipants * 100) | number:'1.1-1') : 0 }}%
+      </div>
+    </div>
+    <div class="text-center bg-orange-50 rounded-lg p-3">
+      <div class="text-2xl font-bold text-orange-600">{{ totalRejected | number }}</div>
+      <div class="text-sm text-gray-600 font-medium">Total Rejetés</div>
+      <div class="text-xs text-orange-600">
+        {{ totalParticipants > 0 ? ((totalRejected / totalParticipants * 100) | number:'1.1-1') : 0 }}%
+      </div>
+    </div>
+  </div>
+
+  <!-- Bouton de debug (utile pour les tests) -->
+  <div class="mt-4 text-center">
+    <button mat-stroked-button (click)="debugData()" class="text-xs mr-2">
+      Debug Data
+    </button>
+    <button mat-stroked-button (click)="useStaticData()" class="text-xs">
+      Utiliser données statiques
+    </button>
+  </div>
+</div>
 
     
     <!-- Progression Tunnel and Comparison -->

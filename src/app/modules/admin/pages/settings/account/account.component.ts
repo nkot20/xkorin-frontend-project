@@ -4,6 +4,8 @@ import {
     ChangeDetectorRef,
     Component,
     ElementRef,
+    HostBinding,
+    OnDestroy,
     OnInit,
     ViewChild,
     ViewEncapsulation,
@@ -23,7 +25,8 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatNativeDateModule } from '@angular/material/core';
-import { AsyncPipe, NgForOf, NgIf } from '@angular/common';
+import { AsyncPipe, NgClass, NgForOf, NgIf } from '@angular/common';
+import { UserComponent } from 'app/layout/common/user/user.component';
 import { UserService } from '../../../../../core/user/user.service';
 import { async, catchError, EMPTY, Observable, Subject, take, takeUntil } from 'rxjs';
 import { User } from '../../../../../core/user/user.types';
@@ -36,6 +39,8 @@ import { AuthService } from 'app/core/auth/auth.service';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
+import { MatDrawer, MatSidenavModule } from '@angular/material/sidenav';
+import { FuseMediaWatcherService } from '@fuse/services/media-watcher';
 import { debounceTime, distinctUntilChanged, switchMap } from 'rxjs/operators';
 import { HttpClient } from '@angular/common/http';
 
@@ -60,11 +65,14 @@ import { HttpClient } from '@angular/common/http';
         MatNativeDateModule,
         NgForOf,
         NgIf,
+        NgClass,
         AsyncPipe,
         NgxFileDropModule,
         MatSnackBarModule,
         MatTooltipModule,
         MatAutocompleteModule,
+        MatSidenavModule,
+        UserComponent,
     ],
 })
 export class SettingsAccountComponent implements OnInit {
@@ -96,6 +104,15 @@ export class SettingsAccountComponent implements OnInit {
     compagnyInfos: any;
     isLoading = false;
     isSaving = false;
+    
+    // User type detection
+    isInstitutionUser = false;
+    userType: 'usager' | 'institution' = 'usager';
+    
+    @HostBinding('class.institution-user')
+    get hostClassInstitution(): boolean {
+        return this.isInstitutionUser;
+    }
 
     // Geolocation properties
     isGeolocationSupported = false;
@@ -123,7 +140,8 @@ export class SettingsAccountComponent implements OnInit {
         private readonly _userService: UserService,
         private readonly _changeDetectorRef: ChangeDetectorRef,
         private readonly toastr: ToastrService,
-        private readonly _httpClient: HttpClient
+        private readonly _httpClient: HttpClient,
+        private readonly _fuseMediaWatcherService: FuseMediaWatcherService
     ) {
 
     }
@@ -137,6 +155,9 @@ export class SettingsAccountComponent implements OnInit {
      */
     ngOnInit(): void {
         this.isLoading = true;
+
+        // Detect user type based on localStorage
+        this.detectUserType();
 
         // Check geolocation support
         this.initializeGeolocation();
@@ -162,6 +183,25 @@ export class SettingsAccountComponent implements OnInit {
                         });
                 }
             });
+    }
+
+    /**
+     * Detect user type based on localStorage data
+     */
+    private detectUserType(): void {
+        const institutionId = localStorage.getItem('institutionId');
+        const usagerId = localStorage.getItem('usagerId');
+        
+        if (institutionId && !usagerId) {
+            this.userType = 'institution';
+            this.isInstitutionUser = true;
+        } else {
+            this.userType = 'usager';
+            this.isInstitutionUser = false;
+        }
+        
+        console.log('User type detected:', this.userType);
+        this._changeDetectorRef.markForCheck();
     }
 
     private initializeForm(userData: any): void {

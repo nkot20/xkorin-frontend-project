@@ -1,6 +1,37 @@
-<div class="account-container">
-    <!-- Form -->
-    <form [formGroup]="accountForm" (ngSubmit)="onSubmit()">
+<div class="flex flex-col w-full min-w-0 sm:absolute sm:inset-0 sm:overflow-hidden" [ngClass]="{'institution-user': isInstitutionUser}">
+    <mat-drawer-container class="flex-auto sm:h-full">
+        
+
+        <!-- Drawer content -->
+        <mat-drawer-content class="flex flex-col">
+            <!-- Main -->
+            <div class="flex-auto px-6 pt-9 pb-12 md:p-8 md:pb-12 lg:p-12">
+                <!-- Panel header -->
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <!-- Drawer toggle -->
+                        <button
+                            class="lg:hidden -ml-2"
+                            mat-icon-button>
+                            <mat-icon [svgIcon]="'heroicons_outline:bars-3'"></mat-icon>
+                        </button>
+
+                        <!-- Panel title -->
+                        <div class="ml-2 lg:ml-0 text-3xl font-bold tracking-tight leading-none">
+                            Account Settings
+                        </div>
+                    </div>
+
+                    <!-- User Component Integration -->
+                    <div class="flex items-center">
+                        <user [showAvatar]="true"></user>
+                    </div>
+                </div>
+
+                <!-- Account Content -->
+                <div class="account-container mt-8">
+                    <!-- Form -->
+                    <form [formGroup]="accountForm" (ngSubmit)="onSubmit()">
 
         <!-- User Information -->
         <div class="form-section">
@@ -463,4 +494,8 @@
             </button>
         </div>
     </form>
+                </div>
+            </div>
+        </mat-drawer-content>
+    </mat-drawer-container>
 </div>
