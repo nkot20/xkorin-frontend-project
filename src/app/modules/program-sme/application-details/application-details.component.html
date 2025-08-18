@@ -852,111 +852,7 @@
                 <!-- Tab 4: Program Criteria  -->
                 <mat-tab label="Program Criteria">
                     <div class="p-4 w-full">
-                        <!-- Eligibility Criteria -->
-                        <div class="mb-8 w-full">
-                            <h2
-                                class="flex items-center gap-2 text-lg font-semibold text-xkorin-blue mb-4 w-full"
-                            >
-                                <mat-icon class="text-xkorin-blue"
-                                    >fact_check</mat-icon
-                                >
-                                Eligibility Criteria (Application phase)
-                            </h2>
-                            <div class="w-full">
-                                <ul class="space-y-2 w-full">
-                                    <li
-                                        *ngFor="
-                                            let criterion of candidatureDetail
-                                                .programDetail
-                                                .eligibilityCriteria
-                                        "
-                                        class="flex items-start gap-2 w-full"
-                                    >
-                                        <mat-icon
-                                            *ngIf="criterion.checked"
-                                            class="text-green-500 text-base shrink-0"
-                                            >check_circle</mat-icon
-                                        >
-                                        <mat-icon
-                                            *ngIf="!criterion.checked"
-                                            class="text-gray-400 text-base shrink-0"
-                                            >radio_button_unchecked</mat-icon
-                                        >
-                                        <span
-                                            class="text-gray-600 flex-1 w-full"
-                                        >
-                                            {{ criterion.name }}:{{
-                                                criterion.description
-                                            }}
-                                        </span>
-                                    </li>
-                                </ul>
-                                <div
-                                    *ngIf="
-                                        !candidatureDetail.programDetail
-                                            ?.eligibilityCriteria ||
-                                        candidatureDetail.programDetail
-                                            .eligibilityCriteria.length === 0
-                                    "
-                                    class="text-gray-600"
-                                >
-                                    No eligibility criteria available
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Evaluation Criteria -->
-                        <div class="mb-8 w-full">
-                            <h2
-                                class="flex items-center gap-2 text-lg font-semibold text-xkorin-blue mb-4 w-full"
-                            >
-                                <mat-icon class="text-xkorin-blue"
-                                    >stars</mat-icon
-                                >
-                                Evaluation Criteria (Selection phase)
-                            </h2>
-                            <div class="w-full">
-                                <ul
-                                    *ngIf="
-                                        candidatureDetail.programDetail
-                                            ?.assessmentCriteria &&
-                                        candidatureDetail.programDetail
-                                            .assessmentCriteria.length > 0
-                                    "
-                                    class="space-y-2 w-full"
-                                >
-                                    <li
-                                        *ngFor="
-                                            let criterion of candidatureDetail
-                                                .programDetail
-                                                .assessmentCriteria
-                                        "
-                                        class="flex items-start gap-2 w-full"
-                                    >
-                                        <mat-icon
-                                            class="text-xkorin-blue text-base shrink-0"
-                                            >check</mat-icon
-                                        >
-                                        <span
-                                            class="text-gray-600 flex-1 w-full"
-                                        >
-                                            {{ criterion.description }}
-                                        </span>
-                                    </li>
-                                </ul>
-                                <div
-                                    *ngIf="
-                                        !candidatureDetail.programDetail
-                                            ?.assessmentCriteria ||
-                                        candidatureDetail.programDetail
-                                            .assessmentCriteria.length === 0
-                                    "
-                                    class="text-gray-600"
-                                >
-                                    No evaluation criteria available
-                                </div>
-                            </div>
-                        </div>
+                        <app-criteria-tab [data]="criteriaData"></app-criteria-tab>
                     </div>
                 </mat-tab>
             </mat-tab-group>
@@ -1077,7 +973,7 @@
                                 >
                                     <p class="text-sm text-gray-500 mb-0">
                                         Project Manager:
-                                    </p>
+                                    </p> 
                                     <p class="font-medium mb-0">
                                         {{
                                             candidatureDetail.programDetail

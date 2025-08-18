@@ -12,6 +12,10 @@ import { Subscription } from 'rxjs';
 import { ProgramSmeService } from 'app/core/program-sme/program-sme.service';
 import { CandidatureDetail } from 'app/core/program-application/program-application.types';
 import { TabService } from 'app/core/tab/tab.service';
+import {
+    CriteriaTabData,
+    CriteriaTabComponent,
+} from 'app/modules/shared/criteria-tab';
 
 @Component({
     selector: 'app-application-details',
@@ -26,6 +30,7 @@ import { TabService } from 'app/core/tab/tab.service';
         MatCardModule,
         MatDividerModule,
         MatChipsModule,
+        CriteriaTabComponent,
     ],
     templateUrl: './application-details.component.html',
     styleUrls: ['./application-details.component.scss'],
@@ -35,6 +40,7 @@ export class ApplicationDetailsComponent implements OnInit, OnDestroy {
     candidatureDetail: CandidatureDetail | null = null;
     loading = true;
     error: string | null = null;
+    criteriaData: CriteriaTabData | null = null;
 
     private subscription: Subscription = new Subscription();
 
@@ -64,8 +70,11 @@ export class ApplicationDetailsComponent implements OnInit, OnDestroy {
                     this.candidatureDetail = state.candidatureDetail;
                     // Initialize current phase as expanded
                     this.initializeExpandedPhases();
+                    // Setup criteria data
+                    this.setupCriteriaData();
                 } else {
                     this.candidatureDetail = null;
+                    this.criteriaData = null;
                 }
 
                 this.loading = state.detailLoading;
@@ -95,6 +104,21 @@ export class ApplicationDetailsComponent implements OnInit, OnDestroy {
     viewApplication(id: string): void {}
 
     viewProjectdetail() {}
+
+    // Setup criteria data for the shared component
+    private setupCriteriaData(): void {
+        if (!this.candidatureDetail) {
+            this.criteriaData = null;
+            return;
+        }
+
+        this.criteriaData = {
+            eligibilityCriteria:
+                this.candidatureDetail.programDetail?.eligibilityCriteria || [],
+            assessmentCriteria:
+                this.candidatureDetail.programDetail?.assessmentCriteria || [],
+        };
+    }
 
     // Helper method to get document status display
     getStatusClass(status: string): string {

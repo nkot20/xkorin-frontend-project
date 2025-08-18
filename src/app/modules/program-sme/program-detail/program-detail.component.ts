@@ -11,11 +11,12 @@ import {
 import { ProgramSmeService } from 'app/core/program-sme/program-sme.service';
 import { ApplicationFormComponent } from '../application-form/application-form.component';
 import { MatDialog } from '@angular/material/dialog';
+import { CriteriaTabData, CriteriaTabComponent } from 'app/modules/shared/criteria-tab';
 
 @Component({
     selector: 'app-program-detail',
     standalone: true,
-    imports: [CommonModule, MatIconModule, MatButtonModule, RouterModule],
+    imports: [CommonModule, MatIconModule, MatButtonModule, RouterModule, CriteriaTabComponent],
     templateUrl: './program-detail.component.html',
     styleUrls: ['./program-detail.component.scss'],
 })
@@ -26,6 +27,7 @@ export class ProgramDetailComponent implements OnInit, OnDestroy {
     activeTab = 0;
     currentProgram: Program | null = null;
     expandedPhases: Set<number> = new Set([0]); // First phase expanded by default
+    criteriaData: CriteriaTabData | null = null;
 
     // Variables for display in the template
     program: any = {};
@@ -49,6 +51,7 @@ export class ProgramDetailComponent implements OnInit, OnDestroy {
                 // Prepare data for display
                 if (this.programDetails) {
                     this.setupProgramData();
+                    this.setupCriteriaData();
                     // Reset expanded phases when program changes
                     this.expandedPhases = new Set([0]);
                 }
@@ -93,6 +96,19 @@ export class ProgramDetailComponent implements OnInit, OnDestroy {
                     'Not specified',
                 projectManager: 'Not specified',
             },
+        };
+    }
+
+    // Setup criteria data for the shared component
+    private setupCriteriaData(): void {
+        if (!this.programDetails) {
+            this.criteriaData = null;
+            return;
+        }
+
+        this.criteriaData = {
+            eligibilityCriteria: this.programDetails.eligibilityCriteria || [],
+            assessmentCriteria: this.programDetails.assessmentCriteria || []
         };
     }
 
