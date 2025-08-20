@@ -5,6 +5,6 @@ export default [
     {
         path: ':id',
         component: ProgramDetailComponent,
-        data: { breadcrumb: 'DYNAMIC_PROGRAM_NAME' },
+        data: { breadcrumb: 'DYNAMIC_APPLICATION_NAME' },
     },
 ] as Routes;

@@ -1,6 +1,6 @@
-// snackbar style
+// Styles globaux pour les snackbars avec gestion d'erreurs centralisée
 ::ng-deep .success-snackbar {
-    background-color: #4caf50 !important;
+    background-color: #10b981 !important;
     color: white !important;
 }
 
@@ -9,7 +9,7 @@
 }
 
 ::ng-deep .error-snackbar {
-    background-color: #f44336 !important;
+    background-color: #ef4444 !important;
     color: white !important;
 }
 

@@ -17,6 +17,7 @@ import {
     CandidatureDetail,
     CandidatureResponse,
 } from '../program-application/program-application.types';
+import { ErrorHandlingService } from '../error/error-handling.service';
 
 @Injectable({
     providedIn: 'root',
@@ -78,7 +79,10 @@ export class ProgramSmeService {
     // public Observable for components
     public candidatureState$ = this.candidatureState.asObservable();
 
-    constructor(private http: HttpClient) {}
+    constructor(
+        private http: HttpClient,
+        private errorHandlingService: ErrorHandlingService
+    ) {}
 
     /**
      * Fetch opened programs
@@ -98,8 +102,10 @@ export class ProgramSmeService {
                     });
                 }),
                 catchError((error) => {
+                    const errorInfo =
+                        this.errorHandlingService.processError(error);
                     this.updateState({
-                        error: error || 'Failed to load programs',
+                        error: errorInfo.message,
                         listLoading: false,
                     });
                     return of([]);
@@ -131,7 +137,8 @@ export class ProgramSmeService {
                 }),
                 catchError((error) => {
                     this.updateState({
-                        error: error || 'Failed to load program details',
+                        error: this.errorHandlingService.processError(error)
+                            .message,
                         detailsLoading: false,
                     });
                     return of(null);
@@ -162,8 +169,10 @@ export class ProgramSmeService {
                     });
                 }),
                 catchError((error) => {
+                    const errorInfo =
+                        this.errorHandlingService.processError(error);
                     this.updateState({
-                        error: error || 'Failed to load criteria',
+                        error: errorInfo.message,
                         criteriaLoading: false,
                     });
                     return of(null);
@@ -207,20 +216,18 @@ export class ProgramSmeService {
                     });
                 }),
                 catchError((error) => {
-                    // Update status on error
-                    const errorMessage =
-                        error?.error?.message ||
-                        error?.message ||
-                        'Failed to submit application';
+                    // Process error using centralized error handling service
+                    const errorInfo =
+                        this.errorHandlingService.processError(error);
                     this.updateState({
                         applicationSubmitting: false,
                         applicationSuccess: false,
-                        applicationError: errorMessage,
+                        applicationError: errorInfo.message,
                         applicationResponse: null,
                     });
                     return of({
                         success: false,
-                        error: errorMessage,
+                        error: errorInfo.message,
                     });
                 }),
                 finalize(() => {
@@ -254,11 +261,23 @@ export class ProgramSmeService {
                     });
                 }),
                 catchError((error) => {
-                    this.updateCandidatureState({
-                        error: error?.message || 'Failed to load candidatures',
-                        loading: false,
-                        candidatures: [],
-                    });
+                    // Handle 404 as a normal case (no candidatures)
+                    if (error.status === 404) {
+                        this.updateCandidatureState({
+                            candidatures: [], // Empty array for 404
+                            loading: false,
+                            error: null, // No error for 404
+                        });
+                    } else {
+                        // Use centralized error handling service for other errors
+                        const processedError =
+                            this.errorHandlingService.processError(error);
+                        this.updateCandidatureState({
+                            error: processedError.message,
+                            loading: false,
+                            candidatures: [],
+                        });
+                    }
                     return of(null);
                 }),
                 finalize(() => {
@@ -317,6 +336,18 @@ export class ProgramSmeService {
         this.candidatureState.next({
             ...this.candidatureState.value,
             ...newState,
+        });
+    }
+
+    /**
+     * Reset application state to initial values
+     */
+    resetApplicationState(): void {
+        this.updateState({
+            applicationSubmitting: false,
+            applicationSuccess: false,
+            applicationError: null,
+            applicationResponse: null,
         });
     }
 

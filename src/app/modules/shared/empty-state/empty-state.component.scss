@@ -1,0 +1,21 @@
+// Empty State Component Styles
+
+.empty-state-container {
+    // Additional custom styles can be added here if needed
+    // Most styling is handled through Tailwind classes
+}
+
+// Optional: Add responsive behavior for illustration size
+@media (max-width: 768px) {
+    .empty-state-container img {
+        max-width: 200px;
+    }
+}
+
+// Optional: Ensure button hover states work well
+button {
+    &:focus {
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.5);
+    }
+}

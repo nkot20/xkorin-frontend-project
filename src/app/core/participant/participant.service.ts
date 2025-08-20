@@ -121,6 +121,15 @@ export class ParticipantService {
       `${environment.api}${this.pathParticipant}/participants/by-phase/${institutionId}`
     );
   }
+  
+  /**
+   * Get participants by phase
+   */
+  getParticipantsByPhaseForProgram(programId: string): Observable<ParticipantsByPhaseResponse> {
+    return this._httpClient.get<ParticipantsByPhaseResponse>(
+      `${environment.api}${this.pathParticipant}/participants/by-phase/program/${programId}`
+    );
+  }
 
   /**
    * Get participant evolution status

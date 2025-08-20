@@ -21,7 +21,7 @@ import {ProjectService} from "../project/project.service";
 import {UserService} from "../../../../core/user/user.service";
 import {ExamService} from "../../../../core/exam/exam.service";
 import {ParticipantService} from "../../../../core/participant/participant.service";
-import { ParticipantEvolutionByProgramResponse } from "../../../../core/participant/participant.types";
+import { ParticipantEvolutionByProgramResponse, PhaseStatistics, StepStatistics, ParticipantsByPhaseResponse } from "../../../../core/participant/participant.types";
 import {ImprintService} from "../../../../core/imprint/imprint.service";
 import {MatCardModule} from "@angular/material/card";
 import {TranslocoModule} from "@ngneat/transloco";
@@ -51,9 +51,18 @@ interface ProgramWithLocation extends Program {
     encapsulation  : ViewEncapsulation.None,
     changeDetection: ChangeDetectionStrategy.OnPush,
     standalone     : true,
-    imports: [MatButtonModule, MatIconModule, MatMenuModule, MatButtonToggleModule, NgApexchartsModule, MatTooltipModule, NgFor, DecimalPipe, AsyncPipe, MatCardModule, NgIf, TranslocoModule, MatSelectModule],
+    imports: [MatButtonModule, MatIconModule, MatMenuModule, MatButtonToggleModule, NgApexchartsModule, MatTooltipModule, NgFor, DecimalPipe, MatCardModule, NgIf, TranslocoModule, MatSelectModule],
 })
 export class AnalyticsComponent implements OnInit, OnDestroy {
+    diagramPhases: { label: string, admitted: number, total: number }[] = [];
+    svgWidth = 700;
+    svgHeight = 200;
+    centerX = this.svgWidth / 2;
+    scale = 1;
+    barHeight = 14;
+    groupHeight = 40;
+    paddingTop = 20;
+
     data: any;
     infosDetails: any;
     private _unsubscribeAll: Subject<any> = new Subject<any>();
@@ -78,6 +87,11 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
     // Progression Tunnel program selection
     selectedProgramForProgressionTunnel: Program | null = null;
     selectedProgramIdForProgressionTunnel: string = '';
+    selectedPhaseForProgressionTunnel: PhaseStatistics | null = null;
+    selectedStepForProgressionTunnel: StepStatistics | null = null;
+    availablePhasesForProgressionTunnel: PhaseStatistics[] = [];
+    availableStepsForProgressionTunnel: StepStatistics[] = [];
+    rawParticipantsByPhaseData: ParticipantsByPhaseResponse | null = null;
     
     // Comparison program selection
     selectedProgramForComparison: Program | null = null;
@@ -114,7 +128,7 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
     totalCandidates: number = 450;
     selectedCandidates: number = 175;
     totalPrograms: number = 24;
-    activePrograms: number = 4;
+    activePrograms: number = 0; // Will be calculated dynamically
     selectionRate: number = 39;
     growthRate: number = 12.5;
     currentParticipants: number = 91;
@@ -165,6 +179,10 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
     // Allocated to Audited Ratio
     allocatedToAuditedRatio: number = 0;
     allocatedToAuditedRatioPercentage: string = '0%';
+    
+    // Resources Bar Chart
+    resourcesBarChartSeries: any[] = [];
+    resourcesBarChartOptions: ApexOptions = {};
     
     // Program resource ratios data
     programResourceRatios: any = null;
@@ -268,6 +286,7 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
         this.renderChartAssessmentEvolution(this.exams);
         this.renderChartAssessmentEvolutionXkorin(this.examsXkorin);
         this.renderResourcesRatioChart();
+        this.initResourcesBarChart();
         this.renderComparisonChart();
         
         
@@ -323,6 +342,9 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
                     this.programs = programs || [];
                     this.isLoadingPrograms = false;
                     
+                    // Calculate active programs count
+                    this.calculateActivePrograms();
+                    
                     // Select first program by default for all sections
                     if (this.programs.length > 0) {
                         this.selectedProgramForResourcesRatio = this.programs[0];
@@ -334,8 +356,7 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
                         this.selectedProgramForJourney = this.programs[0];
                         this.selectedProgramIdForJourney = this.programs[0]._id;
                         
-                        this.selectedProgramForProgressionTunnel = this.programs[0];
-                        this.selectedProgramIdForProgressionTunnel = this.programs[0]._id;
+                                  this.onProgramSelectionForProgressionTunnel(this.programs[0]);
                         
                         this.selectedProgramForComparison = this.programs[0];
                         this.selectedProgramIdForComparison = this.programs[0]._id;
@@ -351,6 +372,22 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
                     this.cdr.detectChanges();
                 }
             });
+    }
+
+    /**
+     * Calculate the number of active programs based on their status
+     * Active programs are those with status "Open" or "In progress"
+     */
+    calculateActivePrograms(): void {
+        if (!this.programs || this.programs.length === 0) {
+            this.activePrograms = 0;
+            return;
+        }
+
+        this.activePrograms = this.programs.filter(program => {
+            const status = program.status?.toLowerCase();
+            return status === 'open' || status === 'in progress';
+        }).length;
     }
 
     /**
@@ -378,8 +415,99 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
     onProgramSelectionForProgressionTunnel(program: Program): void {
         this.selectedProgramForProgressionTunnel = program;
         this.selectedProgramIdForProgressionTunnel = program._id;
-        // You can add logic here to refresh data specific to this section
+    
+    // Reset phase and step selections when program changes
+    this.selectedPhaseForProgressionTunnel = null;
+    this.selectedStepForProgressionTunnel = null;
+    this.availableStepsForProgressionTunnel = [];
+    
+    // Load participants data for the selected program
+    this.loadParticipantsByPhaseForProgram(program._id);
+  }
+
+  /**
+   * Handle phase selection for Progression Tunnel section
+   */
+  onPhaseSelectionForProgressionTunnel(phase: PhaseStatistics | null): void {
+    this.selectedPhaseForProgressionTunnel = phase;
+    this.selectedStepForProgressionTunnel = null;
+    
+    if (phase) {
+      this.availableStepsForProgressionTunnel = phase.steps || [];
+    } else {
+      this.availableStepsForProgressionTunnel = [];
     }
+    
+    // Update the displayed data based on the selected phase
+    this.updateProgressionTunnelDisplay();
+  }
+
+  /**
+   * Handle step selection for Progression Tunnel section
+   */
+  onStepSelectionForProgressionTunnel(step: StepStatistics | null): void {
+    this.selectedStepForProgressionTunnel = step;
+    
+    // Update the displayed data based on the selected step
+    this.updateProgressionTunnelDisplay();
+  }
+
+  /**
+   * Load participants by phase for the selected program
+   */
+  private loadParticipantsByPhaseForProgram(programId: string): void {
+    this._participantService.getParticipantsByPhaseForProgram(programId)
+      .subscribe({
+        next: (response: ParticipantsByPhaseResponse) => {
+          this.rawParticipantsByPhaseData = response;
+          this.availablePhasesForProgressionTunnel = response.data || [];
+          this.updateProgressionTunnelDisplay();
+        },
+        error: (error) => {
+          this.rawParticipantsByPhaseData = null;
+          this.availablePhasesForProgressionTunnel = [];
+          this.updateProgressionTunnelDisplay();
+        }
+      });
+  }
+
+  /**
+   * Update the progression tunnel display based on current filters
+   */
+  private updateProgressionTunnelDisplay(): void {
+    if (!this.rawParticipantsByPhaseData) {
+      this.progressionTunnel = { statusCounts: [], data: [], maxCount: 0 };
+      return;
+    }
+
+    let filteredData: any = { data: [] };
+
+    if (this.selectedStepForProgressionTunnel) {
+      // Show data for the selected step - create a structure with one phase containing the selected step
+      const phaseWithSelectedStep = this.availablePhasesForProgressionTunnel.find(
+        phase => phase.steps && phase.steps.some(step => step.stepId === this.selectedStepForProgressionTunnel?.stepId)
+      );
+      
+      if (phaseWithSelectedStep) {
+        filteredData.data = [{
+          ...phaseWithSelectedStep,
+          steps: [this.selectedStepForProgressionTunnel]
+        }];
+      }
+    } else if (this.selectedPhaseForProgressionTunnel) {
+      // Show data for the selected phase
+      filteredData.data = [this.selectedPhaseForProgressionTunnel];
+    } else {
+      // Show data for all phases
+      filteredData = this.rawParticipantsByPhaseData;
+    }
+
+    this.calculateProgressionTunnelData(filteredData);
+  }
+
+
+
+
 
     /**
      * Handle program selection for Comparison section
@@ -489,6 +617,8 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
     filterProgramsByLocation(): void {
         if (!this.selectedLocation || !this.isLocationFilterActive) {
             this.filteredProgramsByLocation = [...this.programs];
+            // Recalculate active programs when filter is cleared
+            this.calculateActivePrograms();
             return;
         }
 
@@ -517,6 +647,23 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
             return programWithLocation.location.name === this.selectedLocation?.name;
         });
 
+        // Recalculate active programs based on filtered programs
+        this.calculateActiveProgramsFromFiltered();
+    }
+
+    /**
+     * Calculate active programs from filtered programs (when location filter is active)
+     */
+    calculateActiveProgramsFromFiltered(): void {
+        if (!this.filteredProgramsByLocation || this.filteredProgramsByLocation.length === 0) {
+            this.activePrograms = 0;
+            return;
+        }
+
+        this.activePrograms = this.filteredProgramsByLocation.filter(program => {
+            const status = program.status?.toLowerCase();
+            return status === 'open' || status === 'in progress';
+        }).length;
     }
 
     /**
@@ -552,6 +699,8 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
         this.selectedLocation = null;
         this.isLocationFilterActive = false;
         this.filteredProgramsByLocation = [...this.programs];
+        // Recalculate active programs when filter is cleared
+        this.calculateActivePrograms();
     }
 
     /**
@@ -965,6 +1114,22 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
         };
     }
 
+    prepareDiagramPhases(): void {
+        const p = this.phaseStats;
+        this.diagramPhases = [
+            { label: 'Phase 1', admitted: p.phase1.admitted, total: p.phase1.total },
+            { label: 'Phase 2', admitted: p.phase2.admitted, total: p.phase2.total },
+            { label: 'Phase 3', admitted: p.phase3.admitted, total: p.phase3.total },
+            { label: 'Phase 4', admitted: p.phase4.admitted, total: p.phase4.total }
+        ];
+
+        const maxVal = Math.max(...this.diagramPhases.map(d => Math.max(d.admitted, d.total)));
+        const halfWidth = (this.svgWidth / 2) - 100;
+        this.scale = maxVal > 0 ? halfWidth / maxVal : 1;
+        this.svgHeight = this.diagramPhases.length * this.groupHeight + this.paddingTop;
+    }
+
+
     /**
      * Calculate progression tunnel data from API response
      */
@@ -1161,6 +1326,126 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
         } else {
             this.resourceCoverage = 0;
         }
+        
+        // Update bar chart
+        this.updateResourcesBarChart();
+    }
+
+    /**
+     * Initialize resources bar chart
+     */
+    initResourcesBarChart(): void {
+        this.resourcesBarChartOptions = {
+            chart: {
+                type: 'bar',
+                height: 320,
+                toolbar: {
+                    show: false
+                },
+                animations: {
+                    enabled: true,
+                    easing: 'easeinout',
+                    speed: 800
+                }
+            },
+            plotOptions: {
+                bar: {
+                    horizontal: false,
+                    columnWidth: '55%',
+                    borderRadius: 4,
+                    dataLabels: {
+                        position: 'top'
+                    }
+                }
+            },
+            dataLabels: {
+                enabled: true,
+                offsetY: -20,
+                style: {
+                    fontSize: '12px',
+                    colors: ['#304758']
+                },
+                formatter: function (val: any) {
+                    return val.toLocaleString();
+                }
+            },
+            stroke: {
+                show: true,
+                width: 2,
+                colors: ['transparent']
+            },
+            xaxis: {
+                categories: ['Allocated Resources', 'Audited Resources', 'Estimated Needs'],
+                axisBorder: {
+                    show: false
+                },
+                axisTicks: {
+                    show: false
+                },
+                labels: {
+                    style: {
+                        colors: '#64748B',
+                        fontSize: '12px'
+                    }
+                }
+            },
+            yaxis: {
+                title: {
+                    text: 'Amount',
+                    style: {
+                        color: '#64748B',
+                        fontSize: '12px'
+                    }
+                },
+                labels: {
+                    style: {
+                        colors: '#64748B',
+                        fontSize: '11px'
+                    },
+                    formatter: function (val: any) {
+                        return val.toLocaleString();
+                    }
+                }
+            },
+            fill: {
+                opacity: 1
+            },
+            tooltip: {
+                y: {
+                    formatter: function (val: any, opts: any) {
+                        const category = opts.w.globals.categoryLabels[opts.dataPointIndex];
+                        return category + ': ' + val.toLocaleString();
+                    }
+                }
+            },
+            grid: {
+                show: true,
+                borderColor: '#E2E8F0',
+                strokeDashArray: 3,
+                xaxis: {
+                    lines: {
+                        show: false
+                    }
+                }
+            },
+            colors: ['#4F46E5', '#10B981', '#F59E0B']
+        };
+        
+        this.updateResourcesBarChart();
+    }
+
+    /**
+     * Update resources bar chart data
+     */
+    updateResourcesBarChart(): void {
+        this.resourcesBarChartSeries = [{
+            name: 'Resources',
+            data: [
+                this.allocatedResources,
+                this.auditedResources,
+                this.estimatedNeeds
+            ]
+        }];
     }
 
     initStaticData(): void { }
@@ -1673,4 +1958,6 @@ export class AnalyticsComponent implements OnInit, OnDestroy {
     trackByFn(index: number, item: any): any {
         return item.id || index;
     }
+
+
 }

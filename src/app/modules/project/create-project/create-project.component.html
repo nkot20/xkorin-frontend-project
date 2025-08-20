@@ -38,6 +38,7 @@
                     </button>
                 </div>
             </div>
+
             <!-- form content -->
             <div
                 *ngIf="
@@ -55,599 +56,45 @@
                     </p>
                 </div>
 
-                <form [formGroup]="projectForm" (ngSubmit)="onSubmit()">
-                    <!-- Basic Information -->
-                    <div class="form-group mb-6">
-                        <label for="title" class="block mb-2 font-bold"
-                            >Project Title *</label
-                        >
-                        <input
-                            type="text"
-                            id="title"
-                            formControlName="title"
-                            class="w-full p-2 border border-gray-300 rounded"
-                            required
-                        />
-                        <mat-error
-                            *ngIf="
-                                projectForm
-                                    .get('title')
-                                    ?.hasError('required') &&
-                                projectForm.get('title')?.touched
-                            "
-                            class="text-red-500 text-sm mt-1"
-                        >
-                            Title is required
-                        </mat-error>
-                    </div>
+                <!-- Use the reusable project form component -->
+                <app-project-form
+                    (formValidityChange)="onFormValidityChange($event)"
+                    [showCurrencySelector]="true"
+                    [compact]="false"
+                ></app-project-form>
 
-                    <div class="form-group mb-6">
-                        <label for="activitySector" class="block mb-2 font-bold"
-                            >Activity Sector *</label
-                        >
-                        <!-- Show loader if sectors are loading -->
-                        <div
-                            *ngIf="sectorsLoading"
-                            class="mb-2 text-blue-600 flex items-center"
-                        >
-                            <mat-spinner
-                                diameter="24"
-                                class="mr-2"
-                            ></mat-spinner>
-                            Loading activity sectors...
-                        </div>
-                        <!-- Show error if sectors failed to load -->
-                        <div *ngIf="sectorsError" class="mb-2 text-red-600">
-                            {{ sectorsError }}
-                        </div>
-                        <!-- Responsive Material select for activity sectors -->
-                        <mat-form-field appearance="outline" class="w-full">
-                            <mat-select
-                                id="activitySector"
-                                formControlName="activitySector"
-                                placeholder="Select a sector"
-                                required
-                            >
-                                <!-- Dynamically list activity sectors -->
-                                <mat-option
-                                    *ngFor="let sector of sectors"
-                                    [value]="sector._id"
-                                >
-                                    {{ getSectorTitle(sector) }}
-                                </mat-option>
-                            </mat-select>
-                            <mat-error
-                                *ngIf="
-                                    projectForm
-                                        .get('activitySector')
-                                        ?.hasError('required') &&
-                                    projectForm.get('activitySector')?.touched
-                                "
-                            >
-                                Activity sector is required
-                            </mat-error>
-                        </mat-form-field>
-                    </div>
-
-                    <div class="form-group mb-6">
-                        <label for="description" class="block mb-2 font-bold"
-                            >Project Description *</label
-                        >
-                        <textarea
-                            id="description"
-                            formControlName="description"
-                            rows="4"
-                            class="w-full p-2 border border-gray-300 rounded resize-vertical"
-                            placeholder="Describe your project in detail..."
-                            required
-                        ></textarea>
-                        <mat-error
-                            *ngIf="
-                                projectForm
-                                    .get('description')
-                                    ?.hasError('required') &&
-                                projectForm.get('description')?.touched
-                            "
-                            class="text-red-500 text-sm mt-1"
-                        >
-                            Description is required
-                        </mat-error>
-                    </div>
-
-                    <!-- Location -->
-                    <div class="form-group mb-6" formGroupName="location">
-                        <h3 class="text-lg font-medium mb-3">Location</h3>
-
-                        <!-- Cities (multiple) -->
-                        <div class="multi-input-container mb-4">
-                            <label class="block mb-2 font-medium text-gray-700"
-                                >Cities</label
-                            >
-                            <div formArrayName="cities">
-                                <div
-                                    *ngFor="
-                                        let city of cities.controls;
-                                        let i = index
-                                    "
-                                    class="flex items-center mb-2"
-                                >
-                                    <input
-                                        type="text"
-                                        [formControlName]="i"
-                                        placeholder=""
-                                        class="flex-grow p-2 border border-gray-300 rounded mr-2"
-                                    />
-                                    <button
-                                        type="button"
-                                        (click)="removeLocation(cities, i)"
-                                        *ngIf="cities.length > 1"
-                                        class="bg-red-500 text-white px-2 py-1 rounded"
-                                    >
-                                        −
-                                    </button>
-                                </div>
-                                <button
-                                    type="button"
-                                    (click)="addLocation(cities)"
-                                    class="bg-xkorin-blue text-white px-2 py-1 rounded mt-1"
-                                >
-                                    + Add City
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Departments (multiple) -->
-                        <div class="multi-input-container mb-4">
-                            <label class="block mb-2 font-medium text-gray-700"
-                                >Departments</label
-                            >
-                            <div formArrayName="departments">
-                                <div
-                                    *ngFor="
-                                        let department of departments.controls;
-                                        let i = index
-                                    "
-                                    class="flex items-center mb-2"
-                                >
-                                    <input
-                                        type="text"
-                                        [formControlName]="i"
-                                        placeholder=""
-                                        class="flex-grow p-2 border border-gray-300 rounded mr-2"
-                                    />
-                                    <button
-                                        type="button"
-                                        (click)="removeLocation(departments, i)"
-                                        *ngIf="departments.length > 1"
-                                        class="bg-red-500 text-white px-2 py-1 rounded"
-                                    >
-                                        −
-                                    </button>
-                                </div>
-                                <button
-                                    type="button"
-                                    (click)="addLocation(departments)"
-                                    class="bg-xkorin-blue text-white px-2 py-1 rounded mt-1"
-                                >
-                                    + Add Department
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Regions (multiple) -->
-                        <div class="multi-input-container mb-4">
-                            <label class="block mb-2 font-medium text-gray-700"
-                                >Regions</label
-                            >
-                            <div formArrayName="regions">
-                                <div
-                                    *ngFor="
-                                        let region of regions.controls;
-                                        let i = index
-                                    "
-                                    class="flex items-center mb-2"
-                                >
-                                    <input
-                                        type="text"
-                                        [formControlName]="i"
-                                        placeholder=""
-                                        class="flex-grow p-2 border border-gray-300 rounded mr-2"
-                                    />
-                                    <button
-                                        type="button"
-                                        (click)="removeLocation(regions, i)"
-                                        *ngIf="regions.length > 1"
-                                        class="bg-red-500 text-white px-2 py-1 rounded"
-                                    >
-                                        −
-                                    </button>
-                                </div>
-                                <button
-                                    type="button"
-                                    (click)="addLocation(regions)"
-                                    class="bg-xkorin-blue text-white px-2 py-1 rounded mt-1"
-                                >
-                                    + Add Region
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Countries (multiple) -->
-                        <div class="multi-input-container mb-4">
-                            <label class="block mb-2 font-medium text-gray-700"
-                                >Countries</label
-                            >
-                            <div formArrayName="countries">
-                                <div
-                                    *ngFor="
-                                        let country of countries.controls;
-                                        let i = index
-                                    "
-                                    class="flex items-center mb-2"
-                                >
-                                    <input
-                                        type="text"
-                                        [formControlName]="i"
-                                        placeholder=""
-                                        class="flex-grow p-2 border border-gray-300 rounded mr-2"
-                                    />
-                                    <button
-                                        type="button"
-                                        (click)="removeLocation(countries, i)"
-                                        *ngIf="countries.length > 1"
-                                        class="bg-red-500 text-white px-2 py-1 rounded"
-                                    >
-                                        −
-                                    </button>
-                                </div>
-                                <button
-                                    type="button"
-                                    (click)="addLocation(countries)"
-                                    class="bg-xkorin-blue text-white px-2 py-1 rounded mt-1"
-                                >
-                                    + Add Country
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Installation Sites (multiple) -->
-                        <div class="multi-input-container mb-4">
-                            <label class="block mb-2 font-medium text-gray-700"
-                                >Installation Sites</label
-                            >
-                            <div formArrayName="installationSites">
-                                <div
-                                    *ngFor="
-                                        let site of installationSites.controls;
-                                        let i = index
-                                    "
-                                    class="flex items-center mb-2"
-                                >
-                                    <input
-                                        type="text"
-                                        [formControlName]="i"
-                                        placeholder=""
-                                        class="flex-grow p-2 border border-gray-300 rounded mr-2"
-                                    />
-                                    <button
-                                        type="button"
-                                        (click)="
-                                            removeLocation(installationSites, i)
-                                        "
-                                        *ngIf="installationSites.length > 1"
-                                        class="bg-red-500 text-white px-2 py-1 rounded"
-                                    >
-                                        −
-                                    </button>
-                                </div>
-                                <button
-                                    type="button"
-                                    (click)="addLocation(installationSites)"
-                                    class="bg-xkorin-blue text-white px-2 py-1 rounded mt-1"
-                                >
-                                    + Add Installation Site
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Market Availability -->
-                    <div
-                        class="form-group mb-6"
-                        formGroupName="marketAvailability"
+                <!-- Buttons -->
+                <div class="buttons flex justify-between mt-8">
+                    <button
+                        type="button"
+                        (click)="onCancel()"
+                        class="btn btn-cancel bg-gray-200 text-gray-800 px-6 py-2 rounded hover:bg-gray-300 transition-colors"
                     >
-                        <label class="block mb-3 text-lg font-medium"
-                            >Market Availability</label
-                        >
-                        <div
-                            class="market-availability border border-gray-200 rounded p-4 bg-gray-50"
-                        >
-                            <div class="market-title font-medium mb-3">
-                                Select the markets where your project will be
-                                available:
-                            </div>
-
-                            <div
-                                class="market-option mb-2 p-3 rounded border border-gray-100 hover:bg-gray-100 transition-colors"
-                            >
-                                <div class="flex items-center">
-                                    <input
-                                        type="checkbox"
-                                        id="localMarket"
-                                        formControlName="local"
-                                        class="mr-2"
-                                    />
-                                    <label for="localMarket" class="flex-grow">
-                                        <span
-                                            class="inline-block w-3 h-3 rounded-full bg-blue-200 mr-2"
-                                        ></span>
-                                        Local
-                                    </label>
-                                </div>
-                                <div
-                                    class="market-description text-gray-600 text-sm ml-6"
-                                >
-                                    Available only in a specific city or
-                                    municipality
-                                </div>
-                            </div>
-
-                            <div
-                                class="market-option mb-2 p-3 rounded border border-gray-100 hover:bg-gray-100 transition-colors"
-                            >
-                                <div class="flex items-center">
-                                    <input
-                                        type="checkbox"
-                                        id="departmentalMarket"
-                                        formControlName="departmental"
-                                        class="mr-2"
-                                    />
-                                    <label
-                                        for="departmentalMarket"
-                                        class="flex-grow"
-                                    >
-                                        <span
-                                            class="inline-block w-3 h-3 rounded-full bg-blue-300 mr-2"
-                                        ></span>
-                                        Departmental
-                                    </label>
-                                </div>
-                                <div
-                                    class="market-description text-gray-600 text-sm ml-6"
-                                >
-                                    Available across one or more departments
-                                </div>
-                            </div>
-
-                            <div
-                                class="market-option mb-2 p-3 rounded border border-gray-100 hover:bg-gray-100 transition-colors"
-                            >
-                                <div class="flex items-center">
-                                    <input
-                                        type="checkbox"
-                                        id="regionalMarket"
-                                        formControlName="regional"
-                                        class="mr-2"
-                                    />
-                                    <label
-                                        for="regionalMarket"
-                                        class="flex-grow"
-                                    >
-                                        <span
-                                            class="inline-block w-3 h-3 rounded-full bg-blue-400 mr-2"
-                                        ></span>
-                                        Regional
-                                    </label>
-                                </div>
-                                <div
-                                    class="market-description text-gray-600 text-sm ml-6"
-                                >
-                                    Available in one or more regions of the
-                                    country
-                                </div>
-                            </div>
-
-                            <div
-                                class="market-option mb-2 p-3 rounded border border-gray-100 hover:bg-gray-100 transition-colors"
-                            >
-                                <div class="flex items-center">
-                                    <input
-                                        type="checkbox"
-                                        id="nationalMarket"
-                                        formControlName="national"
-                                        class="mr-2"
-                                    />
-                                    <label
-                                        for="nationalMarket"
-                                        class="flex-grow"
-                                    >
-                                        <span
-                                            class="inline-block w-3 h-3 rounded-full bg-blue-500 mr-2"
-                                        ></span>
-                                        National
-                                    </label>
-                                </div>
-                                <div
-                                    class="market-description text-gray-600 text-sm ml-6"
-                                >
-                                    Available across the entire country
-                                </div>
-                            </div>
-
-                            <div
-                                class="market-option p-3 rounded border border-gray-100 hover:bg-gray-100 transition-colors"
-                            >
-                                <div class="flex items-center">
-                                    <input
-                                        type="checkbox"
-                                        id="internationalMarket"
-                                        formControlName="international"
-                                        class="mr-2"
-                                    />
-                                    <label
-                                        for="internationalMarket"
-                                        class="flex-grow"
-                                    >
-                                        <span
-                                            class="inline-block w-3 h-3 rounded-full bg-blue-600 mr-2"
-                                        ></span>
-                                        International
-                                    </label>
-                                </div>
-                                <div
-                                    class="market-description text-gray-600 text-sm ml-6"
-                                >
-                                    Available in multiple countries or globally
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Business Plan and Financing -->
-                    <div class="form-group mb-6">
-                        <h3 class="text-lg font-medium mb-3">
-                            Business Plan and Financing
-                        </h3>
-
-                        <div
-                            class="mb-4 p-3 rounded border border-gray-100 hover:bg-gray-100 transition-colors"
-                        >
-                            <div class="flex items-center">
-                                <input
-                                    type="checkbox"
-                                    id="hasBusinessPlan"
-                                    formControlName="hasBusinessPlan"
-                                    class="mr-2"
-                                />
-                                <label for="hasBusinessPlan" class="flex-grow">
-                                    The project has a business plan
-                                </label>
-                            </div>
-                            <div class="text-gray-600 text-sm ml-6">
-                                Check this box if you have already developed a
-                                business plan for your project
-                            </div>
-                        </div>
-
-                        <!-- Amount with currency selector -->
-                        <div>
-                            <label class="block mb-2 font-bold">
-                                Financing Needs *
-                            </label>
-
-                            <div class="flex gap-3 items-start">
-                                <!-- Amount field -->
-                                <div class="flex-grow">
-                                    <mat-form-field
-                                        appearance="outline"
-                                        class="w-full"
-                                    >
-                                        <mat-label>Amount</mat-label>
-                                        <input
-                                            matInput
-                                            type="number"
-                                            formControlName="financingNeeds"
-                                            placeholder="Enter amount"
-                                            [min]="1"
-                                            (keypress)="
-                                                preventInvalidInput($event)
-                                            "
-                                        />
-                                        <mat-error
-                                            *ngIf="
-                                                projectForm.get(
-                                                    'financingNeeds'
-                                                )?.invalid &&
-                                                projectForm.get(
-                                                    'financingNeeds'
-                                                )?.touched
-                                            "
-                                        >
-                                            Please enter a valid amount (minimum
-                                            1)
-                                        </mat-error>
-                                    </mat-form-field>
-                                </div>
-
-                                <!-- Currency selector aligned with amount field -->
-                                <div class="flex-shrink-0">
-                                    <mat-form-field
-                                        appearance="outline"
-                                        class="w-20"
-                                    >
-                                        <mat-select
-                                            [(value)]="selectedCurrency"
-                                            disableRipple
-                                            class="text-center font-medium"
-                                        >
-                                            <mat-option
-                                                value="FCFA"
-                                                class="text-center"
-                                            >
-                                                <span class="font-medium"
-                                                    >FCFA</span
-                                                >
-                                            </mat-option>
-                                            <mat-option
-                                                value="EUR"
-                                                class="text-center"
-                                            >
-                                                <span class="font-medium"
-                                                    >EUR</span
-                                                >
-                                            </mat-option>
-                                        </mat-select>
-                                    </mat-form-field>
-                                </div>
-                            </div>
-
-                            <!-- Visual indicator of selected currency -->
-                            <div class="text-sm text-gray-500 mt-1">
-                                <span class="inline-flex items-center">
-                                    <span class="mr-1">💰</span>
-                                    Currency:
-                                    <span class="font-medium ml-1">{{
-                                        selectedCurrency === "EUR"
-                                            ? "Euro (€)"
-                                            : "CFA Franc (FCFA)"
-                                    }}</span>
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Buttons -->
-                    <div class="buttons flex justify-between mt-8">
-                        <button
-                            type="button"
-                            (click)="onCancel()"
-                            class="btn btn-cancel bg-gray-200 text-gray-800 px-6 py-2 rounded"
-                        >
-                            Cancel
-                        </button>
-                        <button
-                            type="submit"
-                            [disabled]="
+                        Cancel
+                    </button>
+                    <button
+                        type="button"
+                        (click)="onSubmit()"
+                        [disabled]="
+                            !isFormValid ||
+                            creationState === ProjectCreationState.LOADING
+                        "
+                        class="btn btn-submit bg-xkorin-green text-white px-6 py-2 rounded flex items-center justify-center min-w-[120px] hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                        <mat-spinner
+                            *ngIf="
                                 creationState === ProjectCreationState.LOADING
                             "
-                            class="btn btn-submit bg-xkorin-green text-white px-6 py-2 rounded flex items-center justify-center min-w-[120px]"
-                        >
-                            <mat-spinner
-                                *ngIf="
-                                    creationState ===
-                                    ProjectCreationState.LOADING
-                                "
-                                [diameter]="24"
-                                class="mr-2"
-                            ></mat-spinner>
-                            {{
-                                creationState === ProjectCreationState.LOADING
-                                    ? "Creating..."
-                                    : "Create Project"
-                            }}
-                        </button>
-                    </div>
-                </form>
+                            [diameter]="24"
+                            class="mr-2"
+                        ></mat-spinner>
+                        {{
+                            creationState === ProjectCreationState.LOADING
+                                ? "Creating..."
+                                : "Create Project"
+                        }}
+                    </button>
+                </div>
             </div>
         </div>
     </div>
@@ -676,14 +123,14 @@
         <div class="flex justify-between">
             <button
                 (click)="handlePostCreationAction('evaluate_now')"
-                class="btn btn-primary bg-xkorin-green text-white px-4 py-2 rounded mr-2"
+                class="btn btn-primary bg-xkorin-green text-white px-4 py-2 rounded mr-2 hover:bg-green-700 transition-colors"
             >
                 Start Evaluation Now
             </button>
 
             <button
                 (click)="handlePostCreationAction('evaluate_later')"
-                class="btn btn-secondary bg-gray-200 text-gray-800 px-4 py-2 rounded"
+                class="btn btn-secondary bg-gray-200 text-gray-800 px-4 py-2 rounded hover:bg-gray-300 transition-colors"
             >
                 Evaluate Later
             </button>

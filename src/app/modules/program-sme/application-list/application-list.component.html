@@ -1,6 +1,13 @@
 <div class="">
     <!--  Filters Row -->
-    <div class="flex flex-col md:flex-row flex-wrap gap-4 mb-8">
+    <div
+        class="flex flex-col md:flex-row flex-wrap gap-4 mb-8"
+        *ngIf="
+            !(loading$ | async) &&
+            !(error$ | async) &&
+            (candidatures$ | async)?.length > 0
+        "
+    >
         <!-- Search -->
         <div
             class="w-full md:flex-1 min-w-[250px] relative bg-white rounded-lg border border-gray-200"
@@ -161,8 +168,32 @@
         {{ error }}
     </div>
 
-    <!-- Candidature List (Only shown when not loading) -->
-    <ng-container *ngIf="!(loading$ | async) && !(error$ | async)">
+    <!-- Empty State - No candidatures at all -->
+    <div
+        *ngIf="
+            !(loading$ | async) &&
+            !(error$ | async) &&
+            (candidatures$ | async)?.length === 0
+        "
+    >
+        <app-empty-state
+            [title]="emptyStateConfig.title"
+            [description]="emptyStateConfig.description"
+            [illustration]="emptyStateConfig.illustration"
+            [illustrationAlt]="emptyStateConfig.illustrationAlt"
+            [button]="emptyStateConfig.button"
+            (buttonClick)="onEmptyStateButtonClick()"
+        ></app-empty-state>
+    </div>
+
+    <!-- Candidature List (Only shown when not loading, no error, and has candidatures) -->
+    <ng-container
+        *ngIf="
+            !(loading$ | async) &&
+            !(error$ | async) &&
+            (candidatures$ | async)?.length > 0
+        "
+    >
         <!-- Total count -->
         <div class="bg-gray-300 py-2 px-6 inline-block rounded-md mb-6">
             <span class="font-bold">TOTAL: </span>
@@ -173,10 +204,10 @@
         <div
             *ngIf="
                 filteredCandidatures$ | async as candidatures;
-                else noCandidatures
+                else noFilteredResults
             "
         >
-            <div *ngIf="candidatures.length > 0; else noCandidatures">
+            <div *ngIf="candidatures.length > 0; else noFilteredResults">
                 <div
                     *ngFor="let candidature of candidatures"
                     class="bg-white rounded-lg mb-4 p-6 shadow-sm border border-gray-100"
@@ -342,11 +373,26 @@
             </div>
         </div>
 
-        <!-- No Candidatures Template -->
-        <ng-template #noCandidatures>
-            <div class="bg-gray-50 p-8 text-center rounded-lg">
-                <mat-icon class="text-gray-400 text-5xl mb-4">inbox</mat-icon>
-                <p class="text-gray-600">No candidatures found.</p>
+        <!-- No Filtered Results Template -->
+        <ng-template #noFilteredResults>
+            <app-empty-state
+                [title]="emptySearchConfig.title"
+                [description]="emptySearchConfig.description"
+                [illustration]="emptySearchConfig.illustration"
+                [illustrationAlt]="emptySearchConfig.illustrationAlt"
+                [showIllustration]="false"
+            ></app-empty-state>
+
+            <!-- Clear filters button -->
+            <div class="mt-4 text-center">
+                <button
+                    mat-raised-button
+                    color="primary"
+                    (click)="clearFilters()"
+                    class="bg-blue-600 text-white"
+                >
+                    Clear Filters
+                </button>
             </div>
         </ng-template>
     </ng-container>
