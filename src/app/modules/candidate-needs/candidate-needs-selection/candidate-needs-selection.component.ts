@@ -15,6 +15,7 @@ import {
     FinancialNeedItem,
 } from '../../../core/needs/needs.types';
 import { AuthService } from 'app/core/auth/auth.service';
+import { ActivatedRoute } from '@angular/router';
 
 interface NeedsData {
     description: string;
@@ -89,8 +90,7 @@ export class CandidateNeedsSelectionComponent implements OnInit, OnDestroy {
         return this.authService.usagerId;
     }
 
-    // Static configuration
-    private readonly PROGRAM_ID = '669519b09fe0fbcbcff9a469';
+    PROGRAM_ID: string;
 
     // ========================================
     // CONSTRUCTOR & LIFECYCLE
@@ -99,7 +99,8 @@ export class CandidateNeedsSelectionComponent implements OnInit, OnDestroy {
     constructor(
         private dialog: MatDialog,
         private imprintService: ImprintService,
-        private authService: AuthService
+        private authService: AuthService,
+        private route: ActivatedRoute
     ) {}
 
     /**
@@ -107,6 +108,10 @@ export class CandidateNeedsSelectionComponent implements OnInit, OnDestroy {
      * Loads program data and subscribes to state changes
      */
     ngOnInit(): void {
+        this.route.params.subscribe((params) => {
+            this.PROGRAM_ID = params['id'];
+        });
+
         this.loadProgramData();
         this.subscribeToStateChanges();
     }

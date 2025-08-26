@@ -11,12 +11,30 @@ import {
 import { ProgramSmeService } from 'app/core/program-sme/program-sme.service';
 import { ApplicationFormComponent } from '../application-form/application-form.component';
 import { MatDialog } from '@angular/material/dialog';
-import { CriteriaTabData, CriteriaTabComponent } from 'app/modules/shared/criteria-tab';
+import {
+    CriteriaTabData,
+    CriteriaTabComponent,
+} from 'app/modules/shared/criteria-tab';
+import { PhasesTabComponent } from 'app/modules/shared/phases-tab/phases-tab.component';
+import {
+    PhasesTabData,
+    PhaseView,
+} from 'app/modules/shared/phases-tab/phases-tab.types';
+import { ErrorHandlingService } from 'app/core/error/error-handling.service';
+import { PageErrorComponent } from 'app/modules/shared/page-error/page-error.component';
 
 @Component({
     selector: 'app-program-detail',
     standalone: true,
-    imports: [CommonModule, MatIconModule, MatButtonModule, RouterModule, CriteriaTabComponent],
+    imports: [
+        CommonModule,
+        MatIconModule,
+        MatButtonModule,
+        RouterModule,
+        CriteriaTabComponent,
+        PhasesTabComponent,
+        PageErrorComponent,
+    ],
     templateUrl: './program-detail.component.html',
     styleUrls: ['./program-detail.component.scss'],
 })
@@ -26,60 +44,111 @@ export class ProgramDetailComponent implements OnInit, OnDestroy {
     error: string | null = null;
     activeTab = 0;
     currentProgram: Program | null = null;
-    expandedPhases: Set<number> = new Set([0]); // First phase expanded by default
     criteriaData: CriteriaTabData | null = null;
-
-    // Variables for display in the template
     program: any = {};
-    private subscription: Subscription = new Subscription();
+    private subscription: Subscription;
+
+    // MODIFICATION 3: Replace old phase logic with a new property for the transformed data
+    phasesData: PhasesTabData | null = null;
+
+    programId: string | null = null;
 
     constructor(
-        private router: Router,
         private route: ActivatedRoute,
         private programService: ProgramSmeService,
-        private dialog: MatDialog
+        private router: Router,
+        public dialog: MatDialog,
+        private readonly _errorHandlingService: ErrorHandlingService
     ) {}
 
     ngOnInit(): void {
-        // Subscribe to state changes
-        this.subscription.add(
-            this.programService.programState$.subscribe((state) => {
-                this.programDetails = state.programDetails;
+        this.subscription = new Subscription();
+
+        // Subscribe to the service's state to get data updates
+        const stateSub = this.programService.programState$.subscribe(
+            (state) => {
                 this.isLoading = state.detailsLoading;
                 this.error = state.error;
-
-                // Prepare data for display
-                if (this.programDetails) {
+                if (state.programDetails) {
+                    this.programDetails = state.programDetails;
+                    // All data processing happens here when new data arrives
                     this.setupProgramData();
-                    this.setupCriteriaData();
-                    // Reset expanded phases when program changes
-                    this.expandedPhases = new Set([0]);
+                    this.criteriaData = this.transformCriteriaData(
+                        this.programDetails
+                    );
+                    this.phasesData = this.transformProgramDataToPhaseView(
+                        this.programDetails
+                    );
                 }
-            })
+            }
         );
+        this.subscription.add(stateSub);
 
-        // Retrieve the program ID from the URL and load the details
-        this.subscription.add(
-            this.route.params.subscribe((params) => {
-                const programId = params['id'];
-                if (programId) {
-                    this.isLoading = true; // Mark as loading
-                    this.programService.getProgramDetails(programId);
-                }
-            })
-        );
+        // Subscribe to route params to trigger the data fetch
+        const routeSub = this.route.params.subscribe((params) => {
+            this.programId = params['id'];
+            if (this.programId) {
+                this.programService.getProgramDetails(this.programId);
+            }
+        });
+        this.subscription.add(routeSub);
     }
 
     ngOnDestroy(): void {
-        // Unsubscribe to avoid memory leaks
-        this.subscription.unsubscribe();
+        if (this.subscription) {
+            this.subscription.unsubscribe();
+        }
+    }
+    loadProgramdetails(): void {
+        this.programService.getProgramDetails(this.programId);
+    }
+    //    Add the new transformation function for phases
+    private transformProgramDataToPhaseView(
+        apiData: ProgramDetails
+    ): PhasesTabData {
+        if (!apiData?.phases) {
+            return { phases: [] };
+        }
+        const transformedPhases: PhaseView[] = apiData.phases
+            .sort((a, b) => a.number - b.number)
+            .map((phase: any) => ({
+                id: phase._id,
+                title: phase.phaseId.name,
+                description: phase.description || '',
+                isCurrent: phase.status === 'Current',
+                steps: phase.steps.map((step: any) => ({
+                    id: step.stepId._id,
+                    title: step.stepId.name,
+                    description:
+                        step.description || 'No description available.',
+                    startDate: step.startDate,
+                    endDate: step.endDate,
+                    status:
+                        phase.status === 'Locked' || step.status === 'Locked'
+                            ? 'locked'
+                            : 'pending',
+                    actions:
+                        phase.status === 'Current' &&
+                        step.stepId.name === 'Candidature'
+                            ? [
+                                  {
+                                      label: 'Apply',
+                                      action: () =>
+                                          this.openCandidatureModal(
+                                              apiData.program
+                                          ),
+                                      color: 'primary',
+                                      disabled: false,
+                                  },
+                              ]
+                            : [],
+                })),
+            }));
+        return { phases: transformedPhases };
     }
 
-    // Configure the program data for display
     private setupProgramData(): void {
         if (!this.programDetails) return;
-
-        // Data configuration for the template
         this.program = {
             title: this.programDetails.program.name,
             openingDate: this.formatDate(this.programDetails.program.startDate),
@@ -99,52 +168,44 @@ export class ProgramDetailComponent implements OnInit, OnDestroy {
         };
     }
 
-    // Setup criteria data for the shared component
-    private setupCriteriaData(): void {
-        if (!this.programDetails) {
-            this.criteriaData = null;
-            return;
-        }
-
-        this.criteriaData = {
-            eligibilityCriteria: this.programDetails.eligibilityCriteria || [],
-            assessmentCriteria: this.programDetails.assessmentCriteria || []
-        };
-    }
-
-    goBack(): void {
-        this.router.navigate(['/program/list']);
-    }
-
-    applyNow(): void {
-        // To be implemented for application logic
-    }
-
-    // Helper pour formater la date
-    formatDate(dateString: string): string {
-        if (!dateString) return '';
-        const date = new Date(dateString);
-        return date.toLocaleDateString('fr-FR', {
+    private formatDate(dateString: string): string {
+        const options: Intl.DateTimeFormatOptions = {
             year: 'numeric',
             month: 'long',
             day: 'numeric',
-        });
+        };
+        return new Date(dateString).toLocaleDateString(undefined, options);
     }
 
-    // Helper to calculate the duration between two dates in months
-    calculateDuration(startDate: string, endDate: string): string {
-        if (!startDate || !endDate) return '';
-
+    private calculateDuration(startDate: string, endDate: string): string {
         const start = new Date(startDate);
         const end = new Date(endDate);
+        let years = end.getFullYear() - start.getFullYear();
+        let months = end.getMonth() - start.getMonth();
+        if (months < 0) {
+            years--;
+            months += 12;
+        }
+        return `${years} year(s) and ${months} month(s)`;
+    }
 
-        const diffTime = Math.abs(end.getTime() - start.getTime());
-        const diffMonths = Math.ceil(diffTime / (1000 * 60 * 60 * 24 * 30));
+    private transformCriteriaData(
+        programDetails: ProgramDetails
+    ): CriteriaTabData {
+        return {
+            eligibilityCriteria: programDetails?.eligibilityCriteria || [],
+            assessmentCriteria: programDetails?.assessmentCriteria || [],
+        };
+    }
 
+    getProgramDurationInMonths(): string {
+        const startDate = new Date(this.programDetails.program.startDate);
+        const endDate = new Date(this.programDetails.program.endDate);
+        const diffTime = Math.abs(endDate.getTime() - startDate.getTime());
+        const diffMonths = Math.round(diffTime / (1000 * 60 * 60 * 24 * 30));
         return `${diffMonths} ${diffMonths > 1 ? 'Months' : 'Month'}`;
     }
 
-    // activity sector
     getActivitySector() {
         return this.programDetails.eligibilityCriteria.find(
             (item: any) => item.standardFieldId?.name === "Secteur d'activité"
@@ -153,14 +214,10 @@ export class ProgramDetailComponent implements OnInit, OnDestroy {
 
     openCandidatureModal(program: Program): void {
         this.currentProgram = program;
-
         const dialogRef = this.dialog.open(ApplicationFormComponent, {
             width: '800px',
             maxHeight: '90vh',
-            data: {
-                program: program,
-                programDetails: this.programDetails,
-            },
+            data: { program, programDetails: this.programDetails },
         });
 
         dialogRef.afterClosed().subscribe((result) => {
@@ -176,17 +233,7 @@ export class ProgramDetailComponent implements OnInit, OnDestroy {
         });
     }
 
-    // Toggle phase expansion
-    togglePhase(phaseIndex: number): void {
-        if (this.expandedPhases.has(phaseIndex)) {
-            this.expandedPhases.delete(phaseIndex);
-        } else {
-            this.expandedPhases.add(phaseIndex);
-        }
-    }
-
-    // Check if phase is expanded
-    isPhaseExpanded(phaseIndex: number): boolean {
-        return this.expandedPhases.has(phaseIndex);
+    goBack(): void {
+        this.router.navigate(['program/list']);
     }
 }

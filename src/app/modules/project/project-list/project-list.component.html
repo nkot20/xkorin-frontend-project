@@ -217,13 +217,11 @@
 </div>
 
 <!-- Error State -->
-<div
+<app-page-error
     *ngIf="error"
-    class="p-4 m-4 lg:mx-8 bg-red-50 border border-red-200 text-red-700 rounded-2xl flex items-center shadow-lg"
->
-    <mat-icon class="mr-3 text-red-500">error</mat-icon>
-    <span>{{ error }}</span>
-</div>
+    [message]="error"
+    (retry)="loadProjects()"
+></app-page-error>
 
 <!-- Empty State when user has no projects -->
 <app-empty-state

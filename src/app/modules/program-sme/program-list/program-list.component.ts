@@ -25,6 +25,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 import { MatSnackBarModule } from '@angular/material/snack-bar';
+import { PageErrorComponent } from 'app/modules/shared/page-error/page-error.component';
 
 @Component({
     selector: 'app-program-list',
@@ -41,6 +42,7 @@ import { MatSnackBarModule } from '@angular/material/snack-bar';
         ApplicationListComponent,
         MatSnackBarModule,
         MatProgressSpinnerModule,
+        PageErrorComponent,
     ],
     templateUrl: './program-list.component.html',
     styles: [],
