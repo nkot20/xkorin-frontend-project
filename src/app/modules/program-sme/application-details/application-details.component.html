@@ -1,10 +1,4 @@
 <div class="container mx-auto px-4 w-full">
-    <!--  back button -->
-    <div class="flex items-center py-2" *ngIf="candidatureDetail && !loading">
-        <button mat-icon-button (click)="goBack()" class="mr-2">
-            <mat-icon>arrow_back</mat-icon>
-        </button>
-    </div>
     <!-- Error message -->
     <app-page-error
         *ngIf="error && !loading"
@@ -14,11 +8,6 @@
 
     <!-- State loading -->
     <div *ngIf="loading" class="container mx-auto w-full">
-        <!-- Skeleton for Back Button -->
-        <div class="flex items-center p-4">
-            <div class="bg-gray-200 w-10 h-10 rounded-full animate-pulse"></div>
-        </div>
-
         <!-- Skeleton for Program Header with logo status and phases -->
         <div
             class="p-4 md:p-6 mb-6 bg-white rounded-lg shadow-md animate-pulse"
@@ -362,6 +351,17 @@
             class="flex flex-col md:flex-row md:justify-between md:items-center mb-2"
         >
             <div class="flex items-center mb-4 md:mb-0">
+                <!--  back button -->
+                <div class="py-2" *ngIf="candidatureDetail && !loading">
+                    <button
+                        mat-icon-button
+                        (click)="goBack()"
+                        class="mr-2"
+                        matTooltip="Return to Applications List"
+                    >
+                        <mat-icon>arrow_back</mat-icon>
+                    </button>
+                </div>
                 <div class="bg-blue-50 p-3 rounded-lg mr-4">
                     <img
                         [src]="

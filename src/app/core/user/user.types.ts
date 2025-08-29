@@ -8,7 +8,7 @@ export interface User {
     email: string;
     avatar?: string;
     status?: string;
-    role?: number[];
+    role?: number[]; 
     company?: Company;
     person?: Person;
     institution?: Institution;

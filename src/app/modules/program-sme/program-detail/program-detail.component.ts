@@ -22,6 +22,7 @@ import {
 } from 'app/modules/shared/phases-tab/phases-tab.types';
 import { ErrorHandlingService } from 'app/core/error/error-handling.service';
 import { PageErrorComponent } from 'app/modules/shared/page-error/page-error.component';
+import { MatTooltipModule } from '@angular/material/tooltip';
 
 @Component({
     selector: 'app-program-detail',
@@ -34,6 +35,7 @@ import { PageErrorComponent } from 'app/modules/shared/page-error/page-error.com
         CriteriaTabComponent,
         PhasesTabComponent,
         PageErrorComponent,
+        MatTooltipModule,
     ],
     templateUrl: './program-detail.component.html',
     styleUrls: ['./program-detail.component.scss'],

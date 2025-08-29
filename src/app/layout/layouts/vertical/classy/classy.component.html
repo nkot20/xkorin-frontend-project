@@ -42,10 +42,16 @@
                     {{ user.name }}
                 </div>
                 <div
+                    *ngIf="userRoleName"
+                    class="text-sm text-gray-500 bg-gray-100 border rounded-md px-2 py-1 mt-2"
+                >
+                    {{ userRoleName }}
+                </div>
+                <!-- <div
                     class="w-full mt-0.5 whitespace-nowrap text-ellipsis overflow-hidden text-center text-md leading-normal font-medium text-secondary text-gray-300"
                 >
                     {{ user.email }}
-                </div>
+                </div> -->
             </div>
         </div>
     </ng-container>
@@ -76,11 +82,11 @@
             <search [appearance]="'bar'"></search>
             <!--<shortcuts></shortcuts>
             <messages></messages>-->
-            <button class="lg:hidden" mat-icon-button>
+            <!-- <button class="lg:hidden" mat-icon-button>
                 <mat-icon
                     [svgIcon]="'heroicons_outline:chat-bubble-left-right'"
                 ></mat-icon>
-            </button>
+            </button> -->
         </div>
     </div>
 

@@ -1,10 +1,4 @@
 <div class="min-h-screen w-full">
-    <div class="flex items-center px-2">
-        <button mat-icon-button (click)="goBack()" class="mr-2">
-            <mat-icon>arrow_back</mat-icon>
-        </button>
-    </div>
-
     <!-- isloading State: Skeleton -->
     <div class="p-4" *ngIf="isLoading; else contentLoaded">
         <div class="mb-6 animate-pulse">
@@ -72,12 +66,6 @@
     <!--  Sucess state  -->
     <ng-template #contentLoaded>
         <!-- Error state: message -->
-        <!-- <div
-            *ngIf="error"
-            class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded my-4 w-full"
-        >
-            <p>{{ error }}</p>
-        </div> -->
         <app-page-error
             *ngIf="error"
             [message]="error"
@@ -85,8 +73,10 @@
         ></app-page-error>
 
         <!--Main content -->
+
         <div class="p-4" *ngIf="programDetails">
             <!-- Carte 1: program header-->
+
             <div class="mb-6">
                 <div
                     class="bg-white rounded-lg shadow-sm border border-gray-100 p-4"
@@ -94,6 +84,16 @@
                     <div class="flex justify-between items-center">
                         <!-- Logo and title  -->
                         <div class="flex items-center gap-4">
+                            <div class="flex items-center">
+                                <button
+                                    mat-icon-button
+                                    (click)="goBack()"
+                                    class=""
+                                    matTooltip="Return to Programs List"
+                                >
+                                    <mat-icon>arrow_back</mat-icon>
+                                </button>
+                            </div>
                             <!-- Logo -->
                             <div
                                 class="w-14 h-14 bg-white border border-gray-200 rounded-lg p-2 flex items-center justify-center"

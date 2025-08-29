@@ -29,6 +29,7 @@ import { ApplicationFormComponent } from '../application-form/application-form.c
 import { MatDialog } from '@angular/material/dialog';
 import { ErrorHandlingService } from 'app/core/error/error-handling.service';
 import { PageErrorComponent } from 'app/modules/shared/page-error/page-error.component';
+import { MatTooltipModule } from '@angular/material/tooltip';
 
 @Component({
     selector: 'app-application-details',
@@ -46,6 +47,7 @@ import { PageErrorComponent } from 'app/modules/shared/page-error/page-error.com
         CriteriaTabComponent,
         PhasesTabComponent,
         PageErrorComponent,
+        MatTooltipModule,
     ],
     templateUrl: './application-details.component.html',
     styleUrls: ['./application-details.component.scss'],
