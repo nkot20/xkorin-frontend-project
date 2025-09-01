@@ -2,7 +2,15 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { AuthUtils } from 'app/core/auth/auth.utils';
 import { UserService } from 'app/core/user/user.service';
-import { catchError, map, Observable, of, switchMap, throwError } from 'rxjs';
+import {
+    catchError,
+    map,
+    Observable,
+    of,
+    switchMap,
+    tap,
+    throwError,
+} from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { User } from '../user/user.types';
 
@@ -22,16 +30,6 @@ export class AuthService {
     // @ Accessors
     // -----------------------------------------------------------------------------------------------------
 
-    /**
-     * Setter & getter for access token
-     */
-    set accessToken(token: string) {
-        localStorage.setItem('accessToken', token);
-    }
-
-    get accessToken(): string {
-        return localStorage.getItem('accessToken') ?? '';
-    }
     /**
      * Getter for userId
      */
@@ -172,7 +170,10 @@ export class AuthService {
             return throwError('User is already logged in.');
         }
         return this._httpClient
-            .post(environment.apiAuth + 'auth/signin', credentials)
+            .post(environment.apiAuth + 'auth/signin', credentials, {
+                // This tells the browser to handle the cookies from the response.
+                withCredentials: true,
+            })
             .pipe(
                 switchMap((response: any) => {
                     // Merge isTemporaryPassword into the user object
@@ -185,12 +186,12 @@ export class AuthService {
                     localStorage.setItem('user', JSON.stringify(enrichedUser));
                     localStorage.setItem('userId', response.user._id);
                     localStorage.setItem('usagerId', response.user.usagerId);
+                    localStorage.setItem('role', response.role);
                     localStorage.setItem(
                         'institutionId',
                         response.user.institutionId
                     );
                     localStorage.setItem('juryId', response.user.juryId);
-                    localStorage.setItem('accessToken', response.access_token);
 
                     // Set the authenticated flag to true
                     this._authenticated = true;
@@ -205,60 +206,72 @@ export class AuthService {
     }
 
     /**
-     * Sign in using the access token
+     * Sign out
      */
-    signInUsingToken(): Observable<any> {
+    signOut(): Observable<any> {
         return this._httpClient
-            .post(
-                environment.apiAuth + 'auth/sign-in-with-token',
-                {
-                    accessToken: this.accessToken, // Request body
-                },
-                {
-                    headers: {
-                        Authorization: `Bearer ${this.accessToken}`, // Token in the header
-                        'Accept-Language': 'fr', // Language preference (it must change)
-                    },
-                }
-            )
+            .get(environment.apiAuth + 'auth/signout', {
+                withCredentials: true,
+            })
             .pipe(
-                catchError((error) => {
-                    return of(false); // Return false in case of an error
-                }),
-                switchMap((response: any) => {
-                    if (response.access_token) {
-                        this.accessToken = response.access_token; // Update the access token
-                    }
-                    if (response.user) {
-                        this._authenticated = true; // Set the authenticated state to true
-                        this._userService.user = response.user; // Update the user service with user data
-                    }
-                    return of(true); // Return true on successful sign-in
+                tap(() => {
+                    localStorage.removeItem('institutionId');
+                    localStorage.removeItem('usagerId');
+                    localStorage.removeItem('userId');
+                    localStorage.removeItem('juryId');
+                    localStorage.removeItem('user');
+                    localStorage.removeItem('%institution%');
+                    localStorage.removeItem('dfsmlmjlk');
+                    localStorage.removeItem('fskflsqfdsf');
+                    localStorage.removeItem('exam');
+                    localStorage.removeItem('smfjskflsssf5489oop');
+                    this._authenticated = false;
                 })
             );
     }
 
     /**
-     * Sign out
+     * Check the authentication status.
+     * This is essential for session persistence across page reloads.
      */
-    signOut(): Observable<any> {
-        // Remove the access token from the local storage
-        localStorage.removeItem('accessToken');
-        localStorage.removeItem('institutionId');
-        localStorage.removeItem('usagerId');
-        localStorage.removeItem('userId');
-        localStorage.removeItem('juryId');
-        localStorage.removeItem('user');
-        localStorage.removeItem('%institution%');
-        localStorage.removeItem('dfsmlmjlk');
-        localStorage.removeItem('fskflsqfdsf');
-        localStorage.removeItem('exam');
-        localStorage.removeItem('smfjskflsssf5489oop');
-        // Set the authenticated flag to false
-        this._authenticated = false;
+    check(): Observable<boolean> {
+        // If the authenticated flag is already true, return true
+        if (this._authenticated) {
+            return of(true);
+        }
 
-        // Return the observable
-        return of(true);
+        // If there's no user data in localStorage, we can be sure they are not logged in.
+        if (!this.userId) {
+            return of(false);
+        }
+
+        // Check for a valid session cookie by making a request to a protected endpoint.
+        return this._userService.get().pipe(
+            map((userResponse) => {
+                // If the request succeeds, the user has a valid session.
+                this._authenticated = true;
+                // Ensure local user data is up-to-date
+                localStorage.setItem('user', JSON.stringify(userResponse));
+                localStorage.setItem('userId', userResponse.id);
+                return true;
+            }),
+            catchError(() => {
+                // If the request fails (e.g., 401), the session is invalid.
+                this._authenticated = false;
+                // Clean up any stale data
+                localStorage.removeItem('institutionId');
+                localStorage.removeItem('usagerId');
+                localStorage.removeItem('userId');
+                localStorage.removeItem('juryId');
+                localStorage.removeItem('user');
+                localStorage.removeItem('%institution%');
+                localStorage.removeItem('dfsmlmjlk');
+                localStorage.removeItem('fskflsqfdsf');
+                localStorage.removeItem('exam');
+                localStorage.removeItem('smfjskflsssf5489oop');
+                return of(false);
+            })
+        );
     }
 
     /**
@@ -305,28 +318,5 @@ export class AuthService {
         password: string;
     }): Observable<any> {
         return this._httpClient.post('api/auth/unlock-session', credentials);
-    }
-
-    /**
-     * Check the authentication status
-     */
-    check(): Observable<boolean> {
-        // Check if the user is logged in
-        if (this._authenticated) {
-            return of(true);
-        }
-
-        // Check the access token availability
-        if (!this.accessToken) {
-            return of(false);
-        }
-
-        // Check the access token expire date
-        if (AuthUtils.isTokenExpired(this.accessToken)) {
-            return of(false);
-        }
-
-        // If the access token exists, and it didn't expire, sign in using it
-        return this.signInUsingToken();
     }
 }
