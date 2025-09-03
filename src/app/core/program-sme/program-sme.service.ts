@@ -316,8 +316,8 @@ export class ProgramSmeService {
                 catchError((error) => {
                     this.updateCandidatureState({
                         detailError:
-                            error?.message ||
-                            'Failed to load application details',
+                            this.errorHandlingService.processError(error)
+                                .message,
                         detailLoading: false,
                     });
                     return of(null);

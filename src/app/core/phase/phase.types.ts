@@ -8,16 +8,17 @@ import { Step } from '../step/step.types';
 export interface Phase {
     _id: string;
     name: string;
+    number?: number;
     programId?: string;
     startDate?: Date;
     endDate?: Date;
     steps?: Step[];
     createdAt?: Date;
     updatedAt?: Date;
-
     status?: 'completed' | 'in-progress' | 'pending';
     order?: number;
     __v?: number;
+    isCurrentPhase?: boolean;
 }
 
 /**

@@ -27,6 +27,7 @@ import {
     EmptyStateComponent,
     EmptyStateButton,
 } from 'app/modules/shared/empty-state';
+import { PageErrorComponent } from 'app/modules/shared/page-error/page-error.component';
 
 @Component({
     selector: 'app-application-list',
@@ -45,6 +46,7 @@ import {
         MatChipsModule,
         MatProgressSpinnerModule,
         EmptyStateComponent,
+        PageErrorComponent,
     ],
     templateUrl: './application-list.component.html',
     styleUrls: ['./application-list.component.scss'],
@@ -84,31 +86,6 @@ export class ApplicationListComponent implements OnInit {
     // Loading state
     loading$: Observable<boolean>;
     error$: Observable<string | null>;
-
-    // Empty state configuration
-    emptyStateConfig = {
-        title: 'No Applications Found',
-        description:
-            "You haven't applied to any programs yet. Browse through available open programs and submit your applications to start tracking your progress here.",
-        illustration:
-            'assets/images/illustration/empty-state-illustration 1.svg',
-        illustrationAlt: 'No applications illustration',
-        button: {
-            text: 'Browse Open Programs',
-            icon: 'search',
-            enabled: true,
-        } as EmptyStateButton,
-    };
-
-    // Empty search state configuration
-    emptySearchConfig = {
-        title: 'No Applications Match Your Search',
-        description:
-            "Try adjusting your search criteria or filters to find the applications you're looking for.",
-        illustration:
-            'assets/images/illustration/empty-state-illustration 1.svg',
-        illustrationAlt: 'No search results illustration',
-    };
 
     constructor(
         private programSmeService: ProgramSmeService,

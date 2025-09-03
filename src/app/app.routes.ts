@@ -8,7 +8,7 @@ import { FeatureFlagGuard } from './core/feature-flags/feature-flags.guard';
 
 export const appRoutes: Route[] = [
     // Redirect empty path to '/home'
-    { path: '', pathMatch: 'full', redirectTo: 'home' },
+    { path: '', pathMatch: 'full', redirectTo: 'home' }, 
 
     // Redirect signed-in user to the '/dashboards/project'
     //
@@ -106,6 +106,11 @@ export const appRoutes: Route[] = [
                 loadChildren: () =>
                     import('app/modules/landing/more-infos/more-infos.routes'),
             },
+            // {
+            //     path: 'dashboard',
+            //     loadChildren: () =>
+            //         import('app/modules/dashboard/group2/group2.routes'),
+            // },
         ],
     },
 
@@ -300,14 +305,6 @@ export const appRoutes: Route[] = [
                                 'app/modules/program-sme/program-detail/program-detail.routes'
                             ),
                     },
-                    {
-                        path: 'needs',
-                        data: { breadcrumb: null }, // No breadcrumb for intermediate route
-                        loadChildren: () =>
-                            import(
-                                'app/modules/candidate-needs/candidate-needs-selection/candidate-needs-selection.routes'
-                            ),
-                    },
                 ],
             },
 
@@ -324,44 +321,16 @@ export const appRoutes: Route[] = [
                                 'app/modules/program-sme/application-details/application-details.routes'
                             ),
                     },
+                    {
+                        path: 'needs',
+                        data: { breadcrumb: null }, // No breadcrumb for intermediate route
+                        loadChildren: () =>
+                            import(
+                                'app/modules/candidate-needs/candidate-needs-selection/candidate-needs-selection.routes'
+                            ),
+                    },
                 ],
             },
-
-            // Program
-            // {
-            //     path: 'program/list',
-            //     data: { breadcrumb: 'Program List' },
-            //     loadChildren: () =>
-            //         import(
-            //             'app/modules/program-sme/program-list/program-list.routes'
-            //         ),
-            // },
-            // {
-            //     path: 'program/detail',
-            //     data: { breadcrumb: 'Program Details' },
-            //     loadChildren: () =>
-            //         import(
-            //             'app/modules/program-sme/program-detail/program-detail.routes'
-            //         ),
-            // },
-            // {
-            //     path: 'program/needs',
-            //     data: { breadcrumb: 'Candidate Needs' },
-            //     loadChildren: () =>
-            //         import(
-            //             'app/modules/candidate-needs/candidate-needs-selection/candidate-needs-selection.routes'
-            //         ),
-            // },
-
-            // // Application
-            // {
-            //     path: 'application/detail',
-            //     data: { breadcrumb: 'Application Details' },
-            //     loadChildren: () =>
-            //         import(
-            //             'app/modules/program-sme/application-details/application-details.routes'
-            //         ),
-            // },
         ],
     },
     // App routes for user Institution
