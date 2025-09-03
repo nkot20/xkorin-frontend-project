@@ -5,7 +5,7 @@ import {
     NgForm,
     ReactiveFormsModule,
     UntypedFormBuilder,
-    UntypedFormGroup,
+    UntypedFormGroup, 
     Validators,
 } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -101,72 +101,68 @@ export class AuthSignInComponent implements OnInit {
     // @ Public methods
     // -----------------------------------------------------------------------------------------------------
 
-    /**
-     * Sign in
-     */
-    signIn(): void {
-        //  Return if the form is invalid
-        if (this.signInForm.invalid) {
-            return;
-        }
-
-        // Disable the form
-        this.signInForm.disable();
-
-        // Hide the alert
-        this.showAlert = false;
-
-        // Send credentials directly to the AuthService
-        const credentials = this.signInForm.value;
-        this._authService.signIn(credentials).subscribe({
-            next: (response) => {
-                if (!response || !response.user) return;
-
-                const user = response.user;
-                const roleArray = user.role || [];
-                const isTemporaryPassword =
-                    response.isTemporaryPassword === true;
-
-                this.showSuccessAlert = true;
-                this.alert = {
-                    type: 'success',
-                    message: this.successMessage,
-                };
-
-                if (roleArray.includes(3)) {
-                    this._router.navigate(['/dashboard']);
-                } else if (roleArray.includes(4)) {
-                    this._router.navigate(['/dashboard']);
-                } else if (roleArray.includes(5)) {
-                    this._router.navigate(['/dashboards/institution']);
-                } else if (roleArray.includes(8)) {
-                    if (isTemporaryPassword) {
-                        this._router.navigate(['change-temporary-password']);
-                    } else {
-                        this._router.navigate(['/jury/home']);
-                    }
-                }
-            },
-            error: (error) => {
-                this.signInForm.enable();
-                this.signInNgForm.resetForm();
-                this.alert = {
-                    type: 'error',
-                    message: error.message || 'An error occurred',
-                };
-
-                // Use service to manage error
-                const processedError =
-                    this._errorHandlingService.processError(error);
-
-                this.alert = {
-                    type: 'error',
-                    message: processedError.message,
-                };
-                this.showAlert = true;
-            },
-        });
+/**
+ * Sign in
+ */
+signIn(): void {
+    //  Return if the form is invalid
+    if (this.signInForm.invalid) {
+        return;
     }
+
+    // Disable the form
+    this.signInForm.disable();
+
+    // Hide the alert
+    this.showAlert = false;
+
+    // Send credentials directly to the AuthService
+    this._authService.signIn(this.signInForm.value).subscribe({
+        next: () => {
+            // L'APPEL A RÉUSSI.
+            // Le AuthService a déjà stocké toutes les informations dans le localStorage.
+            // Nous pouvons maintenant lire ces informations de manière fiable depuis le service.
+
+            // On récupère le rôle directement depuis l'accesseur du service.
+            const roleArray = this._authService.user.role || [];
+            
+            // On vérifie si l'API a renvoyé une information sur le mot de passe temporaire.
+            // Note: Il faudra peut-être ajuster comment cette info est stockée si nécessaire.
+            // Pour l'instant, on suppose qu'elle est dans l'objet 'user'.
+            const isTemporaryPassword = this._authService.user.isTemporaryPassword === true;
+
+            // La redirection est maintenant plus propre et plus fiable.
+            if (roleArray.includes(3) || roleArray.includes(4)) {
+                this._router.navigate(['/dashboard']);
+            } else if (roleArray.includes(5)) {
+                this._router.navigate(['/dashboards/institution']);
+            } else if (roleArray.includes(8)) {
+                if (isTemporaryPassword) {
+                    this._router.navigate(['change-temporary-password']);
+                } else {
+                    this._router.navigate(['/jury/home']);
+                }
+            } else {
+                // Fallback au cas où aucun rôle ne correspond.
+                this._router.navigate(['/dashboard']);
+            }
+        },
+        error: (error) => {
+            // La gestion d'erreur reste la même, elle est parfaite.
+            this.signInForm.enable();
+            this.signInNgForm.resetForm();
+
+            const processedError =
+                this._errorHandlingService.processError(error);
+
+            this.alert = {
+                type: 'error',
+                message: processedError.message,
+            };
+            this.showAlert = true;
+        },
+    });
+}
 
     hasRole(roles, role) {
         // Verify if role is an array

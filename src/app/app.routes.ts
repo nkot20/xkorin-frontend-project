@@ -8,7 +8,7 @@ import { FeatureFlagGuard } from './core/feature-flags/feature-flags.guard';
 
 export const appRoutes: Route[] = [
     // Redirect empty path to '/home'
-    { path: '', pathMatch: 'full', redirectTo: 'home' },
+    { path: '', pathMatch: 'full', redirectTo: 'home' }, 
 
     // Redirect signed-in user to the '/dashboards/project'
     //

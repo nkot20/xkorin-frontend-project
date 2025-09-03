@@ -2,7 +2,7 @@ import { inject } from '@angular/core';
 import {
     CanActivateChildFn,
     CanActivateFn,
-    Router,
+    Router, 
     RouterStateSnapshot,
     UrlTree,
 } from '@angular/router';
@@ -41,7 +41,7 @@ export const AuthGuard: CanActivateFn | CanActivateChildFn = (
                 return of(true);
             }
 
-            // KEY CORRECTION: Get the user object directly from the auth service.
+            // Get the user object directly from the auth service.
             // This is now safe because the check() method has completed and populated the user data.
             // This avoids the race condition that caused the 'cannot read properties of undefined' error.
             const user = authService.user;

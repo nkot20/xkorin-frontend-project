@@ -31,7 +31,7 @@
             <div class="relative w-24 h-24">
                 <img
                     class="w-full h-full rounded-full"
-                    [src]="user.avatar || 'assets/images/avatars/img.png'"
+                    [src]="user?.avatar|| 'assets/images/avatars/img.png'"
                     alt="User avatar"
                 />
             </div>
@@ -39,7 +39,7 @@
                 <div
                     class="w-full whitespace-nowrap text-ellipsis overflow-hidden text-center leading-normal font-medium text-white"
                 >
-                    {{ user.name }}
+                    {{ user?.name }}
                 </div>
                 <div
                     *ngIf="userRoleName"

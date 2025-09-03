@@ -81,7 +81,7 @@ export class AuthService {
      * Forgot password
      *
      * @param email
-     */
+     */ 
     forgotPassword(email: string): Observable<any> {
         return this._httpClient.post(
             environment.apiAuth + 'auth/forgot-password',
@@ -186,7 +186,7 @@ export class AuthService {
                     localStorage.setItem('user', JSON.stringify(enrichedUser));
                     localStorage.setItem('userId', response.user._id);
                     localStorage.setItem('usagerId', response.user.usagerId);
-                    localStorage.setItem('role', response.role);
+                    localStorage.setItem('role', response.user.role);
                     localStorage.setItem(
                         'institutionId',
                         response.user.institutionId
@@ -203,6 +203,13 @@ export class AuthService {
                     return of(response);
                 })
             );
+    }
+
+     /**
+     * Refresh Token : call the backend to refresh the session
+     */
+     refreshToken(): Observable<any> {
+        return this._httpClient.post(`${environment.apiAuth}auth/token/refresh`, {});
     }
 
     /**
@@ -230,49 +237,48 @@ export class AuthService {
             );
     }
 
-    /**
-     * Check the authentication status.
-     * This is essential for session persistence across page reloads.
+
+/**
+     * Session verification: THIS IS THE CORRECTION ADAPTED TO YOUR BACKEND.
      */
-    check(): Observable<boolean> {
-        // If the authenticated flag is already true, return true
-        if (this._authenticated) {
-            return of(true);
-        }
-
-        // If there's no user data in localStorage, we can be sure they are not logged in.
-        if (!this.userId) {
-            return of(false);
-        }
-
-        // Check for a valid session cookie by making a request to a protected endpoint.
-        return this._userService.get().pipe(
-            map((userResponse) => {
-                // If the request succeeds, the user has a valid session.
-                this._authenticated = true;
-                // Ensure local user data is up-to-date
-                localStorage.setItem('user', JSON.stringify(userResponse));
-                localStorage.setItem('userId', userResponse.id);
-                return true;
-            }),
-            catchError(() => {
-                // If the request fails (e.g., 401), the session is invalid.
-                this._authenticated = false;
-                // Clean up any stale data
-                localStorage.removeItem('institutionId');
-                localStorage.removeItem('usagerId');
-                localStorage.removeItem('userId');
-                localStorage.removeItem('juryId');
-                localStorage.removeItem('user');
-                localStorage.removeItem('%institution%');
-                localStorage.removeItem('dfsmlmjlk');
-                localStorage.removeItem('fskflsqfdsf');
-                localStorage.removeItem('exam');
-                localStorage.removeItem('smfjskflsssf5489oop');
-                return of(false);
-            })
-        );
+check(): Observable<boolean> {
+    if (this._authenticated) {
+        return of(true);
     }
+
+    // If we don't even have a userId in localStorage, the session is definitely invalid.
+    const storedUserId = this.userId;
+    if (!storedUserId) {
+        return of(false);
+    }
+
+    // We use the route that the backend provided you.
+    // We base ourselves on the userId from localStorage to build the URL.
+    // The SECURITY comes from the fact that this request will fail if the cookie
+    // (automatically sent by the browser) is not valid.
+    return this._httpClient.get<any>(`${environment.api}user/me/${storedUserId}`).pipe(
+        switchMap((refreshedUser) => {
+            // The call succeeded, so the cookie is valid.
+            this._authenticated = true;
+
+            // We refresh the data in localStorage with the latest info.
+            localStorage.setItem('user', JSON.stringify(refreshedUser));
+            localStorage.setItem('userId', refreshedUser.user._id);
+            localStorage.setItem('usagerId', refreshedUser.usager._id);
+            localStorage.setItem('role', refreshedUser.user.role);
+            localStorage.setItem('institutionId', refreshedUser.user.institutionId);
+            localStorage.setItem('juryId', refreshedUser.user.juryId);
+
+            return of(true);
+        }),
+        catchError(() => {
+            // The call failed (401), so the cookie is invalid. We disconnect.
+            // The signOut() will clean up the localStorage.
+            this.signOut().subscribe();
+            return of(false);
+        })
+    );
+}
 
     /**
      * Sign up step 2

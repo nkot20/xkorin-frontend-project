@@ -116,7 +116,7 @@ export class ClassyLayoutComponent
             .pipe(takeUntil(this._unsubscribeAll))
             .subscribe((user: User) => {
                 this.user = user;
-                this.setUserRoleName(user.role);
+                this.setUserRoleName(user?.role);
             });
 
         // Subscribe to media changes
