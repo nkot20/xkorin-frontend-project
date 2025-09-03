@@ -105,7 +105,7 @@ export class AuthSignInComponent implements OnInit {
  * Sign in
  */
 signIn(): void {
-    //  Return if the form is invalid
+    //  Return if the form is invalid
     if (this.signInForm.invalid) {
         return;
     }
@@ -119,19 +119,19 @@ signIn(): void {
     // Send credentials directly to the AuthService
     this._authService.signIn(this.signInForm.value).subscribe({
         next: () => {
-            // L'APPEL A RÉUSSI.
-            // Le AuthService a déjà stocké toutes les informations dans le localStorage.
-            // Nous pouvons maintenant lire ces informations de manière fiable depuis le service.
+            // THE CALL SUCCEEDED.
+            // The AuthService has already stored all information in localStorage.
+            // We can now read this information reliably from the service.
 
-            // On récupère le rôle directement depuis l'accesseur du service.
+            // We get the role directly from the service accessor.
             const roleArray = this._authService.user.role || [];
             
-            // On vérifie si l'API a renvoyé une information sur le mot de passe temporaire.
-            // Note: Il faudra peut-être ajuster comment cette info est stockée si nécessaire.
-            // Pour l'instant, on suppose qu'elle est dans l'objet 'user'.
+            // We check if the API returned information about a temporary password.
+            // Note: We might need to adjust how this information is stored if necessary.
+            // For now, we assume it's in the 'user' object.
             const isTemporaryPassword = this._authService.user.isTemporaryPassword === true;
 
-            // La redirection est maintenant plus propre et plus fiable.
+            // The redirection is now cleaner and more reliable.
             if (roleArray.includes(3) || roleArray.includes(4)) {
                 this._router.navigate(['/dashboard']);
             } else if (roleArray.includes(5)) {
@@ -143,12 +143,12 @@ signIn(): void {
                     this._router.navigate(['/jury/home']);
                 }
             } else {
-                // Fallback au cas où aucun rôle ne correspond.
+                // Fallback in case no role matches.
                 this._router.navigate(['/dashboard']);
             }
         },
         error: (error) => {
-            // La gestion d'erreur reste la même, elle est parfaite.
+            // Error handling remains the same, it's perfect.
             this.signInForm.enable();
             this.signInNgForm.resetForm();
 
