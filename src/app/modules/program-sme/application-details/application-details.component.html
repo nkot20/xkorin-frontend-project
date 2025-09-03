@@ -1,19 +1,13 @@
-<div class="container mx-auto p-4 w-full">
+<div class="container mx-auto px-4 w-full">
     <!-- Error message -->
-    <div
+    <app-page-error
         *ngIf="error && !loading"
-        class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-4"
-    >
-        <span class="block sm:inline">{{ error }}</span>
-    </div>
+        [message]="error"
+        (retry)="loadApplicationDetails()"
+    ></app-page-error>
 
     <!-- State loading -->
-    <div *ngIf="loading" class="container mx-auto p-4 w-full">
-        <!-- Skeleton for Back Button -->
-        <div class="flex items-center p-4">
-            <div class="bg-gray-200 w-10 h-10 rounded-full animate-pulse"></div>
-        </div>
-
+    <div *ngIf="loading" class="container mx-auto w-full">
         <!-- Skeleton for Program Header with logo status and phases -->
         <div
             class="p-4 md:p-6 mb-6 bg-white rounded-lg shadow-md animate-pulse"
@@ -346,12 +340,6 @@
     </div>
 
     <!-- Application Details Content -->
-    <!--  back button -->
-    <div class="flex items-center p-4">
-        <button mat-icon-button (click)="goBack()" class="mr-2">
-            <mat-icon>arrow_back</mat-icon>
-        </button>
-    </div>
 
     <!-- Program Header with logo status and phases -->
     <div
@@ -363,6 +351,17 @@
             class="flex flex-col md:flex-row md:justify-between md:items-center mb-2"
         >
             <div class="flex items-center mb-4 md:mb-0">
+                <!--  back button -->
+                <div class="py-2" *ngIf="candidatureDetail && !loading">
+                    <button
+                        mat-icon-button
+                        (click)="goBack()"
+                        class="mr-2"
+                        matTooltip="Return to Applications List"
+                    >
+                        <mat-icon>arrow_back</mat-icon>
+                    </button>
+                </div>
                 <div class="bg-blue-50 p-3 rounded-lg mr-4">
                     <img
                         [src]="
@@ -399,8 +398,8 @@
                     *ngIf="phase.isCurrentPhase"
                     [ngClass]="{
                         'bg-blue-100 text-blue-800':
-                            phase.status === 'in_progress' ||
-                            phase.status === 'in-progress',
+                            phase.status === 'in progress' ||
+                            phase.status === 'in progress',
                         'bg-green-100 text-green-800':
                             phase.status === 'completed',
                         'bg-gray-100 text-gray-800': phase.status === 'pending'
@@ -420,26 +419,21 @@
                 ></div>
 
                 <!-- Phases -->
-                <ng-container
-                    *ngFor="
-                        let phase of candidatureDetail.phases;
-                        let i = index
-                    "
-                >
+                <ng-container *ngFor="let phase of sortedPhases; let i = index">
                     <div class="flex flex-col items-center relative z-10 w-1/4">
                         <!-- circle number -->
                         <div
                             [ngClass]="{
                                 'bg-blue-500':
-                                    phase.status === 'in_progress' ||
-                                    phase.status === 'in-progress',
+                                    phase.status === 'in progress' ||
+                                    phase.status === 'in progress',
                                 'bg-green-500': phase.status === 'completed',
                                 'bg-gray-300': phase.status === 'pending',
                                 'bg-red-300': phase.status === 'failed'
                             }"
                             class="flex items-center justify-center w-10 h-10 rounded-full text-white font-bold"
                         >
-                            {{ i + 1 }}
+                            {{ phase.number }}
                         </div>
 
                         <!-- phase name -->
@@ -465,160 +459,8 @@
             <mat-tab-group animationDuration="0ms" class="mt-4">
                 <!-- Tab 1 : Program Phases  -->
                 <mat-tab label="Program Phases">
-                    <div class="p-4">
-                        <ng-container
-                            *ngFor="
-                                let phase of candidatureDetail.phases;
-                                let phaseIndex = index
-                            "
-                        >
-                            <div class="mb-8">
-                                <!-- phases -->
-                                <div
-                                    class="flex items-center justify-between mb-4 w-full"
-                                >
-                                    <!-- phase number and name (left-aligned) -->
-                                    <div class="flex items-center">
-                                        <div
-                                            [ngClass]="{
-                                                'bg-blue-500':
-                                                    phase.status ===
-                                                        'in_progress' ||
-                                                    phase.status ===
-                                                        'in-progress',
-                                                'bg-green-500':
-                                                    phase.status ===
-                                                    'completed',
-                                                'bg-gray-300':
-                                                    phase.status === 'pending',
-                                                'bg-red-300':
-                                                    phase.status === 'failed'
-                                            }"
-                                            class="flex items-center justify-center w-8 h-8 rounded-full text-white font-bold mr-3"
-                                        >
-                                            {{ phaseIndex + 1 }}
-                                        </div>
-                                        <h3 class="text-lg font-semibold">
-                                            {{ phase.name }}
-                                        </h3>
-                                    </div>
-
-                                    <!-- status (right-aligned) -->
-                                    <div
-                                        [ngClass]="{
-                                            'bg-blue-100 text-blue-800':
-                                                phase.status ===
-                                                    'in_progress' ||
-                                                phase.status === 'in-progress',
-                                            'bg-green-100 text-green-800':
-                                                phase.status === 'completed',
-                                            'bg-gray-100 text-gray-800':
-                                                phase.status === 'pending',
-                                            'bg-red-100 text-red-800':
-                                                phase.status === 'failed'
-                                        }"
-                                        class="px-2 py-1 rounded text-xs"
-                                    >
-                                        {{ phase.status }}
-                                    </div>
-                                </div>
-
-                                <!-- steps -->
-                                <div
-                                    *ngIf="
-                                        phase.steps && phase.steps.length > 0
-                                    "
-                                    [ngClass]="{
-                                        'border-blue-300':
-                                            phase.status === 'in_progress' ||
-                                            phase.status === 'in-progress',
-                                        'border-green-300':
-                                            phase.status === 'completed',
-                                        'border-gray-300':
-                                            phase.status === 'pending',
-                                        'border-red-300':
-                                            phase.status === 'failed'
-                                    }"
-                                    class="ml-11 bg-white rounded-lg border-l-8 border p-5"
-                                >
-                                    <div
-                                        *ngFor="
-                                            let step of phase.steps;
-                                            let i = index
-                                        "
-                                        class="border-l-2 border-gray-300 pl-6 pb-6 relative"
-                                    >
-                                        <div class="absolute -left-2 top-0">
-                                            <div
-                                                [ngClass]="{
-                                                    'bg-blue-500':
-                                                        step.status ===
-                                                            'in_progress' ||
-                                                        step.status ===
-                                                            'in-progress',
-                                                    'bg-green-500':
-                                                        step.status ===
-                                                        'completed',
-                                                    'bg-gray-300':
-                                                        step.status ===
-                                                        'pending',
-                                                    'bg-red-300':
-                                                        step.status === 'failed'
-                                                }"
-                                                class="w-4 h-4 rounded-full"
-                                            ></div>
-                                        </div>
-                                        <div
-                                            class="flex items-center justify-between mb-2 w-full"
-                                        >
-                                            <!-- Step number and name (left-aligned) -->
-                                            <h4 class="font-medium">
-                                                STEP {{ i + 1 }} :
-                                                {{ step.name }}
-                                            </h4>
-
-                                            <!-- Status (right-aligned) -->
-                                            <div
-                                                [ngClass]="{
-                                                    'bg-blue-100 text-blue-800':
-                                                        phase.status ===
-                                                            'in_progress' ||
-                                                        phase.status ===
-                                                            'in-progress',
-                                                    'bg-green-100 text-green-800':
-                                                        phase.status ===
-                                                        'completed',
-                                                    'bg-gray-100 text-gray-800':
-                                                        phase.status ===
-                                                        'pending',
-                                                    'bg-red-100 text-red-800':
-                                                        phase.status ===
-                                                        'failed'
-                                                }"
-                                                class="px-2 py-1 rounded text-xs"
-                                            >
-                                                {{ step.status }}
-                                            </div>
-                                        </div>
-
-                                        <p class="text-gray-600 text-sm">
-                                            {{ step.name }} description
-                                        </p>
-                                        <div
-                                            *ngIf="step.status === 'completed'"
-                                            class="mt-3"
-                                        >
-                                            <button
-                                                mat-stroked-button
-                                                color="primary"
-                                            >
-                                                View candidature details
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </ng-container>
+                    <div class="p-4 w-full">
+                        <app-phases-tab [data]="phasesData"></app-phases-tab>
                     </div>
                 </mat-tab>
 
@@ -848,111 +690,9 @@
                 <!-- Tab 4: Program Criteria  -->
                 <mat-tab label="Program Criteria">
                     <div class="p-4 w-full">
-                        <!-- Eligibility Criteria -->
-                        <div class="mb-8 w-full">
-                            <h2
-                                class="flex items-center gap-2 text-lg font-semibold text-xkorin-blue mb-4 w-full"
-                            >
-                                <mat-icon class="text-xkorin-blue"
-                                    >fact_check</mat-icon
-                                >
-                                Eligibility Criteria (Application phase)
-                            </h2>
-                            <div class="w-full">
-                                <ul class="space-y-2 w-full">
-                                    <li
-                                        *ngFor="
-                                            let criterion of candidatureDetail
-                                                .programDetail
-                                                .eligibilityCriteria
-                                        "
-                                        class="flex items-start gap-2 w-full"
-                                    >
-                                        <mat-icon
-                                            *ngIf="criterion.checked"
-                                            class="text-green-500 text-base shrink-0"
-                                            >check_circle</mat-icon
-                                        >
-                                        <mat-icon
-                                            *ngIf="!criterion.checked"
-                                            class="text-gray-400 text-base shrink-0"
-                                            >radio_button_unchecked</mat-icon
-                                        >
-                                        <span
-                                            class="text-gray-600 flex-1 w-full"
-                                        >
-                                            {{ criterion.name }}:{{
-                                                criterion.description
-                                            }}
-                                        </span>
-                                    </li>
-                                </ul>
-                                <div
-                                    *ngIf="
-                                        !candidatureDetail.programDetail
-                                            ?.eligibilityCriteria ||
-                                        candidatureDetail.programDetail
-                                            .eligibilityCriteria.length === 0
-                                    "
-                                    class="text-gray-600"
-                                >
-                                    No eligibility criteria available
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Evaluation Criteria -->
-                        <div class="mb-8 w-full">
-                            <h2
-                                class="flex items-center gap-2 text-lg font-semibold text-xkorin-blue mb-4 w-full"
-                            >
-                                <mat-icon class="text-xkorin-blue"
-                                    >stars</mat-icon
-                                >
-                                Evaluation Criteria (Selection phase)
-                            </h2>
-                            <div class="w-full">
-                                <ul
-                                    *ngIf="
-                                        candidatureDetail.programDetail
-                                            ?.assessmentCriteria &&
-                                        candidatureDetail.programDetail
-                                            .assessmentCriteria.length > 0
-                                    "
-                                    class="space-y-2 w-full"
-                                >
-                                    <li
-                                        *ngFor="
-                                            let criterion of candidatureDetail
-                                                .programDetail
-                                                .assessmentCriteria
-                                        "
-                                        class="flex items-start gap-2 w-full"
-                                    >
-                                        <mat-icon
-                                            class="text-xkorin-blue text-base shrink-0"
-                                            >check</mat-icon
-                                        >
-                                        <span
-                                            class="text-gray-600 flex-1 w-full"
-                                        >
-                                            {{ criterion.description }}
-                                        </span>
-                                    </li>
-                                </ul>
-                                <div
-                                    *ngIf="
-                                        !candidatureDetail.programDetail
-                                            ?.assessmentCriteria ||
-                                        candidatureDetail.programDetail
-                                            .assessmentCriteria.length === 0
-                                    "
-                                    class="text-gray-600"
-                                >
-                                    No evaluation criteria available
-                                </div>
-                            </div>
-                        </div>
+                        <app-criteria-tab
+                            [data]="criteriaData"
+                        ></app-criteria-tab>
                     </div>
                 </mat-tab>
             </mat-tab-group>

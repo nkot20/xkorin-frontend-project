@@ -1,8 +1,20 @@
 import { NgIf } from '@angular/common';
-import { Component, OnDestroy, OnInit, ViewEncapsulation, ChangeDetectorRef, AfterViewChecked } from '@angular/core';
+import {
+    Component,
+    OnDestroy,
+    OnInit,
+    ViewEncapsulation,
+    ChangeDetectorRef,
+    AfterViewChecked,
+} from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { ActivatedRoute, Router, RouterOutlet, NavigationEnd } from '@angular/router';
+import {
+    ActivatedRoute,
+    Router,
+    RouterOutlet,
+    NavigationEnd,
+} from '@angular/router';
 import { FuseFullscreenComponent } from '@fuse/components/fullscreen';
 import { FuseLoadingBarComponent } from '@fuse/components/loading-bar';
 import {
@@ -25,6 +37,7 @@ import { Subject, takeUntil, filter } from 'rxjs';
 import { LayoutUpdateService } from 'app/core/layout/layout-update.service';
 
 import { BreadcrumbComponent } from '../../../common/breadcrumb/breadcrumb.component';
+import { UserRoleNames } from 'app/core/role/role.types';
 
 @Component({
     selector: 'classy-layout',
@@ -49,10 +62,13 @@ import { BreadcrumbComponent } from '../../../common/breadcrumb/breadcrumb.compo
         BreadcrumbComponent,
     ],
 })
-export class ClassyLayoutComponent implements OnInit, OnDestroy, AfterViewChecked {
+export class ClassyLayoutComponent
+    implements OnInit, OnDestroy, AfterViewChecked
+{
     isScreenSmall: boolean;
     navigation: Navigation;
     user: User;
+    userRoleName: string;
     private _unsubscribeAll: Subject<any> = new Subject<any>();
 
     /**
@@ -100,6 +116,7 @@ export class ClassyLayoutComponent implements OnInit, OnDestroy, AfterViewChecke
             .pipe(takeUntil(this._unsubscribeAll))
             .subscribe((user: User) => {
                 this.user = user;
+                this.setUserRoleName(user?.role);
             });
 
         // Subscribe to media changes
@@ -113,7 +130,7 @@ export class ClassyLayoutComponent implements OnInit, OnDestroy, AfterViewChecke
         // Listen to route changes to trigger sidebar update
         this._router.events
             .pipe(
-                filter(event => event instanceof NavigationEnd),
+                filter((event) => event instanceof NavigationEnd),
                 takeUntil(this._unsubscribeAll)
             )
             .subscribe(() => {
@@ -173,38 +190,57 @@ export class ClassyLayoutComponent implements OnInit, OnDestroy, AfterViewChecke
             navigation.toggle();
         }
     }
-/**
- * Update sidebar layout to match content height
- */
-private updateSidebarLayout(): void {
-    setTimeout(() => {
-        // Get the navigation component from the service
-        const navigation = this._fuseNavigationService.getComponent('mainNavigation');
+    /**
+     * Update sidebar layout to match content height
+     */
+    private updateSidebarLayout(): void {
+        setTimeout(() => {
+            // Get the navigation component from the service
+            const navigation =
+                this._fuseNavigationService.getComponent('mainNavigation');
 
-        if (navigation) {
-            // Try to get the DOM element via ViewChild or ElementRef
-            const sidebarElement = (navigation as any).elementRef?.nativeElement;
+            if (navigation) {
+                // Try to get the DOM element via ViewChild or ElementRef
+                const sidebarElement = (navigation as any).elementRef
+                    ?.nativeElement;
 
-            if (sidebarElement) {
-                const content = document.querySelector('router-outlet')?.parentElement;
+                if (sidebarElement) {
+                    const content =
+                        document.querySelector('router-outlet')?.parentElement;
 
-                if (content) {
-                    const contentHeight = content.scrollHeight;
-                    const viewportHeight = window.innerHeight;
-                    const finalHeight = Math.max(contentHeight, viewportHeight);
+                    if (content) {
+                        const contentHeight = content.scrollHeight;
+                        const viewportHeight = window.innerHeight;
+                        const finalHeight = Math.max(
+                            contentHeight,
+                            viewportHeight
+                        );
 
-                    sidebarElement.style.minHeight = `${finalHeight}px`;
-                    sidebarElement.style.height = `${finalHeight}px`;
+                        sidebarElement.style.minHeight = `${finalHeight}px`;
+                        sidebarElement.style.height = `${finalHeight}px`;
+                    }
+
+                    // Trigger layout recalculation (optional)
+                    window.dispatchEvent(new Event('resize'));
+
+                    // Detect changes
+                    this._cdr.detectChanges();
                 }
-
-                // Trigger layout recalculation (optional)
-                window.dispatchEvent(new Event('resize'));
-
-                // Detect changes
-                this._cdr.detectChanges();
             }
-        }
-    }, 50);
-}
+        }, 50);
+    }
 
+    /**
+     * Determines the role name from the user's role array.
+     * @param roles - The array of numbers
+     */
+
+    private setUserRoleName(roles: number[]): void {
+        if (roles && roles.length > 0) {
+            const userRole = roles[0];
+            this.userRoleName = UserRoleNames[userRole];
+        } else {
+            this.userRoleName = null;
+        }
+    }
 }

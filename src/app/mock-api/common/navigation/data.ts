@@ -6,7 +6,7 @@ export const defaultNavigation: FuseNavigationItem[] = [
     /***************** SME: COMPANY_ADMIN, role : 3 **************/
 
     // SME's Dashboard
-    {
+    { 
         id: 'dashboard',
         title: 'Dashboard',
         type: 'basic',

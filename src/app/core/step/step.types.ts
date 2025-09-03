@@ -4,15 +4,18 @@
  */
 
 export interface Step {
-    _id: string;
-    name: string;
-    phaseId: string;
+    _id?: string;
+    name?: string;
+    stepId?: string;
+    stepName?: string;
+    phaseId?: string;
     createdAt?: Date;
     updatedAt?: Date;
     startDate?: string;
     endDate?: string;
     status?: 'completed' | 'in-progress' | 'pending';
     description?: string;
+    isCurrentStep?: boolean;
 }
 
 /**
