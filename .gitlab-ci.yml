@@ -94,16 +94,18 @@ deploy:
         - |
             echo "Connecting to server..."
             if [ "$CI_COMMIT_BRANCH" == "Develop" ]; then
-              echo "Deploying Docker container on the server"
-              sshpass -p "$DEPLOY_PASSWORD" ssh -o StrictHostKeyChecking=no -p "$DEPLOY_PORT" "$DEPLOY_USER@$DEPLOY_HOST" "
-                echo 'Pulling Docker image';
-                echo $DOCKER_PASSWORD | docker login -u $DOCKER_USER --password-stdin $DOCKER_REGISTRY;
-                docker pull $DOCKER_REGISTRY/$DOCKER_IMAGE:$CI_COMMIT_REF_NAME;
-                echo 'Checking if container exists and removing it if necessary';
-                docker ps -a -q -f name=xkorin-frontend | grep -q . && docker rm -f xkorin-frontend;
-                echo 'Running Docker container';
-                docker run -d -p 4200:4200 --name xkorin-frontend $DOCKER_REGISTRY/$DOCKER_IMAGE:$CI_COMMIT_REF_NAME;
-              "
+            echo "Deploying Docker container on the server"
+            sshpass -p "$DEPLOY_PASSWORD" ssh -o StrictHostKeyChecking=no -p "$DEPLOY_PORT" "$DEPLOY_USER@$DEPLOY_HOST" "
+            echo 'Pulling Docker image';
+            echo $DOCKER_PASSWORD | docker login -u $DOCKER_USER --password-stdin $DOCKER_REGISTRY;
+            docker pull $DOCKER_REGISTRY/$DOCKER_IMAGE:$CI_COMMIT_REF_NAME;
+            echo 'Checking if container exists and removing it if necessary';
+            docker ps -a -q -f name=xkorin-frontend | grep -q . && docker rm -f xkorin-frontend;
+            echo 'Running Docker container';
+            docker run -d -p 4200:4200 --name xkorin-frontend $DOCKER_REGISTRY/$DOCKER_IMAGE:$CI_COMMIT_REF_NAME;
+            echo 'Cleaning up old Docker images'; # <-- Ligne ajoutée pour la clarté
+            docker image prune -f; # <-- LA COMMANDE IMPORTANTE AJOUTÉE
+            "
             else
               echo "Preparing deployment for production"
               if [ ! -f "$ARTIFACT_NAME" ]; then echo "Artifact not found"; exit 1; fi
