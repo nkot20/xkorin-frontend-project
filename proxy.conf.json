@@ -1,0 +1,8 @@
+{
+  "/xkorin": {
+    "target": "http://185.98.139.202",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "debug"
+  }
+}

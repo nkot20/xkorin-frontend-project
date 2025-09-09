@@ -1,0 +1,19 @@
+<div class="bg-white rounded-lg shadow-sm border p-4 h-full flex flex-col">
+  <div class="flex items-center mb-4">
+    <div class="w-12 h-12 rounded-lg flex items-center justify-center mr-3" [ngClass]="bgColor">
+      <mat-icon class="text-4xl" [ngClass]="iconColor">{{ icon }}</mat-icon>
+    </div>
+    <div class="flex-1">
+      <h3 class="font-semibold text-gray-900 text-base">{{ title }}</h3>
+      <p class="text-xs text-gray-500">{{ subtitle }}</p>
+    </div>
+  </div>
+
+  <div class="text-3xl font-bold mb-1 text-xkorin-blue">
+    {{ value }}
+  </div>
+
+  <div class="flex-grow">
+    <ng-content></ng-content>
+  </div>
+</div>
