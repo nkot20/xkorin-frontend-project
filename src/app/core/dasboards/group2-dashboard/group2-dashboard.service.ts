@@ -95,38 +95,37 @@ export class Group2DashboardService {
     return this._httpClient.get(apiUrl).pipe(map((response: any) => response.data));
   }
 
-  // Method to get phase data for the chart
+  // Method to get phase data for the chart from API
   private _getPhaseData(usagerId: string): Observable<any> {
-    // For now, we'll create mock data based on the applied programs
-    // In a real scenario, you might have a specific API endpoint for phase data
+    const apiUrl = `${environment.api}dashboard-usager/projects-per-phase/${usagerId}`;
     return this._httpClient
-      .get(`${environment.api}dashboard-usager/applied-programs/${usagerId}`)
-      .pipe(
-        map((response: any) => {
-          // Process the applied programs to create phase data
-          const programs = response.data || [];
-          return this._processPhaseData(programs);
-        })
-      );
+      .get(apiUrl)
+      .pipe(map((response: any) => this._processPhaseData(response?.data)));
   }
 
-  // Helper method to process phase data from applied programs
-  private _processPhaseData(programs: any[]): any {
-    // Mock data structure based on the chart image
-    const phaseData = {
-      phases: [
-        { name: 'PHASE 1', me: 8, average: 14 },
-        { name: 'PHASE 2', me: 6, average: 4 },
-        { name: 'PHASE 3', me: 2, average: 2 },
-        { name: 'PHASE 4', me: 0, average: 1 },
-      ],
-      maxValue: 16,
-    };
+  // Helper method to process API shape into chart-friendly format
+  private _processPhaseData(apiData: any): any {
+    const phasesInput: any[] = apiData?.phases ?? [];
+    const sorted = [...phasesInput].sort(
+      (a, b) => (a?.phase?.number ?? 0) - (b?.phase?.number ?? 0)
+    );
 
-    // In a real implementation, you would analyze the programs array
-    // to determine the actual phase distribution
-    // For now, we return the mock data structure
-    return phaseData;
+    const phases = sorted.map((item, idx) => {
+      const phaseNumber = item?.phase?.number ?? idx + 1;
+      const displayName = item?.phase?.name || `PHASE ${phaseNumber}`;
+      return {
+        number: phaseNumber,
+        name: displayName,
+        me: item?.userProjects ?? 0,
+        average: item?.allProjects ?? 0,
+      };
+    });
+
+    const maxValue = Math.max(1, ...phases.flatMap((p) => [p.me, p.average]));
+    return {
+      phases,
+      maxValue: Math.max(maxValue, 4),
+    };
   }
 
   // Method to get resource needs data
