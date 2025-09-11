@@ -86,10 +86,6 @@ export const appRoutes: Route[] = [
         path: 'more-infos',
         loadChildren: () => import('app/modules/landing/more-infos/more-infos.routes'),
       },
-      {
-        path: 'dashboard-test',
-        loadChildren: () => import('app/modules/dashboard/group2/group2.routes'),
-      },
     ],
   },
 

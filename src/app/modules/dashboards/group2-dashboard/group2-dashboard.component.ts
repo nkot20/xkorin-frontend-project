@@ -14,6 +14,8 @@ import { AuthService } from 'app/core/auth/auth.service';
 import { User } from 'app/core/user/user.types';
 import { StatCardComponent } from 'app/modules/shared/stat-card/stat-card.component';
 import { TabService } from 'app/core/tab/tab.service';
+import { MatDialog } from '@angular/material/dialog';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 
 @Component({
   selector: 'app-group2-dashboard',
@@ -25,18 +27,21 @@ import { TabService } from 'app/core/tab/tab.service';
     MatTooltipModule,
     PageErrorComponent,
     StatCardComponent,
+    MatSnackBarModule,
   ],
   templateUrl: './group2-dashboard.component.html',
 })
 export class Group2DashboardComponent implements OnInit {
   public state$: Observable<Group2DashboardState>;
+  private currentState: Group2DashboardState | null = null;
   public user: User | null = null;
 
   constructor(
     private _group2DashboardService: Group2DashboardService,
     private _authService: AuthService,
     private _router: Router,
-    private _tabService: TabService
+    private _tabService: TabService,
+    private _snackBar: MatSnackBar
   ) {
     this.state$ = this._group2DashboardService.state$;
   }
@@ -47,6 +52,10 @@ export class Group2DashboardComponent implements OnInit {
 
     // Trigger the data load for the dashboard
     this._group2DashboardService.loadAllDashboardData();
+
+    this.state$.subscribe((state) => {
+      this.currentState = state;
+    });
   }
 
   // Method for the retry button in the error component
@@ -59,6 +68,11 @@ export class Group2DashboardComponent implements OnInit {
     this._router.navigate(['program/list']);
   }
 
+  // Method to navigate to open programs list
+  navigateToProjectsList(): void {
+    this._router.navigate(['project/list']);
+  }
+
   // Method to navigate to applications list
   navigateToApplications(): void {
     // Ensure the Program List opens on the "My Applications" tab
@@ -67,7 +81,7 @@ export class Group2DashboardComponent implements OnInit {
     this._router.navigate(['program/list']);
   }
 
-  // Chart helpers
+  // Chart helpers*****************************************************************************************************************************
 
   // Compute an adaptive step for the Y axis
   getOptimalYAxisStep(maxValue: number): number {
@@ -145,5 +159,66 @@ export class Group2DashboardComponent implements OnInit {
   formatTwo(n: number | null | undefined): string {
     const v = Number(n ?? 0);
     return v.toString().padStart(2, '0');
+  }
+
+  // helper for Needs section*************************************************************************************************************
+  /**
+   * Handles the click on the "Define Needs" buttons.
+   * Displays an information message if the conditions are not met.
+   */
+  public onDefineNeedsClick(): void {
+    if (!this.currentState) return;
+
+    // Scenario A: The user has no project
+    if (this.currentState.stats?.myProjects?.total === 0) {
+      this.showInfoMessage('A project is required to define needs.');
+      return;
+    }
+
+    // Scenario B: The user has not applied to any program
+    if (!this.currentState.appliedPrograms || this.currentState.appliedPrograms.length === 0) {
+      this.showInfoMessage('You must apply to a program before defining needs.');
+      return;
+    }
+
+    // Scenario C: The user is not at the correct step (logic to implement)
+    const isAtCorrectStep = this.isUserAtNeedsDefinitionStage(this.currentState);
+    if (!isAtCorrectStep) {
+      this.showInfoMessage('This step will be unlocked later in your program journey.');
+      return;
+    }
+
+    // If everything is fine, navigate
+    // Replace 'this.navigateToApplications()' with the route to the user's task when backend will do tha api for actions
+    this.navigateToApplications();
+  }
+
+  /**
+   * Displays an information message at the bottom of the screen (snackbar).
+   */
+  private showInfoMessage(message: string): void {
+    this._snackBar.open(message, 'Close', {
+      duration: 5000, // The message disappears after 5 seconds
+      verticalPosition: 'bottom',
+      horizontalPosition: 'center',
+    });
+  }
+
+  /**
+   * BUSINESS LOGIC (to be implemented by you)
+   * Determines if the user is at the needs definition stage.
+   */
+  private isUserAtNeedsDefinitionStage(state: Group2DashboardState): boolean {
+    // YOUR LOGIC HERE
+    // For now, returns 'true' to allow navigation if the basic conditions are met.
+    return true;
+  }
+
+  /**
+   * Returns true if the user has no personal data in any phase (all 'me' values are 0)
+   */
+  public hasNoUserPhaseData(phaseData: any): boolean {
+    if (!phaseData || !Array.isArray(phaseData.phases)) return false;
+    return phaseData.phases.every((p: any) => p.me === 0);
   }
 }
