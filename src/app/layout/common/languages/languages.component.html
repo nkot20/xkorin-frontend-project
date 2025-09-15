@@ -1,35 +1,54 @@
 <!-- Button -->
-<button
-    mat-icon-button
-    [matMenuTriggerFor]="languages">
-    <ng-container *ngTemplateOutlet="flagImage; context: {$implicit: activeLang}"></ng-container>
-</button>
+<div class="flex justify-end">
+    <button
+        mat-button
+        [matMenuTriggerFor]="languages"
+        class="flex items-center"
+    >
+        <mat-icon [svgIcon]="'heroicons_outline:globe-alt'"></mat-icon>
+        <span class="mx-2 font-medium">{{ activeLang | uppercase }}</span>
+        <!-- <mat-icon
+            class="icon-size-5 text-secondary"
+            [svgIcon]="'heroicons_solid:chevron-down'"
+        >
+        </mat-icon> -->
+    </button>
+</div>
 
 <!-- Language menu -->
 <mat-menu
-    [xPosition]="'before'"
-    #languages="matMenu">
+    #languages="matMenu"
+    [xPosition]="'after'"
+    [yPosition]="'below'"
+    [overlapTrigger]="false"
+>
     <ng-container *ngFor="let lang of availableLangs; trackBy: trackByFn">
-        <button
-            mat-menu-item
-            (click)="setActiveLang(lang.id)">
-            <span class="flex items-center">
-                <ng-container *ngTemplateOutlet="flagImage; context: {$implicit: lang.id}"></ng-container>
-                <span class="ml-3">{{lang.label}}</span>
+        <button mat-menu-item (click)="setActiveLang(lang.id)">
+            <span class="flex items-center justify-between w-full">
+                <span>{{ lang.label }}</span>
+                <mat-icon
+                    *ngIf="activeLang === lang.id"
+                    class="mr-0"
+                    [svgIcon]="'heroicons_solid:check'"
+                >
+                </mat-icon>
             </span>
         </button>
     </ng-container>
 </mat-menu>
 
 <!-- Flag image template -->
-<ng-template
-    let-lang
-    #flagImage>
+<ng-template let-lang #flagImage>
     <span class="relative w-6 shadow rounded-sm overflow-hidden">
-        <span class="absolute inset-0 ring-1 ring-inset ring-black ring-opacity-10"></span>
+        <span
+            class="absolute inset-0 ring-1 ring-inset ring-black ring-opacity-10"
+        ></span>
         <img
             class="w-full"
-            [src]="'assets/images/flags/' + flagCodes[lang].toUpperCase() + '.svg'"
-            [alt]="'Flag image for ' + lang">
+            [src]="
+                'assets/images/flags/' + flagCodes[lang].toUpperCase() + '.svg'
+            "
+            [alt]="'Flag image for ' + lang"
+        />
     </span>
 </ng-template>

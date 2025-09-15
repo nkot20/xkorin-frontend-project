@@ -48,24 +48,7 @@ export interface CandidatureDetail {
     programProject: ProgramProject;
     program: Program;
     project: Project;
-    phases: ProgramPhase[];
+    phases: Phase[];
     candidature: Candidature;
     programDetail: ProgramDetails;
-}
-
-// because the back dont want to understand that return structure must be respect model!!!!!!!!!!!!!!!!!!
-export interface ProgramPhase {
-    phaseId: string;
-    phaseName: string;
-    phaseOrder: number;
-    status: string;
-    steps: ProgramStep[];
-    isCurrentPhase: boolean;
-}
-
-export interface ProgramStep {
-    stepId: string;
-    stepName: string;
-    status: string;
-    isCurrentStep: boolean;
 }

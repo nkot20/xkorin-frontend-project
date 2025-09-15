@@ -1,9 +1,4 @@
 <div class="p-4 bg-gray-100 min-h-screen w-full">
-    <!-- Back button -->
-    <button (click)="goBack()" class="mb-4 flex items-center text-gray-700">
-        <mat-icon>arrow_back</mat-icon>
-    </button>
-
     <!-- Project Details Content -->
     <ng-container
         *ngIf="
@@ -18,14 +13,26 @@
             >
                 <!-- Left section: Title and date -->
                 <div class="flex-1">
-                    <h1
-                        class="text-2xl font-bold uppercase"
-                        *ngIf="projectDetails$ | async as project"
-                    >
-                        {{ project.title }}
-                    </h1>
+                    <div class="flex items-center">
+                        <button
+                            mat-icon-button
+                            class="mt-2"
+                            [routerLink]="['/project/list']"
+                            matTooltip="Return to Projects List"
+                        >
+                            <mat-icon>arrow_back</mat-icon>
+                        </button>
+
+                        <h1
+                            class="ml-4 text-2xl uppercase font-bold tracking-tight text-gray-900"
+                            *ngIf="projectDetails$ | async as project"
+                        >
+                            {{ project.title }}
+                        </h1>
+                    </div>
+
                     <div
-                        class="flex items-center mt-2"
+                        class="flex items-center mt-2 ml-8"
                         *ngIf="projectDetails$ | async as project"
                     >
                         <mat-icon class="text-gray-400 mr-2 text-sm"

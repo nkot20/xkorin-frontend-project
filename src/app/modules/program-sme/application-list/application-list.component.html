@@ -161,12 +161,18 @@
     </ng-container>
 
     <!-- Error State -->
-    <div
+    <!-- <div
         *ngIf="error$ | async as error"
         class="bg-red-50 p-4 rounded-lg mb-4 text-red-700"
     >
         {{ error }}
-    </div>
+    </div> -->
+
+    <app-page-error
+        *ngIf="error$ | async as error"
+        [message]="error"
+        (retry)="loadCandidatures()"
+    ></app-page-error>
 
     <!-- Empty State - No candidatures at all -->
     <div

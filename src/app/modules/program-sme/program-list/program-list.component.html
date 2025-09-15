@@ -39,29 +39,12 @@
         </button>
     </nav>
 
-    <!-- Display main list error using centralized error handling -->
-    <div
+    <!-- error -->
+    <app-page-error
         *ngIf="listErrorMessage"
-        class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded my-4 w-full"
-    >
-        {{ listErrorMessage }}
-        <!-- Retry button to reload the program list on error -->
-        <button
-            (click)="reloadPrograms()"
-            class="ml-4 px-4 py-2 bg-primary-600 text-white rounded-lg"
-            [disabled]="isReloading"
-        >
-            Try Again
-            <!-- Show spinner when reloading -->
-            <mat-progress-spinner
-                *ngIf="isReloading"
-                diameter="20"
-                mode="indeterminate"
-                color="accent"
-                class="ml-2 align-middle"
-            ></mat-progress-spinner>
-        </button>
-    </div>
+        [message]="listErrorMessage"
+        (retry)="reloadPrograms()"
+    ></app-page-error>
 
     <!-- Main content is only shown if there is no blocking error -->
     <ng-container *ngIf="!listErrorMessage">

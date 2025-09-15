@@ -17,11 +17,18 @@ import {
     tap,
 } from 'rxjs';
 import { AuthService } from 'app/core/auth/auth.service';
+import { MatTooltipModule } from '@angular/material/tooltip';
 
 @Component({
     selector: 'app-project-details',
     standalone: true,
-    imports: [CommonModule, MatIconModule, MatTabsModule, RouterModule],
+    imports: [
+        CommonModule,
+        MatIconModule,
+        MatTabsModule,
+        RouterModule,
+        MatTooltipModule,
+    ],
     templateUrl: './project-details.component.html',
     styleUrls: ['./project-details.component.scss'],
 })

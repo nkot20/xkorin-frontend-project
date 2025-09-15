@@ -20,6 +20,7 @@ import {
     EmptyStateComponent,
     EmptyStateButton,
 } from 'app/modules/shared/empty-state';
+import { PageErrorComponent } from 'app/modules/shared/page-error/page-error.component';
 
 export interface Assessment {
     id: string;
@@ -73,6 +74,7 @@ interface RelatedProgram {
         MatSelectModule,
         MatFormFieldModule,
         EmptyStateComponent,
+        PageErrorComponent,
     ],
     templateUrl: './project-list.component.html',
     styleUrls: ['./project-list.component.scss'],
