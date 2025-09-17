@@ -1,4 +1,4 @@
-<div class="min-h-screen px-4 sm:px-6 lg:px-36 py-8">
+<div class="min-h-screen px-4 sm:px-6 lg:px-36 py-8 pb-40 pb-[env(safe-area-inset-bottom)]">
   <!-- Stepper -->
   <div class="max-w-5xl mx-auto mb-8">
     <div class="flex flex-wrap items-start justify-center sm:justify-between gap-x-2 gap-y-4">
@@ -49,87 +49,89 @@
       <p class="text-indigo-100">{{ steps[currentStep - 1].description }}</p>
     </div>
 
-    <div class="p-4 sm:p-6 lg:p-8">
+    <div class="p-4 sm:p-6 lg:p-6">
       <!-- instructions -->
-      <div
-        class="border-l-4 rounded-md mb-8 transition-all duration-300"
-        [ngClass]="[
-          steps[currentStep - 1].instructionBorderColor,
-          steps[currentStep - 1].instructionBgColor
-        ]"
-      >
+      <div class="mb-4 transition-all duration-300">
         <ng-container
           *ngIf="isInstructionVisible; then instructionOpen; else instructionClosed"
         ></ng-container>
 
         <ng-template #instructionOpen>
-          <div class="p-4 sm:p-6">
-            <div class="flex items-start justify-between">
-              <div class="flex items-start flex-1">
-                <span
-                  class="material-icons mr-3 mt-1"
-                  [ngClass]="steps[currentStep - 1].instructionIconColor"
-                  >lightbulb</span
+          <div
+            class="border-l-4 rounded-md"
+            [ngClass]="[
+              steps[currentStep - 1].instructionBorderColor,
+              steps[currentStep - 1].instructionBgColor
+            ]"
+          >
+            <div class="p-4 sm:p-6">
+              <div class="flex items-start justify-between">
+                <div class="flex items-start flex-1">
+                  <span
+                    class="material-icons mr-3 mt-1"
+                    [ngClass]="steps[currentStep - 1].instructionIconColor"
+                    >lightbulb</span
+                  >
+                  <h3
+                    class="text-lg font-semibold"
+                    [ngClass]="steps[currentStep - 1].instructionTextColor"
+                  >
+                    {{ steps[currentStep - 1].instructionTitle }}
+                  </h3>
+                </div>
+                <button
+                  (click)="isInstructionVisible = false"
+                  type="button"
+                  class="ml-4 -mt-2 -mr-2 p-2 rounded-full hover:bg-black hover:bg-opacity-10 transition-colors"
                 >
-                <h3
-                  class="text-lg font-semibold"
-                  [ngClass]="steps[currentStep - 1].instructionTextColor"
-                >
-                  {{ steps[currentStep - 1].instructionTitle }}
-                </h3>
+                  <span
+                    class="material-icons text-lg"
+                    [ngClass]="steps[currentStep - 1].instructionTextColor"
+                    >close</span
+                  >
+                </button>
               </div>
-              <button
-                (click)="isInstructionVisible = false"
-                type="button"
-                class="ml-4 -mt-2 -mr-2 p-2 rounded-full hover:bg-black hover:bg-opacity-10 transition-colors"
-              >
-                <span
-                  class="material-icons text-lg"
+              <div class="mt-2">
+                <p
+                  class="pl-[36px] text-sm leading-relaxed"
                   [ngClass]="steps[currentStep - 1].instructionTextColor"
-                  >close</span
-                >
-              </button>
-            </div>
-            <div class="mt-2">
-              <p
-                class="pl-[36px] text-sm leading-relaxed"
-                [ngClass]="steps[currentStep - 1].instructionTextColor"
-                [innerHTML]="steps[currentStep - 1].instructionContent"
-              ></p>
+                  [innerHTML]="steps[currentStep - 1].instructionContent"
+                ></p>
+              </div>
             </div>
           </div>
         </ng-template>
 
         <ng-template #instructionClosed>
-          <div
-            class="flex items-start flex-1 cursor-pointer p-4 sm:p-6"
+          <button
+            type="button"
+            class="flex items-center text-gray-600 hover:text-blue-600 transition-colors duration-200 cursor-pointer rounded-full hover:bg-blue-200 bg-blue-100 p-3 rounded-full"
             (click)="isInstructionVisible = true"
           >
-            <span
-              class="material-icons mr-3 mt-1"
-              [ngClass]="steps[currentStep - 1].instructionIconColor"
-              >lightbulb</span
-            >
-            <h3
-              class="text-lg font-semibold"
-              [ngClass]="steps[currentStep - 1].instructionTextColor"
-            >
-              {{ steps[currentStep - 1].instructionTitle }}
-            </h3>
-          </div>
+            <span class="material-icons mr-2 text-xl text-blue-500">lightbulb</span>
+            <span class="text-md font-medium text-xkorin-blue">{{
+              steps[currentStep - 1].instructionTitle
+            }}</span>
+          </button>
         </ng-template>
       </div>
 
       <!-- step 1 -->
       <div *ngIf="currentStep === 1">
         <form [formGroup]="step1Form">
-          <h3 class="text-xl font-semibold text-gray-800 mb-6 border-b pb-3">Program Details</h3>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-2">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-1">
             <mat-form-field class="md:col-span-2" appearance="outline">
               <mat-label>Program Name</mat-label>
               <input matInput formControlName="name" />
               <mat-error *ngIf="step1Form.get('name')?.hasError('required')"
                 >Program name is required.</mat-error
+              >
+              <mat-error
+                *ngIf="
+                  step1Form.get('name')?.hasError('minlength') &&
+                  !step1Form.get('name')?.hasError('required')
+                "
+                >Program name must be at least 5 characters.</mat-error
               >
             </mat-form-field>
 
@@ -148,10 +150,11 @@
               <mat-error>Category is required.</mat-error>
             </mat-form-field>
 
-            <div class="md:col-span-2 my-4">
+            <!-- program logo -->
+            <div class="md:col-span-2">
               <label class="text-md text-gray-600 font-medium mb-2 block">Program Logo</label>
               <div
-                class="relative bg-gray-50 border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-blue-500 transition-colors"
+                class="relative bg-gray-50 border-2 border-dashed border-gray-300 rounded-lg p-4 mb-6 text-center hover:border-blue-500 transition-colors"
               >
                 <input
                   type="file"
@@ -160,7 +163,7 @@
                   class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
                   #fileInput
                 />
-                <div class="flex flex-col items-center justify-center space-y-4">
+                <div class="flex flex-col items-center justify-center space-y-2">
                   <div
                     *ngIf="!logoPreview"
                     class="w-24 h-24 bg-white rounded-full border border-gray-200 flex items-center justify-center shadow-sm"
@@ -179,10 +182,10 @@
                     (click)="fileInput.click()"
                     class="inline-flex items-center px-6 py-2 bg-xkorin-blue text-white text-sm font-medium rounded-md hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 transition-colors shadow-sm"
                   >
-                    <mat-icon class="text-sm mr-2">folder_open</mat-icon>
-                    Choose a file
+                    <mat-icon class="text-sm mr-2 text-white">folder_open</mat-icon>
+                    {{ logoPreview ? 'Change image' : 'Choose a file' }}
                   </button>
-                  <p class="text-xs text-gray-500">PNG, JPG, GIF up to 5MB</p>
+                  <p class="text-xs text-gray-500">PNG, JPG, JPEG, GIF, WEBP — up to 5MB</p>
                 </div>
               </div>
             </div>
@@ -193,11 +196,21 @@
               <mat-error *ngIf="step1Form.get('description')?.hasError('required')"
                 >Description is required.</mat-error
               >
+              <mat-error
+                *ngIf="
+                  step1Form.get('description')?.hasError('minlength') &&
+                  !step1Form.get('description')?.hasError('required')
+                "
+                >Description must be at least 20 characters.</mat-error
+              >
             </mat-form-field>
 
             <mat-form-field class="md:col-span-2" appearance="outline">
               <mat-label>General Objective</mat-label>
               <textarea matInput formControlName="generalObjective" rows="3"></textarea>
+              <mat-error *ngIf="step1Form.get('generalObjective')?.hasError('minlength')"
+                >General objective must be at least 20 characters.</mat-error
+              >
             </mat-form-field>
 
             <mat-form-field class="md:col-span-2" appearance="outline">
@@ -207,20 +220,67 @@
                 formControlName="specificObjectives"
                 placeholder="Comma-separated objectives"
               />
+              <mat-error *ngIf="step1Form.get('specificObjectives')?.hasError('minlength')"
+                >Specific objectives must be at least 10 characters.</mat-error
+              >
             </mat-form-field>
 
             <mat-form-field appearance="outline">
               <mat-label>Participant Count</mat-label>
-              <input matInput type="number" formControlName="participantCount" />
+              <input
+                matInput
+                type="number"
+                min="1"
+                (input)="onParticipantCountInput($event)"
+                formControlName="participantCount"
+              />
             </mat-form-field>
 
+            <!-- amount and currency -->
             <div class="grid grid-cols-3 gap-2">
               <mat-form-field appearance="outline" class="col-span-2">
                 <mat-label>Amount Allocated</mat-label>
-                <input matInput type="number" formControlName="totalAmountAllocated" />
+                <input
+                  matInput
+                  type="text"
+                  inputmode="decimal"
+                  placeholder="Select currency first"
+                  [readonly]="!step1Form.get('currency')?.value"
+                  (input)="onAllocatedAmountKeyInput($event)"
+                  (blur)="onAllocatedAmountBlur($event)"
+                  [value]="formattedAllocatedAmount"
+                  matTooltip="{{ getAmountTooltip() }}"
+                  matTooltipPosition="above"
+                  matTooltipClass="tooltip-blue"
+                  [matTooltipShowDelay]="0"
+                  #amountTooltip="matTooltip"
+                  (click)="showAmountTooltipIfNeeded(amountTooltip)"
+                  (focus)="showAmountTooltipIfNeeded(amountTooltip)"
+                  (touchstart)="showAmountTooltipIfNeeded(amountTooltip)"
+                  aria-describedby="amountHelp"
+                  [ngClass]="{ 'cursor-not-allowed bg-gray-50': !step1Form.get('currency')?.value }"
+                />
+                <button
+                  mat-icon-button
+                  matSuffix
+                  type="button"
+                  [disabled]="!step1Form.get('currency')?.value"
+                  [matTooltip]="getAmountTooltip()"
+                  matTooltipClass="tooltip-blue"
+                  matTooltipShowDelay="0"
+                  aria-label="Amount help"
+                  id="amountHelp"
+                >
+                  <mat-icon>info</mat-icon>
+                </button>
+                <span class="sr-only">On mobile, tap the info icon to view help.</span>
               </mat-form-field>
               <mat-form-field appearance="outline" class="col-span-1">
-                <mat-select formControlName="currency" [disabled]="isLoadingCurrencies">
+                <mat-select
+                  formControlName="currency"
+                  placeholder="Currency"
+                  [disabled]="isLoadingCurrencies"
+                >
                   <mat-option *ngIf="isLoadingCurrencies" [disabled]="true">Loading...</mat-option>
                   <mat-option *ngFor="let c of currencies" [value]="c._id">{{
                     c.isoCode
@@ -241,19 +301,12 @@
       <!-- step 2 -->
       <div *ngIf="currentStep === 2">
         <form [formGroup]="step2Form">
-          <div
-            class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4"
-          >
-            <div>
-              <h3 class="text-xl font-semibold text-gray-800">Stakeholders</h3>
-              <p class="text-sm text-gray-500 mt-1">
-                Define the key people involved in the program.
-              </p>
-            </div>
+          <!-- button add stackholder -->
+          <div class="flex justify-end mb-6">
             <button
               type="button"
               mat-stroked-button
-              color="primary"
+              class="border-xkorin-blue text-xkorin-blue hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-xkorin-blue/40"
               (click)="openStakeholderDialog()"
             >
               <mat-icon class="mr-2">add</mat-icon>
@@ -262,18 +315,22 @@
           </div>
 
           <div formArrayName="stakeholders" class="space-y-6">
+            <!-- Form to create coordinator -->
             <ng-container *ngFor="let stakeholder of stakeholdersFormArray.controls; let i = index">
               <ng-container *ngIf="stakeholder.get('isNew')?.value">
-                <div class="bg-white rounded-lg border border-gray-200 p-4 animate-fade-in">
-                  <h4 class="font-semibold text-gray-700">
-                    {{ stakeholder.get('role')?.value | titlecase }}
+                <div class="bg-gray-50 rounded-lg border border-blue-500 p-4 animate-fade-in">
+                  <!-- role  -->
+                  <div class="flex items-center">
+                    <span class="text-sm font-medium text-gray-700 mr-2">Role :</span>
                     <span
-                      *ngIf="stakeholder.get('role')?.value === 'coordinator'"
-                      class="text-red-500"
-                      >(Required)</span
+                      class="inline-flex items-center px-3 py-1 rounded-full text-lg font-medium bg-blue-100 text-blue-800"
                     >
-                  </h4>
-                  <div [formGroupName]="i" class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                      Coordinator
+                      <span class="ml-1 text-red-500">*</span>
+                    </span>
+                  </div>
+                  <!-- form contain -->
+                  <div [formGroupName]="i" class="grid grid-cols-1 md:grid-cols-2 gap-2 mt-4">
                     <mat-form-field appearance="outline" class="md:col-span-2">
                       <mat-label>Full Name</mat-label>
                       <input matInput formControlName="name" />
@@ -300,7 +357,7 @@
                       <input matInput formControlName="company" />
                     </mat-form-field>
                   </div>
-                  <div class="flex justify-end mt-4">
+                  <div class="flex justify-end mt-2">
                     <button
                       type="button"
                       mat-flat-button
@@ -314,140 +371,149 @@
               </ng-container>
             </ng-container>
 
-            <ng-container *ngFor="let roleGroup of getStakeholdersByRole()">
-              <div class="bg-white rounded-lg border border-gray-200">
-                <div
-                  class="px-4 py-3 bg-gray-50 border-b border-gray-200 flex items-center justify-between"
-                >
-                  <div class="flex items-center">
-                    <span class="text-sm font-medium text-gray-700 mr-2">Role :</span>
-                    <span
-                      class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium"
-                      [ngClass]="{
-                        'bg-blue-100 text-blue-800': roleGroup.role === 'coordinator',
-                        'bg-purple-100 text-purple-800': roleGroup.role === 'project manager',
-                        'bg-green-100 text-green-800': roleGroup.role === 'mentor',
-                        'bg-orange-100 text-orange-800': roleGroup.role === 'judge'
-                      }"
-                    >
-                      {{ roleGroup.role | titlecase }}
-                      <span *ngIf="roleGroup.role === 'coordinator'" class="ml-1 text-red-500"
-                        >*</span
+            <!-- list of stackholder created -->
+            <ng-container *ngIf="hasSavedCoordinator()">
+              <ng-container *ngFor="let roleGroup of getStakeholdersByRole()">
+                <div class="bg-white rounded-lg border border-gray-300">
+                  <!-- role header -->
+                  <div
+                    class="px-4 py-3 bg-gray-50 border-b border-gray-200 flex items-center justify-between"
+                  >
+                    <div class="flex items-center">
+                      <span class="text-sm font-medium text-gray-700 mr-2">Role :</span>
+                      <span
+                        class="inline-flex items-center px-3 py-1 rounded-full text-md font-medium"
+                        [ngClass]="{
+                          'bg-blue-100 text-blue-800': roleGroup.role === 'coordinator',
+                          'bg-purple-100 text-purple-800': roleGroup.role === 'participant',
+                          'bg-green-100 text-green-800': roleGroup.role === 'evaluator',
+                          'bg-orange-100 text-orange-800': roleGroup.role === 'admin'
+                        }"
                       >
-                    </span>
-                  </div>
-                </div>
-                <div class="divide-y divide-gray-100">
-                  <ng-container *ngFor="let stakeholderData of roleGroup.stakeholders">
-                    <ng-container
-                      *ngIf="
-                        !stakeholdersFormArray.at(stakeholderData.originalIndex).get('isNew')?.value
-                      "
-                    >
-                      <div class="p-4">
-                        <div
-                          class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+                        {{ roleGroup.role | titlecase }}
+                        <span *ngIf="roleGroup.role === 'coordinator'" class="ml-1 text-red-500"
+                          >*</span
                         >
-                          <div class="flex items-center space-x-4">
-                            <div
-                              class="w-12 h-12 rounded-full bg-gray-200 flex-shrink-0 flex items-center justify-center"
-                            >
-                              <span class="text-gray-600 font-medium text-lg">{{
-                                getInitials(
-                                  stakeholdersFormArray
-                                    .at(stakeholderData.originalIndex)
-                                    .get('name')?.value
-                                )
-                              }}</span>
-                            </div>
-                            <div>
-                              <div class="font-semibold text-gray-900">
-                                {{
-                                  stakeholdersFormArray
-                                    .at(stakeholderData.originalIndex)
-                                    .get('name')?.value
-                                }}
-                              </div>
+                      </span>
+                    </div>
+                  </div>
+                  <!-- stackholder contain per group -->
+                  <div class="divide-y divide-gray-100">
+                    <ng-container *ngFor="let stakeholderData of roleGroup.stakeholders">
+                      <ng-container
+                        *ngIf="
+                          !stakeholdersFormArray.at(stakeholderData.originalIndex).get('isNew')
+                            ?.value
+                        "
+                      >
+                        <div class="p-4">
+                          <div
+                            class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+                          >
+                            <div class="flex items-center space-x-4">
                               <div
-                                class="text-sm text-gray-500 flex flex-wrap items-center gap-x-2"
+                                class="w-12 h-12 rounded-full bg-gray-200 flex-shrink-0 flex items-center justify-center"
                               >
-                                <span>{{
-                                  stakeholdersFormArray
-                                    .at(stakeholderData.originalIndex)
-                                    .get('company')?.value || 'No company'
+                                <span class="text-gray-600 font-medium text-lg">{{
+                                  getInitials(
+                                    stakeholdersFormArray
+                                      .at(stakeholderData.originalIndex)
+                                      .get('name')?.value
+                                  )
                                 }}</span>
-                                <span class="hidden sm:inline">•</span>
-                                <span>{{
-                                  stakeholdersFormArray
-                                    .at(stakeholderData.originalIndex)
-                                    .get('email')?.value
-                                }}</span>
-                                <span
-                                  *ngIf="
+                              </div>
+                              <div>
+                                <div class="font-semibold text-gray-900">
+                                  {{
                                     stakeholdersFormArray
                                       .at(stakeholderData.originalIndex)
-                                      .get('phone')?.value
-                                  "
-                                  class="hidden sm:inline"
-                                  >•</span
+                                      .get('name')?.value
+                                  }}
+                                </div>
+                                <div
+                                  class="text-sm text-gray-500 flex flex-wrap items-center gap-x-2"
                                 >
-                                <span
-                                  *ngIf="
+                                  <span>{{
                                     stakeholdersFormArray
                                       .at(stakeholderData.originalIndex)
-                                      .get('phone')?.value
-                                  "
-                                  >{{
+                                      .get('company')?.value || 'No company'
+                                  }}</span>
+                                  <span class="hidden sm:inline">•</span>
+                                  <span>{{
                                     stakeholdersFormArray
                                       .at(stakeholderData.originalIndex)
-                                      .get('phone')?.value
-                                  }}</span
-                                >
+                                      .get('email')?.value
+                                  }}</span>
+                                  <span
+                                    *ngIf="
+                                      stakeholdersFormArray
+                                        .at(stakeholderData.originalIndex)
+                                        .get('phone')?.value
+                                    "
+                                    class="hidden sm:inline"
+                                    >•</span
+                                  >
+                                  <span
+                                    *ngIf="
+                                      stakeholdersFormArray
+                                        .at(stakeholderData.originalIndex)
+                                        .get('phone')?.value
+                                    "
+                                    >{{
+                                      stakeholdersFormArray
+                                        .at(stakeholderData.originalIndex)
+                                        .get('phone')?.value
+                                    }}</span
+                                  >
+                                </div>
                               </div>
                             </div>
-                          </div>
-                          <div class="flex items-center space-x-2 self-end sm:self-center">
-                            <button
-                              type="button"
-                              mat-icon-button
-                              (click)="
-                                openStakeholderDialog(
-                                  stakeholdersFormArray.at(stakeholderData.originalIndex),
-                                  stakeholderData.originalIndex
-                                )
-                              "
-                              class="text-gray-400 hover:text-blue-600"
-                            >
-                              <mat-icon>edit</mat-icon>
-                            </button>
-                            <button
-                              type="button"
-                              mat-icon-button
-                              *ngIf="roleGroup.role !== 'coordinator'"
-                              (click)="removeStakeholder(stakeholderData.originalIndex)"
-                              class="text-gray-400 hover:text-red-600"
-                            >
-                              <mat-icon>delete</mat-icon>
-                            </button>
+                            <div class="flex items-center space-x-2 self-end sm:self-center">
+                              <button
+                                type="button"
+                                mat-icon-button
+                                (click)="
+                                  $event.stopPropagation();
+                                  openStakeholderDialog(
+                                    stakeholdersFormArray.at(stakeholderData.originalIndex),
+                                    stakeholderData.originalIndex
+                                  )
+                                "
+                                class="text-gray-400 hover:text-blue-600 relative z-20 pointer-events-auto"
+                              >
+                                <mat-icon>edit</mat-icon>
+                              </button>
+                              <button
+                                type="button"
+                                mat-icon-button
+                                *ngIf="roleGroup.role !== 'coordinator'"
+                                (click)="
+                                  $event.stopPropagation();
+                                  removeStakeholder(stakeholderData.originalIndex)
+                                "
+                                class="text-gray-400 hover:text-red-600 relative z-20 pointer-events-auto"
+                              >
+                                <mat-icon>delete</mat-icon>
+                              </button>
+                            </div>
                           </div>
                         </div>
-                      </div>
+                      </ng-container>
                     </ng-container>
-                  </ng-container>
+                  </div>
                 </div>
-              </div>
-            </ng-container>
+              </ng-container></ng-container
+            >
           </div>
         </form>
       </div>
 
       <!-- step3  -->
       <div *ngIf="currentStep === 3" [formGroup]="step3Form">
-        <h2 class="text-xl font-semibold text-gray-800">Eligibility Criteria</h2>
-        <p class="text-gray-600 mt-1">Define who can apply to your program.</p>
-
         <div class="mt-6">
-          <h3 class="text-base font-semibold text-gray-700 leading-6">Applicant Type</h3>
+          <h3 class="text-base font-semibold text-gray-700 leading-6">
+            What type of candidate are you looking for ?
+          </h3>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-2">
             <div
               (click)="step3Form.get('applicantType').setValue('naturalPerson')"
@@ -497,144 +563,516 @@
         </div>
 
         <div *ngIf="step3Form.get('applicantType').value" class="mt-8 animate-fade-in">
-          <div
-            class="px-4 py-3 bg-gray-50 border border-b-0 border-gray-200 rounded-t-lg flex items-center"
-          >
-            <mat-icon class="text-gray-500 mr-2">checklist</mat-icon>
-            <h3 class="text-base font-semibold text-gray-800">
-              Required Information for
-              {{
-                step3Form.get('applicantType').value === 'legalEntity'
-                  ? 'Legal Entity'
-                  : 'Natural Person'
-              }}
-            </h3>
-          </div>
-          <div
-            [formGroup]="selectedFieldsGroup"
-            class="p-4 border border-gray-200 rounded-b-lg space-y-3"
-          >
-            <ng-container *ngFor="let field of standardFields">
-              <div
-                class="bg-white rounded-lg border border-gray-200 transition-shadow hover:shadow-sm"
+          <!-- applicant fields (toggle block) -->
+          <div class="border border-gray-200 rounded-b-lg mb-6">
+            <!-- filed -->
+            <div
+              class="px-4 py-3 bg-blue-100 border border-b-0 border-gray-200 rounded-t-lg flex items-center cursor-pointer select-none"
+              (click)="isApplicantBlockOpen = !isApplicantBlockOpen"
+            >
+              <mat-icon class="text-gray-500 mr-2">checklist</mat-icon>
+              <h3 class="text-base font-semibold text-gray-800 flex-1">
+                Required Information for
+                {{
+                  step3Form.get('applicantType').value === 'legalEntity'
+                    ? 'Legal Entity'
+                    : 'Natural Person'
+                }}
+              </h3>
+              <mat-icon
+                class="transition-transform duration-200"
+                [ngClass]="{ 'rotate-90': isApplicantBlockOpen }"
               >
-                <div class="flex items-center justify-between p-4">
-                  <label [for]="field._id" class="font-medium text-gray-800 cursor-pointer">{{
-                    field.name
-                  }}</label>
-                  <mat-slide-toggle
-                    [id]="field._id"
-                    [formControlName]="field._id"
-                    color="primary"
-                  ></mat-slide-toggle>
-                </div>
-                <div
-                  *ngIf="selectedFieldsGroup.get(field._id)?.value"
-                  class="border-t border-gray-200"
-                >
-                  <ng-container *ngIf="getCriterionControl(field._id) as criterionGroup">
-                    <div
-                      *ngIf="editingCriterionId === field._id"
-                      class="bg-gray-50 p-4 animate-fade-in"
-                    >
-                      <div [formGroup]="criterionGroup">
-                        <p class="text-sm text-gray-700 mb-3 font-medium">
-                          Set the condition for this field:
-                        </p>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
-                          <mat-form-field appearance="outline" class="w-full">
-                            <mat-select formControlName="condition">
-                              <mat-option
-                                *ngFor="let cond of mockConditions"
-                                [value]="cond.value"
-                                >{{ cond.label }}</mat-option
-                              >
-                            </mat-select>
-                            <mat-error *ngIf="criterionGroup.get('condition')?.hasError('required')"
-                              >Condition is required</mat-error
-                            >
-                          </mat-form-field>
-                          <mat-form-field appearance="outline" class="w-full">
-                            <input
-                              matInput
-                              formControlName="value"
-                              placeholder="Expected Value"
-                              [type]="field.type === 'date' ? 'date' : 'text'"
-                            />
-                            <mat-error *ngIf="criterionGroup.get('value')?.hasError('required')"
-                              >Value is required</mat-error
-                            >
-                          </mat-form-field>
-                          <mat-form-field appearance="outline" class="w-full sm:col-span-2">
-                            <mat-label>Importance</mat-label>
-                            <mat-select
-                              formControlName="optionId"
-                              [disabled]="isLoadingImportanceOptions"
-                            >
-                              <mat-option *ngIf="isLoadingImportanceOptions" [disabled]="true"
-                                >Loading...</mat-option
-                              >
-                              <mat-option
-                                *ngFor="let opt of allImportanceOptions"
-                                [value]="opt._id"
-                                >{{ opt.label }}</mat-option
-                              >
-                            </mat-select>
-                            <mat-error *ngIf="criterionGroup.get('optionId')?.hasError('required')"
-                              >Importance is required</mat-error
-                            >
-                          </mat-form-field>
-                        </div>
-                        <div class="flex justify-end items-center gap-3 mt-4">
-                          <button
-                            type="button"
-                            mat-stroked-button
-                            (click)="cancelCriterion(field._id)"
-                          >
-                            Cancel
-                          </button>
-                          <button
-                            type="button"
-                            mat-flat-button
-                            (click)="saveCriterion(field._id)"
-                            style="background-color: #2c9b7c; color: white"
-                          >
-                            Save
-                          </button>
-                        </div>
-                      </div>
+                expand_more
+              </mat-icon>
+            </div>
+            <!-- criteria form -->
+            <div *ngIf="isApplicantBlockOpen">
+              <div [formGroup]="selectedFieldsGroup" class="p-4 space-y-3">
+                <ng-container *ngFor="let field of standardFieldsApplicant">
+                  <div
+                    class="bg-white rounded-lg border border-gray-200 transition-shadow hover:shadow-sm"
+                  >
+                    <div class="flex items-center justify-between p-4">
+                      <label [for]="field._id" class="font-medium text-gray-800 cursor-pointer">
+                        {{ field.name }}
+                      </label>
+                      <mat-slide-toggle
+                        [id]="field._id"
+                        [formControlName]="field._id"
+                        color="primary"
+                      ></mat-slide-toggle>
                     </div>
-                    <div *ngIf="editingCriterionId !== field._id" class="bg-white p-3">
-                      <div
-                        class="flex justify-between items-center bg-gray-50 p-3 rounded-lg border border-gray-200"
-                      >
-                        <div>
-                          <span class="text-sm text-gray-600">Criteria: </span>
-                          <span class="font-medium text-gray-800">{{
-                            getFriendlyCriterion(criterionGroup)
-                          }}</span>
-                          <div
-                            class="text-xs text-gray-500 mt-1"
-                            *ngIf="criterionGroup.get('optionId')?.value"
-                          >
-                            Importance:
-                            {{ getImportanceLabel(criterionGroup.get('optionId')?.value) }}
+                    <div
+                      *ngIf="
+                        selectedFieldsGroup.get(field._id)?.value &&
+                        ['SELECT', 'MULTI_SELECT', 'NUMBER', 'RANGE', 'DATE', 'BOOLEAN'].includes(
+                          field.type
+                        )
+                      "
+                      class="border-t border-gray-200"
+                    >
+                      <ng-container *ngIf="getCriterionControl(field._id) as criterionGroup">
+                        <div
+                          *ngIf="editingCriterionId === field._id"
+                          class="bg-gray-50 p-4 animate-fade-in"
+                        >
+                          <div [formGroup]="criterionGroup">
+                            <p class="text-sm text-gray-700 mb-3 font-medium">
+                              Set the condition for this field:
+                            </p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+                              <mat-form-field appearance="outline" class="w-full">
+                                <mat-select
+                                  formControlName="condition"
+                                  placeholder="Select condition"
+                                >
+                                  <mat-option
+                                    *ngFor="let cond of mockConditions"
+                                    [value]="cond.value"
+                                    >{{ cond.label }}</mat-option
+                                  >
+                                </mat-select>
+                                <mat-error
+                                  *ngIf="criterionGroup.get('condition')?.hasError('required')"
+                                  >Condition is required</mat-error
+                                >
+                              </mat-form-field>
+                              <!-- Champ valeur selon le type -->
+                              <ng-container [ngSwitch]="field.type">
+                                <!-- SELECT et MULTI_SELECT : select sur les options -->
+                                <mat-form-field
+                                  *ngSwitchCase="'SELECT'"
+                                  appearance="outline"
+                                  class="w-full"
+                                >
+                                  <mat-select formControlName="value" placeholder="Expected Value">
+                                    <mat-option *ngFor="let opt of field.options" [value]="opt">{{
+                                      opt
+                                    }}</mat-option>
+                                  </mat-select>
+                                  <mat-error
+                                    *ngIf="criterionGroup.get('value')?.hasError('required')"
+                                    >Value is required</mat-error
+                                  >
+                                </mat-form-field>
+                                <mat-form-field
+                                  *ngSwitchCase="'MULTI_SELECT'"
+                                  appearance="outline"
+                                  class="w-full"
+                                >
+                                  <mat-select
+                                    formControlName="value"
+                                    multiple
+                                    placeholder="Expected Value"
+                                  >
+                                    <mat-option *ngFor="let opt of field.options" [value]="opt">{{
+                                      opt
+                                    }}</mat-option>
+                                  </mat-select>
+                                  <mat-error
+                                    *ngIf="criterionGroup.get('value')?.hasError('required')"
+                                    >Value is required</mat-error
+                                  >
+                                </mat-form-field>
+                                <!-- NUMBER, RANGE : input number -->
+                                <mat-form-field
+                                  *ngSwitchCase="'NUMBER'"
+                                  appearance="outline"
+                                  class="w-full"
+                                >
+                                  <input
+                                    matInput
+                                    type="number"
+                                    formControlName="value"
+                                    placeholder="Expected Value"
+                                  />
+                                  <mat-error
+                                    *ngIf="criterionGroup.get('value')?.hasError('required')"
+                                    >Value is required</mat-error
+                                  >
+                                </mat-form-field>
+                                <mat-form-field
+                                  *ngSwitchCase="'RANGE'"
+                                  appearance="outline"
+                                  class="w-full"
+                                >
+                                  <input
+                                    matInput
+                                    type="number"
+                                    formControlName="value"
+                                    placeholder="Expected Value"
+                                  />
+                                  <mat-error
+                                    *ngIf="criterionGroup.get('value')?.hasError('required')"
+                                    >Value is required</mat-error
+                                  >
+                                </mat-form-field>
+                                <!-- DATE : input date -->
+                                <mat-form-field
+                                  *ngSwitchCase="'DATE'"
+                                  appearance="outline"
+                                  class="w-full"
+                                >
+                                  <input
+                                    matInput
+                                    type="date"
+                                    formControlName="value"
+                                    placeholder="Expected Value"
+                                  />
+                                  <mat-error
+                                    *ngIf="criterionGroup.get('value')?.hasError('required')"
+                                    >Value is required</mat-error
+                                  >
+                                </mat-form-field>
+                                <!-- BOOLEAN : select Oui/Non -->
+                                <mat-form-field
+                                  *ngSwitchCase="'BOOLEAN'"
+                                  appearance="outline"
+                                  class="w-full"
+                                >
+                                  <mat-select formControlName="value" placeholder="Expected Value">
+                                    <mat-option [value]="true">Yes</mat-option>
+                                    <mat-option [value]="false">No</mat-option>
+                                  </mat-select>
+                                  <mat-error
+                                    *ngIf="criterionGroup.get('value')?.hasError('required')"
+                                    >Value is required</mat-error
+                                  >
+                                </mat-form-field>
+                              </ng-container>
+                              <mat-form-field appearance="outline" class="w-full sm:col-span-2">
+                                <mat-label>Importance</mat-label>
+                                <mat-select
+                                  formControlName="optionId"
+                                  [disabled]="isLoadingImportanceOptions"
+                                >
+                                  <mat-option *ngIf="isLoadingImportanceOptions" [disabled]="true"
+                                    >Loading...</mat-option
+                                  >
+                                  <mat-option
+                                    *ngFor="let opt of allImportanceOptions"
+                                    [value]="opt._id"
+                                    >{{ opt.label }}</mat-option
+                                  >
+                                </mat-select>
+                                <mat-error
+                                  *ngIf="criterionGroup.get('optionId')?.hasError('required')"
+                                  >Importance is required</mat-error
+                                >
+                              </mat-form-field>
+                            </div>
+                            <div class="flex justify-end items-center gap-3 mt-4">
+                              <button
+                                type="button"
+                                mat-stroked-button
+                                (click)="cancelCriterion(field._id)"
+                              >
+                                Cancel
+                              </button>
+                              <button
+                                type="button"
+                                mat-flat-button
+                                (click)="saveCriterion(field._id)"
+                                style="background-color: #2c9b7c; color: white"
+                              >
+                                Save
+                              </button>
+                            </div>
                           </div>
                         </div>
-                        <button
-                          mat-icon-button
-                          (click)="editCriterion(field._id)"
-                          aria-label="Edit criterion"
-                          class="text-xkorin-blue"
-                        >
-                          <mat-icon>edit</mat-icon>
-                        </button>
-                      </div>
+                        <div *ngIf="editingCriterionId !== field._id" class="bg-white p-3">
+                          <div
+                            class="flex justify-between items-center bg-gray-50 p-3 rounded-lg border border-gray-200"
+                          >
+                            <div>
+                              <span class="text-sm text-gray-600">Criteria: </span>
+                              <span class="font-medium text-gray-800">
+                                {{ getFriendlyCriterion(criterionGroup) }}
+                              </span>
+                              <div
+                                class="text-xs text-gray-500 mt-1"
+                                *ngIf="criterionGroup.get('optionId')?.value"
+                              >
+                                Importance:
+                                {{ getImportanceLabel(criterionGroup.get('optionId')?.value) }}
+                              </div>
+                            </div>
+                            <button
+                              mat-icon-button
+                              (click)="editCriterion(field._id)"
+                              aria-label="Edit criterion"
+                              class="text-xkorin-blue"
+                            >
+                              <mat-icon>edit</mat-icon>
+                            </button>
+                          </div>
+                        </div>
+                      </ng-container>
                     </div>
-                  </ng-container>
-                </div>
+                  </div>
+                </ng-container>
               </div>
-            </ng-container>
+            </div>
+          </div>
+
+          <!-- project fields (toggle block) -->
+          <div class="border border-gray-200 rounded-b-lg">
+            <div
+              class="px-4 py-3 bg-blue-100 border border-b-0 border-gray-200 rounded-t-lg flex items-center cursor-pointer select-none"
+              (click)="isProjectBlockOpen = !isProjectBlockOpen"
+            >
+              <mat-icon class="text-gray-500 mr-2">checklist</mat-icon>
+              <h3 class="text-base font-semibold text-gray-800 flex-1">
+                Required Information for Project
+              </h3>
+              <mat-icon
+                class="transition-transform duration-200"
+                [ngClass]="{ 'rotate-90': isProjectBlockOpen }"
+              >
+                expand_more
+              </mat-icon>
+            </div>
+            <div *ngIf="isProjectBlockOpen">
+              <p class="text-sm text-gray-600 mb-4 px-4 pt-4">
+                Select the fields related to the project to be submitted.
+              </p>
+              <div *ngIf="isLoadingStandardFields" class="flex justify-center items-center h-20">
+                <mat-spinner [diameter]="40"></mat-spinner>
+              </div>
+              <div
+                *ngIf="!isLoadingStandardFields && standardFieldsProject.length > 0"
+                class="space-y-3 px-4 pb-4"
+                [formGroup]="selectedFieldsGroup"
+              >
+                <ng-container *ngFor="let field of standardFieldsProject">
+                  <div
+                    class="bg-white rounded-lg border border-gray-200 transition-shadow hover:shadow-sm"
+                  >
+                    <div class="flex items-center justify-between p-4">
+                      <label [for]="field._id" class="font-medium text-gray-800 cursor-pointer">
+                        {{ field.name }}
+                      </label>
+                      <mat-slide-toggle
+                        [id]="field._id"
+                        [formControlName]="field._id"
+                        color="primary"
+                      ></mat-slide-toggle>
+                    </div>
+                    <div
+                      *ngIf="
+                        selectedFieldsGroup.get(field._id)?.value &&
+                        ['SELECT', 'MULTI_SELECT', 'NUMBER', 'RANGE', 'DATE', 'BOOLEAN'].includes(
+                          field.type
+                        )
+                      "
+                      class="border-t border-gray-200"
+                    >
+                      <ng-container *ngIf="getCriterionControl(field._id) as criterionGroup">
+                        <div
+                          *ngIf="editingCriterionId === field._id"
+                          class="bg-gray-50 p-4 animate-fade-in"
+                        >
+                          <div [formGroup]="criterionGroup">
+                            <p class="text-sm text-gray-700 mb-3 font-medium">
+                              Set the condition for this field:
+                            </p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+                              <mat-form-field appearance="outline" class="w-full">
+                                <mat-select formControlName="condition">
+                                  <mat-option
+                                    *ngFor="let cond of mockConditions"
+                                    [value]="cond.value"
+                                    >{{ cond.label }}</mat-option
+                                  >
+                                </mat-select>
+                                <mat-error
+                                  *ngIf="criterionGroup.get('condition')?.hasError('required')"
+                                  >Condition is required</mat-error
+                                >
+                              </mat-form-field>
+                              <!-- Champ valeur selon le type -->
+                              <ng-container [ngSwitch]="field.type">
+                                <!-- SELECT et MULTI_SELECT : select sur les options -->
+                                <mat-form-field
+                                  *ngSwitchCase="'SELECT'"
+                                  appearance="outline"
+                                  class="w-full"
+                                >
+                                  <mat-select formControlName="value" placeholder="Expected Value">
+                                    <mat-option *ngFor="let opt of field.options" [value]="opt">{{
+                                      opt
+                                    }}</mat-option>
+                                  </mat-select>
+                                  <mat-error
+                                    *ngIf="criterionGroup.get('value')?.hasError('required')"
+                                    >Value is required</mat-error
+                                  >
+                                </mat-form-field>
+                                <mat-form-field
+                                  *ngSwitchCase="'MULTI_SELECT'"
+                                  appearance="outline"
+                                  class="w-full"
+                                >
+                                  <mat-select
+                                    formControlName="value"
+                                    multiple
+                                    placeholder="Expected Value"
+                                  >
+                                    <mat-option *ngFor="let opt of field.options" [value]="opt">{{
+                                      opt
+                                    }}</mat-option>
+                                  </mat-select>
+                                  <mat-error
+                                    *ngIf="criterionGroup.get('value')?.hasError('required')"
+                                    >Value is required</mat-error
+                                  >
+                                </mat-form-field>
+                                <!-- NUMBER, RANGE : input number -->
+                                <mat-form-field
+                                  *ngSwitchCase="'NUMBER'"
+                                  appearance="outline"
+                                  class="w-full"
+                                >
+                                  <input
+                                    matInput
+                                    type="number"
+                                    formControlName="value"
+                                    placeholder="Expected Value"
+                                  />
+                                  <mat-error
+                                    *ngIf="criterionGroup.get('value')?.hasError('required')"
+                                    >Value is required</mat-error
+                                  >
+                                </mat-form-field>
+                                <mat-form-field
+                                  *ngSwitchCase="'RANGE'"
+                                  appearance="outline"
+                                  class="w-full"
+                                >
+                                  <input
+                                    matInput
+                                    type="number"
+                                    formControlName="value"
+                                    placeholder="Expected Value"
+                                  />
+                                  <mat-error
+                                    *ngIf="criterionGroup.get('value')?.hasError('required')"
+                                    >Value is required</mat-error
+                                  >
+                                </mat-form-field>
+                                <!-- DATE : input date -->
+                                <mat-form-field
+                                  *ngSwitchCase="'DATE'"
+                                  appearance="outline"
+                                  class="w-full"
+                                >
+                                  <input
+                                    matInput
+                                    type="date"
+                                    formControlName="value"
+                                    placeholder="Expected Value"
+                                  />
+                                  <mat-error
+                                    *ngIf="criterionGroup.get('value')?.hasError('required')"
+                                    >Value is required</mat-error
+                                  >
+                                </mat-form-field>
+                                <!-- BOOLEAN : select Oui/Non -->
+                                <mat-form-field
+                                  *ngSwitchCase="'BOOLEAN'"
+                                  appearance="outline"
+                                  class="w-full"
+                                >
+                                  <mat-select formControlName="value" placeholder="Expected Value">
+                                    <mat-option [value]="true">Yes</mat-option>
+                                    <mat-option [value]="false">No</mat-option>
+                                  </mat-select>
+                                  <mat-error
+                                    *ngIf="criterionGroup.get('value')?.hasError('required')"
+                                    >Value is required</mat-error
+                                  >
+                                </mat-form-field>
+                              </ng-container>
+                              <mat-form-field appearance="outline" class="w-full sm:col-span-2">
+                                <mat-label>Importance</mat-label>
+                                <mat-select
+                                  formControlName="optionId"
+                                  [disabled]="isLoadingImportanceOptions"
+                                >
+                                  <mat-option *ngIf="isLoadingImportanceOptions" [disabled]="true"
+                                    >Loading...</mat-option
+                                  >
+                                  <mat-option
+                                    *ngFor="let opt of allImportanceOptions"
+                                    [value]="opt._id"
+                                    >{{ opt.label }}</mat-option
+                                  >
+                                </mat-select>
+                                <mat-error
+                                  *ngIf="criterionGroup.get('optionId')?.hasError('required')"
+                                  >Importance is required</mat-error
+                                >
+                              </mat-form-field>
+                            </div>
+                            <div class="flex justify-end items-center gap-3 mt-4">
+                              <button
+                                type="button"
+                                mat-stroked-button
+                                (click)="cancelCriterion(field._id)"
+                              >
+                                Cancel
+                              </button>
+                              <button
+                                type="button"
+                                mat-flat-button
+                                (click)="saveCriterion(field._id)"
+                                style="background-color: #2c9b7c; color: white"
+                              >
+                                Save
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                        <div *ngIf="editingCriterionId !== field._id" class="bg-white p-3">
+                          <div
+                            class="flex justify-between items-center bg-gray-50 p-3 rounded-lg border border-gray-200"
+                          >
+                            <div>
+                              <span class="text-sm text-gray-600">Criteria: </span>
+                              <span class="font-medium text-gray-800">
+                                {{ getFriendlyCriterion(criterionGroup) }}
+                              </span>
+                              <div
+                                class="text-xs text-gray-500 mt-1"
+                                *ngIf="criterionGroup.get('optionId')?.value"
+                              >
+                                Importance:
+                                {{ getImportanceLabel(criterionGroup.get('optionId')?.value) }}
+                              </div>
+                            </div>
+                            <button
+                              mat-icon-button
+                              (click)="editCriterion(field._id)"
+                              aria-label="Edit criterion"
+                              class="text-xkorin-blue"
+                            >
+                              <mat-icon>edit</mat-icon>
+                            </button>
+                          </div>
+                        </div>
+                      </ng-container>
+                    </div>
+                  </div>
+                </ng-container>
+              </div>
+              <div
+                *ngIf="!isLoadingStandardFields && standardFieldsProject.length === 0"
+                class="text-sm text-gray-500 px-4 pb-4"
+              >
+                No project-specific fields are available.
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -646,75 +1084,123 @@
 
       <!-- step 5 -->
       <div *ngIf="currentStep === 5" [formGroup]="step5Form" class="animate-fade-in">
-        <h2 class="text-xl font-semibold text-gray-800">Program Timeline</h2>
-        <p class="text-gray-600 mt-1">
-          Define a start date and the duration of each phase to automatically calculate the
-          program's schedule.
-        </p>
-
-        <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-4 max-w-3xl">
-          <mat-form-field appearance="outline" class="w-full">
-            <mat-label>Program Start Date</mat-label>
-            <input matInput [matDatepicker]="picker" formControlName="programStartDate" readonly />
-            <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
-            <mat-datepicker #picker></mat-datepicker>
-            <mat-error>Please select a start date for the program.</mat-error>
-          </mat-form-field>
-          <mat-form-field appearance="outline" class="w-full">
-            <mat-label>Program End Date (Calculated)</mat-label>
-            <input matInput [value]="getProgramEndDate() | date : 'mediumDate'" readonly />
-          </mat-form-field>
+        <!-- Intro + dates -->
+        <div class="mt-6">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-4xl items-end">
+            <mat-form-field appearance="outline" class="w-full h-[56px] flex items-center m-0">
+              <mat-label>Program Start Date</mat-label>
+              <input
+                matInput
+                [matDatepicker]="picker"
+                formControlName="programStartDate"
+                readonly
+              />
+              <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+              <mat-datepicker #picker></mat-datepicker>
+              <mat-error>Please select a start date for the program.</mat-error>
+            </mat-form-field>
+            <div class="w-full">
+              <label class="block text-sm text-blue-600 mb-2">Program End Date (Calculated)</label>
+              <div
+                class="h-[56px] flex items-center px-4 rounded-md border border-blue-200 bg-blue-50 text-blue-900 font-medium"
+              >
+                {{ getProgramEndDate() | date : 'mediumDate' }}
+              </div>
+            </div>
+          </div>
         </div>
 
+        <!-- Loading -->
         <div *ngIf="isLoadingPhases" class="flex justify-center items-center py-16">
           <mat-spinner diameter="40"></mat-spinner>
         </div>
 
-        <div *ngIf="!isLoadingPhases" class="mt-6">
+        <!-- Phases -->
+        <div *ngIf="!isLoadingPhases" class="mt-4">
           <mat-accordion formArrayName="phases" class="program-accordion">
             <mat-expansion-panel
               *ngFor="let phase of phasesFormArray.controls; let i = index"
               [formGroupName]="i"
               [expanded]="i === 0"
+              class="rounded-lg overflow-hidden"
             >
               <mat-expansion-panel-header>
-                <mat-panel-title class="font-semibold text-gray-700">{{
-                  phase.get('name').value
-                }}</mat-panel-title>
+                <mat-panel-title class="w-full">
+                  <div class="flex items-center justify-between w-full">
+                    <div class="flex items-center gap-3">
+                      <span
+                        class="inline-flex items-center justify-center h-6 px-2 rounded-full text-xs font-semibold bg-blue-100 text-xkorin-blue border border-blue-200"
+                        >Phase {{ i + 1 }}</span
+                      >
+                      <span class="font-semibold text-gray-800">{{ phase.get('name').value }}</span>
+                    </div>
+                    <div class="hidden md:flex items-center gap-2 text-xs text-gray-500">
+                      <mat-icon class="!text-base">playlist_add_check</mat-icon>
+                      <span>{{ phase.get('steps')?.value?.length || 0 }} steps</span>
+                    </div>
+                  </div>
+                </mat-panel-title>
               </mat-expansion-panel-header>
+
               <div formArrayName="steps" class="divide-y divide-gray-200">
                 <div
                   *ngFor="let step of stepsFormArray(i).controls; let j = index"
                   [formGroupName]="j"
-                  class="grid grid-cols-1 md:grid-cols-12 items-center gap-x-6 gap-y-4 py-4"
+                  class="py-4"
                 >
-                  <p class="font-medium text-gray-800 md:col-span-3">
-                    {{ step.get('name').value }}
-                  </p>
-                  <div class="flex items-center gap-2 md:col-span-4">
-                    <mat-form-field appearance="outline" class="flex-grow">
+                  <div class="grid grid-cols-12 gap-3 md:gap-4 items-center">
+                    <!-- Step name -->
+                    <div class="col-span-12 md:col-span-3 h-[56px] flex items-center gap-2">
+                      <mat-icon class="text-gray-400 !text-base">flag</mat-icon>
+                      <p class="font-medium text-gray-800">{{ step.get('name').value }}</p>
+                    </div>
+
+                    <!-- Duration number -->
+                    <mat-form-field
+                      appearance="outline"
+                      class="col-span-6 md:col-span-3 h-[56px] flex items-center m-0"
+                    >
                       <mat-label>Duration</mat-label>
                       <input matInput type="number" formControlName="duration" min="1" />
                     </mat-form-field>
-                    <mat-form-field appearance="outline" class="w-28">
+
+                    <!-- Duration unit -->
+                    <mat-form-field
+                      appearance="outline"
+                      class="col-span-6 md:col-span-2 h-[56px] flex items-center m-0"
+                    >
                       <mat-select formControlName="durationUnit">
                         <mat-option value="days">Days</mat-option>
                         <mat-option value="weeks">Weeks</mat-option>
                       </mat-select>
                     </mat-form-field>
-                  </div>
-                  <div class="md:col-span-5 grid grid-cols-2 gap-4 text-sm">
-                    <div class="bg-gray-50 p-3 rounded-md">
-                      <p class="text-gray-500 text-xs font-semibold">START DATE</p>
-                      <p class="font-medium text-gray-900 mt-1">
-                        {{ (step.get('startDate').value | date : 'mediumDate') || '...' }}
-                      </p>
+
+                    <!-- Start date preview -->
+                    <div class="col-span-6 md:col-span-2 text-sm h-[56px]">
+                      <div
+                        class="bg-blue-50 h-full px-3 rounded-md border border-blue-200 flex flex-col justify-center"
+                      >
+                        <p class="text-gray-500 text-[11px] font-semibold tracking-wide">
+                          START DATE
+                        </p>
+                        <p class="font-medium text-gray-900 mt-1">
+                          {{ (step.get('startDate').value | date : 'mediumDate') || '...' }}
+                        </p>
+                      </div>
                     </div>
-                    <div class="bg-gray-50 p-3 rounded-md">
-                      <p class="text-gray-500 text-xs font-semibold">END DATE</p>
-                      <p class="font-medium text-gray-900 mt-1">
-                        {{ (step.get('endDate').value | date : 'mediumDate') || '...' }}
-                      </p>
+
+                    <!-- End date preview -->
+                    <div class="col-span-6 md:col-span-2 text-sm h-[56px]">
+                      <div
+                        class="bg-blue-50 h-full px-3 rounded-md border border-blue-200 flex flex-col justify-center"
+                      >
+                        <p class="text-gray-500 text-[11px] font-semibold tracking-wide">
+                          END DATE
+                        </p>
+                        <p class="font-medium text-gray-900 mt-1">
+                          {{ (step.get('endDate').value | date : 'mediumDate') || '...' }}
+                        </p>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -725,53 +1211,59 @@
       </div>
     </div>
 
-    <!-- buttons -->
-    <div class="p-6 bg-gray-50 border-t border-gray-200 rounded-b-lg">
-      <ng-container *ngIf="submissionState$ | async as state">
-        <div
-          *ngIf="state.program && !state.isLoading"
-          class="mb-4 p-4 bg-green-50 text-green-800 rounded-lg"
-        >
-          ✅ Program created successfully! You will be redirected shortly...
-        </div>
-        <div *ngIf="state.error" class="mb-4 p-4 bg-red-50 text-red-800 rounded-lg">
-          ❌ <strong>Error:</strong> {{ state.error }}
-        </div>
+    <!-- buttons: fixed action bar at bottom -->
+    <div class="fixed bottom-0 left-0 right-0 lg:left-64 z-50 pointer-events-none">
+      <div
+        class="mx-auto w-full max-w-screen-2xl px-4 sm:px-6 lg:px-36 py-4 bg-white/95 backdrop-blur border-t border-gray-200 shadow-lg pointer-events-auto"
+      >
+        <ng-container *ngIf="submissionState$ | async as state">
+          <div
+            *ngIf="state.program && !state.isLoading"
+            class="mb-4 p-4 bg-green-50 text-green-800 rounded-lg"
+          >
+            ✅ Program created successfully! You will be redirected shortly...
+          </div>
+          <div *ngIf="state.error" class="mb-4 p-4 bg-red-50 text-red-800 rounded-lg">
+            ❌ <strong>Error:</strong> {{ state.error }}
+          </div>
 
-        <div class="flex justify-between items-center">
-          <button
-            type="button"
-            mat-stroked-button
-            (click)="previousStep()"
-            [class.invisible]="currentStep === 1"
-            [disabled]="state.isLoading"
+          <div
+            class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-4"
           >
-            Previous
-          </button>
-          <button
-            *ngIf="currentStep < steps.length"
-            type="button"
-            mat-flat-button
-            color="primary"
-            (click)="nextStep()"
-            [disabled]="state.isLoading"
-          >
-            Next
-          </button>
-          <button
-            *ngIf="currentStep === steps.length"
-            type="submit"
-            mat-flat-button
-            color="primary"
-            (click)="submitProgram()"
-            [disabled]="state.isLoading"
-            class="min-w-[140px]"
-          >
-            <mat-spinner *ngIf="state.isLoading" [diameter]="24" class="mr-2"></mat-spinner>
-            <span>{{ state.isLoading ? 'Submitting...' : 'Submit Program' }}</span>
-          </button>
-        </div>
-      </ng-container>
+            <button
+              type="button"
+              mat-stroked-button
+              (click)="previousStep()"
+              [class.invisible]="currentStep === 1"
+              [disabled]="state.isLoading"
+            >
+              Previous
+            </button>
+            <button
+              *ngIf="currentStep < steps.length"
+              type="button"
+              mat-flat-button
+              color="primary"
+              (click)="nextStep()"
+              [disabled]="state.isLoading"
+            >
+              Next
+            </button>
+            <button
+              *ngIf="currentStep === steps.length"
+              type="submit"
+              mat-flat-button
+              color="primary"
+              (click)="submitProgram()"
+              [disabled]="state.isLoading"
+              class="min-w-[140px]"
+            >
+              <mat-spinner *ngIf="state.isLoading" [diameter]="24" class="mr-2"></mat-spinner>
+              <span>{{ state.isLoading ? 'Submitting...' : 'Submit Program' }}</span>
+            </button>
+          </div>
+        </ng-container>
+      </div>
     </div>
   </div>
 </div>

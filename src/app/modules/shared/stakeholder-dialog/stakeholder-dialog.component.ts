@@ -26,6 +26,7 @@ import { MatIconModule } from '@angular/material/icon';
 export class StakeholderDialogComponent {
   form: FormGroup;
   disableRole: boolean;
+  readonly roleOrder = ['coordinator', 'participant', 'evaluator', 'admin'];
 
   constructor(
     private _fb: FormBuilder,

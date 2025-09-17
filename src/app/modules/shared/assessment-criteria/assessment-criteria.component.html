@@ -1,8 +1,5 @@
 <div class="p-6">
-  <h2 class="text-xl font-semibold text-gray-800">Evaluation criteria</h2>
-  <p class="text-gray-600 mt-1">Define the criteria on which applications will be evaluated.</p>
-
-  <div class="mt-4 space-y-3">
+  <div class="space-y-2">
     <div
       *ngFor="let criterion of criteria; let i = index"
       class="flex items-start gap-4 p-4 border rounded-lg bg-white hover:border-blue-500 transition-colors"
@@ -36,7 +33,7 @@
 
     <div
       *ngIf="criteria.length === 0"
-      class="text-center py-8 text-gray-500 border-2 border-dashed rounded-lg"
+      class="text-center py-4 text-gray-500 border-2 border-dashed rounded-lg"
     >
       No criteria added yet.
     </div>

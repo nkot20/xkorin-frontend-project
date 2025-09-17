@@ -55,9 +55,12 @@ import { MatRadioModule } from '@angular/material/radio';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { AssessmentCriteriaComponent } from 'app/modules/shared/assessment-criteria/assessment-criteria.component';
 import { CurrencyService } from 'app/core/currency/currency.service';
 import { Currency } from 'app/core/currency/currency.types';
+import { ErrorHandlingService } from 'app/core/error/error-handling.service';
+import { ImageValidationService } from 'app/core/image/image-validation.service';
 
 @Component({
   selector: 'app-create-program',
@@ -88,6 +91,7 @@ import { Currency } from 'app/core/currency/currency.types';
     MatChipsModule,
     MatSlideToggleModule,
     MatButtonToggleModule,
+    MatTooltipModule,
     AssessmentCriteriaComponent,
   ],
   templateUrl: './create-program.component.html',
@@ -109,8 +113,6 @@ export class CreateProgramComponent implements OnInit, OnDestroy {
   public step5Form: FormGroup;
 
   /** Stepper metadata used by the custom step header */
-
-  /** Stepper metadata used by the custom step header */
   public steps = [
     {
       label: 'General Information',
@@ -118,7 +120,7 @@ export class CreateProgramComponent implements OnInit, OnDestroy {
       title: 'Define General Program Information',
       description:
         "Establish your program's identity and mission. This information will be key to showcasing your initiative.",
-      instructionTitle: 'How It Works',
+      instructionTitle: 'How It Works ?',
       instructionContent:
         "The <strong>Description</strong> is the public text that will be shown to candidates. Be clear and engaging. The <strong>Objectives</strong> (general and specific) define your program's mission and targets for internal monitoring.",
       instructionBorderColor: 'border-blue-400',
@@ -131,10 +133,10 @@ export class CreateProgramComponent implements OnInit, OnDestroy {
       color: 'bg-indigo-600',
       title: 'Identify Program Stakeholders',
       description:
-        'Define the key people involved in the program, from coordinators to evaluators. At least one coordinator is required.',
-      instructionTitle: 'Key Roles',
+        'Invite coordinators, judges, and mentors who will ensure the success of your initiative. Each role will have secure access tailored to their mission..',
+      instructionTitle: 'How It Works ?',
       instructionContent:
-        'The <strong>Coordinator</strong> is the main point of contact and manages the program. You can add other roles like <strong>Evaluators</strong>, <strong>Mentors</strong>, or <strong>Participants</strong> later.',
+        'Start with the <strong>Coordinator</strong>  (required), whose form is already open below. For other members, click + Add Stakeholder, choose their role, and then fill in their information. You can do this at any time, even after the program is published. ',
       instructionBorderColor: 'border-indigo-400',
       instructionBgColor: 'bg-indigo-50',
       instructionIconColor: 'text-indigo-400',
@@ -146,7 +148,7 @@ export class CreateProgramComponent implements OnInit, OnDestroy {
       title: 'Set Eligibility Criteria',
       description:
         'Specify the requirements that applicants must meet to be considered for your program.',
-      instructionTitle: 'Defining Your Audience',
+      instructionTitle: 'How It Works ?',
       instructionContent:
         'First, choose the <strong>Applicant Type</strong> (an individual or a company). Then, select the fields you want to set criteria for. Each criterion can be marked as <strong>eliminatory</strong> or just important.',
       instructionBorderColor: 'border-indigo-400',
@@ -159,7 +161,7 @@ export class CreateProgramComponent implements OnInit, OnDestroy {
       color: 'bg-indigo-600',
       title: 'Establish Evaluation Criteria',
       description: 'Define how applications will be scored and compared by your evaluation team.',
-      instructionTitle: 'Scoring System',
+      instructionTitle: 'How It Works ?',
       instructionContent:
         'Create different groups of criteria (e.g., "Innovation", "Financial Viability"). For each criterion, set a <strong>name</strong>, <strong>description</strong>, and a <strong>weight (coefficient)</strong> to determine its importance in the final score.',
       instructionBorderColor: 'border-indigo-400',
@@ -173,7 +175,7 @@ export class CreateProgramComponent implements OnInit, OnDestroy {
       title: 'Plan the Program Timeline',
       description:
         "Set a start date and the duration of each phase to build a clear schedule for your program's lifecycle.",
-      instructionTitle: 'Automatic Scheduling',
+      instructionTitle: 'How It Works ?',
       instructionContent:
         'Simply select a <strong>Program Start Date</strong> and specify the duration for each step. The end dates for each step and the overall program will be calculated automatically for you.',
       instructionBorderColor: 'border-indigo-400',
@@ -184,7 +186,7 @@ export class CreateProgramComponent implements OnInit, OnDestroy {
   ];
   /** Tracks the visibility of the instruction box */
   public isInstructionVisible: boolean = true;
-
+  public isAddingCoordinator: boolean = false;
   /** Panel states for UI expansion */
   panelStates = {
     identity: true, // default open
@@ -198,6 +200,204 @@ export class CreateProgramComponent implements OnInit, OnDestroy {
   /** Available currencies loaded from API */
   public currencies: Currency[] = [];
   public isLoadingCurrencies = false;
+  /** Pretty preview for amount formatting */
+  public get formattedAllocatedAmount(): string {
+    const amount = this.step1Form?.get('totalAmountAllocated')?.value;
+    if (amount === null || amount === undefined || amount === '') return '';
+    // If no currency selected yet, don't format or show anything
+    const currencySelected = !!this.step1Form?.get('currency')?.value;
+    if (!currencySelected) return '';
+    const code = this.getSelectedCurrencyCode();
+    return this.formatNumberForDisplay(Number(amount), code);
+  }
+
+  /** Computed minimal positive amount and step for the selected currency (ISO rules) */
+  public get allocatedMinAmount(): number {
+    const code = this.getSelectedCurrencyCode();
+    const fraction = this.getCurrencyFractionDigits(code);
+    return Math.pow(10, -fraction);
+  }
+  public get allocatedStep(): number {
+    return this.allocatedMinAmount;
+  }
+
+  /** Ensure non-negative numeric input for participant count */
+  onParticipantCountInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const num = Math.max(1, Number(input.value || 0));
+    this.step1Form.get('participantCount')?.setValue(num, { emitEvent: true });
+  }
+
+  /** Ensure non-negative numeric input for allocated amount */
+  onAllocatedAmountInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    let value = Number(input.value);
+    if (isNaN(value)) {
+      value = 0;
+    }
+    const min = this.allocatedMinAmount;
+    value = Math.max(min, value);
+    const code = this.getSelectedCurrencyCode();
+    const fraction = this.getCurrencyFractionDigits(code);
+    const factor = Math.pow(10, fraction);
+    value = Math.round(value * factor) / factor;
+    this.step1Form.get('totalAmountAllocated')?.setValue(value, { emitEvent: true });
+  }
+
+  /** Live-format amount input with grouping while keeping numeric control value */
+  onAllocatedAmountKeyInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    // Do nothing until a currency is selected
+    if (!this.step1Form?.get('currency')?.value) {
+      input.value = '';
+      this.step1Form.get('totalAmountAllocated')?.setValue(null, { emitEvent: false });
+      return;
+    }
+    const code = this.getSelectedCurrencyCode();
+    const fraction = this.getCurrencyFractionDigits(code);
+
+    // Keep only digits and separators, normalize to '.' as decimal
+    let raw = (input.value || '').replace(/[^\d.,]/g, '');
+    const lastDot = raw.lastIndexOf('.');
+    const lastComma = raw.lastIndexOf(',');
+    const decSep = lastDot > lastComma ? '.' : lastComma !== -1 ? ',' : null;
+
+    let numericString = '';
+    if (decSep) {
+      const parts = raw.split(decSep);
+      const intDigits = (parts[0] || '').replace(/\D/g, '');
+      let fracDigits = (parts[1] || '').replace(/\D/g, '');
+      if (fraction === 0) {
+        fracDigits = '';
+      } else {
+        fracDigits = fracDigits.slice(0, fraction);
+      }
+      numericString = intDigits + (fracDigits ? '.' + fracDigits : '');
+    } else {
+      numericString = raw.replace(/\D/g, '');
+    }
+
+    let value = Number(numericString || '');
+    if (!isFinite(value)) value = 0;
+
+    // Update the form control without reformatting loop
+    this.step1Form.get('totalAmountAllocated')?.setValue(value, { emitEvent: false });
+
+    // Display formatted text with grouping (no currency symbol)
+    input.value = this.formatNumberForDisplay(value, code);
+  }
+
+  /** Enforce min and final formatting on blur */
+  onAllocatedAmountBlur(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    if (!this.step1Form?.get('currency')?.value) {
+      input.value = '';
+      return;
+    }
+    const code = this.getSelectedCurrencyCode();
+    const fraction = this.getCurrencyFractionDigits(code);
+    const min = this.allocatedMinAmount;
+    let value = Number(this.step1Form.get('totalAmountAllocated')?.value || 0);
+    if (!isFinite(value) || value < min) value = min;
+    const factor = Math.pow(10, fraction);
+    value = Math.round(value * factor) / factor;
+    this.step1Form.get('totalAmountAllocated')?.setValue(value, { emitEvent: true });
+    input.value = this.formatNumberForDisplay(value, code);
+  }
+
+  private formatNumberForDisplay(value: number, code: string): string {
+    const fraction = this.getCurrencyFractionDigits(code);
+    return new Intl.NumberFormat(undefined, {
+      useGrouping: true,
+      minimumFractionDigits: fraction,
+      maximumFractionDigits: fraction,
+    }).format(value || 0);
+  }
+
+  /** Tooltip content for the allocated amount input */
+  public getAmountTooltip(): string {
+    const hasCurrency = !!this.step1Form?.get('currency')?.value;
+    if (!hasCurrency) {
+      return 'Select a currency to enable the amount field.';
+    }
+    const code = this.getSelectedCurrencyCode();
+    const min = this.allocatedMinAmount;
+    const fraction = this.getCurrencyFractionDigits(code);
+    const decimalsText =
+      fraction === 0 ? 'no decimals' : `up to ${fraction} decimal${fraction > 1 ? 's' : ''}`;
+    return `Currency ${code} • Minimum ${this.formatNumberForDisplay(min, code)} • ${decimalsText}`;
+  }
+
+  /** Show tooltip programmatically on touch/click when currency is not selected */
+  public showAmountTooltipIfNeeded(tooltipRef: any): void {
+    if (!this.step1Form?.get('currency')?.value && tooltipRef?.show) {
+      tooltipRef.show(0);
+    }
+  }
+
+  /** Resolve selected currency ISO code */
+  private getSelectedCurrencyCode(): string {
+    const id = this.step1Form?.get('currency')?.value;
+    const found = this.currencies?.find((c) => c._id === id);
+    return found?.isoCode || 'USD';
+  }
+
+  /** Expose current selected ISO code to template (empty if none) */
+  public selectedCurrencyIso(): string {
+    const id = this.step1Form?.get('currency')?.value;
+    const found = this.currencies?.find((c) => c._id === id);
+    return found?.isoCode || '';
+  }
+
+  /** Fraction digits per currency (basic set) */
+  private getCurrencyFractionDigits(code: string): number {
+    try {
+      const nf = new Intl.NumberFormat(undefined, {
+        style: 'currency',
+        currency: code,
+      });
+      const opts = (nf as any).resolvedOptions?.();
+      if (opts && typeof opts.minimumFractionDigits === 'number') {
+        return opts.minimumFractionDigits;
+      }
+    } catch {}
+    // Fallbacks for common zero-decimal currencies
+    const zeroFraction = new Set(['XOF', 'XAF', 'JPY', 'KRW', 'CLP', 'VND']);
+    return zeroFraction.has(code) ? 0 : 2;
+  }
+
+  /** Set dynamic validators for allocated amount when currency changes */
+  private _setupAmountDynamicValidation(): void {
+    const currencyCtrl = this.step1Form.get('currency');
+    const amountCtrl = this.step1Form.get('totalAmountAllocated');
+    if (!currencyCtrl || !amountCtrl) return;
+    const applyValidators = () => {
+      const min = this.allocatedMinAmount;
+      amountCtrl.setValidators([Validators.min(min)]);
+      amountCtrl.updateValueAndValidity({ emitEvent: false });
+
+      // Make currency required when amount is provided (> 0 or not null)
+      const amountVal = amountCtrl.value;
+      if (
+        amountVal !== null &&
+        amountVal !== undefined &&
+        amountVal !== '' &&
+        Number(amountVal) > 0
+      ) {
+        currencyCtrl.setValidators([Validators.required]);
+      } else {
+        currencyCtrl.clearValidators();
+      }
+      currencyCtrl.updateValueAndValidity({ emitEvent: false });
+    };
+    applyValidators();
+    currencyCtrl.valueChanges
+      .pipe(takeUntil(this._unsubscribeAll))
+      .subscribe(() => applyValidators());
+    amountCtrl.valueChanges
+      .pipe(takeUntil(this._unsubscribeAll))
+      .subscribe(() => applyValidators());
+  }
 
   /** State management for step 3 criterion editing */
   public editingCriterionId: string | null = null;
@@ -213,18 +413,11 @@ export class CreateProgramComponent implements OnInit, OnDestroy {
   /** Unsubscribe subject for cleanup */
   private _unsubscribeAll: Subject<any> = new Subject<any>();
 
-  /** Mock data for Step 3 (to be replaced by API calls) */
-  mockStandardFieldsNatural = [
-    { _id: '68bfb82655907c9a04ff467c', name: 'Age', type: 'date' },
-    { _id: 'some-id-2', name: 'Nationality', type: 'text' },
-    { _id: 'some-id-3', name: 'Gender', type: 'select' },
-  ];
-
-  mockStandardFieldsLegal = [
-    { _id: 'some-id-4', name: 'Activity Sector', type: 'text' },
-    { _id: 'some-id-5', name: 'Creation Date', type: 'date' },
-    { _id: 'some-id-6', name: 'Country', type: 'text' },
-  ];
+  // Dynamic standard fields for Step 3
+  public standardFieldsNatural: StandardField[] = [];
+  public standardFieldsLegal: StandardField[] = [];
+  public standardFieldsProject: StandardField[] = [];
+  public isLoadingStandardFields = false;
 
   mockConditions = [
     { value: 'equal_to', label: 'Equal to' },
@@ -233,6 +426,10 @@ export class CreateProgramComponent implements OnInit, OnDestroy {
     { value: 'less_than', label: 'Less than' },
     { value: 'contains', label: 'Contains' },
   ];
+
+  /** Toggle state for applicant and project blocks in step 3 */
+  public isApplicantBlockOpen: boolean = true;
+  public isProjectBlockOpen: boolean = false;
 
   // ================================
   // CONSTRUCTOR & LIFECYCLE
@@ -246,25 +443,37 @@ export class CreateProgramComponent implements OnInit, OnDestroy {
     private _router: Router,
     private _currencyService: CurrencyService,
     private _optionService: OptionService,
-    private _snackBar: MatSnackBar
+    private _snackBar: MatSnackBar,
+    private _standardFieldService: StandardFieldService,
+    private _errorHandlingService: ErrorHandlingService,
+    private _imageValidationService: ImageValidationService
   ) {
     this.submissionState$ = this._programCreationService.state$;
   }
 
   /** Lifecycle: initialize forms, load saved state, and wire reactive syncing. */
   ngOnInit(): void {
+    // Ensure previous submission state (success/error/loading) is cleared when opening the wizard
+    this._programCreationService.resetState();
     this._initializeForms();
     this._loadSavedData();
     this._setupFormSynchronization();
     this._setupStep3Logic();
     this._loadCurrencies();
     this._loadImportanceOptions();
+    this._loadStandardFields();
+    this._setupAmountDynamicValidation();
+    if (this.coordinators.controls.length === 0) {
+      this.isAddingCoordinator = true;
+    }
   }
 
   /** Cleanup reactive subscriptions. */
   ngOnDestroy(): void {
     this._unsubscribeAll.next(null);
     this._unsubscribeAll.complete();
+    // Clear submission state on exit to avoid showing a stale banner next time
+    this._programCreationService.resetState();
   }
 
   // ================================
@@ -292,8 +501,8 @@ export class CreateProgramComponent implements OnInit, OnDestroy {
       category: ['', Validators.required],
       aim: ['Financing', Validators.required],
       currency: [''],
-      totalAmountAllocated: [0, [Validators.min(1)]],
-      participantCount: [0, [Validators.min(1)]],
+      totalAmountAllocated: [null, [Validators.min(1)]],
+      participantCount: [null, [Validators.min(1)]],
       executionLocation: [''],
       // organizationId: ['68c3d8781c402e8d29da1272'],
     });
@@ -388,6 +597,33 @@ export class CreateProgramComponent implements OnInit, OnDestroy {
         this._buildFieldSelectionControls();
       });
   }
+  /** Load standard fields from the API and categorize them. */
+  private _loadStandardFields(): void {
+    this.isLoadingStandardFields = true;
+    this._standardFieldService
+      .getStandardFields()
+      .pipe(finalize(() => (this.isLoadingStandardFields = false)))
+      .subscribe({
+        next: (fields) => {
+          this.standardFieldsNatural = fields.filter((f) =>
+            f.applicableFor.includes('naturalPerson')
+          );
+          this.standardFieldsLegal = fields.filter((f) => f.applicableFor.includes('legalEntity'));
+          this.standardFieldsProject = fields.filter((f) => f.entity?.includes('project'));
+          // Rebuild form controls to ensure everything is up-to-date
+          this._buildFieldSelectionControls();
+        },
+        error: (err) => {
+          const processed = this._errorHandlingService.processError(err);
+          this._snackBar.open(processed.message || 'Error loading eligibility fields.', 'Close', {
+            duration: 5000,
+            panelClass: ['error-snackbar'],
+            verticalPosition: 'top',
+            horizontalPosition: 'center',
+          });
+        },
+      });
+  }
 
   // ================================
   // STEP 1: GENERAL INFORMATION
@@ -398,6 +634,22 @@ export class CreateProgramComponent implements OnInit, OnDestroy {
     const input = event.target as HTMLInputElement;
     if (input.files && input.files[0]) {
       const file = input.files[0];
+      // Validate image (type & size)
+      const result = this._imageValidationService.validate(file);
+      if (!result.valid) {
+        this._snackBar.open(result.error || 'Invalid image.', 'Close', {
+          duration: 4000,
+          panelClass: ['error-snackbar'],
+          verticalPosition: 'top',
+          horizontalPosition: 'center',
+        });
+        // Reset control and preview on invalid
+        this.step1Form.patchValue({ logoProgram: null });
+        this.logoPreview = null;
+        return;
+      }
+
+      // Save and preview
       this.step1Form.patchValue({ logoProgram: file });
       this.step1Form.get('logoProgram')?.updateValueAndValidity();
 
@@ -424,8 +676,15 @@ export class CreateProgramComponent implements OnInit, OnDestroy {
         next: (currencies) => {
           this.currencies = currencies;
         },
-        error: () => {
+        error: (err) => {
           this.currencies = [];
+          const processed = this._errorHandlingService.processError(err);
+          this._snackBar.open(processed.message || 'Error loading currencies.', 'Close', {
+            duration: 4000,
+            panelClass: ['error-snackbar'],
+            verticalPosition: 'top',
+            horizontalPosition: 'center',
+          });
         },
       });
   }
@@ -442,8 +701,15 @@ export class CreateProgramComponent implements OnInit, OnDestroy {
           const notImportant = resp.optionsNotImportant || [];
           this.allImportanceOptions = [...important, ...notImportant];
         },
-        error: () => {
+        error: (err) => {
           this.allImportanceOptions = [];
+          const processed = this._errorHandlingService.processError(err);
+          this._snackBar.open(processed.message || 'Error loading options.', 'Close', {
+            duration: 4000,
+            panelClass: ['error-snackbar'],
+            verticalPosition: 'top',
+            horizontalPosition: 'center',
+          });
         },
       });
   }
@@ -463,16 +729,31 @@ export class CreateProgramComponent implements OnInit, OnDestroy {
   get stakeholdersFormArray(): FormArray {
     return this.step2Form.get('stakeholders') as FormArray;
   }
-
+  get coordinators(): FormArray {
+    return this.step2Form.get('coordinators') as FormArray;
+  }
   /** Group stakeholders by role for display */
   getStakeholdersByRole(): any[] {
     const stakeholders = this.stakeholdersFormArray.controls;
     const groups: any[] = [];
     const roleGroups: { [key: string]: any[] } = {};
+    const roleOrder = ['coordinator', 'participant', 'evaluator', 'admin'];
 
     // Group by role
     stakeholders.forEach((formGroup, index) => {
-      const role = formGroup.get('role')?.value;
+      // Normalize role to known values
+      let role = (formGroup.get('role')?.value || '').toString();
+      if (!roleOrder.includes(role)) {
+        // Try to map common mistakes or fallback
+        const lower = role.toLowerCase();
+        if (roleOrder.includes(lower)) {
+          role = lower;
+          formGroup.get('role')?.setValue(role, { emitEvent: false });
+        } else {
+          role = 'participant';
+          formGroup.get('role')?.setValue(role, { emitEvent: false });
+        }
+      }
       if (!roleGroups[role]) {
         roleGroups[role] = [];
       }
@@ -483,8 +764,6 @@ export class CreateProgramComponent implements OnInit, OnDestroy {
     });
 
     // Order by predefined roles
-    const roleOrder = ['coordinator', 'participant', 'evaluator', 'admin'];
-
     roleOrder.forEach((role) => {
       if (roleGroups[role]) {
         groups.push({
@@ -542,6 +821,17 @@ export class CreateProgramComponent implements OnInit, OnDestroy {
     if (coordinatorGroup.valid) {
       coordinatorGroup.get('isNew').setValue(false);
     }
+    this.isAddingCoordinator = false;
+  }
+
+  /**
+   * Verify if we have a coordinator saved (isNew = false)
+   */
+  hasSavedCoordinator(): boolean {
+    return this.stakeholdersFormArray.controls.some(
+      (stakeholder) =>
+        stakeholder.get('role')?.value === 'coordinator' && !stakeholder.get('isNew')?.value
+    );
   }
 
   /** Open stakeholder dialog for add/edit */
@@ -580,15 +870,17 @@ export class CreateProgramComponent implements OnInit, OnDestroy {
   get selectedFieldsGroup(): FormGroup {
     return this.step3Form.get('selectedFields') as FormGroup;
   }
-
-  /** Get standard fields based on applicant type */
-  get standardFields(): any[] {
+  /** Get standard fields based on applicant type (applicant fields only, never project fields) */
+  get standardFieldsApplicant(): StandardField[] {
     const type = this.step3Form.get('applicantType').value;
-    return type === 'naturalPerson'
-      ? this.mockStandardFieldsNatural
-      : type === 'legalEntity'
-      ? this.mockStandardFieldsLegal
-      : [];
+    let applicantFields: StandardField[] = [];
+    if (type === 'naturalPerson') {
+      applicantFields = this.standardFieldsNatural;
+    } else if (type === 'legalEntity') {
+      applicantFields = this.standardFieldsLegal;
+    }
+    // Exclure tous les champs dont entity contient 'project'
+    return applicantFields.filter((f) => !(f.entity && f.entity.includes('project')));
   }
 
   /** Get criterion control by standard field ID */
@@ -603,12 +895,19 @@ export class CreateProgramComponent implements OnInit, OnDestroy {
   /** Build field selection controls when applicant type changes */
   private _buildFieldSelectionControls(): void {
     const currentControls = this.selectedFieldsGroup;
+    const currentValues = currentControls.value || {};
     // Clear old controls to avoid conflicts
     Object.keys(currentControls.controls).forEach((key) => currentControls.removeControl(key));
 
-    // Add new controls for the current standard fields
-    this.standardFields.forEach((field) => {
-      currentControls.addControl(field._id, new FormControl(false));
+    // Add applicant fields
+    this.standardFieldsApplicant.forEach((field) => {
+      currentControls.addControl(field._id, new FormControl(currentValues[field._id] || false));
+    });
+    // Add project fields
+    this.standardFieldsProject.forEach((field) => {
+      if (!currentControls.get(field._id)) {
+        currentControls.addControl(field._id, new FormControl(currentValues[field._id] || false));
+      }
     });
 
     // Subscribe to changes on the newly created checkboxes to manage the criteria list
@@ -724,8 +1023,15 @@ export class CreateProgramComponent implements OnInit, OnDestroy {
           this.loadedPhases = true;
           this._subscribeToTimelineChanges();
         },
-        error: () => {
+        error: (err) => {
           // Keep loadedPhases as false to allow retry if needed
+          const processed = this._errorHandlingService.processError(err);
+          this._snackBar.open(processed.message || 'Error loading phases.', 'Close', {
+            duration: 4000,
+            panelClass: ['error-snackbar'],
+            verticalPosition: 'top',
+            horizontalPosition: 'center',
+          });
         },
       });
   }
@@ -842,7 +1148,9 @@ export class CreateProgramComponent implements OnInit, OnDestroy {
         this.step1Form.markAllAsTouched();
         this._snackBar.open('Please complete all required fields in General Information.', 'OK', {
           duration: 4000,
-          panelClass: ['snackbar-error'],
+          panelClass: ['error-snackbar', 'snackbar-bottom-action-red'],
+          verticalPosition: 'bottom',
+          horizontalPosition: 'center',
         });
         return;
       }
@@ -865,7 +1173,9 @@ export class CreateProgramComponent implements OnInit, OnDestroy {
         coordinator.markAllAsTouched();
         this._snackBar.open('Please save the Coordinator details to proceed.', 'OK', {
           duration: 4000,
-          panelClass: ['snackbar-error'],
+          panelClass: ['error-snackbar', 'snackbar-bottom-action-red'],
+          verticalPosition: 'bottom',
+          horizontalPosition: 'center',
         });
         return;
       }
@@ -873,7 +1183,9 @@ export class CreateProgramComponent implements OnInit, OnDestroy {
         this.step2Form.markAllAsTouched();
         this._snackBar.open('Please add at least one valid stakeholder.', 'OK', {
           duration: 4000,
-          panelClass: ['snackbar-error'],
+          panelClass: ['error-snackbar', 'snackbar-bottom-action-red'],
+          verticalPosition: 'bottom',
+          horizontalPosition: 'center',
         });
         return;
       }
@@ -903,7 +1215,9 @@ export class CreateProgramComponent implements OnInit, OnDestroy {
         this.step3Form.markAllAsTouched();
         this._snackBar.open('Please select applicant type and at least one field.', 'OK', {
           duration: 4000,
-          panelClass: ['snackbar-error'],
+          panelClass: ['error-snackbar', 'snackbar-bottom-action-red'],
+          verticalPosition: 'bottom',
+          horizontalPosition: 'center',
         });
         return;
       }
@@ -919,7 +1233,9 @@ export class CreateProgramComponent implements OnInit, OnDestroy {
         this.step5Form.markAllAsTouched();
         this._snackBar.open('Please set the start date and durations for the timeline.', 'OK', {
           duration: 4000,
-          panelClass: ['snackbar-error'],
+          panelClass: ['error-snackbar', 'snackbar-bottom-action-red'],
+          verticalPosition: 'bottom',
+          horizontalPosition: 'center',
         });
         return;
       }
@@ -962,8 +1278,13 @@ export class CreateProgramComponent implements OnInit, OnDestroy {
   public submitProgram(): void {
     if (this.step5Form.invalid) {
       this.step5Form.markAllAsTouched();
-      // Affichez une notification à l'utilisateur si nécessaire
-      console.error("Le formulaire de l'étape 5 est invalide.");
+      // Notify user when step 5 form is invalid
+      this._snackBar.open('Please complete the planning step before submitting.', 'Close', {
+        duration: 4000,
+        panelClass: ['error-snackbar'],
+        verticalPosition: 'top',
+        horizontalPosition: 'center',
+      });
       return; // Arrêter la soumission si le formulaire est invalide
     }
     const transformedStep5Data = this._transformStep5Data(this.step5Form.getRawValue());
@@ -1008,18 +1329,30 @@ export class CreateProgramComponent implements OnInit, OnDestroy {
     // The service itself will manage the 'isLoading', 'error', and 'success' states.
     this._programCreationService.createCompleteProgram(formData).subscribe({
       next: (response) => {
-        // This block runs only on a successful API response.
-        console.log('Program created successfully!', response);
-
-        // Perform side effects like cleaning the creation service and navigating away.
+        // Success handler: notify, reset state, and delayed redirect
+        this._snackBar.open('Program created successfully!', 'Close', {
+          duration: 2000,
+          panelClass: ['success-snackbar'],
+          verticalPosition: 'top',
+          horizontalPosition: 'center',
+        });
+        // Reset both the creation data and the submission state to avoid stale banners
         this._programCreationService.reset();
-        this._router.navigate(['/programs/list']); // Or a success page.
+        this._programCreationService.resetState();
+        // Small delay to let the user see the snackbar
+        setTimeout(() => {
+          this._router.navigate(['/programs/list']);
+        }, 1500);
       },
       error: (err) => {
-        // This block runs only on an API error.
-        // The error is already set in the service's state, so the UI is updated.
-        // We can log it here for debugging purposes.
-        console.error('Submission failed:', err);
+        // Centralized error handling and user feedback
+        const processed = this._errorHandlingService.processError(err);
+        this._snackBar.open(processed.message || 'Program submission failed.', 'Close', {
+          duration: 5000,
+          panelClass: ['error-snackbar'],
+          verticalPosition: 'top',
+          horizontalPosition: 'center',
+        });
       },
     });
   }
