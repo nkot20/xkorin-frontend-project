@@ -81,6 +81,23 @@ export class Group2DashboardComponent implements OnInit {
     this._router.navigate(['program/list']);
   }
 
+  //  Helper to format the vsAveragePercentage
+  /**
+   * Formats the percentage difference for display.
+   * @param percentage The percentage value from the API.
+   * @returns A formatted string for the template.
+   */
+  public formatVsAverage(percentage: number | null | undefined): string {
+    if (typeof percentage !== 'number') {
+      return ''; // Return empty if data is not available
+    }
+
+    const formattedPercentage = percentage.toFixed(2).replace('.', ',');
+    const sign = percentage > 0 ? '+' : ''; // No sign for negative numbers as it's already there
+
+    return `${sign} ${formattedPercentage} % vs the average resource seekers on Xkorin`;
+  }
+
   // Chart helpers*****************************************************************************************************************************
 
   // Compute an adaptive step for the Y axis

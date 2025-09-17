@@ -142,30 +142,37 @@
 
       <!-- Confidence Index Card -->
       <div
+        *ngIf="state.lastConfidenceIndex?.hasData"
         class="lg:col-span-2 bg-gradient-to-br from-xkorin-blue to-blue-500 rounded-lg text-white p-6"
       >
         <div class="text-center" *ngIf="!state.isLoading; else ciSkeleton">
-          <!-- Top icon -->
           <div
             class="w-12 h-12 bg-xkorin-green rounded-full flex items-center justify-center mx-auto mb-4"
           >
             <mat-icon class="text-white text-2xl">emoji_events</mat-icon>
           </div>
 
-          <!-- Main score -->
-          <div class="text-5xl font-bold mb-2">4788 / 6080</div>
-
-          <!-- Title -->
-          <div class="text-lg font-bold uppercase mb-6">Last INCLUSIVE CONFIDENCE INDEX</div>
-
-          <!-- Inner card with project details -->
-          <div class="bg-black bg-opacity-10 rounded-lg p-4 mb-4 mx-auto max-w-sm">
-            <div class="text-sm font-medium mb-1">Project : Agri tech innovation</div>
-            <div class="text-sm font-medium">Programme : Diaspora kitchen accelerator</div>
+          <div class="text-5xl font-bold mb-2">
+            {{ state.lastConfidenceIndex.score }} / {{ state.lastConfidenceIndex.maxScore }}
           </div>
 
-          <!-- Bottom comparison text -->
-          <div class="text-sm opacity-90">+ 4,93 % vs the average resource seekers on Xkorin</div>
+          <div class="text-lg font-bold uppercase mb-6">Last INCLUSIVE CONFIDENCE INDEX</div>
+
+          <div class="bg-black bg-opacity-10 rounded-lg p-4 mb-4 mx-auto max-w-sm">
+            <div
+              class="text-sm font-medium mb-1"
+              [title]="state.lastConfidenceIndex.project?.title"
+            >
+              Project : {{ state.lastConfidenceIndex.project?.title }}
+            </div>
+            <div class="text-sm font-medium" [title]="state.lastConfidenceIndex.program?.name">
+              Programme : {{ state.lastConfidenceIndex.program?.name }}
+            </div>
+          </div>
+
+          <div class="text-sm opacity-90">
+            {{ formatVsAverage(state.lastConfidenceIndex.vsAveragePercentage) }}
+          </div>
         </div>
         <ng-template #ciSkeleton>
           <div class="animate-pulse">

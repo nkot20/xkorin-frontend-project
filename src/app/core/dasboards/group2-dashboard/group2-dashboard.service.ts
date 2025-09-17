@@ -59,7 +59,7 @@ export class Group2DashboardService {
       programs: this._getAppliedPrograms(usagerId),
       phaseData: this._getPhaseData(usagerId),
       resourceNeeds: this._getResourceNeeds(usagerId),
-      // confidenceIndex: this._getLastConfidenceIndex(usagerId),
+      confidenceIndex: this._getLastConfidenceIndex(usagerId),
     })
       .pipe(
         catchError((error) => {
@@ -77,7 +77,7 @@ export class Group2DashboardService {
           appliedPrograms: response.programs,
           phaseData: response.phaseData,
           resourceNeeds: response.resourceNeeds.data,
-          // lastConfidenceIndex: response.confidenceIndex,
+          lastConfidenceIndex: response.confidenceIndex.data,
         });
       });
   }
@@ -134,11 +134,11 @@ export class Group2DashboardService {
     return this._httpClient.get(apiUrl);
   }
 
-  // // Method to get the last confidence index
-  // private _getLastConfidenceIndex(usagerId: string): Observable<any> {
-  //   const apiUrl = `${environment.api}dashboard-usager/last-confidence-index/${usagerId}`;
-  //   return this._httpClient.get(apiUrl);
-  // }
+  // Method to get the last confidence index
+  private _getLastConfidenceIndex(usagerId: string): Observable<any> {
+    const apiUrl = `${environment.api}dashboard-usager/last-confidence-index/${usagerId}`;
+    return this._httpClient.get(apiUrl);
+  }
 
   // --- Helper method to update the state ---
   private _updateState(patch: Partial<Group2DashboardState>): void {
