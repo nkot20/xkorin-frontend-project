@@ -6,23 +6,55 @@
 /* ----------------------------------------------- Auth css ------------------------------------------ */
 
 .bg-auth-s1 {
-    background-color: #324894;
+  background-color: #324894;
 }
 .bg-auth-s2 {
-    background-color: #ffffff;
+  background-color: #ffffff;
 }
 
 .bg-btn-green {
-    background-color: #009c58;
+  background-color: #009c58;
 }
 .text-green {
-    background-color: #009c58;
+  background-color: #009c58;
 }
 
 fuse-alert {
-    transition: opacity 0.5s ease-in-out;
+  transition: opacity 0.5s ease-in-out;
 }
 .nav-item-active {
-    background-color: white !important;
-    color: #324894 !important; // xkorin-blue
+  background-color: white !important;
+  color: #324894 !important; // xkorin-blue
+}
+
+/* Snackbar theme overrides */
+.success-snackbar .mdc-snackbar__surface {
+  background-color: #16a34a !important; /* green-600 */
+  color: #ffffff !important;
+}
+.error-snackbar .mdc-snackbar__surface {
+  background-color: #dc2626 !important; /* red-600 */
+  color: #ffffff !important;
+}
+
+/* Force MatDialog to always be on top */
+.mat-dialog-container {
+  z-index: 9999 !important;
+}
+
+/* Blue tooltip theme */
+.tooltip-blue {
+  background-color: #2563eb !important; /* xkorin blue-ish */
+  color: #ffffff !important;
+  font-weight: 500;
+  box-shadow: 0 6px 20px rgba(37, 99, 235, 0.25) !important;
+}
+
+/* Custom action style for validation snackbars at bottom */
+.snackbar-bottom-action-red .mdc-snackbar__actions .mdc-button__label {
+  color: #dc2626 !important; /* red-600 */
+}
+.snackbar-bottom-action-red .mdc-snackbar__actions .mdc-button {
+  background-color: #ffffff !important;
+  border-radius: 6px !important;
 }

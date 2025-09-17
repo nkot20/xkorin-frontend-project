@@ -1,0 +1,4 @@
+/* Force MatDialog to always be on top */
+.mat-dialog-container {
+  z-index: 9999 !important;
+}
