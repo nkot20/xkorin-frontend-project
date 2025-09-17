@@ -5,16 +5,16 @@ import { environment } from '../../../environments/environment';
 import { Phase } from './phase.types';
 
 @Injectable({
-    providedIn: 'root',
+  providedIn: 'root',
 })
 export class PhaseService {
-    private pathPhase = 'phase';
+  private pathPhase = 'phase';
 
-    constructor(private _httpClient: HttpClient) {}
+  constructor(private _httpClient: HttpClient) {}
 
-    getPhaseWithStep(): Observable<Phase> {
-        return this._httpClient.get<Phase>(
-            `${environment.apiBackOffice}/${this.pathPhase}/with-steps`
-        );
-    }
+  getPhaseWithStep(): Observable<Phase[]> {
+    return this._httpClient.get<Phase[]>(
+      `${environment.apiBackOffice}/${this.pathPhase}/with-steps`
+    );
+  }
 }

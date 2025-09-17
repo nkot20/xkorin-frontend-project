@@ -1,0 +1,46 @@
+<div class="p-6">
+  <div class="space-y-2">
+    <div
+      *ngFor="let criterion of criteria; let i = index"
+      class="flex items-start gap-4 p-4 border rounded-lg bg-white hover:border-blue-500 transition-colors"
+    >
+      <mat-icon class="text-green-500 mt-1">check_circle</mat-icon>
+
+      <div class="flex-grow">
+        <h4 class="font-semibold text-gray-800">{{ criterion.title }}</h4>
+        <p class="text-sm text-gray-600 mt-1">{{ criterion.description }}</p>
+        <div class="mt-3" *ngIf="criterion.optionId">
+          <span class="px-2 py-1 text-xs font-medium rounded-md bg-gray-100 text-gray-700">
+            {{ getImportanceLabel(criterion.optionId) }}
+          </span>
+        </div>
+      </div>
+
+      <div class="flex gap-1">
+        <button mat-icon-button (click)="openEditModal(i)" aria-label="Edit criterion">
+          <mat-icon>edit</mat-icon>
+        </button>
+        <button
+          mat-icon-button
+          (click)="deleteCriterion(i)"
+          aria-label="Delete criterion"
+          class="text-red-500"
+        >
+          <mat-icon>delete</mat-icon>
+        </button>
+      </div>
+    </div>
+
+    <div
+      *ngIf="criteria.length === 0"
+      class="text-center py-4 text-gray-500 border-2 border-dashed rounded-lg"
+    >
+      No criteria added yet.
+    </div>
+  </div>
+
+  <button mat-stroked-button color="primary" (click)="openAddModal()" class="w-full mt-4">
+    <mat-icon>add</mat-icon>
+    Add a criteria
+  </button>
+</div>

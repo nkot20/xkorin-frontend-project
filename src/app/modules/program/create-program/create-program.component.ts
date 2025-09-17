@@ -1,6 +1,16 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule, AbstractControl, ValidationErrors } from '@angular/forms';
+import {
+  FormBuilder,
+  FormGroup,
+  Validators,
+  ReactiveFormsModule,
+  FormsModule,
+  AbstractControl,
+  ValidationErrors,
+  FormArray,
+  FormControl,
+} from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -11,9 +21,19 @@ import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatNativeDateModule } from '@angular/material/core';
 import { MatStepperModule } from '@angular/material/stepper';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
 import { HttpClient, HttpClientModule } from '@angular/common/http';
-import { debounceTime, distinctUntilChanged, switchMap, of } from 'rxjs';
+import {
+  debounceTime,
+  distinctUntilChanged,
+  switchMap,
+  of,
+  takeUntil,
+  Subject,
+  finalize,
+  Observable,
+} from 'rxjs';
 import { ProgramService } from 'app/core/program/program.service';
 import { Program } from 'app/core/program/program.types';
 import { ImprintService } from 'app/core/imprint/imprint.service';
@@ -23,8 +43,24 @@ import { OptionService } from 'app/core/option/option.service';
 import { PhaseService } from 'app/core/phase/phase.service';
 import { Option } from 'app/core/option/option.types';
 import { Phase } from 'app/core/phase/phase.types';
-
-// Use any type for phases to handle additional properties like validation errors
+import {
+  ProgramCreationService,
+  ProgramSubmissionState,
+} from 'app/core/create-program/create-program.service';
+import { MatExpansionModule } from '@angular/material/expansion';
+import { MatIconModule } from '@angular/material/icon';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { StakeholderDialogComponent } from 'app/modules/shared/stakeholder-dialog/stakeholder-dialog.component';
+import { MatRadioModule } from '@angular/material/radio';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { AssessmentCriteriaComponent } from 'app/modules/shared/assessment-criteria/assessment-criteria.component';
+import { CurrencyService } from 'app/core/currency/currency.service';
+import { Currency } from 'app/core/currency/currency.types';
+import { ErrorHandlingService } from 'app/core/error/error-handling.service';
+import { ImageValidationService } from 'app/core/image/image-validation.service';
 
 @Component({
   selector: 'app-create-program',
@@ -38,2193 +74,1286 @@ import { Phase } from 'app/core/phase/phase.types';
     MatFormFieldModule,
     MatInputModule,
     MatSelectModule,
-    MatChipsModule,
     MatDatepickerModule,
     MatNativeDateModule,
     MatStepperModule,
     MatProgressSpinnerModule,
+    MatSnackBarModule,
     TranslocoModule,
-    HttpClientModule
+    HttpClientModule,
+    MatExpansionModule,
+    MatIconModule,
+    ReactiveFormsModule,
+    MatDialogModule,
+    MatIconModule,
+    MatRadioModule,
+    MatCheckboxModule,
+    MatChipsModule,
+    MatSlideToggleModule,
+    MatButtonToggleModule,
+    MatTooltipModule,
+    AssessmentCriteriaComponent,
   ],
   templateUrl: './create-program.component.html',
-  styleUrls: ['./create-program.component.css']
+  styleUrls: ['./create-program.component.scss'],
 })
-export class CreateProgramComponent implements OnInit {
-  // Properties of the program step forms
-  generalInfoFormGroup!: FormGroup;
-  eligibityCriteriaFormGroup!: FormGroup;
-  assessmentCriteriaFormGroup!: FormGroup;
-  phasesFormGroup!: FormGroup;
-  programForm: FormGroup;
+export class CreateProgramComponent implements OnInit, OnDestroy {
+  // ================================
+  // COMPONENT PROPERTIES
+  // ================================
+  public submissionState$: Observable<ProgramSubmissionState>;
+  /** Currently active step index (1-based) */
+  public currentStep: number = 1;
 
-  objectives = ['Financing', 'Grant', 'Support'];
-  beneficiaries = ['Project Owner', 'Resources provider', 'partner', 'Business Development Expert'];
-  signaturePreview: string | ArrayBuffer | null = null;
-  imprints: any[] = [];
-  selectedImprintIds: string[] = [];
-  institutionId: string;
-  selectedFile: File | null = null;
-  selectedSignatureFile: File | null = null; // Add signature file property
-  selectedOptions: string[] = [];
-  imagePreview: string | null = null;
-  formData: Program;
-  
-  // Properties for stepper management
-  currentStep = 1;
-  totalSteps = 5;
-  
-  // Labels of steps - will be translated
-  stepLabels = [
-    'CreateProgram.steps.general-information',
-    'CreateProgram.steps.eligibility-criteria',
-    'CreateProgram.steps.evaluation-criteria',
-    'CreateProgram.steps.program-process',
-    'CreateProgram.steps.summary'
+  /** Step form groups backing each wizard step */
+  public step1Form: FormGroup;
+  public step2Form: FormGroup;
+  public step3Form: FormGroup;
+  public step4Form: FormGroup;
+  public step5Form: FormGroup;
+
+  /** Stepper metadata used by the custom step header */
+  public steps = [
+    {
+      label: 'General Information',
+      color: 'bg-xkorin-blue',
+      title: 'Define General Program Information',
+      description:
+        "Establish your program's identity and mission. This information will be key to showcasing your initiative.",
+      instructionTitle: 'How It Works ?',
+      instructionContent:
+        "The <strong>Description</strong> is the public text that will be shown to candidates. Be clear and engaging. The <strong>Objectives</strong> (general and specific) define your program's mission and targets for internal monitoring.",
+      instructionBorderColor: 'border-blue-400',
+      instructionBgColor: 'bg-blue-50',
+      instructionIconColor: 'text-blue-400',
+      instructionTextColor: 'text-blue-800',
+    },
+    {
+      label: 'Stakeholder',
+      color: 'bg-indigo-600',
+      title: 'Identify Program Stakeholders',
+      description:
+        'Invite coordinators, judges, and mentors who will ensure the success of your initiative. Each role will have secure access tailored to their mission..',
+      instructionTitle: 'How It Works ?',
+      instructionContent:
+        'Start with the <strong>Coordinator</strong>  (required), whose form is already open below. For other members, click + Add Stakeholder, choose their role, and then fill in their information. You can do this at any time, even after the program is published. ',
+      instructionBorderColor: 'border-indigo-400',
+      instructionBgColor: 'bg-indigo-50',
+      instructionIconColor: 'text-indigo-400',
+      instructionTextColor: 'text-indigo-800',
+    },
+    {
+      label: 'Eligibility criteria',
+      color: 'bg-indigo-600',
+      title: 'Set Eligibility Criteria',
+      description:
+        'Specify the requirements that applicants must meet to be considered for your program.',
+      instructionTitle: 'How It Works ?',
+      instructionContent:
+        'First, choose the <strong>Applicant Type</strong> (an individual or a company). Then, select the fields you want to set criteria for. Each criterion can be marked as <strong>eliminatory</strong> or just important.',
+      instructionBorderColor: 'border-indigo-400',
+      instructionBgColor: 'bg-indigo-50',
+      instructionIconColor: 'text-indigo-400',
+      instructionTextColor: 'text-indigo-800',
+    },
+    {
+      label: 'Evaluation criteria',
+      color: 'bg-indigo-600',
+      title: 'Establish Evaluation Criteria',
+      description: 'Define how applications will be scored and compared by your evaluation team.',
+      instructionTitle: 'How It Works ?',
+      instructionContent:
+        'Create different groups of criteria (e.g., "Innovation", "Financial Viability"). For each criterion, set a <strong>name</strong>, <strong>description</strong>, and a <strong>weight (coefficient)</strong> to determine its importance in the final score.',
+      instructionBorderColor: 'border-indigo-400',
+      instructionBgColor: 'bg-indigo-50',
+      instructionIconColor: 'text-indigo-400',
+      instructionTextColor: 'text-indigo-800',
+    },
+    {
+      label: 'Planning',
+      color: 'bg-indigo-600',
+      title: 'Plan the Program Timeline',
+      description:
+        "Set a start date and the duration of each phase to build a clear schedule for your program's lifecycle.",
+      instructionTitle: 'How It Works ?',
+      instructionContent:
+        'Simply select a <strong>Program Start Date</strong> and specify the duration for each step. The end dates for each step and the overall program will be calculated automatically for you.',
+      instructionBorderColor: 'border-indigo-400',
+      instructionBgColor: 'bg-indigo-50',
+      instructionIconColor: 'text-indigo-400',
+      instructionTextColor: 'text-indigo-800',
+    },
   ];
-
-  private standardFields: StandardField[] = [];
-  private options: Option[] = [];
-  private phases: any[] = [];
-
-  generalInformationFields = [];
-
-  selectedFields: StandardField[] = [];
-  ImportanceOptions: any[] = [];
-
-  // Properties for managing criteria
-  selectedImportance: string = '';
-
-  // Array of criteria
-  criteria: { title: string, importanceId: string, tempId?: string }[] = [];
-
-  // Properties to store eligibility field configurations
-  fieldConfigurations: { [fieldId: string]: any } = {};
-
-  // New property to store the importance of eligibility fields
-  eligibilityFieldImportance: { [fieldId: string]: string } = {};
-
-  // Location properties
-  locationSearchQuery: string = '';
-  locationSuggestions: any[] = [];
-  selectedLocation: any = null;
-  loadingLocation: boolean = false;
-  isGettingCurrentLocation: boolean = false;
-
-  // Loading states for responsive UI
-  isLoadingFormData: boolean = false;
-  isLoadingObjectives: boolean = false;
-  isLoadingBeneficiaries: boolean = false;
-  isLoadingImprints: boolean = false;
-  isUploadingLogo: boolean = false;
-  isUploadingSignature: boolean = false;
-
-  // Loading states for Step 2 - Eligibility Criteria
-  isLoadingEligibilityCriteria: boolean = false;
-  isLoadingCriteriaList: boolean = false;
-  isSearchingCriteria: boolean = false;
-  isLoadingSelectedCriteria: boolean = false;
-  isLoadingImportanceOptions: boolean = false;
-  
-  // Loading states for Step 3 - Assessment Criteria
-  isLoadingAssessmentCriteria: boolean = false;
-  isLoadingCriteriaDetails: boolean = false;
-  isAddingCriterion: boolean = false;
-  isSavingCriteria: boolean = false;
-  isAssessmentCriteriaSaved: boolean = false;
-  
-  // Loading states for Step 4 - Program Phases
-  isLoadingPhases: boolean = false;
-  isAddingPhase: boolean = false;
-  isSavingPhases: boolean = false;
-  
-  // Loading states for Step 5 - Summary
-  isLoadingSummary: boolean = false;
-  isLoadingGeneralInfo: boolean = false;
-  
-  // Search and filtering for Step 2
-  criteriaSearchQuery: string = '';
-  filteredGeneralInformationFields: StandardField[] = [];
-
-  // Success overlay state
-  showSuccessOverlay: boolean = false;
-
-  // Date range validator
-  dateRangeValidator = (control: AbstractControl): ValidationErrors | null => {
-    const startDate = control.get('startDate')?.value;
-    const endDate = control.get('endDate')?.value;
-    
-    if (startDate && endDate && new Date(startDate) > new Date(endDate)) {
-      control.get('startDate')?.setErrors({ dateRange: true });
-      control.get('endDate')?.setErrors({ dateRange: true });
-      return { dateRange: true };
-    }
-    
-    // Clear date range errors if dates are valid
-    if (control.get('startDate')?.hasError('dateRange')) {
-      const startErrors = control.get('startDate')?.errors;
-      if (startErrors) {
-        delete startErrors['dateRange'];
-        if (Object.keys(startErrors).length === 0) {
-          control.get('startDate')?.setErrors(null);
-        }
-      }
-    }
-    
-    if (control.get('endDate')?.hasError('dateRange')) {
-      const endErrors = control.get('endDate')?.errors;
-      if (endErrors) {
-        delete endErrors['dateRange'];
-        if (Object.keys(endErrors).length === 0) {
-          control.get('endDate')?.setErrors(null);
-        }
-      }
-    }
-    
-    return null;
+  /** Tracks the visibility of the instruction box */
+  public isInstructionVisible: boolean = true;
+  public isAddingCoordinator: boolean = false;
+  /** Panel states for UI expansion */
+  panelStates = {
+    identity: true, // default open
+    mission: false,
+    parameters: false,
   };
 
-  constructor(
-    private readonly fb: FormBuilder,
-    private readonly router: Router,
-    private readonly programService: ProgramService,
-    private readonly imprintService: ImprintService,
-    private readonly standardFieldService: StandardFieldService,
-    private readonly optionService: OptionService,
-    private readonly phaseService: PhaseService,
-    private readonly translocoService: TranslocoService,
-    private readonly http: HttpClient
-  ) {
-    // General information form with date validation
-    this.generalInfoFormGroup = this.fb.group({
-      name: ['', Validators.required],
-      acronym: ['', Validators.required],
-      generalObjectives: ['', Validators.required],
-      specificObjectives: ['', Validators.required],
-      description: ['', Validators.required],
-      numberOfParticipants: ['', [Validators.required, Validators.min(1)]],
-      amount: ['', [Validators.required, Validators.min(0)]],
-      startDate: ['', Validators.required],
-      endDate: ['', Validators.required],
-      coordinatorName: ['', Validators.required],
-      projectManagerName: ['', Validators.required],
-      projectBeneficiaries: ['', Validators.required],//List
-      executionLocation: ['', Validators.required],
-      logoProgram: ['', Validators.required],
-      imprintIds: ['', Validators.required],
-      coordinatorSignature: ['', Validators.required],
-    }, { validators: this.dateRangeValidator });
+  /** Logo preview for step 1 */
+  logoPreview: string | ArrayBuffer | null = null;
 
-    // Eligibility criteria form
-    this.eligibityCriteriaFormGroup = this.fb.group({
-      eligibilityCriteria: ['', Validators.required],
-    });
-    
-    // Evaluation criteria form
-    this.assessmentCriteriaFormGroup = this.fb.group({
-      evaluationCriteria: ['', Validators.required],
-    });
-
-    // Program process form
-    this.phasesFormGroup = this.fb.group({
-      phases: ['', Validators.required],
-    });
-
-
-    this.institutionId = (localStorage.getItem('institutionId') ?? '').toString();
+  /** Available currencies loaded from API */
+  public currencies: Currency[] = [];
+  public isLoadingCurrencies = false;
+  /** Pretty preview for amount formatting */
+  public get formattedAllocatedAmount(): string {
+    const amount = this.step1Form?.get('totalAmountAllocated')?.value;
+    if (amount === null || amount === undefined || amount === '') return '';
+    // If no currency selected yet, don't format or show anything
+    const currencySelected = !!this.step1Form?.get('currency')?.value;
+    if (!currencySelected) return '';
+    const code = this.getSelectedCurrencyCode();
+    return this.formatNumberForDisplay(Number(amount), code);
   }
 
-  // Method to ensure its availability in the template
-  hasValidCriteria(): boolean {
-    // Check if all criteria have a title and importance
-    return this.criteria.every(criterion => 
-      criterion.title && criterion.title.trim() !== '' && 
-      criterion.importanceId && criterion.importanceId.trim() !== ''
-    );
+  /** Computed minimal positive amount and step for the selected currency (ISO rules) */
+  public get allocatedMinAmount(): number {
+    const code = this.getSelectedCurrencyCode();
+    const fraction = this.getCurrencyFractionDigits(code);
+    return Math.pow(10, -fraction);
+  }
+  public get allocatedStep(): number {
+    return this.allocatedMinAmount;
   }
 
-  // Additional methods used in the template
-  hasNoCriteria(): boolean {
-    return this.criteria.length === 0;
+  /** Ensure non-negative numeric input for participant count */
+  onParticipantCountInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const num = Math.max(1, Number(input.value || 0));
+    this.step1Form.get('participantCount')?.setValue(num, { emitEvent: true });
   }
 
-  hasCriteria(): boolean {
-    return this.criteria.length > 0;
+  /** Ensure non-negative numeric input for allocated amount */
+  onAllocatedAmountInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    let value = Number(input.value);
+    if (isNaN(value)) {
+      value = 0;
+    }
+    const min = this.allocatedMinAmount;
+    value = Math.max(min, value);
+    const code = this.getSelectedCurrencyCode();
+    const fraction = this.getCurrencyFractionDigits(code);
+    const factor = Math.pow(10, fraction);
+    value = Math.round(value * factor) / factor;
+    this.step1Form.get('totalAmountAllocated')?.setValue(value, { emitEvent: true });
   }
 
-  isCriterionInvalid(criterion: any): boolean {
-    return !criterion.title || criterion.title.trim() === '' || !criterion.importanceId || criterion.importanceId.trim() === '';
+  /** Live-format amount input with grouping while keeping numeric control value */
+  onAllocatedAmountKeyInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    // Do nothing until a currency is selected
+    if (!this.step1Form?.get('currency')?.value) {
+      input.value = '';
+      this.step1Form.get('totalAmountAllocated')?.setValue(null, { emitEvent: false });
+      return;
+    }
+    const code = this.getSelectedCurrencyCode();
+    const fraction = this.getCurrencyFractionDigits(code);
+
+    // Keep only digits and separators, normalize to '.' as decimal
+    let raw = (input.value || '').replace(/[^\d.,]/g, '');
+    const lastDot = raw.lastIndexOf('.');
+    const lastComma = raw.lastIndexOf(',');
+    const decSep = lastDot > lastComma ? '.' : lastComma !== -1 ? ',' : null;
+
+    let numericString = '';
+    if (decSep) {
+      const parts = raw.split(decSep);
+      const intDigits = (parts[0] || '').replace(/\D/g, '');
+      let fracDigits = (parts[1] || '').replace(/\D/g, '');
+      if (fraction === 0) {
+        fracDigits = '';
+      } else {
+        fracDigits = fracDigits.slice(0, fraction);
+      }
+      numericString = intDigits + (fracDigits ? '.' + fracDigits : '');
+    } else {
+      numericString = raw.replace(/\D/g, '');
+    }
+
+    let value = Number(numericString || '');
+    if (!isFinite(value)) value = 0;
+
+    // Update the form control without reformatting loop
+    this.step1Form.get('totalAmountAllocated')?.setValue(value, { emitEvent: false });
+
+    // Display formatted text with grouping (no currency symbol)
+    input.value = this.formatNumberForDisplay(value, code);
   }
 
-  isCriterionMissingImportance(criterion: any): boolean {
-    return criterion.title && criterion.title.trim() !== '' && (!criterion.importanceId || criterion.importanceId.trim() === '');
+  /** Enforce min and final formatting on blur */
+  onAllocatedAmountBlur(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    if (!this.step1Form?.get('currency')?.value) {
+      input.value = '';
+      return;
+    }
+    const code = this.getSelectedCurrencyCode();
+    const fraction = this.getCurrencyFractionDigits(code);
+    const min = this.allocatedMinAmount;
+    let value = Number(this.step1Form.get('totalAmountAllocated')?.value || 0);
+    if (!isFinite(value) || value < min) value = min;
+    const factor = Math.pow(10, fraction);
+    value = Math.round(value * factor) / factor;
+    this.step1Form.get('totalAmountAllocated')?.setValue(value, { emitEvent: true });
+    input.value = this.formatNumberForDisplay(value, code);
   }
 
-  // Method to preview the program before submission (used in the template)
-  previewProgram(): void {
-    alert("La fonctionnalité d'aperçu n'est pas encore implémentée.");
+  private formatNumberForDisplay(value: number, code: string): string {
+    const fraction = this.getCurrencyFractionDigits(code);
+    return new Intl.NumberFormat(undefined, {
+      useGrouping: true,
+      minimumFractionDigits: fraction,
+      maximumFractionDigits: fraction,
+    }).format(value || 0);
   }
 
-  ngOnInit(): void {
-    this.loadImprints();
-    this.loadOptions();
-    this.loadStandardFields();
-    this.getPhases();
-    this.initializeEligibilityCriteria();
-    
-    // Initialize a single empty criterion by default
-    if (this.criteria.length === 0) {
-      this.criteria.push(
-        { title: '', importanceId: '', tempId: 'criterion-' + new Date().getTime() }
-      );
+  /** Tooltip content for the allocated amount input */
+  public getAmountTooltip(): string {
+    const hasCurrency = !!this.step1Form?.get('currency')?.value;
+    if (!hasCurrency) {
+      return 'Select a currency to enable the amount field.';
+    }
+    const code = this.getSelectedCurrencyCode();
+    const min = this.allocatedMinAmount;
+    const fraction = this.getCurrencyFractionDigits(code);
+    const decimalsText =
+      fraction === 0 ? 'no decimals' : `up to ${fraction} decimal${fraction > 1 ? 's' : ''}`;
+    return `Currency ${code} • Minimum ${this.formatNumberForDisplay(min, code)} • ${decimalsText}`;
+  }
+
+  /** Show tooltip programmatically on touch/click when currency is not selected */
+  public showAmountTooltipIfNeeded(tooltipRef: any): void {
+    if (!this.step1Form?.get('currency')?.value && tooltipRef?.show) {
+      tooltipRef.show(0);
     }
   }
 
-  // Method to handle step 3 initialization
-  initializeAssessmentCriteria(): void {
-    this.isLoadingAssessmentCriteria = true;
-    
-    // Simulate loading time for assessment criteria
-    setTimeout(() => {
-      this.isLoadingAssessmentCriteria = false;
-    }, 1000);
+  /** Resolve selected currency ISO code */
+  private getSelectedCurrencyCode(): string {
+    const id = this.step1Form?.get('currency')?.value;
+    const found = this.currencies?.find((c) => c._id === id);
+    return found?.isoCode || 'USD';
   }
 
-  onSubmit(): void {
-    if (this.generalInfoFormGroup.valid) {
-      const formData: Program = {
-        ...this.generalInfoFormGroup.value,
-        startDate: this.generalInfoFormGroup.get('startDate')?.value,
-        endDate: this.generalInfoFormGroup.get('endDate')?.value,
-        logoProgram: this.imagePreview || 'https://example.com/default-logo.png',
-        imprintIds: this.selectedImprintIds,
-        criteria: this.criteria.map(criterion => ({
-          title: criterion.title,
-          importanceId: criterion.importanceId
-        }))
-      };
+  /** Expose current selected ISO code to template (empty if none) */
+  public selectedCurrencyIso(): string {
+    const id = this.step1Form?.get('currency')?.value;
+    const found = this.currencies?.find((c) => c._id === id);
+    return found?.isoCode || '';
+  }
 
-      this.programService.createProgram([formData]).subscribe({
-        next: (response) => {
-          // Handle success
-        },
-        error: (error) => {
-          // Handle error
-        },
-        complete: () => {
-          this.router.navigate(['/programs']);
-        }
+  /** Fraction digits per currency (basic set) */
+  private getCurrencyFractionDigits(code: string): number {
+    try {
+      const nf = new Intl.NumberFormat(undefined, {
+        style: 'currency',
+        currency: code,
       });
+      const opts = (nf as any).resolvedOptions?.();
+      if (opts && typeof opts.minimumFractionDigits === 'number') {
+        return opts.minimumFractionDigits;
+      }
+    } catch {}
+    // Fallbacks for common zero-decimal currencies
+    const zeroFraction = new Set(['XOF', 'XAF', 'JPY', 'KRW', 'CLP', 'VND']);
+    return zeroFraction.has(code) ? 0 : 2;
+  }
+
+  /** Set dynamic validators for allocated amount when currency changes */
+  private _setupAmountDynamicValidation(): void {
+    const currencyCtrl = this.step1Form.get('currency');
+    const amountCtrl = this.step1Form.get('totalAmountAllocated');
+    if (!currencyCtrl || !amountCtrl) return;
+    const applyValidators = () => {
+      const min = this.allocatedMinAmount;
+      amountCtrl.setValidators([Validators.min(min)]);
+      amountCtrl.updateValueAndValidity({ emitEvent: false });
+
+      // Make currency required when amount is provided (> 0 or not null)
+      const amountVal = amountCtrl.value;
+      if (
+        amountVal !== null &&
+        amountVal !== undefined &&
+        amountVal !== '' &&
+        Number(amountVal) > 0
+      ) {
+        currencyCtrl.setValidators([Validators.required]);
+      } else {
+        currencyCtrl.clearValidators();
+      }
+      currencyCtrl.updateValueAndValidity({ emitEvent: false });
+    };
+    applyValidators();
+    currencyCtrl.valueChanges
+      .pipe(takeUntil(this._unsubscribeAll))
+      .subscribe(() => applyValidators());
+    amountCtrl.valueChanges
+      .pipe(takeUntil(this._unsubscribeAll))
+      .subscribe(() => applyValidators());
+  }
+
+  /** State management for step 3 criterion editing */
+  public editingCriterionId: string | null = null;
+
+  /** Importance options for Step 3 criteria */
+  private allImportanceOptions: Option[] = [];
+  public isLoadingImportanceOptions = false;
+
+  /** Loading state for step 5 phases */
+  isLoadingPhases = true;
+  private loadedPhases = false;
+
+  /** Unsubscribe subject for cleanup */
+  private _unsubscribeAll: Subject<any> = new Subject<any>();
+
+  // Dynamic standard fields for Step 3
+  public standardFieldsNatural: StandardField[] = [];
+  public standardFieldsLegal: StandardField[] = [];
+  public standardFieldsProject: StandardField[] = [];
+  public isLoadingStandardFields = false;
+
+  mockConditions = [
+    { value: 'equal_to', label: 'Equal to' },
+    { value: 'not_equal_to', label: 'Not equal to' },
+    { value: 'greater_than', label: 'Greater than' },
+    { value: 'less_than', label: 'Less than' },
+    { value: 'contains', label: 'Contains' },
+  ];
+
+  /** Toggle state for applicant and project blocks in step 3 */
+  public isApplicantBlockOpen: boolean = true;
+  public isProjectBlockOpen: boolean = false;
+
+  // ================================
+  // CONSTRUCTOR & LIFECYCLE
+  // ================================
+
+  constructor(
+    private _formBuilder: FormBuilder,
+    private _programCreationService: ProgramCreationService,
+    public dialog: MatDialog,
+    private _phaseService: PhaseService,
+    private _router: Router,
+    private _currencyService: CurrencyService,
+    private _optionService: OptionService,
+    private _snackBar: MatSnackBar,
+    private _standardFieldService: StandardFieldService,
+    private _errorHandlingService: ErrorHandlingService,
+    private _imageValidationService: ImageValidationService
+  ) {
+    this.submissionState$ = this._programCreationService.state$;
+  }
+
+  /** Lifecycle: initialize forms, load saved state, and wire reactive syncing. */
+  ngOnInit(): void {
+    // Ensure previous submission state (success/error/loading) is cleared when opening the wizard
+    this._programCreationService.resetState();
+    this._initializeForms();
+    this._loadSavedData();
+    this._setupFormSynchronization();
+    this._setupStep3Logic();
+    this._loadCurrencies();
+    this._loadImportanceOptions();
+    this._loadStandardFields();
+    this._setupAmountDynamicValidation();
+    if (this.coordinators.controls.length === 0) {
+      this.isAddingCoordinator = true;
     }
   }
 
-  loadImprints(): void {
-    this.isLoadingImprints = true;
-    this.imprintService.getImprints().subscribe({
-      next: (response) => {
-        this.imprints = response;
-        this.isLoadingImprints = false;
-      },
-      error: (error) => {
-        this.isLoadingImprints = false;
-      }
+  /** Cleanup reactive subscriptions. */
+  ngOnDestroy(): void {
+    this._unsubscribeAll.next(null);
+    this._unsubscribeAll.complete();
+    // Clear submission state on exit to avoid showing a stale banner next time
+    this._programCreationService.resetState();
+  }
+
+  // ================================
+  // INITIALIZATION METHODS
+  // ================================
+
+  /** Initialize all step forms */
+  private _initializeForms(): void {
+    this._initializeStep1Form();
+    this._initializeStep2Form();
+    this._initializeStep3Form();
+    this._initializeStep4Form();
+    this._initializeStep5Form();
+  }
+
+  /** Initialize step 1 form (General Information) */
+  private _initializeStep1Form(): void {
+    this.step1Form = this._formBuilder.group({
+      name: ['', [Validators.required, Validators.minLength(5)]],
+      acronym: [''],
+      logoProgram: [null],
+      description: ['', [Validators.required, Validators.minLength(20)]],
+      generalObjective: ['', [Validators.minLength(20)]],
+      specificObjectives: ['', [Validators.minLength(10)]],
+      category: ['', Validators.required],
+      aim: ['Financing', Validators.required],
+      currency: [''],
+      totalAmountAllocated: [null, [Validators.min(1)]],
+      participantCount: [null, [Validators.min(1)]],
+      executionLocation: [''],
+      // organizationId: ['68c3d8781c402e8d29da1272'],
     });
   }
-  
-  toggleImprint(imprintId: string): void {
-    if (!Array.isArray(this.selectedImprintIds)) {
-      this.selectedImprintIds = [];
+
+  /** Initialize step 2 form (Stakeholders) */
+  private _initializeStep2Form(): void {
+    this.step2Form = this._formBuilder.group({
+      stakeholders: this._formBuilder.array([], [Validators.required, Validators.minLength(1)]),
+    });
+  }
+
+  /** Initialize step 3 form (Eligibility) */
+  private _initializeStep3Form(): void {
+    this.step3Form = this._formBuilder.group({
+      applicantType: [null, Validators.required],
+      selectedFields: this._formBuilder.group({}),
+      criteria: this._formBuilder.array([]),
+    });
+  }
+
+  /** Initialize step 4 form (Assessment) */
+  private _initializeStep4Form(): void {
+    this.step4Form = this._formBuilder.group({
+      criteria: [[]],
+    });
+  }
+
+  /** Initialize step 5 form (Timeline) */
+  private _initializeStep5Form(): void {
+    this.step5Form = this._formBuilder.group({
+      programStartDate: [null, Validators.required],
+      phases: this._formBuilder.array([]),
+    });
+  }
+
+  /** Load saved data from service */
+  private _loadSavedData(): void {
+    const savedData = this._programCreationService.getProgramData();
+
+    // Load step 1 data
+    if (savedData.step1) {
+      this.step1Form.patchValue(savedData.step1);
     }
-  
-    if (this.selectedImprintIds.includes(imprintId)) {
-      this.selectedImprintIds = this.selectedImprintIds.filter(id => id !== imprintId);
+
+    // Load step 2 data (stakeholders)
+    const savedStakeholders = savedData.step2?.stakeholders;
+    if (savedStakeholders && savedStakeholders.length > 0) {
+      savedStakeholders.forEach((s) => this.addStakeholder(s, false));
     } else {
-      this.selectedImprintIds = [...this.selectedImprintIds, imprintId];
+      this.addStakeholder({ role: 'coordinator' }, true);
     }
-    this.generalInfoFormGroup.patchValue({ imprintIds: this.selectedImprintIds });
-    //this.generalInfoFormGroup.get('imprintIds')?.setValue(this.selectedImprintIds);
-  }
 
-  onCancel(): void {
-    this.router.navigate(['/programs']);
-  }
+    // Load step 3 data
+    if (savedData.step3) {
+      this.step3Form
+        .get('applicantType')
+        .setValue(savedData.step3.applicantType, { emitEvent: false });
+      this._buildFieldSelectionControls();
 
-  selectImprint(imprintId: string): void {
-    const index = this.selectedImprintIds.indexOf(imprintId);
-    if (index === -1) {
-      this.selectedImprintIds.push(imprintId);
-    } else {
-      this.selectedImprintIds.splice(index, 1);
-    }
-    //this.generalInfoFormGroup.patchValue({ imprintIds: this.selectedImprintIds });
-    this.generalInfoFormGroup.get('imprintIds')?.setValue(this.selectedImprintIds);
-  }
-
-  selectOption(optionName: string): void {
-    const index = this.selectedOptions.indexOf(optionName);
-    if (index === -1) {
-      this.selectedOptions.push(optionName);
-      const field = this.standardFields.find(f => f.name === optionName);
-      if (field) {
-        this.selectedFields.push(field);
+      if (savedData.step3.selectedFields) {
+        this.selectedFieldsGroup.patchValue(savedData.step3.selectedFields);
       }
-    } else {
-      this.selectedOptions.splice(index, 1);
-      this.selectedFields = this.selectedFields.filter(f => f.name !== optionName);
     }
   }
 
-  removeField(fieldName: string): void {
-    this.selectedOptions = this.selectedOptions.filter(name => name !== fieldName);
-    this.selectedFields = this.selectedFields.filter(f => f.name !== fieldName);
+  /** Setup form synchronization with service */
+  private _setupFormSynchronization(): void {
+    this.step1Form.valueChanges.pipe(takeUntil(this._unsubscribeAll)).subscribe((value) => {
+      this._programCreationService.setStepData('step1', value);
+    });
+
+    this.step2Form.valueChanges.pipe(takeUntil(this._unsubscribeAll)).subscribe((value) => {
+      this._programCreationService.setStepData('step2', value);
+    });
+
+    this.step3Form.valueChanges
+      .pipe(takeUntil(this._unsubscribeAll), debounceTime(500))
+      .subscribe((value) => {
+        this._programCreationService.setStepData('step3', value);
+      });
   }
 
-  onFileSelected(event: any): void {
-    const file = event.target.files[0];
-    if (file) {
-      this.isUploadingLogo = true;
-      this.selectedFile = file;
-      
-      // Simulate upload delay (remove this in real implementation)
-      setTimeout(() => {
-        // Create preview
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          this.imagePreview = e.target?.result as string;
-          this.isUploadingLogo = false;
-        };
-        reader.readAsDataURL(file);
-        
-        // Update form control
-        this.generalInfoFormGroup.patchValue({ logoProgram: file });
-      }, 1000);
+  /** Setup step 3 specific logic */
+  private _setupStep3Logic(): void {
+    // Rebuild checkbox list and clear criteria on applicant type changes
+    this.step3Form
+      .get('applicantType')
+      .valueChanges.pipe(takeUntil(this._unsubscribeAll))
+      .subscribe(() => {
+        this.criteria.clear();
+        this._buildFieldSelectionControls();
+      });
+  }
+  /** Load standard fields from the API and categorize them. */
+  private _loadStandardFields(): void {
+    this.isLoadingStandardFields = true;
+    this._standardFieldService
+      .getStandardFields()
+      .pipe(finalize(() => (this.isLoadingStandardFields = false)))
+      .subscribe({
+        next: (fields) => {
+          this.standardFieldsNatural = fields.filter((f) =>
+            f.applicableFor.includes('naturalPerson')
+          );
+          this.standardFieldsLegal = fields.filter((f) => f.applicableFor.includes('legalEntity'));
+          this.standardFieldsProject = fields.filter((f) => f.entity?.includes('project'));
+          // Rebuild form controls to ensure everything is up-to-date
+          this._buildFieldSelectionControls();
+        },
+        error: (err) => {
+          const processed = this._errorHandlingService.processError(err);
+          this._snackBar.open(processed.message || 'Error loading eligibility fields.', 'Close', {
+            duration: 5000,
+            panelClass: ['error-snackbar'],
+            verticalPosition: 'top',
+            horizontalPosition: 'center',
+          });
+        },
+      });
+  }
+
+  // ================================
+  // STEP 1: GENERAL INFORMATION
+  // ================================
+
+  /** Handle file selection for program logo */
+  onFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    if (input.files && input.files[0]) {
+      const file = input.files[0];
+      // Validate image (type & size)
+      const result = this._imageValidationService.validate(file);
+      if (!result.valid) {
+        this._snackBar.open(result.error || 'Invalid image.', 'Close', {
+          duration: 4000,
+          panelClass: ['error-snackbar'],
+          verticalPosition: 'top',
+          horizontalPosition: 'center',
+        });
+        // Reset control and preview on invalid
+        this.step1Form.patchValue({ logoProgram: null });
+        this.logoPreview = null;
+        return;
+      }
+
+      // Save and preview
+      this.step1Form.patchValue({ logoProgram: file });
+      this.step1Form.get('logoProgram')?.updateValueAndValidity();
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        this.logoPreview = reader.result;
+      };
+      reader.readAsDataURL(file);
     }
   }
 
-  clearLogo(): void {
-    this.selectedFile = null;
-    this.imagePreview = null;
-    this.generalInfoFormGroup.patchValue({ logoProgram: null });
-    
-    // Reset file input
-    const fileInput = document.querySelector('input[type="file"]') as HTMLInputElement;
-    if (fileInput) {
-      fileInput.value = '';
+  /** Toggle panel expansion state */
+  togglePanel(panel: string): void {
+    this.panelStates[panel] = !this.panelStates[panel];
+  }
+
+  /** Load currencies from API */
+  private _loadCurrencies(): void {
+    this.isLoadingCurrencies = true;
+    this._currencyService
+      .getCurrencies()
+      .pipe(finalize(() => (this.isLoadingCurrencies = false)))
+      .subscribe({
+        next: (currencies) => {
+          this.currencies = currencies;
+        },
+        error: (err) => {
+          this.currencies = [];
+          const processed = this._errorHandlingService.processError(err);
+          this._snackBar.open(processed.message || 'Error loading currencies.', 'Close', {
+            duration: 4000,
+            panelClass: ['error-snackbar'],
+            verticalPosition: 'top',
+            horizontalPosition: 'center',
+          });
+        },
+      });
+  }
+
+  /** Load importance options for Step 3 from API */
+  private _loadImportanceOptions(): void {
+    this.isLoadingImportanceOptions = true;
+    this._optionService
+      .getOptions()
+      .pipe(finalize(() => (this.isLoadingImportanceOptions = false)))
+      .subscribe({
+        next: (resp: { optionsImportant?: Option[]; optionsNotImportant?: Option[] }) => {
+          const important = resp.optionsImportant || [];
+          const notImportant = resp.optionsNotImportant || [];
+          this.allImportanceOptions = [...important, ...notImportant];
+        },
+        error: (err) => {
+          this.allImportanceOptions = [];
+          const processed = this._errorHandlingService.processError(err);
+          this._snackBar.open(processed.message || 'Error loading options.', 'Close', {
+            duration: 4000,
+            panelClass: ['error-snackbar'],
+            verticalPosition: 'top',
+            horizontalPosition: 'center',
+          });
+        },
+      });
+  }
+
+  /** Resolve importance label by option id */
+  getImportanceLabel(optionId: string | null | undefined): string {
+    if (!optionId) return '';
+    const found = this.allImportanceOptions.find((o) => o._id === optionId);
+    return found ? found.label : '';
+  }
+
+  // ================================
+  // STEP 2: STAKEHOLDERS
+  // ================================
+
+  /** Get stakeholders form array */
+  get stakeholdersFormArray(): FormArray {
+    return this.step2Form.get('stakeholders') as FormArray;
+  }
+  get coordinators(): FormArray {
+    return this.step2Form.get('coordinators') as FormArray;
+  }
+  /** Group stakeholders by role for display */
+  getStakeholdersByRole(): any[] {
+    const stakeholders = this.stakeholdersFormArray.controls;
+    const groups: any[] = [];
+    const roleGroups: { [key: string]: any[] } = {};
+    const roleOrder = ['coordinator', 'participant', 'evaluator', 'admin'];
+
+    // Group by role
+    stakeholders.forEach((formGroup, index) => {
+      // Normalize role to known values
+      let role = (formGroup.get('role')?.value || '').toString();
+      if (!roleOrder.includes(role)) {
+        // Try to map common mistakes or fallback
+        const lower = role.toLowerCase();
+        if (roleOrder.includes(lower)) {
+          role = lower;
+          formGroup.get('role')?.setValue(role, { emitEvent: false });
+        } else {
+          role = 'participant';
+          formGroup.get('role')?.setValue(role, { emitEvent: false });
+        }
+      }
+      if (!roleGroups[role]) {
+        roleGroups[role] = [];
+      }
+      roleGroups[role].push({
+        formGroup: formGroup,
+        originalIndex: index,
+      });
+    });
+
+    // Order by predefined roles
+    roleOrder.forEach((role) => {
+      if (roleGroups[role]) {
+        groups.push({
+          role: role,
+          stakeholders: roleGroups[role],
+        });
+      }
+    });
+
+    // Add non-predefined roles at the end
+    Object.keys(roleGroups).forEach((role) => {
+      if (!roleOrder.includes(role)) {
+        groups.push({
+          role: role,
+          stakeholders: roleGroups[role],
+        });
+      }
+    });
+
+    return groups;
+  }
+
+  /** Generate initials from full name */
+  getInitials(fullName: string): string {
+    if (!fullName) return '';
+    const names = fullName.split(' ');
+    if (names.length === 1) {
+      return names[0].charAt(0).toUpperCase();
     }
+    return (names[0].charAt(0) + names[names.length - 1].charAt(0)).toUpperCase();
+  }
+
+  /** Add stakeholder to form array */
+  addStakeholder(stakeholder: any, isNew: boolean): void {
+    const formGroup = this._formBuilder.group({
+      role: [stakeholder.role, Validators.required],
+      name: [stakeholder.name || '', Validators.required],
+      email: [stakeholder.email || '', [Validators.required, Validators.email]],
+      phone: [stakeholder.phone || ''],
+      company: [stakeholder.company || ''],
+      isNew: [isNew],
+    });
+    this.stakeholdersFormArray.push(formGroup);
+  }
+
+  /** Remove stakeholder from form array */
+  removeStakeholder(index: number): void {
+    this.stakeholdersFormArray.removeAt(index);
+  }
+
+  /** Save coordinator and mark as non-new */
+  saveCoordinator(index: number): void {
+    const coordinatorGroup = this.stakeholdersFormArray.at(index);
+    coordinatorGroup.markAllAsTouched();
+    if (coordinatorGroup.valid) {
+      coordinatorGroup.get('isNew').setValue(false);
+    }
+    this.isAddingCoordinator = false;
   }
 
   /**
-   * Handle signature file selection
+   * Verify if we have a coordinator saved (isNew = false)
    */
-  onSignatureFileSelected(event: any): void {
-    const file = event.target.files[0];
-    if (file) {
-      this.isUploadingSignature = true;
-      this.selectedSignatureFile = file;
-      
-      // Simulate upload delay (remove this in real implementation)
-      setTimeout(() => {
-        // Create preview
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          this.signaturePreview = e.target?.result as string;
-          this.isUploadingSignature = false;
-        };
-        reader.readAsDataURL(file);
-        
-        // Update form control
-        this.generalInfoFormGroup.patchValue({ coordinatorSignature: file });
-      }, 1000);
+  hasSavedCoordinator(): boolean {
+    return this.stakeholdersFormArray.controls.some(
+      (stakeholder) =>
+        stakeholder.get('role')?.value === 'coordinator' && !stakeholder.get('isNew')?.value
+    );
+  }
+
+  /** Open stakeholder dialog for add/edit */
+  openStakeholderDialog(stakeholderToEdit?: FormGroup, index?: number): void {
+    const dialogRef = this.dialog.open(StakeholderDialogComponent, {
+      width: '500px',
+      data: {
+        title: stakeholderToEdit ? 'Edit Stakeholder' : 'Add a new Stakeholder',
+        stakeholder: stakeholderToEdit ? stakeholderToEdit.value : null,
+      },
+    });
+
+    dialogRef.afterClosed().subscribe((result) => {
+      if (result) {
+        if (stakeholderToEdit) {
+          // Edit mode: update existing form group
+          this.stakeholdersFormArray.at(index).patchValue(result);
+        } else {
+          // Create mode: push a new form group
+          this.addStakeholder(result, false);
+        }
+      }
+    });
+  }
+
+  // ================================
+  // STEP 3: ELIGIBILITY CRITERIA
+  // ================================
+
+  /** Get criteria form array */
+  get criteria(): FormArray {
+    return this.step3Form.get('criteria') as FormArray;
+  }
+
+  /** Get selected fields form group */
+  get selectedFieldsGroup(): FormGroup {
+    return this.step3Form.get('selectedFields') as FormGroup;
+  }
+  /** Get standard fields based on applicant type (applicant fields only, never project fields) */
+  get standardFieldsApplicant(): StandardField[] {
+    const type = this.step3Form.get('applicantType').value;
+    let applicantFields: StandardField[] = [];
+    if (type === 'naturalPerson') {
+      applicantFields = this.standardFieldsNatural;
+    } else if (type === 'legalEntity') {
+      applicantFields = this.standardFieldsLegal;
+    }
+    // Exclure tous les champs dont entity contient 'project'
+    return applicantFields.filter((f) => !(f.entity && f.entity.includes('project')));
+  }
+
+  /** Get criterion control by standard field ID */
+  getCriterionControl(standardFieldId: string): FormGroup | null {
+    return (
+      (this.criteria.controls.find(
+        (control) => control.get('standardFieldId').value === standardFieldId
+      ) as FormGroup) || null
+    );
+  }
+
+  /** Build field selection controls when applicant type changes */
+  private _buildFieldSelectionControls(): void {
+    const currentControls = this.selectedFieldsGroup;
+    const currentValues = currentControls.value || {};
+    // Clear old controls to avoid conflicts
+    Object.keys(currentControls.controls).forEach((key) => currentControls.removeControl(key));
+
+    // Add applicant fields
+    this.standardFieldsApplicant.forEach((field) => {
+      currentControls.addControl(field._id, new FormControl(currentValues[field._id] || false));
+    });
+    // Add project fields
+    this.standardFieldsProject.forEach((field) => {
+      if (!currentControls.get(field._id)) {
+        currentControls.addControl(field._id, new FormControl(currentValues[field._id] || false));
+      }
+    });
+
+    // Subscribe to changes on the newly created checkboxes to manage the criteria list
+    this._subscribeToFieldSelectionChanges();
+  }
+
+  /** Subscribe to field selection changes */
+  private _subscribeToFieldSelectionChanges(): void {
+    this.selectedFieldsGroup.valueChanges
+      .pipe(takeUntil(this._unsubscribeAll))
+      .subscribe((selection) => {
+        Object.keys(selection).forEach((fieldId) => {
+          const isSelected = selection[fieldId];
+          const criterionIndex = this.criteria.controls.findIndex(
+            (c) => c.get('standardFieldId').value === fieldId
+          );
+
+          if (isSelected && criterionIndex === -1) {
+            this.criteria.push(this._createCriterionGroup(fieldId));
+            // Immediately enter edit mode for the newly added criterion
+            this.editCriterion(fieldId);
+          } else if (!isSelected && criterionIndex > -1) {
+            this.criteria.removeAt(criterionIndex);
+            // If the removed criterion was being edited, reset editing state
+            if (this.editingCriterionId === fieldId) {
+              this.editingCriterionId = null;
+            }
+          }
+        });
+      });
+  }
+
+  /** Create a new criterion form group */
+  private _createCriterionGroup(standardFieldId: string, initialValue: any = {}): FormGroup {
+    return this._formBuilder.group({
+      entity: [initialValue.entity || 'applicant'],
+      standardFieldId: [standardFieldId, Validators.required],
+      condition: [initialValue.condition || null, Validators.required],
+      value: [initialValue.value || '', Validators.required],
+      optionId: [initialValue.optionId || null, Validators.required],
+      description: [initialValue.description || ''], // Default to an empty string.
+    });
+  }
+
+  /** Get friendly string representation of a criterion */
+  getFriendlyCriterion(criterionGroup: FormGroup): string {
+    if (!criterionGroup) return '';
+    const conditionValue = criterionGroup.get('condition')?.value;
+    const value = criterionGroup.get('value')?.value;
+    const conditionLabel = this.mockConditions.find((c) => c.value === conditionValue)?.label || '';
+
+    if (!value) return '';
+
+    return `${conditionLabel} ${value}`;
+  }
+
+  /** Enter edit mode for a criterion */
+  editCriterion(fieldId: string): void {
+    this.editingCriterionId = fieldId;
+  }
+
+  /** Save criterion and exit edit mode */
+  saveCriterion(fieldId: string): void {
+    const criterion = this.getCriterionControl(fieldId);
+    if (criterion && criterion.valid) {
+      this.editingCriterionId = null;
+    } else {
+      criterion?.markAllAsTouched();
     }
   }
 
-  clearSignature(): void {
-    this.selectedSignatureFile = null;
-    this.signaturePreview = null;
-    this.generalInfoFormGroup.patchValue({ coordinatorSignature: null });
-    
-    // Reset signature file input
-    const signatureFileInput = document.querySelector('input[type="file"]#signatureFileInput') as HTMLInputElement;
-    if (signatureFileInput) {
-      signatureFileInput.value = '';
-    }
+  /** Cancel criterion editing */
+  cancelCriterion(fieldId: string): void {
+    // Disabling the toggle automatically removes the criterion via existing logic
+    this.selectedFieldsGroup.get(fieldId)?.setValue(false);
+    this.editingCriterionId = null;
   }
-  
-  // Methods for stepper navigation
-  nextStep(): void {
-    // Synchronize current step form data
-    this.syncCurrentStepFormData();
-    
-    if (this.currentStep < this.totalSteps) {
-      const previousStep = this.currentStep;
-      
-      // Show congratulations message for completing the previous step
-      this.showStepCompletionMessage(previousStep);
-      
-      // Move to next step after showing message
-      setTimeout(() => {
-        this.currentStep++;
-        
-        // Initialize loading states for specific steps
-        if (this.currentStep === 2) {
-          this.initializeEligibilityCriteria();
-        } else if (this.currentStep === 3) {
-          this.initializeAssessmentCriteria();
-        } else if (this.currentStep === 4) {
-          this.getPhases();
-        } else if (this.currentStep === 5) {
-          this.loadSummaryData();
+
+  // ================================
+  // STEP 4: EVALUATION CRITERIA
+  // ================================
+
+  // Step 4 logic is handled by the AssessmentCriteriaComponent
+  // No additional methods needed here
+
+  // ================================
+  // STEP 5: TIMELINE/PLANNING
+  // ================================
+
+  /** Get phases form array */
+  get phasesFormArray(): FormArray {
+    return this.step5Form.get('phases') as FormArray;
+  }
+
+  /** Get steps form array for a specific phase */
+  stepsFormArray(phaseIndex: number): FormArray {
+    return this.phasesFormArray.at(phaseIndex).get('steps') as FormArray;
+  }
+
+  /** Load phases data and build form */
+  private _loadPhasesAndBuildForm(): void {
+    this.isLoadingPhases = true;
+    this._phaseService
+      .getPhaseWithStep()
+      .pipe(
+        finalize(() => {
+          this.isLoadingPhases = false;
+        })
+      )
+      .subscribe({
+        next: (phasesData: Phase[]) => {
+          this._buildPhasesFormArray(phasesData);
+          this.loadedPhases = true;
+          this._subscribeToTimelineChanges();
+        },
+        error: (err) => {
+          // Keep loadedPhases as false to allow retry if needed
+          const processed = this._errorHandlingService.processError(err);
+          this._snackBar.open(processed.message || 'Error loading phases.', 'Close', {
+            duration: 4000,
+            panelClass: ['error-snackbar'],
+            verticalPosition: 'top',
+            horizontalPosition: 'center',
+          });
+        },
+      });
+  }
+
+  /** Build phases form array from data */
+  private _buildPhasesFormArray(phases: Phase[]): void {
+    phases.forEach((phase) => {
+      const stepsArray = phase.steps.map((step) =>
+        this._formBuilder.group({
+          stepId: [step._id],
+          name: [step.name],
+          duration: [2, [Validators.required, Validators.min(1)]],
+          durationUnit: ['weeks', Validators.required],
+          startDate: [{ value: null, disabled: true }],
+          endDate: [{ value: null, disabled: true }],
+        })
+      );
+      const phaseGroup = this._formBuilder.group({
+        phaseId: [phase._id],
+        name: [phase.name],
+        steps: this._formBuilder.array(stepsArray),
+      });
+      this.phasesFormArray.push(phaseGroup);
+    });
+  }
+
+  /** Subscribe to timeline changes for date recalculation */
+  private _subscribeToTimelineChanges(): void {
+    this.step5Form.valueChanges
+      .pipe(takeUntil(this._unsubscribeAll))
+      .subscribe(() => this._recalculateDates());
+  }
+
+  /** Recalculate dates based on durations */
+  private _recalculateDates(): void {
+    const { programStartDate } = this.step5Form.getRawValue();
+    if (!programStartDate) return;
+
+    let lastEndDate = new Date(programStartDate);
+    this.phasesFormArray.controls.forEach((phaseControl) => {
+      const steps = phaseControl.get('steps') as FormArray;
+      steps.controls.forEach((stepControl) => {
+        const { duration, durationUnit } = stepControl.value;
+        if (duration > 0) {
+          const startDate = new Date(lastEndDate);
+          const endDate = new Date(startDate);
+          const daysToAdd = durationUnit === 'weeks' ? duration * 7 : duration;
+          endDate.setDate(startDate.getDate() + daysToAdd);
+
+          stepControl.patchValue(
+            {
+              startDate: startDate,
+              endDate: endDate,
+            },
+            { emitEvent: false }
+          );
+
+          lastEndDate = endDate;
         }
-      }, 1500); // Allow time to read the congratulations message
+      });
+    });
+  }
+
+  /** Transform step 5 data for submission */
+  private _transformStep5Data(formValue: any): any {
+    const programSteps = [];
+    formValue.phases.forEach((phase) => {
+      phase.steps.forEach((step) => {
+        programSteps.push({
+          stepId: step.stepId,
+          startDate: step.startDate,
+          endDate: step.endDate,
+          status: 'pending',
+        });
+      });
+    });
+
+    return {
+      startDate: formValue.programStartDate,
+      programSteps: programSteps,
+    };
+  }
+
+  /** Get calculated program end date */
+  getProgramEndDate(): Date | null {
+    if (!this.phasesFormArray || this.phasesFormArray.length === 0) {
+      return null;
+    }
+    let last: Date | null = null;
+    this.phasesFormArray.controls.forEach((phaseControl) => {
+      const steps = phaseControl.get('steps') as FormArray | null;
+      if (!steps) return;
+      steps.controls.forEach((stepControl) => {
+        const end = stepControl.get('endDate')?.value as Date | null;
+        if (end) {
+          if (!last || new Date(end).getTime() > new Date(last).getTime()) {
+            last = end;
+          }
+        }
+      });
+    });
+    return last;
+  }
+
+  // ================================
+  // NAVIGATION METHODS
+  // ================================
+
+  /** Navigate to next step */
+  nextStep(): void {
+    // step 1
+    if (this.currentStep === 1 && this.step1Form.invalid) {
+      if (this.step1Form.invalid) {
+        this.step1Form.markAllAsTouched();
+        this._snackBar.open('Please complete all required fields in General Information.', 'OK', {
+          duration: 4000,
+          panelClass: ['error-snackbar', 'snackbar-bottom-action-red'],
+          verticalPosition: 'bottom',
+          horizontalPosition: 'center',
+        });
+        return;
+      }
+      const orgId = '68c3d8781c402e8d29da1272';
+
+      const step1Data = {
+        ...this.step1Form.value,
+        organizationId: orgId,
+      };
+
+      this._programCreationService.setStepData('step1', step1Data);
+      return;
+    }
+
+    // step 2
+    if (this.currentStep === 2) {
+      // 1. Validation (your existing code, which is perfect)
+      const coordinator = this.stakeholdersFormArray.at(0);
+      if (coordinator && coordinator.get('isNew').value) {
+        coordinator.markAllAsTouched();
+        this._snackBar.open('Please save the Coordinator details to proceed.', 'OK', {
+          duration: 4000,
+          panelClass: ['error-snackbar', 'snackbar-bottom-action-red'],
+          verticalPosition: 'bottom',
+          horizontalPosition: 'center',
+        });
+        return;
+      }
+      if (this.step2Form.invalid) {
+        this.step2Form.markAllAsTouched();
+        this._snackBar.open('Please add at least one valid stakeholder.', 'OK', {
+          duration: 4000,
+          panelClass: ['error-snackbar', 'snackbar-bottom-action-red'],
+          verticalPosition: 'bottom',
+          horizontalPosition: 'center',
+        });
+        return;
+      }
+
+      // 2. SAVE & CLEANUP (the logic to add)
+      // Get the raw form data
+      const step2Data = this.step2Form.value;
+
+      // Create a new array of stakeholders, removing the 'isNew' property from each
+      const cleanedStakeholders = step2Data.stakeholders.map((stakeholder) => {
+        const { isNew, ...rest } = stakeholder; // Use object destructuring to exclude 'isNew'
+        return rest;
+      });
+
+      // Save the cleaned data to the service
+      this._programCreationService.setStepData('step2', {
+        stakeholders: cleanedStakeholders,
+      });
+    }
+    // step 3
+    if (this.currentStep === 3) {
+      const applicantTypeCtrl = this.step3Form.get('applicantType');
+      const selectedFieldsValue = this.selectedFieldsGroup?.value || {};
+      const hasAtLeastOneField = Object.values(selectedFieldsValue).some((v) => !!v);
+
+      if (!applicantTypeCtrl?.value || !hasAtLeastOneField || this.step3Form.invalid) {
+        this.step3Form.markAllAsTouched();
+        this._snackBar.open('Please select applicant type and at least one field.', 'OK', {
+          duration: 4000,
+          panelClass: ['error-snackbar', 'snackbar-bottom-action-red'],
+          verticalPosition: 'bottom',
+          horizontalPosition: 'center',
+        });
+        return;
+      }
+      this._programCreationService.setStepData('step3', this.step3Form.value);
+    }
+    // step 4
+    if (this.currentStep === 4) {
+      this._programCreationService.setStepData('step4', this.step4Form.value);
+    }
+
+    if (this.currentStep === 5) {
+      if (this.step5Form.invalid) {
+        this.step5Form.markAllAsTouched();
+        this._snackBar.open('Please set the start date and durations for the timeline.', 'OK', {
+          duration: 4000,
+          panelClass: ['error-snackbar', 'snackbar-bottom-action-red'],
+          verticalPosition: 'bottom',
+          horizontalPosition: 'center',
+        });
+        return;
+      }
+      const transformedData = this._transformStep5Data(this.step5Form.getRawValue());
+      this._programCreationService.setStepData('step5', transformedData);
+    }
+
+    if (this.currentStep < this.steps.length) {
+      this.currentStep++;
+      // Load phases on arriving to step 5 (only once)
+      if (this.currentStep === 5 && !this.loadedPhases) {
+        this._loadPhasesAndBuildForm();
+      }
     }
   }
-  
-  prevStep(): void {
-    // Synchronize current step form data
-    this.syncCurrentStepFormData();
-    
+
+  /** Navigate to previous step */
+  previousStep(): void {
     if (this.currentStep > 1) {
       this.currentStep--;
     }
   }
-  
+
+  /** Navigate directly to a specific step */
   goToStep(step: number): void {
-    // Synchronize current step form data
-    this.syncCurrentStepFormData();
-    
-    if (step >= 1 && step <= this.totalSteps) {
+    if (step < this.currentStep) {
       this.currentStep = step;
     }
   }
-  
-  /**
-   * Synchronize current step form data
-   * No need to synchronize with programForm
-   * Keep this method empty but retain it for compatibility
-   * with the rest of the code that calls it
-   */
-  syncCurrentStepFormData(): void {
-    
-  }
 
-
-  // Get the standard fields
-  getStandardField(): void {
-    this.standardFieldService.getStandardField().subscribe({
-      next: (response) => {
-        //this.standardFields = response;
-      },
-      error: (error) => {
-
-      }
-    });
-  }
-
-  // Redirect to the new method
-  loadOptions(): void {
-    this.isLoadingObjectives = true;
-    this.optionService.getOptions().subscribe({
-      next: (response) => {
-        // Check if the response contains importance options
-        let importanceOptions = [];
-        
-        // Try to retrieve importance options in different possible ways
-        if (response && response.Importance && Array.isArray(response.Importance)) {
-          importanceOptions = response.Importance;
-        } else if (response && response.optionsImportant && Array.isArray(response.optionsImportant)) {
-          importanceOptions = response.optionsImportant;
-        } else if (Array.isArray(response)) {
-          // If the response is directly an array
-          importanceOptions = response;
-        }
-        
-        if (importanceOptions.length > 0) {
-          // Transformation and sorting of options (from most important to least important)
-          this.ImportanceOptions = importanceOptions
-            .map(option => ({
-          ...option,
-              // Ensure all necessary properties are present
-              label: option.label || 'Sans étiquette',
-              position: option.position || 'center',
-              value: option.value || 0
-            }))
-            .sort((a, b) => b.value - a.value);
-          
-          // Check the structure of the first element
-          if (this.ImportanceOptions.length > 0) {
-          }
-        } else {
-          // Create some default options to avoid an empty interface
-          this.ImportanceOptions = [
-            { _id: 'default_1', label: 'Très important', value: 5, position: 'right' },
-            { _id: 'default_2', label: 'Important', value: 4, position: 'right' },
-            { _id: 'default_3', label: 'Neutre', value: 3, position: 'center' },
-            { _id: 'default_4', label: 'Peu important', value: 2, position: 'left' },
-            { _id: 'default_5', label: 'Pas important', value: 1, position: 'left' }
-          ];
-        }
-        this.isLoadingObjectives = false;
-      },
-      error: (error) => {
-        // Create default options in case of error
-        this.ImportanceOptions = [
-          { _id: 'default_1', label: 'Très important', value: 5, position: 'right' },
-          { _id: 'default_2', label: 'Important', value: 4, position: 'right' },
-          { _id: 'default_3', label: 'Neutre', value: 3, position: 'center' },
-          { _id: 'default_4', label: 'Peu important', value: 2, position: 'left' },
-          { _id: 'default_5', label: 'Pas important', value: 1, position: 'left' }
-        ];
-        this.isLoadingObjectives = false;
-      }
-    });
-  }
-
-  // Get the phases
-  getPhases(): void {
-    this.isLoadingPhases = true;
-    this.phaseService.getPhaseWithStep().subscribe({
-      next: (response: any) => {
-        this.phases = response.map((phase, phaseIndex) => {
-          // Initialize phase dates based on step dates or general form dates
-          const stepsWithDates = phase.steps.map((step, stepIndex) => {
-            let stepStartDate = step.startDate || null;
-            let stepEndDate = step.endDate || null;
-            
-            // Pre-fill first and last step dates with general form dates
-            const generalStartDate = this.generalInfoFormGroup?.get('startDate')?.value;
-            const generalEndDate = this.generalInfoFormGroup?.get('endDate')?.value;
-            
-            if (phaseIndex === 0 && stepIndex === 0 && !stepStartDate && generalStartDate) {
-              stepStartDate = generalStartDate;
-            }
-            
-            if (phaseIndex === response.length - 1 && stepIndex === phase.steps.length - 1 && !stepEndDate && generalEndDate) {
-              stepEndDate = generalEndDate;
-            }
-            
-            return {
-              ...step,
-              startDate: stepStartDate,
-              endDate: stepEndDate,
-              startDateError: null,
-              endDateError: null
-            };
-          });
-          
-          // Calculate phase dates from steps
-          const phaseStartDate = this.calculatePhaseStartDate(stepsWithDates);
-          const phaseEndDate = this.calculatePhaseEndDate(stepsWithDates);
-          
-          return {
-            ...phase,
-            startDate: phaseStartDate,
-            endDate: phaseEndDate,
-            startDateError: null,
-            endDateError: null,
-            steps: stepsWithDates
-          };
-        });
-        
-        this.isLoadingPhases = false;
-      },
-      error: (error) => {
-        this.isLoadingPhases = false;
-        
-      }
-    });
-  }
-
-  // Calculate phase start date from its steps
-  calculatePhaseStartDate(steps: any[]): Date | null {
-    const stepDates = steps
-      .map(step => step.startDate)
-      .filter(date => date !== null && date !== undefined)
-      .map(date => new Date(date));
-    
-    if (stepDates.length === 0) return null;
-    
-    return new Date(Math.min(...stepDates.map(date => date.getTime())));
-  }
-
-  // Calculate phase end date from its steps
-  calculatePhaseEndDate(steps: any[]): Date | null {
-    const stepDates = steps
-      .map(step => step.endDate)
-      .filter(date => date !== null && date !== undefined)
-      .map(date => new Date(date));
-    
-    if (stepDates.length === 0) return null;
-    
-    return new Date(Math.max(...stepDates.map(date => date.getTime())));
-  }
-
-  // Synchronize phase dates when step dates change
-  syncPhaseDatesWithSteps(phaseIndex: number): void {
-    const phase = this.phases[phaseIndex];
-    if (!phase || !phase.steps) return;
-    
-    const newStartDate = this.calculatePhaseStartDate(phase.steps);
-    const newEndDate = this.calculatePhaseEndDate(phase.steps);
-    
-    phase.startDate = newStartDate;
-    phase.endDate = newEndDate;
-    
-    // Clear any existing phase date errors
-    phase.startDateError = null;
-    phase.endDateError = null;
-  }
-
-  loadStandardFields(): void {
-    this.standardFieldService.getStandardField().subscribe({
-      next: (response) => {
-        this.standardFields = response.data.map(field => ({
-          ...field,
-          options: field.options || []
-        }));
-        
-        this.generalInformationFields = this.standardFields.map(field => ({ 
-          name: field.name,
-          _id: field._id,
-          type: field.type,
-          options: field.options
-        }));
-        
-      },
-      error: (error) => {
-      }
-    });
-  }
-
-  // Method to add a criterion
-  addCriterion(): void {
-    this.isAddingCriterion = true;
-    
-    // Simulate API call delay for better UX
-    setTimeout(() => {
-      // Create a new criterion with a unique ID
-      const newCriterion = { 
-        title: '', 
-        importanceId: '',
-        tempId: 'criterion_' + new Date().getTime()
-      };
-      
-      // Add the criterion to the array
-      this.criteria.push(newCriterion);
-      this.isAddingCriterion = false;
-    }, 500);
-  }
-
-  // Method to remove a criterion
-  removeCriterion(index: number): void {
-    this.criteria.splice(index, 1);
-  }
-
-
-  // Method to get the label of an option from its ID
-  getOptionLabel(optionId: string): string {
-    const option = this.ImportanceOptions.find(opt => opt._id === optionId);
-    return option ? option.label : 'Unknown option';
-  }
-
-  loadPhases(): void {
-    this.phaseService.getPhaseWithStep().subscribe({
-      next: (response: any) => {
-        // Add startDate and endDate properties with default values
-        const currentDate = new Date();
-        
-        this.phases = response.map((phase, phaseIndex) => {
-          // Calculate start and end dates for each phase
-          const phaseStartDate = new Date(currentDate);
-          phaseStartDate.setMonth(currentDate.getMonth() + phaseIndex);
-          
-          const phaseEndDate = new Date(phaseStartDate);
-          phaseEndDate.setMonth(phaseStartDate.getMonth() + 1);
-          
-          return {
-            ...phase,
-            startDate: phase.startDate || phaseStartDate,
-            endDate: phase.endDate || phaseEndDate,
-            steps: phase.steps.map((step, stepIndex) => {
-              // Calculate start and end dates for each step
-              const stepStartDate = new Date(phaseStartDate);
-              stepStartDate.setDate(phaseStartDate.getDate() + (stepIndex * 7));
-              
-              const stepEndDate = new Date(stepStartDate);
-              stepEndDate.setDate(stepStartDate.getDate() + 6);
-              
-              return {
-                ...step,
-                startDate: step.startDate || stepStartDate,
-                endDate: step.endDate || stepEndDate
-              };
-            })
-          };
-        });
-        
-      },
-      error: (error) => {
-      }
-    });
-  }
-
-  // New method to format dates for HTML input
-  formatDateForInput(date: any): string {
-    if (!date) return '';
-    const d = new Date(date);
-    if (isNaN(d.getTime())) return '';
-    
-    // Format yyyy-MM-dd required for input[type="date"]
-    const month = ('0' + (d.getMonth() + 1)).slice(-2);
-    const day = ('0' + d.getDate()).slice(-2);
-    return `${d.getFullYear()}-${month}-${day}`;
-  }
-
-  handlePhaseChange(phase: any, field: string, value: any, phaseIndex: number): void {
-    const newDate = new Date(value);
-    
-    if (field === 'startDate') {
-      phase.startDate = newDate;
-      phase.startDateError = null;
-      
-      // Validate against previous phase end date
-      if (phaseIndex > 0) {
-        const previousPhase = this.phases[phaseIndex - 1];
-        if (previousPhase.endDate && newDate < previousPhase.endDate) {
-          phase.startDateError = this.translocoService.translate('CreateProgram.errors.phase-start-after-previous');
-        }
-      }
-      
-      // Validate against program start date
-      const programStartDate = this.generalInfoFormGroup.get('startDate')?.value;
-      if (programStartDate && newDate < new Date(programStartDate)) {
-        phase.startDateError = this.translocoService.translate('CreateProgram.errors.phase-start-before-program');
-      }
-      
-      // Validate against phase end date
-      if (phase.endDate && newDate >= phase.endDate) {
-        phase.startDateError = this.translocoService.translate('CreateProgram.errors.phase-start-before-end');
-      }
-      
-    } else if (field === 'endDate') {
-      phase.endDate = newDate;
-      phase.endDateError = null;
-      
-      // Validate against next phase start date
-      if (phaseIndex < this.phases.length - 1) {
-        const nextPhase = this.phases[phaseIndex + 1];
-        if (nextPhase.startDate && newDate > nextPhase.startDate) {
-          phase.endDateError = this.translocoService.translate('CreateProgram.errors.phase-end-before-next');
-        }
-      }
-      
-      // Validate against program end date
-      const programEndDate = this.generalInfoFormGroup.get('endDate')?.value;
-      if (programEndDate && newDate > new Date(programEndDate)) {
-        phase.endDateError = this.translocoService.translate('CreateProgram.errors.phase-end-after-program');
-      }
-      
-      // Validate against phase start date
-      if (phase.startDate && newDate <= phase.startDate) {
-        phase.endDateError = this.translocoService.translate('CreateProgram.errors.phase-end-after-start');
-      }
-    }
-    
-    this.validateDateSequence();
-    this.syncForms();
-  }
-
-  handleStepChange(step: any, field: string, value: any, phaseIndex: number, stepIndex: number): void {
-    const date = new Date(value);
-    const isValidDate = !isNaN(date.getTime());
-    
-    if (!isValidDate && value) {
-      step[field + 'Error'] = this.translocoService.translate('CreateProgram.errors.invalid-date');
-      return;
-    }
-    
-    // Clear previous errors
-    step[field + 'Error'] = null;
-    
-    // Update the step date
-    step[field] = isValidDate ? date : null;
-    
-    // Validate step date constraints
-    const currentPhase = this.phases[phaseIndex];
-    const currentStep = currentPhase.steps[stepIndex];
-    
-    if (field === 'startDate') {
-      // Check if start date is after end date
-      if (currentStep.endDate && isValidDate && date > new Date(currentStep.endDate)) {
-        step.startDateError = this.translocoService.translate('CreateProgram.errors.step-start-after-end');
-        return;
-      }
-      
-      // Check if start date is before previous step's end date
-      if (stepIndex > 0) {
-        const previousStep = currentPhase.steps[stepIndex - 1];
-        if (previousStep.endDate && isValidDate && date < new Date(previousStep.endDate)) {
-          step.startDateError = this.translocoService.translate('CreateProgram.errors.step-start-before-previous');
-          return;
-        }
-      }
-    } else if (field === 'endDate') {
-      // Check if end date is before start date
-      if (currentStep.startDate && isValidDate && date < new Date(currentStep.startDate)) {
-        step.endDateError = this.translocoService.translate('CreateProgram.errors.step-end-before-start');
-        return;
-      }
-      
-      // Check if end date is after next step's start date
-      if (stepIndex < currentPhase.steps.length - 1) {
-        const nextStep = currentPhase.steps[stepIndex + 1];
-        if (nextStep.startDate && isValidDate && date > new Date(nextStep.startDate)) {
-          step.endDateError = this.translocoService.translate('CreateProgram.errors.step-end-after-next');
-          return;
-        }
-      }
-    }
-    
-    // Synchronize phase dates with steps after a valid step date change
-    if (isValidDate) {
-      this.syncPhaseDatesWithSteps(phaseIndex);
-    }
-    
-    // Revalidate the entire date sequence
-    this.validateDateSequence();
-  }
-
-  // Keep existing methods for backward compatibility
-  // Removed deprecated methods - using direct calls in template with proper arguments
+  // ================================
+  // PROGRAM SUBMISSION
+  // ================================
 
   /**
-   * Synchronize generalInfoFormGroup with programForm
+   * Gathers all form data, constructs the payload, and calls the program service to submit the program.
+   * The submission state (loading, error, success) is managed by the ProgramService and observed
+   * by the component's template via the `submissionState$` observable.
    */
-  syncForms(): void {
-    // Synchronize generalInfoFormGroup with programForm
-    if (this.generalInfoFormGroup.valid) {
-      Object.keys(this.generalInfoFormGroup.controls).forEach(key => {
-        const value = this.generalInfoFormGroup.get(key)?.value;
-        if (this.programForm.get(key)) {
-          this.programForm.get(key)?.setValue(value);
-        }
+  public submitProgram(): void {
+    if (this.step5Form.invalid) {
+      this.step5Form.markAllAsTouched();
+      // Notify user when step 5 form is invalid
+      this._snackBar.open('Please complete the planning step before submitting.', 'Close', {
+        duration: 4000,
+        panelClass: ['error-snackbar'],
+        verticalPosition: 'top',
+        horizontalPosition: 'center',
       });
+      return; // Arrêter la soumission si le formulaire est invalide
     }
-    
-    // Ensure selected imprints are in programForm
-    this.programForm.patchValue({ imprintIds: this.selectedImprintIds });
-  }
+    const transformedStep5Data = this._transformStep5Data(this.step5Form.getRawValue());
+    this._programCreationService.setStepData('step5', transformedStep5Data);
 
-  /**
-   * Validate all program data and return a report of missing fields
-   */
-  validateProgramData(): { isValid: boolean, missingFields: any } {
-    const missingFields = {
-      generalInfo: [],
-      eligibility: [],
-      assessment: [],
-      phases: []
+    // Get all the data collected from the different steps via the creation service.
+    const programData = this._programCreationService.getProgramData();
+
+    // Extract the logo file directly from the step 1 form group.
+    const logoFile = this.step1Form.get('logoProgram')?.value;
+
+    // Get the organization ID.
+    // This should be replaced with a dynamic value from an authentication or organization service.
+    const orgId = '68bfb61055907c9a04ff4679';
+
+    // Create the final JSON payload object.
+    // Use object destructuring to exclude the logo file from the step1 data.
+    const { logoProgram, ...step1DataWithoutLogo } = programData.step1;
+    const { selectedFields, ...step3DataCleaned } = programData.step3;
+
+    const finalPayload = {
+      step1: step1DataWithoutLogo,
+      step2: programData.step2,
+      step3: step3DataCleaned,
+      step4: programData.step4,
+      step5: programData.step5,
+      organizationId: orgId,
     };
-    
-    // Validation of step 1: General Information
-    const requiredGeneralFields = [
-      { key: 'name', label: 'Program name' },
-      { key: 'acronym', label: 'Acronym' },
-      { key: 'generalObjectives', label: 'General objectives' },
-      { key: 'coordinatorName', label: 'Coordinator name' },
-      { key: 'projectManagerName', label: 'Project manager name' },
-      { key: 'projectBeneficiaries', label: 'Project beneficiaries' },
-      { key: 'startDate', label: 'Start date' },
-      { key: 'endDate', label: 'End date' },
-      { key: 'numberOfParticipants', label: 'Number of participants' },
-      { key: 'amount', label: 'Amount' }
-    ];
-    
-    // Use generalInfoFormGroup directly instead of programForm
-    requiredGeneralFields.forEach(field => {
-      const value = this.generalInfoFormGroup.get(field.key)?.value;
-      if (!value) {
-        missingFields.generalInfo.push(field.label);
-      }
-    });
-    
-    // Check selected imprints
-    if (!this.selectedImprintIds || this.selectedImprintIds.length === 0) {
-      missingFields.generalInfo.push('Program imprint(s)');
-    }
-    
-    // Validation of step 2: Eligibility Criteria
-    if (this.selectedFields.length === 0) {
-      missingFields.eligibility.push('No eligibility criterion selected');
-    } else {
-      // Check the configuration of selected fields
-      this.selectedFields.forEach(field => {
-        const config = this.getFieldConfiguration(field._id);
-        if (field.type === 'RANGE' && (!config || config.min === undefined || config.max === undefined)) {
-          missingFields.eligibility.push(`Range values for "${field.name}" are not fully defined`);
-        }
-        if ((field.type === 'SELECT' || field.type === 'MULTI_SELECT') && 
-            (!config || !config.selectedOptions || config.selectedOptions.length === 0)) {
-          missingFields.eligibility.push(`No option selected for "${field.name}"`);
-        }
-      });
-    }
-    
-    // Validation of step 3: Evaluation Criteria
-    if (this.criteria.length === 0) {
-      missingFields.assessment.push('No evaluation criterion defined');
-    } else {
-      // Check each criterion
-      this.criteria.forEach((criterion, index) => {
-        if (!criterion.title) {
-          missingFields.assessment.push(`Criterion ${index + 1} has no title`);
-        }
-        if (!criterion.importanceId) {
-          missingFields.assessment.push(`Importance not defined for "${criterion.title || 'Criterion ' + (index + 1)}"`);
-        }
-      });
-    }
-    
-    // Validation of step 4: Program Phases
-    if (!this.phases || this.phases.length === 0) {
-      missingFields.phases.push('No phase defined for the program');
-    } else {
-      // Check each phase and its steps
-      this.phases.forEach((phase, phaseIndex) => {
-        if (!phase.startDate) {
-          missingFields.phases.push(`Start date of phase ${phaseIndex + 1} (${phase.name}) not defined`);
-        }
-        if (!phase.endDate) {
-          missingFields.phases.push(`End date of phase ${phaseIndex + 1} (${phase.name}) not defined`);
-        }
-        
-        // Check dates of steps
-        if (phase.steps && phase.steps.length > 0) {
-          phase.steps.forEach((step, stepIndex) => {
-            if (!(step as any).startDate) {
-              missingFields.phases.push(`Start date of step ${stepIndex + 1} (${step.name}) of phase ${phase.name} not defined`);
-            }
-            if (!(step as any).endDate) {
-              missingFields.phases.push(`End date of step ${stepIndex + 1} (${step.name}) of phase ${phase.name} not defined`);
-            }
-          });
-        }
-      });
-    }
-    
-    // Check if all sections are valid
-    const isValid = Object.values(missingFields).every(section => section.length === 0);
-    
-    return {
-      isValid,
-      missingFields
-    };
-  }
 
-  /**
-   * Display a formatted message of missing fields
-   */
-  displayMissingFieldsMessage(missingFields: any): void {
-    let message = 'Please complete the following missing information before submitting :\n\n';
-    
-    if (missingFields.generalInfo.length > 0) {
-      message += '1. General Information :\n';
-      missingFields.generalInfo.forEach((field: string) => {
-        message += `   - ${field}\n`;
-      });
-      message += '\n';
-    }
-    
-    if (missingFields.eligibility.length > 0) {
-      message += '2. Eligibility Criteria :\n';
-      missingFields.eligibility.forEach((field: string) => {
-        message += `   - ${field}\n`;
-      });
-      message += '\n';
-    }
-    
-    if (missingFields.assessment.length > 0) {
-      message += '3. Evaluation Criteria :\n';
-      missingFields.assessment.forEach((field: string) => {
-        message += `   - ${field}\n`;
-      });
-      message += '\n';
-    }
-    
-    if (missingFields.phases.length > 0) {
-      message += '4. Program Phases :\n';
-      missingFields.phases.forEach((field: string) => {
-        message += `   - ${field}\n`;
-      });
-    }
-    
-    alert(message);
-  }
-
-  submitProgram(): void {
-    // Validate all program data
-    const validation = this.validateProgramData();
-    
-    if (!validation.isValid) {
-      // Display detailed message of missing fields
-      this.displayMissingFieldsMessage(validation.missingFields);
-      
-      // Determine which step to redirect the user to (the first with missing data)
-      if (validation.missingFields.generalInfo.length > 0) {
-        this.currentStep = 1;
-      } else if (validation.missingFields.eligibility.length > 0) {
-        this.currentStep = 2;
-      } else if (validation.missingFields.assessment.length > 0) {
-        this.currentStep = 3;
-      } else if (validation.missingFields.phases.length > 0) {
-        this.currentStep = 4;
-      }
-      
-      return;
-    }
-    
-    // Create FormData object
+    // Create a FormData object to handle the multipart request (JSON data + file).
     const formData = new FormData();
-    
-    // Add general information
-    formData.append('generalInfo[name]', this.generalInfoFormGroup.get('name')?.value || '');
-    formData.append('generalInfo[numberOfParticipants]', this.generalInfoFormGroup.get('numberOfParticipants')?.value || '0');
-    formData.append('generalInfo[amount]', this.generalInfoFormGroup.get('amount')?.value || '0');
-    formData.append('generalInfo[aim]', this.generalInfoFormGroup.get('generalObjectives')?.value || 'Financing');
-    formData.append('generalInfo[acronym]', this.generalInfoFormGroup.get('acronym')?.value || '');
-    formData.append('generalInfo[startDate]', this.formatDateForSubmission(this.generalInfoFormGroup.get('startDate')?.value));
-    formData.append('generalInfo[endDate]', this.formatDateForSubmission(this.generalInfoFormGroup.get('endDate')?.value));
-    formData.append('generalInfo[coordinatorName]', this.generalInfoFormGroup.get('coordinatorName')?.value || '');
-    formData.append('generalInfo[description]', this.generalInfoFormGroup.get('description')?.value || '');
-    formData.append('generalInfo[generalObjectives]', this.generalInfoFormGroup.get('generalObjectives')?.value || '');
-    formData.append('generalInfo[institutionId]', localStorage.getItem('institutionId') || '');
-    formData.append('generalInfo[projectManagerName]', this.generalInfoFormGroup.get('projectManagerName')?.value || '');
-    formData.append('generalInfo[projectBeneficiaries]', this.generalInfoFormGroup.get('projectBeneficiaries')?.value || '');
-    formData.append('generalInfo[executionLocation]', this.generalInfoFormGroup.get('executionLocation')?.value || '');
-    formData.append('generalInfo[specificObjectives]', this.generalInfoFormGroup.get('specificObjectives')?.value || '');
-    
-    // Add imprint IDs
-    this.selectedImprintIds.forEach((imprintId) => {
-      formData.append('generalInfo[imprintIds][]', imprintId);
-    });
-    
-    // Add logo if available
-    if (this.selectedFile) {
-      formData.append('logoProgram', this.selectedFile);
-    }
-    
-    // Handle coordinator signature properly
-    if (this.selectedSignatureFile) {
-      // If a signature file was selected, add it
-      formData.append('coordinatorSignature', this.selectedSignatureFile);
-    } else {
-      // If no signature file, check if there's a text value in the form
-      const coordinatorSignatureText = this.generalInfoFormGroup.get('coordinatorSignature')?.value;
-      if (coordinatorSignatureText) {
-        // Create a simple text file for the signature
-        const signatureBlob = new Blob([coordinatorSignatureText], { type: 'text/plain' });
-        formData.append('coordinatorSignature', signatureBlob, 'signature.txt');
-      } else {
-        // Add an empty signature to avoid server errors
-        const emptySignatureBlob = new Blob([''], { type: 'text/plain' });
-        formData.append('coordinatorSignature', emptySignatureBlob, 'empty_signature.txt');
-      }
-    }
-    
-    // Add eligibility criteria with proper structure
-    this.selectedFields.forEach((field, index) => {
-      const config = this.getFieldConfiguration(field._id);
-      const importanceId = this.getEligibilityFieldImportance(field._id);
-      
-      // Add required fields
-      formData.append(`eligibilityCriteria[${index}][standardFieldId]`, field._id);
-      
-      // Add optionId (importance) if available
-      if (importanceId) {
-        formData.append(`eligibilityCriteria[${index}][optionId]`, importanceId);
-      }
-      
-      formData.append(`eligibilityCriteria[${index}][name]`, field.name);
-      formData.append(`eligibilityCriteria[${index}][description]`, field.description || field.name);
-      
-      // Add validation rules
-      let ruleIndex = 0;
-      
-      // Add REQUIRED rule if necessary
-      if (config?.isRequired) {
-        formData.append(`eligibilityCriteria[${index}][validationRules][${ruleIndex}][type]`, 'REQUIRED');
-        formData.append(`eligibilityCriteria[${index}][validationRules][${ruleIndex}][errorMessage]`, `The field "${field.name}" is required.`);
-        ruleIndex++;
-      }
-      
-      // Add specific rules according to the type
-      if (field.type === 'RANGE' && config && (config.min !== undefined || config.max !== undefined)) {
-        formData.append(`eligibilityCriteria[${index}][validationRules][${ruleIndex}][type]`, 'RANGE');
-        formData.append(`eligibilityCriteria[${index}][validationRules][${ruleIndex}][min]`, config.min?.toString() || '0');
-        formData.append(`eligibilityCriteria[${index}][validationRules][${ruleIndex}][max]`, config.max?.toString() || '100');
-        formData.append(`eligibilityCriteria[${index}][validationRules][${ruleIndex}][errorMessage]`, `The value must be between ${config.min || 0} and ${config.max || 100}.`);
-        ruleIndex++;
-      }
-      
-      if ((field.type === 'SELECT' || field.type === 'MULTI_SELECT') && config?.selectedOptions?.length > 0) {
-        formData.append(`eligibilityCriteria[${index}][validationRules][${ruleIndex}][type]`, 'IN_LIST');
-        
-        // Add each selected option as a separate value
-        config.selectedOptions.forEach((option, optionIndex) => {
-          formData.append(`eligibilityCriteria[${index}][validationRules][${ruleIndex}][values][${optionIndex}]`, option);
-        });
-        
-        formData.append(`eligibilityCriteria[${index}][validationRules][${ruleIndex}][errorMessage]`, `The value must be among: ${config.selectedOptions.join(', ')}.`);
-        ruleIndex++;
-      }
-    });
-    
-    // Add assessment criteria
-    this.criteria.forEach((criterion, index) => {
-      if (criterion.importanceId && criterion.title) {
-        formData.append(`assessmentCriteria[${index}][optionId]`, criterion.importanceId);
-        formData.append(`assessmentCriteria[${index}][description]`, criterion.title);
-      }
-    });
-    
-    // Add phases
-    this.phases.forEach((phase, phaseIndex) => {
-      formData.append(`phases[${phaseIndex}][phaseId]`, phase._id);
-      formData.append(`phases[${phaseIndex}][startDate]`, this.formatDateForSubmission(phase.startDate));
-      formData.append(`phases[${phaseIndex}][endDate]`, this.formatDateForSubmission(phase.endDate));
-      
-      // Add steps
-      if (phase.steps && Array.isArray(phase.steps)) {
-        phase.steps.forEach((step, stepIndex) => {
-          formData.append(`phases[${phaseIndex}][steps][${stepIndex}][stepId]`, step._id);
-          formData.append(`phases[${phaseIndex}][steps][${stepIndex}][startDate]`, this.formatDateForSubmission((step as any).startDate));
-          formData.append(`phases[${phaseIndex}][steps][${stepIndex}][endDate]`, this.formatDateForSubmission((step as any).endDate));
-        });
-      }
-    });
-    
 
-    
-    // Call the service to submit the program with FormData
-    this.programService.createProgramWithFormData(formData).subscribe({
+    // Append the JSON data as a single string field. The backend will need to parse this string.
+    formData.append('programData', JSON.stringify(finalPayload));
+
+    // Append the logo file only if it exists.
+    if (logoFile) {
+      formData.append('logoProgram', logoFile, logoFile.name);
+    }
+
+    // Call the service to submit the FormData.
+    // The service itself will manage the 'isLoading', 'error', and 'success' states.
+    this._programCreationService.createCompleteProgram(formData).subscribe({
       next: (response) => {
-        this.showSuccessMessage();
-        this.router.navigate(['/programs/list']);
-      },
-      error: (error) => {
-        
-        this.showErrorMessage(error.error?.message || error.message || 'An error occurred while creating the program.');
-      }
-    });
-  }
-
-  /**
-   * Format date for submission (YYYY-MM-DD format)
-   */
-  private formatDateForSubmission(date: any): string {
-    if (!date) return '';
-    
-    try {
-      const d = new Date(date);
-      if (isNaN(d.getTime())) return '';
-      
-      // Format as YYYY-MM-DD
-      const year = d.getFullYear();
-      const month = ('0' + (d.getMonth() + 1)).slice(-2);
-      const day = ('0' + d.getDate()).slice(-2);
-      return `${year}-${month}-${day}`;
-    } catch (error) {
-      
-      return '';
-    }
-  }
-
-  // Functions to display success/error messages
-  showSuccessMessage(): void {
-    // Show overlay with congratulations message
-    this.showSuccessOverlay = true;
-    
-    // Hide the overlay after 3 seconds
-    setTimeout(() => {
-      this.showSuccessOverlay = false;
-    }, 3000);
-  }
-
-  showErrorMessage(message: string): void {
-    // Create a lightweight error notification
-    const errorMessageElement = document.createElement('div');
-    errorMessageElement.textContent = message || this.translocoService.translate('CreateProgram.validation.error-message');
-    errorMessageElement.style.cssText = 'position: fixed; top: 20px; right: 20px; background-color: #F44336; color: white; padding: 16px; border-radius: 4px; z-index: 1000; box-shadow: 0 2px 4px rgba(0,0,0,0.2);';
-    
-    document.body.appendChild(errorMessageElement);
-    
-    // Remove the message after 5 seconds
-    setTimeout(() => {
-      if (document.body.contains(errorMessageElement)) {
-        document.body.removeChild(errorMessageElement);
-      }
-    }, 5000);
-  }
-
-  /**
-   * Show congratulations message when completing a step
-   */
-  showStepCompletionMessage(completedStep: number): void {
-    // Get the step name for the message
-    const stepName = this.translocoService.translate(this.stepLabels[completedStep - 1]);
-    const congratsMessage = this.translocoService.translate('CreateProgram.congratulations.step-completed', { stepName });
-    
-    // Create congratulations notification
-    const congratsElement = document.createElement('div');
-    congratsElement.innerHTML = `
-      <div style="display: flex; align-items: center; margin-bottom: 8px;">
-        <div style="font-size: 24px; margin-right: 8px;">🎉</div>
-        <div style="font-weight: bold; font-size: 16px;">${this.translocoService.translate('CreateProgram.congratulations.title')}</div>
-      </div>
-      <div style="font-size: 14px;">${congratsMessage}</div>
-      <div style="margin-top: 8px; font-size: 12px; opacity: 0.9;">${this.translocoService.translate('CreateProgram.congratulations.loading-next')}</div>
-    `;
-    
-    congratsElement.style.cssText = `
-      position: fixed; 
-      top: 50%; 
-      left: 50%; 
-      transform: translate(-50%, -50%); 
-      background: linear-gradient(135deg, #10B981, #059669); 
-      color: white; 
-      padding: 24px 32px; 
-      border-radius: 12px; 
-      z-index: 1001; 
-      box-shadow: 0 10px 25px rgba(0,0,0,0.2); 
-      text-align: center;
-      max-width: 400px;
-      animation: slideIn 0.3s ease-out;
-    `;
-    
-    // Add CSS animation
-    const style = document.createElement('style');
-    style.textContent = `
-      @keyframes slideIn {
-        from {
-          opacity: 0;
-          transform: translate(-50%, -60%);
-        }
-        to {
-          opacity: 1;
-          transform: translate(-50%, -50%);
-        }
-      }
-    `;
-    document.head.appendChild(style);
-    
-    document.body.appendChild(congratsElement);
-    
-    // Remove the message after 1.3 seconds (slightly before step transition)
-    setTimeout(() => {
-      if (document.body.contains(congratsElement)) {
-        congratsElement.style.animation = 'slideOut 0.2s ease-in forwards';
-        setTimeout(() => {
-          if (document.body.contains(congratsElement)) {
-            document.body.removeChild(congratsElement);
-          }
-          if (document.head.contains(style)) {
-            document.head.removeChild(style);
-          }
-        }, 200);
-      }
-    }, 1300);
-    
-    // Add slide out animation
-    const slideOutStyle = document.createElement('style');
-    slideOutStyle.textContent = `
-      @keyframes slideOut {
-        from {
-          opacity: 1;
-          transform: translate(-50%, -50%);
-        }
-        to {
-          opacity: 0;
-          transform: translate(-50%, -40%);
-        }
-      }
-    `;
-    document.head.appendChild(slideOutStyle);
-  }
-
-  /**
-   * Configure a RANGE field with min and max values
-   */
-  configureRangeField(fieldId: string, min: number, max: number): void {
-    if (!this.fieldConfigurations[fieldId]) {
-      this.fieldConfigurations[fieldId] = {};
-    }
-    this.fieldConfigurations[fieldId].min = min;
-    this.fieldConfigurations[fieldId].max = max;
-  }
-
-  /**
-   * Configure a SELECT or MULTI_SELECT field with selected options
-   */
-  configureSelectField(fieldId: string, selectedOptions: string[]): void {
-    if (!this.fieldConfigurations[fieldId]) {
-      this.fieldConfigurations[fieldId] = {};
-    }
-    this.fieldConfigurations[fieldId].selectedOptions = selectedOptions;
-  }
-
-  /**
-   * Mark a field as required or optional
-   */
-  setFieldRequired(fieldId: string, isRequired: boolean): void {
-    if (!this.fieldConfigurations[fieldId]) {
-      this.fieldConfigurations[fieldId] = {};
-    }
-    this.fieldConfigurations[fieldId].isRequired = isRequired;
-  }
-
-  /**
-   * Get the current configuration of a field
-   */
-  getFieldConfiguration(fieldId: string): any {
-    return this.fieldConfigurations[fieldId] || {};
-  }
-
-  /**
-   * Handle selection changes in SELECT and MULTI_SELECT fields
-   */
-  onSelectOptionsChange(fieldId: string, event: any): void {
-    const select = event.target;
-    const selectedOptions = [];
-    
-    // Loop through all options to find selected ones
-    for (let i = 0; i < select.options.length; i++) {
-      const option = select.options[i];
-      if (option.selected) {
-        selectedOptions.push(option.value);
-      }
-    }
-    
-    // Configure the field with selected options
-    this.configureSelectField(fieldId, selectedOptions);
-  }
-
-  /**
-   * Tracking function (trackBy) to optimize option lists
-   */
-  trackByOptionId(index: number, option: any): string {
-    return option._id || option.id || index.toString();
-  }
-
-  /**
-   * Handle importance change for a criterion
-   */
-  onImportanceChange(criterionIndex: number, importanceId: string): void {
-    // Force Angular change detection (if necessary)
-    setTimeout(() => {
-    }, 0);
-  }
-
-  /**
-   * Get the color of an imprint from its ID
-   */
-  getImprintColor(imprintId: string): string {
-    const imprint = this.imprints.find(imp => imp._id === imprintId);
-    return imprint ? imprint.color || '#e5e7eb' : '#e5e7eb';
-  }
-
-  /**
-   * Get the name of an imprint from its ID
-   */
-  getImprintName(imprintId: string): string {
-    const imprint = this.imprints.find(imp => imp._id === imprintId);
-    return imprint ? imprint.name : 'Unknown imprint';
-  }
-
-  /**
-   * Return the appropriate CSS class for the importance badge
-   */
-  getImportanceBadgeClass(importanceId: string): string {
-    const option = this.ImportanceOptions.find(opt => opt._id === importanceId);
-    if (!option) return 'importance-moderately';
-
-    // Determine the class based on position or value
-    if (option.position === 'left') {
-      return 'importance-not';
-    } else if (option.position === 'center') {
-      return 'importance-moderately';
-    } else if (option.position === 'right') {
-      // Additional distinction based on value for "important" options
-      return option.value >= 6 ? 'importance-extremely' : 'importance-important';
-    }
-
-    // Fallback based on value if position is not defined
-    if (option.value <= 3) return 'importance-not';
-    if (option.value <= 4) return 'importance-slightly';
-    if (option.value <= 5) return 'importance-moderately';
-    if (option.value <= 6) return 'importance-important';
-    return 'importance-extremely';
-  }
-
-  /**
-   * Display a full preview of the data to be submitted
-   */
-  showSubmissionPreview(): void {
-    // Synchronize all forms before displaying the preview
-    this.syncForms();
-    
-    // Build the data object as for submission
-    const programData = {
-      generalInfo: {
-        name: this.generalInfoFormGroup.get('name')?.value || '',
-        aim: this.generalInfoFormGroup.get('generalObjectives')?.value || 'Financing',
-        startDate: this.generalInfoFormGroup.get('startDate')?.value,
-        endDate: this.generalInfoFormGroup.get('endDate')?.value,
-        generalObjectives: this.generalInfoFormGroup.get('generalObjectives')?.value || '',
-        institutionId: this.institutionId || localStorage.getItem('institutionId') || '',
-        coordinatorName: this.generalInfoFormGroup.get('coordinatorName')?.value || '',
-        projectManagerName: this.generalInfoFormGroup.get('projectManagerName')?.value || '',
-        projectBeneficiaries: this.generalInfoFormGroup.get('projectBeneficiaries')?.value || '',
-        executionLocation: this.generalInfoFormGroup.get('executionLocation')?.value || '',
-        specificObjectives: this.generalInfoFormGroup.get('specificObjectives')?.value || '',
-        acronym: this.generalInfoFormGroup.get('acronym')?.value || '',
-        amount: Number(this.generalInfoFormGroup.get('amount')?.value) || 0,
-        numberOfParticipants: Number(this.generalInfoFormGroup.get('numberOfParticipants')?.value) || 0,
-        description: this.generalInfoFormGroup.get('description')?.value || '',
-        imprintIds: this.selectedImprintIds
-      },
-      
-      eligibilityCriteria: this.selectedFields.map(field => {
-        const config = this.getFieldConfiguration(field._id);
-        const rules = [];
-        
-        if (config?.isRequired) {
-          rules.push({
-            type: 'REQUIRED',
-            value: true,
-            errorMessage: `The field "${field.name}" is required.`
-          });
-        }
-        
-        if (field.type === 'RANGE' && config) {
-          rules.push({
-            type: 'RANGE',
-            min: config.min || 0,
-            max: config.max || 100,
-            errorMessage: `The value must be between ${config.min || 0} and ${config.max || 100}.`
-          });
-        }
-        
-        if ((field.type === 'SELECT' || field.type === 'MULTI_SELECT') && config?.selectedOptions?.length > 0) {
-          rules.push({
-            type: 'IN_LIST',
-            values: config.selectedOptions,
-            errorMessage: `The value must be among: ${config.selectedOptions.join(', ')}.`
-          });
-        }
-        
-        return {
-          fieldId: field._id,
-          name: field.name,
-          type: field.type,
-          validationRules: rules
-        };
-      }),
-      
-      assessmentCriteria: this.criteria.map(criterion => ({
-        title: criterion.title,
-        optionId: criterion.importanceId
-      })),
-      
-      phases: this.phases.map(phase => ({
-        id: phase._id,
-        name: phase.name,
-        startDate: phase.startDate,
-        endDate: phase.endDate,
-        steps: Array.isArray(phase.steps) ? phase.steps.map(step => ({
-          id: step._id,
-          name: step.name,
-          startDate: (step as any).startDate,
-          endDate: (step as any).endDate
-        })) : []
-      }))
-    };
-    
-    // Format the preview to be more readable
-    let preview = 'Data to be submitted :\n\n';
-    
-    // General Information
-    preview += '1. GENERAL INFORMATION\n';
-    preview += `   - Name: ${programData.generalInfo.name}\n`;
-    preview += `   - Acronym: ${programData.generalInfo.acronym}\n`;
-    preview += `   - Objective: ${programData.generalInfo.generalObjectives}\n`;
-    preview += `   - Coordinator: ${programData.generalInfo.coordinatorName}\n`;
-    preview += `   - Amount: ${programData.generalInfo.amount} FCFA\n`;
-    preview += `   - Participants: ${programData.generalInfo.numberOfParticipants}\n`;
-    preview += `   - Start: ${this.formatDate(programData.generalInfo.startDate)}\n`;
-    preview += `   - End: ${this.formatDate(programData.generalInfo.endDate)}\n`;
-    preview += `   - Imprints: ${this.selectedImprintIds.length} selected\n\n`;
-    
-    // Eligibility Criteria
-    preview += '2. ELIGIBILITY CRITERIA\n';
-    if (programData.eligibilityCriteria.length === 0) {
-      preview += '   No eligibility criterion defined\n\n';
-    } else {
-      programData.eligibilityCriteria.forEach((criterion, index) => {
-        preview += `   ${index + 1}. ${criterion.name} (${criterion.type})\n`;
-        criterion.validationRules.forEach(rule => {
-          preview += `      - Rule: ${rule.type}`;
-          if (rule.type === 'RANGE') {
-            preview += ` (Min: ${rule.min}, Max: ${rule.max})`;
-          } else if (rule.type === 'IN_LIST') {
-            preview += ` (Values: ${rule.values.join(', ')})`;
-          }
-          preview += '\n';
+        // Success handler: notify, reset state, and delayed redirect
+        this._snackBar.open('Program created successfully!', 'Close', {
+          duration: 2000,
+          panelClass: ['success-snackbar'],
+          verticalPosition: 'top',
+          horizontalPosition: 'center',
         });
-      });
-      preview += '\n';
-    }
-    
-    // Evaluation Criteria
-    preview += '3. EVALUATION CRITERIA\n';
-    if (programData.assessmentCriteria.length === 0) {
-      preview += '   No evaluation criterion defined\n\n';
-    } else {
-      programData.assessmentCriteria.forEach((criterion, index) => {
-        const importance = this.ImportanceOptions.find(opt => opt._id === criterion.optionId);
-        preview += `   ${index + 1}. ${criterion.title} - Importance: ${importance ? importance.label : 'Not defined'}\n`;
-      });
-      preview += '\n';
-    }
-    
-    // Phases
-    preview += '4. PROGRAM PHASES\n';
-    if (programData.phases.length === 0) {
-      preview += '   No phase defined\n';
-    } else {
-      programData.phases.forEach((phase, phaseIndex) => {
-        preview += `   Phase ${phaseIndex + 1}: ${phase.name}\n`;
-        preview += `   Start: ${this.formatDate(phase.startDate)} - End: ${this.formatDate(phase.endDate)}\n`;
-        
-        if (phase.steps && phase.steps.length > 0) {
-          preview += '   Steps:\n';
-          phase.steps.forEach((step, stepIndex) => {
-            preview += `      ${stepIndex + 1}. ${step.name}\n`;
-            preview += `         Start: ${this.formatDate(step.startDate)} - End: ${this.formatDate(step.endDate)}\n`;
-          });
-        }
-        preview += '\n';
-      });
-    }
-    
-    // Display the preview
-    alert(preview);
-  }
-
-  /**
-   * Utility function to format a date into a readable string
-   */
-  private formatDate(date: any): string {
-    if (!date) return 'Not defined';
-    
-    try {
-      const d = new Date(date);
-      if (isNaN(d.getTime())) return 'Invalid date';
-      
-      return d.toLocaleDateString('fr-FR', { 
-        day: '2-digit', 
-        month: '2-digit', 
-        year: 'numeric' 
-      });
-    } catch (error) {
-      return 'Invalid date';
-    }
-  }
-
-  /**
-   * Set the importance of a criterion and trigger the onImportanceChange function
-   */
-  setCriterionImportance(criterionIndex: number, importanceId: string): void {
-    if (this.criteria[criterionIndex]) {
-      this.criteria[criterionIndex].importanceId = importanceId;
-      this.onImportanceChange(criterionIndex, importanceId);
-    }
-  }
-
-  /**
-   * Handle field value change and update its value
-   */
-  handleFieldChange(fieldId: string, value: any): void {
-    if (!this.fieldConfigurations[fieldId]) {
-      this.fieldConfigurations[fieldId] = {};
-    }
-    this.fieldConfigurations[fieldId].value = value;
-  }
-
-  /**
-   * Update the value of a required field
-   */
-  updateRequiredField(fieldId: string, isRequired: boolean): void {
-    if (!this.fieldConfigurations[fieldId]) {
-      this.fieldConfigurations[fieldId] = {};
-    }
-    this.fieldConfigurations[fieldId].isRequired = isRequired;
-  }
-
-  /**
-   * Save assessment criteria to the assessmentCriteriaFormGroup
-   * This method checks that each criterion has a valid title and importance
-   * and saves them in the format the system expects.
-   */
-  saveAssessmentCriteria(): void {
-    this.isSavingCriteria = true;
-    
-    // Validate each criterion
-    const isValid = this.criteria.every(criterion => 
-      criterion.title && criterion.title.trim() !== '' && 
-      criterion.importanceId && criterion.importanceId.trim() !== ''
-    );
-
-    if (!isValid) {
-      this.isSavingCriteria = false;
-      this.showErrorMessage(this.translocoService.translate('CreateProgram.validation.all-criteria-required'));
-      return;
-    }
-
-    // Simulate API call delay for better UX
-    setTimeout(() => {
-      // Format criteria according to the expected format: { optionId, description }
-      const formattedCriteria = this.criteria.map(criterion => ({
-        optionId: criterion.importanceId,
-        description: criterion.title
-      }));
-
-      // Save to the form group
-      this.assessmentCriteriaFormGroup.patchValue({
-        evaluationCriteria: formattedCriteria
-      });
-
-      this.isSavingCriteria = false;
-      this.isAssessmentCriteriaSaved = true; // Mark as saved
-      // Provide user feedback
-      this.showSuccessMessage();
-    }, 800);
-  }
-
-  /**
-   * Set importance for an eligibility field
-   */
-  setEligibilityFieldImportance(fieldId: string, importanceId: string): void {
-    this.eligibilityFieldImportance[fieldId] = importanceId;
-    
-    // Also store in field configuration for consistency
-    if (!this.fieldConfigurations[fieldId]) {
-      this.fieldConfigurations[fieldId] = {};
-    }
-    this.fieldConfigurations[fieldId].importanceId = importanceId;
-  }
-
-  /**
-   * Get importance for an eligibility field
-   */
-  getEligibilityFieldImportance(fieldId: string): string {
-    return this.eligibilityFieldImportance[fieldId] || '';
-  }
-
-  /**
-   * Improved method to handle option selection for SELECT/MULTI_SELECT fields
-   */
-  toggleFieldOption(fieldId: string, option: string, isMultiSelect: boolean = false): void {
-    if (!this.fieldConfigurations[fieldId]) {
-      this.fieldConfigurations[fieldId] = {};
-    }
-    
-    if (!this.fieldConfigurations[fieldId].selectedOptions) {
-      this.fieldConfigurations[fieldId].selectedOptions = [];
-    }
-    
-    const selectedOptions = this.fieldConfigurations[fieldId].selectedOptions;
-    const index = selectedOptions.indexOf(option);
-    
-    if (isMultiSelect) {
-      // For multi-select, toggle the option
-      if (index === -1) {
-        selectedOptions.push(option);
-      } else {
-        selectedOptions.splice(index, 1);
-      }
-    } else {
-      // For single select, replace the selection
-      if (index === -1) {
-        this.fieldConfigurations[fieldId].selectedOptions = [option];
-      } else {
-        this.fieldConfigurations[fieldId].selectedOptions = [];
-      }
-    }
-  }
-
-  /**
-   * Check if an option is selected for a field
-   */
-  isOptionSelected(fieldId: string, option: string): boolean {
-    const config = this.getFieldConfiguration(fieldId);
-    return config?.selectedOptions?.includes(option) || false;
-  }
-
-  // Date change handlers
-  onStartDateChange(event: any): void {
-    this.generalInfoFormGroup.updateValueAndValidity();
-  }
-
-  onEndDateChange(event: any): void {
-    this.generalInfoFormGroup.updateValueAndValidity();
-  }
-
-  // Location search methods - fully dynamic using real APIs
-  onLocationSearch(event: any): void {
-    const query = event.target.value.trim();
-    if (query.length < 3) {
-      this.locationSuggestions = [];
-      return;
-    }
-
-    // Debounce search to avoid too many API calls
-    setTimeout(() => {
-      if (this.locationSearchQuery === query) {
-        this.searchLocations(query);
-      }
-    }, 500);
-  }
-
-  private searchLocations(query: string): void {
-    this.loadingLocation = true;
-    
-    // Use Nominatim API (OpenStreetMap) for fully dynamic geocoding
-    const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=10&addressdetails=1&accept-language=fr`;
-    
-    this.http.get(url).subscribe({
-      next: (response: any[]) => {
-        this.loadingLocation = false;
-        this.locationSuggestions = this.formatLocationSuggestions(response);
+        // Reset both the creation data and the submission state to avoid stale banners
+        this._programCreationService.reset();
+        this._programCreationService.resetState();
+        // Small delay to let the user see the snackbar
+        setTimeout(() => {
+          this._router.navigate(['/programs/list']);
+        }, 1500);
       },
-      error: (error) => {
-        this.loadingLocation = false;
-        
-        this.locationSuggestions = [];
-        this.showErrorMessage(this.translocoService.translate('CreateProgram.errors.location-search'));
-      }
-    });
-  }
-
-  private formatLocationSuggestions(nominatimResults: any[]): any[] {
-    return nominatimResults
-      .map(result => {
-        const address = result.address || {};
-        return {
-          city: address.city || address.town || address.village || address.hamlet || address.municipality || result.name,
-          principalSubdivision: address.state || address.region || address.county || address.province || '',
-          countryName: address.country || '',
-          latitude: parseFloat(result.lat),
-          longitude: parseFloat(result.lon),
-          displayName: result.display_name,
-          type: result.type || 'location',
-          importance: result.importance || 0,
-          placeId: result.place_id
-        };
-      })
-      .filter(location => location.city && location.countryName) // Only keep valid results
-      .sort((a, b) => b.importance - a.importance) // Sort by importance
-      .slice(0, 8); // Limit to 8 results
-  }
-
-  selectLocation(location: any): void {
-    this.selectedLocation = location;
-    this.locationSearchQuery = `${location.city}, ${location.principalSubdivision}, ${location.countryName}`;
-    this.locationSuggestions = [];
-    
-    // Update the form control
-    this.generalInfoFormGroup.patchValue({
-      executionLocation: `${location.city}, ${location.principalSubdivision}, ${location.countryName}`
-    });
-  }
-
-  clearSelectedLocation(): void {
-    this.selectedLocation = null;
-    this.locationSearchQuery = '';
-    this.locationSuggestions = [];
-    
-    // Clear the form control
-    this.generalInfoFormGroup.patchValue({
-      executionLocation: ''
-    });
-  }
-
-  getCurrentLocation(): void {
-    this.loadingLocation = true;
-    this.isGettingCurrentLocation = true;
-    
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          const lat = position.coords.latitude;
-          const lng = position.coords.longitude;
-          this.reverseGeocode(lat, lng);
-        },
-        (error) => {
-          this.loadingLocation = false;
-          this.isGettingCurrentLocation = false;
-          this.showErrorMessage(this.translocoService.translate('CreateProgram.errors.geolocation-unavailable'));
-        }
-      );
-    } else {
-      this.loadingLocation = false;
-      this.isGettingCurrentLocation = false;
-      this.showErrorMessage(this.translocoService.translate('CreateProgram.errors.geolocation-unsupported'));
-    }
-  }
-
-  private reverseGeocode(lat: number, lng: number): void {
-    const url = `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lng}&localityLanguage=fr`;
-    
-    this.http.get(url).subscribe({
-      next: (response: any) => {
-        this.loadingLocation = false;
-        this.isGettingCurrentLocation = false;
-        const location = {
-          city: response.city || response.locality || 'Unknown City',
-          principalSubdivision: response.principalSubdivision || 'Unknown Region',
-          countryName: response.countryName || 'Unknown Country',
-          latitude: lat,
-          longitude: lng
-        };
-        this.selectLocation(location);
+      error: (err) => {
+        // Centralized error handling and user feedback
+        const processed = this._errorHandlingService.processError(err);
+        this._snackBar.open(processed.message || 'Program submission failed.', 'Close', {
+          duration: 5000,
+          panelClass: ['error-snackbar'],
+          verticalPosition: 'top',
+          horizontalPosition: 'center',
+        });
       },
-      error: (error) => {
-        this.loadingLocation = false;
-        this.isGettingCurrentLocation = false;
-        this.showErrorMessage(this.translocoService.translate('CreateProgram.errors.location-retrieval'));
-      }
     });
-  }
-
-  /**
-   * Initialize eligibility criteria section with loading states
-   */
-  initializeEligibilityCriteria(): void {
-    this.isLoadingEligibilityCriteria = true;
-    this.isLoadingCriteriaList = true;
-    this.isLoadingImportanceOptions = true;
-    
-    // Initialize filtered fields when standardFields are available
-    setTimeout(() => {
-      this.filteredGeneralInformationFields = [...this.generalInformationFields];
-      this.isLoadingEligibilityCriteria = false;
-      this.isLoadingCriteriaList = false;
-      this.isLoadingImportanceOptions = false;
-    }, 800);
-  }
-
-  /**
-   * Handle criteria search with debouncing
-   */
-  onCriteriaSearch(event: any): void {
-    const query = event.target.value.toLowerCase().trim();
-    this.criteriaSearchQuery = query;
-    
-    if (query.length >= 1) {
-      this.isSearchingCriteria = true;
-      
-      // Simulate search delay for better UX
-      setTimeout(() => {
-        this.filteredGeneralInformationFields = this.generalInformationFields.filter(field => 
-          field.name.toLowerCase().includes(query) ||
-          (field.description && field.description.toLowerCase().includes(query)) ||
-          (field.type && field.type.toLowerCase().includes(query))
-        );
-        this.isSearchingCriteria = false;
-      }, 300);
-    } else {
-      this.filteredGeneralInformationFields = [...this.generalInformationFields];
-      this.isSearchingCriteria = false;
-    }
-  }
-
-  // Phase management methods
-  addPhase(): void {
-    this.isAddingPhase = true;
-    
-    // Create a new phase with default values
-    const newPhase = {
-      _id: `temp-phase-${Date.now()}`,
-      name: `Phase ${this.phases.length + 1}`,
-      startDate: null,
-      endDate: null,
-      startDateError: null,
-      endDateError: null,
-      steps: [{
-        _id: `temp-step-${Date.now()}`,
-        name: 'Étape 1',
-        phaseId: `temp-phase-${Date.now()}`,
-        startDate: null,
-        endDate: null,
-        startDateError: null,
-        endDateError: null
-      }]
-    };
-    
-    this.phases.push(newPhase);
-    this.isAddingPhase = false;
-  }
-
-  removePhase(phaseIndex: number): void {
-    this.phases.splice(phaseIndex, 1);
-    this.validateDateSequence();
-  }
-
-  addStepToPhase(phaseIndex: number): void {
-    const phase = this.phases[phaseIndex];
-    const stepCount = phase.steps.length;
-    
-    const newStep = {
-      _id: `temp-step-${Date.now()}`,
-      name: `Étape ${stepCount + 1}`,
-      phaseId: phase._id,
-      startDate: null,
-      endDate: null,
-      startDateError: null,
-      endDateError: null
-    };
-    
-    phase.steps.push(newStep);
-  }
-
-  removeStepFromPhase(phaseIndex: number, stepIndex: number): void {
-    this.phases[phaseIndex].steps.splice(stepIndex, 1);
-  }
-
-  updatePhaseName(phaseIndex: number, name: string): void {
-    this.phases[phaseIndex].name = name;
-  }
-
-  updateStepName(phaseIndex: number, stepIndex: number, name: string): void {
-    this.phases[phaseIndex].steps[stepIndex].name = name;
-  }
-
-  validateAndSavePhases(): void {
-    this.isSavingPhases = true;
-    
-    // Validate all dates before saving
-    this.validateDateSequence();
-    
-    if (!this.hasDateValidationErrors()) {
-      // Save phases logic here
-      setTimeout(() => {
-        this.isSavingPhases = false;
-        
-      }, 1000);
-    } else {
-      this.isSavingPhases = false;
-      
-    }
-  }
-
-  validateDateSequence(): void {
-    // Clear all errors first
-    this.phases.forEach((phase: any) => {
-      phase.startDateError = null;
-      phase.endDateError = null;
-      phase.steps.forEach((step: any) => {
-        step.startDateError = null;
-        step.endDateError = null;
-      });
-    });
-
-    // Validate phase sequence
-    for (let i = 0; i < this.phases.length; i++) {
-      const phase = this.phases[i];
-      
-      // Validate against previous phase
-      if (i > 0) {
-        const previousPhase = this.phases[i - 1];
-        if (phase.startDate && previousPhase.endDate && new Date(phase.startDate) < new Date(previousPhase.endDate)) {
-          phase.startDateError = this.translocoService.translate('CreateProgram.errors.phase-date-sequence');
-        }
-      }
-      
-      // Validate step sequence within phase
-      for (let j = 0; j < phase.steps.length; j++) {
-        const step = phase.steps[j];
-        
-        // Validate against previous step
-        if (j > 0) {
-          const previousStep = phase.steps[j - 1];
-          if (step.startDate && previousStep.endDate && new Date(step.startDate) < new Date(previousStep.endDate)) {
-            step.startDateError = this.translocoService.translate('CreateProgram.errors.step-date-sequence');
-          }
-        }
-      }
-    }
-  }
-
-  hasDateValidationErrors(): boolean {
-    return this.phases.some(phase => 
-      phase.startDateError || phase.endDateError ||
-      phase.steps.some(step => step.startDateError || step.endDateError)
-    );
-  }
-
-  getMinDateForPhase(phaseIndex: number, field: 'start' | 'end'): string {
-    if (field === 'start') {
-      if (phaseIndex === 0) {
-        const programStartDate = this.generalInfoFormGroup.get('startDate')?.value;
-        return programStartDate ? this.formatDateForInput(programStartDate) : '';
-      } else {
-        const previousPhase = this.phases[phaseIndex - 1];
-        return previousPhase?.endDate ? this.formatDateForInput(previousPhase.endDate) : '';
-      }
-    } else {
-      const currentPhase = this.phases[phaseIndex];
-      return currentPhase?.startDate ? this.formatDateForInput(currentPhase.startDate) : '';
-    }
-  }
-
-  getMaxDateForPhase(phaseIndex: number, field: 'start' | 'end'): string {
-    if (field === 'end') {
-      if (phaseIndex === this.phases.length - 1) {
-        const programEndDate = this.generalInfoFormGroup.get('endDate')?.value;
-        return programEndDate ? this.formatDateForInput(programEndDate) : '';
-      } else {
-        const nextPhase = this.phases[phaseIndex + 1];
-        return nextPhase?.startDate ? this.formatDateForInput(nextPhase.startDate) : '';
-      }
-    } else {
-      const currentPhase = this.phases[phaseIndex];
-      return currentPhase?.endDate ? this.formatDateForInput(currentPhase.endDate) : '';
-    }
-  }
-
-  getMinDateForStep(phaseIndex: number, stepIndex: number, field: 'start' | 'end'): string {
-    const currentPhase = this.phases[phaseIndex];
-    
-    if (field === 'start') {
-      if (stepIndex === 0) {
-        return currentPhase?.startDate ? this.formatDateForInput(currentPhase.startDate) : '';
-      } else {
-        const previousStep = currentPhase.steps[stepIndex - 1];
-        return previousStep?.endDate ? this.formatDateForInput(previousStep.endDate) : '';
-      }
-    } else {
-      const currentStep = currentPhase.steps[stepIndex];
-      return currentStep?.startDate ? this.formatDateForInput(currentStep.startDate) : '';
-    }
-  }
-
-  getMaxDateForStep(phaseIndex: number, stepIndex: number, field: 'start' | 'end'): string {
-    const currentPhase = this.phases[phaseIndex];
-    
-    if (field === 'end') {
-      if (stepIndex === currentPhase.steps.length - 1) {
-        return currentPhase?.endDate ? this.formatDateForInput(currentPhase.endDate) : '';
-      } else {
-        const nextStep = currentPhase.steps[stepIndex + 1];
-        return nextStep?.startDate ? this.formatDateForInput(nextStep.startDate) : '';
-      }
-    } else {
-      return currentPhase?.endDate ? this.formatDateForInput(currentPhase.endDate) : '';
-    }
-  }
-
-  trackPhaseByIndex(index: number, phase: any): any {
-    return phase._id || index;
-  }
-
-  trackStepByIndex(index: number, step: any): any {
-    return step._id || index;
-  }
-
-  // =====================================
-  // SUMMARY LOADING METHODS
-  // =====================================
-
-  /**
-   * Load summary data with proper loading states
-   */
-  loadSummaryData(): void {
-    this.isLoadingSummary = true;
-    
-    // Simulate loading with proper timing
-    setTimeout(() => {
-      this.loadGeneralInfoData();
-    }, 300);
-    
-    setTimeout(() => {
-      this.isLoadingSummary = false;
-    }, 800);
-  }
-
-  /**
-   * Load general information section data
-   */
-  private loadGeneralInfoData(): void {
-    this.isLoadingGeneralInfo = true;
-    
-    // Simulate API call delay
-    setTimeout(() => {
-      this.isLoadingGeneralInfo = false;
-    }, 600);
-  }
-
-  /**
-   * Reset all summary loading states
-   */
-  private resetSummaryLoadingStates(): void {
-    this.isLoadingSummary = false;
-    this.isLoadingGeneralInfo = false;
-    this.isLoadingEligibilityCriteria = false;
-    this.isLoadingAssessmentCriteria = false;
-    this.isLoadingPhases = false;
-  }
-
-  /**
-   * Simulate loading states for better UX
-   */
-  private simulateLoadingSequence(): void {
-    // Start with general loading
-    this.isLoadingSummary = true;
-    
-    // Load sections sequentially for better UX
-    setTimeout(() => {
-      this.isLoadingGeneralInfo = true;
-    }, 200);
-    
-    setTimeout(() => {
-      this.isLoadingGeneralInfo = false;
-      this.isLoadingEligibilityCriteria = true;
-    }, 800);
-    
-    setTimeout(() => {
-      this.isLoadingEligibilityCriteria = false;
-      this.isLoadingAssessmentCriteria = true;
-    }, 1200);
-    
-    setTimeout(() => {
-      this.isLoadingAssessmentCriteria = false;
-      this.isLoadingPhases = true;
-    }, 1600);
-    
-    setTimeout(() => {
-      this.isLoadingPhases = false;
-      this.isLoadingSummary = false;
-    }, 2000);
-  }
-
-  // Check if a phase has all dates filled (including all steps)
-  isPhaseCompletelyFilled(phase: any): boolean {
-    if (!phase.startDate || !phase.endDate) {
-      return false;
-    }
-    
-    if (!phase.steps || phase.steps.length === 0) {
-      return true; // Phase without steps is complete if phase dates are filled
-    }
-    
-    return phase.steps.every((step: any) => step.startDate && step.endDate);
   }
 }

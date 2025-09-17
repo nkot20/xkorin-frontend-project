@@ -1,11 +1,9 @@
-// FILE: auth.interceptor.ts
-
 import { HttpErrorResponse, HttpEvent, HttpHandlerFn, HttpRequest } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { AuthService } from 'app/core/auth/auth.service';
 import { catchError, Observable, throwError, switchMap } from 'rxjs';
 
-// Variable to avoid infinite refresh loops
+// Variable to prevent infinite refresh loops
 let isRefreshing = false;
 
 export const authInterceptor = (
@@ -14,6 +12,7 @@ export const authInterceptor = (
 ): Observable<HttpEvent<unknown>> => {
   const authService = inject(AuthService);
 
+  // This is the initial, correct request clone. We will reuse it.
   const newReq = req.clone({
     withCredentials: true,
   });
@@ -33,15 +32,15 @@ export const authInterceptor = (
 
           return authService.refreshToken().pipe(
             switchMap(() => {
-              // The refresh succeeded, we replay the original request
               isRefreshing = false;
-              return next(req.clone({ withCredentials: true }));
+              // KEY CORRECTION: We replay 'newReq', not a new clone of 'req'.
+              return next(newReq);
             }),
             catchError((refreshError) => {
-              // The refresh failed, we disconnect the user
               isRefreshing = false;
               authService.signOut().subscribe(() => {
-                location.reload();
+                // Redirect cleanly to the sign-in page.
+                window.location.href = '/sign-in';
               });
               return throwError(() => refreshError);
             })

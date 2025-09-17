@@ -185,7 +185,13 @@ export class AuthService {
    * Refresh Token : call the backend to refresh the session
    */
   refreshToken(): Observable<any> {
-    return this._httpClient.post(`${environment.apiAuth}auth/token/refresh`, {});
+    return this._httpClient.post(
+      `${environment.apiAuth}auth/token/refresh`,
+      {},
+      {
+        withCredentials: true,
+      }
+    );
   }
 
   /**
@@ -193,7 +199,7 @@ export class AuthService {
    */
   signOut(): Observable<any> {
     return this._httpClient
-      .get(environment.apiAuth + 'auth/signout', {
+      .get(environment.apiAuth + 'auth/logout', {
         withCredentials: true,
       })
       .pipe(
@@ -231,28 +237,33 @@ export class AuthService {
     // We base ourselves on the userId from localStorage to build the URL.
     // The SECURITY comes from the fact that this request will fail if the cookie
     // (automatically sent by the browser) is not valid.
-    return this._httpClient.get<any>(`${environment.api}user/me/${storedUserId}`).pipe(
-      switchMap((refreshedUser) => {
-        // The call succeeded, so the cookie is valid.
-        this._authenticated = true;
-
-        // We refresh the data in localStorage with the latest info.
-        localStorage.setItem('user', JSON.stringify(refreshedUser));
-        localStorage.setItem('userId', refreshedUser.user._id);
-        localStorage.setItem('usagerId', refreshedUser.usager._id);
-        localStorage.setItem('role', refreshedUser.user.role);
-        localStorage.setItem('institutionId', refreshedUser.user.institutionId);
-        localStorage.setItem('juryId', refreshedUser.user.juryId);
-
-        return of(true);
-      }),
-      catchError(() => {
-        // The call failed (401), so the cookie is invalid. We disconnect.
-        // The signOut() will clean up the localStorage.
-        this.signOut().subscribe();
-        return of(false);
+    return this._httpClient
+      .get<any>(`${environment.api}user/me/${storedUserId}`, {
+        withCredentials: true,
       })
-    );
+      .pipe(
+        switchMap((refreshedUser) => {
+          // The call succeeded, so the cookie is valid.
+          this._authenticated = true;
+
+          // We refresh the data in localStorage with the latest info.
+          localStorage.setItem('user', JSON.stringify(refreshedUser.user));
+          localStorage.setItem('userId', refreshedUser.user._id);
+          localStorage.setItem('usagerId', refreshedUser.usager._id);
+          localStorage.setItem('role', refreshedUser.user.role);
+
+          localStorage.setItem('institutionId', refreshedUser.user.institutionId);
+          localStorage.setItem('juryId', refreshedUser.user.juryId);
+
+          return of(true);
+        }),
+        catchError(() => {
+          // The call failed (401), so the cookie is invalid. We disconnect.
+          // The signOut() will clean up the localStorage.
+          this.signOut().subscribe();
+          return of(false);
+        })
+      );
   }
 
   /**

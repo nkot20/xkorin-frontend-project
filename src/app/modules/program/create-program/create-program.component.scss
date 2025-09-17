@@ -1,0 +1,24 @@
+// :host limite ces styles à notre composant create-program.
+:host {
+  // ::ng-deep force les styles à s'appliquer aux composants enfants (mat-expansion-panel).
+  ::ng-deep {
+    .program-accordion {
+      .mat-expansion-panel {
+        transition: all 0.2s ease-in-out;
+        border: 1px solid transparent; // Garde la taille constante pour une transition fluide
+        margin-bottom: 1rem;
+        border-radius: 8px !important; // Applique les coins arrondis
+
+        // == Style par défaut (panneau FERMÉ) ==
+        background-color: #f3f4f6; // Fond gris clair
+
+        // == Style lorsque le panneau est OUVERT ==
+        // La classe .mat-expanded est ajoutée automatiquement par Angular Material
+        &.mat-expanded {
+          background-color: white;
+          border-color: #3b82f6; // Bordure bleue
+        }
+      }
+    }
+  }
+}
