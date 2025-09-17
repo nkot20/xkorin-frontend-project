@@ -16,7 +16,7 @@
           <div class="w-6 h-6 bg-red-100 rounded-full flex items-center justify-center mr-2">
             <mat-icon class="text-xl text-orange-500">check_circle</mat-icon>
           </div>
-          <span class="font-medium text-gray-900">Profile Completeness</span>
+          <span class="font-medium text-gray-900">Profile completeness</span>
           <span class="ml-4 text-orange-500 font-bold">35 %</span>
         </div>
         <button
@@ -81,7 +81,7 @@
                   class="text-sm font-medium text-blue-600 hover:underline"
                   (click)="navigateToProjectsList()"
                 >
-                  + Create Your First Project
+                  + Create your first project
                 </button>
               </ng-template>
             </app-stat-card>
@@ -166,7 +166,7 @@
               Project : {{ state.lastConfidenceIndex.project?.title }}
             </div>
             <div class="text-sm font-medium" [title]="state.lastConfidenceIndex.program?.name">
-              Programme : {{ state.lastConfidenceIndex.program?.name }}
+              Program : {{ state.lastConfidenceIndex.program?.name }}
             </div>
           </div>
 
@@ -208,7 +208,7 @@
               class="bg-white rounded-lg shadow-sm border p-6 flex-1 h-full"
               *ngIf="!state.isLoading"
             >
-              <h3 class="text-lg font-bold text-gray-900">My Active Programs</h3>
+              <h3 class="text-lg font-bold text-gray-900">My active programs</h3>
               <ng-container
                 *ngIf="state.appliedPrograms && state.appliedPrograms.length > 0; else noPrograms"
               >
@@ -254,7 +254,7 @@
                     class="inline-flex items-center justify-center px-4 py-1.5 border border-xkorin-blue text-xkorin-blue rounded-lg text-xs font-medium hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-xkorin-blue/30 transition-colors"
                     (click)="navigateToApplications()"
                   >
-                    See All Applications
+                    See all applications
                   </button>
                 </div>
               </ng-container>
@@ -265,7 +265,7 @@
                 >
                   <mat-icon class="text-6xl text-gray-300">work_outline</mat-icon>
                   <h3 class="text-md font-semibold text-gray-900 mt-4 mb-2">
-                    Track Your Active Programs Here
+                    Track your active programs here
                   </h3>
                   <p class="text-sm text-gray-500 mb-4 max-w-xs">
                     Once you apply on a program, the status of your recent applications and steps
@@ -275,7 +275,7 @@
                     class="px-4 py-2 text-sm text-xkorin-blue font-semibold border border-xkorin-blue rounded-lg px-4 py-1.5 hover:bg-blue-50 transition-colors"
                     (click)="navigateToOpenPrograms()"
                   >
-                    Discover Programs
+                    Discover programs
                   </button>
                 </div>
               </ng-template>
@@ -287,7 +287,7 @@
         <div class="bg-white rounded-lg shadow-sm border p-6 flex-1 h-full w-full">
           <div class="flex justify-between items-start mb-8">
             <div>
-              <h3 class="text-lg font-bold text-gray-900">Projects per Phase (All Programs)</h3>
+              <h3 class="text-lg font-bold text-gray-900">Projects per phase (All programs)</h3>
             </div>
           </div>
 
@@ -311,7 +311,7 @@
                 class="mt-4 px-4 py-2 text-sm text-xkorin-blue font-semibold border border-xkorin-blue rounded-lg px-4 py-1.5 hover:bg-blue-50 transition-colors"
                 (click)="navigateToProjectsList()"
               >
-                + Create Your First Project
+                + Create your first project
               </button>
             </div>
             <div *ngIf="!hasNoUserPhaseData(state.phaseData)" class="relative">
@@ -458,7 +458,7 @@
             <div class="bg-white rounded-lg shadow-sm border p-6 flex flex-col">
               <div class="flex justify-between items-start mb-4">
                 <div>
-                  <h3 class="text-lg font-bold text-gray-900">My Financial Needs</h3>
+                  <h3 class="text-lg font-bold text-gray-900">My financial needs</h3>
                   <p class="text-sm text-gray-500">
                     A summary of your project's funding requirements.
                   </p>
@@ -482,7 +482,7 @@
                 <div class="flex-grow flex flex-col justify-center items-center text-center py-4">
                   <mat-icon class="text-5xl text-gray-300">account_balance_wallet</mat-icon>
                   <h4 class="text-md font-semibold text-gray-800 mt-4">
-                    Your Financial Summary Will Appear Here
+                    Your financial summary will appear here
                   </h4>
                   <p class="text-sm text-gray-500 mt-1 mb-4 max-w-xs">
                     As you progress in your program(s), the funding needs you define for your
@@ -492,7 +492,7 @@
                     class="text-sm text-xkorin-blue font-semibold border border-xkorin-blue rounded-lg px-4 py-1.5 hover:bg-blue-50 transition-colors"
                     (click)="onDefineNeedsClick()"
                   >
-                    Define Needs
+                    Define needs
                   </button>
                 </div>
               </ng-template>
@@ -501,7 +501,7 @@
             <div class="bg-white rounded-lg shadow-sm border p-6 flex flex-col">
               <div class="flex justify-between items-start mb-4">
                 <div>
-                  <h3 class="text-lg font-bold text-gray-900">My Material Needs</h3>
+                  <h3 class="text-lg font-bold text-gray-900">My material needs</h3>
                   <p class="text-sm text-gray-500">
                     A summary of your project's equipment requirements.
                   </p>
@@ -525,7 +525,7 @@
                 <div class="flex-grow flex flex-col justify-center items-center text-center py-4">
                   <mat-icon class="text-5xl text-gray-300">build_circle</mat-icon>
                   <h4 class="text-md font-semibold text-gray-800 mt-4">
-                    Your Equipment Summary Will Appear Here
+                    Your equipment summary will appear here
                   </h4>
                   <p class="text-sm text-gray-500 mt-1 mb-4 max-w-xs">
                     When you specify your equipment needs during your program(s), you will find a
@@ -535,7 +535,7 @@
                     class="text-sm text-xkorin-blue font-semibold border border-xkorin-blue rounded-lg px-4 py-1.5 hover:bg-blue-50 transition-colors"
                     (click)="onDefineNeedsClick()"
                   >
-                    Define Needs
+                    Define needs
                   </button>
                 </div>
               </ng-template>

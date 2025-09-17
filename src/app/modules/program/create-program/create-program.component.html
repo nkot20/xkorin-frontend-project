@@ -121,7 +121,7 @@
         <form [formGroup]="step1Form">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-1">
             <mat-form-field class="md:col-span-2" appearance="outline">
-              <mat-label>Program Name</mat-label>
+              <mat-label>Program name</mat-label>
               <input matInput formControlName="name" />
               <mat-error *ngIf="step1Form.get('name')?.hasError('required')"
                 >Program name is required.</mat-error
@@ -136,7 +136,7 @@
             </mat-form-field>
 
             <mat-form-field appearance="outline">
-              <mat-label>Program Acronym</mat-label>
+              <mat-label>Program acronym</mat-label>
               <input matInput type="text" formControlName="acronym" />
             </mat-form-field>
 
@@ -206,7 +206,7 @@
             </mat-form-field>
 
             <mat-form-field class="md:col-span-2" appearance="outline">
-              <mat-label>General Objective</mat-label>
+              <mat-label>General objective</mat-label>
               <textarea matInput formControlName="generalObjective" rows="3"></textarea>
               <mat-error *ngIf="step1Form.get('generalObjective')?.hasError('minlength')"
                 >General objective must be at least 20 characters.</mat-error
@@ -214,7 +214,7 @@
             </mat-form-field>
 
             <mat-form-field class="md:col-span-2" appearance="outline">
-              <mat-label>Specific Objectives</mat-label>
+              <mat-label>Specific objectives</mat-label>
               <input
                 matInput
                 formControlName="specificObjectives"
@@ -226,7 +226,7 @@
             </mat-form-field>
 
             <mat-form-field appearance="outline">
-              <mat-label>Participant Count</mat-label>
+              <mat-label>Participant count</mat-label>
               <input
                 matInput
                 type="number"
@@ -239,7 +239,7 @@
             <!-- amount and currency -->
             <div class="grid grid-cols-3 gap-2">
               <mat-form-field appearance="outline" class="col-span-2">
-                <mat-label>Amount Allocated</mat-label>
+                <mat-label>Amount allocated</mat-label>
                 <input
                   matInput
                   type="text"
@@ -290,7 +290,7 @@
             </div>
 
             <mat-form-field appearance="outline">
-              <mat-label>Execution Location</mat-label>
+              <mat-label>Execution location</mat-label>
               <input matInput formControlName="executionLocation" />
               <mat-icon matSuffix class="text-blue-500">location_on</mat-icon>
             </mat-form-field>
@@ -310,7 +310,7 @@
               (click)="openStakeholderDialog()"
             >
               <mat-icon class="mr-2">add</mat-icon>
-              Add Stakeholder
+              Add stakeholder
             </button>
           </div>
 
@@ -332,7 +332,7 @@
                   <!-- form contain -->
                   <div [formGroupName]="i" class="grid grid-cols-1 md:grid-cols-2 gap-2 mt-4">
                     <mat-form-field appearance="outline" class="md:col-span-2">
-                      <mat-label>Full Name</mat-label>
+                      <mat-label>Full name</mat-label>
                       <input matInput formControlName="name" />
                       <mat-error *ngIf="stakeholder.get('name')?.hasError('required')"
                         >Name is required</mat-error
@@ -349,7 +349,7 @@
                       >
                     </mat-form-field>
                     <mat-form-field appearance="outline">
-                      <mat-label>Phone Number</mat-label>
+                      <mat-label>Phone number</mat-label>
                       <input matInput formControlName="phone" />
                     </mat-form-field>
                     <mat-form-field appearance="outline" class="md:col-span-2">
@@ -532,7 +532,7 @@
                   "
                   >person</mat-icon
                 >
-                <span class="ml-3 font-medium text-gray-800">Natural Person</span>
+                <span class="ml-3 font-medium text-gray-800">Natural person</span>
               </div>
               <p class="text-sm text-gray-500 mt-1">
                 For individual applicants like students, entrepreneurs, etc.
@@ -553,7 +553,7 @@
                   [class.text-xkorin-blue]="step3Form.get('applicantType').value === 'legalEntity'"
                   >business</mat-icon
                 >
-                <span class="ml-3 font-medium text-gray-800">Legal Entity</span>
+                <span class="ml-3 font-medium text-gray-800">Legal entity</span>
               </div>
               <p class="text-sm text-gray-500 mt-1">
                 For organizations like companies, associations, startups, etc.
@@ -824,7 +824,7 @@
             >
               <mat-icon class="text-gray-500 mr-2">checklist</mat-icon>
               <h3 class="text-base font-semibold text-gray-800 flex-1">
-                Required Information for Project
+                Required information for project
               </h3>
               <mat-icon
                 class="transition-transform duration-200"
@@ -1088,7 +1088,7 @@
         <div class="mt-6">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-4xl items-end">
             <mat-form-field appearance="outline" class="w-full h-[56px] flex items-center m-0">
-              <mat-label>Program Start Date</mat-label>
+              <mat-label>Program start date</mat-label>
               <input
                 matInput
                 [matDatepicker]="picker"
@@ -1100,7 +1100,7 @@
               <mat-error>Please select a start date for the program.</mat-error>
             </mat-form-field>
             <div class="w-full">
-              <label class="block text-sm text-blue-600 mb-2">Program End Date (Calculated)</label>
+              <label class="block text-sm text-blue-600 mb-2">Program end date (Calculated)</label>
               <div
                 class="h-[56px] flex items-center px-4 rounded-md border border-blue-200 bg-blue-50 text-blue-900 font-medium"
               >
