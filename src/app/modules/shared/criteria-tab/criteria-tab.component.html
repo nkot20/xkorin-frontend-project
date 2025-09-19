@@ -1,125 +1,136 @@
-<div class="w-full" *ngIf="data">
-    <!-- Eligibility Criteria -->
-    <div class="mb-8 w-full">
-        <div class="mb-6">
-            <h2 class="text-lg font-semibold text-xkorin-blue mb-2 flex items-center gap-2">
-                <mat-icon>verified</mat-icon>
-                Eligibility Criteria
-            </h2>
-            <p class="text-gray-600 text-sm">
-                Find here all the conditions to be met to be eligible for this program
-                before submitting your application.
-            </p>
-        </div>
-
-        <div class="space-y-4">
-            <div
-                *ngFor="let criteria of data.eligibilityCriteria"
-                class="bg-white border border-gray-200 rounded-lg p-4"
-            >
-                <div class="flex items-start gap-3">
-                    <!-- Check icon for application details view -->
-                    <mat-icon
-                        *ngIf="criteria.checked !== undefined"
-                        [ngClass]="{
-                            'text-green-500': criteria.checked,
-                            'text-gray-400': !criteria.checked
-                        }"
-                        class="text-base shrink-0"
-                    >
-                        {{ criteria.checked ? 'check_circle' : 'radio_button_unchecked' }}
-                    </mat-icon>
-                    <!-- Check icon for program details view -->
-                    <mat-icon
-                        *ngIf="criteria.checked === undefined"
-                        class="text-xkorin-blue text-lg"
-                    >
-                        check_circle
-                    </mat-icon>
-                    
-                    <div class="flex-1">
-                        <h3 class="font-medium text-gray-900 mb-2">
-                            {{ criteria.name }}
-                        </h3>
-                        
-                        <!-- Display description for application details -->
-                        <p 
-                            *ngIf="criteria.description && criteria.checked !== undefined" 
-                            class="text-sm text-gray-700"
-                        >
-                            {{ criteria.name }}: {{ criteria.description }}
-                        </p>
-                        
-                        <!-- List only IN_LIST values -->
-                        <div
-                            *ngIf="criteria.standardFieldId?.type === 'SELECT'"
-                            class="mt-3 flex flex-wrap gap-2"
-                        >
-                            <ng-container *ngFor="let rule of criteria.validationRules">
-                                <ng-container *ngIf="rule.type === 'IN_LIST'">
-                                    <h2 class="text-sm text-gray-700">
-                                        Value sought:
-                                        <span
-                                            *ngFor="let value of rule.values"
-                                            class="px-3 py-1 bg-green-50 text-green-800 rounded-md text-sm mr-2"
-                                        >
-                                            {{ value }}
-                                        </span>
-                                    </h2>
-                                </ng-container>
-                            </ng-container>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        
-        <!-- No eligibility criteria message -->
-        <div
-            *ngIf="!data.eligibilityCriteria || data.eligibilityCriteria.length === 0"
-            class="text-gray-600"
-        >
-            No eligibility criteria available
-        </div>
+<div class="w-full">
+  <!-- Eligibility Criteria -->
+  <div class="mb-8 w-full">
+    <div class="mb-6">
+      <h2 class="text-lg font-semibold text-xkorin-blue mb-2 flex items-center gap-2">
+        <mat-icon>verified</mat-icon>
+        Eligibility Criteria
+      </h2>
+      <p class="text-gray-600 text-sm">
+        Find here all the conditions to be met to be eligible for this program before submitting
+        your application.
+      </p>
     </div>
 
-    <!-- Evaluation Criteria -->
-    <div class="mb-8 w-full">
-        <div class="mb-6">
-            <h2 class="text-lg font-semibold text-xkorin-blue mb-2 flex items-center gap-2">
-                <mat-icon>stars</mat-icon>
-                Evaluation Criteria
-            </h2>
-            <p class="text-gray-600 text-sm">
-                Discover the criteria on which your project will be evaluated during the
-                selection stage of the beneficiary identification phase.
-            </p>
-        </div>
+    <!-- Show criteria if data is available -->
+    <div
+      class="space-y-4"
+      *ngIf="data && data.eligibilityCriteria && data.eligibilityCriteria.length > 0"
+    >
+      <div
+        *ngFor="let criteria of data.eligibilityCriteria"
+        class="bg-white border border-gray-200 rounded-lg p-4"
+      >
+        <div class="flex items-start gap-3">
+          <!-- Check icon for application details view -->
+          <mat-icon
+            *ngIf="criteria.checked !== undefined"
+            [ngClass]="{
+              'text-green-500': criteria.checked,
+              'text-gray-400': !criteria.checked
+            }"
+            class="text-base shrink-0"
+          >
+            {{ criteria.checked ? 'check_circle' : 'radio_button_unchecked' }}
+          </mat-icon>
+          <!-- Check icon for program details view -->
+          <mat-icon *ngIf="criteria.checked === undefined" class="text-xkorin-blue text-lg">
+            check_circle
+          </mat-icon>
 
-        <div class="space-y-3">
-            <div
-                *ngFor="let criteria of data.assessmentCriteria"
-                class="bg-white border border-gray-200 rounded-lg p-4"
+          <div class="flex-1">
+            <h3 class="font-medium text-gray-900 mb-2">
+              {{ criteria.name }}
+            </h3>
+
+            <!-- Display description for application details -->
+            <p
+              *ngIf="criteria.description && criteria.checked !== undefined"
+              class="text-sm text-gray-700"
             >
-                <div class="flex items-start gap-3">
-                    <mat-icon class="text-xkorin-blue text-lg">
-                        check_circle
-                    </mat-icon>
-                    <div class="flex-1">
-                        <p class="text-sm text-gray-700">
-                            {{ criteria.description }}
-                        </p>
-                    </div>
-                </div>
+              {{ criteria.name }}: {{ criteria.description }}
+            </p>
+
+            <!-- List only IN_LIST values -->
+            <div
+              *ngIf="criteria.standardFieldId?.type === 'SELECT'"
+              class="mt-3 flex flex-wrap gap-2"
+            >
+              <ng-container *ngFor="let rule of criteria.validationRules">
+                <ng-container *ngIf="rule.type === 'IN_LIST'">
+                  <h2 class="text-sm text-gray-700">
+                    Value sought:
+                    <span
+                      *ngFor="let value of rule.values"
+                      class="px-3 py-1 bg-green-50 text-green-800 rounded-md text-sm mr-2"
+                    >
+                      {{ value }}
+                    </span>
+                  </h2>
+                </ng-container>
+              </ng-container>
             </div>
+          </div>
         </div>
-        
-        <!-- No evaluation criteria message -->
-        <div
-            *ngIf="!data.assessmentCriteria || data.assessmentCriteria.length === 0"
-            class="text-gray-600"
-        >
-            No evaluation criteria available
-        </div>
+      </div>
     </div>
+
+    <!-- No eligibility criteria message -->
+    <div
+      *ngIf="!data || !data.eligibilityCriteria || data.eligibilityCriteria.length === 0"
+      class="bg-gray-50 border border-gray-200 rounded-lg p-6 text-center"
+    >
+      <mat-icon class="text-gray-400 text-4xl mb-2">info</mat-icon>
+      <p class="text-gray-600 font-medium">No eligibility criteria available</p>
+      <p class="text-gray-500 text-sm mt-1">
+        The eligibility criteria for this program are not yet defined.
+      </p>
+    </div>
+  </div>
+
+  <!-- Evaluation Criteria -->
+  <div class="mb-8 w-full">
+    <div class="mb-6">
+      <h2 class="text-lg font-semibold text-xkorin-blue mb-2 flex items-center gap-2">
+        <mat-icon>stars</mat-icon>
+        Evaluation Criteria
+      </h2>
+      <p class="text-gray-600 text-sm">
+        Discover the criteria on which your project will be evaluated during the selection stage of
+        the beneficiary identification phase.
+      </p>
+    </div>
+
+    <!-- Show criteria if data is available -->
+    <div
+      class="space-y-3"
+      *ngIf="data && data.assessmentCriteria && data.assessmentCriteria.length > 0"
+    >
+      <div
+        *ngFor="let criteria of data.assessmentCriteria"
+        class="bg-white border border-gray-200 rounded-lg p-4"
+      >
+        <div class="flex items-start gap-3">
+          <mat-icon class="text-xkorin-blue text-lg"> check_circle </mat-icon>
+          <div class="flex-1">
+            <p class="text-sm text-gray-700">
+              {{ criteria.description }}
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- No evaluation criteria message -->
+    <div
+      *ngIf="!data || !data.assessmentCriteria || data.assessmentCriteria.length === 0"
+      class="bg-gray-50 border border-gray-200 rounded-lg p-6 text-center"
+    >
+      <mat-icon class="text-gray-400 text-4xl mb-2">info</mat-icon>
+      <p class="text-gray-600 font-medium">No evaluation criteria available</p>
+      <p class="text-gray-500 text-sm mt-1">
+        The evaluation criteria for this program are not yet defined.
+      </p>
+    </div>
+  </div>
 </div>

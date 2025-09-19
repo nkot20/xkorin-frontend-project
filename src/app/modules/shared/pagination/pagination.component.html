@@ -1,0 +1,72 @@
+<div class="pagination-container" *ngIf="data && data.totalPages > 0">
+  <!-- Pagination Info -->
+  <div class="pagination-info" *ngIf="showInfo">
+    <span class="text-lg text-gray-700">
+      Page {{ data.currentPage }} of {{ data.totalPages }}
+    </span>
+    <span class="text-sm text-gray-500 ml-2" *ngIf="data.totalItems > 0">
+      ({{ startItem }}-{{ endItem }} of {{ data.totalItems }} items)
+    </span>
+  </div>
+
+  <!-- Pagination Controls -->
+  <div class="pagination-controls">
+    <!-- Previous Button -->
+    <button
+      (click)="onPreviousClick()"
+      [disabled]="!canGoPrevious"
+      class="pagination-button pagination-button--nav"
+      [class.pagination-button--disabled]="!canGoPrevious"
+      matTooltip="Previous page"
+    >
+      <mat-icon class="text-sm">chevron_left</mat-icon>
+    </button>
+
+    <!-- Page Numbers -->
+    <div class="pagination-pages">
+      <ng-container *ngFor="let page of pageNumbers; trackBy: trackByPage">
+        <button
+          (click)="onPageClick(page)"
+          [class.pagination-button--active]="page === data.currentPage"
+          [class.pagination-button--inactive]="page !== data.currentPage"
+          class="pagination-button pagination-button--page"
+          [attr.aria-label]="'Go to page ' + page"
+          [attr.aria-current]="page === data.currentPage ? 'page' : null"
+        >
+          {{ page }}
+        </button>
+      </ng-container>
+    </div>
+
+    <!-- Next Button -->
+    <button
+      (click)="onNextClick()"
+      [disabled]="!canGoNext"
+      class="pagination-button pagination-button--nav"
+      [class.pagination-button--disabled]="!canGoNext"
+      matTooltip="Next page"
+    >
+      <mat-icon class="text-sm">chevron_right</mat-icon>
+    </button>
+  </div>
+
+  <!-- Items per page selector (optional) -->
+  <div class="pagination-items-per-page" *ngIf="data.itemsPerPage">
+    <label class="pagination-label">Items per page:</label>
+    <select
+      [value]="data.itemsPerPage"
+      (change)="onItemsPerPageChange(+$event.target.value)"
+      class="pagination-select"
+    >
+      <option value="6">6</option>
+      <option value="10">10</option>
+      <option value="20">20</option>
+      <option value="50">50</option>
+    </select>
+  </div>
+</div>
+
+<!-- Empty state -->
+<div class="pagination-empty" *ngIf="data && data.totalPages === 0">
+  <p class="text-gray-500 text-sm">No items to display</p>
+</div>

@@ -8,14 +8,8 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { Route, Router, RouterModule } from '@angular/router';
 import { Observable } from 'rxjs';
-import {
-    Program,
-    ProgramSmeService,
-} from 'app/core/program-sme/program-sme.service';
-import {
-    ProgramState,
-    ProgramDetails,
-} from 'app/core/program-sme/program-sme.types';
+import { Program, ProgramSmeService } from 'app/core/program-sme/program-sme.service';
+import { ProgramState, ProgramDetails } from 'app/core/program-sme/program-sme.types';
 import { ApplicationListComponent } from '../application-list/application-list.component';
 import { TabService } from 'app/core/tab/tab.service';
 import { MatDialog } from '@angular/material/dialog';
@@ -26,354 +20,418 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { PageErrorComponent } from 'app/modules/shared/page-error/page-error.component';
+import {
+  ProgramCardComponent,
+  ProgramCardData,
+  ProgramCardActions,
+} from 'app/modules/shared/program-card/program-card.component';
+import {
+  PaginationComponent,
+  PaginationData,
+  PaginationEvent,
+} from 'app/modules/shared/pagination';
 
 @Component({
-    selector: 'app-program-list',
-    standalone: true,
-    imports: [
-        CommonModule,
-        FormsModule,
-        MatCardModule,
-        MatButtonModule,
-        MatIconModule,
-        MatFormFieldModule,
-        MatSelectModule,
-        RouterModule,
-        ApplicationListComponent,
-        MatSnackBarModule,
-        MatProgressSpinnerModule,
-        PageErrorComponent,
-    ],
-    templateUrl: './program-list.component.html',
-    styles: [],
+  selector: 'app-program-list',
+  standalone: true,
+  imports: [
+    CommonModule,
+    FormsModule,
+    MatCardModule,
+    MatButtonModule,
+    MatIconModule,
+    MatFormFieldModule,
+    MatSelectModule,
+    RouterModule,
+    ApplicationListComponent,
+    MatSnackBarModule,
+    MatProgressSpinnerModule,
+    PageErrorComponent,
+    ProgramCardComponent,
+    PaginationComponent,
+  ],
+  templateUrl: './program-list.component.html',
+  styles: [],
 })
 export class ProgramListComponent implements OnInit {
-    // Existing properties
-    activeTab: string = 'open-programs';
-    searchQuery: string = '';
-    selectedSector: string = 'All Activity Sector';
-    programState$: Observable<ProgramState>;
+  // Existing properties
+  activeTab: string = 'open-programs';
+  searchQuery: string = '';
+  selectedSector: string = 'All Activity Sector';
+  programState$: Observable<ProgramState>;
 
-    // New properties for filtering and pagination
-    filteredPrograms: Program[] = [];
-    paginatedPrograms: Program[] = [];
-    allPrograms: Program[] = [];
+  // New properties for filtering and pagination
+  filteredPrograms: Program[] = [];
+  paginatedPrograms: Program[] = [];
+  allPrograms: Program[] = [];
 
-    // Pagination properties
-    currentPage: number = 1;
-    itemsPerPage: number = 6;
-    totalPages: number = 0;
+  // Pagination properties
+  currentPage: number = 1;
+  itemsPerPage: number = 6;
+  totalPages: number = 0;
 
-    // Filter tracking
-    applyFilter: boolean = false;
+  // Pagination component data
+  paginationData: PaginationData = {
+    currentPage: 1,
+    totalPages: 0,
+    totalItems: 0,
+    itemsPerPage: 6,
+    showInfo: true,
+    maxVisiblePages: 5,
+  };
 
-    // Date filter properties
-    selectedDateFilter: string = 'all';
-    dateFilterOptions = [
-        { value: 'all', label: 'All dates' },
-        { value: 'today', label: 'Today' },
-        { value: 'week', label: 'This week' },
-        { value: 'month', label: 'This month' },
-        { value: 'year', label: 'This year' },
-    ];
+  // Filter tracking
+  applyFilter: boolean = false;
 
-    // Store the last loaded program details for modal use
-    private lastProgramDetails: ProgramDetails | null = null;
+  // Date filter properties
+  selectedDateFilter: string = 'all';
+  dateFilterOptions = [
+    { value: 'all', label: 'All dates' },
+    { value: 'today', label: 'Today' },
+    { value: 'week', label: 'This week' },
+    { value: 'month', label: 'This month' },
+    { value: 'year', label: 'This year' },
+  ];
 
-    // Error message for the main program list (displayed in template)
-    public listErrorMessage: string | null = null;
+  // Store the last loaded program details for modal use
+  private lastProgramDetails: ProgramDetails | null = null;
 
-    // Indicates if the list is currently reloading (for spinner display)
-    public isReloading: boolean = false;
+  // Error message for the main program list (displayed in template)
+  public listErrorMessage: string | null = null;
 
-    constructor(
-        private programService: ProgramSmeService,
-        private router: Router,
-        public tabService: TabService,
-        private dialog: MatDialog, // Inject MatDialog for modal dialogs
-        private errorHandlingService: ErrorHandlingService, // Centralized error handling
-        private snackBar: MatSnackBar // Snackbar for secondary errors
-    ) {
-        this.programState$ = this.programService.programState$;
-        // Subscribe to program details to keep the latest for modal
-        this.programState$.subscribe((state) => {
-            if (state.programs) {
-                this.allPrograms = [...state.programs];
-                this.applyFilters();
-                // Stop spinner when programs are loaded
-                this.isReloading = false;
-            }
-            if (state.programDetails) {
-                this.lastProgramDetails = state.programDetails;
-            }
-            // Centralized error handling for the main list
-            if (state.error) {
-                const processed = this.errorHandlingService.processError(
-                    state.error
-                );
-                this.listErrorMessage = processed.message;
-                // Stop spinner on error
-                this.isReloading = false;
-            } else {
-                this.listErrorMessage = null;
-            }
-        });
-        // Subscribe to tab changes
-        this.tabService.activeTab$.subscribe((tab) => {
-            this.activeTab = tab;
-        });
-    }
+  // Indicates if the list is currently reloading (for spinner display)
+  public isReloading: boolean = false;
 
-    ngOnInit(): void {
-        // Fetch opened programs
-        this.programService.getOpenPrograms();
-    }
+  // Program card configuration for SME
+  programCardActions: ProgramCardActions = {
+    showViewDetails: true,
+    showEdit: false,
+    showDelete: false,
+    showApply: true,
+  };
 
-    // Search functionality
-    onSearchChange(): void {
-        this.currentPage = 1;
+  constructor(
+    private programService: ProgramSmeService,
+    private router: Router,
+    public tabService: TabService,
+    private dialog: MatDialog, // Inject MatDialog for modal dialogs
+    private errorHandlingService: ErrorHandlingService, // Centralized error handling
+    private snackBar: MatSnackBar // Snackbar for secondary errors
+  ) {
+    this.programState$ = this.programService.programState$;
+    // Subscribe to program details to keep the latest for modal
+    this.programState$.subscribe((state) => {
+      if (state.programs) {
+        this.allPrograms = [...state.programs];
         this.applyFilters();
+        // Stop spinner when programs are loaded
+        this.isReloading = false;
+      }
+      if (state.programDetails) {
+        this.lastProgramDetails = state.programDetails;
+      }
+      // Centralized error handling for the main list
+      if (state.error) {
+        const processed = this.errorHandlingService.processError(state.error);
+        this.listErrorMessage = processed.message;
+        // Stop spinner on error
+        this.isReloading = false;
+      } else {
+        this.listErrorMessage = null;
+      }
+    });
+    // Subscribe to tab changes
+    this.tabService.activeTab$.subscribe((tab) => {
+      this.activeTab = tab;
+    });
+  }
+
+  ngOnInit(): void {
+    // Fetch opened programs
+    this.programService.getOpenPrograms();
+  }
+
+  // Search functionality
+  onSearchChange(): void {
+    this.currentPage = 1;
+    this.applyFilters();
+  }
+
+  // Sector filter functionality
+  onSectorFilterChange(): void {
+    this.currentPage = 1;
+    this.applyFilters();
+  }
+
+  // Date filter functionality
+  onDateFilterChange(): void {
+    this.currentPage = 1;
+    this.applyFilters();
+  }
+
+  // Filter programs by date range
+  private filterByDate(programs: Program[], dateFilter: string): Program[] {
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+    return programs.filter((program) => {
+      const programDate = new Date(program.endDate);
+      switch (dateFilter) {
+        case 'today':
+          const programToday = new Date(
+            programDate.getFullYear(),
+            programDate.getMonth(),
+            programDate.getDate()
+          );
+          return programToday.getTime() === today.getTime();
+        case 'week':
+          const weekStart = new Date(today);
+          weekStart.setDate(today.getDate() - today.getDay());
+          return programDate >= weekStart && programDate <= now;
+        case 'month':
+          const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+          return programDate >= monthStart && programDate <= now;
+        case 'year':
+          const yearStart = new Date(now.getFullYear(), 0, 1);
+          return programDate >= yearStart && programDate <= now;
+        default:
+          return true;
+      }
+    });
+  }
+
+  // Apply all filters
+  applyFilters(): void {
+    let filtered = [...this.allPrograms];
+
+    // Check if any filter is active
+    this.applyFilter =
+      this.searchQuery.trim() !== '' ||
+      this.selectedSector !== 'All Activity Sector' ||
+      this.selectedDateFilter !== 'all';
+
+    // Apply search filter
+    if (this.searchQuery.trim()) {
+      const searchTerm = this.searchQuery.toLowerCase().trim();
+      filtered = filtered.filter(
+        (program) =>
+          program.name.toLowerCase().includes(searchTerm) ||
+          program.description.toLowerCase().includes(searchTerm) ||
+          program.acronym.toLowerCase().includes(searchTerm)
+      );
     }
 
-    // Sector filter functionality
-    onSectorFilterChange(): void {
-        this.currentPage = 1;
-        this.applyFilters();
+    // Apply sector filter
+    if (this.selectedSector !== 'All Activity Sector') {
+      filtered = filtered.filter((program) => program.activitySector === this.selectedSector);
     }
 
-    // Date filter functionality
-    onDateFilterChange(): void {
-        this.currentPage = 1;
-        this.applyFilters();
+    // Apply date filter
+    if (this.selectedDateFilter !== 'all') {
+      filtered = this.filterByDate(filtered, this.selectedDateFilter);
     }
 
-    // Filter programs by date range
-    private filterByDate(programs: Program[], dateFilter: string): Program[] {
-        const now = new Date();
-        const today = new Date(
-            now.getFullYear(),
-            now.getMonth(),
-            now.getDate()
-        );
+    this.filteredPrograms = filtered;
+    this.updatePagination();
+  }
 
-        return programs.filter((program) => {
-            const programDate = new Date(program.endDate);
-            switch (dateFilter) {
-                case 'today':
-                    const programToday = new Date(
-                        programDate.getFullYear(),
-                        programDate.getMonth(),
-                        programDate.getDate()
-                    );
-                    return programToday.getTime() === today.getTime();
-                case 'week':
-                    const weekStart = new Date(today);
-                    weekStart.setDate(today.getDate() - today.getDay());
-                    return programDate >= weekStart && programDate <= now;
-                case 'month':
-                    const monthStart = new Date(
-                        now.getFullYear(),
-                        now.getMonth(),
-                        1
-                    );
-                    return programDate >= monthStart && programDate <= now;
-                case 'year':
-                    const yearStart = new Date(now.getFullYear(), 0, 1);
-                    return programDate >= yearStart && programDate <= now;
-                default:
-                    return true;
-            }
-        });
+  // Clear all filters
+  clearFilters(): void {
+    this.searchQuery = '';
+    this.selectedSector = 'All Activity Sector';
+    this.selectedDateFilter = 'all';
+    this.currentPage = 1;
+    this.applyFilters();
+  }
+
+  // Get active filters count
+  getActiveFiltersCount(): number {
+    let count = 0;
+    if (this.searchQuery.trim()) count++;
+    if (this.selectedSector !== 'All Activity Sector') count++;
+    if (this.selectedDateFilter !== 'all') count++;
+    return count;
+  }
+
+  // Pagination methods
+  updatePagination(): void {
+    this.totalPages = Math.ceil(this.filteredPrograms.length / this.itemsPerPage);
+
+    if (this.currentPage > this.totalPages && this.totalPages > 0) {
+      this.currentPage = this.totalPages;
     }
 
-    // Apply all filters
-    applyFilters(): void {
-        let filtered = [...this.allPrograms];
+    this.updatePaginatedPrograms();
+  }
 
-        // Check if any filter is active
-        this.applyFilter =
-            this.searchQuery.trim() !== '' ||
-            this.selectedSector !== 'All Activity Sector' ||
-            this.selectedDateFilter !== 'all';
+  updatePaginatedPrograms(): void {
+    // Update pagination data
+    this.paginationData.currentPage = this.currentPage;
+    this.paginationData.totalPages = this.totalPages;
+    this.paginationData.totalItems = this.filteredPrograms.length;
+    this.paginationData.itemsPerPage = this.itemsPerPage;
 
-        // Apply search filter
-        if (this.searchQuery.trim()) {
-            const searchTerm = this.searchQuery.toLowerCase().trim();
-            filtered = filtered.filter(
-                (program) =>
-                    program.name.toLowerCase().includes(searchTerm) ||
-                    program.description.toLowerCase().includes(searchTerm) ||
-                    program.acronym.toLowerCase().includes(searchTerm)
-            );
+    // Update paginated programs
+    const startIndex = (this.currentPage - 1) * this.itemsPerPage;
+    const endIndex = startIndex + this.itemsPerPage;
+    this.paginatedPrograms = this.filteredPrograms.slice(startIndex, endIndex);
+  }
+
+  // Pagination navigation
+  previousPage(): void {
+    if (this.currentPage > 1) {
+      this.currentPage--;
+      this.updatePaginatedPrograms();
+    }
+  }
+
+  nextPage(): void {
+    if (this.currentPage < this.totalPages) {
+      this.currentPage++;
+      this.updatePaginatedPrograms();
+    }
+  }
+
+  // Pagination event handlers
+  onPageChange(event: PaginationEvent): void {
+    this.currentPage = event.page;
+    this.paginationData.currentPage = event.page;
+    this.updatePaginatedPrograms();
+  }
+
+  onItemsPerPageChange(event: PaginationEvent): void {
+    this.itemsPerPage = event.itemsPerPage!;
+    this.currentPage = 1; // Reset to first page
+    this.paginationData.itemsPerPage = event.itemsPerPage!;
+    this.paginationData.currentPage = 1;
+    this.updatePaginatedPrograms();
+  }
+
+  // Legacy method (kept for backward compatibility if needed)
+  goToPage(page: number): void {
+    this.onPageChange({ page });
+  }
+
+  getPageNumbers(): number[] {
+    const pages: number[] = [];
+    const maxPagesToShow = 5;
+
+    if (this.totalPages <= maxPagesToShow) {
+      for (let i = 1; i <= this.totalPages; i++) {
+        pages.push(i);
+      }
+    } else {
+      const half = Math.floor(maxPagesToShow / 2);
+      let start = Math.max(1, this.currentPage - half);
+      let end = Math.min(this.totalPages, start + maxPagesToShow - 1);
+
+      if (end - start < maxPagesToShow - 1) {
+        start = Math.max(1, end - maxPagesToShow + 1);
+      }
+
+      for (let i = start; i <= end; i++) {
+        pages.push(i);
+      }
+    }
+
+    return pages;
+  }
+
+  // Existing methods
+  goToProgramDetail(programId: string): void {
+    this.router.navigate(['program/detail', programId]);
+  }
+
+  /**
+   * Shows a snackbar with the given error message (for secondary errors)
+   */
+  private showErrorSnackBar(message: string): void {
+    this.snackBar.open(message, 'Close', {
+      duration: 6000,
+      panelClass: ['error-snackbar'],
+    });
+  }
+
+  /**
+   * Opens the application form modal for the selected program.
+   * If the details for this program are already loaded, they are passed to the modal.
+   * After closing, refreshes the list if a successful application was made.
+   */
+  openApplicationModal(program: Program): void {
+    try {
+      let programDetailsToPass: ProgramDetails | null = null;
+      if (this.lastProgramDetails && this.lastProgramDetails.program._id === program._id) {
+        programDetailsToPass = this.lastProgramDetails;
+      }
+      const dialogRef = this.dialog.open(ApplicationFormComponent, {
+        width: '800px',
+        maxHeight: '90vh',
+        data: {
+          program: program,
+          programDetails: programDetailsToPass,
+        },
+      });
+      dialogRef.afterClosed().subscribe((result) => {
+        if (result === 'success') {
+          this.programService.getOpenPrograms();
         }
-
-        // Apply sector filter
-        if (this.selectedSector !== 'All Activity Sector') {
-            filtered = filtered.filter(
-                (program) => program.activitySector === this.selectedSector
-            );
-        }
-
-        // Apply date filter
-        if (this.selectedDateFilter !== 'all') {
-            filtered = this.filterByDate(filtered, this.selectedDateFilter);
-        }
-
-        this.filteredPrograms = filtered;
-        this.updatePagination();
+      });
+    } catch (error) {
+      // Use the centralized error handler and show via snackbar
+      const processed = this.errorHandlingService.processError(error);
+      this.showErrorSnackBar(processed.message);
     }
+  }
 
-    // Clear all filters
-    clearFilters(): void {
-        this.searchQuery = '';
-        this.selectedSector = 'All Activity Sector';
-        this.selectedDateFilter = 'all';
-        this.currentPage = 1;
-        this.applyFilters();
+  formatDate(dateString: string): string {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('fr-FR', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    });
+  }
+
+  /**
+   * Reloads the program list (used by the Try Again button on error)
+   * Shows a spinner while loading
+   */
+  reloadPrograms(): void {
+    this.isReloading = true;
+    this.programService.getOpenPrograms();
+  }
+
+  // Program card event handlers for SME
+  onProgramViewDetails(programId: string): void {
+    // The program card emits _id, but we need to check if we should use id or _id
+    console.log('View details for program ID:', programId);
+    if (!programId) {
+      console.error('Program ID is undefined!');
+      return;
     }
+    this.goToProgramDetail(programId);
+  }
 
-    // Get active filters count
-    getActiveFiltersCount(): number {
-        let count = 0;
-        if (this.searchQuery.trim()) count++;
-        if (this.selectedSector !== 'All Activity Sector') count++;
-        if (this.selectedDateFilter !== 'all') count++;
-        return count;
+  onProgramEdit(programId: string): void {
+    // Not applicable for SME users
+    console.log('Edit not available for SME users');
+  }
+
+  onProgramDelete(programId: string): void {
+    // Not applicable for SME users
+    console.log('Delete not available for SME users');
+  }
+
+  onProgramApply(programId: string): void {
+    // Find the program and open application modal
+    const program = this.allPrograms.find((p) => p._id === programId);
+    if (program) {
+      this.openApplicationModal(program);
     }
+  }
 
-    // Pagination methods
-    updatePagination(): void {
-        this.totalPages = Math.ceil(
-            this.filteredPrograms.length / this.itemsPerPage
-        );
-
-        if (this.currentPage > this.totalPages && this.totalPages > 0) {
-            this.currentPage = this.totalPages;
-        }
-
-        this.updatePaginatedPrograms();
-    }
-
-    updatePaginatedPrograms(): void {
-        const startIndex = (this.currentPage - 1) * this.itemsPerPage;
-        const endIndex = startIndex + this.itemsPerPage;
-        this.paginatedPrograms = this.filteredPrograms.slice(
-            startIndex,
-            endIndex
-        );
-    }
-
-    // Pagination navigation
-    previousPage(): void {
-        if (this.currentPage > 1) {
-            this.currentPage--;
-            this.updatePaginatedPrograms();
-        }
-    }
-
-    nextPage(): void {
-        if (this.currentPage < this.totalPages) {
-            this.currentPage++;
-            this.updatePaginatedPrograms();
-        }
-    }
-
-    goToPage(page: number): void {
-        if (page >= 1 && page <= this.totalPages) {
-            this.currentPage = page;
-            this.updatePaginatedPrograms();
-        }
-    }
-
-    getPageNumbers(): number[] {
-        const pages: number[] = [];
-        const maxPagesToShow = 5;
-
-        if (this.totalPages <= maxPagesToShow) {
-            for (let i = 1; i <= this.totalPages; i++) {
-                pages.push(i);
-            }
-        } else {
-            const half = Math.floor(maxPagesToShow / 2);
-            let start = Math.max(1, this.currentPage - half);
-            let end = Math.min(this.totalPages, start + maxPagesToShow - 1);
-
-            if (end - start < maxPagesToShow - 1) {
-                start = Math.max(1, end - maxPagesToShow + 1);
-            }
-
-            for (let i = start; i <= end; i++) {
-                pages.push(i);
-            }
-        }
-
-        return pages;
-    }
-
-    // Existing methods
-    goToProgramDetail(programId: string): void {
-        this.router.navigate(['program/detail', programId]);
-    }
-
-    /**
-     * Shows a snackbar with the given error message (for secondary errors)
-     */
-    private showErrorSnackBar(message: string): void {
-        this.snackBar.open(message, 'Close', {
-            duration: 6000,
-            panelClass: ['error-snackbar'],
-        });
-    }
-
-    /**
-     * Opens the application form modal for the selected program.
-     * If the details for this program are already loaded, they are passed to the modal.
-     * After closing, refreshes the list if a successful application was made.
-     */
-    openApplicationModal(program: Program): void {
-        try {
-            let programDetailsToPass: ProgramDetails | null = null;
-            if (
-                this.lastProgramDetails &&
-                this.lastProgramDetails.program._id === program._id
-            ) {
-                programDetailsToPass = this.lastProgramDetails;
-            }
-            const dialogRef = this.dialog.open(ApplicationFormComponent, {
-                width: '800px',
-                maxHeight: '90vh',
-                data: {
-                    program: program,
-                    programDetails: programDetailsToPass,
-                },
-            });
-            dialogRef.afterClosed().subscribe((result) => {
-                if (result === 'success') {
-                    this.programService.getOpenPrograms();
-                }
-            });
-        } catch (error) {
-            // Use the centralized error handler and show via snackbar
-            const processed = this.errorHandlingService.processError(error);
-            this.showErrorSnackBar(processed.message);
-        }
-    }
-
-    formatDate(dateString: string): string {
-        const date = new Date(dateString);
-        return date.toLocaleDateString('fr-FR', {
-            year: 'numeric',
-            month: 'long',
-            day: 'numeric',
-        });
-    }
-
-    /**
-     * Reloads the program list (used by the Try Again button on error)
-     * Shows a spinner while loading
-     */
-    reloadPrograms(): void {
-        this.isReloading = true;
-        this.programService.getOpenPrograms();
-    }
+  onProgramCustomAction(event: { action: string; programId: string }): void {
+    // Handle custom actions if needed
+    console.log('Custom action:', event.action, 'for program:', event.programId);
+  }
 }
