@@ -304,7 +304,8 @@ export const appRoutes: Route[] = [
         children: [
           {
             path: 'institution',
-            loadChildren: () => import('app/modules/admin/dashboards/analytics/analytics.routes'),
+            loadChildren: () =>
+              import('app/modules/dashboards/group1-dashboard/group1-dashboard.routes'),
           },
         ],
       },

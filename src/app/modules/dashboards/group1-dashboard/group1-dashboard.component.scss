@@ -1,0 +1,19 @@
+// Group 1 Dashboard specific styles
+// Most styles are handled by Tailwind CSS classes in the template
+// This file is for any component-specific overrides or custom styles
+
+.chart-container {
+  // Custom chart styling if needed
+}
+
+// Ensure proper responsive behavior for the stat cards grid
+@media (max-width: 768px) {
+  .stat-cards-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+// Custom tooltip styling if needed
+.mat-tooltip {
+  font-size: 12px;
+}
