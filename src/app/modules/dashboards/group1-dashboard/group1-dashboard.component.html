@@ -1,0 +1,1233 @@
+<div class="w-full px-3 sm:px-4 md:px-6 lg:px-6 xl:px-6">
+  <div class="flex flex-col gap-3 sm:gap-4 md:gap-6">
+    <!-- Welcome message section -->
+    <div>
+      <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">Hello {{ user?.name }} !</h1>
+      <p class="text-gray-600">
+        Xkorin helps you to structure your project, strengthen your credibility, and access the
+        funding, support, or opportunities that match your needs more easily.
+      </p>
+    </div>
+
+    <!-- Profile completeness card -->
+    <div class="bg-white rounded-lg shadow-sm border p-4">
+      <div class="flex justify-between items-center mb-3">
+        <div class="flex items-center">
+          <div class="w-6 h-6 bg-red-100 rounded-full flex items-center justify-center mr-2">
+            <mat-icon class="text-xl text-orange-500">check_circle</mat-icon>
+          </div>
+          <span class="font-medium text-gray-900">Profile completeness</span>
+          <span class="ml-4 text-orange-500 font-bold">35 %</span>
+        </div>
+        <button
+          class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md text-sm font-medium"
+        >
+          Complete
+        </button>
+      </div>
+      <div class="w-full bg-gray-200 rounded-full h-2">
+        <div class="bg-red-500 h-2 rounded-full" style="width: 35%"></div>
+      </div>
+    </div>
+
+    <!-- Dashboard data state handling -->
+    <ng-container *ngIf="state$ | async as state">
+      <!-- Error state with retry action -->
+      <app-page-error
+        *ngIf="state.error && !state.isLoading"
+        [message]="state.error"
+        (retry)="retryLoad()"
+      ></app-page-error>
+
+      <!-- Impact global et performance du programme section -->
+      <div *ngIf="!state.error" class="mb-6">
+        <!-- <div class="flex items-center mb-4">
+          <mat-icon class="text-xkorin-green mr-2">verified</mat-icon>
+          <h2 class="text-base sm:text-lg font-bold text-gray-900">
+            Impact global et performance du programme
+          </h2>
+        </div> -->
+
+        <!-- Stats grid (four cards in a row) -->
+        <div
+          class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 w-full mb-4 sm:mb-6"
+        >
+          <!-- Stats skeletons while loading -->
+          <ng-container *ngIf="state.isLoading; else statsContent">
+            <div
+              class="bg-white rounded-lg shadow-sm border p-3 sm:p-4 animate-pulse w-full h-full"
+              *ngFor="let i of [0, 1, 2, 3]"
+            >
+              <div class="h-5 w-full bg-gray-200 rounded mb-3"></div>
+              <div class="h-7 w-full bg-gray-200 rounded"></div>
+              <div class="h-3 w-full bg-gray-100 rounded mt-3"></div>
+            </div>
+          </ng-container>
+          <ng-template #statsContent>
+            <ng-container
+              *ngIf="state.overview && hasOverviewData(state.overview); else noOverviewData"
+            >
+              <!-- Total programs stat card -->
+              <app-stat-card
+                icon="folder_open"
+                iconColor="text-xkorin-blue"
+                bgColor="bg-blue-100"
+                title="Total programs"
+                subtitle="Created projects"
+                [value]="state.overview?.programmesKnow | number : '2.0'"
+                [matTooltip]="'Number of active programs managed by your institution'"
+                matTooltipPosition="above"
+              >
+                <p class="text-sm text-gray-900">
+                  <span class="font-bold text-xkorin-green">+12.5%</span>
+                </p>
+              </app-stat-card>
+
+              <!-- Program completion score stat card -->
+              <app-stat-card
+                icon="trending_up"
+                iconColor="text-xkorin-green"
+                bgColor="bg-green-100"
+                title="Program completion score"
+                subtitle="Achievement rate"
+                [value]="state.overview?.programCompletionScore + '%'"
+                [matTooltip]="
+                  'Percentage of programs that have been successfully completed according to predefined criteria'
+                "
+                matTooltipPosition="above"
+              >
+                <div class="text-sm text-gray-500">Based on your progression</div>
+              </app-stat-card>
+
+              <!-- Participants all programs stat card -->
+              <app-stat-card
+                icon="assignment_turned_in"
+                iconColor="text-xkorin-blue"
+                bgColor="bg-blue-100"
+                title="Participants all programs"
+                subtitle="People enrolled"
+                [value]="state.overview?.participantsAllPrograms | number : '2.0'"
+                [matTooltip]="'Total number of participants enrolled across all your programs'"
+                matTooltipPosition="above"
+              >
+                <div class="text-sm text-gray-500">Resource seekers enrolled</div>
+              </app-stat-card>
+
+              <!-- Confirmed impact indicators stat card -->
+              <app-stat-card
+                icon="person"
+                iconColor="text-gray-400"
+                bgColor="bg-gray-100"
+                title="Impact indicators"
+                subtitle="Results measurement"
+                [value]="null"
+                [matTooltip]="
+                  'This feature is currently under development and will be available soon'
+                "
+                matTooltipPosition="above"
+              >
+                <div class="text-sm text-center text-gray-600 px-2">
+                  <strong>Coming Soon:</strong> Track your program's actual impact vs projected
+                  outcomes.
+                </div>
+              </app-stat-card>
+            </ng-container>
+
+            <!-- No Overview Data State -->
+            <ng-template #noOverviewData>
+              <div
+                *ngIf="!state.isLoading"
+                class="col-span-full flex flex-col items-center justify-center py-12 bg-gray-50 rounded-lg"
+              >
+                <mat-icon class="text-6xl text-gray-300 mb-4">assessment</mat-icon>
+                <h3 class="text-lg font-medium text-gray-900 mb-2">No Overview Data Available</h3>
+                <p class="text-sm text-gray-500 text-center max-w-md">
+                  We couldn't load your program overview data. Please try refreshing the page or
+                  contact support if the issue persists.
+                </p>
+              </div>
+            </ng-template>
+          </ng-template>
+        </div>
+
+        <!-- Charts section: Leave no one behind (left) + Gender & Index (right) -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 mb-4 sm:mb-6">
+          <!-- left Column: Gender + Index Stacked -->
+          <div class="space-y-4">
+            <!-- Gender distribution chart -->
+            <div class="bg-white rounded-lg shadow-sm border px-4 sm:px-6 py-1 pt-4 sm:pt-6">
+              <div class="mb-2">
+                <!-- Title skeleton while loading -->
+                <div *ngIf="state.isLoading" class="mb-1">
+                  <div class="h-6 w-20 bg-gray-200 rounded animate-pulse mb-2"></div>
+                  <div class="h-4 w-64 bg-gray-200 rounded animate-pulse"></div>
+                </div>
+
+                <!-- Title when loaded -->
+                <div *ngIf="!state.isLoading">
+                  <h3
+                    class="text-lg font-bold text-gray-900 mb-1"
+                    [matTooltip]="'Breakdown of participants by gender across all programs'"
+                    matTooltipPosition="above"
+                  >
+                    Gender
+                  </h3>
+                  <p class="text-sm text-gray-500">
+                    Distribution of participants across all programs
+                  </p>
+                </div>
+              </div>
+
+              <!-- Skeleton while loading -->
+              <div *ngIf="state.isLoading" class="animate-pulse">
+                <div class="flex items-center justify-center gap-8">
+                  <!-- Donut Chart Skeleton -->
+                  <div class="relative">
+                    <div class="w-40 h-40 bg-gray-200 rounded-full"></div>
+                    <!-- Center circle -->
+                    <div class="absolute inset-0 flex items-center justify-center">
+                      <div class="w-20 h-20 bg-white rounded-full flex items-center justify-center">
+                        <div class="w-8 h-8 bg-gray-200 rounded"></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Legend Skeleton -->
+                  <div class="flex flex-col space-y-3">
+                    <div
+                      *ngFor="let i of [1, 2, 3]"
+                      class="flex items-center justify-between min-w-[120px]"
+                    >
+                      <div class="flex items-center">
+                        <div class="w-3 h-3 bg-gray-200 rounded-sm mr-3"></div>
+                        <div class="h-4 w-12 bg-gray-200 rounded"></div>
+                      </div>
+                      <div class="h-4 w-16 bg-gray-100 rounded ml-4"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <ng-container
+                *ngIf="
+                  !state.isLoading &&
+                    state.genderDistribution &&
+                    hasGenderData(state.genderDistribution);
+                  else noGenderData
+                "
+              >
+                <div class="flex items-center justify-center gap-8">
+                  <!-- Donut Chart -->
+                  <div class="relative">
+                    <svg
+                      width="160"
+                      height="160"
+                      viewBox="0 0 160 160"
+                      class="transform -rotate-90"
+                    >
+                      <!-- Background circle -->
+                      <circle
+                        cx="80"
+                        cy="80"
+                        r="60"
+                        fill="none"
+                        stroke="#f3f4f6"
+                        stroke-width="16"
+                      ></circle>
+
+                      <!-- Data segments -->
+                      <g
+                        *ngFor="
+                          let segment of getGenderChartSegments(
+                            state.genderDistribution.distribution
+                          )
+                        "
+                      >
+                        <path
+                          *ngIf="segment.percentage > 0"
+                          [attr.d]="
+                            createArcPath(80, 80, 60, 44, segment.startAngle, segment.endAngle)
+                          "
+                          [attr.fill]="segment.color"
+                          [matTooltip]="
+                            segment.label + ': ' + segment.count + ' (' + segment.percentage + '%)'
+                          "
+                          matTooltipPosition="above"
+                          class="hover:opacity-80 transition-opacity cursor-pointer"
+                        ></path>
+                      </g>
+                    </svg>
+
+                    <!-- Center text -->
+                    <div class="absolute inset-0 flex flex-col items-center justify-center">
+                      <div class="text-xl font-bold text-gray-900">
+                        {{ state.genderDistribution.total }}
+                      </div>
+                      <div class="text-xs text-gray-500 mt-1">Total</div>
+                    </div>
+                  </div>
+
+                  <!-- Legend -->
+                  <div class="flex flex-col space-y-3">
+                    <div
+                      *ngFor="let item of state.genderDistribution.distribution"
+                      class="flex items-center justify-between min-w-[120px]"
+                      [class.opacity-50]="item.percentage === 0"
+                      [matTooltip]="
+                        item.label + ': ' + item.count + ' participants (' + item.percentage + '%)'
+                      "
+                      matTooltipPosition="right"
+                    >
+                      <div class="flex items-center">
+                        <div
+                          class="w-3 h-3 rounded-sm mr-3"
+                          [style.background-color]="item.color"
+                        ></div>
+                        <span class="text-sm text-gray-700">{{ item.label }}</span>
+                      </div>
+                      <div class="text-xs sm:text-sm font-medium text-gray-900 ml-4">
+                        {{ item.count }} ({{ item.percentage }}%)
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </ng-container>
+            </div>
+
+            <!-- Inclusive Confidence Index Card -->
+            <div class="bg-white rounded-lg shadow-sm border p-4 sm:p-6">
+              <div class="flex items-center justify-between">
+                <!-- Left side: Content -->
+                <div class="flex-1 pr-8">
+                  <div class="mb-4">
+                    <!-- Title skeleton while loading -->
+                    <div *ngIf="state.isLoading" class="mb-1">
+                      <div class="h-6 w-64 bg-gray-200 rounded animate-pulse"></div>
+                    </div>
+                  </div>
+
+                  <!-- Skeleton while loading -->
+                  <div *ngIf="state.isLoading" class="animate-pulse mb-2">
+                    <div class="mb-4">
+                      <div class="h-12 w-40 bg-gray-200 rounded mb-3"></div>
+                      <div class="h-4 w-56 bg-gray-100 rounded mb-1"></div>
+                      <div class="h-4 w-48 bg-gray-100 rounded"></div>
+                    </div>
+                  </div>
+
+                  <ng-container
+                    *ngIf="
+                      !state.isLoading && state.averageIndex && hasIndexData(state.averageIndex);
+                      else noIndexData
+                    "
+                  >
+                    <!-- Title when loaded -->
+                    <div class="mb-4">
+                      <h3
+                        class="text-lg font-bold text-gray-900 mb-4"
+                        [matTooltip]="
+                          'Overall confidence rating based on participant feedback and program performance'
+                        "
+                        matTooltipPosition="above"
+                      >
+                        Inclusive Confidence Index
+                      </h3>
+                    </div>
+                    <!-- Index Value Display -->
+                    <div class="mb-4">
+                      <div
+                        class="text-4xl font-bold text-green-500 mb-4 leading-tight"
+                        [matTooltip]="
+                          'Current score: ' +
+                          (state.averageIndex.averageIndex | number : '1.0-0') +
+                          ' out of 6080 maximum'
+                        "
+                        matTooltipPosition="above"
+                      >
+                        {{ state.averageIndex.averageIndex | number : '1.0-0' }}
+                        <span class="text-gray-400">/6080</span>
+                      </div>
+                      <p class="text-sm text-gray-500 leading-relaxed max-w-sm">
+                        Average trust rating from all participants reflecting inclusivity and
+                        credibility
+                      </p>
+                    </div>
+                  </ng-container>
+                </div>
+
+                <!-- Right side: Circular Chart -->
+                <div class="flex-shrink-0">
+                  <!-- Skeleton while loading -->
+                  <div *ngIf="state.isLoading" class="animate-pulse">
+                    <div class="h-24 w-24 bg-gray-200 rounded-full"></div>
+                  </div>
+
+                  <ng-container
+                    *ngIf="
+                      !state.isLoading && state.averageIndex && hasIndexData(state.averageIndex);
+                      else noIndexData
+                    "
+                  >
+                    <div
+                      class="relative"
+                      [matTooltip]="
+                        'Index Progress: ' +
+                        (state.averageIndex.averageIndex | number : '1.0-0') +
+                        ' / 6080 (' +
+                        (getIndexPercentage() | number : '1.0-0') +
+                        '%)'
+                      "
+                      matTooltipPosition="above"
+                    >
+                      <!-- Background Circle -->
+                      <svg
+                        width="120"
+                        height="120"
+                        viewBox="0 0 100 100"
+                        class="transform -rotate-90"
+                      >
+                        <circle
+                          cx="50"
+                          cy="50"
+                          r="40"
+                          fill="none"
+                          stroke="#e5e7eb"
+                          stroke-width="8"
+                        ></circle>
+
+                        <!-- Progress Circle with real percentage -->
+                        <circle
+                          cx="50"
+                          cy="50"
+                          r="40"
+                          fill="none"
+                          [attr.stroke]="getCategoryColor(state.averageIndex.category)"
+                          stroke-width="8"
+                          stroke-linecap="round"
+                          stroke-dasharray="251.2"
+                          [attr.stroke-dashoffset]="getIndexStrokeDashoffset()"
+                          class="transition-all duration-1000"
+                        ></circle>
+                      </svg>
+
+                      <!-- Center Content -->
+                      <div class="absolute inset-0 flex items-center justify-center">
+                        <div class="text-xl font-bold text-gray-900">
+                          {{ state.averageIndex.category }}
+                        </div>
+                      </div>
+                    </div>
+                  </ng-container>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- Leave no one behind chart (right Column) -->
+          <div class="bg-white rounded-lg shadow-sm border p-4 sm:p-6">
+            <div class="mb-10">
+              <!-- Title skeleton while loading -->
+              <div *ngIf="state.isLoading" class="mb-1">
+                <div class="h-6 w-48 bg-gray-200 rounded animate-pulse mb-2"></div>
+                <div class="h-4 w-72 bg-gray-200 rounded animate-pulse"></div>
+              </div>
+            </div>
+
+            <!-- Skeleton while loading -->
+            <div *ngIf="state.isLoading" class="h-64 animate-pulse w-full">
+              <div class="h-full w-full bg-gray-100 rounded"></div>
+            </div>
+
+            <ng-container *ngIf="!state.isLoading && state.leaveNoOneBehind">
+              <!-- Title when loaded -->
+              <div class="mb-10">
+                <h3
+                  class="text-lg font-bold text-gray-900 mb-1"
+                  [matTooltip]="'Distribution of participants across different program phases'"
+                  matTooltipPosition="above"
+                >
+                  Leave no one behind
+                </h3>
+                <p class="text-sm text-gray-500">
+                  Showing the distribution of all Xkorin on-access phases
+                </p>
+              </div>
+
+              <div
+                *ngIf="!hasChartData(state.leaveNoOneBehind.chartData)"
+                class="flex flex-col justify-center items-center h-48 w-full"
+              >
+                <mat-icon class="text-6xl text-gray-300 mb-2">bar_chart</mat-icon>
+                <h4 class="text-md font-bold text-gray-800">No Data Available</h4>
+                <p class="text-sm text-gray-500 max-w-xs text-center mt-2">
+                  Chart will display when participants are enrolled in your programs.
+                </p>
+              </div>
+
+              <div *ngIf="hasChartData(state.leaveNoOneBehind.chartData)" class="relative">
+                <!-- Y-axis label (vertical) -->
+                <div
+                  class="absolute -left-8 top-1/2 transform -translate-y-1/2 -rotate-90 text-xs font-medium text-gray-700"
+                >
+                  PARTICIPANTS
+                </div>
+
+                <!-- Main chart grid -->
+                <div class="ml-12">
+                  <!-- Y-axis ticks and grid lines -->
+                  <div class="relative h-64 border-l-2 border-gray-300">
+                    <!-- Horizontal grid lines and Y labels -->
+                    <div
+                      *ngFor="
+                        let tick of getYAxisTicksDescending(
+                          getMaxChartValue(state.leaveNoOneBehind.chartData)
+                        );
+                        let i = index
+                      "
+                      class="absolute left-0 w-full border-b border-gray-200"
+                      [style.bottom.%]="
+                        (tick / getYAxisMax(getMaxChartValue(state.leaveNoOneBehind.chartData))) *
+                        100
+                      "
+                    >
+                      <!-- Y-axis tick label -->
+                      <span class="absolute -left-8 -translate-y-1/2 text-xs text-gray-500">
+                        {{ formatNumber(tick) }}
+                      </span>
+                    </div>
+
+                    <!-- Bars container -->
+                    <div class="absolute bottom-0 left-0 w-full h-full flex items-end">
+                      <div
+                        *ngFor="let phase of state.leaveNoOneBehind.chartData; let i = index"
+                        class="flex-1 h-full flex justify-center items-end px-1"
+                      >
+                        <!-- Single bar for total participants -->
+                        <div
+                          class="relative h-full flex items-end"
+                          [matTooltip]="phase.phase + ': ' + phase.total + ' total participants'"
+                          matTooltipPosition="above"
+                        >
+                          <div
+                            class="w-16 rounded-t-sm"
+                            [style.background-color]="phase.color"
+                            [style.height.%]="
+                              phase.total > 0
+                                ? (phase.total /
+                                    getYAxisMax(
+                                      getMaxChartValue(state.leaveNoOneBehind.chartData)
+                                    )) *
+                                  100
+                                : 0
+                            "
+                            [style.min-height.px]="phase.total > 0 ? 4 : 0"
+                          ></div>
+                          <!-- Value label -->
+                          <span
+                            *ngIf="phase.total > 0"
+                            class="absolute left-1/2 -translate-x-1/2 text-xs font-medium text-gray-700"
+                            [style.bottom.%]="
+                              (phase.total /
+                                getYAxisMax(getMaxChartValue(state.leaveNoOneBehind.chartData))) *
+                                100 +
+                              2
+                            "
+                          >
+                            {{ formatNumber(phase.total) }}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- X-axis -->
+                  <div class="border-t-2 border-gray-300 mt-0">
+                    <!-- X-axis labels -->
+                    <div class="flex overflow-hidden">
+                      <div
+                        *ngFor="let phase of state.leaveNoOneBehind.chartData; let i = index"
+                        class="flex-1 text-center py-2 px-1"
+                        [matTooltip]="phase.phase"
+                      >
+                        <div
+                          class="text-[10px] font-medium text-gray-700 leading-tight whitespace-normal break-words hyphens-auto max-h-8 overflow-hidden"
+                          [title]="phase.phase"
+                        >
+                          Phase {{ i + 1 }}
+                        </div>
+                      </div>
+                    </div>
+                    <!-- X-axis title -->
+                    <div class="text-center">
+                      <span class="text-xs font-medium text-gray-700">PHASE</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </ng-container>
+          </div>
+
+          <!-- No Gender Data State -->
+          <ng-template #noGenderData>
+            <div
+              *ngIf="!state.isLoading"
+              class="flex flex-col justify-center items-center h-48 w-full"
+            >
+              <mat-icon class="text-6xl text-gray-300 mb-2">pie_chart</mat-icon>
+              <h4 class="text-md font-bold text-gray-800">No Gender Data Available</h4>
+              <p class="text-sm text-gray-500 max-w-xs text-center mt-2">
+                Gender distribution will display when participant data is available.
+              </p>
+            </div>
+          </ng-template>
+
+          <!-- No Index Data State -->
+          <ng-template #noIndexData>
+            <div
+              *ngIf="!state.isLoading"
+              class="flex flex-col justify-center items-center h-48 w-full"
+            >
+              <mat-icon class="text-6xl text-gray-300 mb-2">trending_up</mat-icon>
+              <h4 class="text-md font-bold text-gray-800">No Index Data Available</h4>
+              <p class="text-sm text-gray-500 max-w-xs text-center mt-2">
+                Confidence index will display when data is available.
+              </p>
+            </div>
+          </ng-template>
+        </div>
+
+        <!-- Recent Programs Section -->
+        <div *ngIf="!state.error" class="bg-white rounded-lg shadow-sm border p-4 sm:p-6 mb-4">
+          <div class="mb-4">
+            <!-- Title skeleton while loading -->
+            <div *ngIf="state.isLoading" class="mb-4">
+              <div class="h-6 w-64 bg-gray-200 rounded animate-pulse"></div>
+            </div>
+          </div>
+
+          <!-- Skeleton while loading -->
+          <div *ngIf="state.isLoading" class="animate-pulse overflow-x-auto">
+            <table class="w-full">
+              <!-- Header skeleton -->
+              <thead>
+                <tr class="bg-gray-100">
+                  <th class="px-4 py-3"><div class="h-4 bg-gray-200 rounded w-20"></div></th>
+                  <th class="px-4 py-3"><div class="h-4 bg-gray-200 rounded w-24"></div></th>
+                  <th class="px-4 py-3"><div class="h-4 bg-gray-200 rounded w-20"></div></th>
+                  <th class="px-4 py-3"><div class="h-4 bg-gray-200 rounded w-16"></div></th>
+                  <th class="px-4 py-3"><div class="h-4 bg-gray-200 rounded w-16"></div></th>
+                  <th class="px-4 py-3"><div class="h-4 bg-gray-200 rounded w-16"></div></th>
+                </tr>
+              </thead>
+              <!-- Rows skeleton -->
+              <tbody>
+                <tr *ngFor="let i of [1, 2, 3, 4, 5]" class="border-b border-gray-200">
+                  <td class="px-2 sm:px-4 py-2 sm:py-4">
+                    <div class="h-4 bg-gray-100 rounded w-32"></div>
+                  </td>
+                  <td class="px-2 sm:px-4 py-2 sm:py-4">
+                    <!-- Mobile skeleton: two lines -->
+                    <div class="lg:hidden">
+                      <div class="h-3 bg-gray-100 rounded w-20 mb-1"></div>
+                      <div class="h-3 bg-gray-100 rounded w-20"></div>
+                    </div>
+                    <!-- Desktop skeleton: single line -->
+                    <div class="hidden lg:block">
+                      <div class="h-4 bg-gray-100 rounded w-32"></div>
+                    </div>
+                  </td>
+                  <td class="px-2 sm:px-4 py-2 sm:py-4">
+                    <div class="h-4 bg-gray-100 rounded w-12"></div>
+                  </td>
+                  <td class="px-2 sm:px-4 py-2 sm:py-4">
+                    <div class="h-4 bg-gray-100 rounded w-16"></div>
+                  </td>
+                  <td class="px-2 sm:px-4 py-2 sm:py-4">
+                    <div class="h-4 bg-gray-100 rounded w-24"></div>
+                  </td>
+                  <td class="px-2 sm:px-4 py-2 sm:py-4">
+                    <div class="h-6 bg-gray-100 rounded-full w-16"></div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <ng-container *ngIf="!state.isLoading && state.recentPrograms; else noRecentProgramsData">
+            <!-- Title when loaded -->
+            <div class="mb-4">
+              <h3
+                class="text-lg font-bold text-gray-900 mb-4"
+                [matTooltip]="'Overview of your most recent programs with key information'"
+                matTooltipPosition="above"
+              >
+                List of recent programs
+              </h3>
+            </div>
+
+            <div
+              *ngIf="state.recentPrograms.length === 0"
+              class="flex flex-col justify-center items-center py-12"
+            >
+              <mat-icon class="text-6xl text-gray-300 mb-2">list_alt</mat-icon>
+              <h4 class="text-md font-bold text-gray-800">No Programs Yet</h4>
+              <p class="text-sm text-gray-500 max-w-xs text-center mt-2">
+                Your recent programs will appear here once you create them.
+              </p>
+            </div>
+
+            <div *ngIf="state.recentPrograms.length > 0" class="overflow-x-auto">
+              <!-- Table -->
+              <table class="w-full">
+                <!-- Table Header -->
+                <thead>
+                  <tr class="bg-xkorin-blue rounded-lg">
+                    <th
+                      class="text-left px-2 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm font-medium text-white"
+                      [matTooltip]="'Name of the program'"
+                      matTooltipPosition="above"
+                    >
+                      Name program
+                    </th>
+                    <th
+                      class="text-left px-2 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm font-medium text-white"
+                      [matTooltip]="'Program start and end dates'"
+                      matTooltipPosition="above"
+                    >
+                      StartDate-Enddate
+                    </th>
+                    <th
+                      class="text-left px-2 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm font-medium text-white"
+                      [matTooltip]="'Number of participants enrolled'"
+                      matTooltipPosition="above"
+                    >
+                      Participants
+                    </th>
+                    <th
+                      class="text-left px-2 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm font-medium text-white"
+                      [matTooltip]="'Program budget allocation'"
+                      matTooltipPosition="above"
+                    >
+                      Budget
+                    </th>
+                    <th
+                      class="text-left px-2 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm font-medium text-white"
+                      [matTooltip]="'Current program phase'"
+                      matTooltipPosition="above"
+                    >
+                      Phase
+                    </th>
+                    <th
+                      class="text-left px-2 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm font-medium text-white"
+                      [matTooltip]="'Current program status'"
+                      matTooltipPosition="above"
+                    >
+                      Status
+                    </th>
+                  </tr>
+                </thead>
+
+                <!-- Table Body -->
+                <tbody>
+                  <tr
+                    *ngFor="let program of state.recentPrograms; let i = index"
+                    [class.bg-gray-50]="i % 2 === 1"
+                    class="border-b border-gray-200 hover:bg-blue-50 transition-colors"
+                  >
+                    <!-- Name program -->
+                    <td class="px-2 sm:px-4 py-2 sm:py-4">
+                      <div
+                        class="font-medium text-gray-900 truncate max-w-48"
+                        [title]="program.name"
+                      >
+                        {{ program.name }}
+                      </div>
+                    </td>
+
+                    <!-- StartDate-Enddate -->
+                    <td class="px-2 sm:px-4 py-2 sm:py-4">
+                      <div class="text-xs sm:text-sm text-gray-600">
+                        <!-- Mobile: dates on separate lines -->
+                        <div class="lg:hidden">
+                          <div>{{ formatDate(program.dates?.startDate) }}</div>
+                          <div>{{ formatDate(program.dates?.endDate) }}</div>
+                        </div>
+                        <!-- Desktop: dates on single line with separator -->
+                        <div class="hidden lg:block">
+                          {{ formatDate(program.dates?.startDate) }} -
+                          {{ formatDate(program.dates?.endDate) }}
+                        </div>
+                      </div>
+                    </td>
+
+                    <!-- Participants -->
+                    <td class="px-2 sm:px-4 py-2 sm:py-4">
+                      <div class="text-xs sm:text-sm font-medium text-gray-900">
+                        {{ program.participants?.total || 0 }}/{{
+                          program.participants?.invited || 0
+                        }}
+                      </div>
+                    </td>
+
+                    <!-- Budget -->
+                    <td class="px-2 sm:px-4 py-2 sm:py-4">
+                      <div class="text-xs sm:text-sm font-medium text-gray-900">
+                        {{ formatCurrency(program.budget?.total || 0) }}
+                      </div>
+                    </td>
+
+                    <!-- Phase -->
+                    <td class="px-2 sm:px-4 py-2 sm:py-4">
+                      <span
+                        class="px-2 py-1 bg-green-100 text-green-800 text-xs font-medium rounded"
+                      >
+                        {{ program.currentPhase?.name || 'Identification of beneficiaries' }}
+                      </span>
+                    </td>
+
+                    <!-- Status -->
+                    <td class="px-2 sm:px-4 py-2 sm:py-4">
+                      <span
+                        class="px-3 py-1 rounded-full text-xs font-medium uppercase text-white"
+                        [style.background-color]="program.status?.colorCode"
+                      >
+                        {{ program.status?.value || 'OPEN' }}
+                      </span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <!-- See All button centered below table -->
+              <div class="flex justify-center mt-6">
+                <button
+                  class="px-6 py-2 text-sm text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                  (click)="navigateToProgramsList()"
+                >
+                  See All
+                </button>
+              </div>
+            </div>
+          </ng-container>
+
+          <!-- No Recent Programs Data State -->
+          <ng-template #noRecentProgramsData>
+            <div *ngIf="!state.isLoading" class="flex flex-col justify-center items-center py-12">
+              <mat-icon class="text-6xl text-gray-300 mb-4">list_alt</mat-icon>
+              <h3 class="text-lg font-medium text-gray-900 mb-2">No Recent Programs Data</h3>
+              <p class="text-sm text-gray-500 text-center max-w-md">
+                We couldn't load your recent programs data. Please try refreshing the page or
+                contact support if the issue persists.
+              </p>
+            </div>
+          </ng-template>
+        </div>
+
+        <!-- Operational Efficiency Section Skeleton -->
+        <div *ngIf="state.isLoading" class="mt-4 sm:mt-8">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+            <!-- Financial Needs Skeleton -->
+            <div class="bg-white rounded-lg border p-4 sm:p-6">
+              <div class="mb-6">
+                <div class="h-6 w-40 bg-gray-200 rounded animate-pulse mb-2"></div>
+                <div class="h-4 w-72 bg-gray-200 rounded animate-pulse"></div>
+              </div>
+              <div class="space-y-4">
+                <div class="flex items-center justify-between">
+                  <div class="h-4 w-16 bg-gray-200 rounded animate-pulse"></div>
+                  <div class="h-4 w-20 bg-gray-200 rounded animate-pulse"></div>
+                </div>
+                <div class="h-8 bg-gray-200 rounded animate-pulse"></div>
+                <div class="flex items-center justify-between">
+                  <div class="h-4 w-32 bg-gray-200 rounded animate-pulse"></div>
+                  <div class="h-4 w-20 bg-gray-200 rounded animate-pulse"></div>
+                </div>
+                <div class="h-8 bg-gray-200 rounded animate-pulse"></div>
+              </div>
+            </div>
+            <!-- Material Needs Skeleton -->
+            <div class="bg-white rounded-lg border p-4 sm:p-6">
+              <div class="mb-6">
+                <div class="h-6 w-36 bg-gray-200 rounded animate-pulse mb-2"></div>
+                <div class="h-4 w-80 bg-gray-200 rounded animate-pulse"></div>
+              </div>
+              <div class="space-y-4">
+                <div class="flex items-center justify-between">
+                  <div class="h-4 w-16 bg-gray-200 rounded animate-pulse"></div>
+                  <div class="h-4 w-20 bg-gray-200 rounded animate-pulse"></div>
+                </div>
+                <div class="h-8 bg-gray-200 rounded animate-pulse"></div>
+                <div class="flex items-center justify-between">
+                  <div class="h-4 w-32 bg-gray-200 rounded animate-pulse"></div>
+                  <div class="h-4 w-20 bg-gray-200 rounded animate-pulse"></div>
+                </div>
+                <div class="h-8 bg-gray-200 rounded animate-pulse"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Operational Efficiency Section -->
+        <div
+          *ngIf="
+            !state.error &&
+              state.resourcesNeeds &&
+              !state.isLoading &&
+              hasResourcesData(state.resourcesNeeds);
+            else noResourcesData
+          "
+          class=""
+        >
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+            <!-- Financial Needs Chart -->
+            <div class="bg-white rounded-lg border p-4 sm:p-6">
+              <div class="mb-6">
+                <!-- Title skeleton while loading -->
+                <div *ngIf="state.isLoading" class="mb-1">
+                  <div class="h-6 w-32 bg-gray-200 rounded animate-pulse mb-2"></div>
+                  <div class="h-4 w-80 bg-gray-200 rounded animate-pulse"></div>
+                </div>
+
+                <h3
+                  *ngIf="!state.isLoading"
+                  class="text-lg font-bold text-gray-900 mb-1"
+                  [matTooltip]="'Financial resource requests: approved vs rejected funding'"
+                  matTooltipPosition="above"
+                >
+                  Financial Needs
+                </h3>
+                <p *ngIf="!state.isLoading" class="text-sm text-gray-500">
+                  Comparison between the total financial funding requested and the validated amount
+                </p>
+              </div>
+
+              <!-- Stacked Bar Chart -->
+              <div class="space-y-4">
+                <!-- Me Bar -->
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-medium text-gray-700">Me</span>
+                  <span class="text-sm font-semibold text-gray-900">{{
+                    getFinancialMeValue()
+                  }}</span>
+                </div>
+                <div
+                  class="relative h-8 bg-gray-200 rounded"
+                  [matTooltip]="
+                    'Your institution: ' +
+                    getFinancialMeValue() +
+                    ' total (Approved: ' +
+                    (getMeData()?.financialApproved || 0) +
+                    ', Rejected: ' +
+                    (getMeData()?.financialRejected || 0) +
+                    ')'
+                  "
+                  matTooltipPosition="above"
+                >
+                  <!-- Approved requests (green) -->
+                  <div
+                    class="absolute left-0 top-0 h-full bg-xkorin-green rounded-l"
+                    [style.width.%]="getFinancialMeApprovedPercentage()"
+                  ></div>
+                  <!-- Rejected requests (red) -->
+                  <div
+                    class="absolute h-full bg-red-500 rounded-r"
+                    [style.left.%]="getFinancialMeApprovedPercentage()"
+                    [style.width.%]="getFinancialMeRejectedPercentage()"
+                  ></div>
+                </div>
+
+                <!-- All Xkorin Programs Bar -->
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-medium text-gray-700">all xkorin programs</span>
+                  <span class="text-sm font-semibold text-gray-900">{{
+                    getFinancialXkorinValue()
+                  }}</span>
+                </div>
+                <div
+                  class="relative h-8 bg-gray-200 rounded"
+                  [matTooltip]="
+                    'All Xkorin programs: ' +
+                    getFinancialXkorinValue() +
+                    ' total (Approved: ' +
+                    (getXkorinData()?.financialApproved || 0) +
+                    ', Rejected: ' +
+                    (getXkorinData()?.financialRejected || 0) +
+                    ')'
+                  "
+                  matTooltipPosition="above"
+                >
+                  <!-- Approved requests (green) -->
+                  <div
+                    class="absolute left-0 top-0 h-full bg-xkorin-green rounded-l"
+                    [style.width.%]="getFinancialXkorinApprovedPercentage()"
+                  ></div>
+                  <!-- Rejected requests (red) -->
+                  <div
+                    class="absolute h-full bg-red-500 rounded-r"
+                    [style.left.%]="getFinancialXkorinApprovedPercentage()"
+                    [style.width.%]="getFinancialXkorinRejectedPercentage()"
+                  ></div>
+                </div>
+              </div>
+
+              <!-- Legend -->
+              <div class="mt-4 flex items-center justify-center space-x-6">
+                <div class="flex items-center">
+                  <div class="w-3 h-3 bg-xkorin-green rounded mr-2"></div>
+                  <span class="text-xs text-gray-600">request approved</span>
+                </div>
+                <div class="flex items-center">
+                  <div class="w-3 h-3 bg-red-500 rounded mr-2"></div>
+                  <span class="text-xs text-gray-600">request rejected</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Material Needs Chart -->
+            <div class="bg-white rounded-lg border p-4 sm:p-6">
+              <div class="mb-6">
+                <!-- Title skeleton while loading -->
+                <div *ngIf="state.isLoading" class="mb-1">
+                  <div class="h-6 w-32 bg-gray-200 rounded animate-pulse mb-2"></div>
+                  <div class="h-4 w-80 bg-gray-200 rounded animate-pulse"></div>
+                </div>
+
+                <h3
+                  *ngIf="!state.isLoading"
+                  class="text-lg font-bold text-gray-900 mb-1"
+                  [matTooltip]="'Material resource requests: approved vs rejected resources'"
+                  matTooltipPosition="above"
+                >
+                  Material Needs
+                </h3>
+                <p *ngIf="!state.isLoading" class="text-sm text-gray-500">
+                  Comparison between the total material resources requested and the validated amount
+                </p>
+              </div>
+
+              <!-- Stacked Bar Chart -->
+              <div class="space-y-4">
+                <!-- Me Bar -->
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-medium text-gray-700">Me</span>
+                  <span class="text-sm font-semibold text-gray-900">{{
+                    getMaterialMeValue()
+                  }}</span>
+                </div>
+                <div
+                  class="relative h-8 bg-gray-200 rounded"
+                  [matTooltip]="
+                    'Your institution: ' +
+                    getMaterialMeValue() +
+                    ' total (Approved: ' +
+                    (getMeData()?.materialApproved || 0) +
+                    ', Rejected: ' +
+                    (getMeData()?.materialRejected || 0) +
+                    ')'
+                  "
+                  matTooltipPosition="above"
+                >
+                  <!-- Approved requests (green) -->
+                  <div
+                    class="absolute left-0 top-0 h-full bg-xkorin-green rounded-l"
+                    [style.width.%]="getMaterialMeApprovedPercentage()"
+                  ></div>
+                  <!-- Rejected requests (red) -->
+                  <div
+                    class="absolute h-full bg-red-500 rounded-r"
+                    [style.left.%]="getMaterialMeApprovedPercentage()"
+                    [style.width.%]="getMaterialMeRejectedPercentage()"
+                  ></div>
+                </div>
+
+                <!-- All Xkorin Programs Bar -->
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-medium text-gray-700">all xkorin programs</span>
+                  <span class="text-sm font-semibold text-gray-900">{{
+                    getMaterialXkorinValue()
+                  }}</span>
+                </div>
+                <div
+                  class="relative h-8 bg-gray-200 rounded"
+                  [matTooltip]="
+                    'All Xkorin programs: ' +
+                    getMaterialXkorinValue() +
+                    ' total (Approved: ' +
+                    (getXkorinData()?.materialApproved || 0) +
+                    ', Rejected: ' +
+                    (getXkorinData()?.materialRejected || 0) +
+                    ')'
+                  "
+                  matTooltipPosition="above"
+                >
+                  <!-- Approved requests (green) -->
+                  <div
+                    class="absolute left-0 top-0 h-full bg-xkorin-green rounded-l"
+                    [style.width.%]="getMaterialXkorinApprovedPercentage()"
+                  ></div>
+                  <!-- Rejected requests (red) -->
+                  <div
+                    class="absolute h-full bg-red-500 rounded-r"
+                    [style.left.%]="getMaterialXkorinApprovedPercentage()"
+                    [style.width.%]="getMaterialXkorinRejectedPercentage()"
+                  ></div>
+                </div>
+              </div>
+
+              <!-- Legend -->
+              <div class="mt-4 flex items-center justify-center space-x-6">
+                <div class="flex items-center">
+                  <div class="w-3 h-3 bg-xkorin-green rounded mr-2"></div>
+                  <span class="text-xs text-gray-600">request approved</span>
+                </div>
+                <div class="flex items-center">
+                  <div class="w-3 h-3 bg-red-500 rounded mr-2"></div>
+                  <span class="text-xs text-gray-600">request rejected</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- No Resources Data State -->
+          <ng-template #noResourcesData>
+            <div *ngIf="!state.isLoading" class="mt-6 sm:mt-8">
+              <div class="bg-white rounded-lg border p-4 sm:p-6">
+                <div class="flex flex-col justify-center items-center py-12">
+                  <mat-icon class="text-6xl text-gray-300 mb-4">account_balance</mat-icon>
+                  <h3 class="text-lg font-medium text-gray-900 mb-2">
+                    No Resources Data Available
+                  </h3>
+                  <p class="text-sm text-gray-500 text-center max-w-md">
+                    We couldn't load your resources needs data. Please try refreshing the page or
+                    contact support if the issue persists.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </ng-template>
+        </div>
+
+        <!-- Geographic Distribution Section Skeleton -->
+        <div *ngIf="state.isLoading" class="mt-8 bg-white rounded-lg border p-6">
+          <div class="mb-6">
+            <div class="h-6 w-64 bg-gray-200 rounded animate-pulse mb-2"></div>
+            <div class="h-4 w-48 bg-gray-200 rounded animate-pulse"></div>
+          </div>
+          <div class="space-y-4">
+            <div *ngFor="let i of [1, 2, 3, 4, 5]" class="flex items-center gap-4">
+              <!-- Location name skeleton -->
+              <div class="flex items-center min-w-[100px] w-1/4">
+                <div class="h-4 w-20 bg-gray-200 rounded animate-pulse"></div>
+              </div>
+              <!-- Bar skeleton -->
+              <div class="flex-1 flex items-center">
+                <div class="w-full bg-gray-200 rounded-full h-5 mr-4">
+                  <div
+                    class="h-5 rounded-full bg-gray-300 animate-pulse"
+                    [style.width.%]="i * 15 + 30"
+                  ></div>
+                </div>
+                <div class="h-4 w-12 bg-gray-200 rounded animate-pulse ml-2"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Geographic Distribution Section (Horizontal Bar Chart) -->
+        <div
+          *ngIf="
+            !state.error &&
+              state.geographicDistribution &&
+              !state.isLoading &&
+              hasGeographicData(state.geographicDistribution);
+            else noGeographicData
+          "
+          class="mt-6 sm:mt-8 bg-white rounded-lg border p-4 sm:p-6"
+        >
+          <div class="mb-6 flex items-center justify-between">
+            <div>
+              <h3
+                class="text-lg font-bold text-gray-900 mb-1"
+                [matTooltip]="'Distribution of your programs across different geographic locations'"
+                matTooltipPosition="above"
+              >
+                Geographic distribution of the programs
+              </h3>
+              <p class="text-sm text-gray-500">Breakdown of your programs by location</p>
+            </div>
+          </div>
+
+          <!-- Horizontal Bar Chart -->
+          <div class="">
+            <div class="space-y-4">
+              <div
+                *ngFor="let location of state.geographicDistribution.distribution; let i = index"
+                class="flex items-center gap-4"
+                [matTooltip]="
+                  location.location +
+                  ': ' +
+                  location.programCount +
+                  ' programs (' +
+                  location.percentage +
+                  '%)'
+                "
+                matTooltipPosition="above"
+              >
+                <!-- Location name and badge -->
+                <div class="flex items-center min-w-[100px] w-1/4">
+                  <span
+                    class="text-sm font-medium truncate"
+                    [ngClass]="{
+                      'text-green-700 font-bold': i === 0,
+                      'text-gray-800': i !== 0
+                    }"
+                  >
+                    {{ location.location }}
+                  </span>
+                  <span
+                    *ngIf="i === 0"
+                    class="ml-2 px-2 py-0.5 rounded bg-green-100 text-green-700 text-xs font-semibold"
+                    >Top</span
+                  >
+                </div>
+                <!-- Bar and value -->
+                <div class="flex-1 flex items-center">
+                  <div class="w-full bg-gray-200 rounded-full h-5 mr-4 relative">
+                    <div
+                      class="h-5 rounded-full transition-all duration-500 flex items-center justify-end pr-2"
+                      [ngClass]="{
+                        'bg-xkorin-green': i === 0,
+                        'bg-xkorin-blue': i !== 0
+                      }"
+                      [style.width.%]="location.percentage"
+                    >
+                      <span class="text-xs font-semibold text-white">
+                        {{ location.programCount }} programs
+                      </span>
+                    </div>
+                  </div>
+                  <div class="text-xs text-gray-500 min-w-[40px] text-right ml-2">
+                    {{ location.percentage }}%
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- No Geographic Data State -->
+        <ng-template #noGeographicData>
+          <div *ngIf="!state.isLoading" class="mt-6 sm:mt-8 bg-white rounded-lg border p-4 sm:p-6">
+            <div class="flex flex-col justify-center items-center py-12">
+              <mat-icon class="text-6xl text-gray-300 mb-4">public</mat-icon>
+              <h3 class="text-lg font-medium text-gray-900 mb-2">No Geographic Data Available</h3>
+              <p class="text-sm text-gray-500 text-center max-w-md">
+                We couldn't load your geographic distribution data. Please try refreshing the page
+                or contact support if the issue persists.
+              </p>
+            </div>
+          </div>
+        </ng-template>
+      </div>
+    </ng-container>
+  </div>
+</div>

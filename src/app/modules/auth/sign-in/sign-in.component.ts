@@ -1,12 +1,12 @@
 import { NgIf } from '@angular/common';
 import { Component, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
 import {
-    FormsModule,
-    NgForm,
-    ReactiveFormsModule,
-    UntypedFormBuilder,
-    UntypedFormGroup, 
-    Validators,
+  FormsModule,
+  NgForm,
+  ReactiveFormsModule,
+  UntypedFormBuilder,
+  UntypedFormGroup,
+  Validators,
 } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
@@ -24,90 +24,88 @@ import { FeatureFlagsService } from 'app/core/feature-flags/feature-flags.servic
 import { FEATURE_FLAGS } from 'app/core/feature-flags/feature-flags.config';
 
 @Component({
-    selector: 'auth-sign-in',
-    templateUrl: './sign-in.component.html',
-    encapsulation: ViewEncapsulation.None,
-    animations: fuseAnimations,
-    standalone: true,
-    imports: [
-        RouterLink,
-        FuseAlertComponent,
-        NgIf,
-        FormsModule,
-        ReactiveFormsModule,
-        MatFormFieldModule,
-        MatInputModule,
-        MatButtonModule,
-        MatIconModule,
-        MatCheckboxModule,
-        MatProgressSpinnerModule,
-    ],
+  selector: 'auth-sign-in',
+  templateUrl: './sign-in.component.html',
+  encapsulation: ViewEncapsulation.None,
+  animations: fuseAnimations,
+  standalone: true,
+  imports: [
+    RouterLink,
+    FuseAlertComponent,
+    NgIf,
+    FormsModule,
+    ReactiveFormsModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatButtonModule,
+    MatIconModule,
+    MatCheckboxModule,
+    MatProgressSpinnerModule,
+  ],
 })
 export class AuthSignInComponent implements OnInit {
-    @ViewChild('signInNgForm') signInNgForm: NgForm;
+  @ViewChild('signInNgForm') signInNgForm: NgForm;
 
-    alert: { type: FuseAlertType; message: string } = {
-        type: 'success',
-        message: '',
-    };
-    signInForm: UntypedFormGroup;
-    showAlert: boolean = false;
-    showSuccessAlert = false;
-    successMessage = 'You have successfully logged in!';
+  alert: { type: FuseAlertType; message: string } = {
+    type: 'success',
+    message: '',
+  };
+  signInForm: UntypedFormGroup;
+  showAlert: boolean = false;
+  showSuccessAlert = false;
+  successMessage = 'You have successfully logged in!';
 
-    user: User;
+  user: User;
 
-    // for the user jury who come with a invitation
-    isNewJury: boolean = false;
+  // for the user jury who come with a invitation
+  isNewJury: boolean = false;
 
-    // Flag definituion for the template
-    isOtherAuthOption = this.featureFlagsService.isEnabled(
-        FEATURE_FLAGS.OTHER_AUTH_OPTION
-    );
+  // Flag definituion for the template
+  isOtherAuthOption = this.featureFlagsService.isEnabled(FEATURE_FLAGS.OTHER_AUTH_OPTION);
 
-    /**
-     * Constructor
-     */
-    constructor(
-        private readonly _authService: AuthService,
-        private readonly _formBuilder: UntypedFormBuilder,
-        private readonly _router: Router,
-        private route: ActivatedRoute,
-        private readonly _errorHandlingService: ErrorHandlingService,
-        private featureFlagsService: FeatureFlagsService
-    ) {}
+  /**
+   * Constructor
+   */
+  constructor(
+    private readonly _authService: AuthService,
+    private readonly _formBuilder: UntypedFormBuilder,
+    private readonly _router: Router,
+    private route: ActivatedRoute,
+    private readonly _errorHandlingService: ErrorHandlingService,
+    private featureFlagsService: FeatureFlagsService
+  ) {}
 
-    // -----------------------------------------------------------------------------------------------------
-    // @ Lifecycle hooks
-    // -----------------------------------------------------------------------------------------------------
+  // -----------------------------------------------------------------------------------------------------
+  // @ Lifecycle hooks
+  // -----------------------------------------------------------------------------------------------------
 
-    /**
-     * On init
-     */
-    ngOnInit(): void {
-        // Create the form
-        this.signInForm = this._formBuilder.group({
-            email: ['', [Validators.required, Validators.email]],
-            password: ['', Validators.required],
-        });
+  /**
+   * On init
+   */
+  ngOnInit(): void {
+    // Create the form
+    this.signInForm = this._formBuilder.group({
+      email: ['', [Validators.required, Validators.email]],
+      password: ['', Validators.required],
+    });
 
-        // Check if the user has just accepted a jury invitation
-        this.route.queryParams.subscribe((params) => {
-            this.isNewJury = params['newJury'] === 'true';
-        });
-    }
+    // Check if the user has just accepted a jury invitation
+    this.route.queryParams.subscribe((params) => {
+      this.isNewJury = params['newJury'] === 'true';
+    });
+  }
 
-    // -----------------------------------------------------------------------------------------------------
-    // @ Public methods
-    // -----------------------------------------------------------------------------------------------------
+  // -----------------------------------------------------------------------------------------------------
+  // @ Public methods
+  // -----------------------------------------------------------------------------------------------------
 
-/**
- * Sign in
- */
-signIn(): void {
+  /**
+   * Sign in
+   */
+  signIn(): void {
     //  Return if the form is invalid
     if (this.signInForm.invalid) {
-        return;
+      return;
     }
 
     // Disable the form
@@ -118,58 +116,57 @@ signIn(): void {
 
     // Send credentials directly to the AuthService
     this._authService.signIn(this.signInForm.value).subscribe({
-        next: () => {
-            // THE CALL SUCCEEDED.
-            // The AuthService has already stored all information in localStorage.
-            // We can now read this information reliably from the service.
+      next: () => {
+        // THE CALL SUCCEEDED.
+        // The AuthService has already stored all information in localStorage.
+        // We can now read this information reliably from the service.
 
-            // We get the role directly from the service accessor.
-            const roleArray = this._authService.user.role || [];
-            
-            // We check if the API returned information about a temporary password.
-            // Note: We might need to adjust how this information is stored if necessary.
-            // For now, we assume it's in the 'user' object.
-            const isTemporaryPassword = this._authService.user.isTemporaryPassword === true;
+        // We get the role directly from the service accessor.
+        const roleArray = this._authService.user.role || [];
 
-            // The redirection is now cleaner and more reliable.
-            if (roleArray.includes(3) || roleArray.includes(4)) {
-                this._router.navigate(['/dashboard']);
-            } else if (roleArray.includes(5)) {
-                this._router.navigate(['/dashboards/institution']);
-            } else if (roleArray.includes(8)) {
-                if (isTemporaryPassword) {
-                    this._router.navigate(['change-temporary-password']);
-                } else {
-                    this._router.navigate(['/jury/home']);
-                }
-            } else {
-                // Fallback in case no role matches.
-                this._router.navigate(['/dashboard']);
-            }
-        },
-        error: (error) => {
-            // Error handling remains the same, it's perfect.
-            this.signInForm.enable();
-            this.signInNgForm.resetForm();
+        // We check if the API returned information about a temporary password.
+        // Note: We might need to adjust how this information is stored if necessary.
+        // For now, we assume it's in the 'user' object.
+        const isTemporaryPassword = this._authService.user.isTemporaryPassword === true;
 
-            const processedError =
-                this._errorHandlingService.processError(error);
-
-            this.alert = {
-                type: 'error',
-                message: processedError.message,
-            };
-            this.showAlert = true;
-        },
-    });
-}
-
-    hasRole(roles, role) {
-        // Verify if role is an array
-        if (!Array.isArray(roles)) {
-            throw new Error('The first argument must be an array');
+        // The redirection is now cleaner and more reliable.
+        if (roleArray.includes(3) || roleArray.includes(4)) {
+          this._router.navigate(['/dashboard']);
+        } else if (roleArray.includes(5)) {
+          this._router.navigate(['/dashboards/institution']);
+        } else if (roleArray.includes(8)) {
+          if (isTemporaryPassword) {
+            this._router.navigate(['change-temporary-password']);
+          } else {
+            this._router.navigate(['/jury/home']);
+          }
+        } else {
+          // Fallback in case no role matches.
+          this._router.navigate(['/dashboard']);
         }
-        // Use includes() method to verify if the role is present in the array
-        return roles.includes(role);
+      },
+      error: (error) => {
+        // Error handling remains the same, it's perfect.
+        this.signInForm.enable();
+        this.signInNgForm.resetForm();
+
+        const processedError = this._errorHandlingService.processError(error);
+
+        this.alert = {
+          type: 'error',
+          message: processedError.message,
+        };
+        this.showAlert = true;
+      },
+    });
+  }
+
+  hasRole(roles, role) {
+    // Verify if role is an array
+    if (!Array.isArray(roles)) {
+      throw new Error('The first argument must be an array');
     }
+    // Use includes() method to verify if the role is present in the array
+    return roles.includes(role);
+  }
 }
