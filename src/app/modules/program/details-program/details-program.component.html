@@ -16,7 +16,7 @@
         <!-- Loading Skeleton -->
         <ng-container *ngIf="isLoadingProgramDetails">
           <div class="animate-pulse">
-            <div class="mb-8">
+            <div class="md:mb-8 border-b-0 md:border-b border-gray-200 pb-4">
               <div class="badge-container mb-4">
                 <div class="h-6 bg-gray-200 rounded w-32"></div>
               </div>
@@ -75,7 +75,7 @@
             </div>
 
             <!-- Desktop Progress Tracker Skeleton -->
-            <div class="hidden sm:flex justify-between items-center relative mb-6">
+            <div class="hidden md:flex justify-between items-center relative mb-6">
               <div class="absolute top-4 left-0 right-0 h-1 bg-gray-200 rounded-full"></div>
               <div
                 *ngFor="let i of [1, 2, 3, 4]"
@@ -92,7 +92,7 @@
         <!-- Loaded Content -->
         <ng-container *ngIf="!isLoadingProgramDetails">
           <!-- Program Header -->
-          <div class="mb-4 border-b border-gray-200 pb-4">
+          <div class="md:mb-4 border-b-0 md:border-b border-gray-200 pb-4">
             <div class="badge-container mb-4">
               <div
                 class="application-status-badge text-sm px-3 py-1 bg-orange-100 text-orange-800 rounded-full inline-block font-medium"
@@ -199,7 +199,7 @@
           </div>
 
           <!-- Progress Tracker -->
-          <div class="steps-container flex justify-between items-start relative">
+          <div class="steps-container flex justify-between items-start relative hidden md:flex">
             <!-- Progress bar -->
             <div class="absolute top-4 left-0 right-0 h-1 bg-gray-200 rounded-full">
               <div
