@@ -39,6 +39,7 @@ interface PaginationData {
   itemsPerPage: number; // Number of items per page
   showInfo?: boolean; // Show pagination info (default: true)
   maxVisiblePages?: number; // Max visible page numbers (default: 5)
+  itemsPerPageOptions?: number[]; // Custom options for items per page (default: [6, 10, 20, 50])
 }
 ```
 
@@ -117,22 +118,36 @@ paginationData: PaginationData = {
   totalItems: 50,
   showInfo: true,
 };
+
+// With custom items per page options (example for project list)
+paginationData: PaginationData = {
+  currentPage: 1,
+  totalPages: 5,
+  totalItems: 50,
+  itemsPerPage: 5,
+  showInfo: true,
+  itemsPerPageOptions: [5, 10, 20, 50], // Custom options starting with 5
+};
 ```
 
 ## Styling
 
-The component uses Tailwind CSS classes and can be customized via SCSS variables:
+The component uses Tailwind CSS utility classes directly in the template. All styles are responsive and can be customized by modifying the classes in the HTML template:
 
-```scss
-// Custom styling example
-.pagination-container {
-  // Your custom styles
-}
-
-.pagination-button--active {
-  @apply bg-blue-500 text-white; // Custom active button color
-}
+```html
+<!-- Example of customizing button colors -->
+<button class="px-3 py-2 rounded-lg border bg-blue-500 text-white hover:bg-blue-600">
+  Custom Button
+</button>
 ```
+
+### Responsive Design
+
+The component automatically adapts to different screen sizes:
+
+- **Mobile**: Smaller buttons (32px), stacked layout
+- **Desktop**: Larger buttons (40px), horizontal layout
+- **Tablet**: Adaptive layout based on screen size
 
 ## Accessibility
 

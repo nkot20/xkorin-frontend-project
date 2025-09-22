@@ -51,6 +51,9 @@ import {
   PaginationData,
   PaginationEvent,
 } from 'app/modules/shared/pagination';
+import { PageErrorComponent } from 'app/modules/shared/page-error/page-error.component';
+import { EmptyStateComponent, EmptyStateButton } from 'app/modules/shared/empty-state';
+import { ErrorHandlingService, ErrorInfo } from 'app/core/error/error-handling.service';
 
 @Component({
   selector: 'list-program',
@@ -69,6 +72,8 @@ import {
     TranslocoModule,
     ProgramCardComponent,
     PaginationComponent,
+    PageErrorComponent,
+    EmptyStateComponent,
   ],
   templateUrl: './list-program.component.html',
   styleUrls: ['./list-program.component.scss'],
@@ -123,6 +128,17 @@ export class ListProgramComponent implements OnInit, OnDestroy, AfterViewInit {
   // Pagination subject for reactive updates
   private paginationSubject = new Subject<{ currentPage: number; itemsPerPage: number }>();
 
+  // Error handling
+  errorInfo?: ErrorInfo;
+  hasError = false;
+
+  // Empty state configuration
+  emptyStateButton: EmptyStateButton = {
+    text: 'Create Program',
+    icon: 'add',
+    cssClass: 'bg-green-600 hover:bg-green-700',
+  };
+
   // Filter options
   aimOptions = [
     { value: 'all', key: 'all-objectives' },
@@ -161,7 +177,8 @@ export class ListProgramComponent implements OnInit, OnDestroy, AfterViewInit {
     private readonly dialog: MatDialog,
     private readonly authService: AuthService,
     private readonly cdr: ChangeDetectorRef,
-    private readonly layoutUpdateService: LayoutUpdateService
+    private readonly layoutUpdateService: LayoutUpdateService,
+    private readonly errorHandlingService: ErrorHandlingService
   ) {}
 
   ngOnInit(): void {
@@ -177,11 +194,22 @@ export class ListProgramComponent implements OnInit, OnDestroy, AfterViewInit {
       this.statusFilterControl.valueChanges.pipe(startWith('all')),
     ]).pipe(
       map(([programs, searchTerm, aimFilter, statusFilter]) => {
+        console.log('Filtering programs:', {
+          programs: programs?.length,
+          searchTerm,
+          aimFilter,
+          statusFilter,
+        });
         const filteredPrograms = this.filterPrograms(programs, searchTerm, aimFilter, statusFilter);
         this.totalItems = filteredPrograms.length;
         this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
         // Update pagination data
         this.updatePagination();
+        // Trigger pagination update
+        this.paginationSubject.next({
+          currentPage: this.currentPage,
+          itemsPerPage: this.itemsPerPage,
+        });
         // Force detection after data changes
         this.cdr.detectChanges();
         return filteredPrograms;
@@ -194,9 +222,12 @@ export class ListProgramComponent implements OnInit, OnDestroy, AfterViewInit {
       this.paginationSubject.pipe(startWith({ currentPage: 1, itemsPerPage: 6 })),
     ]).pipe(
       map(([programs, pagination]) => {
+        console.log('Paginating programs:', { programs: programs.length, pagination });
         const startIndex = (pagination.currentPage - 1) * pagination.itemsPerPage;
         const endIndex = startIndex + pagination.itemsPerPage;
-        return programs.slice(startIndex, endIndex);
+        const paginated = programs.slice(startIndex, endIndex);
+        console.log('Paginated result:', { startIndex, endIndex, paginated: paginated.length });
+        return paginated;
       })
     );
 
@@ -209,6 +240,18 @@ export class ListProgramComponent implements OnInit, OnDestroy, AfterViewInit {
           this.cdr.detectChanges();
           this.triggerLayoutUpdate();
         }, 100);
+      }
+    });
+
+    // Handle errors using centralized error service
+    this.error$.pipe(takeUntil(this.destroy$)).subscribe((error) => {
+      if (error) {
+        this.errorInfo = this.errorHandlingService.processError(error);
+        this.hasError = true;
+        this.isLoading = false;
+      } else {
+        this.hasError = false;
+        this.errorInfo = undefined;
       }
     });
 
@@ -236,8 +279,9 @@ export class ListProgramComponent implements OnInit, OnDestroy, AfterViewInit {
     this.loadPrograms();
     console.log('Institution ID:', this.authService.institutionId);
 
-    // Initialize pagination data
+    // Initialize pagination data and trigger initial pagination
     this.updatePagination();
+    this.paginationSubject.next({ currentPage: this.currentPage, itemsPerPage: this.itemsPerPage });
   }
 
   ngAfterViewInit(): void {
@@ -359,6 +403,27 @@ export class ListProgramComponent implements OnInit, OnDestroy, AfterViewInit {
 
   onProgramCustomAction(event: { action: string; programId: string }): void {
     // TODO: Implement custom actions if needed
+  }
+
+  // Error handling methods
+  onErrorRetry(): void {
+    this.hasError = false;
+    this.errorInfo = undefined;
+    this.loadPrograms();
+  }
+
+  // Empty state methods
+  onEmptyStatePrimaryAction(): void {
+    this.createProgram();
+  }
+
+  // Check if there are active filters
+  hasActiveFilters(): boolean {
+    return (
+      this.searchControl.value !== '' ||
+      this.aimFilterControl.value !== 'all' ||
+      this.statusFilterControl.value !== 'all'
+    );
   }
 
   // Pagination methods

@@ -1,129 +1,238 @@
 <div class="space-y-4" *ngIf="data">
-    <div
-        *ngFor="let phase of data.phases; let i = index"
-        class="bg-white border border-gray-200 rounded-lg overflow-hidden"
-    >
-        <!-- Phase Header (Clickable) -->
-        <div
-            class="flex items-center justify-between p-4 cursor-pointer hover:bg-gray-50 transition-colors"
-            (click)="togglePhase(phase.id)"
-        >
-            <div class="flex items-center gap-4">
-                <!-- Phase Number -->
-                <div
-                    class="w-10 h-10 rounded-full border-2 flex items-center justify-center font-semibold"
-                    [ngClass]="{
-                        'border-xkorin-blue text-xkorin-blue bg-blue-50':
-                            phase.status === 'in_progress' ||
-                            phase.status === 'pending',
-                        'border-green-500 text-green-500 bg-green-50':
-                            phase.status === 'completed',
-                        'border-gray-300 text-gray-400 bg-gray-50':
-                            phase.status === 'locked'
-                    }"
-                >
-                    {{ i + 1 }}
-                </div>
-
-                <!-- Phase Info -->
-                <div>
-                    <h3
-                        class="font-semibold text-lg"
-                        [ngClass]="{
-                            'text-xkorin-blue':
-                                phase.status === 'in_progress' ||
-                                phase.status === 'pending',
-                            'text-green-600': phase.status === 'completed',
-                            'text-gray-600': phase.status === 'locked'
-                        }"
-                    >
-                        {{ phase.title }}
-                    </h3>
-                    <p class="text-sm text-gray-600">{{ phase.description }}</p>
-                </div>
-            </div>
-
-            <!-- Toggle Icon -->
-            <div class="flex items-center gap-2">
-                <span
-                    class="text-sm text-gray-500"
-                    *ngIf="phase.steps?.length > 0"
-                >
-                    {{ phase.steps.length }}
-                    {{ phase.steps.length === 1 ? "step" : "steps" }}
-                </span>
-                <mat-icon
-                    class="text-gray-400 transition-transform"
-                    [style.transform]="
-                        isPhaseExpanded(phase.id)
-                            ? 'rotate(180deg)'
-                            : 'rotate(0deg)'
-                    "
-                >
-                    expand_more
-                </mat-icon>
-            </div>
-        </div>
-
-        <!-- Phase Steps (Collapsible) -->
-        <div
-            *ngIf="isPhaseExpanded(phase.id) && phase.steps?.length > 0"
-            class="border-t border-gray-200 bg-gray-50"
-        >
-            <div class="p-4 space-y-3">
-                <div
-                    *ngFor="let step of phase.steps; let j = index"
-                    class="bg-white border border-gray-200 rounded-lg p-4 border-l-4"
-                    [ngClass]="{
-                        'border-l-xkorin-blue':
-                            step.status === 'in_progress' ||
-                            step.status === 'pending',
-                        'border-l-green-500': step.status === 'completed',
-                        'border-l-gray-300': step.status === 'locked'
-                    }"
-                >
-                    <div class="flex items-center justify-between mb-2">
-                        <h4 class="font-medium text-xkorin-blue">
-                            Step {{ j + 1 }}: {{ step.title }}
-                        </h4>
-                        <span
-                            class="px-2 py-1 rounded-full text-xs"
-                            [ngClass]="{
-                                'bg-blue-100 text-xkorin-blue':
-                                    step.status === 'in_progress' ||
-                                    step.status === 'pending',
-                                'bg-green-100 text-green-600':
-                                    step.status === 'completed',
-                                'bg-gray-100 text-gray-600':
-                                    step.status === 'locked'
-                            }"
-                        >
-                            {{ step.status }}
-                        </span>
-                    </div>
-
-                    <p class="text-sm text-gray-600 mb-1">
-                        {{ step.startDate | date : "mediumDate" }} -
-                        {{ step.endDate | date : "mediumDate" }}
-                    </p>
-                    <p class="text-sm text-gray-600 mb-3">
-                        {{ step.description }}
-                    </p>
-
-                    <div *ngIf="step.actions?.length" class="mt-3">
-                        <button
-                            *ngFor="let action of step.actions"
-                            mat-flat-button
-                            [color]="action.color"
-                            [disabled]="action.disabled"
-                            (click)="action.action()"
-                            class="mr-2"
-                        >
-                            {{ action.label }}
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
+  <!-- Global Actions for Institution -->
+  <div *ngIf="shouldShowInstitutionFeatures() && data.globalActions?.length" class="mb-6">
+    <div class="flex flex-wrap gap-2">
+      <button
+        *ngFor="let action of data.globalActions"
+        mat-flat-button
+        [color]="action.color"
+        [disabled]="action.disabled"
+        (click)="onPhaseAction(action, 'global')"
+        class="flex items-center gap-2"
+      >
+        <mat-icon *ngIf="action.icon">{{ action.icon }}</mat-icon>
+        {{ action.label }}
+      </button>
+      <button
+        *ngIf="data.canCreatePhases"
+        mat-flat-button
+        color="primary"
+        (click)="onCreatePhase()"
+        class="flex items-center gap-2"
+      >
+        <mat-icon>add</mat-icon>
+        Create New Phase
+      </button>
     </div>
+  </div>
+
+  <div
+    *ngFor="let phase of data.phases; let i = index"
+    class="bg-white border border-gray-200 rounded-lg overflow-hidden"
+  >
+    <!-- Phase Header (Clickable) -->
+    <div
+      class="flex items-center justify-between p-4 cursor-pointer hover:bg-gray-50 transition-colors"
+      (click)="togglePhase(phase.id)"
+    >
+      <div class="flex items-center gap-4">
+        <!-- Phase Number -->
+        <div
+          class="w-10 h-10 rounded-full border-2 flex items-center justify-center font-semibold"
+          [ngClass]="{
+            'border-xkorin-blue text-xkorin-blue bg-blue-50':
+              phase.status === 'in_progress' || phase.status === 'pending',
+            'border-green-500 text-green-500 bg-green-50': phase.status === 'completed',
+            'border-gray-300 text-gray-400 bg-gray-50': phase.status === 'locked'
+          }"
+        >
+          {{ i + 1 }}
+        </div>
+
+        <!-- Phase Info -->
+        <div>
+          <h3
+            class="font-semibold text-lg"
+            [ngClass]="{
+              'text-xkorin-blue': phase.status === 'in_progress' || phase.status === 'pending',
+              'text-green-600': phase.status === 'completed',
+              'text-gray-600': phase.status === 'locked'
+            }"
+          >
+            {{ phase.title }}
+          </h3>
+          <p class="text-sm text-gray-600">{{ phase.description }}</p>
+        </div>
+      </div>
+
+      <!-- Phase Info and Actions -->
+      <div class="flex items-center gap-4">
+        <!-- Institution-specific phase info -->
+        <div
+          *ngIf="shouldShowInstitutionFeatures()"
+          class="flex items-center gap-4 text-sm text-gray-600"
+        >
+          <span *ngIf="phase.totalParticipants !== undefined">
+            <mat-icon class="text-base">people</mat-icon>
+            {{ phase.totalParticipants }} participants
+          </span>
+          <span *ngIf="phase.phaseProgress !== undefined">
+            <mat-icon class="text-base">trending_up</mat-icon>
+            {{ phase.phaseProgress }}% complete
+          </span>
+        </div>
+
+        <!-- Steps count -->
+        <span class="text-sm text-gray-500" *ngIf="phase.steps?.length > 0">
+          {{ phase.steps.length }}
+          {{ phase.steps.length === 1 ? 'step' : 'steps' }}
+        </span>
+
+        <!-- Institution phase actions menu -->
+        <div
+          *ngIf="shouldShowInstitutionFeatures() && phase.canManage"
+          class="flex items-center gap-2"
+        >
+          <button
+            mat-icon-button
+            [matMenuTriggerFor]="phaseMenu"
+            (click)="$event.stopPropagation()"
+            class="text-gray-500 hover:text-gray-700"
+          >
+            <mat-icon>more_vert</mat-icon>
+          </button>
+          <mat-menu #phaseMenu="matMenu">
+            <button mat-menu-item (click)="onEditPhase(phase.id)">
+              <mat-icon>edit</mat-icon>
+              <span>Edit Phase</span>
+            </button>
+            <button
+              mat-menu-item
+              (click)="onDeletePhase(phase.id)"
+              *ngIf="data?.canDeletePhases"
+              class="text-red-600"
+            >
+              <mat-icon>delete</mat-icon>
+              <span>Delete Phase</span>
+            </button>
+          </mat-menu>
+        </div>
+
+        <!-- Toggle Icon -->
+        <mat-icon
+          class="text-gray-400 transition-transform"
+          [style.transform]="isPhaseExpanded(phase.id) ? 'rotate(180deg)' : 'rotate(0deg)'"
+        >
+          expand_more
+        </mat-icon>
+      </div>
+    </div>
+
+    <!-- Phase Steps (Collapsible) -->
+    <div
+      *ngIf="isPhaseExpanded(phase.id) && phase.steps?.length > 0"
+      class="border-t border-gray-200 bg-gray-50"
+    >
+      <div class="p-4 space-y-3">
+        <div
+          *ngFor="let step of phase.steps; let j = index"
+          class="bg-white border border-gray-200 rounded-lg p-4 border-l-4"
+          [ngClass]="{
+            'border-l-xkorin-blue': step.status === 'in_progress' || step.status === 'pending',
+            'border-l-green-500': step.status === 'completed',
+            'border-l-gray-300': step.status === 'locked'
+          }"
+        >
+          <div class="flex items-center justify-between mb-2">
+            <h4 class="font-medium text-xkorin-blue">Step {{ j + 1 }}: {{ step.title }}</h4>
+            <div class="flex items-center gap-2">
+              <!-- Institution-specific step info -->
+              <div
+                *ngIf="shouldShowInstitutionFeatures()"
+                class="flex items-center gap-2 text-xs text-gray-600"
+              >
+                <span *ngIf="step.participantCount !== undefined">
+                  <mat-icon class="text-sm">people</mat-icon>
+                  {{ step.participantCount }}
+                </span>
+                <span *ngIf="step.completionPercentage !== undefined">
+                  <mat-icon class="text-sm">check_circle</mat-icon>
+                  {{ step.completionPercentage }}%
+                </span>
+              </div>
+
+              <!-- Institution step actions menu -->
+              <div
+                *ngIf="shouldShowInstitutionFeatures() && (step.canEdit || step.canDelete)"
+                class="flex items-center gap-1"
+              >
+                <button
+                  mat-icon-button
+                  [matMenuTriggerFor]="stepMenu"
+                  class="text-gray-500 hover:text-gray-700"
+                  [style.width.px]="24"
+                  [style.height.px]="24"
+                >
+                  <mat-icon [style.font-size.px]="16">more_vert</mat-icon>
+                </button>
+                <mat-menu #stepMenu="matMenu">
+                  <button
+                    mat-menu-item
+                    (click)="onEditStep(phase.id, step.id)"
+                    *ngIf="step.canEdit"
+                  >
+                    <mat-icon>edit</mat-icon>
+                    <span>Edit Step</span>
+                  </button>
+                  <button
+                    mat-menu-item
+                    (click)="onDeleteStep(phase.id, step.id)"
+                    *ngIf="step.canDelete"
+                    class="text-red-600"
+                  >
+                    <mat-icon>delete</mat-icon>
+                    <span>Delete Step</span>
+                  </button>
+                </mat-menu>
+              </div>
+
+              <span
+                class="px-2 py-1 rounded-full text-xs"
+                [ngClass]="{
+                  'bg-blue-100 text-xkorin-blue':
+                    step.status === 'in_progress' || step.status === 'pending',
+                  'bg-green-100 text-green-600': step.status === 'completed',
+                  'bg-gray-100 text-gray-600': step.status === 'locked'
+                }"
+              >
+                {{ step.status }}
+              </span>
+            </div>
+          </div>
+
+          <p class="text-sm text-gray-600 mb-1">
+            {{ step.startDate | date : 'mediumDate' }} -
+            {{ step.endDate | date : 'mediumDate' }}
+          </p>
+          <p class="text-sm text-gray-600 mb-3">
+            {{ step.description }}
+          </p>
+
+          <div *ngIf="step.actions?.length" class="mt-3">
+            <button
+              *ngFor="let action of step.actions"
+              mat-flat-button
+              [color]="action.color"
+              [disabled]="action.disabled"
+              (click)="onStepAction(action, phase.id, step.id)"
+              class="mr-2 flex items-center gap-2"
+            >
+              <mat-icon *ngIf="action.icon">{{ action.icon }}</mat-icon>
+              {{ action.label }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>

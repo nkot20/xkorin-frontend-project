@@ -1,6 +1,12 @@
-<div class="pagination-container" *ngIf="data && data.totalPages > 0">
+<div
+  class="flex flex-col sm:flex-row justify-between items-center gap-4 px-4 lg:px-0 py-6"
+  *ngIf="data && data.totalPages > 0"
+>
   <!-- Pagination Info -->
-  <div class="pagination-info" *ngIf="showInfo">
+  <div
+    class="flex flex-col sm:flex-row items-start sm:items-center gap-2 text-center sm:text-left"
+    *ngIf="showInfo"
+  >
     <span class="text-lg text-gray-700">
       Page {{ data.currentPage }} of {{ data.totalPages }}
     </span>
@@ -10,26 +16,36 @@
   </div>
 
   <!-- Pagination Controls -->
-  <div class="pagination-controls">
+  <div class="flex items-center gap-2 justify-center">
     <!-- Previous Button -->
     <button
       (click)="onPreviousClick()"
       [disabled]="!canGoPrevious"
-      class="pagination-button pagination-button--nav"
-      [class.pagination-button--disabled]="!canGoPrevious"
+      class="px-3 py-2 sm:px-3 sm:py-2 rounded-lg border transition-all duration-200 font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 min-w-[40px] sm:min-w-[40px] h-[40px] sm:h-[40px] flex items-center justify-center border-gray-300 text-gray-700 hover:bg-gray-50 focus:ring-blue-500 text-sm sm:text-base"
+      [class.opacity-50]="!canGoPrevious"
+      [class.cursor-not-allowed]="!canGoPrevious"
+      [class.hover:bg-transparent]="!canGoPrevious"
+      [class.focus:ring-0]="!canGoPrevious"
       matTooltip="Previous page"
     >
       <mat-icon class="text-sm">chevron_left</mat-icon>
     </button>
 
     <!-- Page Numbers -->
-    <div class="pagination-pages">
+    <div class="flex items-center gap-1">
       <ng-container *ngFor="let page of pageNumbers; trackBy: trackByPage">
         <button
           (click)="onPageClick(page)"
-          [class.pagination-button--active]="page === data.currentPage"
-          [class.pagination-button--inactive]="page !== data.currentPage"
-          class="pagination-button pagination-button--page"
+          class="px-2 py-1 sm:px-3 sm:py-2 rounded-lg border transition-all duration-200 font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 min-w-[32px] sm:min-w-[40px] h-[32px] sm:h-[40px] flex items-center justify-center text-sm sm:text-base"
+          [class.bg-[#40B43C]]="page === data.currentPage"
+          [class.text-white]="page === data.currentPage"
+          [class.border-[#40B43C]]="page === data.currentPage"
+          [class.hover:bg-[#369636]]="page === data.currentPage"
+          [class.focus:ring-green-500]="page === data.currentPage"
+          [class.text-gray-700]="page !== data.currentPage"
+          [class.border-gray-300]="page !== data.currentPage"
+          [class.hover:bg-gray-50]="page !== data.currentPage"
+          [class.focus:ring-blue-500]="page !== data.currentPage"
           [attr.aria-label]="'Go to page ' + page"
           [attr.aria-current]="page === data.currentPage ? 'page' : null"
         >
@@ -42,8 +58,11 @@
     <button
       (click)="onNextClick()"
       [disabled]="!canGoNext"
-      class="pagination-button pagination-button--nav"
-      [class.pagination-button--disabled]="!canGoNext"
+      class="px-3 py-2 sm:px-3 sm:py-2 rounded-lg border transition-all duration-200 font-medium focus:outline-none focus:ring-2 focus:ring-offset-2 min-w-[40px] sm:min-w-[40px] h-[40px] sm:h-[40px] flex items-center justify-center border-gray-300 text-gray-700 hover:bg-gray-50 focus:ring-blue-500 text-sm sm:text-base"
+      [class.opacity-50]="!canGoNext"
+      [class.cursor-not-allowed]="!canGoNext"
+      [class.hover:bg-transparent]="!canGoNext"
+      [class.focus:ring-0]="!canGoNext"
       matTooltip="Next page"
     >
       <mat-icon class="text-sm">chevron_right</mat-icon>
@@ -51,22 +70,21 @@
   </div>
 
   <!-- Items per page selector (optional) -->
-  <div class="pagination-items-per-page" *ngIf="data.itemsPerPage">
-    <label class="pagination-label">Items per page:</label>
+  <div class="flex items-center gap-2" *ngIf="data.itemsPerPage">
+    <label class="text-sm text-gray-600 font-medium">Items per page:</label>
     <select
       [value]="data.itemsPerPage"
       (change)="onItemsPerPageChange(+$event.target.value)"
-      class="pagination-select"
+      class="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white hover:border-gray-400"
     >
-      <option value="6">6</option>
-      <option value="10">10</option>
-      <option value="20">20</option>
-      <option value="50">50</option>
+      <option *ngFor="let option of itemsPerPageOptions" [value]="option">
+        {{ option }}
+      </option>
     </select>
   </div>
 </div>
 
 <!-- Empty state -->
-<div class="pagination-empty" *ngIf="data && data.totalPages === 0">
+<div class="text-center py-8" *ngIf="data && data.totalPages === 0">
   <p class="text-gray-500 text-sm">No items to display</p>
 </div>

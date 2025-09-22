@@ -17,6 +17,7 @@ export interface PaginationData {
   itemsPerPage: number;
   showInfo?: boolean;
   maxVisiblePages?: number;
+  itemsPerPageOptions?: number[];
 }
 
 export interface PaginationEvent {
@@ -29,7 +30,6 @@ export interface PaginationEvent {
   standalone: true,
   imports: [CommonModule, MatIconModule],
   templateUrl: './pagination.component.html',
-  styleUrls: ['./pagination.component.scss'],
 })
 export class PaginationComponent implements OnInit, OnChanges {
   @Input() data!: PaginationData;
@@ -96,6 +96,10 @@ export class PaginationComponent implements OnInit, OnChanges {
 
   get canGoNext(): boolean {
     return this.data?.currentPage < this.data?.totalPages;
+  }
+
+  get itemsPerPageOptions(): number[] {
+    return this.data?.itemsPerPageOptions || [6, 10, 20, 50];
   }
 
   ngOnInit(): void {

@@ -1,405 +1,326 @@
 <div class="">
-    <!--  Filters Row -->
+  <!--  Filters Row -->
+  <div
+    class="flex flex-col md:flex-row flex-wrap gap-4 mb-8"
+    *ngIf="!(loading$ | async) && !(error$ | async) && (candidatures$ | async)?.length > 0"
+  >
+    <!-- Search -->
     <div
-        class="flex flex-col md:flex-row flex-wrap gap-4 mb-8"
-        *ngIf="
-            !(loading$ | async) &&
-            !(error$ | async) &&
-            (candidatures$ | async)?.length > 0
-        "
+      class="w-full md:flex-1 min-w-[250px] relative bg-white rounded-lg border border-gray-200"
+      [class.animate-pulse]="loading$ | async"
     >
-        <!-- Search -->
-        <div
-            class="w-full md:flex-1 min-w-[250px] relative bg-white rounded-lg border border-gray-200"
-            [class.animate-pulse]="loading$ | async"
-        >
-            <div class="absolute inset-y-0 left-3 flex items-center">
-                <mat-icon class="text-gray-400">search</mat-icon>
-            </div>
-            <input
-                type="text"
-                [(ngModel)]="searchText"
-                placeholder="Search candidatures..."
-                class="w-full h-[48px] pl-10 pr-4 bg-white rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
-                (keyup)="filterCandidatures()"
-                [disabled]="loading$ | async"
-            />
-        </div>
-
-        <!-- Status Filter -->
-        <div
-            class="w-full md:flex-1 min-w-[100px] bg-white rounded-lg border border-gray-200 h-[48px] overflow-hidden"
-            [class.animate-pulse]="loading$ | async"
-        >
-            <mat-select
-                [(ngModel)]="selectedStatus"
-                (selectionChange)="filterCandidatures()"
-                class="w-full h-full px-4"
-                disableRipple
-                placeholder="Status"
-                [disabled]="loading$ | async"
-            >
-                <mat-option
-                    *ngFor="let status of statusOptions"
-                    [value]="status"
-                >
-                    {{ status }}
-                </mat-option>
-            </mat-select>
-        </div>
-
-        <!-- Date Filter -->
-        <div
-            class="w-full md:flex-1 min-w-[100px] bg-white rounded-lg border border-gray-200 h-[48px] overflow-hidden"
-            [class.animate-pulse]="loading$ | async"
-        >
-            <mat-select
-                [(ngModel)]="selectedDate"
-                (selectionChange)="filterCandidatures()"
-                class="w-full h-full px-4"
-                disableRipple
-                placeholder="Date"
-                [disabled]="loading$ | async"
-            >
-                <mat-option *ngFor="let date of dateOptions" [value]="date">
-                    {{ date }}
-                </mat-option>
-            </mat-select>
-        </div>
+      <div class="absolute inset-y-0 left-3 flex items-center">
+        <mat-icon class="text-gray-400">search</mat-icon>
+      </div>
+      <input
+        type="text"
+        [(ngModel)]="searchText"
+        placeholder="Search candidatures..."
+        class="w-full h-[48px] pl-10 pr-4 bg-white rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+        (keyup)="filterCandidatures()"
+        [disabled]="loading$ | async"
+      />
     </div>
 
-    <!-- Loading State with Skeleton -->
-    <ng-container *ngIf="loading$ | async">
-        <!-- Skeleton Total Count -->
-        <div
-            class="bg-gray-200 py-2 px-6 inline-block rounded-md mb-6 w-28 animate-pulse"
-        ></div>
+    <!-- Status Filter -->
+    <div
+      class="w-full md:flex-1 min-w-[100px] bg-white rounded-lg border border-gray-200 h-[48px] overflow-hidden"
+      [class.animate-pulse]="loading$ | async"
+    >
+      <mat-select
+        [(ngModel)]="selectedStatus"
+        (selectionChange)="filterCandidatures()"
+        class="w-full h-full px-4"
+        disableRipple
+        placeholder="Status"
+        [disabled]="loading$ | async"
+      >
+        <mat-option *ngFor="let status of statusOptions" [value]="status">
+          {{ status }}
+        </mat-option>
+      </mat-select>
+    </div>
 
-        <!-- Skeleton Cards -->
-        <div
-            *ngFor="let i of [1, 2, 3]"
-            class="bg-white rounded-lg mb-4 p-6 shadow-sm border border-gray-100 animate-pulse"
-        >
-            <div
-                class="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-4"
-            >
-                <!-- Logo and Program Title Skeleton -->
-                <div class="flex items-start mb-4 lg:mb-0">
-                    <div
-                        class="w-16 h-16 mr-4 flex-shrink-0 bg-gray-200 rounded-md"
-                    ></div>
-                    <div>
-                        <div class="flex items-center mb-1">
-                            <div
-                                class="h-6 bg-gray-200 rounded w-48 mr-2"
-                            ></div>
-                            <div class="bg-gray-200 h-6 w-16 rounded-md"></div>
-                        </div>
-                        <div class="h-4 bg-gray-200 rounded w-36 mt-2"></div>
-                    </div>
-                </div>
+    <!-- Date Filter -->
+    <div
+      class="w-full md:flex-1 min-w-[100px] bg-white rounded-lg border border-gray-200 h-[48px] overflow-hidden"
+      [class.animate-pulse]="loading$ | async"
+    >
+      <mat-select
+        [(ngModel)]="selectedDate"
+        (selectionChange)="filterCandidatures()"
+        class="w-full h-full px-4"
+        disableRipple
+        placeholder="Date"
+        [disabled]="loading$ | async"
+      >
+        <mat-option *ngFor="let date of dateOptions" [value]="date">
+          {{ date }}
+        </mat-option>
+      </mat-select>
+    </div>
+  </div>
 
-                <!-- Status Badge Skeleton -->
-                <div class="h-10 bg-gray-200 rounded-lg w-28"></div>
+  <!-- Loading State with Skeleton -->
+  <ng-container *ngIf="loading$ | async">
+    <!-- Skeleton Total Count -->
+    <div class="bg-gray-200 py-2 px-6 inline-block rounded-md mb-6 w-28 animate-pulse"></div>
+
+    <!-- Skeleton Cards -->
+    <div
+      *ngFor="let i of [1, 2, 3]"
+      class="bg-white rounded-lg mb-4 p-6 shadow-sm border border-gray-100 animate-pulse"
+    >
+      <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-4">
+        <!-- Logo and Program Title Skeleton -->
+        <div class="flex items-start mb-4 lg:mb-0">
+          <div class="w-16 h-16 mr-4 flex-shrink-0 bg-gray-200 rounded-md"></div>
+          <div>
+            <div class="flex items-center mb-1">
+              <div class="h-6 bg-gray-200 rounded w-48 mr-2"></div>
+              <div class="bg-gray-200 h-6 w-16 rounded-md"></div>
             </div>
-
-            <!-- Progress Bar Skeleton -->
-            <div class="mb-4">
-                <div class="flex justify-between items-center mb-1">
-                    <div class="h-4 bg-gray-200 rounded w-24"></div>
-                </div>
-                <div
-                    class="w-full h-3 bg-gray-200 rounded-full overflow-hidden"
-                ></div>
-            </div>
-
-            <!-- Current Phase Skeleton -->
-            <div class="mb-4">
-                <div class="flex items-center">
-                    <div class="w-3 h-3 bg-gray-200 rounded-full mr-2"></div>
-                    <div class="h-4 bg-gray-200 rounded w-36"></div>
-                </div>
-            </div>
-
-            <!-- Current Step Skeleton -->
-            <div class="mb-4">
-                <div class="flex items-center">
-                    <div class="w-3 h-3 bg-gray-200 rounded-full mr-2"></div>
-                    <div class="h-4 bg-gray-200 rounded w-40"></div>
-                </div>
-            </div>
-
-            <!-- Application Details Skeleton -->
-            <div
-                class="flex flex-col md:flex-row flex-wrap gap-y-4 text-base text-gray-700"
-            >
-                <div class="flex items-center mr-8">
-                    <mat-icon class="text-gray-300 mr-2 text-base"
-                        >folder</mat-icon
-                    >
-                    <div class="h-4 bg-gray-200 rounded w-36"></div>
-                </div>
-                <div class="flex items-center mr-8">
-                    <mat-icon class="text-gray-300 mr-2 text-base"
-                        >calendar_today</mat-icon
-                    >
-                    <div class="h-4 bg-gray-200 rounded w-40"></div>
-                </div>
-                <div class="flex items-center">
-                    <mat-icon class="text-gray-300 mr-2 text-base"
-                        >monetization_on</mat-icon
-                    >
-                    <div class="h-4 bg-gray-200 rounded w-36"></div>
-                </div>
-            </div>
-
-            <!-- View Details Button Skeleton -->
-            <div class="mt-4 flex justify-end">
-                <div class="bg-gray-200 h-10 w-28 rounded"></div>
-            </div>
+            <div class="h-4 bg-gray-200 rounded w-36 mt-2"></div>
+          </div>
         </div>
-    </ng-container>
 
-    <!-- Error State -->
-    <!-- <div
+        <!-- Status Badge Skeleton -->
+        <div class="h-10 bg-gray-200 rounded-lg w-28"></div>
+      </div>
+
+      <!-- Progress Bar Skeleton -->
+      <div class="mb-4">
+        <div class="flex justify-between items-center mb-1">
+          <div class="h-4 bg-gray-200 rounded w-24"></div>
+        </div>
+        <div class="w-full h-3 bg-gray-200 rounded-full overflow-hidden"></div>
+      </div>
+
+      <!-- Current Phase Skeleton -->
+      <div class="mb-4">
+        <div class="flex items-center">
+          <div class="w-3 h-3 bg-gray-200 rounded-full mr-2"></div>
+          <div class="h-4 bg-gray-200 rounded w-36"></div>
+        </div>
+      </div>
+
+      <!-- Current Step Skeleton -->
+      <div class="mb-4">
+        <div class="flex items-center">
+          <div class="w-3 h-3 bg-gray-200 rounded-full mr-2"></div>
+          <div class="h-4 bg-gray-200 rounded w-40"></div>
+        </div>
+      </div>
+
+      <!-- Application Details Skeleton -->
+      <div class="flex flex-col md:flex-row flex-wrap gap-y-4 text-base text-gray-700">
+        <div class="flex items-center mr-8">
+          <mat-icon class="text-gray-300 mr-2 text-base">folder</mat-icon>
+          <div class="h-4 bg-gray-200 rounded w-36"></div>
+        </div>
+        <div class="flex items-center mr-8">
+          <mat-icon class="text-gray-300 mr-2 text-base">calendar_today</mat-icon>
+          <div class="h-4 bg-gray-200 rounded w-40"></div>
+        </div>
+        <div class="flex items-center">
+          <mat-icon class="text-gray-300 mr-2 text-base">monetization_on</mat-icon>
+          <div class="h-4 bg-gray-200 rounded w-36"></div>
+        </div>
+      </div>
+
+      <!-- View Details Button Skeleton -->
+      <div class="mt-4 flex justify-end">
+        <div class="bg-gray-200 h-10 w-28 rounded"></div>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- Error State -->
+  <!-- <div
         *ngIf="error$ | async as error"
         class="bg-red-50 p-4 rounded-lg mb-4 text-red-700"
     >
         {{ error }}
     </div> -->
 
-    <app-page-error
-        *ngIf="error$ | async as error"
-        [message]="error"
-        (retry)="loadCandidatures()"
-    ></app-page-error>
+  <app-page-error
+    *ngIf="error$ | async as error"
+    [message]="error"
+    (retry)="loadCandidatures()"
+  ></app-page-error>
 
-    <!-- Empty State - No candidatures at all -->
-    <div
-        *ngIf="
-            !(loading$ | async) &&
-            !(error$ | async) &&
-            (candidatures$ | async)?.length === 0
-        "
-    >
-        <app-empty-state
-            [title]="emptyStateConfig.title"
-            [description]="emptyStateConfig.description"
-            [illustration]="emptyStateConfig.illustration"
-            [illustrationAlt]="emptyStateConfig.illustrationAlt"
-            [button]="emptyStateConfig.button"
-            (buttonClick)="onEmptyStateButtonClick()"
-        ></app-empty-state>
+  <!-- Empty State - No candidatures at all -->
+  <div *ngIf="!(loading$ | async) && !(error$ | async) && (candidatures$ | async)?.length === 0">
+    <app-empty-state
+      [title]="emptyStateConfig.title"
+      [description]="emptyStateConfig.description"
+      [illustration]="emptyStateConfig.illustration"
+      [illustrationAlt]="emptyStateConfig.illustrationAlt"
+      [button]="emptyStateConfig.button"
+      (buttonClick)="onEmptyStateButtonClick()"
+    ></app-empty-state>
+  </div>
+
+  <!-- Candidature List (Only shown when not loading, no error, and has candidatures) -->
+  <ng-container
+    *ngIf="!(loading$ | async) && !(error$ | async) && (candidatures$ | async)?.length > 0"
+  >
+    <!-- Total count -->
+    <div class="bg-gray-300 py-2 px-6 inline-block rounded-md mb-6">
+      <span class="font-bold">TOTAL: </span>
+      <span>{{ (filteredCandidatures$ | async)?.length || 0 }}</span>
     </div>
 
-    <!-- Candidature List (Only shown when not loading, no error, and has candidatures) -->
-    <ng-container
-        *ngIf="
-            !(loading$ | async) &&
-            !(error$ | async) &&
-            (candidatures$ | async)?.length > 0
-        "
-    >
-        <!-- Total count -->
-        <div class="bg-gray-300 py-2 px-6 inline-block rounded-md mb-6">
-            <span class="font-bold">TOTAL: </span>
-            <span>{{ (filteredCandidatures$ | async)?.length || 0 }}</span>
-        </div>
-
-        <!-- Candidature Cards -->
+    <!-- Candidature Cards -->
+    <div *ngIf="filteredCandidatures$ | async as candidatures; else noFilteredResults">
+      <div *ngIf="candidatures.length > 0; else noFilteredResults">
         <div
-            *ngIf="
-                filteredCandidatures$ | async as candidatures;
-                else noFilteredResults
-            "
+          *ngFor="let candidature of candidatures"
+          class="bg-white rounded-lg mb-4 p-6 shadow-sm border border-gray-100"
         >
-            <div *ngIf="candidatures.length > 0; else noFilteredResults">
-                <div
-                    *ngFor="let candidature of candidatures"
-                    class="bg-white rounded-lg mb-4 p-6 shadow-sm border border-gray-100"
-                >
-                    <div
-                        class="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-4"
-                    >
-                        <!-- Logo and Program Title -->
-                        <div class="flex items-start mb-4 lg:mb-0">
-                            <div class="w-16 h-16 mr-4 flex-shrink-0">
-                                <img
-                                    [src]="
-                                        candidature.program.logoProgram ||
-                                        'assets/images/pages/noProgram.png'
-                                    "
-                                    alt="Program Logo"
-                                    class="w-full h-full object-contain border border-gray-200 rounded-md p-2"
-                                    onerror="this.src='assets/images/pages/noProgram.png'"
-                                />
-                            </div>
-                            <div>
-                                <div class="flex items-center mb-1">
-                                    <h3
-                                        class="text-lg font-bold text-gray-800 mr-2"
-                                    >
-                                        {{ candidature.program.name }}
-                                    </h3>
-                                    <span
-                                        *ngIf="candidature.program.acronym"
-                                        class="bg-indigo-100 text-indigo-700 px-3 py-1 rounded-md text-sm"
-                                        >{{ candidature.program.acronym }}</span
-                                    >
-                                </div>
-                                <p class="text-gray-600">
-                                    {{ candidature.program.institutionName }}
-                                </p>
-                            </div>
-                        </div>
-
-                        <!-- Status Badge -->
-                        <div>
-                            <span
-                                class="px-4 py-2 rounded-lg"
-                                [ngClass]="
-                                    getStatusClass(
-                                        candidature.currentPhase?.status
-                                    )
-                                "
-                            >
-                                {{
-                                    candidature.currentPhase?.status ||
-                                        "Submitted"
-                                }}
-                            </span>
-                        </div>
-                    </div>
-
-                    <!-- Progress Bar -->
-                    <div class="mb-4">
-                        <div class="flex justify-between items-center mb-1">
-                            <span class="text-gray-600 text-sm">
-                                Progression:
-                                {{ calculateProgression(candidature) }}%
-                            </span>
-                        </div>
-                        <div
-                            class="w-full h-3 bg-gray-200 rounded-full overflow-hidden"
-                        >
-                            <div
-                                class="h-full rounded-full transition-all duration-300"
-                                [ngStyle]="{
-                                    width:
-                                        calculateProgression(candidature) + '%',
-                                    backgroundColor:
-                                        getProgressColor(candidature)
-                                }"
-                            ></div>
-                        </div>
-                    </div>
-
-                    <!-- Current Phase -->
-                    <div class="mb-4">
-                        <div class="flex items-center">
-                            <div
-                                class="w-3 h-3 bg-orange-500 rounded-full mr-2"
-                            ></div>
-                            <span class="text-gray-600">Current Phase:</span>
-                            <span class="ml-2 text-blue-600">{{
-                                candidature.currentPhase?.name ||
-                                    "Application submitted"
-                            }}</span>
-                        </div>
-                    </div>
-
-                    <!-- Current Step (if available) -->
-                    <div class="mb-4" *ngIf="candidature.currentStep">
-                        <div class="flex items-center">
-                            <div
-                                class="w-3 h-3 bg-green-500 rounded-full mr-2"
-                            ></div>
-                            <span class="text-gray-600">Current Step:</span>
-                            <span class="ml-2 text-blue-600">{{
-                                candidature.currentStep?.name
-                            }}</span>
-                        </div>
-                    </div>
-
-                    <!-- Application Details -->
-                    <div
-                        class="flex flex-col md:flex-row flex-wrap gap-y-4 text-base text-gray-700"
-                    >
-                        <div class="flex items-center mr-8">
-                            <mat-icon class="text-gray-500 mr-2 text-base"
-                                >folder</mat-icon
-                            >
-                            <span>
-                                Project:
-                                <span class="text-blue-600 font-medium">{{
-                                    candidature.project.title
-                                }}</span>
-                            </span>
-                        </div>
-                        <div class="flex items-center mr-8">
-                            <mat-icon class="text-gray-500 mr-2 text-base"
-                                >calendar_today</mat-icon
-                            >
-                            <span>
-                                Submitted On:
-                                <span class="text-gray-900 font-medium">{{
-                                    formatDate(candidature.project.createdAt)
-                                }}</span>
-                            </span>
-                        </div>
-                        <div class="flex items-center">
-                            <mat-icon class="text-gray-500 mr-2 text-base"
-                                >monetization_on</mat-icon
-                            >
-                            <span>
-                                Support Requested:
-                                <span class="text-gray-900 font-medium">{{
-                                    formatAmount(
-                                        candidature.project.financingNeeds
-                                    )
-                                }}</span>
-                            </span>
-                        </div>
-                    </div>
-
-                    <!-- View Details Button -->
-                    <div class="mt-4 flex justify-end">
-                        <button
-                            mat-raised-button
-                            color="primary"
-                            class="bg-green-600 text-white"
-                            (click)="
-                                viewDetails(candidature.programProject._id)
-                            "
-                        >
-                            View Details
-                        </button>
-                    </div>
+          <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-4">
+            <!-- Logo and Program Title -->
+            <div class="flex items-start mb-4 lg:mb-0">
+              <div class="w-16 h-16 mr-4 flex-shrink-0">
+                <img
+                  [src]="candidature.program.logoProgram || 'assets/images/pages/noProgram.png'"
+                  alt="Program Logo"
+                  class="w-full h-full object-contain border border-gray-200 rounded-md p-2"
+                  onerror="this.src='assets/images/pages/noProgram.png'"
+                />
+              </div>
+              <div>
+                <div class="flex items-center mb-1">
+                  <h3 class="text-lg font-bold text-gray-800 mr-2">
+                    {{ candidature.program.name }}
+                  </h3>
+                  <span
+                    *ngIf="candidature.program.acronym"
+                    class="bg-indigo-100 text-indigo-700 px-3 py-1 rounded-md text-sm"
+                    >{{ candidature.program.acronym }}</span
+                  >
                 </div>
+                <p class="text-gray-600">
+                  {{ candidature.program.institutionName }}
+                </p>
+              </div>
             </div>
+
+            <!-- Status Badge -->
+            <div>
+              <span
+                class="px-4 py-2 rounded-lg"
+                [ngClass]="getStatusClass(candidature.currentPhase?.status)"
+              >
+                {{ candidature.currentPhase?.status || 'Submitted' }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="mb-4">
+            <div class="flex justify-between items-center mb-1">
+              <span class="text-gray-600 text-sm">
+                Progression:
+                {{ calculateProgression(candidature) }}%
+              </span>
+            </div>
+            <div class="w-full h-3 bg-gray-200 rounded-full overflow-hidden">
+              <div
+                class="h-full rounded-full transition-all duration-300"
+                [ngStyle]="{
+                  width: calculateProgression(candidature) + '%',
+                  backgroundColor: getProgressColor(candidature)
+                }"
+              ></div>
+            </div>
+          </div>
+
+          <!-- Current Phase -->
+          <div class="mb-4">
+            <div class="flex items-center">
+              <div class="w-3 h-3 bg-orange-500 rounded-full mr-2"></div>
+              <span class="text-gray-600">Current Phase:</span>
+              <span class="ml-2 text-blue-600">{{
+                candidature.currentPhase?.name || 'Application submitted'
+              }}</span>
+            </div>
+          </div>
+
+          <!-- Current Step (if available) -->
+          <div class="mb-4" *ngIf="candidature.currentStep">
+            <div class="flex items-center">
+              <div class="w-3 h-3 bg-green-500 rounded-full mr-2"></div>
+              <span class="text-gray-600">Current Step:</span>
+              <span class="ml-2 text-blue-600">{{ candidature.currentStep?.name }}</span>
+            </div>
+          </div>
+
+          <!-- Application Details -->
+          <div class="flex flex-col md:flex-row flex-wrap gap-y-4 text-base text-gray-700">
+            <div class="flex items-center mr-8">
+              <mat-icon class="text-gray-500 mr-2 text-base">folder</mat-icon>
+              <span>
+                Project:
+                <span class="text-blue-600 font-medium">{{ candidature.project.title }}</span>
+              </span>
+            </div>
+            <div class="flex items-center mr-8">
+              <mat-icon class="text-gray-500 mr-2 text-base">calendar_today</mat-icon>
+              <span>
+                Submitted On:
+                <span class="text-gray-900 font-medium">{{
+                  formatDate(candidature.project.createdAt)
+                }}</span>
+              </span>
+            </div>
+            <div class="flex items-center">
+              <mat-icon class="text-gray-500 mr-2 text-base">monetization_on</mat-icon>
+              <span>
+                Support Requested:
+                <span class="text-gray-900 font-medium">{{
+                  formatAmount(candidature.project.financingNeeds)
+                }}</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- View Details Button -->
+          <div class="mt-4 flex justify-end">
+            <button
+              mat-raised-button
+              color="primary"
+              class="bg-green-600 text-white"
+              (click)="viewDetails(candidature.programProject._id)"
+            >
+              View Details
+            </button>
+          </div>
         </div>
+      </div>
+    </div>
 
-        <!-- No Filtered Results Template -->
-        <ng-template #noFilteredResults>
-            <app-empty-state
-                [title]="emptySearchConfig.title"
-                [description]="emptySearchConfig.description"
-                [illustration]="emptySearchConfig.illustration"
-                [illustrationAlt]="emptySearchConfig.illustrationAlt"
-                [showIllustration]="false"
-            ></app-empty-state>
+    <!-- No Filtered Results Template -->
+    <ng-template #noFilteredResults>
+      <app-empty-state
+        [title]="emptySearchConfig.title"
+        [description]="emptySearchConfig.description"
+        [illustration]="emptySearchConfig.illustration"
+        [illustrationAlt]="emptySearchConfig.illustrationAlt"
+        [showIllustration]="false"
+      ></app-empty-state>
 
-            <!-- Clear filters button -->
-            <div class="mt-4 text-center">
-                <button
-                    mat-raised-button
-                    color="primary"
-                    (click)="clearFilters()"
-                    class="bg-blue-600 text-white"
-                >
-                    Clear Filters
-                </button>
-            </div>
-        </ng-template>
-    </ng-container>
+      <!-- Clear filters button -->
+      <div class="mt-4 text-center">
+        <button
+          mat-raised-button
+          color="primary"
+          (click)="clearFilters()"
+          class="bg-blue-600 text-white"
+        >
+          Clear Filters
+        </button>
+      </div>
+    </ng-template>
+  </ng-container>
 </div>
