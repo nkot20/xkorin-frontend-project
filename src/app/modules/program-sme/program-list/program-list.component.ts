@@ -404,9 +404,8 @@ export class ProgramListComponent implements OnInit {
   // Program card event handlers for SME
   onProgramViewDetails(programId: string): void {
     // The program card emits _id, but we need to check if we should use id or _id
-    console.log('View details for program ID:', programId);
+
     if (!programId) {
-      console.error('Program ID is undefined!');
       return;
     }
     this.goToProgramDetail(programId);
@@ -414,24 +413,20 @@ export class ProgramListComponent implements OnInit {
 
   onProgramEdit(programId: string): void {
     // Not applicable for SME users
-    console.log('Edit not available for SME users');
   }
 
   onProgramDelete(programId: string): void {
     // Not applicable for SME users
-    console.log('Delete not available for SME users');
   }
 
   onProgramApply(programId: string): void {
     // Find the program and open application modal
     const program = this.allPrograms.find((p) => p._id === programId);
     if (program) {
-      this.openApplicationModal(program);
     }
   }
 
   onProgramCustomAction(event: { action: string; programId: string }): void {
     // Handle custom actions if needed
-    console.log('Custom action:', event.action, 'for program:', event.programId);
   }
 }

@@ -6,7 +6,7 @@
       [ngClass]="{ active: activeTab === 'open-programs' }"
       (click)="activeTab = 'open-programs'; tabService.setActiveTab('open-programs')"
     >
-      Opened Programs
+      Opened programs
       <div
         *ngIf="activeTab === 'open-programs'"
         class="absolute bottom-[-1px] left-0 w-full h-0.5 bg-primary-600"
@@ -17,7 +17,7 @@
       [ngClass]="{ active: activeTab === 'my-candidatures' }"
       (click)="activeTab = 'my-candidatures'; tabService.setActiveTab('my-candidatures')"
     >
-      My Candidatures
+      My candidatures
       <!-- Pastille d'indication -->
       <div
         *ngIf="(tabService.tabIndicator$ | async) && activeTab !== 'my-candidatures'"
@@ -202,7 +202,7 @@
             class="text-gray-600 hover:text-gray-800 px-4 py-3 xl:px-6 xl:py-4 xl:text-base text-sm border border-gray-300 rounded-xl hover:bg-gray-50 transition-all whitespace-nowrap"
             (click)="clearFilters()"
           >
-            Clear Filters ({{ getActiveFiltersCount() }})
+            Clear filters ({{ getActiveFiltersCount() }})
           </button>
         </div>
       </div>
@@ -215,7 +215,7 @@
         <div
           class="text-lg xl:text-xl 2xl:text-2xl text-gray-800 bg-gray-200 px-4 py-2 xl:px-6 xl:py-3 2xl:px-8 2xl:py-4 rounded-lg font-medium"
         >
-          TOTAL: <span class="font-bold">{{ filteredPrograms.length }}</span> Programs
+          TOTAL: <span class="font-bold">{{ filteredPrograms.length }}</span> programs
         </div>
       </div>
 
