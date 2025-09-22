@@ -194,12 +194,6 @@ export class ListProgramComponent implements OnInit, OnDestroy, AfterViewInit {
       this.statusFilterControl.valueChanges.pipe(startWith('all')),
     ]).pipe(
       map(([programs, searchTerm, aimFilter, statusFilter]) => {
-        console.log('Filtering programs:', {
-          programs: programs?.length,
-          searchTerm,
-          aimFilter,
-          statusFilter,
-        });
         const filteredPrograms = this.filterPrograms(programs, searchTerm, aimFilter, statusFilter);
         this.totalItems = filteredPrograms.length;
         this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
@@ -222,11 +216,10 @@ export class ListProgramComponent implements OnInit, OnDestroy, AfterViewInit {
       this.paginationSubject.pipe(startWith({ currentPage: 1, itemsPerPage: 6 })),
     ]).pipe(
       map(([programs, pagination]) => {
-        console.log('Paginating programs:', { programs: programs.length, pagination });
         const startIndex = (pagination.currentPage - 1) * pagination.itemsPerPage;
         const endIndex = startIndex + pagination.itemsPerPage;
         const paginated = programs.slice(startIndex, endIndex);
-        console.log('Paginated result:', { startIndex, endIndex, paginated: paginated.length });
+
         return paginated;
       })
     );
@@ -277,7 +270,6 @@ export class ListProgramComponent implements OnInit, OnDestroy, AfterViewInit {
     });
 
     this.loadPrograms();
-    console.log('Institution ID:', this.authService.institutionId);
 
     // Initialize pagination data and trigger initial pagination
     this.updatePagination();
@@ -467,15 +459,6 @@ export class ListProgramComponent implements OnInit, OnDestroy, AfterViewInit {
     this.paginationData.totalPages = this.totalPages;
     this.paginationData.totalItems = this.totalItems;
     this.paginationData.itemsPerPage = this.itemsPerPage;
-
-    // Debug pagination data
-    console.log('Pagination Data:', {
-      currentPage: this.currentPage,
-      totalPages: this.totalPages,
-      totalItems: this.totalItems,
-      itemsPerPage: this.itemsPerPage,
-      paginationData: this.paginationData,
-    });
 
     // Force change detection to update the view
     this.cdr.detectChanges();
