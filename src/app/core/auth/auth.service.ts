@@ -174,6 +174,7 @@ export class AuthService {
 
           // Store the enriched user in the UserService
           this._userService.user = enrichedUser;
+          console.log('AuthService: User stored in UserService:', enrichedUser);
 
           // Return the full response
           return of(response);
@@ -198,23 +199,44 @@ export class AuthService {
    * Sign out
    */
   signOut(): Observable<any> {
+    // Clear user data immediately, even before server call
+    localStorage.removeItem('institutionId');
+    localStorage.removeItem('usagerId');
+    localStorage.removeItem('userId');
+    localStorage.removeItem('juryId');
+    localStorage.removeItem('user');
+    localStorage.removeItem('role');
+    localStorage.removeItem('%institution%');
+    localStorage.removeItem('dfsmlmjlk');
+    localStorage.removeItem('fskflsqfdsf');
+    localStorage.removeItem('exam');
+    localStorage.removeItem('smfjskflsssf5489oop');
+    this._authenticated = false;
+
+    // Clear user from UserService to notify components immediately
+    this._userService.user = null;
+    console.log('AuthService: User cleared from UserService');
+
+    // Force a complete reset by setting user to null again after a short delay
+    setTimeout(() => {
+      this._userService.user = null;
+      console.log('AuthService: UserService reset completed');
+    }, 10);
+
+    // Try to call the server, but don't wait for it
     return this._httpClient
-      .get(environment.apiAuth + 'auth/logout', {
-        withCredentials: true,
-      })
+      .post(
+        environment.apiAuth + 'auth/logout',
+        {},
+        {
+          withCredentials: true,
+        }
+      )
       .pipe(
-        tap(() => {
-          localStorage.removeItem('institutionId');
-          localStorage.removeItem('usagerId');
-          localStorage.removeItem('userId');
-          localStorage.removeItem('juryId');
-          localStorage.removeItem('user');
-          localStorage.removeItem('%institution%');
-          localStorage.removeItem('dfsmlmjlk');
-          localStorage.removeItem('fskflsqfdsf');
-          localStorage.removeItem('exam');
-          localStorage.removeItem('smfjskflsssf5489oop');
-          this._authenticated = false;
+        catchError((error) => {
+          // If server call fails, just log and continue
+          console.warn('Logout server call failed:', error);
+          return of({ success: true });
         })
       );
   }
@@ -231,6 +253,15 @@ export class AuthService {
     const storedUserId = this.userId;
     if (!storedUserId) {
       return of(false);
+    }
+
+    // First, try to initialize user from localStorage
+    const storedUser = this.getCurrentUser();
+    if (storedUser && storedUser._id) {
+      this._authenticated = true;
+      // Update UserService with stored user
+      this._userService.user = storedUser;
+      return of(true);
     }
 
     // We use the route that the backend provided you.
@@ -254,6 +285,9 @@ export class AuthService {
 
           localStorage.setItem('institutionId', refreshedUser.user.institutionId);
           localStorage.setItem('juryId', refreshedUser.user.juryId);
+
+          // Update UserService with refreshed user
+          this._userService.user = refreshedUser.user;
 
           return of(true);
         }),

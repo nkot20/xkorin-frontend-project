@@ -6,6 +6,7 @@ import {
   ViewEncapsulation,
   ChangeDetectorRef,
   AfterViewChecked,
+  NgZone,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -75,7 +76,8 @@ export class ClassyLayoutComponent implements OnInit, OnDestroy, AfterViewChecke
     private _fuseMediaWatcherService: FuseMediaWatcherService,
     private _fuseNavigationService: FuseNavigationService,
     private _cdr: ChangeDetectorRef,
-    private _layoutUpdateService: LayoutUpdateService
+    private _layoutUpdateService: LayoutUpdateService,
+    private _ngZone: NgZone
   ) {}
 
   // -----------------------------------------------------------------------------------------------------
@@ -106,8 +108,34 @@ export class ClassyLayoutComponent implements OnInit, OnDestroy, AfterViewChecke
 
     // Subscribe to the user service
     this._userService.user$.pipe(takeUntil(this._unsubscribeAll)).subscribe((user: User) => {
-      this.user = user;
-      this.setUserRoleName(user?.role);
+      console.log('ClassyComponent: User received:', user);
+      console.log('ClassyComponent: Current this.user before update:', this.user);
+
+      if (user) {
+        this.user = user;
+        this.setUserRoleName(user.role);
+        console.log('ClassyComponent: User set to:', this.user);
+        console.log('ClassyComponent: userRoleName set to:', this.userRoleName);
+      } else {
+        // User is null (logout), reset all user data
+        this.user = null;
+        this.userRoleName = null;
+        console.log('ClassyComponent: User reset to null');
+      }
+
+      // Force change detection
+      this._cdr.markForCheck();
+      this._cdr.detectChanges();
+      console.log('ClassyComponent: markForCheck and detectChanges called');
+
+      // Force another detection after a short delay using NgZone
+      this._ngZone.run(() => {
+        setTimeout(() => {
+          this._cdr.markForCheck();
+          this._cdr.detectChanges();
+          console.log('ClassyComponent: delayed markForCheck and detectChanges called');
+        }, 0);
+      });
     });
 
     // Subscribe to media changes
