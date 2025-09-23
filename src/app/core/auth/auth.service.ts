@@ -1,6 +1,7 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { AuthUtils } from 'app/core/auth/auth.utils';
+import { NavigationService } from 'app/core/navigation/navigation.service';
 import { UserService } from 'app/core/user/user.service';
 import { catchError, map, Observable, of, switchMap, tap, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -15,7 +16,8 @@ export class AuthService {
    */
   constructor(
     private readonly _httpClient: HttpClient,
-    private readonly _userService: UserService
+    private readonly _userService: UserService,
+    private readonly _navigationService: NavigationService
   ) {}
 
   // -----------------------------------------------------------------------------------------------------
@@ -174,7 +176,6 @@ export class AuthService {
 
           // Store the enriched user in the UserService
           this._userService.user = enrichedUser;
-          console.log('AuthService: User stored in UserService:', enrichedUser);
 
           // Return the full response
           return of(response);
@@ -199,7 +200,7 @@ export class AuthService {
    * Sign out
    */
   signOut(): Observable<any> {
-    // Clear user data immediately, even before server call
+    // SECURITY: Clear ALL user data immediately, even before server call
     localStorage.removeItem('institutionId');
     localStorage.removeItem('usagerId');
     localStorage.removeItem('userId');
@@ -211,17 +212,17 @@ export class AuthService {
     localStorage.removeItem('fskflsqfdsf');
     localStorage.removeItem('exam');
     localStorage.removeItem('smfjskflsssf5489oop');
+
+    // Clear ALL localStorage to ensure no data leakage
+    localStorage.clear();
+
     this._authenticated = false;
 
     // Clear user from UserService to notify components immediately
     this._userService.user = null;
-    console.log('AuthService: User cleared from UserService');
 
-    // Force a complete reset by setting user to null again after a short delay
-    setTimeout(() => {
-      this._userService.user = null;
-      console.log('AuthService: UserService reset completed');
-    }, 10);
+    // SECURITY: Clear navigation cache to prevent showing menu of previous user
+    this._navigationService.clearNavigation();
 
     // Try to call the server, but don't wait for it
     return this._httpClient

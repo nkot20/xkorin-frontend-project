@@ -58,23 +58,17 @@ export class UserComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     // Subscribe to user changes
     this._userService.user$.pipe(takeUntil(this._unsubscribeAll)).subscribe((user: User) => {
-      console.log('UserComponent: User received:', user);
-      console.log('UserComponent: Current this.user before update:', this.user);
-
       this.user = user;
-      console.log('UserComponent: User set to:', this.user);
 
       // Force change detection
       this._changeDetectorRef.markForCheck();
       this._changeDetectorRef.detectChanges();
-      console.log('UserComponent: markForCheck and detectChanges called');
 
       // Force another detection after a short delay
       setTimeout(() => {
         this._changeDetectorRef.markForCheck();
         this._changeDetectorRef.detectChanges();
-        console.log('UserComponent: delayed markForCheck and detectChanges called');
-      }, 0);
+      }, 10);
     });
   }
 

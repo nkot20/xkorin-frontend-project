@@ -26,8 +26,17 @@ export class UserService {
    */
   set user(value: User) {
     this.userValue = value;
-    // Store the value
-    this._user.next(value);
+
+    // SECURITY: If setting user to null (logout), completely recreate the ReplaySubject
+    // to ensure no cached user data can leak to the next user
+    if (value === null) {
+      this._user.complete();
+      this._user = new ReplaySubject<User>(1);
+      this._user.next(null);
+    } else {
+      // Always create a new object reference to force change detection
+      this._user.next(value ? { ...value } : value);
+    }
   }
 
   get user$(): Observable<User> {
