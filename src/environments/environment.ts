@@ -1,11 +1,11 @@
-const domain = '185.98.139.202';
-const hostname = '185.98.139.202';
+const domain = 'test.xkorin.com';
+const hostname = 'test.xkorin.com';
 export const environment = {
   production: true,
   apiDomain: domain,
-  //   api: `http://${domain}/xkorin/backend/api/v2/front-office/`,
-  //   apiBackOffice: `http://${domain}/xkorin/backend/api/v2/back-office`,
-  //   apiAuth: `http://${domain}/xkorin/backend/api/v2/`,
+  // api: `http://${domain}/xkorin/backend/api/v2/front-office/`,
+  // apiBackOffice: `http://${domain}/xkorin/backend/api/v2/back-office`,
+  // apiAuth: `http://${domain}/xkorin/backend/api/v2/`,
 
   // proxy configuration api for backend to manage cookies
   // dont forget to remove it on angular.json

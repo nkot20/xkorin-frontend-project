@@ -6,6 +6,7 @@ import {
   ViewEncapsulation,
   ChangeDetectorRef,
   AfterViewChecked,
+  NgZone,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -75,7 +76,8 @@ export class ClassyLayoutComponent implements OnInit, OnDestroy, AfterViewChecke
     private _fuseMediaWatcherService: FuseMediaWatcherService,
     private _fuseNavigationService: FuseNavigationService,
     private _cdr: ChangeDetectorRef,
-    private _layoutUpdateService: LayoutUpdateService
+    private _layoutUpdateService: LayoutUpdateService,
+    private _ngZone: NgZone
   ) {}
 
   // -----------------------------------------------------------------------------------------------------
@@ -106,8 +108,29 @@ export class ClassyLayoutComponent implements OnInit, OnDestroy, AfterViewChecke
 
     // Subscribe to the user service
     this._userService.user$.pipe(takeUntil(this._unsubscribeAll)).subscribe((user: User) => {
-      this.user = user;
-      this.setUserRoleName(user?.role);
+      if (user) {
+        this.user = user;
+        this.setUserRoleName(user.role);
+
+        // SECURITY: Reload navigation for new user role
+        this._navigationService.get().subscribe();
+      } else {
+        // User is null (logout), reset all user data
+        this.user = null;
+        this.userRoleName = null;
+      }
+
+      // Force change detection
+      this._cdr.markForCheck();
+      this._cdr.detectChanges();
+
+      // Force another detection after a short delay using NgZone
+      this._ngZone.run(() => {
+        setTimeout(() => {
+          this._cdr.markForCheck();
+          this._cdr.detectChanges();
+        }, 0);
+      });
     });
 
     // Subscribe to media changes
