@@ -17,6 +17,6 @@ describe("Go to SignUp", () => {
   it("Find the SignUP button an go to the page", () => {
     cy.visit("/home");
     cy.contains(/Sign Up/i).click();
-    cy.url().should('include', '/profile-choice');
+    cy.url().should('include', '/sign-up');
   });
 });

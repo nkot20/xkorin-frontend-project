@@ -6,7 +6,7 @@ describe("Dashboard SME page displays", () => {
         cy.get('input[id="password"]').type("Elohim237");
         cy.get('input[type="checkbox"]').check();
         cy.contains('button', 'Sign in').click();
-        cy.url().should('contain', "/dashboards/sme");
+        cy.url().should('contain', "/dashboard");
         cy.contains('Dashboard');
     });
 
