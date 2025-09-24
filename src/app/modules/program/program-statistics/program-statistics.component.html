@@ -15,7 +15,7 @@
         <!-- Stats skeletons while loading -->
         <ng-container *ngIf="state.isLoading; else statsContent">
           <div
-            class="bg-white rounded-lg shadow-sm border p-4 animate-pulse w-full h-full"
+            class="bg-white rounded-lg shadow-sm border p -4 animate-pulse w-full h-full"
             *ngFor="let i of [0, 1, 2, 3]"
           >
             <div class="h-5 w-full bg-gray-200 rounded mb-3"></div>
@@ -27,7 +27,7 @@
           <ng-container *ngIf="state.statistics">
             <!-- Program Score Card -->
             <div
-              class="bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg p-6 text-white relative overflow-hidden"
+              class="bg-gradient-to-br from-xkorin-blue to-blue-800 rounded-lg p-6 text-white relative overflow-hidden"
             >
               <div class="relative z-10">
                 <h3 class="text-sm font-medium text-white/90 mb-2">Program score</h3>
@@ -66,55 +66,755 @@
             <!-- Allocated Resource Card -->
             <app-stat-card
               icon="account_balance"
+              iconSize="text-xl"
+              iconContainerSize="w-8 h-8"
               iconColor="text-green-600"
               bgColor="bg-green-100"
               title="Allocated Resource"
-              subtitle="Budget allocated"
+              titleClass="text-sm"
               [value]="state.statistics.allocatedResource.amount | number : '2.0'"
             >
-              <div class="text-sm text-gray-600">
-                <span class="font-bold">{{
-                  state.statistics.allocatedResource.amount | number : '2.0'
-                }}</span>
-                XAF allocated
-              </div>
             </app-stat-card>
 
             <!-- Applications Received Card -->
             <app-stat-card
               icon="assignment_turned_in"
               iconColor="text-blue-600"
+              iconSize="text-xl"
+              iconContainerSize="w-8 h-8"
               bgColor="bg-blue-100"
               title="Applications received"
-              subtitle="Total applications"
+              titleClass="text-sm"
               [value]="state.statistics.applicationsReceived | number : '2.0'"
             >
-              <div class="text-sm text-gray-600">
-                <span class="font-bold">{{
-                  state.statistics.applicationsReceived | number : '2.0'
-                }}</span>
-                applications submitted
-              </div>
             </app-stat-card>
 
             <!-- Approved Applications Card -->
             <app-stat-card
               icon="check_circle"
               iconColor="text-blue-600"
+              iconSize="text-xl"
+              iconContainerSize="w-8 h-8"
               bgColor="bg-blue-100"
               title="Approved Applications"
-              subtitle="Accepted applications"
+              titleClass="text-sm"
               [value]="state.statistics.approvedApplications | number : '2.0'"
             >
-              <div class="text-sm text-gray-600">
-                <span class="font-bold">{{
-                  state.statistics.approvedApplications | number : '2.0'
-                }}</span>
-                applications approved
-              </div>
             </app-stat-card>
           </ng-container>
         </ng-template>
+      </div>
+
+      <!-- Distribution of participants section -->
+      <div class="mb-6">
+        <!-- Section title -->
+        <div class="flex items-center mb-6">
+          <div class="w-5 h-5 rounded flex items-center justify-center mr-3">
+            <mat-icon class="text-xkorin-blue">pie_chart</mat-icon>
+          </div>
+          <h2 class="text-xl font-semibold text-xkorin-blue">Distribution of participants</h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Gender distribution chart -->
+          <div class="bg-white rounded-lg shadow-sm border px-4 sm:px-6 py-1 pt-4 sm:pt-6">
+            <div class="mb-2">
+              <!-- Title skeleton while loading -->
+              <div *ngIf="state.isLoading" class="mb-1">
+                <div class="h-6 w-20 bg-gray-200 rounded animate-pulse mb-2"></div>
+                <div class="h-4 w-64 bg-gray-200 rounded animate-pulse"></div>
+              </div>
+
+              <!-- Title when loaded -->
+              <div *ngIf="!state.isLoading">
+                <h3
+                  class="text-lg font-semibold text-gray-900 mb-1"
+                  [matTooltip]="'Breakdown of participants by gender for this program'"
+                  matTooltipPosition="above"
+                >
+                  Gender
+                </h3>
+                <p class="text-sm text-gray-500">Distribution of participants for this program</p>
+              </div>
+            </div>
+
+            <!-- Skeleton while loading -->
+            <div *ngIf="state.isLoading" class="animate-pulse">
+              <div class="flex items-center justify-center gap-8">
+                <!-- Donut Chart Skeleton -->
+                <div class="relative">
+                  <div class="w-40 h-40 bg-gray-200 rounded-full"></div>
+                  <!-- Center circle -->
+                  <div class="absolute inset-0 flex items-center justify-center">
+                    <div class="w-20 h-20 bg-white rounded-full flex items-center justify-center">
+                      <div class="w-8 h-8 bg-gray-200 rounded"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Legend Skeleton -->
+                <div class="flex flex-col space-y-3">
+                  <div
+                    *ngFor="let i of [1, 2, 3]"
+                    class="flex items-center justify-between min-w-[120px]"
+                  >
+                    <div class="flex items-center">
+                      <div class="w-3 h-3 bg-gray-200 rounded-sm mr-3"></div>
+                      <div class="h-4 w-12 bg-gray-200 rounded"></div>
+                    </div>
+                    <div class="h-4 w-16 bg-gray-100 rounded ml-4"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <ng-container
+              *ngIf="
+                !state.isLoading &&
+                  state.genderDistribution &&
+                  hasGenderData(state.genderDistribution);
+                else noGenderData
+              "
+            >
+              <div class="flex items-center justify-center gap-8">
+                <!-- Donut Chart -->
+                <div class="relative">
+                  <svg width="160" height="160" viewBox="0 0 160 160" class="transform -rotate-90">
+                    <!-- Background circle -->
+                    <circle
+                      cx="80"
+                      cy="80"
+                      r="60"
+                      fill="none"
+                      stroke="#f3f4f6"
+                      stroke-width="16"
+                    ></circle>
+
+                    <!-- Data segments -->
+                    <g
+                      *ngFor="
+                        let segment of getGenderChartSegments(state.genderDistribution.distribution)
+                      "
+                    >
+                      <path
+                        *ngIf="segment.percentage > 0"
+                        [attr.d]="
+                          createArcPath(80, 80, 60, 44, segment.startAngle, segment.endAngle)
+                        "
+                        [attr.fill]="segment.color"
+                        [matTooltip]="
+                          segment.label + ': ' + segment.count + ' (' + segment.percentage + '%)'
+                        "
+                        matTooltipPosition="above"
+                        class="hover:opacity-80 transition-opacity cursor-pointer"
+                      ></path>
+                    </g>
+                  </svg>
+
+                  <!-- Center text -->
+                  <div class="absolute inset-0 flex flex-col items-center justify-center">
+                    <div class="text-xl font-bold text-gray-900">
+                      {{ state.genderDistribution.total }}
+                    </div>
+                    <div class="text-xs text-gray-500 mt-1">Total</div>
+                  </div>
+                </div>
+
+                <!-- Legend -->
+                <div class="flex flex-col space-y-3">
+                  <div
+                    *ngFor="let item of state.genderDistribution.distribution"
+                    class="flex items-center justify-between min-w-[120px]"
+                    [class.opacity-50]="item.percentage === 0"
+                    [matTooltip]="
+                      item.label + ': ' + item.count + ' participants (' + item.percentage + '%)'
+                    "
+                    matTooltipPosition="right"
+                  >
+                    <div class="flex items-center">
+                      <div
+                        class="w-3 h-3 rounded-sm mr-3"
+                        [style.background-color]="item.color"
+                      ></div>
+                      <span class="text-sm text-gray-700">{{ item.label }}</span>
+                    </div>
+                    <div class="text-xs sm:text-sm font-medium text-gray-900 ml-4">
+                      {{ item.count }} ({{ item.percentage }}%)
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </ng-container>
+
+            <!-- No data template -->
+            <ng-template #noGenderData>
+              <div *ngIf="!state.isLoading" class="flex items-center justify-center p-8">
+                <div class="text-center">
+                  <div class="text-gray-400 text-4xl mb-2">👥</div>
+                  <div class="text-sm text-gray-500">No gender data available</div>
+                  <div class="text-xs text-gray-400 mt-1">Gender distribution data not found</div>
+                </div>
+              </div>
+            </ng-template>
+          </div>
+
+          <!-- Activity Sector Distribution -->
+          <div class="bg-white rounded-lg shadow-sm border px-4 sm:px-6 py-1 pt-4 sm:pt-6">
+            <div class="mb-2">
+              <!-- Title skeleton while loading -->
+              <div *ngIf="state.isLoading" class="mb-1">
+                <div class="h-6 w-32 bg-gray-200 rounded animate-pulse mb-2"></div>
+                <div class="h-4 w-64 bg-gray-200 rounded animate-pulse"></div>
+              </div>
+
+              <!-- Title when loaded -->
+              <div *ngIf="!state.isLoading">
+                <h3
+                  class="text-lg font-semibold text-gray-900 mb-1"
+                  [matTooltip]="'Breakdown of participants by activity sector for this program'"
+                  matTooltipPosition="above"
+                >
+                  Distributions By Activity Sector
+                </h3>
+                <p class="text-sm text-gray-500">Distribution of participants by activity sector</p>
+              </div>
+            </div>
+
+            <!-- Skeleton while loading -->
+            <div *ngIf="state.isLoading" class="animate-pulse">
+              <div class="space-y-4">
+                <div *ngFor="let i of [1, 2, 3, 4]" class="space-y-2">
+                  <div class="flex justify-between items-center">
+                    <div class="h-4 w-24 bg-gray-200 rounded"></div>
+                    <div class="h-4 w-12 bg-gray-200 rounded"></div>
+                  </div>
+                  <div class="w-full bg-gray-200 rounded-full h-3"></div>
+                </div>
+              </div>
+            </div>
+
+            <ng-container
+              *ngIf="
+                !state.isLoading &&
+                  state.activitySectorDistribution &&
+                  hasActivitySectorData(state.activitySectorDistribution);
+                else noActivitySectorData
+              "
+            >
+              <!-- Distribution List -->
+              <div class="space-y-4">
+                <div
+                  *ngFor="let sector of state.activitySectorDistribution.distribution"
+                  class="space-y-2"
+                >
+                  <div class="flex justify-between items-center">
+                    <span class="text-sm font-medium text-gray-700">{{
+                      sector.sectorTitle.en
+                    }}</span>
+                    <span class="text-sm font-bold text-gray-900">{{ sector.percentage }}%</span>
+                  </div>
+                  <div class="w-full bg-gray-200 rounded-full h-3">
+                    <div
+                      class="h-3 rounded-full transition-all duration-500 ease-in-out"
+                      [style.background-color]="sector.color"
+                      [style.width.%]="sector.percentage"
+                    ></div>
+                  </div>
+                </div>
+              </div>
+            </ng-container>
+
+            <!-- No data template -->
+            <ng-template #noActivitySectorData>
+              <div *ngIf="!state.isLoading" class="flex items-center justify-center p-8">
+                <div class="text-center">
+                  <div class="text-gray-400 text-4xl mb-2">🏢</div>
+                  <div class="text-sm text-gray-500">No activity sector data available</div>
+                  <div class="text-xs text-gray-400 mt-1">
+                    Activity sector distribution data not found
+                  </div>
+                </div>
+              </div>
+            </ng-template>
+          </div>
+        </div>
+      </div>
+
+      <!-- Resources and Funding section -->
+      <div class="mb-6">
+        <!-- Section title -->
+        <div class="flex items-center mb-6">
+          <div class="w-5 h-5 rounded flex items-center justify-center mr-3">
+            <mat-icon class="text-xkorin-blue">account_balance</mat-icon>
+          </div>
+          <h2 class="text-xl font-semibold text-xkorin-blue">Resources and Funding</h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+          <!-- Left Panel - Participant Financial Needs -->
+          <div class="lg:col-span-2 space-y-4">
+            <!-- Average Financial Need Card -->
+            <div
+              class="bg-gradient-to-r from-green-500 to-green-600 rounded-lg p-6 text-white relative overflow-hidden"
+            >
+              <div class="relative z-10">
+                <h3 class="text-sm font-medium text-white/90 mb-2">Average Financial Need</h3>
+                <div class="text-3xl font-bold mb-2">
+                  {{ state.resourcesAndFunding?.mediumNeed?.amount | number }}
+                </div>
+                <p class="text-sm text-white/80">
+                  Average financial needs expressed by program participants
+                </p>
+              </div>
+              <!-- Decorative chart icon -->
+              <div class="absolute top-4 right-4 w-16 h-16 opacity-20">
+                <mat-icon class="text-white text-6xl">trending_up</mat-icon>
+              </div>
+            </div>
+
+            <!-- Resource Consumption Rate Card -->
+            <div class="bg-white rounded-lg shadow-sm border p-6">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h3 class="text-sm font-medium text-gray-600 mb-1">Resource Consumption Rate</h3>
+                  <div class="text-3xl font-bold text-green-600">
+                    {{ state.resourcesAndFunding?.consumptionRate?.percentage }}%
+                  </div>
+                  <p class="text-sm text-gray-500 mt-1">
+                    Percentage of allocated resources used by participants
+                  </p>
+                </div>
+                <!-- Mini bar chart -->
+                <div class="flex items-end space-x-1 h-5 mr-3">
+                  <div class="w-2 bg-green-500 rounded-t" style="height: 60%"></div>
+                  <div class="w-2 bg-gray-300 rounded-t" style="height: 40%"></div>
+                  <div class="w-2 bg-green-500 rounded-t" style="height: 80%"></div>
+                  <div class="w-2 bg-gray-300 rounded-t" style="height: 30%"></div>
+                  <div class="w-2 bg-green-500 rounded-t" style="height: 70%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Panel - Program Budget Management -->
+          <div class="lg:col-span-3 bg-white rounded-lg shadow-sm border p-6 h-full">
+            <h3 class="text-lg font-semibold text-gray-900 mb-6">Program Budget Management</h3>
+
+            <div class="space-y-6">
+              <!-- Budget Overview Cards -->
+              <div class="grid grid-cols-1 gap-4">
+                <!-- Budget Allocated -->
+                <!-- <div class="bg-gray-50 rounded-lg p-4 border border-gray-100">
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <p class="text-sm font-medium text-gray-600">Total Allocated</p>
+                      <p class="text-2xl font-bold text-gray-900">
+                        {{
+                          state.resourcesAndFunding?.budgetaryConsumption?.budgetAllocated | number
+                        }}
+                      </p>
+                    </div>
+                    <div
+                      class="w-10 h-10 bg-gray-200 rounded-full flex items-center justify-center"
+                    >
+                      <svg
+                        class="w-5 h-5 text-gray-600"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"
+                        ></path>
+                      </svg>
+                    </div>
+                  </div>
+                </div> -->
+
+                <!-- Budget Used - Featured -->
+                <div class="bg-blue-50 rounded-lg p-4 border border-blue-100">
+                  <div class="flex items-center justify-between mb-3">
+                    <div>
+                      <p class="text-sm font-medium text-blue-700">Actually Used</p>
+                      <p class="text-3xl font-bold text-blue-900">
+                        {{ state.resourcesAndFunding?.budgetaryConsumption?.budgetUsed | number }}
+                      </p>
+                    </div>
+                    <div
+                      class="w-10 h-10 bg-blue-200 rounded-full flex items-center justify-center"
+                    >
+                      <svg
+                        class="w-5 h-5 text-blue-700"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
+                        ></path>
+                      </svg>
+                    </div>
+                  </div>
+
+                  <!-- Enhanced Progress Bar -->
+                  <div class="space-y-2">
+                    <div class="flex justify-between items-center text-sm">
+                      <span class="text-blue-700 font-medium">Usage Progress</span>
+                      <span class="text-blue-900 font-bold"
+                        >{{ getBudgetUsagePercentage() | number : '1.0-0' }}%</span
+                      >
+                    </div>
+                    <div class="w-full bg-blue-100 rounded-full h-3 relative overflow-hidden">
+                      <div
+                        class="bg-gradient-to-r from-blue-500 to-blue-600 h-3 rounded-full transition-all duration-700 ease-out relative"
+                        [style.width.%]="getBudgetUsagePercentage()"
+                      >
+                        <div class="absolute inset-0 bg-white/20 rounded-full animate-pulse"></div>
+                      </div>
+                    </div>
+                    <p class="text-xs text-blue-600 text-center">
+                      {{ getBudgetUsagePercentageFormatted() }}% of institutional allocation
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Budget Status Indicator -->
+              <div
+                class="flex items-center justify-center p-3 rounded-lg"
+                [ngClass]="{
+                  'bg-green-50 text-green-700': getBudgetUsagePercentage() <= 80,
+                  'bg-yellow-50 text-yellow-700':
+                    getBudgetUsagePercentage() > 80 && getBudgetUsagePercentage() <= 95,
+                  'bg-red-50 text-red-700': getBudgetUsagePercentage() > 95
+                }"
+              >
+                <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                  <path
+                    fill-rule="evenodd"
+                    d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
+                    clip-rule="evenodd"
+                  ></path>
+                </svg>
+                <span class="text-sm font-medium">
+                  <ng-container *ngIf="getBudgetUsagePercentage() <= 80"
+                    >Budget on track</ng-container
+                  >
+                  <ng-container
+                    *ngIf="getBudgetUsagePercentage() > 80 && getBudgetUsagePercentage() <= 95"
+                    >Monitor spending</ng-container
+                  >
+                  <ng-container *ngIf="getBudgetUsagePercentage() > 95"
+                    >Budget limit reached</ng-container
+                  >
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Index For Program section (fourth line) -->
+      <div class="mb-6">
+        <!-- Section title -->
+        <div class="flex items-center mb-6">
+          <div class="w-5 h-5 rounded flex items-center justify-center mr-3">
+            <mat-icon class="text-xkorin-blue">assessment</mat-icon>
+          </div>
+          <h2 class="text-xl font-semibold text-xkorin-blue">Index For Program</h2>
+        </div>
+
+        <!-- Global Score Card -->
+        <div class="bg-white rounded-lg shadow-sm border p-6">
+          <!-- Loading skeleton for global score -->
+          <ng-container *ngIf="state.isLoading; else globalScoreContent">
+            <div class="animate-pulse">
+              <div class="flex flex-col items-center mb-6">
+                <div class="w-8 h-8 bg-gray-300 rounded-full mb-4"></div>
+                <div class="h-8 bg-gray-300 rounded w-32 mb-2"></div>
+                <div class="h-4 bg-gray-300 rounded w-48"></div>
+              </div>
+              <div class="space-y-4">
+                <div class="h-6 bg-gray-300 rounded w-24"></div>
+                <div class="h-4 bg-gray-300 rounded w-full"></div>
+                <div class="h-6 bg-gray-300 rounded w-20"></div>
+                <div class="h-4 bg-gray-300 rounded w-full"></div>
+              </div>
+              <div class="mt-6 p-4 bg-gray-100 rounded-lg">
+                <div class="h-6 bg-gray-300 rounded w-16 mb-2"></div>
+                <div class="h-4 bg-gray-300 rounded w-32"></div>
+              </div>
+            </div>
+          </ng-container>
+
+          <ng-template #globalScoreContent>
+            <ng-container *ngIf="state.globalScore; else noGlobalScoreData">
+              <!-- Top Section - Global Score -->
+              <div class="flex flex-col items-center mb-6">
+                <!-- Green ribbon icon -->
+                <div
+                  class="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center mb-4"
+                >
+                  <mat-icon class="text-green-600 text-lg">emoji_events</mat-icon>
+                </div>
+
+                <!-- Score Display -->
+                <div class="text-4xl font-bold text-green-600 mb-2">
+                  {{ state.globalScore.programScore.current }} /
+                  {{ state.globalScore.programScore.maximum }}
+                </div>
+
+                <!-- Label -->
+                <p class="text-sm text-gray-600">Global Program Score</p>
+              </div>
+
+              <!-- Middle Section - Program vs Average Performance -->
+              <div class="space-y-4 mb-6">
+                <!-- This Program Bar -->
+                <div>
+                  <div class="flex justify-between items-center mb-2">
+                    <span class="text-sm font-medium text-gray-700">This Program</span>
+                    <span class="text-sm font-bold text-gray-900"
+                      >{{ state.globalScore.programScore.percentage }}%</span
+                    >
+                  </div>
+                  <div class="w-full bg-gray-200 rounded-full h-6 relative">
+                    <div
+                      class="bg-xkorin-blue h-6 rounded-full flex items-center justify-center transition-all duration-500 ease-in-out"
+                      [style.width.%]="state.globalScore.programScore.percentage"
+                    >
+                      <span class="text-white text-sm font-medium"
+                        >{{ state.globalScore.programScore.percentage }}%</span
+                      >
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Average Bar -->
+                <div>
+                  <div class="flex justify-between items-center mb-2">
+                    <span class="text-sm font-medium text-gray-700">Average</span>
+                    <span class="text-sm font-bold text-gray-900"
+                      >{{ state.globalScore.globalAverage.percentage }}%</span
+                    >
+                  </div>
+                  <div class="w-full bg-gray-200 rounded-full h-6 relative">
+                    <div
+                      class="bg-xkorin-blue h-6 rounded-full flex items-center justify-center transition-all duration-500 ease-in-out"
+                      [style.width.%]="state.globalScore.globalAverage.percentage"
+                    >
+                      <span class="text-white text-sm font-medium"
+                        >{{ state.globalScore.globalAverage.percentage }}%</span
+                      >
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Bottom Section - Comparison Summary -->
+              <div class="bg-green-50 rounded-lg p-4">
+                <div class="text-center">
+                  <!-- Difference Value -->
+                  <div class="text-3xl font-bold text-green-600 mb-2">
+                    <span *ngIf="state.globalScore.comparison.isAboveAverage">+</span
+                    >{{ state.globalScore.comparison.differencePoints }}
+                  </div>
+
+                  <!-- Descriptive Text -->
+                  <p class="text-sm text-green-700">
+                    <span *ngIf="state.globalScore.comparison.isAboveAverage"
+                      >Points Above The Average</span
+                    >
+                    <span *ngIf="!state.globalScore.comparison.isAboveAverage"
+                      >Points Below The Average</span
+                    >
+                  </p>
+                </div>
+              </div>
+            </ng-container>
+
+            <ng-template #noGlobalScoreData>
+              <div class="text-center py-8">
+                <mat-icon class="text-gray-400 text-4xl mb-4">assessment</mat-icon>
+                <p class="text-gray-500">No global score data available</p>
+              </div>
+            </ng-template>
+          </ng-template>
+        </div>
+      </div>
+
+      <!-- Score by imprint section (fifth line) -->
+      <div class="mb-6">
+        <!-- Imprint Scores Chart Card -->
+        <div class="bg-white rounded-lg shadow-sm border p-6">
+          <!-- Loading skeleton for imprint scores -->
+          <ng-container *ngIf="state.isLoading; else imprintScoresContent">
+            <div class="animate-pulse">
+              <div class="h-4 bg-gray-300 rounded w-64 mb-2"></div>
+              <div class="h-3 bg-gray-300 rounded w-96 mb-6"></div>
+              <div class="h-64 bg-gray-300 rounded"></div>
+              <div class="flex justify-center mt-4 space-x-6">
+                <div class="flex items-center">
+                  <div class="w-4 h-4 bg-gray-300 rounded mr-2"></div>
+                  <div class="h-3 bg-gray-300 rounded w-16"></div>
+                </div>
+                <div class="flex items-center">
+                  <div class="w-4 h-4 bg-gray-300 rounded mr-2"></div>
+                  <div class="h-3 bg-gray-300 rounded w-24"></div>
+                </div>
+              </div>
+            </div>
+          </ng-container>
+
+          <ng-template #imprintScoresContent>
+            <ng-container *ngIf="state.imprintScoresDistribution; else noImprintScoresData">
+              <!-- Chart Title and Subtitle -->
+              <div class="mb-12">
+                <h3 class="text-lg font-semibold text-gray-900 mb-1">
+                  Project distribution by inclusive confidence index category
+                </h3>
+                <p class="text-sm text-gray-600">
+                  Percentage of program projects classified in each evaluation category, compared to
+                  the average of Xkorin institutions
+                </p>
+              </div>
+
+              <!-- Chart Container -->
+              <div class="mb-6">
+                <!-- Main chart grid -->
+                <div class="relative">
+                  <!-- Y-axis label (vertical) -->
+                  <div
+                    class="absolute -left-13 top-1/2 transform -translate-y-1/2 -rotate-90 text-xs font-medium text-gray-700"
+                  >
+                    PROJECT PERCENTAGE
+                  </div>
+                  <!-- Y-axis ticks and grid lines -->
+                  <div class="relative h-64 border-l-2 border-gray-300 ml-12">
+                    <!-- Horizontal grid lines and Y labels -->
+                    <div
+                      *ngFor="let tick of getYAxisTicks(); let i = index"
+                      class="absolute left-0 w-full border-b border-gray-200"
+                      [style.bottom.%]="(tick / getMaxValue()) * 100"
+                    >
+                      <!-- Y-axis tick label -->
+                      <span class="absolute -left-8 -translate-y-1/2 text-xs text-gray-500">
+                        {{ tick }}%
+                      </span>
+                    </div>
+
+                    <!-- Bars container -->
+                    <div class="absolute bottom-0 left-0 w-full h-full flex items-end">
+                      <div
+                        *ngFor="
+                          let item of state.imprintScoresDistribution.chartData;
+                          trackBy: trackByCategory
+                        "
+                        class="flex-1 h-full flex justify-center items-end space-x-1 px-2"
+                      >
+                        <!-- Program bar (Me) -->
+                        <div
+                          class="relative h-full flex items-end"
+                          matTooltip="This program: {{ item.program }}% of projects classified as {{
+                            item.category
+                          }}"
+                          matTooltipPosition="above"
+                        >
+                          <div
+                            class="bg-xkorin-blue w-8 rounded-t-sm"
+                            [style.height.%]="(item.program / getMaxValue()) * 100"
+                            [style.min-height.px]="item.program > 0 ? 4 : 0"
+                          ></div>
+                          <!-- Value label -->
+                          <span
+                            *ngIf="item.program > 0"
+                            class="absolute left-1/2 -translate-x-1/2 text-xs font-medium text-gray-700"
+                            [style.bottom.%]="(item.program / getMaxValue()) * 100 + 2"
+                          >
+                            {{ item.program }}%
+                          </span>
+                        </div>
+
+                        <!-- Xkorin average bar -->
+                        <div
+                          class="relative h-full flex items-end"
+                          matTooltip="Xkorin average: {{
+                            item.xkorinAverage
+                          }}% of projects classified as {{ item.category }}"
+                          matTooltipPosition="above"
+                        >
+                          <div
+                            class="bg-green-500 w-8 rounded-t-sm"
+                            [style.height.%]="(item.xkorinAverage / getMaxValue()) * 100"
+                            [style.min-height.px]="item.xkorinAverage > 0 ? 4 : 0"
+                          ></div>
+                          <!-- Value label -->
+                          <span
+                            *ngIf="item.xkorinAverage > 0"
+                            class="absolute left-1/2 -translate-x-1/2 text-xs font-medium text-gray-700"
+                            [style.bottom.%]="(item.xkorinAverage / getMaxValue()) * 100 + 2"
+                          >
+                            {{ item.xkorinAverage }}%
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- X-axis -->
+                  <div class="border-t-2 border-gray-300 mt-0 ml-12">
+                    <!-- X-axis labels -->
+                    <div class="flex overflow-hidden">
+                      <div
+                        *ngFor="let item of state.imprintScoresDistribution.chartData"
+                        class="flex-1 text-center py-2 px-1"
+                        matTooltip="{{ item.category }}"
+                      >
+                        <div
+                          class="text-[10px] font-medium text-gray-700 leading-tight whitespace-normal break-words hyphens-auto max-h-8 overflow-hidden"
+                          [title]="item.category"
+                        >
+                          {{ item.category }}
+                        </div>
+                      </div>
+                    </div>
+                    <!-- X-axis title -->
+                    <div class="text-center">
+                      <span class="text-xs font-medium text-gray-700"
+                        >INCLUSIVE CONFIDENCE INDEX CATEGORIES</span
+                      >
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Legend -->
+              <div class="flex justify-center space-x-8">
+                <div class="flex items-center">
+                  <div class="w-4 h-4 bg-xkorin-blue rounded mr-2"></div>
+                  <span class="text-sm text-gray-700">This program</span>
+                </div>
+                <div class="flex items-center">
+                  <div class="w-4 h-4 bg-green-500 rounded mr-2"></div>
+                  <span class="text-sm text-gray-700">Average of Xkorin institutions</span>
+                </div>
+              </div>
+            </ng-container>
+
+            <ng-template #noImprintScoresData>
+              <div class="text-center py-8">
+                <mat-icon class="text-gray-400 text-4xl mb-4">bar_chart</mat-icon>
+                <p class="text-gray-500">No imprint scores data available</p>
+              </div>
+            </ng-template>
+          </ng-template>
+        </div>
       </div>
     </div>
   </ng-container>

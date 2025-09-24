@@ -12,7 +12,10 @@ export class StatCardComponent {
   @Input() icon: string;
   @Input() iconColor: string = 'text-gray-600'; // Default color
   @Input() bgColor: string = 'bg-gray-100'; // Default color
+  @Input() iconSize: string = 'text-4xl'; // Default icon size
+  @Input() iconContainerSize: string = 'w-12 h-12'; // Default container size
   @Input() title: string;
+  @Input() titleClass: string = 'text-base'; // Default title class
   @Input() subtitle: string;
   @Input() value: string | number;
   // we will use <ng-content> for other description
