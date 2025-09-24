@@ -153,13 +153,13 @@ export class ProjectListComponent implements OnInit, OnDestroy {
 
   // Empty state configuration
   emptyStateConfig = {
-    title: 'Create Your First Project',
+    title: 'Create our first project',
     description:
       'Start by creating your first project to document your innovative ideas. Once created, you can evaluate it across key impact areas to build credibility, earn validation certificates, and strengthen your position for funding opportunities with confidence.',
     illustration: 'assets/images/illustration/empty-state-illustration 1.svg',
     illustrationAlt: 'Project creation illustration',
     button: {
-      text: 'Create Your First Project',
+      text: 'Create our first project',
       icon: 'add',
       cssClass: 'bg-green-600 hover:bg-green-700',
       enabled: true,

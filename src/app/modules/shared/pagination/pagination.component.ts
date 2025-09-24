@@ -114,20 +114,16 @@ export class PaginationComponent implements OnInit, OnChanges {
 
   private validateInputs(): void {
     if (!this.data) {
-      console.warn('PaginationComponent: data input is required');
       return;
     }
 
     if (this.data.currentPage < 1) {
-      console.warn('PaginationComponent: currentPage must be >= 1');
     }
 
     if (this.data.totalPages < 0) {
-      console.warn('PaginationComponent: totalPages must be >= 0');
     }
 
     if (this.data.itemsPerPage < 1) {
-      console.warn('PaginationComponent: itemsPerPage must be >= 1');
     }
   }
 

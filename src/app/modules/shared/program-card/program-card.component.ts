@@ -103,7 +103,6 @@ export class ProgramCardComponent {
   onViewDetails(): void {
     const programId = this.program._id || this.program.id;
     if (!programId) {
-      console.error('Program ID is missing! Program:', this.program);
       return;
     }
     this.viewDetails.emit(programId);
@@ -112,7 +111,6 @@ export class ProgramCardComponent {
   onEdit(): void {
     const programId = this.program._id || this.program.id;
     if (!programId) {
-      console.error('Program ID is missing! Program:', this.program);
       return;
     }
     this.edit.emit(programId);
@@ -121,7 +119,6 @@ export class ProgramCardComponent {
   onDelete(): void {
     const programId = this.program._id || this.program.id;
     if (!programId) {
-      console.error('Program ID is missing! Program:', this.program);
       return;
     }
     this.delete.emit(programId);
@@ -130,7 +127,6 @@ export class ProgramCardComponent {
   onApply(): void {
     const programId = this.program._id || this.program.id;
     if (!programId) {
-      console.error('Program ID is missing! Program:', this.program);
       return;
     }
     this.apply.emit(programId);
@@ -139,7 +135,6 @@ export class ProgramCardComponent {
   onCustomAction(action: string): void {
     const programId = this.program._id || this.program.id;
     if (!programId) {
-      console.error('Program ID is missing! Program:', this.program);
       return;
     }
     this.customAction.emit({ action, programId });
