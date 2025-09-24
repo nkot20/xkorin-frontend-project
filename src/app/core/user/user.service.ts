@@ -3,6 +3,7 @@ import { Injectable } from '@angular/core';
 import { User } from 'app/core/user/user.types';
 import { catchError, map, Observable, ReplaySubject, tap, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
+import { ErrorHandlingService } from '../error/error-handling.service';
 
 @Injectable({ providedIn: 'root' })
 export class UserService {
@@ -13,7 +14,10 @@ export class UserService {
   /**
    * Constructor
    */
-  constructor(private _httpClient: HttpClient) {}
+  constructor(
+    private _httpClient: HttpClient,
+    private _errorHandlingService: ErrorHandlingService
+  ) {}
 
   // -----------------------------------------------------------------------------------------------------
   // @ Accessors
@@ -26,8 +30,17 @@ export class UserService {
    */
   set user(value: User) {
     this.userValue = value;
-    // Store the value
-    this._user.next(value);
+
+    // SECURITY: If setting user to null (logout), completely recreate the ReplaySubject
+    // to ensure no cached user data can leak to the next user
+    if (value === null) {
+      this._user.complete();
+      this._user = new ReplaySubject<User>(1);
+      this._user.next(null);
+    } else {
+      // Always create a new object reference to force change detection
+      this._user.next(value ? { ...value } : value);
+    }
   }
 
   get user$(): Observable<User> {
@@ -83,6 +96,26 @@ export class UserService {
   }
 
   /**
+   * Update user company/organization data
+   *
+   * @param userId
+   * @param payload
+   */
+  updateUserCompany(userId: string, payload: Record<string, any>): Observable<any> {
+    const url = `${environment.api}user/update/company/${userId}`;
+    return this._httpClient.put(url, payload).pipe(
+      map((response: any) => {
+        return response;
+      }),
+      catchError((error: any) => {
+        // Use centralized error handling
+        const errorInfo = this._errorHandlingService.processError(error);
+        return throwError(() => new Error(errorInfo.message));
+      })
+    );
+  }
+
+  /**
    * get the user
    *
    * @param userId
@@ -95,9 +128,9 @@ export class UserService {
         return response;
       }),
       catchError((error: any) => {
-        return throwError(
-          () => new Error(error?.error?.message || 'An unexpected error occurred.')
-        );
+        // Use centralized error handling
+        const errorInfo = this._errorHandlingService.processError(error);
+        return throwError(() => new Error(errorInfo.message));
       })
     );
   }

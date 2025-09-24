@@ -1,19 +1,18 @@
 import { TextFieldModule } from '@angular/cdk/text-field';
 import {
-    ChangeDetectionStrategy,
-    ChangeDetectorRef,
-    Component,
-    ElementRef,
-    OnInit,
-    ViewChild,
-    ViewEncapsulation,
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  OnInit,
+  ViewEncapsulation,
+  OnDestroy,
 } from '@angular/core';
 import {
-    FormsModule,
-    ReactiveFormsModule,
-    UntypedFormBuilder,
-    UntypedFormGroup,
-    Validators,
+  FormsModule,
+  ReactiveFormsModule,
+  UntypedFormBuilder,
+  UntypedFormGroup,
+  Validators,
 } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatOptionModule } from '@angular/material/core';
@@ -23,672 +22,636 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatNativeDateModule } from '@angular/material/core';
-import { AsyncPipe, NgForOf, NgIf } from '@angular/common';
+import { NgForOf, NgIf } from '@angular/common';
 import { UserService } from '../../../../../core/user/user.service';
-import { async, catchError, EMPTY, Observable, Subject, take, takeUntil } from 'rxjs';
+import { catchError, Subject, take, takeUntil, finalize, timeout } from 'rxjs';
 import { User } from '../../../../../core/user/user.types';
 import { ToastrService } from 'ngx-toastr';
-import { UserRoles } from '../../../../../core/role/role.types';
-import { Helper } from '../../../../../core/Common/Helper';
-import SignaturePad from 'signature_pad';
-import { NgxFileDropModule } from 'ngx-file-drop';
-import { AuthService } from 'app/core/auth/auth.service';
-import { MatSnackBarModule } from '@angular/material/snack-bar';
-import { MatTooltipModule } from '@angular/material/tooltip';
-import { MatAutocompleteModule } from '@angular/material/autocomplete';
-import { debounceTime, distinctUntilChanged, switchMap } from 'rxjs/operators';
-import { HttpClient } from '@angular/common/http';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { ErrorHandlingService, ErrorInfo } from '../../../../../core/error/error-handling.service';
+
+// Types for better type safety
+interface ExtendedUser extends User {
+  gender?: string;
+  mobile_no?: string;
+  country_code?: string;
+  user_address?: string;
+}
+
+interface UserData {
+  user: ExtendedUser;
+  organization?: any;
+  userOrganisation?: any;
+}
+
+interface AccountFormData {
+  user: {
+    name: string;
+    email: string;
+    avatar: string;
+    status: string;
+    gender: string;
+    mobile_no: string;
+    country_code: string;
+    user_address: string;
+  };
+  organization: {
+    _id: string;
+    legalName: string;
+    commercialName: string;
+    acronym: string;
+    address: {
+      street: string;
+      city: string;
+      state: string;
+      country: string;
+      postalCode: string;
+    };
+    email: string;
+    phone: string;
+    websiteUrl: string;
+    description: string;
+    registrationNumber: string;
+    taxId: string;
+    foundingDate: Date | null;
+    status: string;
+    self_organization: boolean;
+  };
+  userOrganization: {
+    _id: string;
+    function: string;
+    role: string;
+    status: string;
+  };
+}
 
 @Component({
-    selector: 'settings-account',
-    templateUrl: './account.component.html',
-    styleUrls: ['./account.component.scss'],
-    encapsulation: ViewEncapsulation.None,
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    standalone: true,
-    imports: [
-        FormsModule,
-        ReactiveFormsModule,
-        MatFormFieldModule,
-        MatIconModule,
-        MatInputModule,
-        TextFieldModule,
-        MatSelectModule,
-        MatOptionModule,
-        MatButtonModule,
-        MatDatepickerModule,
-        MatNativeDateModule,
-        NgForOf,
-        NgIf,
-        AsyncPipe,
-        NgxFileDropModule,
-        MatSnackBarModule,
-        MatTooltipModule,
-        MatAutocompleteModule,
-    ],
+  selector: 'settings-account',
+  templateUrl: './account.component.html',
+  styleUrls: ['./account.component.scss'],
+  encapsulation: ViewEncapsulation.None,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: true,
+  imports: [
+    FormsModule,
+    ReactiveFormsModule,
+    MatFormFieldModule,
+    MatIconModule,
+    MatInputModule,
+    TextFieldModule,
+    MatSelectModule,
+    MatOptionModule,
+    MatButtonModule,
+    MatDatepickerModule,
+    MatNativeDateModule,
+    NgForOf,
+    NgIf,
+    MatProgressSpinnerModule,
+  ],
 })
-export class SettingsAccountComponent implements OnInit {
-    accountForm: UntypedFormGroup;
-    files: File[] = [];
-    schoolLevel = [
-        'Self-taugh',
-        '1st School Living Certificate ',
-        'GCE O Level/ CAP',
-        'GCE A Level',
-        '1st year Undergraduate',
-        '2nd year undergraduate',
-        '3rd year undergraduate',
-        'Postgraduate +1year',
-        'Masters',
-        'PhD',
-        'Other',
-    ];
-    selectedFile: File | null = null;
-    selectedLogo: File | null = null;
-    selectedSignature: File | null = null;
-    avatarPreview: string | ArrayBuffer | null = null;
-    logoPreview: string | ArrayBuffer | null = null;
-    signatureSrc: string;
-    imageSrc: string;
-    user$: Observable<User>;
-    userInfos: User;
-    usagerInfos:any;
-    compagnyInfos: any;
-    isLoading = false;
-    isSaving = false;
+export class SettingsAccountComponent implements OnInit, OnDestroy {
+  // Form
+  accountForm: UntypedFormGroup;
 
-    // Geolocation properties
-    isGeolocationSupported = false;
-    isLocating = false;
-    geolocationPermissionStatus: string = 'unknown';
-    currentCoordinates: number[] | null = null;
-    locationError: string | null = null;
+  // Data
+  userData: UserData | null = null;
+  avatarPreview: string | ArrayBuffer | null = null;
+  avatarFile: File | null = null;
 
-    // Autocomplete properties for user location
-    userLocationSuggestions: any[] = [];
-    isLoadingUserLocationSuggestions = false;
-    userLocationQuery = '';
+  // Loading states
+  isLoading = false;
+  isSaving = false;
 
-    // Autocomplete properties for company address
-    companyAddressSuggestions: any[] = [];
-    isLoadingCompanyAddressSuggestions = false;
-    companyAddressQuery = '';
+  // Role-based properties
+  isInstitutionUser = false;
+  isPMEUser = false;
+  currentUserRole: number | null = null;
 
-    private readonly _unsubscribeAll: Subject<any> = new Subject<any>();
-    /**
-     * Constructor
-     */
-    constructor(
-        private readonly _formBuilder: UntypedFormBuilder,
-        private readonly _userService: UserService,
-        private readonly _changeDetectorRef: ChangeDetectorRef,
-        private readonly toastr: ToastrService,
-        private readonly _httpClient: HttpClient
-    ) {
+  // Error handling
+  errorInfo: ErrorInfo | null = null;
 
+  // Unsubscribe subject
+  private readonly _unsubscribeAll: Subject<any> = new Subject<any>();
+
+  constructor(
+    private readonly _formBuilder: UntypedFormBuilder,
+    private readonly _userService: UserService,
+    private readonly _changeDetectorRef: ChangeDetectorRef,
+    private readonly _toastr: ToastrService,
+    private readonly _errorHandlingService: ErrorHandlingService
+  ) {
+    this.initializeForm();
+  }
+
+  // -----------------------------------------------------------------------------------------------------
+  // @ Lifecycle hooks
+  // -----------------------------------------------------------------------------------------------------
+
+  ngOnInit(): void {
+    this.loadUserData();
+
+    // Add beforeunload listener to warn about unsaved changes
+    window.addEventListener('beforeunload', this.beforeUnloadHandler.bind(this));
+  }
+
+  ngOnDestroy(): void {
+    this._unsubscribeAll.next(undefined);
+    this._unsubscribeAll.complete();
+
+    // Remove beforeunload listener
+    window.removeEventListener('beforeunload', this.beforeUnloadHandler.bind(this));
+  }
+
+  // -----------------------------------------------------------------------------------------------------
+  // @ Public methods
+  // -----------------------------------------------------------------------------------------------------
+
+  /**
+   * Submit form
+   */
+  onSubmit(): void {
+    // Check if form is valid and user data exists
+    if (!this.accountForm.valid) {
+      this._toastr.warning('Please fill in all required fields correctly.');
+      this.accountForm.markAllAsTouched();
+      return;
     }
 
-    // -----------------------------------------------------------------------------------------------------
-    // @ Lifecycle hooks
-    // -----------------------------------------------------------------------------------------------------
+    // Resolve userId robustly: prefer _id, then id, then localStorage
+    const resolvedUserId =
+      (this.userData?.user as any)?._id ||
+      this.userData?.user?.id ||
+      localStorage.getItem('userId');
 
-    /**
-     * On init 
-     */
-    ngOnInit(): void {
-        this.isLoading = true;
-
-        // Check geolocation support
-        this.initializeGeolocation();
-
-        // Subscribe to user data stream
-        this._userService.user$
-            .pipe(takeUntil(this._unsubscribeAll))
-            .subscribe(user => {
-                if (user?.id) {
-                    this._userService.getMe(user.id)
-                        .pipe(takeUntil(this._unsubscribeAll))
-                        .subscribe({
-                            next: (response: User) => {
-                                this.initializeForm(response);
-                                this.isLoading = false;
-                                this._changeDetectorRef.markForCheck();
-                            },
-                            error: (error) => {
-                                this.toastr.error('Erreur lors du chargement des données utilisateur');
-                                this.isLoading = false;
-                                this._changeDetectorRef.markForCheck();
-                            }
-                        });
-                }
-            });
+    if (!resolvedUserId) {
+      this._toastr.error('User information not available. Please refresh the page.');
+      return;
     }
 
-    private initializeForm(userData: any): void {
-        this.userInfos = userData.user;
-        this.usagerInfos = userData.usager;
-        this.compagnyInfos = userData.company;
-        
-        // avatar recovery
-        this.avatarPreview = userData.user.avatar;
-        this.logoPreview = userData.company.customization?.logo;
-        this.signatureSrc = userData.company.customization?.signature;
+    // Check if form has been modified
+    if (this.accountForm.pristine) {
+      this._toastr.info('No changes to save.');
+      return;
+    }
 
-        this.accountForm = this._formBuilder.group({
-            user: this._formBuilder.group({
-                name: [userData.user.name, [Validators.required]],
-                email: [userData.user.email, [Validators.required, Validators.email]],
-                avatar: [userData.user.avatar],
-                status: [userData.user.status || 'Active'],
-                gender: [userData.user.gender],
-                mobile_no: [userData.user.mobile_no],
-                country_code: [userData.user.country_code],
-                user_address: [userData.user.user_address]
-            }),
+    this.isSaving = true;
+    this.errorInfo = null;
+    this._changeDetectorRef.markForCheck();
 
-            usager: this._formBuilder.group({
-                _id: [userData.usager._id],
-                profil_id: [userData.usager.profil_id],
-                mobile_no: [userData.usager.mobile_no],
-                level_of_education: [userData.usager.level_of_education],
-                matrimonial_status: [userData.usager.matrimonial_status],
-                function: [userData.usager.function],
-                birthdate: [userData.usager.birthdate ? new Date(userData.usager.birthdate) : null],
-                gender: [userData.usager.gender],
-                location: this._formBuilder.group({
-                    name: [userData.usager.location?.name || ''],
-                    coordinates: this._formBuilder.group({
-                        type: [userData.usager.location?.coordinates?.type || 'Point'],
-                        coordinates: [userData.usager.location?.coordinates?.coordinates || []]
-                    })
-                })
-            }),
+    try {
+      const formValue = this.accountForm.value;
+      const payload = this.buildUpdatePayload(formValue);
 
-            company: this._formBuilder.group({
-                _id: [userData.company._id],
-                name: [userData.company.name],
-                email: [userData.company.email],
-                status: [userData.company.status],
-                phoneNumber: [userData.company.phoneNumber],
-                address: [userData.company.address],
-                country: [userData.company.country],
-                agreements: [userData.company.agreements],
-                description: [userData.company.description],
-                logo: [userData.company.customization?.logo || ''],
-                signature: [userData.company.customization?.signature || '']
-            })
-        });
+      this.updateUser(resolvedUserId as string, payload);
+    } catch (error) {
+      this.handleLoadingError('Failed to prepare update data', error);
+    }
+  }
+
+  /**
+   * Handle file selection for avatar
+   */
+  onFileSelected(event: Event): void {
+    const file = (event.target as HTMLInputElement).files?.[0];
+    if (file) {
+      // Validate file type
+      if (!file.type.startsWith('image/')) {
+        this._toastr.error('Please select a valid image file');
+        return;
+      }
+
+      // Validate file size (max 5MB)
+      if (file.size > 5 * 1024 * 1024) {
+        this._toastr.error('Image size should not exceed 5MB');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        this.avatarPreview = reader.result as string;
+        // Store the file for upload
+        this.avatarFile = file;
+
+        // Update the form control and mark as dirty
+        const avatarControl = this.accountForm.get('user.avatar');
+        if (avatarControl) {
+          avatarControl.setValue(file);
+          avatarControl.markAsDirty();
+          avatarControl.markAsTouched();
+        }
+
+        // Mark the entire form as dirty to enable the update button
+        this.accountForm.markAsDirty();
 
         this._changeDetectorRef.markForCheck();
+      };
+      reader.readAsDataURL(file);
+    }
+  }
+
+  /**
+   * Reset form to original values
+   */
+  resetForm(): void {
+    if (this.userData) {
+      this.populateForm();
+      this.avatarPreview = this.userData.user.avatar || null;
+      this.avatarFile = null;
+      this._toastr.info('Form reset to original values');
+    }
+  }
+
+  /**
+   * Handle beforeunload event to warn about unsaved changes
+   */
+  private beforeUnloadHandler(event: BeforeUnloadEvent): void {
+    if (this.accountForm.dirty && !this.isSaving) {
+      event.preventDefault();
+      event.returnValue = 'You have unsaved changes. Are you sure you want to leave?';
+    }
+  }
+
+  /**
+   * Retry loading user data
+   */
+  retryLoad(): void {
+    this.errorInfo = null;
+    this.loadUserData();
+  }
+
+  // -----------------------------------------------------------------------------------------------------
+  // @ Private methods
+  // -----------------------------------------------------------------------------------------------------
+
+  /**
+   * Initialize form structure
+   */
+  initializeForm(): void {
+    this.accountForm = this._formBuilder.group({
+      user: this._formBuilder.group({
+        name: ['', [Validators.required]],
+        email: ['', [Validators.required, Validators.email]],
+        avatar: [''],
+        status: [''],
+        gender: [''],
+        mobile_no: [''],
+        country_code: [''],
+        user_address: [''],
+      }),
+      organization: this._formBuilder.group({
+        _id: [''],
+        legalName: [''],
+        commercialName: [''],
+        acronym: [''],
+        address: this._formBuilder.group({
+          street: [''],
+          city: [''],
+          state: [''],
+          country: [''],
+          postalCode: [''],
+        }),
+        email: [''],
+        phone: [''],
+        websiteUrl: [''],
+        description: [''],
+        registrationNumber: [''],
+        taxId: [''],
+        foundingDate: [null],
+        status: [''],
+        self_organization: [false],
+      }),
+      userOrganization: this._formBuilder.group({
+        _id: [''],
+        function: [''],
+        role: [''],
+        status: [''],
+      }),
+    });
+  }
+
+  /**
+   * Load user data
+   */
+  private loadUserData(): void {
+    this.isLoading = true;
+    this.errorInfo = null;
+    this._changeDetectorRef.markForCheck();
+
+    const userId = localStorage.getItem('userId');
+
+    if (userId) {
+      this.fetchDetailedUserData(userId);
+    } else {
+      this.handleLoadingError('No user ID found');
+    }
+  }
+
+  /**
+   * Fetch detailed user data from API
+   */
+  private fetchDetailedUserData(userId: string): void {
+    this._userService
+      .getMe(userId)
+      .pipe(
+        takeUntil(this._unsubscribeAll),
+        finalize(() => {
+          this.isLoading = false;
+          this._changeDetectorRef.markForCheck();
+        })
+      )
+      .subscribe({
+        next: (response) => {
+          this.userData = response;
+          this.initializeUserRole();
+          this.populateForm();
+        },
+        error: (error) => {
+          this.handleLoadingError('Failed to load detailed user data', error);
+        },
+      });
+  }
+
+  /**
+   * Initialize user role and type
+   */
+  private initializeUserRole(): void {
+    if (this.userData?.user?.role) {
+      this.currentUserRole = Array.isArray(this.userData.user.role)
+        ? this.userData.user.role[0]
+        : this.userData.user.role;
+
+      this.isInstitutionUser = this.currentUserRole === 5;
+      this.isPMEUser = this.currentUserRole === 4;
+    }
+  }
+
+  /**
+   * Populate form with user data
+   */
+  private populateForm(): void {
+    if (!this.userData) return;
+
+    // Set avatar preview and reset file
+    this.avatarPreview = this.userData.user.avatar;
+    this.avatarFile = null;
+
+    // Populate user section
+    this.accountForm.patchValue({
+      user: {
+        name: this.userData.user.name || '',
+        email: this.userData.user.email || '',
+        avatar: this.userData.user.avatar || '',
+        status: this.userData.user.status || 'Active',
+        gender: this.userData.user.gender || '',
+        mobile_no: this.userData.user.mobile_no || '',
+        country_code: this.userData.user.country_code || '',
+        user_address: this.userData.user.user_address || '',
+      },
+    });
+
+    // Populate organization section
+    if (this.userData.organization) {
+      this.accountForm.patchValue({
+        organization: {
+          _id: this.userData.organization._id || '',
+          legalName: this.userData.organization.legalName || '',
+          commercialName: this.userData.organization.commercialName || '',
+          acronym: this.userData.organization.acronym || '',
+          address: {
+            street: this.userData.organization.address?.street || '',
+            city: this.userData.organization.address?.city || '',
+            state: this.userData.organization.address?.state || '',
+            country: this.userData.organization.address?.country || '',
+            postalCode: this.userData.organization.address?.postalCode || '',
+          },
+          email: this.userData.organization.email || '',
+          phone: this.userData.organization.phone || '',
+          websiteUrl: this.userData.organization.websiteUrl || '',
+          description: this.userData.organization.description || '',
+          registrationNumber: this.userData.organization.registrationNumber || '',
+          taxId: this.userData.organization.taxId || '',
+          foundingDate: this.userData.organization.foundingDate
+            ? new Date(this.userData.organization.foundingDate)
+            : null,
+          status: this.userData.organization.status || 'Active',
+          self_organization: this.userData.organization.self_organization || false,
+        },
+      });
     }
 
-    onSubmit(): void {
-        if (this.accountForm.valid && this.userInfos?.id) {
-            this.isSaving = true;
-            const formValue = this.accountForm.value;
-            
-            const payload = {
-                // User data
-                
-
-                name: formValue.user.name,
-                email: formValue.user.email,
-                avatar: this.avatarPreview,
-                status: formValue.user.status,
-                gender: formValue.user.gender,
-                mobile_no: formValue.user.mobile_no,
-                country_code: formValue.user.country_code,
-                user_address: formValue.user.user_address,
-                
-                
-                // Usager data
-                
-
-                function: formValue.usager.function,
-                level_of_education: formValue.usager.level_of_education,
-                matrimonial_status: formValue.usager.matrimonial_status,
-                birthdate: formValue.usager.birthdate,
-                location: formValue.usager.location,
-                
-                
-                // Company data
-                
-                    //email: formValue.company.email,
-                    phoneNumber: formValue.company.phoneNumber,
-                    address: formValue.company.address,
-                    country: formValue.company.country,
-                    description: formValue.company.description,
-                    customization: {
-                        logo: this.logoPreview,
-                        signature: this.signatureSrc
-                    }
-                
-            };
-    
-            this._userService.updateUser(this.userInfos.id, payload)
-                .pipe(
-                    takeUntil(this._unsubscribeAll),
-                    catchError((error) => {
-                        this.isSaving = false;
-                        this._changeDetectorRef.markForCheck();
-                        this.toastr.error(error.message || 'Échec de la mise à jour');
-                        throw error;
-                    })
-                )
-                .subscribe({
-                    next: () => {
-                        this.isSaving = false;
-                        this._changeDetectorRef.markForCheck();
-                        this.toastr.success('Profil mis à jour avec succès');
-                        this._userService.getMe(this.userInfos.id)
-                            .pipe(take(1))
-                            .subscribe(() => {
-                                window.location.reload();
-                            });
-                    }
-                });
-        } else {
-            this.toastr.warning('Please fill in all required fields correctly.');
-            // Mark all fields as affected to display errors
-            this.accountForm.markAllAsTouched();
-        }
-    }
-    
-
-    ngOnDestroy(): void {
-        // Pass undefined as value when completing
-        this._unsubscribeAll.next(undefined);
-        this._unsubscribeAll.complete();
+    // Populate user organization section
+    if (this.userData.userOrganisation) {
+      this.accountForm.patchValue({
+        userOrganization: {
+          _id: this.userData.userOrganisation._id || '',
+          function: this.userData.userOrganisation.function || '',
+          role: this.userData.userOrganisation.role || '',
+          status: this.userData.userOrganisation.status || '',
+        },
+      });
     }
 
-    /**
-     * Initialize geolocation support
-     */
-    private initializeGeolocation(): void {
-        this.isGeolocationSupported = 'geolocation' in navigator;
-        
-        if (this.isGeolocationSupported) {
-            // Check permission status
-            if ('permissions' in navigator) {
-                navigator.permissions.query({ name: 'geolocation' }).then((permissionStatus) => {
-                    this.geolocationPermissionStatus = permissionStatus.state;
-                    this._changeDetectorRef.markForCheck();
-                });
-            }
-        }
-        
-        this._changeDetectorRef.markForCheck();
+    // Disable status fields
+    this.accountForm.get('user.status')?.disable();
+    this.accountForm.get('organization.status')?.disable();
+  }
+
+  /**
+   * Build update payload based on user role
+   */
+  private buildUpdatePayload(formValue: any): any {
+    const payload: any = {
+      // Only include basic user data that the API accepts
+      name: formValue.user.name,
+      email: formValue.user.email,
+      gender: formValue.user.gender,
+      mobile_no: formValue.user.mobile_no,
+      user_address: formValue.user.user_address,
+    };
+
+    // Add avatar only if it has been changed
+    if (this.avatarFile) {
+      // If a new file was selected, convert to base64 string
+      payload.avatar = this.avatarPreview; // avatarPreview is already base64 from onFileSelected
+    } else if (this.avatarPreview && this.avatarPreview !== this.userData?.user?.avatar) {
+      // If only preview changed (e.g., from URL), include the preview
+      payload.avatar = this.avatarPreview;
     }
 
-    /**
-     * Get current location using HTML5 Geolocation API
-     */
-    getCurrentLocation(): void {
-        if (!this.isGeolocationSupported) {
-            this.toastr.error('This browser does not support geolocation');
-            return;
-        }
+    // Note: organization and userOrganization data are not included
+    // as the backend API doesn't accept these fields in the update payload
 
-        this.isLocating = true;
-        this.locationError = null;
-        this._changeDetectorRef.markForCheck();
+    return payload;
+  }
 
-        const options: PositionOptions = {
-            enableHighAccuracy: true,
-            timeout: 10000,
-            maximumAge: 300000 // 5 minutes
-        };
+  /**
+   * Update user data
+   */
+  private updateUser(userId: string, payload: any): void {
+    this._userService
+      .updateUserCompany(userId, payload)
+      .pipe(
+        takeUntil(this._unsubscribeAll),
+        timeout(30000), // 30 second timeout
+        finalize(() => {
+          this.isSaving = false;
+          this._changeDetectorRef.markForCheck();
+        })
+      )
+      .subscribe({
+        next: (response) => {
+          this._toastr.success('Profile updated successfully');
 
-        navigator.geolocation.getCurrentPosition(
-            (position) => {
-                this.onLocationSuccess(position);
-            },
-            (error) => {
-                this.onLocationError(error);
-            },
-            options
-        );
+          // Update local user data with response if available
+          if (response && response.user) {
+            this.userData = response;
+            this.populateForm();
+          } else {
+            // Refresh user data from server
+            this.loadUserData();
+          }
+        },
+        error: (error) => {
+          this.handleUpdateError(error);
+        },
+      });
+  }
+
+  /**
+   * Handle update errors - show in snackbar only
+   */
+  private handleUpdateError(error: any): void {
+    this.isSaving = false;
+    this._changeDetectorRef.markForCheck();
+
+    // Use centralized error handling service
+    const errorInfo = this._errorHandlingService.processError(error);
+
+    // Show error in snackbar
+    this._toastr.error(errorInfo.message, 'Update Failed');
+  }
+
+  /**
+   * Handle loading errors - show on page
+   */
+  private handleLoadingError(message: string, error?: any): void {
+    this.isLoading = false;
+    this.isSaving = false;
+
+    if (error) {
+      // Use centralized error handling service
+      this.errorInfo = this._errorHandlingService.processError(error);
+    } else {
+      this.errorInfo = {
+        type: 'backend',
+        message: message,
+        canRetry: true,
+        isTemporary: false,
+      };
     }
 
-    /**
-     * Handle successful location retrieval
-     */
-    private onLocationSuccess(position: GeolocationPosition): void {
-        const longitude = position.coords.longitude;
-        const latitude = position.coords.latitude;
-        
-        this.currentCoordinates = [longitude, latitude];
-        this.isLocating = false;
-        this.locationError = null;
+    this._changeDetectorRef.markForCheck();
+  }
 
-        // Update form with coordinates
-        const locationGroup = this.accountForm.get('usager.location');
-        if (locationGroup) {
-            locationGroup.get('coordinates.coordinates')?.setValue([longitude, latitude]);
-            locationGroup.get('coordinates.type')?.setValue('Point');
-        }
+  // -----------------------------------------------------------------------------------------------------
+  // @ Helper methods for template
+  // -----------------------------------------------------------------------------------------------------
 
-        // Try to get address from coordinates (reverse geocoding)
-        this.reverseGeocode(latitude, longitude);
+  /**
+   * Check if user is institution admin
+   */
+  isInstitutionAdmin(): boolean {
+    return this.currentUserRole === 5;
+  }
 
-        this.toastr.success('Position obtained successfully');
-        this._changeDetectorRef.markForCheck();
+  /**
+   * Check if user is PME employee
+   */
+  isPMEEmployee(): boolean {
+    return this.currentUserRole === 4;
+  }
+
+  /**
+   * Get user role display name
+   */
+  getUserRoleName(): string {
+    switch (this.currentUserRole) {
+      case 5:
+        return 'Institution Administrator';
+      case 4:
+        return 'PME Employee';
+      default:
+        return 'Unknown Role';
     }
+  }
 
-    /**
-     * Handle location error
-     */
-    private onLocationError(error: GeolocationPositionError): void {
-        this.isLocating = false;
-        
-        switch (error.code) {
-            case error.PERMISSION_DENIED:
-                this.locationError = 'Geolocation access has been denied';
-                this.geolocationPermissionStatus = 'denied';
-                break;
-            case error.POSITION_UNAVAILABLE:
-                this.locationError = 'Location information is not available';
-                break;
-            case error.TIMEOUT:
-                this.locationError = 'Geolocation request timed out';
-                break;
-            default:
-                this.locationError = 'An unknown error occurred during geolocation';
-                break;
-        }
-
-        this.toastr.error(this.locationError);
-        this._changeDetectorRef.markForCheck();
+  /**
+   * Get user type display name
+   */
+  getUserTypeName(): string {
+    if (this.isInstitutionUser) {
+      return 'Institution';
+    } else if (this.isPMEUser) {
+      return 'PME (Petite et Moyenne Entreprise)';
     }
+    return 'Organization';
+  }
 
-    /**
-     * Reverse geocoding to get address from coordinates
-     */
-    private reverseGeocode(latitude: number, longitude: number): void {
-        // Using a simple reverse geocoding service (you can replace with Google Maps or other services)
-        const url = `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=fr`;
-        
-        fetch(url)
-            .then(response => response.json())
-            .then(data => {
-                if (data && data.city && data.countryName) {
-                    const address = `${data.city}, ${data.countryName}`;
-                    const locationGroup = this.accountForm.get('usager.location');
-                    if (locationGroup) {
-                        locationGroup.get('name')?.setValue(address);
-                    }
-                    this._changeDetectorRef.markForCheck();
-                }
-            })
-            .catch(error => {
-                
-            });
+  /**
+   * Check if user has organization data
+   */
+  hasOrganizationData(): boolean {
+    return !!this.userData?.organization?._id;
+  }
+
+  /**
+   * Check if user has user organization data
+   */
+  hasUserOrganizationData(): boolean {
+    return !!this.userData?.userOrganisation?._id;
+  }
+
+  /**
+   * Get organization display name
+   */
+  getOrganizationDisplayName(): string {
+    if (this.userData?.organization) {
+      return (
+        this.userData.organization.commercialName ||
+        this.userData.organization.legalName ||
+        'Unknown Organization'
+      );
     }
+    return 'No Organization';
+  }
 
-    /**
-     * Clear location data
-     */
-    clearLocation(): void {
-        this.currentCoordinates = null;
-        this.locationError = null;
-        
-        const locationGroup = this.accountForm.get('usager.location');
-        if (locationGroup) {
-            locationGroup.get('name')?.setValue('');
-            locationGroup.get('coordinates.coordinates')?.setValue([]);
-        }
-        
-        this._changeDetectorRef.markForCheck();
+  /**
+   * Get user function/position
+   */
+  getUserFunction(): string {
+    if (this.userData?.userOrganisation) {
+      return this.userData.userOrganisation.function || 'Not specified';
     }
+    return 'Not specified';
+  }
 
-    /**
-     * Check if coordinates are valid
-     */
-    hasValidCoordinates(): boolean {
-        const coords = this.accountForm.get('usager.location.coordinates.coordinates')?.value;
-        return coords && Array.isArray(coords) && coords.length === 2 && 
-               coords[0] !== 0 && coords[1] !== 0;
+  /**
+   * Get user role in organization
+   */
+  getUserRoleInOrganization(): string {
+    if (this.userData?.userOrganisation) {
+      return this.userData.userOrganisation.role || 'Not specified';
     }
+    return 'Not specified';
+  }
 
-    /**
-     * Get formatted coordinates string
-     */
-    getFormattedCoordinates(): string {
-        const coords = this.accountForm.get('usager.location.coordinates.coordinates')?.value;
-        if (coords && Array.isArray(coords) && coords.length === 2) {
-            return `${coords[1].toFixed(6)}, ${coords[0].toFixed(6)}`;
-        }
-        return '';
-    }
-    
-    // Helper method to get detailed form validation errors
-    private getFormValidationErrors(): any {
-        const errors = {};
-        Object.keys(this.accountForm.controls).forEach(key => {
-            const controlErrors = this.accountForm.get(key)?.errors;
-            if (controlErrors != null) {
-                errors[key] = controlErrors;
-            }
-        });
-        return errors;
-    }
-
-    onFileSelected(event: Event) {
-        const file = (event.target as HTMLInputElement).files?.[0];
-        if (file) {
-            this.selectedFile = file;
-    
-            const reader = new FileReader();
-            reader.onload = () => {
-                this.avatarPreview = reader.result;
-            };
-            reader.readAsDataURL(file);
-    
-            this.accountForm.get('user.avatar')?.setValue(file);
-        }
-    }
-
-    onLogoSelected(event: Event) {
-        const file = (event.target as HTMLInputElement).files?.[0];
-        if (file) {
-            this.selectedLogo = file;
-    
-            const reader = new FileReader();
-            reader.onload = () => {
-                this.logoPreview = reader.result;
-            };
-            reader.readAsDataURL(file);
-    
-            this.accountForm.get('company.logo')?.setValue(file);
-        }
-    }
-
-    onFileSelectedToSignature(event: any): void {
-        const file: File = event.target.files[0];
-        if (file) {
-            this.selectedSignature = file;
-            
-            if (!file.type.startsWith('image/')) {
-                
-                return;
-            }
-            
-            const reader = new FileReader();
-            reader.onload = () => {
-                this.signatureSrc = reader.result as string;
-                this.accountForm.get('company.signature')?.setValue(this.signatureSrc);
-            };
-            reader.readAsDataURL(file);
-        }
-    }
-
-    public dropped(files: File[]) {
-        this.files = files;
-    }
-
-    public upload() {
-        const formData = new FormData();
-        this.files.forEach((file) => formData.append('files', file));
-    }
-
-    // hasRole(role) {
-    //     return this.userInfos.roles.includes(role);
-    // }
-
-    protected readonly async = async;
-    protected readonly UserRoles = UserRoles;
-
-    // -----------------------------------------------------------------------------------------------------
-    // @ Autocomplete methods
-    // -----------------------------------------------------------------------------------------------------
-
-    /**
-     * Handle user location input for autocomplete
-     */
-    onUserLocationInput(event: Event): void {
-        const target = event.target as HTMLInputElement;
-        const query = target.value;
-        this.userLocationQuery = query;
-
-        if (query.length >= 3) {
-            this.searchUserLocation(query);
-        } else {
-            this.userLocationSuggestions = [];
-            this._changeDetectorRef.markForCheck();
-        }
-    }
-
-    /**
-     * Search user location using Nominatim API
-     */
-    private searchUserLocation(query: string): void {
-        this.isLoadingUserLocationSuggestions = true;
-        this._changeDetectorRef.markForCheck();
-
-        const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=5&addressdetails=1&accept-language=fr`;
-
-        this._httpClient.get<any[]>(url)
-            .pipe(takeUntil(this._unsubscribeAll))
-            .subscribe({
-                next: (data) => {
-                    this.userLocationSuggestions = data.map(item => ({
-                        display_name: item.display_name,
-                        lat: parseFloat(item.lat),
-                        lon: parseFloat(item.lon),
-                        type: item.type,
-                        importance: item.importance
-                    }));
-                    this.isLoadingUserLocationSuggestions = false;
-                    this._changeDetectorRef.markForCheck();
-                },
-                error: (error) => {
-                    
-                    this.userLocationSuggestions = [];
-                    this.isLoadingUserLocationSuggestions = false;
-                    this._changeDetectorRef.markForCheck();
-                }
-            });
-    }
-
-    /**
-     * Handle user location selection from autocomplete
-     */
-    onUserLocationSelected(event: any): void {
-        const selectedLocation = this.userLocationSuggestions.find(
-            location => location.display_name === event.option.value
-        );
-
-        if (selectedLocation) {
-            // Update coordinates in form
-            const locationGroup = this.accountForm.get('usager.location');
-            if (locationGroup) {
-                locationGroup.get('coordinates.coordinates')?.setValue([selectedLocation.lon, selectedLocation.lat]);
-                locationGroup.get('coordinates.type')?.setValue('Point');
-            }
-
-            this.currentCoordinates = [selectedLocation.lon, selectedLocation.lat];
-            this.toastr.success('Location successfully selected');
-            this._changeDetectorRef.markForCheck();
-        }
-    }
-
-    /**
-     * Handle company address input for autocomplete
-     */
-    onCompanyAddressInput(event: Event): void {
-        const target = event.target as HTMLInputElement;
-        const query = target.value;
-        this.companyAddressQuery = query;
-
-        if (query.length >= 3) {
-            this.searchCompanyAddress(query);
-        } else {
-            this.companyAddressSuggestions = [];
-            this._changeDetectorRef.markForCheck();
-        }
-    }
-
-    /**
-     * Search company address using Nominatim API
-     */
-    private searchCompanyAddress(query: string): void {
-        this.isLoadingCompanyAddressSuggestions = true;
-        this._changeDetectorRef.markForCheck();
-
-        const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=5&addressdetails=1&accept-language=fr`;
-
-        this._httpClient.get<any[]>(url)
-            .pipe(takeUntil(this._unsubscribeAll))
-            .subscribe({
-                next: (data) => {
-                    this.companyAddressSuggestions = data.map(item => ({
-                        display_name: item.display_name,
-                        lat: parseFloat(item.lat),
-                        lon: parseFloat(item.lon),
-                        type: item.type,
-                        importance: item.importance
-                    }));
-                    this.isLoadingCompanyAddressSuggestions = false;
-                    this._changeDetectorRef.markForCheck();
-                },
-                error: (error) => {
-                    
-                    this.companyAddressSuggestions = [];
-                    this.isLoadingCompanyAddressSuggestions = false;
-                    this._changeDetectorRef.markForCheck();
-                }
-            });
-    }
-
-    /**
-     * Handle company address selection from autocomplete
-     */
-    onCompanyAddressSelected(event: any): void {
-        const selectedAddress = this.companyAddressSuggestions.find(
-            address => address.display_name === event.option.value
-        );
-
-        if (selectedAddress) {
-            this.toastr.success('Company address successfully selected');
-            this._changeDetectorRef.markForCheck();
-        }
-    }
-
-    /**
-     * Clear user location suggestions
-     */
-    clearUserLocationSuggestions(): void {
-        this.userLocationSuggestions = [];
-        this.userLocationQuery = '';
-        this._changeDetectorRef.markForCheck();
-    }
-
-    /**
-     * Clear company address suggestions
-     */
-    clearCompanyAddressSuggestions(): void {
-        this.companyAddressSuggestions = [];
-        this.companyAddressQuery = '';
-        this._changeDetectorRef.markForCheck();
-    }
+  /**
+   * Check if avatar has changed
+   */
+  hasAvatarChanged(): boolean {
+    return (
+      this.avatarFile !== null ||
+      (this.avatarPreview !== null && this.avatarPreview !== this.userData?.user?.avatar)
+    );
+  }
 }

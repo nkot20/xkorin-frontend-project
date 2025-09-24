@@ -128,10 +128,10 @@ export const appRoutes: Route[] = [
         loadChildren: () => import('app/modules/admin/pages/profile/profile.routes'),
       },
       // Settings
-      {
-        path: 'settings',
-        loadChildren: () => import('app/modules/admin/pages/settings/settings.routes'),
-      },
+      // {
+      //   path: 'settings',
+      //   loadChildren: () => import('app/modules/admin/pages/settings/settings.routes'),
+      // },
     ],
   },
 
@@ -435,6 +435,11 @@ export const appRoutes: Route[] = [
             loadChildren: () => import('app/modules/admin/dashboards/crypto/crypto.routes'),
           },
         ],
+      },
+      // Settings
+      {
+        path: 'settings',
+        loadChildren: () => import('app/modules/admin/pages/settings/settings.routes'),
       },
 
       // Apps

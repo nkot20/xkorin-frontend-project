@@ -1,6 +1,7 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { AuthUtils } from 'app/core/auth/auth.utils';
+import { NavigationService } from 'app/core/navigation/navigation.service';
 import { UserService } from 'app/core/user/user.service';
 import { catchError, map, Observable, of, switchMap, tap, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -15,7 +16,8 @@ export class AuthService {
    */
   constructor(
     private readonly _httpClient: HttpClient,
-    private readonly _userService: UserService
+    private readonly _userService: UserService,
+    private readonly _navigationService: NavigationService
   ) {}
 
   // -----------------------------------------------------------------------------------------------------
@@ -198,23 +200,42 @@ export class AuthService {
    * Sign out
    */
   signOut(): Observable<any> {
+    // SECURITY: Clear ALL user data immediately, even before server call
+    localStorage.removeItem('institutionId');
+    localStorage.removeItem('usagerId');
+    localStorage.removeItem('userId');
+    localStorage.removeItem('juryId');
+    localStorage.removeItem('user');
+    localStorage.removeItem('role');
+    localStorage.removeItem('%institution%');
+    localStorage.removeItem('dfsmlmjlk');
+    localStorage.removeItem('fskflsqfdsf');
+    localStorage.removeItem('exam');
+    localStorage.removeItem('smfjskflsssf5489oop');
+
+    // Clear ALL localStorage to ensure no data leakage
+    localStorage.clear();
+
+    this._authenticated = false;
+
+    // Clear user from UserService to notify components immediately
+    this._userService.user = null;
+
+    // SECURITY: Clear navigation cache to prevent showing menu of previous user
+    this._navigationService.clearNavigation();
+
+    // Try to call the server, but don't wait for it
     return this._httpClient
-      .get(environment.apiAuth + 'auth/logout', {
-        withCredentials: true,
-      })
+      .post(
+        environment.apiAuth + 'auth/logout',
+        {},
+        {
+          withCredentials: true,
+        }
+      )
       .pipe(
-        tap(() => {
-          localStorage.removeItem('institutionId');
-          localStorage.removeItem('usagerId');
-          localStorage.removeItem('userId');
-          localStorage.removeItem('juryId');
-          localStorage.removeItem('user');
-          localStorage.removeItem('%institution%');
-          localStorage.removeItem('dfsmlmjlk');
-          localStorage.removeItem('fskflsqfdsf');
-          localStorage.removeItem('exam');
-          localStorage.removeItem('smfjskflsssf5489oop');
-          this._authenticated = false;
+        catchError((error) => {
+          return of({ success: true });
         })
       );
   }
@@ -231,6 +252,15 @@ export class AuthService {
     const storedUserId = this.userId;
     if (!storedUserId) {
       return of(false);
+    }
+
+    // First, try to initialize user from localStorage
+    const storedUser = this.getCurrentUser();
+    if (storedUser && storedUser._id) {
+      this._authenticated = true;
+      // Update UserService with stored user
+      this._userService.user = storedUser;
+      return of(true);
     }
 
     // We use the route that the backend provided you.
@@ -254,6 +284,9 @@ export class AuthService {
 
           localStorage.setItem('institutionId', refreshedUser.user.institutionId);
           localStorage.setItem('juryId', refreshedUser.user.juryId);
+
+          // Update UserService with refreshed user
+          this._userService.user = refreshedUser.user;
 
           return of(true);
         }),
