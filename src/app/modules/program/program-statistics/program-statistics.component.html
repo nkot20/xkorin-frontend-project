@@ -1,0 +1,121 @@
+<div class="w-full">
+  <!-- Dashboard data state handling -->
+  <ng-container *ngIf="state$ | async as state">
+    <!-- Error state with retry action -->
+    <app-page-error
+      *ngIf="state.error && !state.isLoading"
+      [message]="state.error"
+      (retry)="retryLoad()"
+    ></app-page-error>
+
+    <!-- Main content when no error -->
+    <div *ngIf="!state.error">
+      <!-- Statistics cards grid (four cards) -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 w-full mb-6">
+        <!-- Stats skeletons while loading -->
+        <ng-container *ngIf="state.isLoading; else statsContent">
+          <div
+            class="bg-white rounded-lg shadow-sm border p-4 animate-pulse w-full h-full"
+            *ngFor="let i of [0, 1, 2, 3]"
+          >
+            <div class="h-5 w-full bg-gray-200 rounded mb-3"></div>
+            <div class="h-7 w-full bg-gray-200 rounded"></div>
+            <div class="h-3 w-full bg-gray-100 rounded mt-3"></div>
+          </div>
+        </ng-container>
+        <ng-template #statsContent>
+          <ng-container *ngIf="state.statistics">
+            <!-- Program Score Card -->
+            <div
+              class="bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg p-6 text-white relative overflow-hidden"
+            >
+              <div class="relative z-10">
+                <h3 class="text-sm font-medium text-white/90 mb-2">Program score</h3>
+                <div class="text-3xl font-bold mb-2">
+                  {{ state.statistics.programCompletionScore }}%
+                </div>
+              </div>
+              <!-- Decorative chart icon -->
+              <div class="absolute top-4 right-4 w-16 h-16 opacity-20">
+                <svg viewBox="0 0 100 100" class="w-full h-full">
+                  <path
+                    d="M10,80 Q30,20 50,40 T90,10"
+                    stroke="white"
+                    stroke-width="3"
+                    fill="none"
+                    stroke-linecap="round"
+                  />
+                  <path
+                    d="M10,70 Q30,30 50,50 T90,20"
+                    stroke="white"
+                    stroke-width="2"
+                    fill="none"
+                    stroke-linecap="round"
+                  />
+                  <path
+                    d="M10,60 Q30,40 50,60 T90,30"
+                    stroke="white"
+                    stroke-width="1"
+                    fill="none"
+                    stroke-linecap="round"
+                  />
+                </svg>
+              </div>
+            </div>
+
+            <!-- Allocated Resource Card -->
+            <app-stat-card
+              icon="account_balance"
+              iconColor="text-green-600"
+              bgColor="bg-green-100"
+              title="Allocated Resource"
+              subtitle="Budget allocated"
+              [value]="state.statistics.allocatedResource.amount | number : '2.0'"
+            >
+              <div class="text-sm text-gray-600">
+                <span class="font-bold">{{
+                  state.statistics.allocatedResource.amount | number : '2.0'
+                }}</span>
+                XAF allocated
+              </div>
+            </app-stat-card>
+
+            <!-- Applications Received Card -->
+            <app-stat-card
+              icon="assignment_turned_in"
+              iconColor="text-blue-600"
+              bgColor="bg-blue-100"
+              title="Applications received"
+              subtitle="Total applications"
+              [value]="state.statistics.applicationsReceived | number : '2.0'"
+            >
+              <div class="text-sm text-gray-600">
+                <span class="font-bold">{{
+                  state.statistics.applicationsReceived | number : '2.0'
+                }}</span>
+                applications submitted
+              </div>
+            </app-stat-card>
+
+            <!-- Approved Applications Card -->
+            <app-stat-card
+              icon="check_circle"
+              iconColor="text-blue-600"
+              bgColor="bg-blue-100"
+              title="Approved Applications"
+              subtitle="Accepted applications"
+              [value]="state.statistics.approvedApplications | number : '2.0'"
+            >
+              <div class="text-sm text-gray-600">
+                <span class="font-bold">{{
+                  state.statistics.approvedApplications | number : '2.0'
+                }}</span>
+                applications approved
+              </div>
+            </app-stat-card>
+          </ng-container>
+        </ng-template>
+      </div>
+    </div>
+  </ng-container>
+</div>
