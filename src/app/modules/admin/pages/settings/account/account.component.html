@@ -26,7 +26,7 @@
         >
           <input type="file" accept="image/*" (change)="onFileSelected($event)" class="hidden" />
           <mat-icon class="text-lg text-white">camera_alt</mat-icon>
-          Upload Avatar
+          Upload avatar
         </label>
       </div>
 
@@ -61,7 +61,7 @@
           <div class="bg-white bg-opacity-10 rounded-lg p-4 mt-4">
             <div class="flex items-center gap-3 mb-3">
               <mat-icon class="text-white">work</mat-icon>
-              <h4 class="text-lg font-medium text-white">Your Position</h4>
+              <h4 class="text-lg font-medium text-white">Your position</h4>
             </div>
             <div class="space-y-2">
               <div class="flex justify-between items-center">
@@ -165,12 +165,12 @@
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4" formGroupName="user">
         <mat-form-field appearance="outline" class="w-full">
-          <mat-label>Mobile Number</mat-label>
+          <mat-label>Mobile number</mat-label>
           <input formControlName="mobile_no" placeholder="+237 6XX XXX XXX" matInput />
         </mat-form-field>
 
         <mat-form-field appearance="outline" class="w-full">
-          <mat-label>Country Code</mat-label>
+          <mat-label>Country code</mat-label>
           <input formControlName="country_code" placeholder="+237" matInput />
         </mat-form-field>
       </div>
@@ -191,17 +191,17 @@
     <!-- Organization Information -->
     <div class="bg-white rounded-xl p-8 mb-8 shadow-lg" *ngIf="hasOrganizationData()">
       <h3 class="text-2xl font-semibold text-gray-800 mb-6 pb-2 border-b-2 border-gray-200">
-        {{ isInstitutionUser ? 'Institution Details' : 'Organization Details' }}
+        {{ isInstitutionUser ? 'Institution details' : 'Organization details' }}
       </h3>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4" formGroupName="organization">
         <mat-form-field appearance="outline" class="w-full">
-          <mat-label>{{ isInstitutionUser ? 'Legal Name' : 'Company Name' }}</mat-label>
+          <mat-label>{{ isInstitutionUser ? 'Legal name' : 'Company name' }}</mat-label>
           <input formControlName="legalName" matInput [readonly]="!isInstitutionUser" />
         </mat-form-field>
 
         <mat-form-field appearance="outline" class="w-full">
-          <mat-label>{{ isInstitutionUser ? 'Commercial Name' : 'Trading Name' }}</mat-label>
+          <mat-label>{{ isInstitutionUser ? 'Commercial name' : 'Trading name' }}</mat-label>
           <input formControlName="commercialName" matInput [readonly]="!isInstitutionUser" />
         </mat-form-field>
       </div>
@@ -241,7 +241,7 @@
         </mat-form-field>
 
         <mat-form-field appearance="outline" class="w-full">
-          <mat-label>Registration Number</mat-label>
+          <mat-label>Registration number</mat-label>
           <input formControlName="registrationNumber" placeholder="RC/YAE/2020/A/1234" matInput />
         </mat-form-field>
       </div>
@@ -253,7 +253,7 @@
         </mat-form-field>
 
         <mat-form-field appearance="outline" class="w-full">
-          <mat-label>Founding Date</mat-label>
+          <mat-label>Founding date</mat-label>
           <input matInput [matDatepicker]="picker" formControlName="foundingDate" />
           <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
           <mat-datepicker #picker></mat-datepicker>
@@ -288,7 +288,7 @@
             </mat-form-field>
 
             <mat-form-field appearance="outline" class="w-full">
-              <mat-label>Postal Code</mat-label>
+              <mat-label>Postal code</mat-label>
               <input formControlName="postalCode" placeholder="Postal Code" matInput />
             </mat-form-field>
           </div>
@@ -355,7 +355,7 @@
         >
           <mat-icon *ngIf="isSaving">hourglass_empty</mat-icon>
           <mat-icon *ngIf="!isSaving">save</mat-icon>
-          {{ isSaving ? 'Saving...' : 'Save Changes' }}
+          {{ isSaving ? 'Saving...' : 'Save changes' }}
         </button>
       </div>
     </div>

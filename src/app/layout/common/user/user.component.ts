@@ -114,7 +114,6 @@ export class UserComponent implements OnInit, OnDestroy {
         this._router.navigate(['/sign-out']);
       },
       error: (error) => {
-        console.error('Sign out error:', error);
         // Still navigate to sign-out page even if there's an error
         this._router.navigate(['/sign-out']);
       },
