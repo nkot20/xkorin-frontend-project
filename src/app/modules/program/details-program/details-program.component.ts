@@ -62,6 +62,7 @@ import {
 } from 'app/core/activitySector/activity-sector.types';
 import { StakeholdersComponent } from './stakeholders/stakeholders.component';
 import { CriteriaTabComponent } from 'app/modules/shared/criteria-tab/criteria-tab.component';
+import { ProgramStatisticsComponent } from '../program-statistics/program-statistics.component';
 
 interface KeyInfo {
   openingDate: string;
@@ -74,22 +75,6 @@ interface KeyInfo {
 interface ProgramManager {
   coordinator: string;
   projectManager: string;
-}
-
-interface StatisticsData {
-  applicationsReceived: number;
-  approvedApplications: number;
-  genderDistribution: {
-    men: number;
-    women: number;
-    youth: number;
-  };
-  sectorDistribution: {
-    technology: number;
-    agriculture: number;
-    business: number;
-    health: number;
-  };
 }
 
 interface SDGData {
@@ -192,6 +177,7 @@ interface ParticipantsEligibilityResponse {
     PageErrorComponent,
     StakeholdersComponent,
     CriteriaTabComponent,
+    ProgramStatisticsComponent,
   ],
   templateUrl: './details-program.component.html',
   styleUrls: ['./details-program.component.scss'],
@@ -307,23 +293,6 @@ export class DetailsProgramComponent implements OnInit {
     'action',
   ];
 
-  // Statistics data
-  statisticsData: StatisticsData = {
-    applicationsReceived: 200,
-    approvedApplications: 43,
-    genderDistribution: {
-      men: 10,
-      women: 50,
-      youth: 40,
-    },
-    sectorDistribution: {
-      technology: 40,
-      agriculture: 40,
-      business: 40,
-      health: 40,
-    },
-  };
-
   // Key information
   keyInfo: KeyInfo = {
     openingDate: 'March 12, 2025',
@@ -434,16 +403,6 @@ export class DetailsProgramComponent implements OnInit {
       this.getDemographicStats();
       this.loadParticipantsEligibility();
     });
-  }
-  //Statistics data
-  getProgressWidth(value: number, total: number): number {
-    return (value / total) * 100;
-  }
-
-  getCircleStrokeDasharray(percentage: number): string {
-    const circumference = 2 * Math.PI * 90;
-    const strokeDasharray = (percentage / 100) * circumference;
-    return `${strokeDasharray} ${circumference}`;
   }
 
   calculateDuration(startDateStr: string, endDateStr: string): string {
@@ -567,8 +526,6 @@ export class DetailsProgramComponent implements OnInit {
         this.filteredParticipants = [...this.participants];
         this.totalParticipants = this.participants.length;
 
-        this.calculateStatistics(response);
-
         this.isLoading = false;
       },
       error: (err) => {
@@ -577,22 +534,6 @@ export class DetailsProgramComponent implements OnInit {
     });
   }
 
-  /**
-   * Calculate statistics based on participants data
-   */
-  calculateStatistics(participants: any[]): void {
-    if (!participants || !Array.isArray(participants)) {
-      return;
-    }
-
-    // Applications received = size of the array
-    this.statisticsData.applicationsReceived = participants.length;
-
-    // Approved applications = number of participants with approvedAt not null or undefined (this is the number of participants that have been approved)
-    this.statisticsData.approvedApplications = participants.filter(
-      (participant) => participant.approvedAt !== null && participant.approvedAt !== undefined
-    ).length;
-  }
   /**
    * Initialize phases data directly from programDetails.phases
    * This replaces the old getPhases() method that made a separate API call
