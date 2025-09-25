@@ -235,8 +235,6 @@ export class AuthService {
       )
       .pipe(
         catchError((error) => {
-          // If server call fails, just log and continue
-          console.warn('Logout server call failed:', error);
           return of({ success: true });
         })
       );
