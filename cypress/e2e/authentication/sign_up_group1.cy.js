@@ -52,7 +52,7 @@ describe("Sign Up - Group 1 - Wrong Credentials Cases", () => {
         cy.contains('Profile Category').click();
         cy.contains('Program Providers Actors').click();
         cy.get('button').should('be.disabled');
-        cy.contains(' Password must contain at least 8 characters, including an uppercase letter, a lowercase letter, a number, and a special character.');
+        cy.contains('Password must contain at least 8 characters, including an uppercase letter, a lowercase letter, a number, and a special character.');
     });
 });
 
@@ -64,7 +64,6 @@ describe("Sign Up - Group 1 - Missing Credentials Cases", () => {
         cy.get('input[formcontrolname="password"]').type("#Justfeel1vibe");
         cy.contains('Profile Category').click();
         cy.contains('Program Providers Actors').click();
-        cy.get('input[formcontrolname="company"]').type("M for M OVERALLS");
         cy.get('input[type="checkbox"]').check();
         cy.get('button').should('be.disabled');
         cy.contains('Full name is required');
@@ -77,7 +76,6 @@ describe("Sign Up - Group 1 - Missing Credentials Cases", () => {
         cy.get('input[formcontrolname="password"]').type("#Justfeel1vibe");
         cy.contains('Profile Category').click();
         cy.contains('Program Providers Actors').click();
-        cy.get('input[formcontrolname="company"]').type("M for M OVERALLS");
         cy.get('input[type="checkbox"]').check();
         cy.get('button').should('be.disabled');
         cy.contains('Email address is required');
@@ -95,45 +93,17 @@ describe("Sign Up - Group 1 - Missing Credentials Cases", () => {
         cy.contains("Password is required");
     });
 
-    it("Sign Up with missing 'Profile'", () => {
+    it("Sign Up with missing 'Profile Category'", () => {
         cy.visit('/sign-up');
-        cy.get('input[formcontrolname="username"]').type("Main Event");
-        cy.get('input[formcontrolname="email"]').type("erwin.bidzana@institutsaintjean.org");
-        cy.get('input[formcontrolname="password"]').type("#Justfeel1vibe");
-        cy.get('#profil-select').type('{esc}');
-        cy.get('input[formcontrolname="company"]').type("M for M OVERALLS");
+        cy.get('input[formcontrolname="username"]').type("Kong");
+        cy.get('input[formcontrolname="email"]').type("kong@wellington.ph");
+        cy.get('input[formcontrolname="password"]').type("#D0nkey-kong5");
+        cy.contains('Profile Category').click().type('{esc}');
+        //cy.contains('Program Providers Actors').click();
         cy.get('input[type="checkbox"]').check();
-        cy.get('button').should('be.disabled');
-        cy.contains("Profile is required");
-    });
-
-    it("Sign Up with missing 'Company'", () => {
-        cy.visit('/sign-up');
-        cy.get('input[formcontrolname="username"]').type("Main Event");
-        cy.get('input[formcontrolname="email"]').type("erwin.bidzana@institutsaintjean.org");
-        cy.get('input[formcontrolname="password"]').type("#Justfeel1vibe");
-        cy.contains('Profile Category').click();
-        cy.contains('Program Providers Actors').click();
-        cy.get('input[formcontrolname="company"]').click();
-        cy.get('#compagny-select').click();
-        cy.contains('SME').click();
-        cy.get('input[type="checkbox"]').check();
-        cy.get('button').should('be.disabled');
-        cy.contains("Company is required");
-    });
-
-    it("Sign Up with missing 'Company Status'", () => {
-        cy.visit('/sign-up');
-        cy.get('input[formcontrolname="username"]').type("Main Event");
-        cy.get('input[formcontrolname="email"]').type("erwin.bidzana@institutsaintjean.org");
-        cy.get('input[formcontrolname="password"]').type("#Justfeel1vibe");
-        cy.contains('Profile Category').click();
-        cy.contains('Program Providers Actors').click();
-        cy.get('input[formcontrolname="company"]').type("M for M OVERALLS");
-        cy.get('#compagny-select').type('{esc}');
-        cy.get('input[type="checkbox"]').check();
-        cy.get('button').should('be.disabled');
-        cy.contains("Company status is required");
+        cy.contains('button', 'Sign Up').click();
+        //If Form is correct, it redirect to step 3: Email verification
+        cy.url().should('contain', '/confirmation-required');
     });
 
     it("Sign Up without agreeing with Terms and Privacy Policy", () => {
@@ -144,6 +114,7 @@ describe("Sign Up - Group 1 - Missing Credentials Cases", () => {
         cy.contains('Profile Category').click();
         cy.contains('Program Providers Actors').click();
         cy.get('button').should('be.disabled');
+        // You must agree to the Terms and Privacy Policy
     });
 
 });

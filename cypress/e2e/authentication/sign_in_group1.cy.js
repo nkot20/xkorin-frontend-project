@@ -8,7 +8,7 @@ describe("Institution Sign In  - successful cases", () => {
     it("Institution Sign In  with correct credentials", () => {
         cy.visit("/sign-in");
         cy.get('input[id="email"]').type("M4MinstitutionAdmin@gmail.com");
-        cy.get('input[id="password"]').type("Elohim237#");
+        cy.get('input[id="password"]').type("Elohim237");
         //cy.get('input[type="checkbox"]').check();
         cy.contains('button', 'Sign in').click();
         cy.url().should('contain', "/dashboards/institution"); 
@@ -33,7 +33,7 @@ describe("Institution Sign In  - unsuccessful cases", () => {
         cy.get('input[id="password"]').type("Elohim237#");
         //cy.get('input[type="checkbox"]').check();
         cy.contains('button', 'Sign in').click();
-        cy.contains('Incorrect Credentials');
+        cy.contains('User not found');
     });
 
     it("Institution Sign In  with missing email", () => {
@@ -51,7 +51,8 @@ describe("Institution Sign In  - unsuccessful cases", () => {
         cy.get('input[id="password"]').type("Elohim123");
         //cy.get('input[type="checkbox"]').check();
         cy.contains('button', 'Sign in').click();
-        cy.contains('Incorrect Credentials');
+        //cy.contains('Incorrect Credentials');
+        cy.contains('Invalid credentials');
     });
 
     it("Institution Sign In  with missing password", () => {
@@ -66,10 +67,11 @@ describe("Institution Sign In  - unsuccessful cases", () => {
     it("Institution Sign In  with non confirmed account", () => {
         //Intercept all POST requests
         cy.intercept('POST', '**').as('anyPostRequest');
-
         cy.visit("/sign-in");
-        cy.get('input[id="email"]').type("themainInstitution@m4moveralls.org");
-        cy.get('input[id="password"]').type("@theMainEvent1");
+        // cy.get('input[id="email"]').type("themainInstitution@m4moveralls.org");
+        // cy.get('input[id="password"]').type("@theMainEvent1");
+        cy.get('input[id="email"]').type("kong@wellington.ph");
+        cy.get('input[id="password"]').type("#D0nkey-kong5");
         //cy.get('input[type="checkbox"]').check();
         cy.contains('button', 'Sign in').click();
         cy.contains('Please confirm your account');
