@@ -114,7 +114,7 @@ export class CreateProjectComponent {
       .pipe(finalize(() => {}))
       .subscribe({
         next: (response) => {
-          this.createdProject = response;
+          this.createdProject = response.project;
 
           // create exam for project
           this.createExamForProject(this.createdProject._id);

@@ -228,6 +228,7 @@ export class ProjectListComponent implements OnInit, OnDestroy {
    */
   loadProjects(): void {
     this.loading = true;
+    this.error = null;
     this.applyFilter = false;
 
     // Unsubscribe from previous subscriptions
@@ -240,14 +241,18 @@ export class ProjectListComponent implements OnInit, OnDestroy {
     // Subscribe to state changes
     const projectSub = this.projetService.projects$.subscribe(
       (projects) => {
-        // Format dates for each project
-        this.projects = projects.map((project) => ({
-          ...project,
-          date: this.formatDate(project.date),
-        }));
-        this.applyFilters(); // Apply filters after loading projects
-        this.lastLoadTime = Date.now();
-        this.dataVersion = this.projetService.getCurrentDataVersion();
+        if (!this.error) {
+          // Format dates for each project
+          this.projects = projects.map((project) => ({
+            ...project,
+            date: this.formatDate(project.date),
+          }));
+          this.applyFilters(); // Appliquer les filtres après le chargement
+          this.lastLoadTime = Date.now();
+          this.dataVersion = this.projetService.getCurrentDataVersion();
+          // La condition pour isEmpty doit être ici
+          this.isEmpty = this.projects.length === 0;
+        }
       },
       (error) => {
         // Use service to manage error
@@ -264,6 +269,12 @@ export class ProjectListComponent implements OnInit, OnDestroy {
 
     const errorSub = this.projetService.error$.subscribe((error) => {
       this.error = error;
+      if (error) {
+        // S'il y a une erreur, la liste ne peut pas être considérée comme "vide".
+        this.isEmpty = false;
+        this.projects = []; // Vider les données
+        this.filteredProjects = [];
+      }
     });
 
     this.subscriptions.push(projectSub, loadingSub, errorSub);

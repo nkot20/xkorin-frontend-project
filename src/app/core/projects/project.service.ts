@@ -124,6 +124,7 @@ export class ProjetsService {
       next: (projects: any) => {
         this._projects.next(projects);
         this._loading.next(false);
+        this._error.next(null);
 
         // Update data version and fetch time
         this.lastDataFetch = Date.now();
@@ -131,6 +132,8 @@ export class ProjetsService {
       },
       error: (error) => {
         this._loading.next(false);
+        this._projects.next([]);
+        this._error.next('Failed to load projects');
       },
     });
   }

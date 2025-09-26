@@ -35,7 +35,6 @@ interface ExtendedUser extends User {
   gender?: string;
   mobile_no?: string;
   country_code?: string;
-  user_address?: string;
 }
 
 interface UserData {
@@ -53,7 +52,6 @@ interface AccountFormData {
     gender: string;
     mobile_no: string;
     country_code: string;
-    user_address: string;
   };
   organization: {
     _id: string;
@@ -296,7 +294,6 @@ export class SettingsAccountComponent implements OnInit, OnDestroy {
         gender: [''],
         mobile_no: [''],
         country_code: [''],
-        user_address: [''],
       }),
       organization: this._formBuilder.group({
         _id: [''],
@@ -405,7 +402,6 @@ export class SettingsAccountComponent implements OnInit, OnDestroy {
         gender: this.userData.user.gender || '',
         mobile_no: this.userData.user.mobile_no || '',
         country_code: this.userData.user.country_code || '',
-        user_address: this.userData.user.user_address || '',
       },
     });
 
@@ -466,7 +462,6 @@ export class SettingsAccountComponent implements OnInit, OnDestroy {
       email: formValue.user.email,
       gender: formValue.user.gender,
       mobile_no: formValue.user.mobile_no,
-      user_address: formValue.user.user_address,
     };
 
     // Add avatar only if it has been changed

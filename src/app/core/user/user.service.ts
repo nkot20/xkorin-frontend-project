@@ -102,7 +102,7 @@ export class UserService {
    * @param payload
    */
   updateUserCompany(userId: string, payload: Record<string, any>): Observable<any> {
-    const url = `${environment.api}user/update/company/${userId}`;
+    const url = `${environment.api}user/update/organization/${userId}`;
     return this._httpClient.put(url, payload).pipe(
       map((response: any) => {
         return response;
