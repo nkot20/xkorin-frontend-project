@@ -228,8 +228,8 @@ export class ProjetsService {
    * @param usagerId The user ID for the project creation
    * @returns Observable with the created project response
    */
-  createProject(projectData: any, usagerId: string): Observable<any> {
-    const url = `${this.apiUrl}project/${usagerId}`;
+  createProject(projectData: any, userOrganisationId: string): Observable<any> {
+    const url = `${this.apiUrl}project/${userOrganisationId}`;
     return this.http.post(url, projectData);
   }
 

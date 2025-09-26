@@ -408,7 +408,7 @@ export class ProjectListComponent implements OnInit, OnDestroy {
     this.examService
       .createExam({
         projectId: projectId,
-        usagerId: this.currentUsagerId,
+        userOrganisationId: this.currentUserOrganisationId,
       })
       .subscribe({
         next: (exam) => {
