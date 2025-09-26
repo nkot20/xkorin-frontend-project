@@ -184,11 +184,11 @@ export class ListParticipantsService {
     const params: any = {};
     if (status) params.status = status;
 
-    // Création des Observables pour chaque requête
+    // Create Observables for each request
     const participants$ = this._httpClient.get<ParticipantsResponse>(participantsUrl, { params });
     const phases$ = this._phaseService.getPhaseWithStep();
 
-    // Utilisation de forkJoin pour attendre que les deux requêtes soient terminées
+    // Use forkJoin to wait for both requests to complete
     forkJoin({
       participantsResponse: participants$,
       phases: phases$,
@@ -202,17 +202,17 @@ export class ListParticipantsService {
       )
       .subscribe(({ participantsResponse, phases }) => {
         if (participantsResponse.success) {
-          // Remplacer l'extraction manuelle des phases par les données de l'API
+          // Replace manual phase extraction with API data
           const { currentPhase, currentStep } = this._findCurrentPhaseAndStep(
             phases,
             phaseId,
             stepId
           );
 
-          // Maintenant, nous devons enrichir les participants avec leur phase et étape
+          // Now, enrich participants with their phase and step
           const participants = this._mapParticipantsData(participantsResponse.data, phases);
 
-          // Si aucun filtre n'est spécifié, utiliser la phase/step courante par défaut
+          // If no filters are specified, use the default current phase/step
           const currentState = this._state.getValue();
           const shouldSetDefaultFilters =
             !phaseId && !stepId && !currentState.phaseFilter && !currentState.stepFilter;
@@ -223,12 +223,12 @@ export class ListParticipantsService {
             participants: participants,
             filteredParticipants: participants,
             pagination: participantsResponse.pagination,
-            phases: phases, // Utilisez les phases réelles de l'API
+            phases: phases, // Use the actual phases from the API
             currentPhase: currentPhase,
             currentStep: currentStep,
           };
 
-          // Définir les filtres par défaut sur la phase/step courante
+          // Set default filters to the current phase/step
           if (shouldSetDefaultFilters && currentPhase && currentStep) {
             updatedState.phaseFilter = currentPhase._id;
             updatedState.stepFilter = currentStep._id;
@@ -236,7 +236,7 @@ export class ListParticipantsService {
 
           this._updateState(updatedState);
 
-          // Appliquer les filtres après avoir chargé les données
+          // Apply filters after loading the data
           this.filterParticipants();
         } else {
           this._updateState({
@@ -252,7 +252,7 @@ export class ListParticipantsService {
     phaseId?: string,
     stepId?: string
   ): { currentPhase: Phase | null; currentStep: any | null } {
-    // Si des filtres sont spécifiés, les utiliser en priorité
+    // If filters are specified, prioritize them
     if (phaseId || stepId) {
       const selectedPhase = phaseId
         ? phases.find((p) => p._id === phaseId) || null
@@ -268,7 +268,7 @@ export class ListParticipantsService {
       return { currentPhase: selectedPhase, currentStep: selectedStep };
     }
 
-    // Sinon, utiliser la phase/step courante par défaut (isCurrentPhase/isCurrentStep)
+    // Otherwise, use the default current phase/step (isCurrentPhase/isCurrentStep)
     const defaultCurrentPhase =
       phases.find((p) => p.isCurrentPhase) || (phases.length > 0 ? phases[0] : null);
 
@@ -285,27 +285,27 @@ export class ListParticipantsService {
 
   private _mapParticipantsData(participants: Participant[], phases: Phase[]): Participant[] {
     return participants.map((participant) => {
-      // Récupérez l'ID de l'étape actuelle du participant depuis projectStatus.currentStep.stepId
+      // Retrieve the participant's current step ID from projectStatus.currentStep.stepId
       const participantStepId = participant.projectStatus?.currentStep?.stepId;
 
       let participantPhase = null;
       let participantStep = null;
 
       if (participantStepId) {
-        // Parcourez toutes les phases pour trouver l'étape du participant
+        // Iterate through all phases to find the participant's step
         for (const phase of phases) {
           const step = phase.steps?.find((s) => s._id === participantStepId);
           if (step) {
             participantPhase = phase;
             participantStep = step;
-            break; // Étape trouvée, on peut sortir
+            break; // Step found; exit loop
           }
         }
       }
 
       return {
         ...participant,
-        // Ajouter les informations de phase/step mappées
+        // Add mapped phase/step information
         participantPhase: participantPhase,
         participantStep: participantStep,
         participantPhaseId: participantPhase?._id || null,
@@ -355,7 +355,7 @@ export class ListParticipantsService {
     let selectedStep: any = null;
     if (stepFilter) {
       filtered = filtered.filter((participant) => participant.participantStepId === stepFilter);
-      // Trouver le step sélectionné dans la phase courante
+      // Find the selected step in the current phase
       selectedStep = currentState.currentPhase?.steps?.find((s) => s._id === stepFilter);
     }
 

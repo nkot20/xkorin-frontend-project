@@ -167,28 +167,28 @@ export class ListParticipantsComponent implements OnInit, OnDestroy {
   }
 
   getPhaseStatusClass(phase: any): string {
-    // Phase sélectionnée via filtre (la plus prioritaire)
+    // Phase selected via filter (highest priority)
     if (this.currentState?.phaseFilter === phase._id) {
       return 'bg-blue-600 text-white shadow-md';
     }
-    // Phase courante par défaut de l'API
+    // Current phase as provided by the API (default)
     if (phase?.isCurrentPhase) {
       return 'bg-blue-100 text-blue-700 border-2 border-blue-300';
     }
-    // Phase normale
+    // Normal phase
     return 'bg-gray-100 text-gray-700 hover:bg-gray-200';
   }
 
   getStepStatusClass(step: any): string {
-    // Étape sélectionnée via filtre (la plus prioritaire)
+    // Step selected via filter (highest priority)
     if (this.currentState?.stepFilter === step._id) {
       return 'bg-green-600 text-white shadow-md';
     }
-    // Étape courante par défaut de l'API
+    // Current step as provided by the API (default)
     if (step?.isCurrentStep) {
       return 'bg-green-100 text-green-700 border-2 border-green-300';
     }
-    // Étape normale
+    // Normal step
     return 'bg-gray-100 text-gray-700 hover:bg-gray-200';
   }
 
@@ -351,7 +351,6 @@ export class ListParticipantsComponent implements OnInit, OnDestroy {
     // Call the API to process participants by threshold
     this._listParticipantsService.distributeResults(this.programId, threshold, true).subscribe({
       next: (response) => {
-        console.log('Results distributed successfully:', response);
         this.closeDistributeResultModal();
 
         // Show success snackbar
