@@ -157,7 +157,9 @@
 </div>
 
 <!-- Error State -->
-<app-page-error *ngIf="error" [message]="error" (retry)="loadProjects()"></app-page-error>
+<div *ngIf="error" class="mt-12">
+  <app-page-error *ngIf="error" [message]="error" (retry)="loadProjects()"></app-page-error>
+</div>
 
 <!-- Empty State when user has no projects -->
 <app-empty-state

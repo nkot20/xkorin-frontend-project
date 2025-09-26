@@ -124,6 +124,7 @@ export class ProjetsService {
       next: (projects: any) => {
         this._projects.next(projects);
         this._loading.next(false);
+        this._error.next(null);
 
         // Update data version and fetch time
         this.lastDataFetch = Date.now();
@@ -131,6 +132,8 @@ export class ProjetsService {
       },
       error: (error) => {
         this._loading.next(false);
+        this._projects.next([]);
+        this._error.next('Failed to load projects');
       },
     });
   }
@@ -228,8 +231,8 @@ export class ProjetsService {
    * @param usagerId The user ID for the project creation
    * @returns Observable with the created project response
    */
-  createProject(projectData: any, usagerId: string): Observable<any> {
-    const url = `${this.apiUrl}project/${usagerId}`;
+  createProject(projectData: any, userOrganisationId: string): Observable<any> {
+    const url = `${this.apiUrl}project/${userOrganisationId}`;
     return this.http.post(url, projectData);
   }
 

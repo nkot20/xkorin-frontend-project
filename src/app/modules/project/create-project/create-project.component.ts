@@ -110,11 +110,11 @@ export class CreateProjectComponent {
 
     // Submit project
     this.projectService
-      .createProject(projectData, this.currentUsagerId)
+      .createProject(projectData, this.currentUserOrganisationId)
       .pipe(finalize(() => {}))
       .subscribe({
         next: (response) => {
-          this.createdProject = response;
+          this.createdProject = response.project;
 
           // create exam for project
           this.createExamForProject(this.createdProject._id);
@@ -139,7 +139,7 @@ export class CreateProjectComponent {
     this.examService
       .createExam({
         projectId: projectId,
-        usagerId: this.currentUsagerId,
+        userOrganisationId: this.currentUserOrganisationId,
       })
       .subscribe({
         next: (exam) => {

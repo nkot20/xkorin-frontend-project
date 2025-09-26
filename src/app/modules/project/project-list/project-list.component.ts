@@ -228,6 +228,7 @@ export class ProjectListComponent implements OnInit, OnDestroy {
    */
   loadProjects(): void {
     this.loading = true;
+    this.error = null;
     this.applyFilter = false;
 
     // Unsubscribe from previous subscriptions
@@ -240,14 +241,17 @@ export class ProjectListComponent implements OnInit, OnDestroy {
     // Subscribe to state changes
     const projectSub = this.projetService.projects$.subscribe(
       (projects) => {
-        // Format dates for each project
-        this.projects = projects.map((project) => ({
-          ...project,
-          date: this.formatDate(project.date),
-        }));
-        this.applyFilters(); // Apply filters after loading projects
-        this.lastLoadTime = Date.now();
-        this.dataVersion = this.projetService.getCurrentDataVersion();
+        if (!this.error) {
+          // Format dates for each project
+          this.projects = projects.map((project) => ({
+            ...project,
+            date: this.formatDate(project.date),
+          }));
+          this.applyFilters();
+          this.dataVersion = this.projetService.getCurrentDataVersion();
+
+          this.isEmpty = this.projects.length === 0;
+        }
       },
       (error) => {
         // Use service to manage error
@@ -264,6 +268,11 @@ export class ProjectListComponent implements OnInit, OnDestroy {
 
     const errorSub = this.projetService.error$.subscribe((error) => {
       this.error = error;
+      if (error) {
+        this.isEmpty = false;
+        this.projects = [];
+        this.filteredProjects = [];
+      }
     });
 
     this.subscriptions.push(projectSub, loadingSub, errorSub);
@@ -408,7 +417,7 @@ export class ProjectListComponent implements OnInit, OnDestroy {
     this.examService
       .createExam({
         projectId: projectId,
-        usagerId: this.currentUsagerId,
+        userOrganisationId: this.currentUserOrganisationId,
       })
       .subscribe({
         next: (exam) => {
