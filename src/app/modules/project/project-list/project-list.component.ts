@@ -247,10 +247,9 @@ export class ProjectListComponent implements OnInit, OnDestroy {
             ...project,
             date: this.formatDate(project.date),
           }));
-          this.applyFilters(); // Appliquer les filtres après le chargement
-          this.lastLoadTime = Date.now();
+          this.applyFilters();
           this.dataVersion = this.projetService.getCurrentDataVersion();
-          // La condition pour isEmpty doit être ici
+
           this.isEmpty = this.projects.length === 0;
         }
       },
@@ -270,9 +269,8 @@ export class ProjectListComponent implements OnInit, OnDestroy {
     const errorSub = this.projetService.error$.subscribe((error) => {
       this.error = error;
       if (error) {
-        // S'il y a une erreur, la liste ne peut pas être considérée comme "vide".
         this.isEmpty = false;
-        this.projects = []; // Vider les données
+        this.projects = [];
         this.filteredProjects = [];
       }
     });
