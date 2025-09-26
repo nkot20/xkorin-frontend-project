@@ -53,7 +53,7 @@ export class Group1DashboardService {
   loadAllDashboardData(): void {
     this._updateState({ isLoading: true, error: null });
 
-    const institutionId = this._authService.user?.institutionId || this._authService.usagerId; // Use institutionId for institutions
+    const institutionId = this._authService.institutionId; // Use institutionId for institutions
     if (!institutionId) {
       this._updateState({ isLoading: false, error: 'Institution ID not found.' });
       return;

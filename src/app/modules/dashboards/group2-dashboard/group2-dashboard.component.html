@@ -455,7 +455,9 @@
 
         <ng-template #needsContent>
           <ng-container *ngIf="state.resourceNeeds">
+            <!-- financial needs -->
             <div class="bg-white rounded-lg shadow-sm border p-6 flex flex-col">
+              <!-- title and description -->
               <div class="flex justify-between items-start mb-4">
                 <div>
                   <h3 class="text-lg font-bold text-gray-900">My financial needs</h3>
@@ -468,6 +470,7 @@
                 </button>
               </div>
 
+              <!-- content when there are financial needs -->
               <ng-container
                 *ngIf="
                   state.resourceNeeds.financialNeeds.requests > 0 ||
@@ -475,9 +478,56 @@
                   else noFinancialNeeds
                 "
               >
-                <div class="space-y-2"></div>
+                <div class="space-y-2">
+                  <!-- Requests Row -->
+                  <div class="flex justify-between items-center py-3 border-b border-gray-200">
+                    <div class="flex-1">
+                      <div class="text-sm font-medium text-gray-900">Requests</div>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                      <div class="text-xl font-bold text-xkorin-blue">
+                        {{ state.resourceNeeds.financialNeeds.totalAmount | number }}
+                      </div>
+                      <div
+                        class="text-sm font-medium"
+                        [ngClass]="{
+                          'text-green-600':
+                            state.resourceNeeds.financialNeeds.vsAveragePercentage >= 0,
+                          'text-red-600': state.resourceNeeds.financialNeeds.vsAveragePercentage < 0
+                        }"
+                      >
+                        {{ state.resourceNeeds.financialNeeds.vsAveragePercentage >= 0 ? '+' : ''
+                        }}{{ state.resourceNeeds.financialNeeds.vsAveragePercentage }}% vs average
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Certified Row -->
+                  <div class="flex justify-between items-center py-3">
+                    <div class="flex-1">
+                      <div class="text-sm font-medium text-gray-900">Certified</div>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                      <div class="text-xl font-bold text-xkorin-blue">
+                        {{ state.resourceNeeds.financialNeeds.certified | number }}
+                      </div>
+                      <div
+                        class="text-sm font-medium"
+                        [ngClass]="{
+                          'text-green-600':
+                            state.resourceNeeds.financialNeeds.vsAveragePercentage >= 0,
+                          'text-red-600': state.resourceNeeds.financialNeeds.vsAveragePercentage < 0
+                        }"
+                      >
+                        {{ state.resourceNeeds.financialNeeds.vsAveragePercentage >= 0 ? '+' : ''
+                        }}{{ state.resourceNeeds.financialNeeds.vsAveragePercentage }}% vs average
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </ng-container>
 
+              <!-- empty content -->
               <ng-template #noFinancialNeeds>
                 <div class="flex-grow flex flex-col justify-center items-center text-center py-4">
                   <mat-icon class="text-5xl text-gray-300">account_balance_wallet</mat-icon>
@@ -498,7 +548,9 @@
               </ng-template>
             </div>
 
+            <!-- material needs -->
             <div class="bg-white rounded-lg shadow-sm border p-6 flex flex-col">
+              <!-- title and description -->
               <div class="flex justify-between items-start mb-4">
                 <div>
                   <h3 class="text-lg font-bold text-gray-900">My material needs</h3>
@@ -511,6 +563,7 @@
                 </button>
               </div>
 
+              <!-- content when there are material needs -->
               <ng-container
                 *ngIf="
                   state.resourceNeeds.materialNeeds.requests > 0 ||
@@ -518,9 +571,56 @@
                   else noMaterialNeeds
                 "
               >
-                <div class="space-y-4"></div>
+                <div class="space-y-4">
+                  <!-- Requests Row -->
+                  <div class="flex justify-between items-center py-3 border-b border-gray-200">
+                    <div class="flex-1">
+                      <div class="text-sm font-medium text-gray-900">Requests</div>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                      <div class="text-xl font-bold text-xkorin-blue">
+                        {{ state.resourceNeeds.materialNeeds.totalItems | number }} equipments
+                      </div>
+                      <div
+                        class="text-sm font-medium"
+                        [ngClass]="{
+                          'text-green-600':
+                            state.resourceNeeds.materialNeeds.vsAveragePercentage >= 0,
+                          'text-red-600': state.resourceNeeds.materialNeeds.vsAveragePercentage < 0
+                        }"
+                      >
+                        {{ state.resourceNeeds.materialNeeds.vsAveragePercentage >= 0 ? '+' : ''
+                        }}{{ state.resourceNeeds.materialNeeds.vsAveragePercentage }}% vs average
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Certified Row -->
+                  <div class="flex justify-between items-center py-3">
+                    <div class="flex-1">
+                      <div class="text-sm font-medium text-gray-900">Certified</div>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                      <div class="text-xl font-bold text-xkorin-blue">
+                        {{ state.resourceNeeds.materialNeeds.certified | number }} equipments
+                      </div>
+                      <div
+                        class="text-sm font-medium"
+                        [ngClass]="{
+                          'text-green-600':
+                            state.resourceNeeds.materialNeeds.vsAveragePercentage >= 0,
+                          'text-red-600': state.resourceNeeds.materialNeeds.vsAveragePercentage < 0
+                        }"
+                      >
+                        {{ state.resourceNeeds.materialNeeds.vsAveragePercentage >= 0 ? '+' : ''
+                        }}{{ state.resourceNeeds.materialNeeds.vsAveragePercentage }}% vs average
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </ng-container>
 
+              <!-- empty content when there are material needs -->
               <ng-template #noMaterialNeeds>
                 <div class="flex-grow flex flex-col justify-center items-center text-center py-4">
                   <mat-icon class="text-5xl text-gray-300">build_circle</mat-icon>
