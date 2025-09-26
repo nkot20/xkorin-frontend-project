@@ -32,6 +32,20 @@ export class AuthService {
   }
 
   /**
+   * Getter for organisationId
+   */
+  get organisationId(): string {
+    return localStorage.getItem('organisationId') ?? '';
+  }
+
+  /**
+   * Getter for userOrganisationId
+   */
+  get userOrganisationId(): string {
+    return localStorage.getItem('userOrganisationId') ?? '';
+  }
+
+  /**
    * Getter for user
    */
   get user(): User {
@@ -166,6 +180,8 @@ export class AuthService {
           // Store enriched user in local storage
           localStorage.setItem('user', JSON.stringify(enrichedUser));
           localStorage.setItem('userId', response.user._id);
+          localStorage.setItem('userOrganisationId', response.user.userOrganisationId);
+          localStorage.setItem('organisationId', response.user.organisationId);
           localStorage.setItem('usagerId', response.user.usagerId);
           localStorage.setItem('role', response.user.role);
           localStorage.setItem('institutionId', response.user.institutionId);

@@ -1,160 +1,445 @@
-<!-- Ariane (breadcrumb) -->
-<div class="breadcrumb">
-  <a href="/dashboard">Dashboard</a> &gt; <a href="/programs/list">Programs List</a> &gt; <span>Program Details - PDLM</span>
-</div>
-
-<!-- Header of program -->
-<div class="program-header">
-  <div class="program-logo">
-    <img [src]="programDetails.institution.customization.logo" 
-       alt="Institution's logo"
-       *ngIf="programDetails.institution.customization.logo">
-  </div>
-  <div class="program-title">
-    <h1>{{ programDetails.program.name }}</h1>
-  </div>
-    <div class="program-badge">
-      <span class="badge">IDB</span>
-    </div>
-</div>
-
-<!-- Layout principal -->
-<div class="participants-container">
-  <!-- Navigation tabs -->
-  <div class="tabs-container">
-    <div class="nav-tabs">
-      <div class="tab" (click)="navigateToTab('general')">General Informations</div>
-      <div class="tab" (click)="navigateToTab('statistics')">Statistics</div>
-      <div class="tab active" (click)="navigateToTab('participants')">Participants</div>
+<!-- Main Container -->
+<div class="min-h-screen" *ngIf="state$ | async as state">
+  <!-- Loading State -->
+  <div *ngIf="state.isLoading" class="flex items-center justify-center min-h-screen">
+    <div class="text-center">
+      <div
+        class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"
+      ></div>
+      <p class="text-gray-600">Loading participants...</p>
     </div>
   </div>
 
-  <div class="content-container">
-    <!-- Search and filters section -->
-    <div class="participants-controls">
-      <div class="search-filters">
-        <div class="search-container">
-          <input type="text" placeholder="Search Programs..." class="search-input" (input)="onSearch($event)">
+  <!-- Error State -->
+  <div
+    *ngIf="state.error && !state.isLoading"
+    class="flex items-center justify-center min-h-screen"
+  >
+    <app-page-error [error]="state.error"></app-page-error>
+  </div>
+
+  <!-- Empty State Global - No participants at all -->
+  <div
+    *ngIf="!state.isLoading && !state.error && !hasAnyParticipants()"
+    class="flex items-center justify-center min-h-screen"
+  >
+    <app-empty-state
+      title="No participants yet"
+      description="This program has no participants yet. Either the program is not open for applications or no one has applied yet."
+      icon="people"
+    >
+    </app-empty-state>
+  </div>
+
+  <!-- Main Content - When we have participants -->
+  <div *ngIf="!state.isLoading && !state.error && hasAnyParticipants()" class="flex-1">
+    <!-- Section Title -->
+    <div class="mb-6">
+      <h2 class="text-xl font-semibold text-gray-900">
+        Participants list :
+        <span class="font-semibold text-xkorin-blue">{{ getSelectedPhaseName() }}</span> -
+        <span class="font-semibold text-xkorin-green">{{ getSelectedStepName() }}</span>
+      </h2>
+    </div>
+
+    <!-- Compact Filters Bar -->
+    <div class="bg-white rounded-lg shadow-sm border p-4 mb-6">
+      <div class="flex items-center justify-between gap-4">
+        <!-- Search Bar (always visible) -->
+        <div class="flex-1 max-w-md">
+          <div class="relative">
+            <input
+              type="text"
+              placeholder="Search participant"
+              [(ngModel)]="searchTerm"
+              (input)="onSearchChange($event)"
+              class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            />
+            <mat-icon class="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"
+              >search</mat-icon
+            >
+          </div>
         </div>
-        <div class="status-filter">
-          <select class="status-dropdown" (change)="onStatusChange($event)">
-            <option value="">Status</option>
-            <option value="Active">Active</option>
-            <option value="Pending">Pending</option>
-            <option value="Completed">Completed</option>
-            <option value="Inactive">Inactive</option>
-          </select>
+
+        <!-- Active Filters Display -->
+        <div class="flex items-center gap-2">
+          <!-- Current Phase Filter -->
+          <span
+            *ngIf="getSelectedPhaseName() !== 'Unknown Phase'"
+            class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-medium"
+          >
+            {{ getSelectedPhaseName() }}
+          </span>
+
+          <!-- Current Step Filter -->
+          <span
+            *ngIf="getSelectedStepName() !== 'Unknown Step'"
+            class="px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm font-medium"
+          >
+            {{ getSelectedStepName() }}
+          </span>
+
+          <!-- Status Filter -->
+          <span
+            *ngIf="statusFilter"
+            class="px-3 py-1 bg-gray-100 text-gray-800 rounded-full text-sm font-medium"
+          >
+            Status: {{ getStatusText(statusFilter) }}
+          </span>
         </div>
-      </div>
 
-      <div class="action-buttons">
-        <button class="add-participant-btn" (click)="openAddParticipantModal()">
-          <span class="plus-icon">+</span> Add an participant
-        </button>
-        <app-add-participant-modal 
-          [isOpen]="showAddParticipantModal"
-          (close)="closeAddParticipantModal()"
-          (submitForm)="handleParticipantSubmit($event)">
-        </app-add-participant-modal>
-
-        <button class="import-list-btn" (click)="openUploadParticipantsModal()">
-          <span class="import-icon"></span> Import list
-        </button>
-        <button class="refresh-btn" (click)="refreshParticipants()" title="Refresh">
-          <span class="refresh-icon"></span>
+        <!-- Toggle Filters Button -->
+        <button
+          (click)="toggleFiltersVisibility()"
+          class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors flex items-center gap-2 font-medium"
+        >
+          <mat-icon>{{ showFilters ? 'expand_less' : 'expand_more' }}</mat-icon>
+          {{ showFilters ? 'Hide filters' : 'Show filters' }}
         </button>
       </div>
     </div>
 
-    <!-- Total count -->
-    <div class="total-container">
-      <span class="total-label">TOATAL : {{ totalParticipants }}</span>
-    </div>
-
-    <!-- Stat of the load -->
-    <div class="loading-container" *ngIf="isLoading">
-      <div class="loading-spinner"></div>
-      <span>Uploading participants...</span>
-    </div>
-
-    <!-- Message error -->
-    <div class="error-message" *ngIf="errorMessage">
-      <span>{{ errorMessage }}</span>
-      <button (click)="refreshParticipants()">Retry</button>
-    </div>
-
-    <!-- Participants table -->
-    <div class="participants-table" *ngIf="!isLoading && !errorMessage">
-      <table>
-        <thead>
-          <tr>
-            <th class="checkbox-col">
-              <input type="checkbox" [checked]="allChecked" (change)="toggleAllChecks($event)">
-            </th>
-            <th>NAME</th>
-            <th>EMAIL</th>
-            <th>PHONE</th>
-            <th>COMPANY</th>
-            <th>PROMOTER</th>
-            <th>CODE</th>
-            <th>STATUS</th>
-            <th>ACTION</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let participant of filteredParticipants">
-            <td class="checkbox-col">
-              <input type="checkbox" [checked]="participant.checked" (change)="toggleParticipantCheck(participant.id, $event)">
-            </td>
-            <td>{{ participant.name }}</td>
-            <td>{{ participant.email }}</td>
-            <td>{{ participant.phone }}</td>
-            <td>{{ participant.company }}</td>
-            <td>{{ participant.promoter }}</td>
-            <td>{{ participant.code }}</td>
-            <td>
-              <span class="px-2 py-1 text-xs font-medium rounded-full bg-green-100 text-green-800" 
-                    [class.active]="participant.status === 'Active'" 
-                    [class.inactive]="participant.status === 'Inactive'"
-                    [class.pending]="participant.status === 'Pending'"
-                    [class.completed]="participant.status === 'Completed'">
-                {{ participant.status }}
-              </span>
-            </td>
-            <td class="px-3 py-4 whitespace-nowrap text-sm text-gray-500">
-              <div class="flex space-x-2">
-                <button (click)="viewParticipant(participant.id)" class="text-gray-500 hover:text-gray-700">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                    <path d="M10 12a2 2 0 100-4 2 2 0 000 4z" />
-                    <path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd" />
-                  </svg>
-                </button>
-                <button (click)="editParticipant(participant.id)" class="text-blue-500 hover:text-blue-700">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                    <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />
-                  </svg>
-                </button>
-                <button (click)="deleteParticipant(participant.id)" class="text-red-500 hover:text-red-700">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                    <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />
-                  </svg>
-                </button>
+    <!-- Expandable Filters Section -->
+    <div *ngIf="showFilters" class="mb-6 bg-blue-50 p-4 rounded-lg space-y-4">
+      <!-- Phase Navigation -->
+      <div class="bg-white rounded-lg shadow-sm border" *ngIf="hasPhases()">
+        <div class="p-4 border-b border-gray-200">
+          <h3 class="text-lg font-semibold text-gray-900">Phase filter</h3>
+          <p class="text-sm text-gray-600 mt-1">
+            Selected phase:
+            <span class="font-medium text-blue-600">{{ getSelectedPhaseName() }}</span>
+          </p>
+        </div>
+        <div class="p-4">
+          <div class="flex flex-wrap gap-3">
+            <button
+              *ngFor="let phase of state.phases; let i = index"
+              (click)="onPhaseChange(phase._id)"
+              class="px-6 py-3 rounded-lg text-left transition-colors font-medium"
+              [ngClass]="getPhaseStatusClass(phase)"
+            >
+              <div>
+                Phase {{ i + 1 }}: {{ phase.name }}
+                <div class="text-xs mt-1" *ngIf="phase.isCurrentPhase">
+                  <span class="inline-block bg-green-200 text-green-800 px-2 py-1 rounded-full"
+                    >API current</span
+                  >
+                </div>
               </div>
-            </td>
-          </tr>
-          <tr *ngIf="filteredParticipants.length === 0">
-            <td colspan="9" class="no-data">No participants found</td>
-          </tr>
-        </tbody>
-      </table>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step Navigation -->
+      <div class="bg-white rounded-lg shadow-sm border" *ngIf="state.currentPhase && hasSteps()">
+        <div class="p-4 border-b border-gray-200">
+          <h3 class="text-lg font-semibold text-gray-900">Step filter</h3>
+          <p class="text-sm text-gray-600 mt-1">
+            Selected step:
+            <span class="font-medium text-green-600">{{ getSelectedStepName() }}</span>
+          </p>
+        </div>
+        <div class="p-4">
+          <div class="flex flex-wrap gap-3">
+            <button
+              *ngFor="let step of getCurrentPhaseSteps(); let i = index"
+              (click)="onStepChange(step._id)"
+              class="px-6 py-2 rounded-lg transition-colors font-medium"
+              [ngClass]="getStepStatusClass(step)"
+            >
+              <div>
+                Step {{ i + 1 }}: {{ step.name }}
+                <div class="text-xs mt-1" *ngIf="step.isCurrentStep">
+                  <span class="inline-block bg-green-200 text-green-800 px-2 py-1 rounded-full"
+                    >API current</span
+                  >
+                </div>
+              </div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Additional Filters -->
+      <div class="bg-white rounded-lg shadow-sm border p-4">
+        <h3 class="text-lg font-semibold text-gray-900 mb-4">Additional filters</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">Status</label>
+            <select
+              [(ngModel)]="statusFilter"
+              (change)="onStatusChange($event)"
+              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            >
+              <option value="">All status</option>
+              <option value="pending">Pending</option>
+              <option value="approved">Approved</option>
+              <option value="rejected">Rejected</option>
+            </select>
+          </div>
+        </div>
+      </div>
     </div>
 
-    <!-- Pagination -->
-    <div class="pagination" *ngIf="!isLoading && !errorMessage && filteredParticipants.length > 0">
-      <button class="prev-page" [disabled]="currentPage === 1" (click)="changePage(currentPage - 1)">&lt;</button>
-      <button class="page-number" [class.active]="currentPage === 1" (click)="changePage(1)">1</button>
-      <button class="page-number" [class.active]="currentPage === 2" (click)="changePage(2)" *ngIf="filteredParticipants.length > itemsPerPage">2</button>
-      
+    <!-- Eligibility Threshold - Only visible during "Candidature" step -->
+    <div
+      class="bg-white rounded-lg shadow-sm border p-6 mb-6"
+      *ngIf="isEligibilityThresholdVisible()"
+    >
+      <div class="flex items-center justify-between">
+        <div class="flex-1">
+          <div class="flex items-center gap-3 mb-2">
+            <label class="block text-sm font-medium text-gray-700">Eligibility threshold:</label>
+            <button
+              type="button"
+              (click)="showEligibilityInfo = !showEligibilityInfo"
+              class="flex items-center justify-center w-6 h-6 bg-blue-100 hover:bg-blue-200 text-blue-600 hover:text-blue-700 rounded-full transition-all duration-200 hover:scale-110"
+              title="Click for more information"
+            >
+              <mat-icon class="text-base">info</mat-icon>
+            </button>
+          </div>
+
+          <!-- Info tooltip -->
+          <div
+            *ngIf="showEligibilityInfo"
+            class="mb-3 p-3 bg-blue-50 border border-blue-200 rounded-lg text-sm text-blue-800"
+          >
+            <p class="font-medium mb-1">How eligibility threshold works:</p>
+            <p class="mb-2">
+              • By default, only candidates with 100% eligibility are selected for the program
+            </p>
+            <p class="mb-2">
+              • If the number of 100% eligible candidates is insufficient, program managers can
+              lower this threshold
+            </p>
+            <p>
+              • Lowering the threshold will include more candidates but with lower eligibility
+              scores
+            </p>
+          </div>
+
+          <div class="flex items-center space-x-4">
+            <!-- Custom styled range slider with progress track -->
+            <div class="flex-1 relative">
+              <!-- Background track with full color gradient (faded) -->
+              <div
+                class="w-full h-2 bg-gradient-to-r from-red-500 via-yellow-500 to-green-500 rounded-lg relative overflow-hidden opacity-25"
+              ></div>
+
+              <!-- Active progress fill -->
+              <div class="absolute top-0 w-full h-2 bg-gray-100 rounded-lg overflow-hidden">
+                <div
+                  class="h-full rounded-lg transition-all duration-300 ease-out bg-blue-500"
+                  [style.width.%]="state.eligibilityThreshold || 1"
+                ></div>
+              </div>
+              <!-- Slider input -->
+              <input
+                type="range"
+                min="0"
+                max="100"
+                [value]="state.eligibilityThreshold"
+                (input)="onEligibilityThresholdChange($event)"
+                class="absolute top-0 w-full eligibility-slider"
+              />
+              <div class="flex justify-between text-xs text-gray-500 mt-2">
+                <span class="text-red-500 font-medium">0% (Low)</span>
+                <span class="text-yellow-500 font-medium">50% (Medium)</span>
+                <span class="text-green-500 font-medium">100% (High)</span>
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="text-sm font-bold text-gray-900">{{ state.eligibilityThreshold }}%</div>
+              <div class="text-xs text-gray-600">{{ getEligibleCandidatesCount() }} Candidates</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="flex justify-end gap-4 mb-6">
+      <button
+        *ngIf="isDistributeResultVisible()"
+        (click)="openDistributeResultModal()"
+        class="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium"
+      >
+        Distribute result
+      </button>
+      <!-- <button
+        class="px-6 py-2 bg-white text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors flex items-center gap-2 font-medium"
+      >
+        <mat-icon>download</mat-icon>
+        Export list
+      </button> -->
+    </div>
+
+    <!-- Participants Table or Empty State -->
+    <div class="bg-white rounded-lg shadow-sm border overflow-hidden">
+      <!-- Table with participants -->
+      <div *ngIf="hasFilteredParticipants()">
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+              <tr>
+                <th
+                  class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                >
+                  NAME
+                </th>
+                <th
+                  class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                >
+                  COMPANY
+                </th>
+                <th
+                  class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                >
+                  PROJECT
+                </th>
+                <th
+                  class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                >
+                  ELIGIBILITY
+                </th>
+                <th
+                  class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                >
+                  STATUS
+                </th>
+                <th
+                  class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                >
+                  ACTION
+                </th>
+              </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+              <tr *ngFor="let participant of state.filteredParticipants" class="hover:bg-gray-50">
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <div class="text-sm font-medium text-gray-900">
+                    {{ participant.promoterName || 'N/A' }}
+                  </div>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <div class="text-sm text-gray-900">{{ participant.companyName || 'N/A' }}</div>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <div class="text-sm text-gray-900">{{ participant.project.title }}</div>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <div class="text-sm font-bold text-gray-900">
+                    {{ participant.eligibilityPercentage }}%
+                  </div>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <span
+                    class="px-3 py-1 text-xs font-semibold rounded-full"
+                    [ngClass]="getStatusClass(participant.status)"
+                  >
+                    {{ getStatusText(participant.status) }}
+                  </span>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                  <button class="text-gray-400 hover:text-gray-600 rounded-full p-1">
+                    <mat-icon class="h-5 w-5">visibility</mat-icon>
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Empty State when no filtered participants -->
+      <div *ngIf="!hasFilteredParticipants()" class="p-6">
+        <app-empty-state
+          title="No participants found"
+          description="No participants match the current filters. Try adjusting your search criteria or filters."
+          icon="people"
+        >
+        </app-empty-state>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Distribute Result Confirmation Modal -->
+<div *ngIf="showDistributeResultModal" class="modal-overlay flex items-center justify-center">
+  <div class="modal-content bg-white rounded-lg shadow-xl max-w-md w-full mx-4">
+    <!-- Modal Header -->
+    <div class="px-6 py-4 border-b border-gray-200">
+      <h3 class="text-lg font-semibold text-gray-900">Distribute results</h3>
+    </div>
+
+    <!-- Modal Body -->
+    <div class="px-6 py-4">
+      <div class="mb-4">
+        <div class="flex items-center mb-3">
+          <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mr-3">
+            <mat-icon class="text-blue-600">email</mat-icon>
+          </div>
+          <div>
+            <h4 class="font-medium text-gray-900">Email notification</h4>
+            <p class="text-sm text-gray-600">Candidates will receive email notifications</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-4">
+        <div class="flex">
+          <mat-icon class="text-yellow-600 mr-2">warning</mat-icon>
+          <div>
+            <h4 class="font-medium text-yellow-800 mb-1">Important information</h4>
+            <p class="text-sm text-yellow-700">
+              Results will be distributed to all candidates in this program. Only candidates with
+              eligibility ≥
+              <span class="font-semibold">{{ currentState?.eligibilityThreshold }}%</span>
+              will proceed to the next step.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm font-medium text-blue-900">Eligible candidates</p>
+            <p class="text-2xl font-bold text-blue-600">{{ getEligibleCandidatesCount() }}</p>
+          </div>
+          <div class="text-right">
+            <p class="text-sm font-medium text-blue-900">Threshold</p>
+            <p class="text-2xl font-bold text-blue-600">
+              {{ currentState?.eligibilityThreshold }}%
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Footer -->
+    <div class="px-6 py-4 bg-gray-50 rounded-b-lg flex justify-end gap-3">
+      <button
+        (click)="closeDistributeResultModal()"
+        class="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors font-medium"
+      >
+        Cancel
+      </button>
+      <button
+        (click)="confirmDistributeResult()"
+        [disabled]="currentState?.isDistributing"
+        class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+      >
+        <mat-spinner
+          *ngIf="currentState?.isDistributing"
+          diameter="16"
+          class="text-white"
+        ></mat-spinner>
+        <span *ngIf="!currentState?.isDistributing">Confirm & send</span>
+        <span *ngIf="currentState?.isDistributing">Sending...</span>
+      </button>
     </div>
   </div>
 </div>

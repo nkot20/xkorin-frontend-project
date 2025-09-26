@@ -104,6 +104,10 @@ export class ProjectListComponent implements OnInit, OnDestroy {
     return this.authService.usagerId;
   }
 
+  get currentUserOrganisationId(): string {
+    return this.authService.userOrganisationId;
+  }
+
   // Component state
   expandedProject: Project | null = null; // Currently expanded project
   projects: Project[] = []; // List of all projects
@@ -231,7 +235,7 @@ export class ProjectListComponent implements OnInit, OnDestroy {
     this.subscriptions = [];
 
     // Load project data
-    this.projetService.getUserProjects(this.currentUsagerId);
+    this.projetService.getUserProjects(this.currentUserOrganisationId);
 
     // Subscribe to state changes
     const projectSub = this.projetService.projects$.subscribe(
