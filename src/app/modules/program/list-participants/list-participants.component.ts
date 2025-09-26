@@ -1,276 +1,385 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ProgramService } from 'app/core/program/program.service';
-import { ParticipantService } from 'app/core/participant/participant.service';
 import { ActivatedRoute } from '@angular/router';
+import { MatIconModule } from '@angular/material/icon';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatButtonModule } from '@angular/material/button';
+import { MatSelectModule } from '@angular/material/select';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { Observable, Subject, takeUntil } from 'rxjs';
-import { UploadParticipantsListModalComponent } from '../upload-participants-list-modal/upload-participants-list-modal.component';
-import { AddParticipantModalComponent } from '../add-participant-modal/add-participant-modal.component';
-
-interface ParticipantResponse {
-  _id: string;
-  email: string;
-  tel: string;
-  code: string;
-  programId: string;
-  usagerId: string | null;
-  promoterName: string;
-  companyName: string;
-  status: string;
-  invitationSentAt: string | null;
-  registeredAt: string | null;
-  completedAt: string | null;
-  createdAt: string;
-  updatedAt: string;
-  __v: number;
-}
-
-interface Participant {
-  id: string;
-  name: string;
-  email: string;
-  phone: string;
-  company: string;
-  promoter: string;
-  status: string;
-  code: string;
-  checked?: boolean;
-}
-
+import {
+  ListParticipantsService,
+  ParticipantsState,
+  Participant,
+} from './list-participants.service';
+import { PageErrorComponent } from 'app/modules/shared/page-error/page-error.component';
+import { EmptyStateComponent } from 'app/modules/shared/empty-state/empty-state.component';
 
 @Component({
   selector: 'app-list-participants',
   standalone: true,
+  imports: [
+    CommonModule,
+    MatIconModule,
+    MatTooltipModule,
+    MatButtonModule,
+    MatSelectModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatCheckboxModule,
+    MatProgressSpinnerModule,
+    MatSnackBarModule,
+    PageErrorComponent,
+    EmptyStateComponent,
+  ],
   templateUrl: './list-participants.component.html',
   styleUrls: ['./list-participants.component.scss'],
-  imports: [CommonModule, UploadParticipantsListModalComponent, AddParticipantModalComponent],
 })
-
-export class ListParticipantsComponent implements OnInit {
-  showAddParticipantModal = false;
-  showUploadParticipantsModal = false;
-
-  programDetails: any;
-  participants: Participant[] = [];
-  filteredParticipants: Participant[] = [];
-  totalParticipants: number = 0;
-  currentPage: number = 1;
-  itemsPerPage: number = 5;
-  
-  searchTerm: string = '';
-  statusFilter: string = '';
-  allChecked: boolean = false;
-  isLoading: boolean = false;
-  errorMessage: string = '';
-  
-  programId: any;
+export class ListParticipantsComponent implements OnInit, OnDestroy {
+  public state$: Observable<ParticipantsState>;
   private _unsubscribeAll: Subject<any> = new Subject<any>();
+  private programId: string | null = null;
+  private currentState: ParticipantsState | null = null;
 
   constructor(
-    private _participantService: ParticipantService,
-    private _programService: ProgramService,
-    private _route: ActivatedRoute
-  ) { }
+    private _listParticipantsService: ListParticipantsService,
+    private _route: ActivatedRoute,
+    private _snackBar: MatSnackBar
+  ) {
+    this.state$ = this._listParticipantsService.state$;
+
+    // Subscribe to state changes to keep currentState updated
+    this.state$.pipe(takeUntil(this._unsubscribeAll)).subscribe((state) => {
+      this.currentState = state;
+    });
+  }
 
   ngOnInit(): void {
-    // Get ID on the URL
     this.programId = this._route.snapshot.paramMap.get('_id');
 
-    this._route.params.pipe(
-      takeUntil(this._unsubscribeAll)
-    ).subscribe(params => {
+    this._route.params.pipe(takeUntil(this._unsubscribeAll)).subscribe((params) => {
       if (params['programId']) {
         this.programId = params['programId'];
       }
-      this.loadParticipants();
-    });
 
-    this._programService.getProgramDetails(this.programId).subscribe({
-      next: (response) => {
-        this.programDetails = response;
-        this.isLoading = false;
-      },
-      error: (err) => {
-        this.isLoading = false;
-      }
-    });
-  }
-
-  //For add participants
-  openAddParticipantModal(): void {
-    this.showAddParticipantModal = true;
-  }
-  closeAddParticipantModal(): void {
-    this.showAddParticipantModal = false;
-  }
-  handleParticipantSubmit(participantData: any): void {
-    const submissionData = {
-      ...participantData,
-      programId: this.programId
-    };
-  
-  
-    this._participantService.createParticipantsOnProgram(submissionData).subscribe({
-      next: (response) => {
-        this.participants.push(response);
-        this.closeAddParticipantModal();
-        window.location.reload();
-      },
-      error: (error) => {
-        
+      if (this.programId) {
+        // Load participants with current phase and step (will be determined by service)
+        this._listParticipantsService.loadParticipants(this.programId);
       }
     });
   }
 
   ngOnDestroy(): void {
-    // Unsubscribe all the observables
     this._unsubscribeAll.next(null);
     this._unsubscribeAll.complete();
   }
 
-  loadParticipants(): void {
-    this.isLoading = true;
-    this._participantService.getParticipantsByProgram(this.programId)
-      .pipe(takeUntil(this._unsubscribeAll))
-      .subscribe({
-        next: (response: any) => {
-          if (Array.isArray(response)) {
-            this.participants = this.mapParticipantsData(response);
-            this.filteredParticipants = [...this.participants];
-            this.totalParticipants = this.participants.length;
-          } else {
-            this.errorMessage = 'Format de données invalide';
-            this.participants = [];
-            this.filteredParticipants = [];
-            this.totalParticipants = 0;
-          }
-          this.isLoading = false;
-        },
-        error: (error) => {
-          this.errorMessage = 'Erreur lors du chargement des participants';
-          this.isLoading = false;
-          this.participants = [];
-          this.filteredParticipants = [];
-          this.totalParticipants = 0;
-        }
-      });
-  }
-
-  //For upload List participants
-  openUploadParticipantsModal(): void {
-    this.showUploadParticipantsModal = true;
-  }
-  closeUploadParticipantsModal(): void {
-    this.showUploadParticipantsModal = false;
-  }
-  handleUploadParticipantsSubmit(participantData: any): void {
-    this.participants.push(participantData);
-    this.closeUploadParticipantsModal();
-    
-  }
-
-  mapParticipantsData(responseData: any[]): Participant[] {
-    return responseData.map(item => ({
-      id: item._id,
-      name: item.email.split('@')[0],
-      email: item.email,
-      phone: item.phoneNumber || 'N/A',
-      company: item.companyName || 'N/A',
-      promoter: item.promoterName || 'N/A',
-      status: this.mapStatus(item.status),
-      code: item.code,
-      checked: false
-    }));
-  }
-
-  mapStatus(apiStatus: string): string {
-    switch (apiStatus) {
-      case 'invited': return 'Active';
-      case 'pending': return 'Pending';
-      case 'registered': return 'Active';
-      case 'completed': return 'Completed';
-      default: return 'Inactive';
+  retryLoad(): void {
+    if (this.programId) {
+      this._listParticipantsService.retryLoad(this.programId);
     }
   }
-  
-  filterParticipants(): void {
-    this.filteredParticipants = this.participants.filter(participant => {
-      // Filter by search term
-      const searchMatch = !this.searchTerm || 
-        participant.name.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
-        participant.email.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
-        participant.company.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
-        participant.phone.includes(this.searchTerm) ||
-        participant.promoter.toLowerCase().includes(this.searchTerm.toLowerCase()) ||
-        participant.code.toLowerCase().includes(this.searchTerm.toLowerCase());
-      
-      // Filter by status
-      const statusMatch = !this.statusFilter || participant.status === this.statusFilter;
-      
-      return searchMatch && statusMatch;
-    });
-    
-    this.totalParticipants = this.filteredParticipants.length;
-  }
-  
+
   onSearch(event: Event): void {
-    this.searchTerm = (event.target as HTMLInputElement).value;
-    this.filterParticipants();
+    const target = event.target as HTMLInputElement;
+    this._listParticipantsService.setSearchTerm(target.value);
   }
-  
+
   onStatusChange(event: Event): void {
-    this.statusFilter = (event.target as HTMLSelectElement).value;
-    this.filterParticipants();
+    const target = event.target as HTMLSelectElement;
+    this._listParticipantsService.setStatusFilter(target.value);
   }
-  
+
+  onPhaseChange(phaseId: string): void {
+    this._listParticipantsService.setPhaseFilter(phaseId);
+  }
+
+  onStepChange(stepId: string): void {
+    this._listParticipantsService.setStepFilter(stepId);
+  }
+
   changePage(page: number): void {
-    if (page < 1 || page > Math.ceil(this.filteredParticipants.length / this.itemsPerPage)) {
-      return;
-    }
-    this.currentPage = page;
+    this._listParticipantsService.changePage(page);
   }
-  
+
   toggleAllChecks(event: Event): void {
     const checked = (event.target as HTMLInputElement).checked;
-    this.allChecked = checked;
-    this.filteredParticipants.forEach(p => p.checked = checked);
-  }
-  
-  toggleParticipantCheck(id: string, event: Event): void {
-    const checked = (event.target as HTMLInputElement).checked;
-    const participant = this.filteredParticipants.find(p => p.id === id);
-    if (participant) {
-      participant.checked = checked;
-    }
-    
-    // Update allChecked status
-    this.allChecked = this.filteredParticipants.every(p => p.checked);
-  }
-  
-  addParticipant(): void {
-    // To be implemented - would open a form or navigate to add participant page
-  }
-  
-  importList(): void {
-    // To be implemented - would open import dialog
-  }
-  
-  viewParticipant(id: string): void {
-  }
-  
-  editParticipant(id: string): void {
-  }
-  
-  deleteParticipant(id: string): void {
-    // In a real application, you would call a service to delete the participant
-    // and then refresh the list
-  }
-  
-  navigateToTab(tabName: string): void {
-    // This would typically navigate to a different component or update the view
+    // Implementation for bulk selection
   }
 
-  refreshParticipants(): void {
-    this.loadParticipants();
+  toggleParticipantCheck(participantId: string, event: Event): void {
+    const checked = (event.target as HTMLInputElement).checked;
+    // Implementation for individual selection
+  }
+
+  viewParticipant(participant: Participant): void {
+    // Implementation for viewing participant details
+  }
+
+  editParticipant(participant: Participant): void {
+    // Implementation for editing participant
+  }
+
+  deleteParticipant(participant: Participant): void {
+    // Implementation for deleting participant
+  }
+
+  exportList(): void {
+    // Implementation for exporting participant list
+  }
+
+  distributeResult(): void {
+    // Implementation for distributing results
+  }
+
+  getStatusClass(status: string): string {
+    switch (status) {
+      case 'approved':
+        return 'bg-green-100 text-green-800';
+      case 'rejected':
+        return 'bg-red-100 text-red-800';
+      case 'pending':
+        return 'bg-yellow-100 text-yellow-800';
+      case 'in-progress':
+        return 'bg-blue-100 text-blue-800';
+      default:
+        return 'bg-gray-100 text-gray-800';
+    }
+  }
+
+  getStatusText(status: string): string {
+    switch (status) {
+      case 'approved':
+        return 'Approved';
+      case 'rejected':
+        return 'Rejected';
+      case 'pending':
+        return 'Pending';
+      case 'in-progress':
+        return 'In Progress';
+      default:
+        return 'Unknown';
+    }
+  }
+
+  getPhaseStatusClass(phase: any): string {
+    // Phase sélectionnée via filtre (la plus prioritaire)
+    if (this.currentState?.phaseFilter === phase._id) {
+      return 'bg-blue-600 text-white shadow-md';
+    }
+    // Phase courante par défaut de l'API
+    if (phase?.isCurrentPhase) {
+      return 'bg-blue-100 text-blue-700 border-2 border-blue-300';
+    }
+    // Phase normale
+    return 'bg-gray-100 text-gray-700 hover:bg-gray-200';
+  }
+
+  getStepStatusClass(step: any): string {
+    // Étape sélectionnée via filtre (la plus prioritaire)
+    if (this.currentState?.stepFilter === step._id) {
+      return 'bg-green-600 text-white shadow-md';
+    }
+    // Étape courante par défaut de l'API
+    if (step?.isCurrentStep) {
+      return 'bg-green-100 text-green-700 border-2 border-green-300';
+    }
+    // Étape normale
+    return 'bg-gray-100 text-gray-700 hover:bg-gray-200';
+  }
+
+  getCurrentPhaseSteps(): any[] {
+    if (!this.currentState?.phases || !this.currentState?.currentPhase) {
+      return [];
+    }
+    return this.currentState.currentPhase.steps || [];
+  }
+
+  // Helper method for template
+  getMinValue(a: number, b: number): number {
+    return Math.min(a, b);
+  }
+
+  // Get approved participants count
+  getApprovedCount(): number {
+    return (this.currentState?.participants || []).filter((p) => p.status === 'approved').length;
+  }
+
+  // Get eligibility rate
+  getEligibilityRate(): number {
+    const participants = this.currentState?.participants || [];
+    if (participants.length === 0) return 0;
+    const approved = participants.filter((p) => p.status === 'approved').length;
+    return Math.round((approved / participants.length) * 100);
+  }
+
+  // Get total participants count
+  getTotalCount(): number {
+    return this.currentState?.participants?.length || 0;
+  }
+
+  // Get current phase name for display
+  getCurrentPhaseName(): string {
+    return this.currentState?.currentPhase?.name || 'No Phase Selected';
+  }
+
+  // Get current step name for display
+  getCurrentStepName(): string {
+    return this.currentState?.currentStep?.name || 'No Step Selected';
+  }
+
+  // Get selected phase/step names (based on filters, not just current)
+  getSelectedPhaseName(): string {
+    if (!this.currentState?.phases) return 'Unknown Phase';
+
+    // If a phase filter is set, use that phase
+    if (this.currentState.phaseFilter) {
+      const selectedPhase = this.currentState.phases.find(
+        (p) => p._id === this.currentState?.phaseFilter
+      );
+      return selectedPhase?.name || 'Unknown Phase';
+    }
+
+    // Otherwise, use the current phase from API
+    return this.currentState.currentPhase?.name || 'Unknown Phase';
+  }
+
+  getSelectedStepName(): string {
+    if (!this.currentState?.phases) return 'Unknown Step';
+
+    // If a step filter is set, find it in the selected phase
+    if (this.currentState.stepFilter) {
+      // First, get the selected phase
+      const selectedPhase = this.currentState.phaseFilter
+        ? this.currentState.phases.find((p) => p._id === this.currentState.phaseFilter)
+        : this.currentState.currentPhase;
+
+      if (selectedPhase?.steps) {
+        const selectedStep = selectedPhase.steps.find(
+          (s) => s._id === this.currentState?.stepFilter
+        );
+        return selectedStep?.name || 'Unknown Step';
+      }
+    }
+
+    // Otherwise, use the current step from API
+    return this.currentState.currentStep?.name || 'Unknown Step';
+  }
+
+  // Check if we have phases
+  hasPhases(): boolean {
+    return (this.currentState?.phases?.length || 0) > 0;
+  }
+
+  // Check if current phase has steps
+  hasSteps(): boolean {
+    return (this.currentState?.currentPhase?.steps?.length || 0) > 0;
+  }
+
+  // Check if we have any participants at all (global empty)
+  hasAnyParticipants(): boolean {
+    return (this.currentState?.participants?.length || 0) > 0;
+  }
+
+  // Check if we have filtered participants (filtered empty)
+  hasFilteredParticipants(): boolean {
+    return (this.currentState?.filteredParticipants?.length || 0) > 0;
+  }
+
+  // Filters visibility toggle
+  showFilters: boolean = false;
+
+  // Eligibility threshold is now managed by the service
+
+  // Show eligibility info tooltip
+  showEligibilityInfo: boolean = false;
+
+  // Distribute result modal
+  showDistributeResultModal: boolean = false;
+
+  toggleFiltersVisibility(): void {
+    this.showFilters = !this.showFilters;
+  }
+
+  // Check if eligibility threshold should be visible (only during "Candidature" step)
+  isEligibilityThresholdVisible(): boolean {
+    const currentStepName = this.getSelectedStepName().toLowerCase();
+    return currentStepName.includes('candidature');
+  }
+
+  // Handle eligibility threshold change
+  onEligibilityThresholdChange(event: Event): void {
+    const target = event.target as HTMLInputElement;
+    const threshold = parseInt(target.value, 10);
+    this._listParticipantsService.setEligibilityThreshold(threshold);
+  }
+
+  // Get count of filtered candidates (already filtered by eligibility threshold in service)
+  getEligibleCandidatesCount(): number {
+    return this.currentState?.filteredParticipants?.length || 0;
+  }
+
+  // Check if distribute result button should be visible (only for candidature step)
+  isDistributeResultVisible(): boolean {
+    const currentStepName = this.getSelectedStepName().toLowerCase();
+    return currentStepName.includes('candidature');
+  }
+
+  // Open distribute result modal
+  openDistributeResultModal(): void {
+    this.showDistributeResultModal = true;
+  }
+
+  // Close distribute result modal
+  closeDistributeResultModal(): void {
+    this.showDistributeResultModal = false;
+  }
+
+  // Confirm and distribute results
+  confirmDistributeResult(): void {
+    if (!this.programId || !this.currentState) {
+      return;
+    }
+
+    const threshold = this.currentState.eligibilityThreshold;
+    const eligibleCount = this.getEligibleCandidatesCount();
+
+    // Call the API to process participants by threshold
+    this._listParticipantsService.distributeResults(this.programId, threshold, true).subscribe({
+      next: (response) => {
+        console.log('Results distributed successfully:', response);
+        this.closeDistributeResultModal();
+
+        // Show success snackbar
+        this._snackBar.open(
+          `Results distributed successfully! ${eligibleCount} candidates will proceed to the next step.`,
+          'Close',
+          {
+            duration: 5000,
+            panelClass: ['success-snackbar'],
+            horizontalPosition: 'right',
+            verticalPosition: 'top',
+          }
+        );
+
+        // Optionally reload data to reflect changes
+        this._listParticipantsService.loadParticipants(this.programId);
+      },
+      error: (error) => {
+        console.error('Error distributing results:', error);
+
+        // Show error snackbar
+        this._snackBar.open('Failed to distribute results. Please try again.', 'Close', {
+          duration: 5000,
+          panelClass: ['error-snackbar'],
+          horizontalPosition: 'right',
+          verticalPosition: 'top',
+        });
+      },
+    });
   }
 }
