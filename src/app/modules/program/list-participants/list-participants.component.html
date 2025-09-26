@@ -36,7 +36,7 @@
     <!-- Section Title -->
     <div class="mb-6">
       <h2 class="text-xl font-semibold text-gray-900">
-        Participants List :
+        Participants list :
         <span class="font-semibold text-xkorin-blue">{{ getSelectedPhaseName() }}</span> -
         <span class="font-semibold text-xkorin-green">{{ getSelectedStepName() }}</span>
       </h2>
@@ -94,7 +94,7 @@
           class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors flex items-center gap-2 font-medium"
         >
           <mat-icon>{{ showFilters ? 'expand_less' : 'expand_more' }}</mat-icon>
-          {{ showFilters ? 'Hide Filters' : 'Show Filters' }}
+          {{ showFilters ? 'Hide filters' : 'Show filters' }}
         </button>
       </div>
     </div>
@@ -104,9 +104,9 @@
       <!-- Phase Navigation -->
       <div class="bg-white rounded-lg shadow-sm border" *ngIf="hasPhases()">
         <div class="p-4 border-b border-gray-200">
-          <h3 class="text-lg font-semibold text-gray-900">Phase Navigation</h3>
+          <h3 class="text-lg font-semibold text-gray-900">Phase filter</h3>
           <p class="text-sm text-gray-600 mt-1">
-            Selected Phase:
+            Selected phase:
             <span class="font-medium text-blue-600">{{ getSelectedPhaseName() }}</span>
           </p>
         </div>
@@ -122,7 +122,7 @@
                 Phase {{ i + 1 }}: {{ phase.name }}
                 <div class="text-xs mt-1" *ngIf="phase.isCurrentPhase">
                   <span class="inline-block bg-green-200 text-green-800 px-2 py-1 rounded-full"
-                    >API Current</span
+                    >API current</span
                   >
                 </div>
               </div>
@@ -134,9 +134,9 @@
       <!-- Step Navigation -->
       <div class="bg-white rounded-lg shadow-sm border" *ngIf="state.currentPhase && hasSteps()">
         <div class="p-4 border-b border-gray-200">
-          <h3 class="text-lg font-semibold text-gray-900">Step Navigation</h3>
+          <h3 class="text-lg font-semibold text-gray-900">Step filter</h3>
           <p class="text-sm text-gray-600 mt-1">
-            Selected Step:
+            Selected step:
             <span class="font-medium text-green-600">{{ getSelectedStepName() }}</span>
           </p>
         </div>
@@ -152,7 +152,7 @@
                 Step {{ i + 1 }}: {{ step.name }}
                 <div class="text-xs mt-1" *ngIf="step.isCurrentStep">
                   <span class="inline-block bg-green-200 text-green-800 px-2 py-1 rounded-full"
-                    >API Current</span
+                    >API current</span
                   >
                 </div>
               </div>
@@ -163,7 +163,7 @@
 
       <!-- Additional Filters -->
       <div class="bg-white rounded-lg shadow-sm border p-4">
-        <h3 class="text-lg font-semibold text-gray-900 mb-4">Additional Filters</h3>
+        <h3 class="text-lg font-semibold text-gray-900 mb-4">Additional filters</h3>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-2">Status</label>
@@ -172,7 +172,7 @@
               (change)="onStatusChange($event)"
               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             >
-              <option value="">All Status</option>
+              <option value="">All status</option>
               <option value="pending">Pending</option>
               <option value="approved">Approved</option>
               <option value="rejected">Rejected</option>
@@ -371,7 +371,7 @@
   <div class="modal-content bg-white rounded-lg shadow-xl max-w-md w-full mx-4">
     <!-- Modal Header -->
     <div class="px-6 py-4 border-b border-gray-200">
-      <h3 class="text-lg font-semibold text-gray-900">Distribute Results</h3>
+      <h3 class="text-lg font-semibold text-gray-900">Distribute results</h3>
     </div>
 
     <!-- Modal Body -->
@@ -382,7 +382,7 @@
             <mat-icon class="text-blue-600">email</mat-icon>
           </div>
           <div>
-            <h4 class="font-medium text-gray-900">Email Notification</h4>
+            <h4 class="font-medium text-gray-900">Email notification</h4>
             <p class="text-sm text-gray-600">Candidates will receive email notifications</p>
           </div>
         </div>
@@ -392,7 +392,7 @@
         <div class="flex">
           <mat-icon class="text-yellow-600 mr-2">warning</mat-icon>
           <div>
-            <h4 class="font-medium text-yellow-800 mb-1">Important Information</h4>
+            <h4 class="font-medium text-yellow-800 mb-1">Important information</h4>
             <p class="text-sm text-yellow-700">
               Results will be distributed to all candidates in this program. Only candidates with
               eligibility ≥
@@ -406,7 +406,7 @@
       <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
         <div class="flex items-center justify-between">
           <div>
-            <p class="text-sm font-medium text-blue-900">Eligible Candidates</p>
+            <p class="text-sm font-medium text-blue-900">Eligible candidates</p>
             <p class="text-2xl font-bold text-blue-600">{{ getEligibleCandidatesCount() }}</p>
           </div>
           <div class="text-right">
@@ -437,7 +437,7 @@
           diameter="16"
           class="text-white"
         ></mat-spinner>
-        <span *ngIf="!currentState?.isDistributing">Confirm & Send</span>
+        <span *ngIf="!currentState?.isDistributing">Confirm & send</span>
         <span *ngIf="currentState?.isDistributing">Sending...</span>
       </button>
     </div>
