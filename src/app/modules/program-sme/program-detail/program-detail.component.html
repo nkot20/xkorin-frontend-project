@@ -262,7 +262,7 @@
                   </h2>
                   <div class="flex flex-wrap gap-2">
                     <span
-                      *ngFor="let option of activitySector.standardFieldId.options"
+                      *ngFor="let option of activitySector.option?.options || []"
                       class="px-3 py-1 rounded-md text-sm"
                       [style.background-color]="'#E8F5E9'"
                       [style.color]="'#1B5E20'"

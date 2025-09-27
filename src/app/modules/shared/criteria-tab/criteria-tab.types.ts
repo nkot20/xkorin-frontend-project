@@ -21,7 +21,7 @@ export interface AssessmentCriterion {
   id?: string;
   name?: string;
   description: string;
-  optionId?: {
+  option?: {
     value: number;
     fr?: string;
     en?: string;
@@ -29,7 +29,10 @@ export interface AssessmentCriterion {
 }
 
 export interface CriteriaTabData {
-  eligibilityCriteria: EligibilityCriterion[];
+  eligibilityCriteria: {
+    applicantCriteria: EligibilityCriterion[];
+    projectCriteria: EligibilityCriterion[];
+  };
   assessmentCriteria: AssessmentCriterion[];
   isInstitutionView?: boolean; // Whether this is being used by an institution
 }

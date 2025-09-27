@@ -116,26 +116,28 @@ export class ProjetsService {
   /**
    * Fetch user projects
    */
-  getUserProjects(usagerId: string): void {
+  getUserProjects(userOrganisationId: string): void {
     this._loading.next(true);
     this._error.next(null);
 
-    this.http.get(`${this.apiUrl}program-project/usagers/${usagerId}/projects`).subscribe({
-      next: (projects: any) => {
-        this._projects.next(projects);
-        this._loading.next(false);
-        this._error.next(null);
+    this.http
+      .get(`${this.apiUrl}program-project/userOrganisation/${userOrganisationId}/projects`)
+      .subscribe({
+        next: (projects: any) => {
+          this._projects.next(projects);
+          this._loading.next(false);
+          this._error.next(null);
 
-        // Update data version and fetch time
-        this.lastDataFetch = Date.now();
-        this.dataVersion = this.generateVersionHash(projects);
-      },
-      error: (error) => {
-        this._loading.next(false);
-        this._projects.next([]);
-        this._error.next('Failed to load projects');
-      },
-    });
+          // Update data version and fetch time
+          this.lastDataFetch = Date.now();
+          this.dataVersion = this.generateVersionHash(projects);
+        },
+        error: (error) => {
+          this._loading.next(false);
+          this._projects.next([]);
+          this._error.next('Failed to load projects');
+        },
+      });
   }
 
   /**
