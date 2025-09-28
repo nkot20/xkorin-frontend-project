@@ -1211,7 +1211,7 @@ export class CreateProgramComponent implements OnInit, OnDestroy {
       const selectedFieldsValue = this.selectedFieldsGroup?.value || {};
       const hasAtLeastOneField = Object.values(selectedFieldsValue).some((v) => !!v);
 
-      if (!applicantTypeCtrl?.value || !hasAtLeastOneField || this.step3Form.invalid) {
+      if (this.step3Form.invalid) {
         this.step3Form.markAllAsTouched();
         this._snackBar.open('Please select applicant type and at least one field.', 'OK', {
           duration: 4000,
