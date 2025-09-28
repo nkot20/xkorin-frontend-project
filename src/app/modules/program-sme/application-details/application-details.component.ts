@@ -168,7 +168,7 @@ export class ApplicationDetailsComponent implements OnInit, OnDestroy {
     // Define actions based on the step name
     if (step.name === 'Pre-selected') {
       actions.push({
-        label: 'Start Evaluation',
+        label: 'Start evaluation',
         action: () => {},
         color: 'primary',
         disabled: false,
