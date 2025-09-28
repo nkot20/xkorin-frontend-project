@@ -47,7 +47,7 @@ export class Group2DashboardService {
   loadAllDashboardData(): void {
     this._updateState({ isLoading: true, error: null });
 
-    const usagerId = this._authService.usagerId;
+    const usagerId = this._authService.userOrganisationId;
     if (!usagerId) {
       this._updateState({ isLoading: false, error: 'User ID not found.' });
       return;

@@ -53,22 +53,22 @@ export class Group1DashboardService {
   loadAllDashboardData(): void {
     this._updateState({ isLoading: true, error: null });
 
-    const institutionId = this._authService.institutionId; // Use institutionId for institutions
-    if (!institutionId) {
-      this._updateState({ isLoading: false, error: 'Institution ID not found.' });
+    const userOrganisationId = this._authService.userOrganisationId; // Use userOrganisationId for institutions
+    if (!userOrganisationId) {
+      this._updateState({ isLoading: false, error: 'Organization ID not found.' });
       return;
     }
 
     // Use forkJoin to run all API calls in parallel
     forkJoin({
-      overview: this._getOverview(institutionId),
-      leaveNoOneBehind: this._getLeaveNoOneBehind(institutionId),
-      genderDistribution: this._getGenderDistribution(institutionId),
-      recentPrograms: this._getRecentPrograms(institutionId),
-      averageIndex: this._getAverageIndex(institutionId),
-      imprintScores: this._getImprintScores(institutionId),
-      geographicDistribution: this._getGeographicDistribution(institutionId),
-      resourcesNeeds: this._getResourcesNeeds(institutionId),
+      overview: this._getOverview(userOrganisationId),
+      leaveNoOneBehind: this._getLeaveNoOneBehind(userOrganisationId),
+      genderDistribution: this._getGenderDistribution(userOrganisationId),
+      recentPrograms: this._getRecentPrograms(userOrganisationId),
+      averageIndex: this._getAverageIndex(userOrganisationId),
+      imprintScores: this._getImprintScores(userOrganisationId),
+      geographicDistribution: this._getGeographicDistribution(userOrganisationId),
+      resourcesNeeds: this._getResourcesNeeds(userOrganisationId),
     })
       .pipe(
         catchError((error) => {
@@ -96,43 +96,43 @@ export class Group1DashboardService {
 
   // --- Private methods for individual API calls ---
 
-  private _getOverview(institutionId: string): Observable<any> {
-    const apiUrl = `${environment.api}dashboard-institution/overview/${institutionId}`;
+  private _getOverview(userOrganisationId: string): Observable<any> {
+    const apiUrl = `${environment.api}dashboard-institution/overview/${userOrganisationId}`;
     return this._httpClient.get(apiUrl);
   }
 
-  private _getLeaveNoOneBehind(institutionId: string): Observable<any> {
-    const apiUrl = `${environment.api}dashboard-institution/leave-no-one-behind/${institutionId}`;
+  private _getLeaveNoOneBehind(userOrganisationId: string): Observable<any> {
+    const apiUrl = `${environment.api}dashboard-institution/leave-no-one-behind/${userOrganisationId}`;
     return this._httpClient.get(apiUrl);
   }
 
-  private _getGenderDistribution(institutionId: string): Observable<any> {
-    const apiUrl = `${environment.api}dashboard-institution/gender-distribution/${institutionId}`;
+  private _getGenderDistribution(userOrganisationId: string): Observable<any> {
+    const apiUrl = `${environment.api}dashboard-institution/gender-distribution/${userOrganisationId}`;
     return this._httpClient.get(apiUrl);
   }
 
-  private _getRecentPrograms(institutionId: string): Observable<any> {
-    const apiUrl = `${environment.api}dashboard-institution/programs/${institutionId}`;
+  private _getRecentPrograms(userOrganisationId: string): Observable<any> {
+    const apiUrl = `${environment.api}dashboard-institution/programs/${userOrganisationId}`;
     return this._httpClient.get(apiUrl);
   }
 
-  private _getAverageIndex(institutionId: string): Observable<any> {
-    const apiUrl = `${environment.api}dashboard-institution/average-index/${institutionId}`;
+  private _getAverageIndex(userOrganisationId: string): Observable<any> {
+    const apiUrl = `${environment.api}dashboard-institution/average-index/${userOrganisationId}`;
     return this._httpClient.get(apiUrl);
   }
 
-  private _getImprintScores(institutionId: string): Observable<any> {
-    const apiUrl = `${environment.api}dashboard-institution/imprint-scores-distribution/${institutionId}`;
+  private _getImprintScores(userOrganisationId: string): Observable<any> {
+    const apiUrl = `${environment.api}dashboard-institution/imprint-scores-distribution/${userOrganisationId}`;
     return this._httpClient.get(apiUrl);
   }
 
-  private _getGeographicDistribution(institutionId: string): Observable<any> {
-    const apiUrl = `${environment.api}dashboard-institution/geographic-distribution/${institutionId}`;
+  private _getGeographicDistribution(userOrganisationId: string): Observable<any> {
+    const apiUrl = `${environment.api}dashboard-institution/geographic-distribution/${userOrganisationId}`;
     return this._httpClient.get(apiUrl);
   }
 
-  private _getResourcesNeeds(institutionId: string): Observable<any> {
-    const apiUrl = `${environment.api}dashboard-institution/resources-requests-analysis/${institutionId}`;
+  private _getResourcesNeeds(userOrganisationId: string): Observable<any> {
+    const apiUrl = `${environment.api}dashboard-institution/resources-requests-analysis/${userOrganisationId}`;
     return this._httpClient.get(apiUrl);
   }
 
