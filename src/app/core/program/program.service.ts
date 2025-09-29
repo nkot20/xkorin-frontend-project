@@ -112,9 +112,9 @@ export class ProgramService {
       );
   }
 
-  getProgramsByInstitutionIdWithoutPagination(institutionId: string): Observable<Program[]> {
+  getProgramsByInstitutionIdWithoutPagination(userOrganisationId: string): Observable<Program[]> {
     return this._httpClient.get<Program[]>(
-      `${environment.api}${this.pathProgram}/${institutionId}/no-pagination`
+      `${environment.api}${this.pathProgram}/${userOrganisationId}/no-pagination`
     );
   }
 

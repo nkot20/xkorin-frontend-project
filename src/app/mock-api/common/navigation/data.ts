@@ -34,7 +34,7 @@ export const defaultNavigation: FuseNavigationItem[] = [
   // SME's project
   {
     id: 'project',
-    title: "My project's ICI",
+    title: 'My projects',
     type: 'basic',
     icon: 'heroicons_outline:briefcase',
     link: '/project/list',
@@ -76,7 +76,7 @@ export const defaultNavigation: FuseNavigationItem[] = [
   // SME's project
   {
     id: 'project',
-    title: "My project's ICI",
+    title: 'My projects',
     type: 'basic',
     icon: 'heroicons_outline:briefcase',
     link: '/project/list',

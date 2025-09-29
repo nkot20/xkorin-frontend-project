@@ -296,7 +296,9 @@ export class ListProgramComponent implements OnInit, OnDestroy, AfterViewInit {
         take(1),
         filter((loading) => !loading),
         tap(() => {
-          this.store.dispatch(loadPrograms({ institutionId: this.authService.institutionId }));
+          this.store.dispatch(
+            loadPrograms({ userOrganisationId: this.authService.userOrganisationId })
+          );
         })
       )
       .subscribe();
