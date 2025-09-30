@@ -1,118 +1,19 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { Router } from '@angular/router';
+import { UserService } from 'app/core/user/user.service';
+import { User } from 'app/core/user/user.types';
+import { Subject, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'app-empty-dashboard-state',
   standalone: true,
   imports: [CommonModule, MatIconModule, MatButtonModule],
-  template: `
-    <div class="flex flex-col items-center justify-center py-16 px-6 text-center">
-      <!-- Welcome illustration -->
-      <div class="w-64 h-64 mb-8 flex items-center justify-center">
-        <svg viewBox="0 0 400 300" class="w-full h-full text-gray-300">
-          <!-- Welcome illustration SVG -->
-          <defs>
-            <linearGradient id="welcomeGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" style="stop-color:#3B82F6;stop-opacity:0.1" />
-              <stop offset="100%" style="stop-color:#8B5CF6;stop-opacity:0.1" />
-            </linearGradient>
-          </defs>
-
-          <!-- Background circle -->
-          <circle
-            cx="200"
-            cy="150"
-            r="120"
-            fill="url(#welcomeGradient)"
-            stroke="#E5E7EB"
-            stroke-width="2"
-          />
-
-          <!-- Welcome icon -->
-          <g transform="translate(160, 110)">
-            <circle
-              cx="40"
-              cy="40"
-              r="35"
-              fill="#3B82F6"
-              fill-opacity="0.1"
-              stroke="#3B82F6"
-              stroke-width="2"
-            />
-            <path
-              d="M25 40 L35 50 L55 30"
-              stroke="#3B82F6"
-              stroke-width="3"
-              fill="none"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </g>
-
-          <!-- Decorative elements -->
-          <circle cx="120" cy="80" r="4" fill="#8B5CF6" fill-opacity="0.3" />
-          <circle cx="280" cy="90" r="6" fill="#3B82F6" fill-opacity="0.3" />
-          <circle cx="100" cy="220" r="3" fill="#10B981" fill-opacity="0.3" />
-          <circle cx="300" cy="210" r="5" fill="#F59E0B" fill-opacity="0.3" />
-        </svg>
-      </div>
-
-      <!-- Welcome content -->
-      <div class="max-w-md space-y-4">
-        <h2 class="text-2xl font-bold text-gray-900">
-          {{ title || 'Welcome to Xkorin!' }}
-        </h2>
-
-        <p class="text-gray-600 leading-relaxed">
-          {{
-            description ||
-              'Get started by completing your profile to unlock all features and discover opportunities that match your needs.'
-          }}
-        </p>
-
-        <!-- Progress indicator -->
-        <div *ngIf="showProgress" class="w-full bg-gray-200 rounded-full h-2 mt-6">
-          <div
-            class="bg-blue-600 h-2 rounded-full transition-all duration-300"
-            [style.width.%]="progressPercentage"
-          ></div>
-        </div>
-
-        <p *ngIf="showProgress" class="text-sm text-gray-500 mt-2">
-          {{ progressPercentage }}% complete
-        </p>
-
-        <!-- Action buttons -->
-        <div class="flex flex-col sm:flex-row gap-3 mt-8">
-          <button
-            (click)="onPrimaryAction()"
-            class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-medium transition-colors"
-          >
-            {{ primaryButtonText || 'Complete Profile' }}
-          </button>
-
-          <button
-            *ngIf="showSecondaryButton"
-            (click)="onSecondaryAction()"
-            class="border border-gray-300 hover:border-gray-400 text-gray-700 px-6 py-3 rounded-lg font-medium transition-colors"
-          >
-            {{ secondaryButtonText || 'Explore First' }}
-          </button>
-        </div>
-
-        <!-- Help text -->
-        <p class="text-xs text-gray-400 mt-6">
-          Need help? Check out our
-          <a href="#" class="text-blue-600 hover:text-blue-700 underline">getting started guide</a>
-        </p>
-      </div>
-    </div>
-  `,
+  templateUrl: './empty-dashboard-state.component.html',
 })
-export class EmptyDashboardStateComponent {
+export class EmptyDashboardStateComponent implements OnInit, OnDestroy {
   @Input() title?: string;
   @Input() description?: string;
   @Input() primaryButtonText?: string;
@@ -124,7 +25,22 @@ export class EmptyDashboardStateComponent {
   @Output() primaryAction = new EventEmitter<void>();
   @Output() secondaryAction = new EventEmitter<void>();
 
-  constructor(private _router: Router) {}
+  user: User | null = null;
+  private _unsubscribeAll: Subject<any> = new Subject<any>();
+
+  constructor(private _router: Router, private _userService: UserService) {}
+
+  ngOnInit(): void {
+    // Subscribe to user data
+    this._userService.user$.pipe(takeUntil(this._unsubscribeAll)).subscribe((user: User) => {
+      this.user = user;
+    });
+  }
+
+  ngOnDestroy(): void {
+    this._unsubscribeAll.next(null);
+    this._unsubscribeAll.complete();
+  }
 
   onPrimaryAction(): void {
     this.primaryAction.emit();
@@ -132,5 +48,64 @@ export class EmptyDashboardStateComponent {
 
   onSecondaryAction(): void {
     this.secondaryAction.emit();
+  }
+
+  /**
+   * Get user's first name for personalized greeting
+   */
+  getUserFirstName(): string {
+    if (!this.user?.name) return '';
+    return this.user.name.split(' ')[0];
+  }
+
+  /**
+   * Get description text based on user role
+   */
+  getDescriptionText(): string {
+    if (!this.user?.role || !Array.isArray(this.user.role)) {
+      return 'Complete your profile to unlock personalized insights and start exploring your dashboard.';
+    }
+
+    const roles = this.user.role;
+
+    // Role 3: Resource seeker
+    if (roles.includes(3)) {
+      return "Complete your profile to streamline your program applications with pre-filled information. Add your organization details if you have one, or your organization will be yourself if you're an individual.";
+    }
+
+    // Role 4: Resource seeker (alternative)
+    if (roles.includes(4)) {
+      return "Complete your profile to streamline your program applications with pre-filled information. Add your organization details if you have one, or your organization will be yourself if you're an individual.";
+    }
+
+    // Role 5: Institution
+    if (roles.includes(5)) {
+      return 'Complete your institution profile to create and manage programs, track impact, and connect with resource seekers.';
+    }
+
+    // Role 8: Jury
+    if (roles.includes(8)) {
+      return 'Complete your profile to access evaluation tools and participate in program assessments.';
+    }
+
+    // Default fallback
+    return 'Complete your profile to unlock personalized insights and start exploring your dashboard.';
+  }
+
+  // ---------------------------------------------
+  // Profile completion color helpers (same logic as dashboards)
+  // ---------------------------------------------
+  public getProgressBarColor(percentage: number): string {
+    if (percentage < 30) return '#EF4444'; // red-500
+    if (percentage < 60) return '#F59E0B'; // amber-500
+    if (percentage < 80) return '#3B82F6'; // blue-500
+    return '#10B981'; // green-500
+  }
+
+  public getProgressBarBgColor(percentage: number): string {
+    if (percentage < 30) return '#FEE2E2'; // red-100
+    if (percentage < 60) return '#FEF3C7'; // amber-100
+    if (percentage < 80) return '#DBEAFE'; // blue-100
+    return '#D1FAE5'; // green-100
   }
 }

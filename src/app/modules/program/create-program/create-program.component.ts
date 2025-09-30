@@ -61,6 +61,7 @@ import { CurrencyService } from 'app/core/currency/currency.service';
 import { Currency } from 'app/core/currency/currency.types';
 import { ErrorHandlingService } from 'app/core/error/error-handling.service';
 import { ImageValidationService } from 'app/core/image/image-validation.service';
+import { AuthService } from 'app/core/auth/auth.service';
 
 @Component({
   selector: 'app-create-program',
@@ -98,6 +99,9 @@ import { ImageValidationService } from 'app/core/image/image-validation.service'
   styleUrls: ['./create-program.component.scss'],
 })
 export class CreateProgramComponent implements OnInit, OnDestroy {
+  get currentOrganisationId(): string {
+    return this._authService.organisationId;
+  }
   // ================================
   // COMPONENT PROPERTIES
   // ================================
@@ -419,17 +423,11 @@ export class CreateProgramComponent implements OnInit, OnDestroy {
   public standardFieldsProject: StandardField[] = [];
   public isLoadingStandardFields = false;
 
-  mockConditions = [
-    { value: 'equal_to', label: 'Equal to' },
-    { value: 'not_equal_to', label: 'Not equal to' },
-    { value: 'greater_than', label: 'Greater than' },
-    { value: 'less_than', label: 'Less than' },
-    { value: 'contains', label: 'Contains' },
-  ];
-
   /** Toggle state for applicant and project blocks in step 3 */
   public isApplicantBlockOpen: boolean = true;
   public isProjectBlockOpen: boolean = false;
+
+  public fieldTypesWithConditions: any = {};
 
   // ================================
   // CONSTRUCTOR & LIFECYCLE
@@ -446,7 +444,9 @@ export class CreateProgramComponent implements OnInit, OnDestroy {
     private _snackBar: MatSnackBar,
     private _standardFieldService: StandardFieldService,
     private _errorHandlingService: ErrorHandlingService,
-    private _imageValidationService: ImageValidationService
+    private _imageValidationService: ImageValidationService,
+    private _authService: AuthService,
+    private _programService: ProgramService
   ) {
     this.submissionState$ = this._programCreationService.state$;
   }
@@ -462,6 +462,7 @@ export class CreateProgramComponent implements OnInit, OnDestroy {
     this._loadCurrencies();
     this._loadImportanceOptions();
     this._loadStandardFields();
+    this.loadFieldTypesWithConditions();
     this._setupAmountDynamicValidation();
     if (this.coordinators.controls.length === 0) {
       this.isAddingCoordinator = true;
@@ -500,8 +501,8 @@ export class CreateProgramComponent implements OnInit, OnDestroy {
       specificObjectives: ['', [Validators.minLength(10)]],
       category: ['', Validators.required],
       aim: ['Financing', Validators.required],
-      currency: [''],
-      totalAmountAllocated: [null, [Validators.min(1)]],
+      currency: ['', Validators.required],
+      totalAmountAllocated: [null, [Validators.required, Validators.min(1)]],
       participantCount: [null, [Validators.min(1)]],
       executionLocation: [''],
       // organizationId: ['68c3d8781c402e8d29da1272'],
@@ -719,6 +720,42 @@ export class CreateProgramComponent implements OnInit, OnDestroy {
     if (!optionId) return '';
     const found = this.allImportanceOptions.find((o) => o._id === optionId);
     return found ? found.label : '';
+  }
+
+  private loadFieldTypesWithConditions(): void {
+    this._programService.getFieldTypesWithConditions().subscribe((response) => {
+      if (response.success) {
+        this.fieldTypesWithConditions = response.fieldTypes;
+      }
+    });
+  }
+
+  getConditionsForField(fieldType: string): string[] {
+    return this.fieldTypesWithConditions[fieldType]?.conditions || [];
+  }
+
+  doesFieldRequireCriteria(fieldType: string): boolean {
+    return this.fieldTypesWithConditions[fieldType]?.requiresCriteria ?? false;
+  }
+
+  getFieldTypeById(fieldId: string): string {
+    if (!fieldId) {
+      return '';
+    }
+
+    // Check in applicant fields
+    const applicantField = this.standardFieldsApplicant.find((field) => field._id === fieldId);
+    if (applicantField) {
+      return applicantField.type;
+    }
+
+    // Check in project fields
+    const projectField = this.standardFieldsProject.find((field) => field._id === fieldId);
+    if (projectField) {
+      return projectField.type;
+    }
+
+    return '';
   }
 
   // ================================
@@ -950,18 +987,6 @@ export class CreateProgramComponent implements OnInit, OnDestroy {
       optionId: [initialValue.optionId || null, Validators.required],
       description: [initialValue.description || ''], // Default to an empty string.
     });
-  }
-
-  /** Get friendly string representation of a criterion */
-  getFriendlyCriterion(criterionGroup: FormGroup): string {
-    if (!criterionGroup) return '';
-    const conditionValue = criterionGroup.get('condition')?.value;
-    const value = criterionGroup.get('value')?.value;
-    const conditionLabel = this.mockConditions.find((c) => c.value === conditionValue)?.label || '';
-
-    if (!value) return '';
-
-    return `${conditionLabel} ${value}`;
   }
 
   /** Enter edit mode for a criterion */
@@ -1211,7 +1236,8 @@ export class CreateProgramComponent implements OnInit, OnDestroy {
       const selectedFieldsValue = this.selectedFieldsGroup?.value || {};
       const hasAtLeastOneField = Object.values(selectedFieldsValue).some((v) => !!v);
 
-      if (this.step3Form.invalid) {
+      // Basic validation: applicant type and at least one field selected
+      if (!applicantTypeCtrl.value || !hasAtLeastOneField) {
         this.step3Form.markAllAsTouched();
         this._snackBar.open('Please select applicant type and at least one field.', 'OK', {
           duration: 4000,
@@ -1221,6 +1247,51 @@ export class CreateProgramComponent implements OnInit, OnDestroy {
         });
         return;
       }
+
+      // Custom validation for criteria - only validate fields that require criteria
+      let allRequiredCriteriaAreValid = true;
+      const criteriaArray = this.criteria;
+
+      for (const criterionControl of criteriaArray.controls) {
+        const criterionGroup = criterionControl as FormGroup;
+        const selectedFieldId = criterionGroup.get('standardFieldId')?.value;
+
+        if (!selectedFieldId) continue;
+
+        // Get field type
+        const fieldType = this.getFieldTypeById(selectedFieldId);
+        if (!fieldType) continue;
+
+        // Check if this field type requires criteria
+        const requiresCriteria = this.doesFieldRequireCriteria(fieldType);
+
+        if (requiresCriteria) {
+          // If criteria is required, validate condition and value
+          const conditionCtrl = criterionGroup.get('condition');
+          const valueCtrl = criterionGroup.get('value');
+          const optionIdCtrl = criterionGroup.get('optionId');
+
+          if (conditionCtrl?.invalid || valueCtrl?.invalid || optionIdCtrl?.invalid) {
+            allRequiredCriteriaAreValid = false;
+            conditionCtrl?.markAsTouched();
+            valueCtrl?.markAsTouched();
+            optionIdCtrl?.markAsTouched();
+          }
+        }
+        // If requiresCriteria is false, skip validation for this field
+      }
+
+      // Block if validation fails
+      if (!allRequiredCriteriaAreValid) {
+        this._snackBar.open('Please fill in condition and value for all required criteria.', 'OK', {
+          duration: 4000,
+          panelClass: ['error-snackbar', 'snackbar-bottom-action-red'],
+          verticalPosition: 'bottom',
+          horizontalPosition: 'center',
+        });
+        return;
+      }
+
       this._programCreationService.setStepData('step3', this.step3Form.value);
     }
     // step 4
@@ -1285,7 +1356,7 @@ export class CreateProgramComponent implements OnInit, OnDestroy {
         verticalPosition: 'top',
         horizontalPosition: 'center',
       });
-      return; // Arrêter la soumission si le formulaire est invalide
+      return;
     }
     const transformedStep5Data = this._transformStep5Data(this.step5Form.getRawValue());
     this._programCreationService.setStepData('step5', transformedStep5Data);
@@ -1298,7 +1369,7 @@ export class CreateProgramComponent implements OnInit, OnDestroy {
 
     // Get the organization ID.
     // This should be replaced with a dynamic value from an authentication or organization service.
-    const orgId = '68bfb61055907c9a04ff4679';
+    const orgId = this.currentOrganisationId;
 
     // Create the final JSON payload object.
     // Use object destructuring to exclude the logo file from the step1 data.

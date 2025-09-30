@@ -194,7 +194,14 @@ export class ListProgramComponent implements OnInit, OnDestroy, AfterViewInit {
       this.statusFilterControl.valueChanges.pipe(startWith('all')),
     ]).pipe(
       map(([programs, searchTerm, aimFilter, statusFilter]) => {
-        const filteredPrograms = this.filterPrograms(programs, searchTerm, aimFilter, statusFilter);
+        // Ensure programs is an array before filtering
+        const programsArray = Array.isArray(programs) ? programs : [];
+        const filteredPrograms = this.filterPrograms(
+          programsArray,
+          searchTerm,
+          aimFilter,
+          statusFilter
+        );
         this.totalItems = filteredPrograms.length;
         this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
         // Update pagination data
@@ -323,7 +330,8 @@ export class ListProgramComponent implements OnInit, OnDestroy, AfterViewInit {
     aimFilter: string,
     statusFilter: string
   ): any[] {
-    if (!programs) return [];
+    // Check if programs is not an array or is falsy
+    if (!programs || !Array.isArray(programs)) return [];
 
     // Check if any filter is active
     this.applyFilter = searchTerm?.trim() !== '' || aimFilter !== 'all' || statusFilter !== 'all';

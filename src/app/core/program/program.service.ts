@@ -10,6 +10,7 @@ import {
   ProgramParticipantsByPhaseAndStepResponse,
   AllocatedToEstimatedRatioResponse,
   ActiveProgramCountResponse,
+  FieldTypesWithConditionsResponse,
 } from './program.types';
 
 @Injectable({
@@ -112,9 +113,11 @@ export class ProgramService {
       );
   }
 
-  getProgramsByInstitutionIdWithoutPagination(userOrganisationId: string): Observable<Program[]> {
-    return this._httpClient.get<Program[]>(
-      `${environment.api}${this.pathProgram}/${userOrganisationId}/no-pagination`
+  getProgramsByInstitutionIdWithoutPagination(
+    userOrganisationId: string
+  ): Observable<{ programs: Program[] }> {
+    return this._httpClient.get<{ programs: Program[] }>(
+      `${environment.api}program/user-organisation/${userOrganisationId}/programs`
     );
   }
 
@@ -268,6 +271,15 @@ export class ProgramService {
   getActiveProgramCount(): Observable<ActiveProgramCountResponse> {
     return this._httpClient.get<ActiveProgramCountResponse>(
       `${environment.api}${this.pathProgram}/active-count`
+    );
+  }
+
+  /**
+   * Get field types with their conditions for criteria setup
+   */
+  getFieldTypesWithConditions(): Observable<FieldTypesWithConditionsResponse> {
+    return this._httpClient.get<FieldTypesWithConditionsResponse>(
+      `${environment.api}program-setup/criteria-helper/all-field-types/`
     );
   }
 }

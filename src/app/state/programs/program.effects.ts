@@ -14,7 +14,11 @@ export class ProgramEffects {
       ofType(ProgramActions.loadPrograms),
       mergeMap(({ userOrganisationId }) =>
         this.programService.getProgramsByInstitutionIdWithoutPagination(userOrganisationId).pipe(
-          map((programs) => ProgramActions.loadProgramsSuccess({ programs })),
+          map((response) => {
+            // Extract programs array from the response object
+            const programs = response.programs;
+            return ProgramActions.loadProgramsSuccess({ programs });
+          }),
           catchError((error) => {
             return of(ProgramActions.loadProgramsFailure({ error }));
           })

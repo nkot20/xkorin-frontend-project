@@ -436,6 +436,12 @@ export const appRoutes: Route[] = [
           },
         ],
       },
+      // Empty Dashboard
+      {
+        path: 'Welcome',
+        loadChildren: () =>
+          import('app/modules/shared/empty-dashboard-state/empty-dashboard-state.routes'),
+      },
       // Settings
       {
         path: 'settings',

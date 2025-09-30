@@ -59,8 +59,15 @@ export class Group1DashboardComponent implements OnInit {
     // Get the user information from AuthService
     this.user = this._authService.user;
 
-    // Trigger the data load for the dashboard
-    this._group1DashboardService.loadAllDashboardData();
+    // Check if user is first time BEFORE loading dashboard data
+    this.checkFirstTimeUser();
+
+    // Subscribe to shouldShowEmptyState to load dashboard data when appropriate
+    this.shouldShowEmptyState$.subscribe((shouldShowEmpty) => {
+      if (!shouldShowEmpty) {
+        this._group1DashboardService.loadAllDashboardData();
+      }
+    });
 
     this.state$.subscribe((state) => {
       this.currentState = state;
@@ -69,7 +76,6 @@ export class Group1DashboardComponent implements OnInit {
     // Load profile completion data with a slight delay to ensure user data is available
     setTimeout(() => {
       this.loadProfileCompletion();
-      this.checkFirstTimeUser();
     }, 100);
   }
 
@@ -143,7 +149,10 @@ export class Group1DashboardComponent implements OnInit {
    * Check if user is first time and should show empty state (frontend-only logic)
    */
   private checkFirstTimeUser(): void {
-    if (!this.user) return;
+    if (!this.user) {
+      this.shouldShowEmptyState$.next(false);
+      return;
+    }
 
     // Simple frontend-only detection based on available data
     const hasNeverLoggedIn = !this.user.alreadyLogin;
@@ -152,11 +161,14 @@ export class Group1DashboardComponent implements OnInit {
     // Consider first time if never logged in OR has very minimal profile
     const isFirstTime = hasNeverLoggedIn || hasMinimalProfile;
     this.isFirstTimeUser$.next(isFirstTime);
+    this.shouldShowEmptyState$.next(isFirstTime);
 
-    // Show empty state when profile completion is low (< 40%)
+    // Also listen to profile completion changes to update the state
     this.profileCompletion$.subscribe((profileData) => {
-      const shouldShow = profileData && profileData.completionPercentage < 40 && isFirstTime;
-      this.shouldShowEmptyState$.next(!!shouldShow);
+      if (profileData) {
+        const shouldShow = profileData.completionPercentage < 40 && isFirstTime;
+        this.shouldShowEmptyState$.next(!!shouldShow);
+      }
     });
   }
 
@@ -174,6 +186,8 @@ export class Group1DashboardComponent implements OnInit {
     this.shouldShowEmptyState$.next(false);
     // User chose to explore, so they're no longer "first time" for this session
     this.isFirstTimeUser$.next(false);
+    // Load dashboard data now that user wants to explore
+    this._group1DashboardService.loadAllDashboardData();
   }
 
   // Chart helpers for Leave No One Behind chart

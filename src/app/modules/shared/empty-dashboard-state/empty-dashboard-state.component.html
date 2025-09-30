@@ -1,0 +1,87 @@
+<div class="min-h-[70vh] flex items-center justify-center px-6 py-12">
+  <div class="max-w-3xl w-full text-center space-y-8">
+    <!-- Heading -->
+    <div class="space-y-6">
+      <h1 class="text-4xl sm:text-5xl font-extrabold text-gray-900">
+        Welcome{{ getUserFirstName() ? ', ' + getUserFirstName() : '' }} to
+        <span
+          class="bg-gradient-to-r from-xkorin-blue to-xkorin-green bg-clip-text text-transparent"
+        >
+          Xkorin
+        </span>
+      </h1>
+      <!-- Illustration -->
+      <div class="mx-auto w-40">
+        <img
+          src="/assets/images/illustration/empty-state-illustration 1.svg"
+          alt="Welcome illustration"
+          class="w-full h-auto"
+        />
+      </div>
+      <p class="text-lg text-gray-600">
+        {{ getDescriptionText() }}
+      </p>
+    </div>
+
+    <!-- Progress (aligned with dashboards) in card -->
+    <div *ngIf="showProgress" class="max-w-md mx-auto">
+      <div class="bg-white rounded-lg shadow-sm border p-4 space-y-3">
+        <div class="flex justify-between items-center mb-1">
+          <div class="flex items-center">
+            <div
+              class="w-6 h-6 rounded-full flex items-center justify-center mr-2"
+              [style.background-color]="getProgressBarBgColor(progressPercentage)"
+            >
+              <mat-icon class="text-xl" [style.color]="getProgressBarColor(progressPercentage)">
+                check_circle
+              </mat-icon>
+            </div>
+            <span class="font-medium text-gray-900">Profile completeness</span>
+            <span class="ml-4 font-bold" [style.color]="getProgressBarColor(progressPercentage)">
+              {{ progressPercentage }}%
+            </span>
+          </div>
+        </div>
+        <div
+          class="w-full rounded-full h-2"
+          [style.background-color]="getProgressBarBgColor(progressPercentage)"
+        >
+          <div
+            class="h-2 rounded-full transition-all duration-300"
+            [style.width.%]="progressPercentage"
+            [style.background-color]="getProgressBarColor(progressPercentage)"
+          ></div>
+        </div>
+        <div class="text-xs text-gray-500">
+          {{ progressPercentage }}% of your profile is complete. Add more details to unlock all
+          features.
+        </div>
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <div class="flex flex-col sm:flex-row justify-center gap-4">
+      <button
+        (click)="onPrimaryAction()"
+        class="px-6 py-3 bg-xkorin-green text-white rounded-lg font-semibold shadow hover:shadow-lg transition"
+      >
+        {{ primaryButtonText || 'Complete My Profile' }}
+      </button>
+      <!-- <button
+        *ngIf="showSecondaryButton"
+        (click)="onSecondaryAction()"
+        class="px-6 py-3 text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50 transition"
+      >
+        {{ secondaryButtonText || 'Explore Dashboard' }}
+      </button> -->
+    </div>
+
+    <!-- Help -->
+    <p class="text-sm text-gray-500">
+      Need help?
+      <a href="#" class="text-blue-600 font-medium hover:underline">
+        Read the getting started guide
+      </a>
+    </p>
+  </div>
+</div>
