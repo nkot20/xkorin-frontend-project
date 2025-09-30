@@ -189,7 +189,7 @@
     <!-- Results Info Bar -->
     <div *ngIf="totalItems > 0" class="pb-4">
       <div
-        class="text-lg xl:text-xl 2xl:text-2xl text-gray-800 bg-gray-200 px-4 py-2 xl:px-6 xl:py-3 2xl:px-8 2xl:py-4 rounded-lg font-medium"
+        class="text-lg w-full xl:text-xl 2xl:text-2xl text-gray-800 bg-gray-200 px-4 py-2 xl:px-6 xl:py-3 2xl:px-8 2xl:py-4 rounded-lg font-medium"
       >
         TOTAL: <span class="font-bold">{{ totalItems }}</span> Candidatures
       </div>
@@ -230,14 +230,42 @@
               </div>
             </div>
 
-            <!-- Status Badge -->
-            <div>
-              <span
-                class="px-4 py-2 rounded-lg"
-                [ngClass]="getStatusClass(candidature.currentPhase?.status)"
-              >
-                {{ candidature.currentPhase?.status || 'Submitted' }}
-              </span>
+            <!-- Status Badges -->
+            <div class="flex flex-col gap-2">
+              <!-- Program Status -->
+              <!-- <div *ngIf="candidature.currentStep?.phaseId?.name">
+                <span
+                  class="px-3 py-1 rounded-md text-sm font-medium"
+                  [style.color]="candidature.currentStep?.phaseId?.programStatusStyle?.textColor"
+                  [style.background-color]="
+                    candidature.currentStep?.phaseId?.programStatusStyle?.backgroundColor
+                  "
+                  [style.border-color]="
+                    candidature.currentStep?.phaseId?.programStatusStyle?.borderColor
+                  "
+                  [style.border-width]="'1px'"
+                  [style.border-style]="'solid'"
+                >
+                  Program: {{ candidature.currentStep?.phaseId?.name }}
+                </span>
+              </div> -->
+
+              <!-- User Status -->
+              <div *ngIf="candidature.currentStep?.userStatus">
+                <span
+                  class="px-3 py-1 rounded-md text-sm font-medium"
+                  [style.color]="candidature.currentStep?.userStatusStyle?.textColor"
+                  [style.background-color]="
+                    candidature.currentStep?.userStatusStyle?.backgroundColor
+                  "
+                  [style.border-color]="candidature.currentStep?.userStatusStyle?.borderColor"
+                  [style.border-width]="'1px'"
+                  [style.border-style]="'solid'"
+                >
+                  User status on current step:
+                  <span class="font-bold">{{ candidature.currentStep?.userStatus }}</span>
+                </span>
+              </div>
             </div>
           </div>
 
@@ -261,18 +289,18 @@
           </div>
 
           <!-- Current Phase -->
-          <div class="mb-4">
+          <div class="mb-4" *ngIf="candidature.currentStep?.phaseId?.name">
             <div class="flex items-center">
               <div class="w-3 h-3 bg-orange-500 rounded-full mr-2"></div>
               <span class="text-gray-600">Current phase:</span>
               <span class="ml-2 text-blue-600">{{
-                candidature.currentPhase?.name || 'Application submitted'
+                candidature.currentStep?.phaseId?.name || 'Application submitted'
               }}</span>
             </div>
           </div>
 
           <!-- Current Step (if available) -->
-          <div class="mb-4" *ngIf="candidature.currentStep">
+          <div class="mb-4" *ngIf="candidature.currentStep?.name">
             <div class="flex items-center">
               <div class="w-3 h-3 bg-green-500 rounded-full mr-2"></div>
               <span class="text-gray-600">Current step:</span>

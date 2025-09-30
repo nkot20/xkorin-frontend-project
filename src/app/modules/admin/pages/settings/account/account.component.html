@@ -177,20 +177,67 @@
     </div>
 
     <!-- Organization Information -->
-    <div class="bg-white rounded-xl p-8 mb-8 shadow-lg" *ngIf="hasOrganizationData()">
-      <h3 class="text-2xl font-semibold text-gray-800 mb-6 pb-2 border-b-2 border-gray-200">
-        {{ isInstitutionUser ? 'Institution details' : 'Organization details' }}
-      </h3>
+    <div
+      id="organization-section"
+      class="bg-white rounded-xl p-8 mb-8 shadow-lg"
+      *ngIf="hasOrganizationData() || isFirstTimeUser()"
+    >
+      <!-- Header with special styling for first-time users -->
+      <div class="mb-6">
+        <div
+          *ngIf="isFirstTimeUser()"
+          class="bg-blue-50 border-l-4 border-blue-400 p-4 mb-4 rounded-r-lg"
+        >
+          <div class="flex items-start">
+            <mat-icon class="text-blue-400 mr-3 mt-1">info</mat-icon>
+            <div>
+              <h4 class="text-blue-800 font-semibold mb-1">⚠️ Organization Information Required</h4>
+              <p class="text-blue-700 text-sm">
+                Please complete your organization details. This information is essential for your
+                profile completeness and helps us better understand your organization.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <h3
+          class="text-2xl font-semibold text-gray-800 pb-2 border-b-2 border-gray-200"
+          [class.text-blue-800]="isFirstTimeUser()"
+        >
+          {{ isInstitutionUser ? 'Institution details' : 'Organization details' }}
+          <span *ngIf="isFirstTimeUser()" class="text-red-500 ml-2">*</span>
+        </h3>
+      </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4" formGroupName="organization">
-        <mat-form-field appearance="outline" class="w-full">
-          <mat-label>{{ isInstitutionUser ? 'Legal name' : 'Company name' }}</mat-label>
+        <mat-form-field
+          appearance="outline"
+          class="w-full"
+          [class.important-field]="isFirstTimeUser()"
+        >
+          <mat-label>
+            {{ isInstitutionUser ? 'Legal name' : 'Company name' }}
+            <span *ngIf="isFirstTimeUser()" class="text-red-500">*</span>
+          </mat-label>
           <input formControlName="legalName" matInput [readonly]="!isInstitutionUser" />
+          <mat-hint *ngIf="isFirstTimeUser()" class="text-blue-600">
+            Please complete this field
+          </mat-hint>
         </mat-form-field>
 
-        <mat-form-field appearance="outline" class="w-full">
-          <mat-label>{{ isInstitutionUser ? 'Commercial name' : 'Trading name' }}</mat-label>
+        <mat-form-field
+          appearance="outline"
+          class="w-full"
+          [class.important-field]="isFirstTimeUser()"
+        >
+          <mat-label>
+            {{ isInstitutionUser ? 'Commercial name' : 'Trading name' }}
+            <span *ngIf="isFirstTimeUser()" class="text-red-500">*</span>
+          </mat-label>
           <input formControlName="commercialName" matInput [readonly]="!isInstitutionUser" />
+          <mat-hint *ngIf="isFirstTimeUser()" class="text-blue-600">
+            Please complete this field
+          </mat-hint>
         </mat-form-field>
       </div>
 

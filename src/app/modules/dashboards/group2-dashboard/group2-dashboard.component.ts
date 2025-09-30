@@ -9,13 +9,15 @@ import {
   Group2DashboardState,
 } from 'app/core/dasboards/group2-dashboard/group2-dashboard.service';
 import { PageErrorComponent } from 'app/modules/shared/page-error/page-error.component';
-import { Observable } from 'rxjs';
+import { Observable, BehaviorSubject } from 'rxjs';
 import { AuthService } from 'app/core/auth/auth.service';
-import { User } from 'app/core/user/user.types';
+import { User, ProfileCompletionData } from 'app/core/user/user.types';
+import { UserService } from 'app/core/user/user.service';
 import { StatCardComponent } from 'app/modules/shared/stat-card/stat-card.component';
 import { TabService } from 'app/core/tab/tab.service';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { EmptyDashboardStateComponent } from 'app/modules/shared/empty-dashboard-state/empty-dashboard-state.component';
 
 @Component({
   selector: 'app-group2-dashboard',
@@ -28,6 +30,7 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
     PageErrorComponent,
     StatCardComponent,
     MatSnackBarModule,
+    EmptyDashboardStateComponent,
   ],
   templateUrl: './group2-dashboard.component.html',
 })
@@ -36,9 +39,19 @@ export class Group2DashboardComponent implements OnInit {
   private currentState: Group2DashboardState | null = null;
   public user: User | null = null;
 
+  // Profile completion properties
+  public profileCompletion$ = new BehaviorSubject<ProfileCompletionData | null>(null);
+  public profileCompletionLoading$ = new BehaviorSubject<boolean>(false);
+  public profileCompletionError$ = new BehaviorSubject<string | null>(null);
+
+  // Onboarding properties
+  public isFirstTimeUser$ = new BehaviorSubject<boolean>(false);
+  public shouldShowEmptyState$ = new BehaviorSubject<boolean>(false);
+
   constructor(
     private _group2DashboardService: Group2DashboardService,
     private _authService: AuthService,
+    private _userService: UserService,
     private _router: Router,
     private _tabService: TabService,
     private _snackBar: MatSnackBar
@@ -53,6 +66,12 @@ export class Group2DashboardComponent implements OnInit {
     // Trigger the data load for the dashboard
     this._group2DashboardService.loadAllDashboardData();
 
+    // Load profile completion data with a small delay to ensure user is loaded
+    setTimeout(() => {
+      this.loadProfileCompletion();
+      this.checkFirstTimeUser();
+    }, 100);
+
     this.state$.subscribe((state) => {
       this.currentState = state;
     });
@@ -61,6 +80,97 @@ export class Group2DashboardComponent implements OnInit {
   // Method for the retry button in the error component
   retryLoad(): void {
     this._group2DashboardService.loadAllDashboardData();
+  }
+
+  /**
+   * Load profile completion data
+   */
+  private loadProfileCompletion(): void {
+    const userId = this.user?.id || this._authService.userId;
+
+    if (!userId) {
+      return;
+    }
+
+    this.profileCompletionLoading$.next(true);
+    this.profileCompletionError$.next(null);
+
+    this._userService.getProfileCompletion(userId).subscribe({
+      next: (response) => {
+        this.profileCompletion$.next(response.data);
+        this.profileCompletionLoading$.next(false);
+      },
+      error: (error) => {
+        this.profileCompletionError$.next(error.message || 'Failed to load profile completion');
+        this.profileCompletionLoading$.next(false);
+      },
+    });
+  }
+
+  /**
+   * Navigate to account settings page
+   */
+  public navigateToAccountSettings(): void {
+    this._router.navigate(['/settings']);
+  }
+
+  /**
+   * Get progress bar color based on completion percentage
+   */
+  public getProgressBarColor(percentage: number): string {
+    if (percentage < 30) return '#EF4444'; // red-500
+    if (percentage < 60) return '#F59E0B'; // amber-500
+    if (percentage < 80) return '#3B82F6'; // blue-500
+    return '#10B981'; // green-500
+  }
+
+  /**
+   * Get progress bar background color based on completion percentage
+   */
+  public getProgressBarBgColor(percentage: number): string {
+    if (percentage < 30) return '#FEE2E2'; // red-100
+    if (percentage < 60) return '#FEF3C7'; // amber-100
+    if (percentage < 80) return '#DBEAFE'; // blue-100
+    return '#D1FAE5'; // green-100
+  }
+
+  /**
+   * Check if user is first time and should show empty state (frontend-only logic)
+   */
+  private checkFirstTimeUser(): void {
+    if (!this.user) return;
+
+    // Simple frontend-only detection based on available data
+    const hasNeverLoggedIn = !this.user.alreadyLogin;
+    const hasMinimalProfile = !this.user.avatar && !this.user.company && !this.user.institution;
+
+    // Consider first time if never logged in OR has very minimal profile
+    const isFirstTime = hasNeverLoggedIn || hasMinimalProfile;
+    this.isFirstTimeUser$.next(isFirstTime);
+
+    // Show empty state when profile completion is low (< 40%)
+    this.profileCompletion$.subscribe((profileData) => {
+      const shouldShow = profileData && profileData.completionPercentage < 40 && isFirstTime;
+      this.shouldShowEmptyState$.next(!!shouldShow);
+    });
+  }
+
+  /**
+   * Handle empty state primary action (go to profile settings)
+   */
+  onEmptyStatePrimaryAction(): void {
+    this.navigateToAccountSettings();
+  }
+
+  /**
+   * Handle empty state secondary action (explore dashboard)
+   */
+  onEmptyStateSecondaryAction(): void {
+    this.shouldShowEmptyState$.next(false);
+    // Optionally mark user as no longer first time
+    if (this.user) {
+      // You could call an API to update user.isFirstTimeUser = false
+    }
   }
 
   // Method to navigate to open programs list

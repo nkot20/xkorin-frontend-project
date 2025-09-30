@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { User } from 'app/core/user/user.types';
+import { User, ProfileCompletionResponse } from 'app/core/user/user.types';
 import { catchError, map, Observable, ReplaySubject, tap, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { ErrorHandlingService } from '../error/error-handling.service';
@@ -125,6 +125,25 @@ export class UserService {
     const url = `${environment.api}user/me/${userId}`;
     return this._httpClient.get(url).pipe(
       map((response: any) => {
+        return response;
+      }),
+      catchError((error: any) => {
+        // Use centralized error handling
+        const errorInfo = this._errorHandlingService.processError(error);
+        return throwError(() => new Error(errorInfo.message));
+      })
+    );
+  }
+
+  /**
+   * Get user profile completion status
+   *
+   * @param userId
+   */
+  getProfileCompletion(userId: string): Observable<ProfileCompletionResponse> {
+    const url = `${environment.api}user/profile/completion/${userId}`;
+    return this._httpClient.get<ProfileCompletionResponse>(url).pipe(
+      map((response: ProfileCompletionResponse) => {
         return response;
       }),
       catchError((error: any) => {

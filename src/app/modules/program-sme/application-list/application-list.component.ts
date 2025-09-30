@@ -93,8 +93,19 @@ export class ApplicationListComponent implements OnInit {
   private statusFilterSubject = new BehaviorSubject<string>('All Statuses');
   private dateFilterSubject = new BehaviorSubject<string>('All Date');
 
-  // Filtet options
-  statusOptions: string[] = ['All Statuses', 'in progress', 'completed', 'pending'];
+  // Filter options
+  statusOptions: string[] = [
+    'All Statuses',
+    'Identification of the Beneficiaries',
+    'Pre Financing Support',
+    'Financing Support',
+    'Post Financing Support',
+    'locked',
+    'unlocked',
+    'completed',
+    'in-progress',
+    'pending',
+  ];
   dateOptions: string[] = ['All Date', 'Today', 'This Week', 'This Month', 'This Year'];
 
   // Loading state
@@ -178,9 +189,13 @@ export class ApplicationListComponent implements OnInit {
             candidature.project?.title?.toLowerCase().includes(searchText.toLowerCase()) ||
             candidature.program?.name?.toLowerCase().includes(searchText.toLowerCase());
 
-          // Filter by statuse
+          // Filter by status (check both program status and user status)
+          const phaseId = candidature.currentStep?.phaseId;
+          const phaseName = typeof phaseId === 'object' ? phaseId?.name : null;
           const matchesStatus =
-            statusFilter === 'All Statuses' || candidature.currentPhase?.status === statusFilter;
+            statusFilter === 'All Statuses' ||
+            phaseName === statusFilter ||
+            candidature.currentStep?.userStatus === statusFilter;
 
           // Filter by date
           const matchesDate = this.applyDateFilter(candidature, dateFilter);
@@ -273,16 +288,21 @@ export class ApplicationListComponent implements OnInit {
   }
 
   calculateProgression(candidature: Candidature): number {
-    // determine progression based on phase
-    if (!candidature.currentPhase) return 10;
+    // determine progression based on current step phase
+    if (!candidature.currentStep?.phaseId) return 10;
 
-    switch (candidature.currentPhase.name) {
+    const phaseId = candidature.currentStep.phaseId;
+    const phaseName = typeof phaseId === 'object' ? phaseId?.name : null;
+
+    switch (phaseName) {
       case 'Pre Financing Support':
         return 25;
       case 'Financing Support':
         return 50;
       case 'Post Financing Support':
         return 75;
+      case 'Identification of the Beneficiaries':
+        return 15;
       default:
         return 10;
     }
@@ -301,21 +321,6 @@ export class ApplicationListComponent implements OnInit {
       month: 'long',
       year: 'numeric',
     });
-  }
-
-  getStatusClass(status: string | undefined): string {
-    if (!status) return 'bg-gray-100 text-gray-700';
-
-    switch (status) {
-      case 'in progress':
-        return 'bg-amber-100 text-amber-700';
-      case 'completed':
-        return 'bg-green-100 text-green-700';
-      case 'pending':
-        return 'bg-blue-100 text-blue-700';
-      default:
-        return 'bg-gray-100 text-gray-700';
-    }
   }
 
   /**

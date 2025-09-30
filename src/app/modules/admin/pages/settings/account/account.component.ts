@@ -407,6 +407,7 @@ export class SettingsAccountComponent implements OnInit, OnDestroy {
 
     // Populate organization section
     if (this.userData.organization) {
+      // Organization exists - populate with existing data
       this.accountForm.patchValue({
         organization: {
           _id: this.userData.organization._id || '',
@@ -433,6 +434,14 @@ export class SettingsAccountComponent implements OnInit, OnDestroy {
           self_organization: this.userData.organization.self_organization || false,
         },
       });
+    } else {
+      // First-time user - just mark fields as needing attention, don't pre-fill
+      this.markOrganizationFieldsAsTouched();
+
+      // Auto-scroll to organization section after form is populated
+      setTimeout(() => {
+        this.scrollToOrganizationSection();
+      }, 300);
     }
 
     // Populate user organization section
@@ -457,11 +466,12 @@ export class SettingsAccountComponent implements OnInit, OnDestroy {
    */
   private buildUpdatePayload(formValue: any): any {
     const payload: any = {
-      // Only include basic user data that the API accepts
+      // User basic information
       name: formValue.user.name,
       email: formValue.user.email,
       gender: formValue.user.gender,
       mobile_no: formValue.user.mobile_no,
+      // Note: country_code is not accepted by the backend API
     };
 
     // Add avatar only if it has been changed
@@ -473,8 +483,8 @@ export class SettingsAccountComponent implements OnInit, OnDestroy {
       payload.avatar = this.avatarPreview;
     }
 
-    // Note: organization and userOrganization data are not included
-    // as the backend API doesn't accept these fields in the update payload
+    // Note: Organization and userOrganization data are not accepted by this API endpoint
+    // The backend API only accepts basic user information for profile updates
 
     return payload;
   }
@@ -546,6 +556,62 @@ export class SettingsAccountComponent implements OnInit, OnDestroy {
     }
 
     this._changeDetectorRef.markForCheck();
+  }
+
+  /**
+   * Mark organization fields as touched to draw attention for first-time users
+   */
+  private markOrganizationFieldsAsTouched(): void {
+    const orgForm = this.accountForm.get('organization');
+    if (orgForm) {
+      // Mark key organization fields as touched to show they need attention
+      const importantFields = ['legalName', 'commercialName', 'email', 'phone', 'description'];
+      importantFields.forEach((fieldName) => {
+        const field = orgForm.get(fieldName);
+        if (field) {
+          field.markAsTouched();
+        }
+      });
+
+      // Also mark address fields
+      const addressForm = orgForm.get('address');
+      if (addressForm) {
+        const addressFields = ['street', 'city', 'country'];
+        addressFields.forEach((fieldName) => {
+          const field = addressForm.get(fieldName);
+          if (field) {
+            field.markAsTouched();
+          }
+        });
+      }
+    }
+  }
+
+  /**
+   * Check if this is a first-time user (no organization data)
+   */
+  isFirstTimeUser(): boolean {
+    return !this.userData?.organization;
+  }
+
+  /**
+   * Scroll to organization section for first-time users
+   */
+  private scrollToOrganizationSection(): void {
+    const organizationSection = document.getElementById('organization-section');
+    if (organizationSection) {
+      organizationSection.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+        inline: 'nearest',
+      });
+
+      // Add a subtle highlight animation
+      organizationSection.classList.add('highlight-section');
+      setTimeout(() => {
+        organizationSection.classList.remove('highlight-section');
+      }, 2000);
+    }
   }
 
   // -----------------------------------------------------------------------------------------------------
