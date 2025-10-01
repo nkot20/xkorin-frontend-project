@@ -376,7 +376,6 @@ export class SettingsAccountComponent implements OnInit, OnDestroy {
         error: (error) => {
           this.profilsLoading = false;
           this._changeDetectorRef.markForCheck();
-          console.error('Failed to load profils:', error);
         },
       });
   }
