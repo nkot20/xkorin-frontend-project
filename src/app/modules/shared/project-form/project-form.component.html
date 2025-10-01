@@ -1,7 +1,7 @@
 <form [formGroup]="projectForm" class="space-y-6">
   <!-- Basic Information -->
   <div class="form-group mb-6">
-    <label for="title" class="block mb-2 font-bold">Project Title *</label>
+    <label for="title" class="block mb-2 font-bold">Project title *</label>
     <input
       type="text"
       id="title"
@@ -19,7 +19,7 @@
   </div>
 
   <div class="form-group mb-6">
-    <label for="activitySector" class="block mb-2 font-bold">Activity Sector *</label>
+    <label for="activitySector" class="block mb-2 font-bold">Activity sector *</label>
 
     <!-- Show loader if sectors are loading -->
     <div *ngIf="sectorsLoading" class="mb-2 text-blue-600 flex items-center">
@@ -56,7 +56,7 @@
   </div>
 
   <div class="form-group mb-6">
-    <label for="description" class="block mb-2 font-bold">Project Description *</label>
+    <label for="description" class="block mb-2 font-bold">Project description *</label>
     <textarea
       id="description"
       formControlName="description"
@@ -106,7 +106,7 @@
           (click)="addLocation(cities)"
           class="bg-blue-600 text-white px-2 py-1 rounded mt-1 hover:bg-blue-700 transition-colors flex items-center"
         >
-          <span class="mr-1">+</span> Add City
+          <span class="mr-1">+</span> Add city
         </button>
       </div>
     </div>
@@ -140,7 +140,7 @@
           (click)="addLocation(departments)"
           class="bg-blue-600 text-white px-2 py-1 rounded mt-1 hover:bg-blue-700 transition-colors flex items-center"
         >
-          <span class="mr-1">+</span> Add Department
+          <span class="mr-1">+</span> Add department
         </button>
       </div>
     </div>
@@ -171,7 +171,7 @@
           (click)="addLocation(regions)"
           class="bg-blue-600 text-white px-2 py-1 rounded mt-1 hover:bg-blue-700 transition-colors flex items-center"
         >
-          <span class="mr-1">+</span> Add Region
+          <span class="mr-1">+</span> Add region
         </button>
       </div>
     </div>
@@ -205,7 +205,7 @@
           (click)="addLocation(countries)"
           class="bg-blue-600 text-white px-2 py-1 rounded mt-1 hover:bg-blue-700 transition-colors flex items-center"
         >
-          <span class="mr-1">+</span> Add Country
+          <span class="mr-1">+</span> Add country
         </button>
       </div>
     </div>
@@ -239,7 +239,7 @@
           (click)="addLocation(installationSites)"
           class="bg-blue-600 text-white px-2 py-1 rounded mt-1 hover:bg-blue-700 transition-colors flex items-center"
         >
-          <span class="mr-1">+</span> Add Installation Site
+          <span class="mr-1">+</span> Add installation site
         </button>
       </div>
     </div>
@@ -247,7 +247,7 @@
 
   <!-- Market Availability -->
   <div class="form-group mb-6" formGroupName="marketAvailability">
-    <label class="block mb-3 text-lg font-medium">Market Availability</label>
+    <label class="block mb-3 text-lg font-medium">Market availability</label>
     <div class="market-availability border border-gray-200 rounded p-4 bg-gray-50">
       <div class="market-title font-medium mb-3">
         Select the markets where your project will be available:
@@ -357,7 +357,7 @@
 
   <!-- Business Plan and Financing -->
   <div class="form-group mb-6">
-    <h3 class="text-lg font-medium mb-3">Business Plan and Financing</h3>
+    <h3 class="text-lg font-medium mb-3">Business plan and financing</h3>
 
     <div class="mb-4 p-3 rounded border border-gray-100 hover:bg-gray-100 transition-colors">
       <div class="flex items-center">
@@ -378,7 +378,7 @@
 
     <!-- Financing Needs -->
     <div>
-      <label class="block mb-2 font-bold">Financing Needs *</label>
+      <label class="block mb-2 font-bold">Financing needs *</label>
 
       <div class="flex gap-3 items-start">
         <!-- Amount field -->

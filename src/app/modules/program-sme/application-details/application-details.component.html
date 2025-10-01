@@ -240,7 +240,7 @@
         </div>
         <div>
           <h1 class="text-xl md:text-2xl font-bold text-gray-900">
-            {{ candidatureDetail?.program?.name || 'No Program Name' }}
+            {{ candidatureDetail?.program?.name || 'No program name' }}
           </h1>
           <p class="text-gray-600">
             {{ candidatureDetail?.program?.institutionName || 'No institution name' }}
@@ -335,7 +335,7 @@
             <div class="mb-8">
               <h2 class="flex items-center gap-2 text-lg font-semibold text-xkorin-blue mb-4">
                 <mat-icon class="text-xkorin-blue">flag</mat-icon>
-                General Objective
+                General objective
               </h2>
               <p class="text-gray-600">
                 {{
@@ -350,7 +350,7 @@
             <div class="mb-8">
               <h2 class="flex items-center gap-2 text-lg font-semibold text-xkorin-blue mb-4">
                 <mat-icon class="text-xkorin-blue">list</mat-icon>
-                Specific Objective
+                Specific objective
               </h2>
               <div
                 *ngIf="
@@ -425,7 +425,7 @@
     <div class="w-full lg:w-1/4 mt-4 md:mt-0">
       <div class="bg-white rounded-xl shadow-md border border-gray-100 p-6 sticky top-6">
         <h2 class="text-lg font-semibold text-xkorin-blue mb-6 pb-3 border-b border-gray-100">
-          Key Information
+          Key information
         </h2>
 
         <div class="space-y-6">
@@ -433,7 +433,7 @@
             <!-- Submission Date -->
             <div class="flex items-center gap-2">
               <mat-icon class="text-xkorin-blue text-lg">event_available</mat-icon>
-              <p class="text-sm text-gray-500">Submission Date:</p>
+              <p class="text-sm text-gray-500">Submission date:</p>
               <p class="font-medium">
                 {{
                   candidatureDetail.programProject?.submissionDate | date : 'dd MMM yyyy' || 'N/A'
@@ -444,7 +444,7 @@
             <!-- Closing Date -->
             <div class="flex items-center gap-2">
               <mat-icon class="text-xkorin-blue text-lg">event</mat-icon>
-              <p class="text-sm text-gray-500">Closing Date:</p>
+              <p class="text-sm text-gray-500">Closing date:</p>
               <p class="font-medium">
                 {{ candidatureDetail.programDetail?.closingDate || 'N/A' }}
               </p>
@@ -462,7 +462,7 @@
             <!-- Participants Sought -->
             <div class="flex items-center gap-2">
               <mat-icon class="text-xkorin-blue text-lg">group</mat-icon>
-              <p class="text-sm text-gray-500">Participants Sought:</p>
+              <p class="text-sm text-gray-500">Participants sought:</p>
               <p class="font-medium">
                 {{ candidatureDetail.programDetail?.program?.numberOfParticipants || 'N/A' }}
               </p>
@@ -471,7 +471,7 @@
             <!-- Program Duration -->
             <div class="flex items-center gap-2">
               <mat-icon class="text-xkorin-blue text-lg">schedule</mat-icon>
-              <p class="text-sm text-gray-500">Program Duration:</p>
+              <p class="text-sm text-gray-500">Program duration:</p>
               <p class="font-medium">
                 {{ candidatureDetail.programDetail?.duration || 'N/A' }}
               </p>
@@ -484,7 +484,7 @@
           <div>
             <h3 class="flex items-center gap-2 text-sm font-medium text-xkorin-blue mb-4">
               <mat-icon class="text-xkorin-blue">supervisor_account</mat-icon>
-              Program Managers
+              Program managers
             </h3>
 
             <div class="bg-gray-50 p-3 rounded-lg">
@@ -493,7 +493,7 @@
                   *ngIf="candidatureDetail.programDetail?.program?.projectManagerName"
                   class="flex items-center gap-2 mb-2"
                 >
-                  <p class="text-sm text-gray-500 mb-0">Project Manager:</p>
+                  <p class="text-sm text-gray-500 mb-0">Project manager:</p>
                   <p class="font-medium mb-0">
                     {{ candidatureDetail.programDetail.program.projectManagerName }}
                   </p>
@@ -526,7 +526,7 @@
           <div>
             <h3 class="flex items-center gap-2 text-sm font-medium text-xkorin-blue mb-4">
               <mat-icon class="text-xkorin-blue">support</mat-icon>
-              Need Help?
+              Need help?
             </h3>
             <div class="space-y-3">
               <button
@@ -539,7 +539,7 @@
                 class="w-full flex items-center justify-center gap-2 py-3 px-4 bg-gray-50 text-gray-700 rounded-lg hover:bg-gray-100 transition-colors"
               >
                 <mat-icon>support_agent</mat-icon>
-                <span class="font-medium">Contact An Advisor</span>
+                <span class="font-medium">Contact an advisor</span>
               </button>
             </div>
           </div>

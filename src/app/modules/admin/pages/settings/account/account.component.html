@@ -163,6 +163,22 @@
           <mat-label>Country code</mat-label>
           <input formControlName="country_code" placeholder="+237" matInput />
         </mat-form-field>
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>Profile *</mat-label>
+          <mat-select formControlName="profil" [disabled]="profilsLoading">
+            <mat-option *ngIf="profilsLoading" [disabled]="true">Loading profiles...</mat-option>
+            <mat-option *ngFor="let profil of profils" [value]="profil.profil._id">
+              {{ profil.translation }}
+            </mat-option>
+          </mat-select>
+          <mat-error
+            *ngIf="
+              !accountForm.get('user.profil')?.value && accountForm.get('user.profil')?.touched
+            "
+          >
+            Profile is required
+          </mat-error>
+        </mat-form-field>
       </div>
     </div>
 
@@ -181,7 +197,7 @@
           <div class="flex items-start">
             <mat-icon class="text-blue-400 mr-3 mt-1">info</mat-icon>
             <div>
-              <h4 class="text-blue-800 font-semibold mb-1">⚠️ Organization Information Required</h4>
+              <h4 class="text-blue-800 font-semibold mb-1">⚠️ Organization information required</h4>
               <p class="text-blue-700 text-sm">
                 Please complete your organization details. This information is essential for your
                 profile completeness and helps us better understand your organization.
@@ -209,7 +225,7 @@
             {{ isInstitutionUser ? 'Legal name' : 'Company name' }}
             <span *ngIf="isFirstTimeUser()" class="text-red-500">*</span>
           </mat-label>
-          <input formControlName="legalName" matInput [readonly]="!isInstitutionUser" />
+          <input formControlName="legalName" matInput />
           <mat-hint *ngIf="isFirstTimeUser()" class="text-blue-600">
             Please complete this field
           </mat-hint>
@@ -226,7 +242,7 @@
             {{ isInstitutionUser ? 'Commercial name' : 'Trading name' }}
             <span *ngIf="isFirstTimeUser()" class="text-red-500">*</span>
           </mat-label>
-          <input formControlName="commercialName" matInput [readonly]="!isInstitutionUser" />
+          <input formControlName="commercialName" matInput />
           <mat-hint *ngIf="isFirstTimeUser()" class="text-blue-600">
             Please complete this field
           </mat-hint>

@@ -7,7 +7,7 @@
       <div class="bg-green-100 rounded-full p-3 inline-flex mb-4">
         <mat-icon class="text-green-600 text-4xl">check_circle</mat-icon>
       </div>
-      <h3 class="text-xl font-semibold text-gray-900 mb-2">Application Submitted Successfully</h3>
+      <h3 class="text-xl font-semibold text-gray-900 mb-2">Application submitted successfully</h3>
       <p class="text-gray-600 text-sm mb-6">
         Your application has been received and is being analyzed
       </p>
@@ -15,7 +15,7 @@
       <!-- Eligibility percentage display -->
       <div class="mb-6">
         <div class="bg-gray-200 rounded-lg p-2 mb-4">
-          <div class="text-sm text-gray-600 mb-1">Program eligibility rate</div>
+          <div class="text-sm text-gray-600 mb-1">Program eligibility rate :</div>
           <div class="text-2xl font-bold text-gray-900">{{ eligibilityPercentage }}%</div>
         </div>
 
@@ -118,7 +118,7 @@
                 'text-gray-500': currentStep < 1
               }"
               class="text-sm mt-2 transition-all duration-300"
-              >Project Information</span
+              >Project information</span
             >
           </div>
         </div>
@@ -129,7 +129,7 @@
         <!-- Step 1: identity information -->
         <div *ngIf="currentStep === 0">
           <div class="mb-6">
-            <h3 class="text-lg font-semibold text-gray-800 mb-2">Identity Information</h3>
+            <h3 class="text-lg font-semibold text-gray-800 mb-2">Identity information</h3>
             <div class="w-12 h-1 bg-blue-600 rounded-full"></div>
           </div>
 
@@ -145,7 +145,7 @@
             <div class="bg-red-100 rounded-full p-3 inline-flex mb-4">
               <mat-icon class="text-red-600 text-3xl">error</mat-icon>
             </div>
-            <h4 class="text-lg font-medium text-gray-900 mb-2">Failed to Load Criteria</h4>
+            <h4 class="text-lg font-medium text-gray-900 mb-2">Failed to Load criteria</h4>
             <p class="text-gray-600 text-sm mb-4">
               {{ criteriaLoadingError }}
             </p>
@@ -156,7 +156,7 @@
               class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg transition-all duration-200"
             >
               <mat-icon class="mr-2">refresh</mat-icon>
-              Retry Loading
+              Retry loading
             </button>
           </div>
 
@@ -256,7 +256,7 @@
             <div class="bg-gray-100 rounded-full p-3 inline-flex mb-4">
               <mat-icon class="text-gray-600 text-3xl">info</mat-icon>
             </div>
-            <h4 class="text-lg font-medium text-gray-900 mb-2">No Criteria Available</h4>
+            <h4 class="text-lg font-medium text-gray-900 mb-2">No criteria available</h4>
             <p class="text-gray-600 text-sm">
               No eligibility criteria are configured for this program.
             </p>
@@ -266,7 +266,7 @@
         <!-- Step 2: Project information -->
         <div *ngIf="currentStep === 1">
           <div class="mb-6">
-            <h3 class="text-xl font-semibold text-gray-900 mb-2">Project Information</h3>
+            <h3 class="text-xl font-semibold text-gray-900 mb-2">Project information</h3>
             <p class="text-gray-600 text-sm mb-4">
               Choose how you'd like to proceed with your project
             </p>
@@ -294,7 +294,7 @@
                   <div class="bg-green-100 rounded-full p-2 mr-3">
                     <mat-icon class="text-green-600 text-lg">folder</mat-icon>
                   </div>
-                  <h4 class="font-medium text-gray-900">Use Existing Project</h4>
+                  <h4 class="font-medium text-gray-900">Use existing project</h4>
                 </div>
                 <p class="text-sm text-gray-600">Select from your previously created projects</p>
               </div>
@@ -319,7 +319,7 @@
                   <div class="bg-blue-100 rounded-full p-2 mr-3">
                     <mat-icon class="text-blue-600 text-lg">add_circle</mat-icon>
                   </div>
-                  <h4 class="font-medium text-gray-900">Create New Project</h4>
+                  <h4 class="font-medium text-gray-900">Create new project</h4>
                 </div>
                 <p class="text-sm text-gray-600">Start fresh with a new project</p>
               </div>
@@ -331,7 +331,7 @@
             <div class="bg-gray-50 rounded-lg p-4 border">
               <h4 class="font-medium text-gray-900 mb-3 flex items-center">
                 <mat-icon class="text-gray-600 mr-2">assignment</mat-icon>
-                Select Your Project
+                Select your project
               </h4>
               <mat-form-field appearance="outline" class="w-full" subscriptSizing="dynamic">
                 <mat-label>Choose from your projects</mat-label>
@@ -374,7 +374,7 @@
             <div class="bg-blue-50 rounded-lg p-4 border border-blue-200">
               <h4 class="font-medium text-gray-900 mb-3 flex items-center">
                 <mat-icon class="text-blue-600 mr-2">add_circle</mat-icon>
-                Create New Project
+                Create new project
               </h4>
               <p class="text-sm text-gray-600 mb-4">
                 Fill in the details below to create your new project

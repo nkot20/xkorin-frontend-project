@@ -308,7 +308,6 @@ export class QuizService {
             // Response already saved, continuing...
             this.proceedToNextQuestion(quiz);
           } else {
-            console.error('Error saving response:', error);
           }
         }
       );
@@ -903,7 +902,6 @@ export class QuizService {
           }
         },
         (error) => {
-          console.error('Error while checking the imprint', error);
           checkNextImprint(index + 1);
         }
       );
@@ -969,7 +967,7 @@ export class QuizService {
   }
 
   /**
-   * Vérifie si les variables ont des enfants incomplets en se basant uniquement sur le paramètre 'finished'
+   * Checks if variables have incomplete children based only on the 'finished' parameter
    */
   private hasIncompleteChildren(variables: Variable[]): boolean {
     return variables.some(
@@ -981,7 +979,7 @@ export class QuizService {
   }
 
   /**
-   * Vérifie si toutes les questions ont été répondues
+   * Check if all questions have been answered
    */
   private areAllQuestionsAnswered(questions: Question[]): boolean {
     if (!questions || questions.length === 0) return true;

@@ -150,7 +150,7 @@ export class LandingHomeComponent implements OnInit {
   scrollToSection(sectionId: string): void {
     const element = document.getElementById(sectionId);
     if (element) {
-      const headerOffset = 80; // Ajustez selon la hauteur de votre header
+      const headerOffset = 80; // Adjust according to the height of your header
       const elementPosition = element.offsetTop - headerOffset;
 
       window.scrollTo({

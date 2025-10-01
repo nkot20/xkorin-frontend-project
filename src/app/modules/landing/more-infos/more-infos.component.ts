@@ -82,7 +82,6 @@ export class MoreInfosComponent implements OnInit {
     if (file) {
       // Check if the file is actually an image
       if (!file.type.startsWith('image/')) {
-        console.error('The selected file is not an image.');
         return;
       }
       Helper.uploadImage(file)
@@ -91,7 +90,6 @@ export class MoreInfosComponent implements OnInit {
           // Handle base64 representation of the image according to your needs
         })
         .catch((error) => {
-          console.error('Error uploading image:', error);
           // Handle error
         });
     }
@@ -102,7 +100,6 @@ export class MoreInfosComponent implements OnInit {
     if (file) {
       // Check if the file is actually an image
       if (!file.type.startsWith('image/')) {
-        console.error('The selected file is not an image.');
         return;
       }
       Helper.uploadImage(file)
@@ -111,7 +108,6 @@ export class MoreInfosComponent implements OnInit {
           // Handle base64 representation of the image according to your needs
         })
         .catch((error) => {
-          console.error('Error uploading image:', error);
           // Handle error
         });
     }
