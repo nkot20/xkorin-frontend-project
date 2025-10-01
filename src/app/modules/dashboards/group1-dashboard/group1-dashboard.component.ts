@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
@@ -9,10 +9,13 @@ import {
   Group1DashboardState,
 } from 'app/core/dasboards/group1-dashboard/group1-dashboard.service';
 import { PageErrorComponent } from 'app/modules/shared/page-error/page-error.component';
-import { Observable } from 'rxjs';
+import { Observable, BehaviorSubject, combineLatest, Subject } from 'rxjs';
 import { AuthService } from 'app/core/auth/auth.service';
-import { User } from 'app/core/user/user.types';
+import { User, ProfileCompletionData } from 'app/core/user/user.types';
+import { UserService } from 'app/core/user/user.service';
 import { StatCardComponent } from 'app/modules/shared/stat-card/stat-card.component';
+import { map, catchError, takeUntil } from 'rxjs/operators';
+import { EmptyDashboardStateComponent } from 'app/modules/shared/empty-dashboard-state/empty-dashboard-state.component';
 
 @Component({
   selector: 'app-group1-dashboard',
@@ -24,19 +27,32 @@ import { StatCardComponent } from 'app/modules/shared/stat-card/stat-card.compon
     MatTooltipModule,
     PageErrorComponent,
     StatCardComponent,
+    EmptyDashboardStateComponent,
   ],
   templateUrl: './group1-dashboard.component.html',
   styleUrls: ['./group1-dashboard.component.scss'],
 })
-export class Group1DashboardComponent implements OnInit {
+export class Group1DashboardComponent implements OnInit, OnDestroy {
   public state$: Observable<Group1DashboardState>;
   private currentState: Group1DashboardState | null = null;
   public user: User | null = null;
+  private destroy$ = new Subject<void>();
+
+  // Profile completion properties
+  public profileCompletion$ = new BehaviorSubject<ProfileCompletionData | null>(null);
+  public profileCompletionLoading$ = new BehaviorSubject<boolean>(false);
+  public profileCompletionError$ = new BehaviorSubject<string | null>(null);
+
+  // Simple onboarding properties (frontend-only)
+  public isFirstTimeUser$ = new BehaviorSubject<boolean>(false);
+  public shouldShowEmptyState$ = new BehaviorSubject<boolean>(false);
+  public isCheckingEmptyState$ = new BehaviorSubject<boolean>(true);
 
   constructor(
     private _group1DashboardService: Group1DashboardService,
     private _authService: AuthService,
-    private _router: Router
+    private _router: Router,
+    private _userService: UserService
   ) {
     this.state$ = this._group1DashboardService.state$;
   }
@@ -45,17 +61,180 @@ export class Group1DashboardComponent implements OnInit {
     // Get the user information from AuthService
     this.user = this._authService.user;
 
-    // Trigger the data load for the dashboard
-    this._group1DashboardService.loadAllDashboardData();
-
-    this.state$.subscribe((state) => {
+    this.state$.pipe(takeUntil(this.destroy$)).subscribe((state) => {
       this.currentState = state;
     });
+
+    // First check if we should show empty state based on user data only
+    this.checkEmptyStateFromUserData();
+
+    // Load profile completion data with a slight delay to ensure user data is available
+    setTimeout(() => {
+      this.loadProfileCompletion();
+      // Re-check empty state after profile completion is loaded
+      this.checkEmptyStateFromProfileData();
+    }, 100);
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
   // Method for the retry button in the error component
   retryLoad(): void {
     this._group1DashboardService.loadAllDashboardData();
+  }
+
+  /**
+   * Load profile completion data
+   */
+  private loadProfileCompletion(): void {
+    const userId = this.user?.id || this._authService.userId;
+    if (!userId) {
+      this.profileCompletionError$.next('User ID not available');
+      return;
+    }
+
+    this.profileCompletionLoading$.next(true);
+    this.profileCompletionError$.next(null);
+
+    this._userService
+      .getProfileCompletion(userId)
+      .pipe(
+        map((response) => response.data),
+        catchError((error) => {
+          this.profileCompletionError$.next('Failed to load profile completion data');
+          return [];
+        }),
+        takeUntil(this.destroy$)
+      )
+      .subscribe({
+        next: (data: ProfileCompletionData) => {
+          this.profileCompletion$.next(data);
+          this.profileCompletionLoading$.next(false);
+        },
+        error: (error) => {
+          this.profileCompletionError$.next('Failed to load profile completion data');
+          this.profileCompletionLoading$.next(false);
+        },
+      });
+  }
+
+  /**
+   * Navigate to account settings
+   */
+  navigateToAccountSettings(): void {
+    this._router.navigate(['/settings']);
+  }
+
+  /**
+   * Get progress bar color based on completion percentage
+   */
+  public getProgressBarColor(percentage: number): string {
+    if (percentage < 30) return '#EF4444'; // red-500
+    if (percentage < 60) return '#F59E0B'; // amber-500
+    if (percentage < 80) return '#3B82F6'; // blue-500
+    return '#10B981'; // green-500
+  }
+
+  /**
+   * Get progress bar background color based on completion percentage
+   */
+  public getProgressBarBgColor(percentage: number): string {
+    if (percentage < 30) return '#FEE2E2'; // red-100
+    if (percentage < 60) return '#FEF3C7'; // amber-100
+    if (percentage < 80) return '#DBEAFE'; // blue-100
+    return '#D1FAE5'; // green-100
+  }
+
+  /**
+   * Check empty state based on user data only (immediate check)
+   * This prevents loading dashboard data if we can already determine empty state
+   */
+  private checkEmptyStateFromUserData(): void {
+    if (!this.user) {
+      this.shouldShowEmptyState$.next(false);
+      return;
+    }
+
+    // Check if organization info is default (same as user)
+    const orgName = this.user.organization?.name || '';
+    const orgEmail = this.user.organization?.email || '';
+    const userName = this.user.name || '';
+    const userEmail = this.user.email || '';
+
+    const organizationNotCustomized = orgName === userName && orgEmail === userEmail;
+
+    // If organization is customized, we know we won't show empty state
+    if (!organizationNotCustomized) {
+      this.shouldShowEmptyState$.next(false);
+      // Load dashboard data since we won't show empty state
+      this._group1DashboardService.loadAllDashboardData();
+    }
+    // If organization is not customized, we need to wait for profile completion data
+  }
+
+  /**
+   * Check empty state after profile completion data is loaded
+   * For Group1: Show empty state if:
+   * - Profile completion < 40%
+   * - Organization name equals user name (not customized)
+   * - Organization email equals user email (not customized)
+   * - No programs created yet
+   */
+  private checkEmptyStateFromProfileData(): void {
+    combineLatest([this.profileCompletion$, this.state$])
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(([profileData, dashboardState]) => {
+        if (!this.user) {
+          this.shouldShowEmptyState$.next(false);
+          return;
+        }
+
+        // Check profile completion (< 40%)
+        const hasLowProfileCompletion = profileData ? profileData.completionPercentage < 40 : false;
+
+        // Check if organization info is default (same as user)
+        const orgName = this.user.organization?.name || '';
+        const orgEmail = this.user.organization?.email || '';
+        const userName = this.user.name || '';
+        const userEmail = this.user.email || '';
+
+        const organizationNotCustomized = orgName === userName && orgEmail === userEmail;
+
+        // Check if no programs created
+        const programCount = dashboardState?.overview?.programmesKnow || 0;
+        const noProgramsCreated = programCount === 0;
+
+        // Show empty state if all conditions are met
+        const shouldShow =
+          hasLowProfileCompletion && organizationNotCustomized && noProgramsCreated;
+
+        this.isFirstTimeUser$.next(shouldShow);
+        this.shouldShowEmptyState$.next(shouldShow);
+        this.isCheckingEmptyState$.next(false);
+
+        // Load dashboard data only if we should NOT show empty state and haven't loaded yet
+        if (!shouldShow && !dashboardState) {
+          this._group1DashboardService.loadAllDashboardData();
+        }
+      });
+  }
+
+  /**
+   * Handle empty state primary action (go to profile settings)
+   */
+  onEmptyStatePrimaryAction(): void {
+    this.navigateToAccountSettings();
+  }
+
+  /**
+   * Handle empty state secondary action (explore dashboard)
+   */
+  onEmptyStateSecondaryAction(): void {
+    this.shouldShowEmptyState$.next(false);
+    this.isFirstTimeUser$.next(false);
   }
 
   // Chart helpers for Leave No One Behind chart
@@ -95,22 +274,18 @@ export class Group1DashboardComponent implements OnInit {
   hasGeographicData(geographicData: any): boolean {
     if (!geographicData) return false;
 
-    // Check if it has distribution array (actual structure)
     if (geographicData.distribution && Array.isArray(geographicData.distribution)) {
       return geographicData.distribution.length > 0;
     }
 
-    // Check if it has locations array (fallback)
     if (geographicData.locations && Array.isArray(geographicData.locations)) {
       return geographicData.locations.length > 0;
     }
 
-    // Check if it has data array (alternative structure)
     if (geographicData.data && Array.isArray(geographicData.data)) {
       return geographicData.data.length > 0;
     }
 
-    // Check if it's an array itself
     if (Array.isArray(geographicData)) {
       return geographicData.length > 0;
     }
@@ -168,7 +343,7 @@ export class Group1DashboardComponent implements OnInit {
       return segment;
     });
 
-    return segments; // Return all segments, including those with 0%
+    return segments;
   }
 
   // Helper to create SVG path for donut segment
@@ -180,7 +355,6 @@ export class Group1DashboardComponent implements OnInit {
     startAngle: number,
     endAngle: number
   ): string {
-    // Handle full circle case (360 degrees)
     if (endAngle - startAngle >= 360) {
       return [
         'M',
@@ -296,47 +470,47 @@ export class Group1DashboardComponent implements OnInit {
   // Category color mapping for the confidence index
   getCategoryColor(category: string): string {
     const colorMap: { [key: string]: string } = {
-      'AA+': '#10B981', // green-500
+      'AA+': '#10B981',
       AA: '#10B981',
       'AA-': '#10B981',
-      'A+': '#34D399', // green-400
+      'A+': '#34D399',
       A: '#34D399',
       'A-': '#34D399',
-      'B+': '#FCD34D', // yellow-300
+      'B+': '#FCD34D',
       B: '#FCD34D',
       'B-': '#FCD34D',
-      'C+': '#F59E0B', // amber-500
+      'C+': '#F59E0B',
       C: '#F59E0B',
       'C-': '#F59E0B',
-      'D+': '#EF4444', // red-500
+      'D+': '#EF4444',
       D: '#EF4444',
       'D-': '#EF4444',
-      'O-CC': '#10B981', // green-500 for O-CC
+      'O-CC': '#10B981',
     };
-    return colorMap[category] || '#6B7280'; // default gray-500
+    return colorMap[category] || '#6B7280';
   }
 
   // Category offset mapping for the progress circle (dasharray = 251)
   getCategoryOffset(category: string): number {
     const offsetMap: { [key: string]: number } = {
-      'AA+': 40, // ~85% progress
+      'AA+': 40,
       AA: 50,
       'AA-': 60,
-      'A+': 70, // ~75% progress
+      'A+': 70,
       A: 80,
       'A-': 90,
-      'B+': 100, // ~65% progress
+      'B+': 100,
       B: 110,
       'B-': 120,
-      'C+': 130, // ~55% progress
+      'C+': 130,
       C: 140,
       'C-': 150,
-      'D+': 160, // ~40% progress
+      'D+': 160,
       D: 170,
       'D-': 180,
-      'O-CC': 50, // ~80% progress for O-CC
+      'O-CC': 50,
     };
-    return offsetMap[category] || 125; // default ~50% progress
+    return offsetMap[category] || 125;
   }
 
   // Resources Needs Chart Helper Methods
@@ -452,7 +626,7 @@ export class Group1DashboardComponent implements OnInit {
 
   getIndexStrokeDashoffset(): number {
     const percentage = this.getIndexPercentage();
-    const circumference = 251.2; // 2 * π * 40
+    const circumference = 251.2;
     return circumference - (percentage / 100) * circumference;
   }
 }

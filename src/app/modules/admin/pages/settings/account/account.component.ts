@@ -24,8 +24,10 @@ import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatNativeDateModule } from '@angular/material/core';
 import { NgForOf, NgIf } from '@angular/common';
 import { UserService } from '../../../../../core/user/user.service';
+import { ProfilService } from '../../../../../core/profil/profil.service';
 import { catchError, Subject, take, takeUntil, finalize, timeout } from 'rxjs';
 import { User } from '../../../../../core/user/user.types';
+import { Profil, ProfilResponse } from '../../../../../core/profil/profil.types';
 import { ToastrService } from 'ngx-toastr';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { ErrorHandlingService, ErrorInfo } from '../../../../../core/error/error-handling.service';
@@ -35,6 +37,7 @@ interface ExtendedUser extends User {
   gender?: string;
   mobile_no?: string;
   country_code?: string;
+  profil?: string;
 }
 
 interface UserData {
@@ -52,6 +55,7 @@ interface AccountFormData {
     gender: string;
     mobile_no: string;
     country_code: string;
+    profil: string;
   };
   organization: {
     _id: string;
@@ -115,6 +119,8 @@ export class SettingsAccountComponent implements OnInit, OnDestroy {
   userData: UserData | null = null;
   avatarPreview: string | ArrayBuffer | null = null;
   avatarFile: File | null = null;
+  profils: ProfilResponse[] = [];
+  profilsLoading = false;
 
   // Loading states
   isLoading = false;
@@ -134,6 +140,7 @@ export class SettingsAccountComponent implements OnInit, OnDestroy {
   constructor(
     private readonly _formBuilder: UntypedFormBuilder,
     private readonly _userService: UserService,
+    private readonly _profilService: ProfilService,
     private readonly _changeDetectorRef: ChangeDetectorRef,
     private readonly _toastr: ToastrService,
     private readonly _errorHandlingService: ErrorHandlingService
@@ -168,6 +175,12 @@ export class SettingsAccountComponent implements OnInit, OnDestroy {
    * Submit form
    */
   onSubmit(): void {
+    // Check if profil is selected (custom validation)
+    if (!this.accountForm.get('user.profil')?.value) {
+      this._toastr.error('Please select a profile');
+      return;
+    }
+
     // Check if form is valid and user data exists
     if (!this.accountForm.valid) {
       this._toastr.warning('Please fill in all required fields correctly.');
@@ -294,6 +307,7 @@ export class SettingsAccountComponent implements OnInit, OnDestroy {
         gender: [''],
         mobile_no: [''],
         country_code: [''],
+        profil: [''],
       }),
       organization: this._formBuilder.group({
         _id: [''],
@@ -344,6 +358,29 @@ export class SettingsAccountComponent implements OnInit, OnDestroy {
   }
 
   /**
+   * Load profils data
+   */
+  private loadProfils(): void {
+    this.profilsLoading = true;
+    this._changeDetectorRef.markForCheck();
+
+    this._profilService
+      .getProfils()
+      .pipe(takeUntil(this._unsubscribeAll))
+      .subscribe({
+        next: (profils) => {
+          this.profils = profils;
+          this.profilsLoading = false;
+          this._changeDetectorRef.markForCheck();
+        },
+        error: (error) => {
+          this.profilsLoading = false;
+          this._changeDetectorRef.markForCheck();
+        },
+      });
+  }
+
+  /**
    * Fetch detailed user data from API
    */
   private fetchDetailedUserData(userId: string): void {
@@ -388,6 +425,11 @@ export class SettingsAccountComponent implements OnInit, OnDestroy {
   private populateForm(): void {
     if (!this.userData) return;
 
+    // Load profils if not already loaded
+    if (this.profils.length === 0) {
+      this.loadProfils();
+    }
+
     // Set avatar preview and reset file
     this.avatarPreview = this.userData.user.avatar;
     this.avatarFile = null;
@@ -402,11 +444,13 @@ export class SettingsAccountComponent implements OnInit, OnDestroy {
         gender: this.userData.user.gender || '',
         mobile_no: this.userData.user.mobile_no || '',
         country_code: this.userData.user.country_code || '',
+        profil: this.userData.user.profil || '',
       },
     });
 
     // Populate organization section
     if (this.userData.organization) {
+      // Organization exists - populate with existing data
       this.accountForm.patchValue({
         organization: {
           _id: this.userData.organization._id || '',
@@ -433,6 +477,14 @@ export class SettingsAccountComponent implements OnInit, OnDestroy {
           self_organization: this.userData.organization.self_organization || false,
         },
       });
+    } else {
+      // First-time user - just mark fields as needing attention, don't pre-fill
+      this.markOrganizationFieldsAsTouched();
+
+      // Auto-scroll to organization section after form is populated
+      setTimeout(() => {
+        this.scrollToOrganizationSection();
+      }, 300);
     }
 
     // Populate user organization section
@@ -457,11 +509,13 @@ export class SettingsAccountComponent implements OnInit, OnDestroy {
    */
   private buildUpdatePayload(formValue: any): any {
     const payload: any = {
-      // Only include basic user data that the API accepts
+      // User basic information
       name: formValue.user.name,
       email: formValue.user.email,
       gender: formValue.user.gender,
       mobile_no: formValue.user.mobile_no,
+      profil_id: formValue.user.profil ? [formValue.user.profil] : [],
+      // Note: country_code is not accepted by the backend API
     };
 
     // Add avatar only if it has been changed
@@ -473,8 +527,8 @@ export class SettingsAccountComponent implements OnInit, OnDestroy {
       payload.avatar = this.avatarPreview;
     }
 
-    // Note: organization and userOrganization data are not included
-    // as the backend API doesn't accept these fields in the update payload
+    // Note: Organization and userOrganization data are not accepted by this API endpoint
+    // The backend API only accepts basic user information for profile updates
 
     return payload;
   }
@@ -546,6 +600,62 @@ export class SettingsAccountComponent implements OnInit, OnDestroy {
     }
 
     this._changeDetectorRef.markForCheck();
+  }
+
+  /**
+   * Mark organization fields as touched to draw attention for first-time users
+   */
+  private markOrganizationFieldsAsTouched(): void {
+    const orgForm = this.accountForm.get('organization');
+    if (orgForm) {
+      // Mark key organization fields as touched to show they need attention
+      const importantFields = ['legalName', 'commercialName', 'email', 'phone', 'description'];
+      importantFields.forEach((fieldName) => {
+        const field = orgForm.get(fieldName);
+        if (field) {
+          field.markAsTouched();
+        }
+      });
+
+      // Also mark address fields
+      const addressForm = orgForm.get('address');
+      if (addressForm) {
+        const addressFields = ['street', 'city', 'country'];
+        addressFields.forEach((fieldName) => {
+          const field = addressForm.get(fieldName);
+          if (field) {
+            field.markAsTouched();
+          }
+        });
+      }
+    }
+  }
+
+  /**
+   * Check if this is a first-time user (no organization data)
+   */
+  isFirstTimeUser(): boolean {
+    return !this.userData?.organization;
+  }
+
+  /**
+   * Scroll to organization section for first-time users
+   */
+  private scrollToOrganizationSection(): void {
+    const organizationSection = document.getElementById('organization-section');
+    if (organizationSection) {
+      organizationSection.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+        inline: 'nearest',
+      });
+
+      // Add a subtle highlight animation
+      organizationSection.classList.add('highlight-section');
+      setTimeout(() => {
+        organizationSection.classList.remove('highlight-section');
+      }, 2000);
+    }
   }
 
   // -----------------------------------------------------------------------------------------------------
@@ -648,5 +758,13 @@ export class SettingsAccountComponent implements OnInit, OnDestroy {
       this.avatarFile !== null ||
       (this.avatarPreview !== null && this.avatarPreview !== this.userData?.user?.avatar)
     );
+  }
+
+  /**
+   * Get profil display name by ID
+   */
+  getProfilDisplayName(profilId: string): string {
+    const profil = this.profils.find((p) => p.profil._id === profilId);
+    return profil ? profil.translation : 'Unknown Profile';
   }
 }

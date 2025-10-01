@@ -91,37 +91,57 @@ export class ProgramDetailComponent implements OnInit, OnDestroy {
   }
   //    Add the new transformation function for phases
   private transformProgramDataToPhaseView(apiData: ProgramDetails): PhasesTabData {
-    if (!apiData?.phases) {
+    if (!apiData?.programSteps?.phasesWithSteps) {
       return { phases: [] };
     }
-    const transformedPhases: PhaseView[] = apiData.phases
-      .sort((a, b) => a.number - b.number)
-      .map((phase: any) => ({
-        id: phase._id,
-        title: phase.phaseId.name,
-        description: phase.description || '',
-        isCurrent: phase.status === 'Current',
-        steps: phase.steps.map((step: any) => ({
-          id: step.stepId._id,
-          title: step.stepId.name,
-          description: step.description || 'No description available.',
-          startDate: step.startDate,
-          endDate: step.endDate,
-          status: phase.status === 'Locked' || step.status === 'Locked' ? 'locked' : 'pending',
-          actions:
-            phase.status === 'Current' && step.stepId.name === 'Candidature'
-              ? [
-                  {
-                    label: 'Apply',
-                    action: () => this.openCandidatureModal(apiData.program),
-                    color: 'primary',
-                    disabled: false,
-                  },
-                ]
-              : [],
+
+    const transformedPhases: PhaseView[] = apiData.programSteps.phasesWithSteps.map(
+      (phaseWithSteps) => ({
+        id: phaseWithSteps.phase._id,
+        title: phaseWithSteps.phase.name,
+        description: `Phase with ${phaseWithSteps.totalSteps} step(s)`,
+        isCurrent: phaseWithSteps.steps.some((step) => step.status === 'current'),
+        steps: phaseWithSteps.steps.map((programStep) => ({
+          id: programStep._id,
+          title: programStep.step.name,
+          description: `Duration: ${programStep.durationInDays} days`,
+          startDate: programStep.startDate,
+          endDate: programStep.endDate,
+          status: this.mapStepStatus(programStep.status),
+          actions: this.getActionsForStep(programStep, apiData.program),
         })),
-      }));
+      })
+    );
+
     return { phases: transformedPhases };
+  }
+
+  private mapStepStatus(status: string): 'pending' | 'in_progress' | 'completed' | 'locked' {
+    switch (status?.toLowerCase()) {
+      case 'current':
+        return 'in_progress';
+      case 'completed':
+        return 'completed';
+      case 'locked':
+        return 'locked';
+      default:
+        return 'pending';
+    }
+  }
+
+  private getActionsForStep(programStep: any, program: Program): any[] {
+    const actions: any[] = [];
+
+    if (programStep.step.name === 'Candidature' && programStep.status === 'current') {
+      actions.push({
+        label: 'Apply',
+        action: () => this.openCandidatureModal(program),
+        color: 'primary',
+        disabled: false,
+      });
+    }
+
+    return actions;
   }
 
   private setupProgramData(): void {

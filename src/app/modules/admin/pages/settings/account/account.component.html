@@ -145,15 +145,6 @@
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4" formGroupName="user">
         <mat-form-field appearance="outline" class="w-full">
-          <mat-label>Status</mat-label>
-          <mat-select formControlName="status">
-            <mat-option value="Active">Active</mat-option>
-            <mat-option value="Inactive">Inactive</mat-option>
-            <mat-option value="Pending">Pending</mat-option>
-          </mat-select>
-        </mat-form-field>
-
-        <mat-form-field appearance="outline" class="w-full">
           <mat-label>Gender</mat-label>
           <mat-select formControlName="gender">
             <mat-option value="Male">Male</mat-option>
@@ -161,52 +152,104 @@
             <mat-option value="Other">Other</mat-option>
           </mat-select>
         </mat-form-field>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4" formGroupName="user">
         <mat-form-field appearance="outline" class="w-full">
           <mat-label>Mobile number</mat-label>
           <input formControlName="mobile_no" placeholder="+237 6XX XXX XXX" matInput />
         </mat-form-field>
+      </div>
 
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4" formGroupName="user">
         <mat-form-field appearance="outline" class="w-full">
           <mat-label>Country code</mat-label>
           <input formControlName="country_code" placeholder="+237" matInput />
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>Profile *</mat-label>
+          <mat-select formControlName="profil" [disabled]="profilsLoading">
+            <mat-option *ngIf="profilsLoading" [disabled]="true">Loading profiles...</mat-option>
+            <mat-option *ngFor="let profil of profils" [value]="profil.profil._id">
+              {{ profil.translation }}
+            </mat-option>
+          </mat-select>
+          <mat-error
+            *ngIf="
+              !accountForm.get('user.profil')?.value && accountForm.get('user.profil')?.touched
+            "
+          >
+            Profile is required
+          </mat-error>
         </mat-form-field>
       </div>
     </div>
 
     <!-- Organization Information -->
-    <div class="bg-white rounded-xl p-8 mb-8 shadow-lg" *ngIf="hasOrganizationData()">
-      <h3 class="text-2xl font-semibold text-gray-800 mb-6 pb-2 border-b-2 border-gray-200">
-        {{ isInstitutionUser ? 'Institution details' : 'Organization details' }}
-      </h3>
+    <div
+      id="organization-section"
+      class="bg-white rounded-xl p-8 mb-8 shadow-lg"
+      *ngIf="hasOrganizationData() || isFirstTimeUser()"
+    >
+      <!-- Header with special styling for first-time users -->
+      <div class="mb-6">
+        <div
+          *ngIf="isFirstTimeUser()"
+          class="bg-blue-50 border-l-4 border-blue-400 p-4 mb-4 rounded-r-lg"
+        >
+          <div class="flex items-start">
+            <mat-icon class="text-blue-400 mr-3 mt-1">info</mat-icon>
+            <div>
+              <h4 class="text-blue-800 font-semibold mb-1">⚠️ Organization information required</h4>
+              <p class="text-blue-700 text-sm">
+                Please complete your organization details. This information is essential for your
+                profile completeness and helps us better understand your organization.
+              </p>
+            </div>
+          </div>
+        </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4" formGroupName="organization">
-        <mat-form-field appearance="outline" class="w-full">
-          <mat-label>{{ isInstitutionUser ? 'Legal name' : 'Company name' }}</mat-label>
-          <input formControlName="legalName" matInput [readonly]="!isInstitutionUser" />
-        </mat-form-field>
+        <h3
+          class="text-2xl font-semibold text-gray-800 pb-2 border-b-2 border-gray-200"
+          [class.text-blue-800]="isFirstTimeUser()"
+        >
+          {{ isInstitutionUser ? 'Institution details' : 'Organization details' }}
+          <span *ngIf="isFirstTimeUser()" class="text-red-500 ml-2">*</span>
+        </h3>
+      </div>
 
-        <mat-form-field appearance="outline" class="w-full">
-          <mat-label>{{ isInstitutionUser ? 'Commercial name' : 'Trading name' }}</mat-label>
-          <input formControlName="commercialName" matInput [readonly]="!isInstitutionUser" />
+      <div class="grid grid-cols-1 md:grid-cols-1 gap-4 mb-4" formGroupName="organization">
+        <mat-form-field
+          appearance="outline"
+          class="w-full"
+          [class.important-field]="isFirstTimeUser()"
+        >
+          <mat-label>
+            {{ isInstitutionUser ? 'Legal name' : 'Company name' }}
+            <span *ngIf="isFirstTimeUser()" class="text-red-500">*</span>
+          </mat-label>
+          <input formControlName="legalName" matInput />
+          <mat-hint *ngIf="isFirstTimeUser()" class="text-blue-600">
+            Please complete this field
+          </mat-hint>
         </mat-form-field>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4" formGroupName="organization">
+        <mat-form-field
+          appearance="outline"
+          class="w-full"
+          [class.important-field]="isFirstTimeUser()"
+        >
+          <mat-label>
+            {{ isInstitutionUser ? 'Commercial name' : 'Trading name' }}
+            <span *ngIf="isFirstTimeUser()" class="text-red-500">*</span>
+          </mat-label>
+          <input formControlName="commercialName" matInput />
+          <mat-hint *ngIf="isFirstTimeUser()" class="text-blue-600">
+            Please complete this field
+          </mat-hint>
+        </mat-form-field>
         <mat-form-field appearance="outline" class="w-full">
           <mat-label>Acronym</mat-label>
           <input formControlName="acronym" matInput />
-        </mat-form-field>
-
-        <mat-form-field appearance="outline" class="w-full">
-          <mat-label>Status</mat-label>
-          <mat-select formControlName="status">
-            <mat-option value="Active">Active</mat-option>
-            <mat-option value="Inactive">Inactive</mat-option>
-            <mat-option value="Pending">Pending</mat-option>
-          </mat-select>
         </mat-form-field>
       </div>
 
@@ -248,6 +291,18 @@
         </mat-form-field>
       </div>
 
+      <div formGroupName="organization">
+        <mat-form-field appearance="outline" class="w-full">
+          <mat-label>Description</mat-label>
+          <textarea
+            formControlName="description"
+            placeholder="Organization description"
+            matInput
+            rows="4"
+          ></textarea>
+        </mat-form-field>
+      </div>
+
       <!-- Address Section -->
       <div class="mt-8 pt-8 border-t border-gray-200" formGroupName="organization">
         <h4 class="text-xl font-medium text-gray-700 mb-4">Address</h4>
@@ -281,18 +336,6 @@
             </mat-form-field>
           </div>
         </div>
-      </div>
-
-      <div formGroupName="organization">
-        <mat-form-field appearance="outline" class="w-full">
-          <mat-label>Description</mat-label>
-          <textarea
-            formControlName="description"
-            placeholder="Organization description"
-            matInput
-            rows="4"
-          ></textarea>
-        </mat-form-field>
       </div>
     </div>
 

@@ -47,7 +47,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
   styleUrls: ['./application-details.component.scss'],
 })
 export class ApplicationDetailsComponent implements OnInit, OnDestroy {
-  activeTab: 'details' | 'documents' | 'phases' | 'criteria' = 'details';
+  activeTab: 'details' | 'phases' | 'criteria' = 'details';
   applicationId: string | null = null;
   candidatureDetail: CandidatureDetail | null = null;
   loading = true;
@@ -102,7 +102,7 @@ export class ApplicationDetailsComponent implements OnInit, OnDestroy {
 
     const tabSub = this.tabService.activeTab$.subscribe((tab) => {
       if (tab) {
-        this.activeTab = tab as 'details' | 'documents' | 'phases' | 'criteria';
+        this.activeTab = tab as 'details' | 'phases' | 'criteria';
       }
     });
     this.subscription.add(tabSub);
@@ -117,46 +117,58 @@ export class ApplicationDetailsComponent implements OnInit, OnDestroy {
   }
 
   private transformApplicationDataToPhaseView(apiData: CandidatureDetail): PhasesTabData {
-    if (!apiData?.phases) {
+    if (!apiData?.programDetail?.programSteps?.phasesWithSteps) {
       return { phases: [] };
     }
-    const transformedPhases: PhaseView[] = apiData.phases
-      .sort((a, b) => a.number - b.number)
-      .map((phase: any) => ({
-        id: phase._id,
-        title: phase.name,
-        description: `Phase ${phase.number || ''}`,
-        isCurrent: phase.isCurrentPhase,
-        steps: phase.steps.map((step: any) => ({
-          id: step._id,
-          title: step.name,
-          description: step.description || 'No description available.',
-          startDate: step.startDate,
-          endDate: step.endDate,
-          status: step.isCurrentStep
-            ? 'in_progress'
-            : step.status === 'completed'
-            ? 'completed'
-            : 'pending',
-          actions: this.getActionsForStep(step), // Action logic can be added here in the future
+
+    const transformedPhases: PhaseView[] = apiData.programDetail.programSteps.phasesWithSteps.map(
+      (phaseWithSteps) => ({
+        id: phaseWithSteps.phase._id,
+        title: phaseWithSteps.phase.name,
+        description: `Phase with ${phaseWithSteps.totalSteps} step(s)`,
+        isCurrent: phaseWithSteps.steps.some((step) => step.status === 'current'),
+        steps: phaseWithSteps.steps.map((programStep) => ({
+          id: programStep._id,
+          title: programStep.step.name,
+          description: `Duration: ${programStep.durationInDays} days`,
+          startDate: programStep.startDate,
+          endDate: programStep.endDate,
+          status: this.mapStepStatus(programStep.status),
+          actions: this.getActionsForStep(programStep),
         })),
-      }));
+      })
+    );
+
     return { phases: transformedPhases };
+  }
+
+  private mapStepStatus(status: string): 'pending' | 'in_progress' | 'completed' | 'locked' {
+    switch (status?.toLowerCase()) {
+      case 'current':
+        return 'in_progress';
+      case 'completed':
+        return 'completed';
+      case 'locked':
+        return 'locked';
+      default:
+        return 'pending';
+    }
   }
 
   /**
    * Determines which actions (buttons) should be available for a given step.
-   * @param step The step object from the API.
+   * @param programStep The program step object from the API.
    * @returns An array of PhaseAction objects.
    */
-  private getActionsForStep(step: any): PhaseAction[] {
+  private getActionsForStep(programStep: any): PhaseAction[] {
     const actions: PhaseAction[] = [];
 
     // Actions are only available for the current step
-    // if (!step.isCurrentStep) {
-    //     return []; // Return an empty array for non-active steps
-    // }
-    if (step.name === 'Candidature') {
+    if (programStep.status !== 'current') {
+      return actions;
+    }
+
+    if (programStep.step.name === 'Candidature') {
       actions.push({
         label: 'Apply',
         action: () => this.openCandidatureModal(this.candidatureDetail.program),
@@ -166,7 +178,7 @@ export class ApplicationDetailsComponent implements OnInit, OnDestroy {
     }
 
     // Define actions based on the step name
-    if (step.name === 'Pre-selected') {
+    if (programStep.step.name === 'Pre-selected') {
       actions.push({
         label: 'Start evaluation',
         action: () => {},
@@ -175,7 +187,7 @@ export class ApplicationDetailsComponent implements OnInit, OnDestroy {
       });
     }
 
-    if (step.name === 'Selected') {
+    if (programStep.step.name === 'Selected') {
       actions.push({
         label: 'Fill in my needs',
         action: () => {
@@ -185,9 +197,6 @@ export class ApplicationDetailsComponent implements OnInit, OnDestroy {
         disabled: false,
       });
     }
-
-    // Add other conditions here for other steps...
-    // if (step.name === 'Some Other Step') { ... }
 
     return actions;
   }

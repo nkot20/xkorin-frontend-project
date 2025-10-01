@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
@@ -9,13 +9,16 @@ import {
   Group2DashboardState,
 } from 'app/core/dasboards/group2-dashboard/group2-dashboard.service';
 import { PageErrorComponent } from 'app/modules/shared/page-error/page-error.component';
-import { Observable } from 'rxjs';
+import { Observable, BehaviorSubject, combineLatest, Subject } from 'rxjs';
 import { AuthService } from 'app/core/auth/auth.service';
-import { User } from 'app/core/user/user.types';
+import { User, ProfileCompletionData } from 'app/core/user/user.types';
+import { UserService } from 'app/core/user/user.service';
 import { StatCardComponent } from 'app/modules/shared/stat-card/stat-card.component';
 import { TabService } from 'app/core/tab/tab.service';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { EmptyDashboardStateComponent } from 'app/modules/shared/empty-dashboard-state/empty-dashboard-state.component';
+import { takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'app-group2-dashboard',
@@ -28,17 +31,30 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
     PageErrorComponent,
     StatCardComponent,
     MatSnackBarModule,
+    EmptyDashboardStateComponent,
   ],
   templateUrl: './group2-dashboard.component.html',
 })
-export class Group2DashboardComponent implements OnInit {
+export class Group2DashboardComponent implements OnInit, OnDestroy {
   public state$: Observable<Group2DashboardState>;
   private currentState: Group2DashboardState | null = null;
   public user: User | null = null;
+  private destroy$ = new Subject<void>();
+
+  // Profile completion properties
+  public profileCompletion$ = new BehaviorSubject<ProfileCompletionData | null>(null);
+  public profileCompletionLoading$ = new BehaviorSubject<boolean>(false);
+  public profileCompletionError$ = new BehaviorSubject<string | null>(null);
+
+  // Onboarding properties
+  public isFirstTimeUser$ = new BehaviorSubject<boolean>(false);
+  public shouldShowEmptyState$ = new BehaviorSubject<boolean>(false);
+  public isCheckingEmptyState$ = new BehaviorSubject<boolean>(true);
 
   constructor(
     private _group2DashboardService: Group2DashboardService,
     private _authService: AuthService,
+    private _userService: UserService,
     private _router: Router,
     private _tabService: TabService,
     private _snackBar: MatSnackBar
@@ -53,14 +69,156 @@ export class Group2DashboardComponent implements OnInit {
     // Trigger the data load for the dashboard
     this._group2DashboardService.loadAllDashboardData();
 
-    this.state$.subscribe((state) => {
+    // Load profile completion data with a small delay to ensure user is loaded
+    setTimeout(() => {
+      this.loadProfileCompletion();
+      this.checkEmptyState();
+    }, 100);
+
+    this.state$.pipe(takeUntil(this.destroy$)).subscribe((state) => {
       this.currentState = state;
     });
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
   // Method for the retry button in the error component
   retryLoad(): void {
     this._group2DashboardService.loadAllDashboardData();
+  }
+
+  /**
+   * Load profile completion data
+   */
+  private loadProfileCompletion(): void {
+    const userId = this.user?.id || this._authService.userId;
+
+    if (!userId) {
+      return;
+    }
+
+    this.profileCompletionLoading$.next(true);
+    this.profileCompletionError$.next(null);
+
+    this._userService
+      .getProfileCompletion(userId)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (response) => {
+          this.profileCompletion$.next(response.data);
+          this.profileCompletionLoading$.next(false);
+        },
+        error: (error) => {
+          this.profileCompletionError$.next(error.message || 'Failed to load profile completion');
+          this.profileCompletionLoading$.next(false);
+        },
+      });
+  }
+
+  /**
+   * Navigate to account settings page
+   */
+  public navigateToAccountSettings(): void {
+    this._router.navigate(['/settings']);
+  }
+
+  /**
+   * Get progress bar color based on completion percentage
+   */
+  public getProgressBarColor(percentage: number): string {
+    if (percentage < 30) return '#EF4444'; // red-500
+    if (percentage < 60) return '#F59E0B'; // amber-500
+    if (percentage < 80) return '#3B82F6'; // blue-500
+    return '#10B981'; // green-500
+  }
+
+  /**
+   * Get progress bar background color based on completion percentage
+   */
+  public getProgressBarBgColor(percentage: number): string {
+    if (percentage < 30) return '#FEE2E2'; // red-100
+    if (percentage < 60) return '#FEF3C7'; // amber-100
+    if (percentage < 80) return '#DBEAFE'; // blue-100
+    return '#D1FAE5'; // green-100
+  }
+
+  /**
+   * Check empty state logic for Group2 Dashboard
+   * For Group2: Show empty state if:
+   * - Profile completion < 40%
+   * - No projects created yet
+   */
+  private checkEmptyState(): void {
+    this.profileCompletion$.pipe(takeUntil(this.destroy$)).subscribe((profileData) => {
+      if (!this.user) {
+        this.shouldShowEmptyState$.next(false);
+        this.isCheckingEmptyState$.next(false);
+        return;
+      }
+
+      // Only proceed if we have profile data
+      if (!profileData) {
+        return; // Wait for profile data
+      }
+
+      // Check profile completion (< 40%)
+      const hasLowProfileCompletion = profileData.completionPercentage < 40;
+
+      // For Group2, we can make a decision based on profile completion only
+      // If completion is >= 40%, likely not empty state, so load data
+      if (!hasLowProfileCompletion) {
+        this.shouldShowEmptyState$.next(false);
+        this.isCheckingEmptyState$.next(false);
+        this._group2DashboardService.loadAllDashboardData();
+        return;
+      }
+
+      // If completion < 40%, we need to check project count
+      // But we don't want to load data just to check, so we'll assume empty state
+      // and only load data when user chooses to explore
+      this.shouldShowEmptyState$.next(true);
+      this.isFirstTimeUser$.next(true);
+      this.isCheckingEmptyState$.next(false);
+
+      // TODO: When backend provides project count in user profile, use that instead
+      // For now, we assume low completion = empty state
+    });
+  }
+
+  /**
+   * Handle empty state primary action (go to profile settings)
+   */
+  onEmptyStatePrimaryAction(): void {
+    this.navigateToAccountSettings();
+  }
+
+  /**
+   * Handle empty state secondary action (explore dashboard)
+   */
+  onEmptyStateSecondaryAction(): void {
+    // Load dashboard data when user chooses to explore
+    this._group2DashboardService.loadAllDashboardData();
+
+    // Check if we should still show empty state after loading data
+    this.state$.pipe(takeUntil(this.destroy$)).subscribe((dashboardState) => {
+      if (dashboardState) {
+        const projectCount = dashboardState?.stats?.myProjects?.total || 0;
+        const noProjectsCreated = projectCount === 0;
+
+        // If still no projects, keep empty state
+        if (noProjectsCreated) {
+          this.shouldShowEmptyState$.next(true);
+          this.isFirstTimeUser$.next(true);
+        } else {
+          // If projects exist, show dashboard
+          this.shouldShowEmptyState$.next(false);
+          this.isFirstTimeUser$.next(false);
+        }
+      }
+    });
   }
 
   // Method to navigate to open programs list
