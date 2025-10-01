@@ -47,6 +47,7 @@ export interface User {
   employeeId?: string;
   juryId?: string;
   isTemporaryPassword?: boolean;
+  organization?: Organization;
   usager?: {
     profil_id: {
       id: string;
@@ -54,4 +55,10 @@ export interface User {
   };
   // Simple onboarding fields (frontend-only)
   isFirstTimeUser?: boolean;
+}
+
+export interface Organization {
+  id: string;
+  name: string;
+  email: string;
 }

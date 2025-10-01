@@ -123,7 +123,7 @@ export class QuizService {
    * clear exam
    */
   private clearExamState(): void {
-    this._quiz.next(null); // Réinitialize quiz only
+    this._quiz.next(null); // Reinitialize quiz only
   }
 
   /**
@@ -305,10 +305,10 @@ export class QuizService {
         (error) => {
           // if the error is 409 (Conflict), the answer alwys exist, we can continue
           if (error.status === 409) {
-            console.log('Réponse déjà enregistrée, continuation...');
+            // Response already saved, continuing...
             this.proceedToNextQuestion(quiz);
           } else {
-            console.error('Erreur lors de la sauvegarde de la réponse:', error);
+            console.error('Error saving response:', error);
           }
         }
       );
@@ -511,7 +511,7 @@ export class QuizService {
     if (currentImprintIndex < quiz.allImprints.length - 1) {
       const nextImprint = quiz.allImprints[currentImprintIndex + 1];
 
-      // Charger le nouvel imprint avec la fonction factorisée
+      // Load the new imprint with the factorized function
       this.loadImprint(quiz, nextImprint, false);
     }
   }

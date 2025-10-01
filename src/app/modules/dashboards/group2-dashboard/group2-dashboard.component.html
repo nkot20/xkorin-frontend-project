@@ -1,7 +1,13 @@
 <div class="w-full px-2 sm:px-6 lg:px-4 xl:px-6 2xl:px-6">
   <div class="flex flex-col gap-4">
-    <!-- Welcome message section - Only show for returning users -->
-    <div *ngIf="!(shouldShowEmptyState$ | async)">
+    <!-- Welcome message section - Only show for returning users and not checking empty state -->
+    <div
+      *ngIf="
+        !(shouldShowEmptyState$ | async) &&
+        !(isCheckingEmptyState$ | async) &&
+        (profileCompletion$ | async)
+      "
+    >
       <h1 class="text-3xl font-bold text-gray-900 mb-2">Hello {{ user?.name }} !</h1>
       <p class="text-gray-600">
         Xkorin helps you to structure your project, strengthen your credibility, and access the
@@ -9,11 +15,73 @@
       </p>
     </div>
 
+    <!-- Loading state while checking empty state -->
+    <ng-container *ngIf="isCheckingEmptyState$ | async">
+      <div class="flex flex-col gap-4">
+        <!-- Welcome message skeleton -->
+        <div class="animate-pulse">
+          <div class="h-8 w-64 bg-gray-200 rounded mb-2"></div>
+          <div class="h-4 w-full bg-gray-200 rounded mb-1"></div>
+          <div class="h-4 w-3/4 bg-gray-200 rounded"></div>
+        </div>
+
+        <!-- Profile completeness skeleton -->
+        <div class="bg-white rounded-lg shadow-sm border p-4 animate-pulse">
+          <div class="flex justify-between items-center mb-3">
+            <div class="flex items-center">
+              <div class="w-6 h-6 bg-gray-200 rounded-full mr-2"></div>
+              <div class="h-5 w-32 bg-gray-200 rounded"></div>
+              <div class="ml-4 h-5 w-8 bg-gray-200 rounded"></div>
+            </div>
+            <div class="h-8 w-20 bg-gray-200 rounded"></div>
+          </div>
+          <div class="w-full bg-gray-200 rounded-full h-2"></div>
+          <div class="mt-3 h-4 w-48 bg-gray-200 rounded"></div>
+        </div>
+
+        <!-- Stats grid skeleton -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
+          <div
+            class="bg-white rounded-lg shadow-sm border p-4 animate-pulse w-full h-full"
+            *ngFor="let i of [0, 1, 2, 3]"
+          >
+            <div class="h-5 w-full bg-gray-200 rounded mb-3"></div>
+            <div class="h-7 w-full bg-gray-200 rounded"></div>
+            <div class="h-3 w-full bg-gray-100 rounded mt-3"></div>
+          </div>
+        </div>
+
+        <!-- Active Programs and Chart Row skeleton -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white rounded-lg shadow-sm border p-6 animate-pulse">
+            <div class="h-5 w-full bg-gray-200 rounded mb-4"></div>
+            <div class="h-4 w-full bg-gray-200 rounded mb-2"></div>
+            <div class="space-y-3 w-full">
+              <div class="h-12 bg-gray-100 rounded w-full"></div>
+              <div class="h-12 bg-gray-100 rounded w-full"></div>
+              <div class="h-12 bg-gray-100 rounded w-full"></div>
+            </div>
+            <div class="h-8 bg-gray-200 rounded mt-6 w-1/2 mx-auto"></div>
+          </div>
+          <div class="bg-white rounded-lg shadow-sm border p-6 animate-pulse">
+            <div class="h-5 w-full bg-gray-200 rounded mb-8"></div>
+            <div class="h-72 w-full bg-gray-100 rounded"></div>
+          </div>
+        </div>
+
+        <!-- Resource Needs Section skeleton -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6 w-full">
+          <div class="bg-white rounded-lg shadow-sm border p-6 animate-pulse w-full h-full"></div>
+          <div class="bg-white rounded-lg shadow-sm border p-6 animate-pulse w-full h-full"></div>
+        </div>
+      </div>
+    </ng-container>
+
     <!-- Empty state for first-time users -->
-    <ng-container *ngIf="shouldShowEmptyState$ | async">
+    <ng-container *ngIf="(shouldShowEmptyState$ | async) && !(isCheckingEmptyState$ | async)">
       <app-empty-dashboard-state
         title="Welcome to Xkorin!"
-        description="Let's get you started! Complete your profile to unlock all features and discover opportunities that match your needs."
+        description="Let's get you started! Complete your profile to unlock all features and discover programs that match your project needs."
         primaryButtonText="Complete My Profile"
         secondaryButtonText="Explore Dashboard"
         [showProgress]="true"
@@ -24,10 +92,12 @@
     </ng-container>
 
     <!-- Regular dashboard content -->
-    <ng-container *ngIf="!(shouldShowEmptyState$ | async)">
-      <!-- Profile completeness card - Only show if profile is not complete -->
+    <ng-container *ngIf="!(shouldShowEmptyState$ | async) && !(isCheckingEmptyState$ | async)">
+      <!-- Profile completeness card - Only show if profile is not complete and not checking empty state -->
       <div
-        *ngIf="(profileCompletion$ | async)?.isComplete === false"
+        *ngIf="
+          (profileCompletion$ | async)?.isComplete === false && !(isCheckingEmptyState$ | async)
+        "
         class="bg-white rounded-lg shadow-sm border p-4"
       >
         <!-- Loading state -->
@@ -36,7 +106,6 @@
           class="flex items-center justify-center py-4"
         >
           <mat-spinner diameter="24"></mat-spinner>
-          <span class="ml-2 text-gray-600">Loading profile completion...</span>
         </div>
 
         <!-- Error state -->
@@ -111,8 +180,10 @@
           *ngIf="!state.error"
           class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 w-full"
         >
-          <!-- Stats skeletons while loading -->
-          <ng-container *ngIf="state.isLoading; else statsContent">
+          <!-- Stats skeletons while loading or checking empty state -->
+          <ng-container
+            *ngIf="state.isLoading || (isCheckingEmptyState$ | async); else statsContent"
+          >
             <div
               class="bg-white rounded-lg shadow-sm border p-4 animate-pulse w-full h-full"
               *ngFor="let i of [0, 1, 2, 3]"
@@ -256,9 +327,9 @@
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <!-- Active Programs -->
           <div class="lg:col-span-1 flex w-full">
-            <!-- Skeleton while loading -->
+            <!-- Skeleton while loading or checking empty state -->
             <div
-              *ngIf="state.isLoading"
+              *ngIf="state.isLoading || (isCheckingEmptyState$ | async)"
               class="bg-white rounded-lg shadow-sm border p-6 flex-1 h-full w-full animate-pulse"
             >
               <div class="h-5 w-full bg-gray-200 rounded mb-4"></div>
@@ -270,7 +341,7 @@
               </div>
               <div class="h-8 bg-gray-200 rounded mt-6 w-1/2 mx-auto"></div>
             </div>
-            <ng-container *ngIf="!state.isLoading">
+            <ng-container *ngIf="!state.isLoading && !(isCheckingEmptyState$ | async)">
               <div class="bg-white rounded-lg shadow-sm border p-6 flex-1 h-full">
                 <h3 class="text-lg font-bold text-gray-900">My active programs</h3>
                 <div *ngIf="state.appliedPrograms && state.appliedPrograms.length > 0">
@@ -354,12 +425,17 @@
               </div>
             </div>
 
-            <!-- Skeleton while loading -->
-            <div *ngIf="state.isLoading" class="h-72 animate-pulse w-full">
+            <!-- Skeleton while loading or checking empty state -->
+            <div
+              *ngIf="state.isLoading || (isCheckingEmptyState$ | async)"
+              class="h-72 animate-pulse w-full"
+            >
               <div class="h-full w-full bg-gray-100 rounded"></div>
             </div>
 
-            <ng-container *ngIf="!state.isLoading && state.phaseData">
+            <ng-container
+              *ngIf="!state.isLoading && !(isCheckingEmptyState$ | async) && state.phaseData"
+            >
               <div
                 *ngIf="hasNoUserPhaseData(state.phaseData)"
                 class="flex flex-col justify-center items-center h-64 w-full"
@@ -513,7 +589,9 @@
 
         <!-- Resource Needs Section -->
         <div *ngIf="!state.error" class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6 w-full">
-          <ng-container *ngIf="state.isLoading; else needsContent">
+          <ng-container
+            *ngIf="state.isLoading || (isCheckingEmptyState$ | async); else needsContent"
+          >
             <div class="bg-white rounded-lg shadow-sm border p-6 animate-pulse w-full h-full"></div>
             <div class="bg-white rounded-lg shadow-sm border p-6 animate-pulse w-full h-full"></div>
           </ng-container>
@@ -562,8 +640,11 @@
                               state.resourceNeeds.financialNeeds.vsAveragePercentage < 0
                           }"
                         >
-                          {{ state.resourceNeeds.financialNeeds.vsAveragePercentage >= 0 ? '+' : ''
-                          }}{{ state.resourceNeeds.financialNeeds.vsAveragePercentage }}% vs average
+                          {{
+                            (state.resourceNeeds.financialNeeds.vsAveragePercentage >= 0
+                              ? '+'
+                              : '') + state.resourceNeeds.financialNeeds.vsAveragePercentage
+                          }}% vs average
                         </div>
                       </div>
                     </div>
@@ -586,8 +667,11 @@
                               state.resourceNeeds.financialNeeds.vsAveragePercentage < 0
                           }"
                         >
-                          {{ state.resourceNeeds.financialNeeds.vsAveragePercentage >= 0 ? '+' : ''
-                          }}{{ state.resourceNeeds.financialNeeds.vsAveragePercentage }}% vs average
+                          {{
+                            (state.resourceNeeds.financialNeeds.vsAveragePercentage >= 0
+                              ? '+'
+                              : '') + state.resourceNeeds.financialNeeds.vsAveragePercentage
+                          }}% vs average
                         </div>
                       </div>
                     </div>
@@ -657,8 +741,11 @@
                               state.resourceNeeds.materialNeeds.vsAveragePercentage < 0
                           }"
                         >
-                          {{ state.resourceNeeds.materialNeeds.vsAveragePercentage >= 0 ? '+' : ''
-                          }}{{ state.resourceNeeds.materialNeeds.vsAveragePercentage }}% vs average
+                          {{
+                            (state.resourceNeeds.materialNeeds.vsAveragePercentage >= 0
+                              ? '+'
+                              : '') + state.resourceNeeds.materialNeeds.vsAveragePercentage
+                          }}% vs average
                         </div>
                       </div>
                     </div>
@@ -681,8 +768,11 @@
                               state.resourceNeeds.materialNeeds.vsAveragePercentage < 0
                           }"
                         >
-                          {{ state.resourceNeeds.materialNeeds.vsAveragePercentage >= 0 ? '+' : ''
-                          }}{{ state.resourceNeeds.materialNeeds.vsAveragePercentage }}% vs average
+                          {{
+                            (state.resourceNeeds.materialNeeds.vsAveragePercentage >= 0
+                              ? '+'
+                              : '') + state.resourceNeeds.materialNeeds.vsAveragePercentage
+                          }}% vs average
                         </div>
                       </div>
                     </div>

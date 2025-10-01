@@ -137,12 +137,12 @@ export class StakeholdersComponent implements OnInit, OnDestroy {
 
   editStakeholder(type: string, index: number) {
     // TODO: Implement edit functionality
-    console.log('Edit stakeholder:', type, index);
+    // Edit stakeholder
   }
 
   deleteStakeholder(type: string, index: number) {
     // TODO: Implement delete functionality
-    console.log('Delete stakeholder:', type, index);
+    // Delete stakeholder
   }
 
   ngOnDestroy(): void {
