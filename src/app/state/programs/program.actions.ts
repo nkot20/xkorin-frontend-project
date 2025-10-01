@@ -3,7 +3,7 @@ import { Program } from '../../core/program/program.types';
 
 export const loadPrograms = createAction(
   '[Program] Load Programs',
-  props<{ institutionId: string }>()
+  props<{ userOrganisationId: string }>()
 );
 
 export const loadProgramsSuccess = createAction(

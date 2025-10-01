@@ -11,7 +11,15 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { Observable, BehaviorSubject, combineLatest, map, Subscription } from 'rxjs';
+import {
+  Observable,
+  BehaviorSubject,
+  combineLatest,
+  map,
+  Subscription,
+  Subject,
+  startWith,
+} from 'rxjs';
 import { ProgramSmeService } from 'app/core/program-sme/program-sme.service';
 import { Router } from '@angular/router';
 import { Candidature } from 'app/core/program-application/program-application.types';
@@ -19,6 +27,11 @@ import { TabService } from 'app/core/tab/tab.service';
 import { AuthService } from 'app/core/auth/auth.service';
 import { EmptyStateComponent, EmptyStateButton } from 'app/modules/shared/empty-state';
 import { PageErrorComponent } from 'app/modules/shared/page-error/page-error.component';
+import {
+  PaginationComponent,
+  PaginationData,
+  PaginationEvent,
+} from 'app/modules/shared/pagination';
 
 @Component({
   selector: 'app-application-list',
@@ -38,6 +51,7 @@ import { PageErrorComponent } from 'app/modules/shared/page-error/page-error.com
     MatProgressSpinnerModule,
     EmptyStateComponent,
     PageErrorComponent,
+    PaginationComponent,
   ],
   templateUrl: './application-list.component.html',
   styleUrls: ['./application-list.component.scss'],
@@ -45,6 +59,7 @@ import { PageErrorComponent } from 'app/modules/shared/page-error/page-error.com
 export class ApplicationListComponent implements OnInit {
   candidatures$: Observable<Candidature[]>;
   filteredCandidatures$: Observable<Candidature[]>;
+  paginatedCandidatures$: Observable<Candidature[]>;
   selectedStatus: string = 'All Statuses';
   selectedDate: string = 'All Date';
   searchText: string = '';
@@ -54,13 +69,43 @@ export class ApplicationListComponent implements OnInit {
   // Array for skeleton loader
   skeletonArray = Array(3).fill(0);
 
+  // Pagination properties
+  currentPage: number = 1;
+  itemsPerPage: number = 6;
+  totalItems: number = 0;
+  totalPages: number = 0;
+
+  // Pagination component data
+  paginationData: PaginationData = {
+    currentPage: 1,
+    totalPages: 0,
+    totalItems: 0,
+    itemsPerPage: 6,
+    showInfo: true,
+    maxVisiblePages: 5,
+  };
+
+  // Pagination subject for reactive updates
+  private paginationSubject = new Subject<{ currentPage: number; itemsPerPage: number }>();
+
   // Subject for filtering
   private searchTextSubject = new BehaviorSubject<string>('');
   private statusFilterSubject = new BehaviorSubject<string>('All Statuses');
   private dateFilterSubject = new BehaviorSubject<string>('All Date');
 
-  // Filtet options
-  statusOptions: string[] = ['All Statuses', 'in_progress', 'completed', 'pending'];
+  // Filter options
+  statusOptions: string[] = [
+    'All Statuses',
+    'Identification of the Beneficiaries',
+    'Pre Financing Support',
+    'Financing Support',
+    'Post Financing Support',
+    'locked',
+    'unlocked',
+    'completed',
+    'in-progress',
+    'pending',
+  ];
   dateOptions: string[] = ['All Date', 'Today', 'This Week', 'This Month', 'This Year'];
 
   // Loading state
@@ -87,6 +132,9 @@ export class ApplicationListComponent implements OnInit {
 
     // Filter config
     this.setupFiltering();
+
+    // Setup pagination
+    this.setupPagination();
 
     // Load data
     this.loadCandidatures();
@@ -133,28 +181,67 @@ export class ApplicationListComponent implements OnInit {
       this.dateFilterSubject,
     ]).pipe(
       map(([candidatures, searchText, statusFilter, dateFilter]) => {
-        return candidatures.filter((candidature) => {
+        const filtered = candidatures.filter((candidature) => {
           // Filter by search text
           const matchesSearch =
             searchText === '' ||
-            candidature.program.name.toLowerCase().includes(searchText.toLowerCase()) ||
-            candidature.project.title.toLowerCase().includes(searchText.toLowerCase()) ||
-            candidature.program.name.toLowerCase().includes(searchText.toLowerCase());
+            candidature.program?.name?.toLowerCase().includes(searchText.toLowerCase()) ||
+            candidature.project?.title?.toLowerCase().includes(searchText.toLowerCase()) ||
+            candidature.program?.name?.toLowerCase().includes(searchText.toLowerCase());
 
-          // Filter by statuse
+          // Filter by status (check both program status and user status)
+          const phaseId = candidature.currentStep?.phaseId;
+          const phaseName = typeof phaseId === 'object' ? phaseId?.name : null;
           const matchesStatus =
-            statusFilter === 'All Statuses' || candidature.currentPhase?.status === statusFilter;
+            statusFilter === 'All Statuses' ||
+            phaseName === statusFilter ||
+            candidature.currentStep?.userStatus === statusFilter;
 
           // Filter by date
           const matchesDate = this.applyDateFilter(candidature, dateFilter);
 
           return matchesSearch && matchesStatus && matchesDate;
         });
+
+        // Update pagination data
+        this.totalItems = filtered.length;
+        this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
+        this.updatePagination();
+
+        // Trigger pagination update
+        this.paginationSubject.next({
+          currentPage: this.currentPage,
+          itemsPerPage: this.itemsPerPage,
+        });
+
+        return filtered;
       })
     );
   }
 
+  setupPagination(): void {
+    // Setup paginated candidatures with reactive pagination
+    this.paginatedCandidatures$ = combineLatest([
+      this.filteredCandidatures$,
+      this.paginationSubject.pipe(startWith({ currentPage: 1, itemsPerPage: 6 })),
+    ]).pipe(
+      map(([candidatures, pagination]) => {
+        const startIndex = (pagination.currentPage - 1) * pagination.itemsPerPage;
+        const endIndex = startIndex + pagination.itemsPerPage;
+        return candidatures.slice(startIndex, endIndex);
+      })
+    );
+
+    // Initialize pagination data and trigger initial pagination
+    this.updatePagination();
+    this.paginationSubject.next({ currentPage: this.currentPage, itemsPerPage: this.itemsPerPage });
+  }
+
   filterCandidatures(): void {
+    // Reset to first page when filtering
+    this.currentPage = 1;
+    this.updatePagination();
+
     // Update filter topics
     this.searchTextSubject.next(this.searchText);
     this.statusFilterSubject.next(this.selectedStatus);
@@ -201,16 +288,21 @@ export class ApplicationListComponent implements OnInit {
   }
 
   calculateProgression(candidature: Candidature): number {
-    // determine progression based on phase
-    if (!candidature.currentPhase) return 10;
+    // determine progression based on current step phase
+    if (!candidature.currentStep?.phaseId) return 10;
 
-    switch (candidature.currentPhase.name) {
+    const phaseId = candidature.currentStep.phaseId;
+    const phaseName = typeof phaseId === 'object' ? phaseId?.name : null;
+
+    switch (phaseName) {
       case 'Pre Financing Support':
         return 25;
       case 'Financing Support':
         return 50;
       case 'Post Financing Support':
         return 75;
+      case 'Identification of the Beneficiaries':
+        return 15;
       default:
         return 10;
     }
@@ -231,21 +323,6 @@ export class ApplicationListComponent implements OnInit {
     });
   }
 
-  getStatusClass(status: string | undefined): string {
-    if (!status) return 'bg-gray-100 text-gray-700';
-
-    switch (status) {
-      case 'in_progress':
-        return 'bg-amber-100 text-amber-700';
-      case 'completed':
-        return 'bg-green-100 text-green-700';
-      case 'pending':
-        return 'bg-blue-100 text-blue-700';
-      default:
-        return 'bg-gray-100 text-gray-700';
-    }
-  }
-
   /**
    * Check if any filters are applied
    */
@@ -256,6 +333,26 @@ export class ApplicationListComponent implements OnInit {
       this.selectedDate !== 'All Date'
     );
   }
+
+  // Empty state configuration
+  emptyStateConfig = {
+    title: 'No applications found',
+    description: "You don't have any applications yet. Apply to programs to get started.",
+    illustration: 'assets/images/empty-states/no-applications.svg',
+    illustrationAlt: 'No applications illustration',
+    button: {
+      text: 'Browse Programs',
+      icon: 'search',
+      cssClass: 'bg-green-600 hover:bg-green-700',
+    },
+  };
+
+  emptySearchConfig = {
+    title: 'No candidatures found',
+    description: 'Try adjusting your filters to see more results.',
+    illustration: 'assets/images/empty-states/no-search-results.svg',
+    illustrationAlt: 'No search results illustration',
+  };
 
   /**
    * Handle empty state button click - navigate to open programs list
@@ -275,6 +372,43 @@ export class ApplicationListComponent implements OnInit {
     this.searchText = '';
     this.selectedStatus = 'All Statuses';
     this.selectedDate = 'All Date';
+    this.currentPage = 1;
     this.filterCandidatures();
+  }
+
+  // Pagination event handlers
+  onPageChange(event: PaginationEvent): void {
+    this.currentPage = event.page;
+    this.paginationData.currentPage = event.page;
+    this.paginationSubject.next({ currentPage: this.currentPage, itemsPerPage: this.itemsPerPage });
+    this.updatePagination();
+  }
+
+  onItemsPerPageChange(event: PaginationEvent): void {
+    this.itemsPerPage = event.itemsPerPage!;
+    this.currentPage = 1; // Reset to first page
+    this.paginationData.itemsPerPage = event.itemsPerPage!;
+    this.paginationData.currentPage = 1;
+    this.paginationSubject.next({ currentPage: this.currentPage, itemsPerPage: this.itemsPerPage });
+    this.updatePagination();
+  }
+
+  private updatePagination(): void {
+    // Update pagination data
+    this.paginationData.currentPage = this.currentPage;
+    this.paginationData.totalPages = this.totalPages;
+    this.paginationData.totalItems = this.totalItems;
+    this.paginationData.itemsPerPage = this.itemsPerPage;
+  }
+
+  /**
+   * Get active filters count
+   */
+  getActiveFiltersCount(): number {
+    let count = 0;
+    if (this.searchText.trim()) count++;
+    if (this.selectedStatus !== 'All Statuses') count++;
+    if (this.selectedDate !== 'All Date') count++;
+    return count;
   }
 }

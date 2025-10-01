@@ -239,12 +239,13 @@
             <!-- amount and currency -->
             <div class="grid grid-cols-3 gap-2">
               <mat-form-field appearance="outline" class="col-span-2">
-                <mat-label>Amount allocated</mat-label>
+                <mat-label>Amount allocated </mat-label>
                 <input
                   matInput
                   type="text"
                   inputmode="decimal"
                   placeholder="Select currency first"
+                  required
                   [readonly]="!step1Form.get('currency')?.value"
                   (input)="onAllocatedAmountKeyInput($event)"
                   (blur)="onAllocatedAmountBlur($event)"
@@ -259,6 +260,8 @@
                   (touchstart)="showAmountTooltipIfNeeded(amountTooltip)"
                   aria-describedby="amountHelp"
                   [ngClass]="{ 'cursor-not-allowed bg-gray-50': !step1Form.get('currency')?.value }"
+                  formControlName="totalAmountAllocated"
+                  [readonly]="!step1Form.get('currency')?.value"
                 />
                 <button
                   mat-icon-button
@@ -274,10 +277,22 @@
                   <mat-icon>info</mat-icon>
                 </button>
                 <span class="sr-only">On mobile, tap the info icon to view help.</span>
+                <mat-error *ngIf="step1Form.get('totalAmountAllocated')?.hasError('required')"
+                  >Amount allocated is required.</mat-error
+                >
+                <mat-error
+                  *ngIf="
+                    step1Form.get('totalAmountAllocated')?.hasError('min') &&
+                    !step1Form.get('totalAmountAllocated')?.hasError('required')
+                  "
+                  >Amount must be at least 1.</mat-error
+                >
               </mat-form-field>
               <mat-form-field appearance="outline" class="col-span-1">
+                <mat-label>Currency </mat-label>
                 <mat-select
                   formControlName="currency"
+                  required
                   placeholder="Currency"
                   [disabled]="isLoadingCurrencies"
                 >
@@ -286,6 +301,9 @@
                     c.isoCode
                   }}</mat-option>
                 </mat-select>
+                <mat-error *ngIf="step1Form.get('currency')?.hasError('required')"
+                  >Currency is required.</mat-error
+                >
               </mat-form-field>
             </div>
 
@@ -606,9 +624,7 @@
                     <div
                       *ngIf="
                         selectedFieldsGroup.get(field._id)?.value &&
-                        ['SELECT', 'MULTI_SELECT', 'NUMBER', 'RANGE', 'DATE', 'BOOLEAN'].includes(
-                          field.type
-                        )
+                        doesFieldRequireCriteria(field.type)
                       "
                       class="border-t border-gray-200"
                     >
@@ -628,9 +644,9 @@
                                   placeholder="Select condition"
                                 >
                                   <mat-option
-                                    *ngFor="let cond of mockConditions"
-                                    [value]="cond.value"
-                                    >{{ cond.label }}</mat-option
+                                    *ngFor="let condition of getConditionsForField(field.type)"
+                                    [value]="condition"
+                                    >{{ condition | titlecase }}</mat-option
                                   >
                                 </mat-select>
                                 <mat-error
@@ -862,9 +878,7 @@
                     <div
                       *ngIf="
                         selectedFieldsGroup.get(field._id)?.value &&
-                        ['SELECT', 'MULTI_SELECT', 'NUMBER', 'RANGE', 'DATE', 'BOOLEAN'].includes(
-                          field.type
-                        )
+                        doesFieldRequireCriteria(field.type)
                       "
                       class="border-t border-gray-200"
                     >
@@ -881,9 +895,9 @@
                               <mat-form-field appearance="outline" class="w-full">
                                 <mat-select formControlName="condition">
                                   <mat-option
-                                    *ngFor="let cond of mockConditions"
-                                    [value]="cond.value"
-                                    >{{ cond.label }}</mat-option
+                                    *ngFor="let condition of getConditionsForField(field.type)"
+                                    [value]="condition"
+                                    >{{ condition | titlecase }}</mat-option
                                   >
                                 </mat-select>
                                 <mat-error
@@ -1217,16 +1231,6 @@
         class="mx-auto w-full max-w-screen-2xl px-4 sm:px-6 lg:px-36 py-4 bg-white/95 backdrop-blur border-t border-gray-200 shadow-lg pointer-events-auto"
       >
         <ng-container *ngIf="submissionState$ | async as state">
-          <div
-            *ngIf="state.program && !state.isLoading"
-            class="mb-4 p-4 bg-green-50 text-green-800 rounded-lg"
-          >
-            ✅ Program created successfully! You will be redirected shortly...
-          </div>
-          <div *ngIf="state.error" class="mb-4 p-4 bg-red-50 text-red-800 rounded-lg">
-            ❌ <strong>Error:</strong> {{ state.error }}
-          </div>
-
           <div
             class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-4"
           >

@@ -1,627 +1,431 @@
 <div
-    class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center z-50 overflow-auto py-6"
+  class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center z-50 overflow-auto py-6"
 >
-    <div
-        class="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-auto"
-    >
-        <!-- Success Step -->
-        <div *ngIf="applicationSuccess" class="text-center p-8 pt-2">
-            <div class="bg-green-100 rounded-full p-3 inline-flex mb-4">
-                <mat-icon class="text-green-600 text-4xl"
-                    >check_circle</mat-icon
-                >
-            </div>
-            <h3 class="text-xl font-semibold text-gray-900 mb-2">
-                Application Submitted Successfully
-            </h3>
-            <p class="text-gray-600 text-sm mb-6">
-                Your application has been received and is being analyzed
-            </p>
+  <div class="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-auto">
+    <!-- Success Step -->
+    <div *ngIf="applicationSuccess" class="text-center p-8 pt-2">
+      <div class="bg-green-100 rounded-full p-3 inline-flex mb-4">
+        <mat-icon class="text-green-600 text-4xl">check_circle</mat-icon>
+      </div>
+      <h3 class="text-xl font-semibold text-gray-900 mb-2">Application submitted successfully</h3>
+      <p class="text-gray-600 text-sm mb-6">
+        Your application has been received and is being analyzed
+      </p>
 
-            <!-- Eligibility percentage display -->
-            <div class="mb-6">
-                <div class="bg-gray-200 rounded-lg p-2 mb-4">
-                    <div class="text-sm text-gray-600 mb-1">
-                        Program eligibility rate
-                    </div>
-                    <div class="text-2xl font-bold text-gray-900">
-                        {{ eligibilityPercentage }}%
-                    </div>
-                </div>
-
-                <div
-                    class="bg-blue-50 rounded-lg border-l-4 border-blue-400 p-8 text-left"
-                >
-                    <p class="text-blue-800 text-sm">
-                        <span class="font-medium"
-                            >You will receive an email</span
-                        >
-                        in the next few days with the final decision regarding
-                        your application.
-                    </p>
-                </div>
-            </div>
-
-            <button
-                mat-flat-button
-                color="primary"
-                (click)="closeDialog()"
-                class="bg-green-600 text-white px-6 py-2 rounded hover:bg-green-700 transition-all duration-200"
-            >
-                Understood
-            </button>
+      <!-- Eligibility percentage display -->
+      <div class="mb-6">
+        <div class="bg-gray-200 rounded-lg p-2 mb-4">
+          <div class="text-sm text-gray-600 mb-1">Program eligibility rate :</div>
+          <div class="text-2xl font-bold text-gray-900">{{ eligibilityPercentage }}%</div>
         </div>
 
-        <!-- Header with improved styling and separation -->
-        <div
-            class="relative bg-gradient-to-r from-blue-50 to-indigo-50 border-b-2 border-gray-100"
-            *ngIf="!applicationSuccess"
-        >
-            <div class="p-6">
-                <h2 class="text-xl font-semibold text-xkorin-blue mb-1">
-                    Application for {{ data.program?.name }}
-                </h2>
-                <p class="text-gray-600 text-sm">
-                    Complete this form to apply to the selected program.
-                </p>
-            </div>
-            <!-- Enhanced close button with red icon -->
-            <button
-                mat-icon-button
-                class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white hover:bg-red-50 shadow-md hover:shadow-lg transition-all duration-200 border border-gray-200 hover:border-red-200"
-                (click)="closeDialog()"
-            >
-                <mat-icon
-                    class="text-red-500 hover:text-red-600 transition-colors duration-200"
-                    >close</mat-icon
-                >
-            </button>
+        <div class="bg-blue-50 rounded-lg border-l-4 border-blue-400 p-8 text-left">
+          <p class="text-blue-800 text-sm">
+            <span class="font-medium">You will receive an email</span>
+            in the next few days with the final decision regarding your application.
+          </p>
         </div>
+      </div>
 
-        <!-- main content with improved spacing -->
-        <div class="p-6 bg-gray-50" *ngIf="!applicationSuccess">
-            <!-- Stepper with enhanced visual separation -->
-            <div
-                class="mb-8 bg-white rounded-lg p-6 shadow-sm border border-gray-200"
-            >
-                <div class="flex justify-between items-center">
-                    <!-- Step 1 -->
-                    <div class="flex flex-col items-center">
-                        <div
-                            [ngClass]="{
-                                'bg-green-600 text-white shadow-lg':
-                                    currentStep > 0,
-                                'bg-blue-600 text-white shadow-lg ring-4 ring-blue-100':
-                                    currentStep === 0,
-                                'bg-gray-200 text-gray-600': currentStep < 0
-                            }"
-                            class="w-10 h-10 rounded-full flex items-center justify-center font-medium transition-all duration-300"
-                        >
-                            <mat-icon
-                                *ngIf="currentStep > 0"
-                                class="text-white text-lg"
-                                >check</mat-icon
-                            >
-                            <span *ngIf="currentStep <= 0">1</span>
-                        </div>
-                        <span
-                            [ngClass]="{
-                                'text-green-600 font-medium': currentStep > 0,
-                                'text-blue-600 font-medium': currentStep === 0,
-                                'text-gray-500': currentStep < 0
-                            }"
-                            class="text-sm mt-2 transition-all duration-300"
-                            >Identity Information</span
-                        >
-                    </div>
-
-                    <!-- Connector -->
-                    <div
-                        class="h-1 flex-1 mx-4 transition-all duration-300 rounded-full"
-                        [ngClass]="{
-                            'bg-green-600': currentStep > 0,
-                            'bg-gray-200': currentStep <= 0
-                        }"
-                    ></div>
-
-                    <!-- Step 2 -->
-                    <div class="flex flex-col items-center">
-                        <div
-                            [ngClass]="{
-                                'bg-green-600 text-white shadow-lg':
-                                    currentStep > 1,
-                                'bg-blue-600 text-white shadow-lg ring-4 ring-blue-100':
-                                    currentStep === 1,
-                                'bg-gray-200 text-gray-600': currentStep < 1
-                            }"
-                            class="w-10 h-10 rounded-full flex items-center justify-center font-medium transition-all duration-300"
-                        >
-                            <mat-icon
-                                *ngIf="currentStep > 1"
-                                class="text-white text-lg"
-                                >check</mat-icon
-                            >
-                            <span *ngIf="currentStep <= 1">2</span>
-                        </div>
-                        <span
-                            [ngClass]="{
-                                'text-green-600 font-medium': currentStep > 1,
-                                'text-blue-600 font-medium': currentStep === 1,
-                                'text-gray-500': currentStep < 1
-                            }"
-                            class="text-sm mt-2 transition-all duration-300"
-                            >Project Information</span
-                        >
-                    </div>
-                </div>
-            </div>
-
-            <!-- Steps content with better card styling -->
-            <div
-                class="min-h-[320px] bg-white rounded-lg shadow-sm border border-gray-200 p-6"
-            >
-                <!-- Step 1: identity information -->
-                <div *ngIf="currentStep === 0">
-                    <div class="mb-6">
-                        <h3 class="text-lg font-semibold text-gray-800 mb-2">
-                            Identity Information
-                        </h3>
-                        <div class="w-12 h-1 bg-blue-600 rounded-full"></div>
-                    </div>
-
-                    <div
-                        *ngIf="isLoading"
-                        class="flex justify-center items-center h-48"
-                    >
-                        <div class="text-center">
-                            <mat-spinner diameter="36"></mat-spinner>
-                            <p class="text-gray-600 mt-4">
-                                Loading criteria...
-                            </p>
-                        </div>
-                    </div>
-
-                    <!-- Error state for criteria loading -->
-                    <div
-                        *ngIf="!isLoading && criteriaLoadingError"
-                        class="text-center p-8"
-                    >
-                        <div
-                            class="bg-red-100 rounded-full p-3 inline-flex mb-4"
-                        >
-                            <mat-icon class="text-red-600 text-3xl"
-                                >error</mat-icon
-                            >
-                        </div>
-                        <h4 class="text-lg font-medium text-gray-900 mb-2">
-                            Failed to Load Criteria
-                        </h4>
-                        <p class="text-gray-600 text-sm mb-4">
-                            {{ criteriaLoadingError }}
-                        </p>
-                        <button
-                            mat-flat-button
-                            color="primary"
-                            (click)="loadEligibilityCriteria()"
-                            class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg transition-all duration-200"
-                        >
-                            <mat-icon class="mr-2">refresh</mat-icon>
-                            Retry Loading
-                        </button>
-                    </div>
-
-                    <form
-                        [formGroup]="criteriaForm"
-                        *ngIf="
-                            !isLoading &&
-                            !criteriaLoadingError &&
-                            eligibilityCriteria.length > 0
-                        "
-                        class="space-y-6"
-                    >
-                        <ng-container
-                            *ngFor="let criterion of eligibilityCriteria"
-                        >
-                            <mat-form-field appearance="fill" class="w-full">
-                                <mat-label>{{
-                                    criterion.displayName
-                                }}</mat-label>
-
-                                <!-- Input text -->
-                                <input
-                                    matInput
-                                    *ngIf="criterion.type === 'TEXT'"
-                                    [formControlName]="criterion.fieldName"
-                                    [placeholder]="criterion.description || ''"
-                                    class="bg-white"
-                                />
-
-                                <!-- Select -->
-                                <mat-select
-                                    *ngIf="criterion.type === 'SELECT'"
-                                    [formControlName]="criterion.fieldName"
-                                    class="bg-white"
-                                >
-                                    <mat-option [value]="''"
-                                        >Select an option</mat-option
-                                    >
-                                    <mat-option
-                                        *ngFor="let option of criterion.options"
-                                        [value]="option"
-                                    >
-                                        {{ option }}
-                                    </mat-option>
-                                </mat-select>
-
-                                <!-- Error message with English fallback -->
-                                <mat-error
-                                    *ngFor="
-                                        let rule of criterion.validationRules
-                                    "
-                                    class="flex items-center text-sm text-red-500"
-                                >
-                                    <ng-container
-                                        *ngIf="
-                                            criteriaForm
-                                                .get(criterion.fieldName)
-                                                ?.hasError('required') &&
-                                            rule.type === 'REQUIRED'
-                                        "
-                                    >
-                                        <mat-icon class="mr-1 text-xs"
-                                            >error</mat-icon
-                                        >
-                                        {{
-                                            getErrorMessage(
-                                                rule,
-                                                "This field is required"
-                                            )
-                                        }}
-                                    </ng-container>
-                                    <ng-container
-                                        *ngIf="
-                                            criteriaForm
-                                                .get(criterion.fieldName)
-                                                ?.hasError('pattern') &&
-                                            rule.type === 'IN_LIST'
-                                        "
-                                    >
-                                        <mat-icon class="mr-1 text-xs"
-                                            >error</mat-icon
-                                        >
-                                        {{
-                                            getErrorMessage(
-                                                rule,
-                                                "Please select a valid option"
-                                            )
-                                        }}
-                                    </ng-container>
-                                    <ng-container
-                                        *ngIf="
-                                            criteriaForm
-                                                .get(criterion.fieldName)
-                                                ?.hasError('min') &&
-                                            rule.type === 'MIN'
-                                        "
-                                    >
-                                        <mat-icon class="mr-1 text-xs"
-                                            >error</mat-icon
-                                        >
-                                        {{
-                                            getErrorMessage(
-                                                rule,
-                                                "Value is too low"
-                                            )
-                                        }}
-                                    </ng-container>
-                                    <ng-container
-                                        *ngIf="
-                                            criteriaForm
-                                                .get(criterion.fieldName)
-                                                ?.hasError('max') &&
-                                            rule.type === 'MAX'
-                                        "
-                                    >
-                                        <mat-icon class="mr-1 text-xs"
-                                            >error</mat-icon
-                                        >
-                                        {{
-                                            getErrorMessage(
-                                                rule,
-                                                "Value is too high"
-                                            )
-                                        }}
-                                    </ng-container>
-                                    <ng-container
-                                        *ngIf="
-                                            criteriaForm
-                                                .get(criterion.fieldName)
-                                                ?.hasError('pattern') &&
-                                            rule.type === 'PATTERN'
-                                        "
-                                    >
-                                        <mat-icon class="mr-1 text-xs"
-                                            >error</mat-icon
-                                        >
-                                        {{
-                                            getErrorMessage(
-                                                rule,
-                                                "Invalid format"
-                                            )
-                                        }}
-                                    </ng-container>
-                                </mat-error>
-                            </mat-form-field>
-                        </ng-container>
-                    </form>
-
-                    <!-- Empty state when no criteria available -->
-                    <div
-                        *ngIf="
-                            !isLoading &&
-                            !criteriaLoadingError &&
-                            eligibilityCriteria.length === 0
-                        "
-                        class="text-center p-8"
-                    >
-                        <div
-                            class="bg-gray-100 rounded-full p-3 inline-flex mb-4"
-                        >
-                            <mat-icon class="text-gray-600 text-3xl"
-                                >info</mat-icon
-                            >
-                        </div>
-                        <h4 class="text-lg font-medium text-gray-900 mb-2">
-                            No Criteria Available
-                        </h4>
-                        <p class="text-gray-600 text-sm">
-                            No eligibility criteria are configured for this
-                            program.
-                        </p>
-                    </div>
-                </div>
-
-                <!-- Step 2: Project information -->
-                <div *ngIf="currentStep === 1">
-                    <div class="mb-6">
-                        <h3 class="text-xl font-semibold text-gray-900 mb-2">
-                            Project Information
-                        </h3>
-                        <p class="text-gray-600 text-sm mb-4">
-                            Choose how you'd like to proceed with your project
-                        </p>
-                        <div class="w-12 h-1 bg-blue-600 rounded-full"></div>
-                    </div>
-
-                    <!-- Project choice - Cards design -->
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
-                        <!-- Existing project card -->
-                        <div
-                            class="relative rounded-lg border-2 p-6 cursor-pointer transition-all duration-200 hover:border-blue-300 hover:shadow-md hover:-translate-y-0.5"
-                            [class.border-blue-500]="!isCreatingNewProject"
-                            [class.bg-blue-50]="!isCreatingNewProject"
-                            [class.border-gray-200]="isCreatingNewProject"
-                            (click)="
-                                onProjectOptionChange({ value: 'existing' })
-                            "
-                        >
-                            <mat-radio-button
-                                value="existing"
-                                color="primary"
-                                [formControl]="
-                                    projectSelectionForm.get('projectOption')
-                                "
-                                class="absolute top-4 right-4"
-                            ></mat-radio-button>
-                            <div class="pr-8">
-                                <div class="flex items-center mb-3">
-                                    <div
-                                        class="bg-green-100 rounded-full p-2 mr-3"
-                                    >
-                                        <mat-icon class="text-green-600 text-lg"
-                                            >folder</mat-icon
-                                        >
-                                    </div>
-                                    <h4 class="font-medium text-gray-900">
-                                        Use Existing Project
-                                    </h4>
-                                </div>
-                                <p class="text-sm text-gray-600">
-                                    Select from your previously created projects
-                                </p>
-                            </div>
-                        </div>
-
-                        <!-- New project card -->
-                        <div
-                            class="relative rounded-lg border-2 p-6 cursor-pointer transition-all duration-200 hover:border-blue-300 hover:shadow-md hover:-translate-y-0.5"
-                            [class.border-blue-500]="isCreatingNewProject"
-                            [class.bg-blue-50]="isCreatingNewProject"
-                            [class.border-gray-200]="!isCreatingNewProject"
-                            (click)="onProjectOptionChange({ value: 'new' })"
-                        >
-                            <mat-radio-button
-                                value="new"
-                                color="primary"
-                                [formControl]="
-                                    projectSelectionForm.get('projectOption')
-                                "
-                                class="absolute top-4 right-4"
-                            ></mat-radio-button>
-                            <div class="pr-8">
-                                <div class="flex items-center mb-3">
-                                    <div
-                                        class="bg-blue-100 rounded-full p-2 mr-3"
-                                    >
-                                        <mat-icon class="text-blue-600 text-lg"
-                                            >add_circle</mat-icon
-                                        >
-                                    </div>
-                                    <h4 class="font-medium text-gray-900">
-                                        Create New Project
-                                    </h4>
-                                </div>
-                                <p class="text-sm text-gray-600">
-                                    Start fresh with a new project
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Existing project selection -->
-                    <div *ngIf="!isCreatingNewProject" class="space-y-4">
-                        <div class="bg-gray-50 rounded-lg p-4 border">
-                            <h4
-                                class="font-medium text-gray-900 mb-3 flex items-center"
-                            >
-                                <mat-icon class="text-gray-600 mr-2"
-                                    >assignment</mat-icon
-                                >
-                                Select Your Project
-                            </h4>
-                            <mat-form-field
-                                appearance="outline"
-                                class="w-full"
-                                subscriptSizing="dynamic"
-                            >
-                                <mat-label>Choose from your projects</mat-label>
-                                <mat-select
-                                    [formControl]="
-                                        projectSelectionForm.get(
-                                            'selectedProject'
-                                        )
-                                    "
-                                    class="transition-all duration-200"
-                                >
-                                    <mat-option [value]="''" disabled>
-                                        <span class="text-gray-400"
-                                            >Select a project...</span
-                                        >
-                                    </mat-option>
-                                    <mat-option
-                                        *ngFor="let project of userProjects"
-                                        [value]="project._id"
-                                        class="py-3"
-                                    >
-                                        <div class="flex flex-col">
-                                            <span class="font-medium">{{
-                                                project.title
-                                            }}</span>
-                                            <span
-                                                class="text-sm text-gray-500 truncate"
-                                            >
-                                                {{
-                                                    project.description ||
-                                                        "No description available"
-                                                }}
-                                            </span>
-                                        </div>
-                                    </mat-option>
-                                </mat-select>
-                                <mat-error
-                                    *ngIf="
-                                        projectSelectionForm.get(
-                                            'selectedProject'
-                                        )?.invalid &&
-                                        projectSelectionForm.get(
-                                            'selectedProject'
-                                        )?.touched
-                                    "
-                                    class="flex items-center text-sm text-red-500"
-                                >
-                                    <mat-icon class="mr-1 text-xs"
-                                        >error</mat-icon
-                                    >
-                                    Please select a project to continue
-                                </mat-error>
-                            </mat-form-field>
-                        </div>
-                    </div>
-
-                    <!-- New project form using the reusable component -->
-                    <div *ngIf="isCreatingNewProject" class="space-y-4">
-                        <div
-                            class="bg-blue-50 rounded-lg p-4 border border-blue-200"
-                        >
-                            <h4
-                                class="font-medium text-gray-900 mb-3 flex items-center"
-                            >
-                                <mat-icon class="text-blue-600 mr-2"
-                                    >add_circle</mat-icon
-                                >
-                                Create New Project
-                            </h4>
-                            <p class="text-sm text-gray-600 mb-4">
-                                Fill in the details below to create your new
-                                project
-                            </p>
-                            <app-project-form
-                                (formValidityChange)="
-                                    onProjectFormValidityChange($event)
-                                "
-                                [showCurrencySelector]="true"
-                                [compact]="true"
-                            ></app-project-form>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Actions with enhanced styling -->
-            <div class="flex justify-between items-center pt-6 mt-6">
-                <button
-                    mat-button
-                    *ngIf="currentStep > 0"
-                    (click)="previousStep()"
-                    class="px-6 py-2 text-gray-600 hover:text-gray-800 hover:bg-gray-50 rounded-lg transition-all duration-200 flex items-center focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
-                >
-                    <mat-icon class="mr-1 text-lg">arrow_back</mat-icon>
-                    Previous
-                </button>
-                <div class="flex-grow"></div>
-                <!-- Spacer -->
-                <button
-                    mat-flat-button
-                    color="primary"
-                    (click)="nextStep()"
-                    [disabled]="
-                        (currentStep === 0 && !canProceedFromStep1()) ||
-                        (currentStep === 1 &&
-                            isCreatingNewProject &&
-                            !isProjectFormValid) ||
-                        (currentStep === 1 &&
-                            !isCreatingNewProject &&
-                            projectSelectionForm.invalid) ||
-                        isLoading ||
-                        submitting
-                    "
-                    class="px-8 py-3 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300 disabled:text-gray-500 disabled:cursor-not-allowed text-white rounded-lg font-medium transition-all duration-200 shadow-sm hover:shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 flex items-center"
-                >
-                    <span
-                        *ngIf="submitting && isLastStep()"
-                        class="flex items-center"
-                    >
-                        <mat-spinner
-                            diameter="18"
-                            class="mr-2"
-                            color="accent"
-                        ></mat-spinner>
-                        Submitting...
-                    </span>
-                    <span
-                        *ngIf="!submitting || !isLastStep()"
-                        class="flex items-center"
-                    >
-                        {{ isLastStep() ? "Submit Application" : "Continue" }}
-                        <mat-icon class="ml-1 text-lg" *ngIf="!isLastStep()"
-                            >arrow_forward</mat-icon
-                        >
-                        <mat-icon class="ml-1 text-lg" *ngIf="isLastStep()"
-                            >send</mat-icon
-                        >
-                    </span>
-                </button>
-            </div>
-        </div>
+      <button
+        mat-flat-button
+        color="primary"
+        (click)="closeDialog()"
+        class="bg-green-600 text-white px-6 py-2 rounded hover:bg-green-700 transition-all duration-200"
+      >
+        Understood
+      </button>
     </div>
+
+    <!-- Header with improved styling and separation -->
+    <div
+      class="relative bg-gradient-to-r from-blue-50 to-indigo-50 border-b-2 border-gray-100"
+      *ngIf="!applicationSuccess"
+    >
+      <div class="p-6">
+        <h2 class="text-xl font-semibold text-xkorin-blue mb-1">
+          Application for {{ data.program?.name }}
+        </h2>
+        <p class="text-gray-600 text-sm">Complete this form to apply to the selected program.</p>
+      </div>
+      <!-- Enhanced close button with red icon -->
+      <button
+        mat-icon-button
+        class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white hover:bg-red-50 shadow-md hover:shadow-lg transition-all duration-200 border border-gray-200 hover:border-red-200"
+        (click)="closeDialog()"
+      >
+        <mat-icon class="text-red-500 hover:text-red-600 transition-colors duration-200"
+          >close</mat-icon
+        >
+      </button>
+    </div>
+
+    <!-- main content with improved spacing -->
+    <div class="p-6 bg-gray-50" *ngIf="!applicationSuccess">
+      <!-- Stepper with enhanced visual separation -->
+      <div class="mb-8 bg-white rounded-lg p-6 shadow-sm border border-gray-200">
+        <div class="flex justify-between items-center">
+          <!-- Step 1 -->
+          <div class="flex flex-col items-center">
+            <div
+              [ngClass]="{
+                'bg-green-600 text-white shadow-lg': currentStep > 0,
+                'bg-blue-600 text-white shadow-lg ring-4 ring-blue-100': currentStep === 0,
+                'bg-gray-200 text-gray-600': currentStep < 0
+              }"
+              class="w-10 h-10 rounded-full flex items-center justify-center font-medium transition-all duration-300"
+            >
+              <mat-icon *ngIf="currentStep > 0" class="text-white text-lg">check</mat-icon>
+              <span *ngIf="currentStep <= 0">1</span>
+            </div>
+            <span
+              [ngClass]="{
+                'text-green-600 font-medium': currentStep > 0,
+                'text-blue-600 font-medium': currentStep === 0,
+                'text-gray-500': currentStep < 0
+              }"
+              class="text-sm mt-2 transition-all duration-300"
+              >Identity Information</span
+            >
+          </div>
+
+          <!-- Connector -->
+          <div
+            class="h-1 flex-1 mx-4 transition-all duration-300 rounded-full"
+            [ngClass]="{
+              'bg-green-600': currentStep > 0,
+              'bg-gray-200': currentStep <= 0
+            }"
+          ></div>
+
+          <!-- Step 2 -->
+          <div class="flex flex-col items-center">
+            <div
+              [ngClass]="{
+                'bg-green-600 text-white shadow-lg': currentStep > 1,
+                'bg-blue-600 text-white shadow-lg ring-4 ring-blue-100': currentStep === 1,
+                'bg-gray-200 text-gray-600': currentStep < 1
+              }"
+              class="w-10 h-10 rounded-full flex items-center justify-center font-medium transition-all duration-300"
+            >
+              <mat-icon *ngIf="currentStep > 1" class="text-white text-lg">check</mat-icon>
+              <span *ngIf="currentStep <= 1">2</span>
+            </div>
+            <span
+              [ngClass]="{
+                'text-green-600 font-medium': currentStep > 1,
+                'text-blue-600 font-medium': currentStep === 1,
+                'text-gray-500': currentStep < 1
+              }"
+              class="text-sm mt-2 transition-all duration-300"
+              >Project information</span
+            >
+          </div>
+        </div>
+      </div>
+
+      <!-- Steps content with better card styling -->
+      <div class="min-h-[320px] bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+        <!-- Step 1: identity information -->
+        <div *ngIf="currentStep === 0">
+          <div class="mb-6">
+            <h3 class="text-lg font-semibold text-gray-800 mb-2">Identity information</h3>
+            <div class="w-12 h-1 bg-blue-600 rounded-full"></div>
+          </div>
+
+          <div *ngIf="isLoading" class="flex justify-center items-center h-48">
+            <div class="text-center">
+              <mat-spinner diameter="36"></mat-spinner>
+              <p class="text-gray-600 mt-4">Loading criteria...</p>
+            </div>
+          </div>
+
+          <!-- Error state for criteria loading -->
+          <div *ngIf="!isLoading && criteriaLoadingError" class="text-center p-8">
+            <div class="bg-red-100 rounded-full p-3 inline-flex mb-4">
+              <mat-icon class="text-red-600 text-3xl">error</mat-icon>
+            </div>
+            <h4 class="text-lg font-medium text-gray-900 mb-2">Failed to Load criteria</h4>
+            <p class="text-gray-600 text-sm mb-4">
+              {{ criteriaLoadingError }}
+            </p>
+            <button
+              mat-flat-button
+              color="primary"
+              (click)="loadEligibilityCriteria()"
+              class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg transition-all duration-200"
+            >
+              <mat-icon class="mr-2">refresh</mat-icon>
+              Retry loading
+            </button>
+          </div>
+
+          <form
+            [formGroup]="criteriaForm"
+            *ngIf="!isLoading && !criteriaLoadingError && eligibilityCriteria.length > 0"
+            class="space-y-6"
+          >
+            <ng-container *ngFor="let criterion of eligibilityCriteria">
+              <mat-form-field appearance="fill" class="w-full">
+                <mat-label>{{ getCriterionDisplayName(criterion) }}</mat-label>
+
+                <!-- Input text -->
+                <input
+                  matInput
+                  *ngIf="getCriterionFieldType(criterion) === 'TEXT'"
+                  [formControlName]="getCriterionFieldName(criterion)"
+                  [placeholder]="getCriterionDescription(criterion)"
+                  class="bg-white"
+                />
+
+                <!-- Select -->
+                <mat-select
+                  *ngIf="getCriterionFieldType(criterion) === 'SELECT'"
+                  [formControlName]="getCriterionFieldName(criterion)"
+                  class="bg-white"
+                >
+                  <mat-option [value]="''">Select an option</mat-option>
+                  <mat-option
+                    *ngFor="let option of getCriterionOptions(criterion)"
+                    [value]="option"
+                  >
+                    {{ option }}
+                  </mat-option>
+                </mat-select>
+
+                <!-- Error message with English fallback -->
+                <mat-error
+                  *ngFor="let rule of criterion.validationRules"
+                  class="flex items-center text-sm text-red-500"
+                >
+                  <ng-container
+                    *ngIf="
+                      criteriaForm.get(getCriterionFieldName(criterion))?.hasError('required') &&
+                      rule.type === 'REQUIRED'
+                    "
+                  >
+                    <mat-icon class="mr-1 text-xs">error</mat-icon>
+                    {{ getErrorMessage(rule, 'This field is required') }}
+                  </ng-container>
+                  <ng-container
+                    *ngIf="
+                      criteriaForm.get(getCriterionFieldName(criterion))?.hasError('pattern') &&
+                      rule.type === 'IN_LIST'
+                    "
+                  >
+                    <mat-icon class="mr-1 text-xs">error</mat-icon>
+                    {{ getErrorMessage(rule, 'Please select a valid option') }}
+                  </ng-container>
+                  <ng-container
+                    *ngIf="
+                      criteriaForm.get(getCriterionFieldName(criterion))?.hasError('min') &&
+                      rule.type === 'MIN'
+                    "
+                  >
+                    <mat-icon class="mr-1 text-xs">error</mat-icon>
+                    {{ getErrorMessage(rule, 'Value is too low') }}
+                  </ng-container>
+                  <ng-container
+                    *ngIf="
+                      criteriaForm.get(getCriterionFieldName(criterion))?.hasError('max') &&
+                      rule.type === 'MAX'
+                    "
+                  >
+                    <mat-icon class="mr-1 text-xs">error</mat-icon>
+                    {{ getErrorMessage(rule, 'Value is too high') }}
+                  </ng-container>
+                  <ng-container
+                    *ngIf="
+                      criteriaForm.get(getCriterionFieldName(criterion))?.hasError('pattern') &&
+                      rule.type === 'PATTERN'
+                    "
+                  >
+                    <mat-icon class="mr-1 text-xs">error</mat-icon>
+                    {{ getErrorMessage(rule, 'Invalid format') }}
+                  </ng-container>
+                </mat-error>
+              </mat-form-field>
+            </ng-container>
+          </form>
+
+          <!-- Empty state when no criteria available -->
+          <div
+            *ngIf="!isLoading && !criteriaLoadingError && eligibilityCriteria.length === 0"
+            class="text-center p-8"
+          >
+            <div class="bg-gray-100 rounded-full p-3 inline-flex mb-4">
+              <mat-icon class="text-gray-600 text-3xl">info</mat-icon>
+            </div>
+            <h4 class="text-lg font-medium text-gray-900 mb-2">No criteria available</h4>
+            <p class="text-gray-600 text-sm">
+              No eligibility criteria are configured for this program.
+            </p>
+          </div>
+        </div>
+
+        <!-- Step 2: Project information -->
+        <div *ngIf="currentStep === 1">
+          <div class="mb-6">
+            <h3 class="text-xl font-semibold text-gray-900 mb-2">Project information</h3>
+            <p class="text-gray-600 text-sm mb-4">
+              Choose how you'd like to proceed with your project
+            </p>
+            <div class="w-12 h-1 bg-blue-600 rounded-full"></div>
+          </div>
+
+          <!-- Project choice - Cards design -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+            <!-- Existing project card -->
+            <div
+              class="relative rounded-lg border-2 p-6 cursor-pointer transition-all duration-200 hover:border-blue-300 hover:shadow-md hover:-translate-y-0.5"
+              [class.border-blue-500]="!isCreatingNewProject"
+              [class.bg-blue-50]="!isCreatingNewProject"
+              [class.border-gray-200]="isCreatingNewProject"
+              (click)="onProjectOptionChange({ value: 'existing' })"
+            >
+              <mat-radio-button
+                value="existing"
+                color="primary"
+                [formControl]="projectSelectionForm.get('projectOption')"
+                class="absolute top-4 right-4"
+              ></mat-radio-button>
+              <div class="pr-8">
+                <div class="flex items-center mb-3">
+                  <div class="bg-green-100 rounded-full p-2 mr-3">
+                    <mat-icon class="text-green-600 text-lg">folder</mat-icon>
+                  </div>
+                  <h4 class="font-medium text-gray-900">Use existing project</h4>
+                </div>
+                <p class="text-sm text-gray-600">Select from your previously created projects</p>
+              </div>
+            </div>
+
+            <!-- New project card -->
+            <div
+              class="relative rounded-lg border-2 p-6 cursor-pointer transition-all duration-200 hover:border-blue-300 hover:shadow-md hover:-translate-y-0.5"
+              [class.border-blue-500]="isCreatingNewProject"
+              [class.bg-blue-50]="isCreatingNewProject"
+              [class.border-gray-200]="!isCreatingNewProject"
+              (click)="onProjectOptionChange({ value: 'new' })"
+            >
+              <mat-radio-button
+                value="new"
+                color="primary"
+                [formControl]="projectSelectionForm.get('projectOption')"
+                class="absolute top-4 right-4"
+              ></mat-radio-button>
+              <div class="pr-8">
+                <div class="flex items-center mb-3">
+                  <div class="bg-blue-100 rounded-full p-2 mr-3">
+                    <mat-icon class="text-blue-600 text-lg">add_circle</mat-icon>
+                  </div>
+                  <h4 class="font-medium text-gray-900">Create new project</h4>
+                </div>
+                <p class="text-sm text-gray-600">Start fresh with a new project</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Existing project selection -->
+          <div *ngIf="!isCreatingNewProject" class="space-y-4">
+            <div class="bg-gray-50 rounded-lg p-4 border">
+              <h4 class="font-medium text-gray-900 mb-3 flex items-center">
+                <mat-icon class="text-gray-600 mr-2">assignment</mat-icon>
+                Select your project
+              </h4>
+              <mat-form-field appearance="outline" class="w-full" subscriptSizing="dynamic">
+                <mat-label>Choose from your projects</mat-label>
+                <mat-select
+                  [formControl]="projectSelectionForm.get('selectedProject')"
+                  class="transition-all duration-200"
+                >
+                  <mat-option [value]="''" disabled>
+                    <span class="text-gray-400">Select a project...</span>
+                  </mat-option>
+                  <mat-option
+                    *ngFor="let project of userProjects"
+                    [value]="project._id"
+                    class="py-3"
+                  >
+                    <div class="flex flex-col">
+                      <span class="font-medium">{{ project.title }}</span>
+                      <span class="text-sm text-gray-500 truncate">
+                        {{ project.description || 'No description available' }}
+                      </span>
+                    </div>
+                  </mat-option>
+                </mat-select>
+                <mat-error
+                  *ngIf="
+                    projectSelectionForm.get('selectedProject')?.invalid &&
+                    projectSelectionForm.get('selectedProject')?.touched
+                  "
+                  class="flex items-center text-sm text-red-500"
+                >
+                  <mat-icon class="mr-1 text-xs">error</mat-icon>
+                  Please select a project to continue
+                </mat-error>
+              </mat-form-field>
+            </div>
+          </div>
+
+          <!-- New project form using the reusable component -->
+          <div *ngIf="isCreatingNewProject" class="space-y-4">
+            <div class="bg-blue-50 rounded-lg p-4 border border-blue-200">
+              <h4 class="font-medium text-gray-900 mb-3 flex items-center">
+                <mat-icon class="text-blue-600 mr-2">add_circle</mat-icon>
+                Create new project
+              </h4>
+              <p class="text-sm text-gray-600 mb-4">
+                Fill in the details below to create your new project
+              </p>
+              <app-project-form
+                (formValidityChange)="onProjectFormValidityChange($event)"
+                [showCurrencySelector]="true"
+                [compact]="true"
+              ></app-project-form>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Actions with enhanced styling -->
+      <div class="flex justify-between items-center pt-6 mt-6">
+        <button
+          mat-button
+          *ngIf="currentStep > 0"
+          (click)="previousStep()"
+          class="px-6 py-2 text-gray-600 hover:text-gray-800 hover:bg-gray-50 rounded-lg transition-all duration-200 flex items-center focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+        >
+          <mat-icon class="mr-1 text-lg">arrow_back</mat-icon>
+          Previous
+        </button>
+        <div class="flex-grow"></div>
+        <!-- Spacer -->
+        <button
+          mat-flat-button
+          color="primary"
+          (click)="nextStep()"
+          [disabled]="
+            (currentStep === 0 && !canProceedFromStep1()) ||
+            (currentStep === 1 && isCreatingNewProject && !isProjectFormValid) ||
+            (currentStep === 1 && !isCreatingNewProject && projectSelectionForm.invalid) ||
+            isLoading ||
+            submitting
+          "
+          class="px-8 py-3 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300 disabled:text-gray-500 disabled:cursor-not-allowed text-white rounded-lg font-medium transition-all duration-200 shadow-sm hover:shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 flex items-center"
+        >
+          <span *ngIf="submitting && isLastStep()" class="flex items-center">
+            <mat-spinner diameter="18" class="mr-2" color="accent"></mat-spinner>
+            Submitting...
+          </span>
+          <span *ngIf="!submitting || !isLastStep()" class="flex items-center">
+            {{ isLastStep() ? 'Submit Application' : 'Continue' }}
+            <mat-icon class="ml-1 text-lg" *ngIf="!isLastStep()">arrow_forward</mat-icon>
+            <mat-icon class="ml-1 text-lg" *ngIf="isLastStep()">send</mat-icon>
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
 </div>

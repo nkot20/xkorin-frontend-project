@@ -708,7 +708,9 @@
 
                   <!-- Loaded Content -->
                   <ng-container *ngIf="!isLoadingStakeholders">
-                    <app-stakeholders></app-stakeholders>
+                    <app-stakeholders
+                      [stakeholdersData]="programDetails?.stakeholders"
+                    ></app-stakeholders>
                   </ng-container>
                 </mat-tab>
               </mat-tab-group>

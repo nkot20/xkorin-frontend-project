@@ -12,11 +12,14 @@ export class ProgramEffects {
   loadPrograms$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ProgramActions.loadPrograms),
-      mergeMap(({ institutionId }) =>
-        this.programService.getProgramsByInstitutionIdWithoutPagination(institutionId).pipe(
-          map((programs) => ProgramActions.loadProgramsSuccess({ programs })),
+      mergeMap(({ userOrganisationId }) =>
+        this.programService.getProgramsByInstitutionIdWithoutPagination(userOrganisationId).pipe(
+          map((response) => {
+            // Extract programs array from the response object
+            const programs = response.programs;
+            return ProgramActions.loadProgramsSuccess({ programs });
+          }),
           catchError((error) => {
-            
             return of(ProgramActions.loadProgramsFailure({ error }));
           })
         )
@@ -24,8 +27,5 @@ export class ProgramEffects {
     )
   );
 
-  constructor(
-    private actions$: Actions,
-    private programService: ProgramService
-  ) {}
+  constructor(private actions$: Actions, private programService: ProgramService) {}
 }

@@ -369,7 +369,7 @@ export class ListParticipantsComponent implements OnInit, OnDestroy {
         this._listParticipantsService.loadParticipants(this.programId);
       },
       error: (error) => {
-        console.error('Error distributing results:', error);
+        // Error distributing results
 
         // Show error snackbar
         this._snackBar.open('Failed to distribute results. Please try again.', 'Close', {

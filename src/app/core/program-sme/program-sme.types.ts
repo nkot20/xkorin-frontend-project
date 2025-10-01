@@ -43,8 +43,42 @@ export interface ProgramDetails {
     total: number;
     criteria: AssessmentCriteria[];
   };
-  phases: Phase[];
+  programSteps: {
+    total: number;
+    steps: ProgramStep[];
+    phasesWithSteps: PhaseWithSteps[];
+  };
   institution: Institution;
+}
+
+// New phase and step types
+export interface ProgramStep {
+  _id: string;
+  programId: string;
+  status: string;
+  startDate: string;
+  endDate: string;
+  durationInDays: number;
+  calculatedDuration: number;
+  step: {
+    _id: string;
+    name: string;
+    phase: {
+      _id: string;
+      name: string;
+    };
+  };
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PhaseWithSteps {
+  phase: {
+    _id: string;
+    name: string;
+  };
+  steps: ProgramStep[];
+  totalSteps: number;
 }
 
 // Manage the state of the program
