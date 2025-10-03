@@ -37,7 +37,7 @@
                   Assessment of {{ currentProject.title }}
                 </h1>
                 <p class="text-xs sm:text-sm text-gray-600 mt-1">
-                  Assessment Date : {{ getCurrentDate() | date : 'dd/MM/yyyy' }}
+                  Assessment date : {{ getCurrentDate() | date : 'dd/MM/yyyy' }}
                 </p>
               </div>
             </div>
@@ -48,7 +48,7 @@
                 'bg-green-100 text-green-800': quiz?.currentImprint?.progress === 100
               }"
             >
-              {{ quiz?.currentImprint?.progress === 100 ? 'Completed' : 'In Progress' }}
+              {{ quiz?.currentImprint?.progress === 100 ? 'Completed' : 'In progress' }}
             </div>
           </div>
         </div>

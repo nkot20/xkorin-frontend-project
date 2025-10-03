@@ -63,7 +63,7 @@
           >
             {{ phase.title }}
             <span *ngIf="phase.isCurrent" class="ml-2 text-sm font-normal text-blue-600"
-              >(In Progress)</span
+              >(In progress)</span
             >
           </h3>
           <p class="text-sm text-gray-600">{{ phase.description }}</p>
@@ -226,7 +226,7 @@
                   'bg-gray-100 text-gray-600': step.status === 'locked'
                 }"
               >
-                {{ step.status === 'in_progress' ? 'In Progress' : step.status }}
+                {{ step.status === 'in_progress' ? 'In progress' : step.status }}
               </span>
             </div>
           </div>

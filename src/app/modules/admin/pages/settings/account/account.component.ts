@@ -25,6 +25,7 @@ import { MatNativeDateModule } from '@angular/material/core';
 import { NgForOf, NgIf } from '@angular/common';
 import { UserService } from '../../../../../core/user/user.service';
 import { ProfilService } from '../../../../../core/profil/profil.service';
+import { NavigationService } from '../../../../../core/navigation/navigation.service';
 import { catchError, Subject, take, takeUntil, finalize, timeout } from 'rxjs';
 import { User } from '../../../../../core/user/user.types';
 import { Profil, ProfilResponse } from '../../../../../core/profil/profil.types';
@@ -133,6 +134,7 @@ export class SettingsAccountComponent implements OnInit, OnDestroy {
     private readonly _formBuilder: UntypedFormBuilder,
     private readonly _userService: UserService,
     private readonly _profilService: ProfilService,
+    private readonly _navigationService: NavigationService,
     private readonly _changeDetectorRef: ChangeDetectorRef,
     private readonly _toastr: ToastrService,
     private readonly _errorHandlingService: ErrorHandlingService
@@ -396,6 +398,14 @@ export class SettingsAccountComponent implements OnInit, OnDestroy {
           this.userData = response;
           this.initializeUserRole();
           this.populateForm();
+
+          // Update UserService with the loaded user data
+          if (response.user) {
+            this._userService.user = response.user;
+
+            // Update localStorage with the loaded user data
+            localStorage.setItem('user', JSON.stringify(response.user));
+          }
         },
         error: (error) => {
           this.handleLoadingError('Failed to load detailed user data', error);
@@ -595,6 +605,15 @@ export class SettingsAccountComponent implements OnInit, OnDestroy {
           if (response && response.user) {
             this.userData = response;
             this.populateForm();
+
+            // Update UserService with the new user data
+            this._userService.user = response.user;
+
+            // Update localStorage with the new user data
+            localStorage.setItem('user', JSON.stringify(response.user));
+
+            // Reload navigation to reflect any role changes
+            this._navigationService.get().subscribe();
           } else {
             // Refresh user data from server
             this.loadUserData();
