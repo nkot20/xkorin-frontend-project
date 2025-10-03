@@ -166,25 +166,111 @@
             class="space-y-6"
           >
             <ng-container *ngFor="let criterion of eligibilityCriteria">
-              <mat-form-field appearance="fill" class="w-full">
+              <!-- Text input field -->
+              <mat-form-field
+                *ngIf="getCriterionFieldType(criterion) === 'TEXT'"
+                appearance="fill"
+                class="w-full"
+              >
                 <mat-label>{{ getCriterionDisplayName(criterion) }}</mat-label>
-
-                <!-- Input text -->
                 <input
                   matInput
-                  *ngIf="getCriterionFieldType(criterion) === 'TEXT'"
                   [formControlName]="getCriterionFieldName(criterion)"
                   [placeholder]="getCriterionDescription(criterion)"
                   class="bg-white"
                 />
-
-                <!-- Select -->
-                <mat-select
-                  *ngIf="getCriterionFieldType(criterion) === 'SELECT'"
-                  [formControlName]="getCriterionFieldName(criterion)"
-                  class="bg-white"
+                <!-- Error messages for text field -->
+                <mat-error
+                  *ngFor="let rule of criterion.validationRules"
+                  class="flex items-center text-sm text-red-500"
                 >
-                  <mat-option [value]="''">Select an option</mat-option>
+                  <ng-container
+                    *ngIf="
+                      criteriaForm.get(getCriterionFieldName(criterion))?.hasError('required') &&
+                      rule.type === 'REQUIRED'
+                    "
+                  >
+                    <mat-icon class="mr-1 text-xs">error</mat-icon>
+                    {{ getErrorMessage(rule, 'This field is required') }}
+                  </ng-container>
+                  <ng-container
+                    *ngIf="
+                      criteriaForm.get(getCriterionFieldName(criterion))?.hasError('min') &&
+                      rule.type === 'MIN'
+                    "
+                  >
+                    <mat-icon class="mr-1 text-xs">error</mat-icon>
+                    {{ getErrorMessage(rule, 'Value is too low') }}
+                  </ng-container>
+                  <ng-container
+                    *ngIf="
+                      criteriaForm.get(getCriterionFieldName(criterion))?.hasError('max') &&
+                      rule.type === 'MAX'
+                    "
+                  >
+                    <mat-icon class="mr-1 text-xs">error</mat-icon>
+                    {{ getErrorMessage(rule, 'Value is too high') }}
+                  </ng-container>
+                  <ng-container
+                    *ngIf="
+                      criteriaForm.get(getCriterionFieldName(criterion))?.hasError('pattern') &&
+                      rule.type === 'PATTERN'
+                    "
+                  >
+                    <mat-icon class="mr-1 text-xs">error</mat-icon>
+                    {{ getErrorMessage(rule, 'Invalid format') }}
+                  </ng-container>
+                </mat-error>
+              </mat-form-field>
+
+              <!-- Date input field -->
+              <mat-form-field
+                *ngIf="getCriterionFieldType(criterion) === 'DATE'"
+                appearance="fill"
+                class="w-full"
+              >
+                <mat-label>{{ getCriterionDisplayName(criterion) }}</mat-label>
+                <input
+                  matInput
+                  [formControlName]="getCriterionFieldName(criterion)"
+                  [placeholder]="getCriterionDescription(criterion)"
+                  type="date"
+                  class="bg-white"
+                />
+                <!-- Error messages for date field -->
+                <mat-error
+                  *ngFor="let rule of criterion.validationRules"
+                  class="flex items-center text-sm text-red-500"
+                >
+                  <ng-container
+                    *ngIf="
+                      criteriaForm.get(getCriterionFieldName(criterion))?.hasError('required') &&
+                      rule.type === 'REQUIRED'
+                    "
+                  >
+                    <mat-icon class="mr-1 text-xs">error</mat-icon>
+                    {{ getErrorMessage(rule, 'This field is required') }}
+                  </ng-container>
+                  <ng-container
+                    *ngIf="
+                      criteriaForm.get(getCriterionFieldName(criterion))?.hasError('pattern') &&
+                      rule.type === 'PATTERN'
+                    "
+                  >
+                    <mat-icon class="mr-1 text-xs">error</mat-icon>
+                    {{ getErrorMessage(rule, 'Invalid format') }}
+                  </ng-container>
+                </mat-error>
+              </mat-form-field>
+
+              <!-- Select field -->
+              <mat-form-field
+                *ngIf="getCriterionFieldType(criterion) === 'SELECT'"
+                appearance="fill"
+                class="w-full"
+              >
+                <mat-label>{{ getCriterionDisplayName(criterion) }}</mat-label>
+                <mat-select [formControlName]="getCriterionFieldName(criterion)" class="bg-white">
                   <mat-option
                     *ngFor="let option of getCriterionOptions(criterion)"
                     [value]="option"
@@ -192,8 +278,7 @@
                     {{ option }}
                   </mat-option>
                 </mat-select>
-
-                <!-- Error message with English fallback -->
+                <!-- Error messages for select field -->
                 <mat-error
                   *ngFor="let rule of criterion.validationRules"
                   class="flex items-center text-sm text-red-500"
@@ -216,23 +301,39 @@
                     <mat-icon class="mr-1 text-xs">error</mat-icon>
                     {{ getErrorMessage(rule, 'Please select a valid option') }}
                   </ng-container>
+                </mat-error>
+              </mat-form-field>
+
+              <!-- Fallback for unknown field types -->
+              <mat-form-field
+                *ngIf="
+                  getCriterionFieldType(criterion) !== 'TEXT' &&
+                  getCriterionFieldType(criterion) !== 'DATE' &&
+                  getCriterionFieldType(criterion) !== 'SELECT'
+                "
+                appearance="fill"
+                class="w-full"
+              >
+                <mat-label>{{ getCriterionDisplayName(criterion) }}</mat-label>
+                <input
+                  matInput
+                  [formControlName]="getCriterionFieldName(criterion)"
+                  [placeholder]="getCriterionDescription(criterion)"
+                  class="bg-white"
+                />
+                <!-- Error messages for fallback field -->
+                <mat-error
+                  *ngFor="let rule of criterion.validationRules"
+                  class="flex items-center text-sm text-red-500"
+                >
                   <ng-container
                     *ngIf="
-                      criteriaForm.get(getCriterionFieldName(criterion))?.hasError('min') &&
-                      rule.type === 'MIN'
+                      criteriaForm.get(getCriterionFieldName(criterion))?.hasError('required') &&
+                      rule.type === 'REQUIRED'
                     "
                   >
                     <mat-icon class="mr-1 text-xs">error</mat-icon>
-                    {{ getErrorMessage(rule, 'Value is too low') }}
-                  </ng-container>
-                  <ng-container
-                    *ngIf="
-                      criteriaForm.get(getCriterionFieldName(criterion))?.hasError('max') &&
-                      rule.type === 'MAX'
-                    "
-                  >
-                    <mat-icon class="mr-1 text-xs">error</mat-icon>
-                    {{ getErrorMessage(rule, 'Value is too high') }}
+                    {{ getErrorMessage(rule, 'This field is required') }}
                   </ng-container>
                   <ng-container
                     *ngIf="

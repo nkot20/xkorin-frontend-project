@@ -1,189 +1,57 @@
 <div class="w-full px-2 sm:px-6 lg:px-4 xl:px-6 2xl:px-6">
   <div class="flex flex-col gap-4">
-    <!-- Welcome message section - Only show for returning users and not checking empty state -->
-    <div
-      *ngIf="
-        !(shouldShowEmptyState$ | async) &&
-        !(isCheckingEmptyState$ | async) &&
-        (profileCompletion$ | async)
-      "
-    >
-      <h1 class="text-3xl font-bold text-gray-900 mb-2">Hello {{ user?.name }} !</h1>
-      <p class="text-gray-600">
-        Xkorin helps you to structure your project, strengthen your credibility, and access the
-        funding, support, or opportunities that match your needs more easily.
-      </p>
+    <!-- Error state with retry action -->
+    <div class="mt-12">
+      <app-page-error
+        *ngIf="(state$ | async)?.error"
+        [message]="(state$ | async)?.error"
+        (retry)="retryLoad()"
+      ></app-page-error>
     </div>
 
-    <!-- Loading state while checking empty state -->
-    <ng-container *ngIf="isCheckingEmptyState$ | async">
-      <div class="flex flex-col gap-4">
-        <!-- Welcome message skeleton -->
-        <div class="animate-pulse">
-          <div class="h-8 w-64 bg-gray-200 rounded mb-2"></div>
-          <div class="h-4 w-full bg-gray-200 rounded mb-1"></div>
-          <div class="h-4 w-3/4 bg-gray-200 rounded"></div>
-        </div>
-
-        <!-- Profile completeness skeleton -->
-        <div class="bg-white rounded-lg shadow-sm border p-4 animate-pulse">
-          <div class="flex justify-between items-center mb-3">
-            <div class="flex items-center">
-              <div class="w-6 h-6 bg-gray-200 rounded-full mr-2"></div>
-              <div class="h-5 w-32 bg-gray-200 rounded"></div>
-              <div class="ml-4 h-5 w-8 bg-gray-200 rounded"></div>
-            </div>
-            <div class="h-8 w-20 bg-gray-200 rounded"></div>
-          </div>
-          <div class="w-full bg-gray-200 rounded-full h-2"></div>
-          <div class="mt-3 h-4 w-48 bg-gray-200 rounded"></div>
-        </div>
-
-        <!-- Stats grid skeleton -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
-          <div
-            class="bg-white rounded-lg shadow-sm border p-4 animate-pulse w-full h-full"
-            *ngFor="let i of [0, 1, 2, 3]"
-          >
-            <div class="h-5 w-full bg-gray-200 rounded mb-3"></div>
-            <div class="h-7 w-full bg-gray-200 rounded"></div>
-            <div class="h-3 w-full bg-gray-100 rounded mt-3"></div>
-          </div>
-        </div>
-
-        <!-- Active Programs and Chart Row skeleton -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div class="bg-white rounded-lg shadow-sm border p-6 animate-pulse">
-            <div class="h-5 w-full bg-gray-200 rounded mb-4"></div>
-            <div class="h-4 w-full bg-gray-200 rounded mb-2"></div>
-            <div class="space-y-3 w-full">
-              <div class="h-12 bg-gray-100 rounded w-full"></div>
-              <div class="h-12 bg-gray-100 rounded w-full"></div>
-              <div class="h-12 bg-gray-100 rounded w-full"></div>
-            </div>
-            <div class="h-8 bg-gray-200 rounded mt-6 w-1/2 mx-auto"></div>
-          </div>
-          <div class="bg-white rounded-lg shadow-sm border p-6 animate-pulse">
-            <div class="h-5 w-full bg-gray-200 rounded mb-8"></div>
-            <div class="h-72 w-full bg-gray-100 rounded"></div>
-          </div>
-        </div>
-
-        <!-- Resource Needs Section skeleton -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6 w-full">
-          <div class="bg-white rounded-lg shadow-sm border p-6 animate-pulse w-full h-full"></div>
-          <div class="bg-white rounded-lg shadow-sm border p-6 animate-pulse w-full h-full"></div>
-        </div>
-      </div>
-    </ng-container>
-
-    <!-- Empty state for first-time users -->
-    <ng-container *ngIf="(shouldShowEmptyState$ | async) && !(isCheckingEmptyState$ | async)">
-      <app-empty-dashboard-state
-        title="Welcome to Xkorin!"
-        description="Let's get you started! Complete your profile to unlock all features and discover programs that match your project needs."
-        primaryButtonText="Complete My Profile"
-        secondaryButtonText="Explore Dashboard"
-        [showProgress]="true"
-        [progressPercentage]="(profileCompletion$ | async)?.completionPercentage || 0"
-        (primaryAction)="onEmptyStatePrimaryAction()"
-        (secondaryAction)="onEmptyStateSecondaryAction()"
-      ></app-empty-dashboard-state>
-    </ng-container>
-
-    <!-- Regular dashboard content -->
-    <ng-container *ngIf="!(shouldShowEmptyState$ | async) && !(isCheckingEmptyState$ | async)">
-      <!-- Profile completeness card - Only show if profile is not complete and not checking empty state -->
+    <!-- All content when no error -->
+    <div *ngIf="!(state$ | async)?.error">
+      <!-- Welcome message section - Only show for returning users and not checking empty state -->
       <div
         *ngIf="
-          (profileCompletion$ | async)?.isComplete === false && !(isCheckingEmptyState$ | async)
+          !(shouldShowEmptyState$ | async) &&
+          !(isCheckingEmptyState$ | async) &&
+          (profileCompletion$ | async)
         "
-        class="bg-white rounded-lg shadow-sm border p-4"
       >
-        <!-- Loading state -->
-        <div
-          *ngIf="profileCompletionLoading$ | async"
-          class="flex items-center justify-center py-4"
-        >
-          <mat-spinner diameter="24"></mat-spinner>
-        </div>
-
-        <!-- Error state -->
-        <div *ngIf="profileCompletionError$ | async as error" class="text-red-600 text-sm py-2">
-          {{ error }}
-        </div>
-
-        <!-- Content when data is loaded -->
-        <div *ngIf="profileCompletion$ | async as profileData">
-          <div class="flex justify-between items-center mb-3">
-            <div class="flex items-center">
-              <div
-                class="w-6 h-6 rounded-full flex items-center justify-center mr-2"
-                [style.background-color]="getProgressBarBgColor(profileData.completionPercentage)"
-              >
-                <mat-icon
-                  class="text-xl"
-                  [style.color]="getProgressBarColor(profileData.completionPercentage)"
-                >
-                  check_circle
-                </mat-icon>
-              </div>
-              <span class="font-medium text-gray-900">Profile completeness</span>
-              <span
-                class="ml-4 font-bold"
-                [style.color]="getProgressBarColor(profileData.completionPercentage)"
-              >
-                {{ profileData.completionPercentage }}%
-              </span>
-            </div>
-            <button
-              class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors"
-              (click)="navigateToAccountSettings()"
-            >
-              Complete
-            </button>
-          </div>
-          <div class="w-full bg-gray-200 rounded-full h-2">
-            <div
-              class="h-2 rounded-full transition-all duration-300"
-              [style.width]="profileData.completionPercentage + '%'"
-              [style.background-color]="getProgressBarColor(profileData.completionPercentage)"
-            ></div>
-          </div>
-
-          <!-- Additional info -->
-          <div class="mt-3 text-sm text-gray-600">
-            <span
-              >{{ profileData.completedFields }} of {{ profileData.totalFields }} fields
-              completed</span
-            >
-            <span *ngIf="profileData.requiredFields.missing.length > 0" class="ml-4 text-red-600">
-              {{ profileData.requiredFields.missing.length }} required fields missing
-            </span>
-          </div>
-        </div>
+        <h1 class="text-3xl font-bold text-gray-900 mb-2">Hello {{ user?.name }} !</h1>
+        <p class="text-gray-600">
+          Xkorin helps you to structure your project, strengthen your credibility, and access the
+          funding, support, or opportunities that match your needs more easily.
+        </p>
       </div>
 
-      <!-- Dashboard data state handling -->
-      <ng-container *ngIf="state$ | async as state">
-        <!-- Loading handled with skeletons per section -->
+      <!-- Loading state while checking empty state -->
+      <ng-container *ngIf="isCheckingEmptyState$ | async">
+        <div class="flex flex-col gap-4">
+          <!-- Welcome message skeleton -->
+          <div class="animate-pulse">
+            <div class="h-8 w-64 bg-gray-200 rounded mb-2"></div>
+            <div class="h-4 w-full bg-gray-200 rounded mb-1"></div>
+            <div class="h-4 w-3/4 bg-gray-200 rounded"></div>
+          </div>
 
-        <!-- Error state with retry action -->
-        <app-page-error
-          *ngIf="state.error && !state.isLoading"
-          [message]="state.error"
-          (retry)="retryLoad()"
-        ></app-page-error>
+          <!-- Profile completeness skeleton -->
+          <div class="bg-white rounded-lg shadow-sm border p-4 animate-pulse">
+            <div class="flex justify-between items-center mb-3">
+              <div class="flex items-center">
+                <div class="w-6 h-6 bg-gray-200 rounded-full mr-2"></div>
+                <div class="h-5 w-32 bg-gray-200 rounded"></div>
+                <div class="ml-4 h-5 w-8 bg-gray-200 rounded"></div>
+              </div>
+              <div class="h-8 w-20 bg-gray-200 rounded"></div>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-2"></div>
+            <div class="mt-3 h-4 w-48 bg-gray-200 rounded"></div>
+          </div>
 
-        <!-- Stats grid (four cards) -->
-        <div
-          *ngIf="!state.error"
-          class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 w-full"
-        >
-          <!-- Stats skeletons while loading or checking empty state -->
-          <ng-container
-            *ngIf="state.isLoading || (isCheckingEmptyState$ | async); else statsContent"
-          >
+          <!-- Stats grid skeleton -->
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 w-full">
             <div
               class="bg-white rounded-lg shadow-sm border p-4 animate-pulse w-full h-full"
               *ngFor="let i of [0, 1, 2, 3]"
@@ -192,146 +60,11 @@
               <div class="h-7 w-full bg-gray-200 rounded"></div>
               <div class="h-3 w-full bg-gray-100 rounded mt-3"></div>
             </div>
-          </ng-container>
-          <ng-template #statsContent>
-            <ng-container *ngIf="state.stats">
-              <!-- Projects stat card -->
-              <app-stat-card
-                icon="folder_open"
-                iconColor="text-xkorin-blue"
-                bgColor="bg-blue-100"
-                title="My projects"
-                subtitle="Initiative"
-                [value]="state.stats?.myProjects?.total | number : '2.0'"
-              >
-                <ng-container *ngIf="state.stats?.myProjects?.total > 0; else noProjects">
-                  <p class="text-sm text-gray-900">
-                    <span class="font-bold"
-                      >{{ state.stats?.myProjects?.evaluated | number : '2.0' }} projects</span
-                    >
-                    evaluated out of
-                    <span class="font-bold">{{
-                      state.stats?.myProjects?.total | number : '2.0'
-                    }}</span>
-                  </p>
-                </ng-container>
-                <ng-template #noProjects>
-                  <button
-                    class="text-sm font-medium text-blue-600 hover:underline"
-                    (click)="navigateToProjectsList()"
-                  >
-                    + Create your first project
-                  </button>
-                </ng-template>
-              </app-stat-card>
-
-              <!-- Applications stat card -->
-              <app-stat-card
-                icon="assignment_turned_in"
-                iconColor="text-xkorin-green"
-                bgColor="bg-green-100"
-                title="My applications"
-                subtitle="My Case Status"
-                [value]="state.stats?.myApplications?.total | number : '2.0'"
-              >
-                <ng-container *ngIf="state.stats?.myApplications?.total > 0; else noApplications">
-                  <div class="text-sm"></div>
-                </ng-container>
-                <ng-template #noApplications>
-                  <div class="text-sm text-gray-500">
-                    Apply to a program to track your applications here.
-                  </div>
-                </ng-template>
-              </app-stat-card>
-
-              <!-- Open programs stat card -->
-              <app-stat-card
-                icon="emoji_objects"
-                iconColor="text-xkorin-blue"
-                bgColor="bg-blue-100"
-                title="Open programs"
-                subtitle="New opportunities"
-                [value]="state.stats?.openPrograms?.total | number : '2.0'"
-              >
-                <button
-                  class="text-blue-600 text-sm font-medium hover:underline"
-                  (click)="navigateToOpenPrograms()"
-                >
-                  See all
-                </button>
-              </app-stat-card>
-
-              <!-- Matching stat card -->
-              <app-stat-card
-                icon="link"
-                iconColor="text-gray-400"
-                bgColor="bg-gray-100"
-                title="Automated Matching"
-                subtitle="New eligibility"
-                [value]="null"
-              >
-                <div class="text-sm text-center text-gray-600 px-2">
-                  <strong>Coming soon:</strong> Get automatically matched with programs based on
-                  your detailed project profile.
-                </div>
-              </app-stat-card>
-            </ng-container>
-          </ng-template>
-        </div>
-
-        <!-- Confidence Index Card -->
-        <div
-          *ngIf="state.lastConfidenceIndex?.hasData"
-          class="lg:col-span-2 bg-gradient-to-br from-xkorin-blue to-blue-500 rounded-lg text-white p-6"
-        >
-          <div class="text-center" *ngIf="!state.isLoading; else ciSkeleton">
-            <div
-              class="w-12 h-12 bg-xkorin-green rounded-full flex items-center justify-center mx-auto mb-4"
-            >
-              <mat-icon class="text-white text-2xl">emoji_events</mat-icon>
-            </div>
-
-            <div class="text-5xl font-bold mb-2">
-              {{ state.lastConfidenceIndex.score }} / {{ state.lastConfidenceIndex.maxScore }}
-            </div>
-
-            <div class="text-lg font-bold uppercase mb-6">Last INCLUSIVE CONFIDENCE INDEX</div>
-
-            <div class="bg-black bg-opacity-10 rounded-lg p-4 mb-4 mx-auto max-w-sm">
-              <div
-                class="text-sm font-medium mb-1"
-                [title]="state.lastConfidenceIndex.project?.title"
-              >
-                Project : {{ state.lastConfidenceIndex.project?.title }}
-              </div>
-              <div class="text-sm font-medium" [title]="state.lastConfidenceIndex.program?.name">
-                Program : {{ state.lastConfidenceIndex.program?.name }}
-              </div>
-            </div>
-
-            <div class="text-sm opacity-90">
-              {{ formatVsAverage(state.lastConfidenceIndex.vsAveragePercentage) }}
-            </div>
           </div>
-          <ng-template #ciSkeleton>
-            <div class="animate-pulse">
-              <div class="w-12 h-12 bg-white/30 rounded-full mx-auto mb-4"></div>
-              <div class="h-10 w-40 bg-white/40 rounded mx-auto mb-3"></div>
-              <div class="h-5 w-64 bg-white/30 rounded mx-auto mb-6"></div>
-              <div class="h-20 w-72 bg-white/20 rounded mx-auto"></div>
-            </div>
-          </ng-template>
-        </div>
 
-        <!-- Active Programs and Chart Row -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <!-- Active Programs -->
-          <div class="lg:col-span-1 flex w-full">
-            <!-- Skeleton while loading or checking empty state -->
-            <div
-              *ngIf="state.isLoading || (isCheckingEmptyState$ | async)"
-              class="bg-white rounded-lg shadow-sm border p-6 flex-1 h-full w-full animate-pulse"
-            >
+          <!-- Active Programs and Chart Row skeleton -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-lg shadow-sm border p-6 animate-pulse">
               <div class="h-5 w-full bg-gray-200 rounded mb-4"></div>
               <div class="h-4 w-full bg-gray-200 rounded mb-2"></div>
               <div class="space-y-3 w-full">
@@ -341,469 +74,749 @@
               </div>
               <div class="h-8 bg-gray-200 rounded mt-6 w-1/2 mx-auto"></div>
             </div>
-            <ng-container *ngIf="!state.isLoading && !(isCheckingEmptyState$ | async)">
-              <div class="bg-white rounded-lg shadow-sm border p-6 flex-1 h-full">
-                <h3 class="text-lg font-bold text-gray-900">My active programs</h3>
-                <div *ngIf="state.appliedPrograms && state.appliedPrograms.length > 0">
-                  <div class="text-sm font-semibold text-xkorin-blue mt-4 mb-2">
-                    Total: {{ state.appliedPrograms.length }}
-                  </div>
-                  <div class="space-y-4">
-                    <div
-                      *ngFor="let program of state.appliedPrograms"
-                      class="flex items-center justify-between p-3 bg-gray-100 rounded-lg hover:bg-gray-100 transition-colors"
-                    >
-                      <div class="flex items-center min-w-0">
-                        <div
-                          class="w-10 h-10 bg-blue-200 rounded-full mr-4 flex-shrink-0 flex items-center justify-center"
-                        >
-                          <mat-icon class="text-blue-600 text-lg">assignment</mat-icon>
-                        </div>
-                        <div class="min-w-0">
-                          <div
-                            class="font-semibold text-sm text-gray-900 truncate"
-                            [title]="program.name"
-                          >
-                            {{ program.name }}
-                          </div>
-                          <div class="text-xs text-gray-500">
-                            Phase • {{ program.currentPhase?.name || 'Pending assignment' }}
-                          </div>
-                        </div>
-                      </div>
-                      <span
-                        class="px-2 py-1 rounded text-xs font-medium ml-4"
-                        [ngClass]="{
-                          'bg-green-100 text-green-800': program.status === 'Open',
-                          'bg-gray-200 text-gray-800': program.status === 'Finished'
-                        }"
-                      >
-                        {{ program.status }}
-                      </span>
-                    </div>
-                  </div>
-                  <div class="mt-6 flex justify-center">
-                    <button
-                      class="inline-flex items-center justify-center px-4 py-1.5 border border-xkorin-blue text-xkorin-blue rounded-lg text-xs font-medium hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-xkorin-blue/30 transition-colors"
-                      (click)="navigateToApplications()"
-                    >
-                      See all applications
-                    </button>
-                  </div>
-                </div>
-                <div
-                  *ngIf="
-                    (!state.appliedPrograms || state.appliedPrograms.length === 0) &&
-                    !state.isLoading
-                  "
-                  class="flex-1 h-full text-center flex flex-col justify-center items-center py-8"
-                >
-                  <mat-icon class="text-6xl text-gray-300">work_outline</mat-icon>
-                  <h3 class="text-md font-semibold text-gray-900 mt-4 mb-2">
-                    Track your active programs here
-                  </h3>
-                  <p class="text-sm text-gray-500 mb-4 max-w-xs">
-                    Once you apply on a program, the status of your recent applications and steps
-                    will appear in this section.
-                  </p>
-                  <button
-                    class="px-4 py-2 text-sm text-xkorin-blue font-semibold border border-xkorin-blue rounded-lg px-4 py-1.5 hover:bg-blue-50 transition-colors"
-                    (click)="navigateToOpenPrograms()"
-                  >
-                    Discover programs
-                  </button>
-                </div>
-              </div>
-            </ng-container>
+            <div class="bg-white rounded-lg shadow-sm border p-6 animate-pulse">
+              <div class="h-5 w-full bg-gray-200 rounded mb-8"></div>
+              <div class="h-72 w-full bg-gray-100 rounded"></div>
+            </div>
           </div>
 
-          <!-- Phases Chart -->
-          <div class="bg-white rounded-lg shadow-sm border p-6 flex-1 h-full w-full">
-            <div class="flex justify-between items-start mb-8">
-              <div>
-                <h3 class="text-lg font-bold text-gray-900">Projects per phase (all programs)</h3>
-              </div>
-            </div>
-
-            <!-- Skeleton while loading or checking empty state -->
-            <div
-              *ngIf="state.isLoading || (isCheckingEmptyState$ | async)"
-              class="h-72 animate-pulse w-full"
-            >
-              <div class="h-full w-full bg-gray-100 rounded"></div>
-            </div>
-
-            <ng-container
-              *ngIf="!state.isLoading && !(isCheckingEmptyState$ | async) && state.phaseData"
-            >
-              <div
-                *ngIf="hasNoUserPhaseData(state.phaseData)"
-                class="flex flex-col justify-center items-center h-64 w-full"
-              >
-                <mat-icon class="text-6xl text-gray-300 mb-2">leaderboard</mat-icon>
-                <h4 class="text-md font-bold text-gray-800">
-                  Visualize your performance benchmark
-                </h4>
-                <p class="text-sm text-gray-500 max-w-xs text-center mt-2">
-                  This chart activates when you apply to a program, allowing you to benchmark your
-                  project's progress against the community average at every phase.
-                </p>
-                <button
-                  class="mt-4 px-4 py-2 text-sm text-xkorin-blue font-semibold border border-xkorin-blue rounded-lg px-4 py-1.5 hover:bg-blue-50 transition-colors"
-                  (click)="navigateToProjectsList()"
-                >
-                  + Create your first project
-                </button>
-              </div>
-              <div *ngIf="!hasNoUserPhaseData(state.phaseData)" class="relative">
-                <!-- Y-axis label (vertical) -->
-                <div
-                  class="absolute -left-4 top-1/2 transform -translate-y-1/2 -rotate-90 text-xs font-medium text-gray-700"
-                >
-                  PROJECT
-                </div>
-
-                <!-- Main chart grid -->
-                <div class="ml-12">
-                  <!-- Y-axis ticks and grid lines -->
-                  <div class="relative h-64 border-l-2 border-gray-300">
-                    <!-- Horizontal grid lines and Y labels -->
-                    <div
-                      *ngFor="
-                        let tick of getYAxisTicksDescending(state.phaseData.maxValue);
-                        let i = index
-                      "
-                      class="absolute left-0 w-full border-b border-gray-200"
-                      [style.bottom.%]="(tick / getYAxisMax(state.phaseData.maxValue)) * 100"
-                    >
-                      <!-- Y-axis tick label -->
-                      <span class="absolute -left-8 -translate-y-1/2 text-xs text-gray-500">
-                        {{ tick < 10 ? '0' + tick : tick }}
-                      </span>
-                    </div>
-
-                    <!-- Bars container -->
-                    <div class="absolute bottom-0 left-0 w-full h-full flex items-end">
-                      <div
-                        *ngFor="let phase of state.phaseData.phases; trackBy: trackByPhase"
-                        class="flex-1 h-full flex justify-center items-end space-x-1 px-2"
-                      >
-                        <!-- User bar (Me) -->
-                        <div
-                          class="relative h-full flex items-end"
-                          matTooltip="Me: {{ formatTwo(phase.me) }} project(s) — {{ phase.name }}"
-                          matTooltipPosition="above"
-                        >
-                          <div
-                            class="bg-blue-400 w-8 rounded-t-sm"
-                            [style.height.%]="
-                              phase.me > 0
-                                ? (phase.me / getYAxisMax(state.phaseData.maxValue)) * 100
-                                : 0
-                            "
-                            [style.min-height.px]="phase.me > 0 ? 4 : 0"
-                          ></div>
-                          <!-- Value label -->
-                          <span
-                            *ngIf="phase.me > 0"
-                            class="absolute left-1/2 -translate-x-1/2 text-xs font-medium text-gray-700"
-                            [style.bottom.%]="
-                              (phase.me / getYAxisMax(state.phaseData.maxValue)) * 100 + 2
-                            "
-                          >
-                            {{ phase.me < 10 ? '0' + phase.me : phase.me }}
-                          </span>
-                        </div>
-
-                        <!-- Average bar -->
-                        <div
-                          class="relative h-full flex items-end"
-                          matTooltip="Average: {{ formatTwo(phase.average) }} project(s) — {{
-                            phase.name
-                          }}"
-                          matTooltipPosition="above"
-                        >
-                          <div
-                            class="bg-gray-500 w-8 rounded-t-sm"
-                            [style.height.%]="
-                              phase.average > 0
-                                ? (phase.average / getYAxisMax(state.phaseData.maxValue)) * 100
-                                : 0
-                            "
-                            [style.min-height.px]="phase.average > 0 ? 4 : 0"
-                          ></div>
-                          <!-- Value label -->
-                          <span
-                            *ngIf="phase.average > 0"
-                            class="absolute left-1/2 -translate-x-1/2 text-xs font-medium text-gray-700"
-                            [style.bottom.%]="
-                              (phase.average / getYAxisMax(state.phaseData.maxValue)) * 100 + 2
-                            "
-                          >
-                            {{ phase.average < 10 ? '0' + phase.average : phase.average }}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <!-- X-axis -->
-                  <div class="border-t-2 border-gray-300 mt-0">
-                    <!-- X-axis labels -->
-                    <div class="flex overflow-hidden">
-                      <div
-                        *ngFor="let phase of state.phaseData.phases"
-                        class="flex-1 text-center py-2 px-1"
-                        matTooltip="{{ phase.number }}. {{ phase.name }}"
-                      >
-                        <div
-                          class="text-[10px] font-medium text-gray-700 leading-tight whitespace-normal break-words hyphens-auto max-h-8 overflow-hidden"
-                          [title]="phase.name"
-                        >
-                          {{ phase.number }}. {{ phase.name }}
-                        </div>
-                      </div>
-                    </div>
-                    <!-- X-axis title -->
-                    <div class="text-center">
-                      <span class="text-xs font-medium text-gray-700">PHASE</span>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Legend -->
-                <div class="flex justify-center space-x-6 mt-6">
-                  <div class="flex items-center">
-                    <div class="w-4 h-4 bg-blue-400 rounded mr-2"></div>
-                    <span class="text-sm text-gray-600">Me</span>
-                  </div>
-                  <div class="flex items-center">
-                    <div class="w-4 h-4 bg-gray-500 rounded mr-2"></div>
-                    <span class="text-sm text-gray-600">Average resource seeker of Xkorin</span>
-                  </div>
-                </div>
-              </div>
-            </ng-container>
+          <!-- Resource Needs Section skeleton -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6 w-full">
+            <div class="bg-white rounded-lg shadow-sm border p-6 animate-pulse w-full h-full"></div>
+            <div class="bg-white rounded-lg shadow-sm border p-6 animate-pulse w-full h-full"></div>
           </div>
-        </div>
-
-        <!-- Resource Needs Section -->
-        <div *ngIf="!state.error" class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6 w-full">
-          <ng-container
-            *ngIf="state.isLoading || (isCheckingEmptyState$ | async); else needsContent"
-          >
-            <div class="bg-white rounded-lg shadow-sm border p-6 animate-pulse w-full h-full"></div>
-            <div class="bg-white rounded-lg shadow-sm border p-6 animate-pulse w-full h-full"></div>
-          </ng-container>
-
-          <ng-template #needsContent>
-            <ng-container *ngIf="state.resourceNeeds">
-              <!-- financial needs -->
-              <div class="bg-white rounded-lg shadow-sm border p-6 flex flex-col">
-                <!-- title and description -->
-                <div class="flex justify-between items-start mb-4">
-                  <div>
-                    <h3 class="text-lg font-bold text-gray-900">My financial needs</h3>
-                    <p class="text-sm text-gray-500">
-                      A summary of your project's funding requirements.
-                    </p>
-                  </div>
-                  <button mat-icon-button class="text-gray-400">
-                    <mat-icon>more_vert</mat-icon>
-                  </button>
-                </div>
-
-                <!-- content when there are financial needs -->
-                <ng-container
-                  *ngIf="
-                    state.resourceNeeds.financialNeeds.requests > 0 ||
-                      state.resourceNeeds.financialNeeds.certified > 0;
-                    else noFinancialNeeds
-                  "
-                >
-                  <div class="space-y-2">
-                    <!-- Requests Row -->
-                    <div class="flex justify-between items-center py-3 border-b border-gray-200">
-                      <div class="flex-1">
-                        <div class="text-sm font-medium text-gray-900">Requests</div>
-                      </div>
-                      <div class="flex items-center space-x-3">
-                        <div class="text-xl font-bold text-xkorin-blue">
-                          {{ state.resourceNeeds.financialNeeds.totalAmount | number }}
-                        </div>
-                        <div
-                          class="text-sm font-medium"
-                          [ngClass]="{
-                            'text-green-600':
-                              state.resourceNeeds.financialNeeds.vsAveragePercentage >= 0,
-                            'text-red-600':
-                              state.resourceNeeds.financialNeeds.vsAveragePercentage < 0
-                          }"
-                        >
-                          {{
-                            (state.resourceNeeds.financialNeeds.vsAveragePercentage >= 0
-                              ? '+'
-                              : '') + state.resourceNeeds.financialNeeds.vsAveragePercentage
-                          }}% vs average
-                        </div>
-                      </div>
-                    </div>
-
-                    <!-- Certified Row -->
-                    <div class="flex justify-between items-center py-3">
-                      <div class="flex-1">
-                        <div class="text-sm font-medium text-gray-900">Certified</div>
-                      </div>
-                      <div class="flex items-center space-x-3">
-                        <div class="text-xl font-bold text-xkorin-blue">
-                          {{ state.resourceNeeds.financialNeeds.certified | number }}
-                        </div>
-                        <div
-                          class="text-sm font-medium"
-                          [ngClass]="{
-                            'text-green-600':
-                              state.resourceNeeds.financialNeeds.vsAveragePercentage >= 0,
-                            'text-red-600':
-                              state.resourceNeeds.financialNeeds.vsAveragePercentage < 0
-                          }"
-                        >
-                          {{
-                            (state.resourceNeeds.financialNeeds.vsAveragePercentage >= 0
-                              ? '+'
-                              : '') + state.resourceNeeds.financialNeeds.vsAveragePercentage
-                          }}% vs average
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </ng-container>
-
-                <!-- empty content -->
-                <ng-template #noFinancialNeeds>
-                  <div class="flex-grow flex flex-col justify-center items-center text-center py-4">
-                    <mat-icon class="text-5xl text-gray-300">account_balance_wallet</mat-icon>
-                    <h4 class="text-md font-semibold text-gray-800 mt-4">
-                      Your financial summary will appear here
-                    </h4>
-                    <p class="text-sm text-gray-500 mt-1 mb-4 max-w-xs">
-                      As you progress in your program(s), the funding needs you define for your
-                      project(s) will be tracked in this card.
-                    </p>
-                    <button
-                      class="text-sm text-xkorin-blue font-semibold border border-xkorin-blue rounded-lg px-4 py-1.5 hover:bg-blue-50 transition-colors"
-                      (click)="onDefineNeedsClick()"
-                    >
-                      Define needs
-                    </button>
-                  </div>
-                </ng-template>
-              </div>
-
-              <!-- material needs -->
-              <div class="bg-white rounded-lg shadow-sm border p-6 flex flex-col">
-                <!-- title and description -->
-                <div class="flex justify-between items-start mb-4">
-                  <div>
-                    <h3 class="text-lg font-bold text-gray-900">My material needs</h3>
-                    <p class="text-sm text-gray-500">
-                      A summary of your project's equipment requirements.
-                    </p>
-                  </div>
-                  <button mat-icon-button class="text-gray-400">
-                    <mat-icon>more_vert</mat-icon>
-                  </button>
-                </div>
-
-                <!-- content when there are material needs -->
-                <ng-container
-                  *ngIf="
-                    state.resourceNeeds.materialNeeds.requests > 0 ||
-                      state.resourceNeeds.materialNeeds.certified > 0;
-                    else noMaterialNeeds
-                  "
-                >
-                  <div class="space-y-4">
-                    <!-- Requests Row -->
-                    <div class="flex justify-between items-center py-3 border-b border-gray-200">
-                      <div class="flex-1">
-                        <div class="text-sm font-medium text-gray-900">Requests</div>
-                      </div>
-                      <div class="flex items-center space-x-3">
-                        <div class="text-xl font-bold text-xkorin-blue">
-                          {{ state.resourceNeeds.materialNeeds.totalItems | number }} equipments
-                        </div>
-                        <div
-                          class="text-sm font-medium"
-                          [ngClass]="{
-                            'text-green-600':
-                              state.resourceNeeds.materialNeeds.vsAveragePercentage >= 0,
-                            'text-red-600':
-                              state.resourceNeeds.materialNeeds.vsAveragePercentage < 0
-                          }"
-                        >
-                          {{
-                            (state.resourceNeeds.materialNeeds.vsAveragePercentage >= 0
-                              ? '+'
-                              : '') + state.resourceNeeds.materialNeeds.vsAveragePercentage
-                          }}% vs average
-                        </div>
-                      </div>
-                    </div>
-
-                    <!-- Certified Row -->
-                    <div class="flex justify-between items-center py-3">
-                      <div class="flex-1">
-                        <div class="text-sm font-medium text-gray-900">Certified</div>
-                      </div>
-                      <div class="flex items-center space-x-3">
-                        <div class="text-xl font-bold text-xkorin-blue">
-                          {{ state.resourceNeeds.materialNeeds.certified | number }} equipments
-                        </div>
-                        <div
-                          class="text-sm font-medium"
-                          [ngClass]="{
-                            'text-green-600':
-                              state.resourceNeeds.materialNeeds.vsAveragePercentage >= 0,
-                            'text-red-600':
-                              state.resourceNeeds.materialNeeds.vsAveragePercentage < 0
-                          }"
-                        >
-                          {{
-                            (state.resourceNeeds.materialNeeds.vsAveragePercentage >= 0
-                              ? '+'
-                              : '') + state.resourceNeeds.materialNeeds.vsAveragePercentage
-                          }}% vs average
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </ng-container>
-
-                <!-- empty content when there are material needs -->
-                <ng-template #noMaterialNeeds>
-                  <div class="flex-grow flex flex-col justify-center items-center text-center py-4">
-                    <mat-icon class="text-5xl text-gray-300">build_circle</mat-icon>
-                    <h4 class="text-md font-semibold text-gray-800 mt-4">
-                      Your equipment summary will appear here
-                    </h4>
-                    <p class="text-sm text-gray-500 mt-1 mb-4 max-w-xs">
-                      When you specify your equipment needs during your program(s), you will find a
-                      complete summary in this card.
-                    </p>
-                    <button
-                      class="text-sm text-xkorin-blue font-semibold border border-xkorin-blue rounded-lg px-4 py-1.5 hover:bg-blue-50 transition-colors"
-                      (click)="onDefineNeedsClick()"
-                    >
-                      Define needs
-                    </button>
-                  </div>
-                </ng-template>
-              </div>
-            </ng-container>
-          </ng-template>
         </div>
       </ng-container>
-    </ng-container>
-    <!-- End of regular dashboard content -->
+
+      <!-- Empty state for first-time users -->
+      <ng-container *ngIf="(shouldShowEmptyState$ | async) && !(isCheckingEmptyState$ | async)">
+        <app-empty-dashboard-state
+          title="Welcome to Xkorin!"
+          description="Let's get you started! Complete your profile to unlock all features and discover programs that match your project needs."
+          primaryButtonText="Complete My Profile"
+          secondaryButtonText="Explore Dashboard"
+          [showProgress]="true"
+          [progressPercentage]="(profileCompletion$ | async)?.completionPercentage || 0"
+          (primaryAction)="onEmptyStatePrimaryAction()"
+          (secondaryAction)="onEmptyStateSecondaryAction()"
+        ></app-empty-dashboard-state>
+      </ng-container>
+
+      <!-- Regular dashboard content -->
+      <ng-container *ngIf="!(shouldShowEmptyState$ | async) && !(isCheckingEmptyState$ | async)">
+        <!-- Profile completeness card - Only show if profile is not complete and not checking empty state -->
+        <div
+          *ngIf="
+            (profileCompletion$ | async)?.isComplete === false && !(isCheckingEmptyState$ | async)
+          "
+          class="bg-white rounded-lg shadow-sm border p-4"
+        >
+          <!-- Loading state -->
+          <div
+            *ngIf="profileCompletionLoading$ | async"
+            class="flex items-center justify-center py-4"
+          >
+            <mat-spinner diameter="24"></mat-spinner>
+          </div>
+
+          <!-- Error state -->
+          <div *ngIf="profileCompletionError$ | async as error" class="text-red-600 text-sm py-2">
+            {{ error }}
+          </div>
+
+          <!-- Content when data is loaded -->
+          <div *ngIf="profileCompletion$ | async as profileData">
+            <div class="flex justify-between items-center mb-3">
+              <div class="flex items-center">
+                <div
+                  class="w-6 h-6 rounded-full flex items-center justify-center mr-2"
+                  [style.background-color]="getProgressBarBgColor(profileData.completionPercentage)"
+                >
+                  <mat-icon
+                    class="text-xl"
+                    [style.color]="getProgressBarColor(profileData.completionPercentage)"
+                  >
+                    check_circle
+                  </mat-icon>
+                </div>
+                <span class="font-medium text-gray-900">Profile completeness</span>
+                <span
+                  class="ml-4 font-bold"
+                  [style.color]="getProgressBarColor(profileData.completionPercentage)"
+                >
+                  {{ profileData.completionPercentage }}%
+                </span>
+              </div>
+              <button
+                class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors"
+                (click)="navigateToAccountSettings()"
+              >
+                Complete
+              </button>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-2">
+              <div
+                class="h-2 rounded-full transition-all duration-300"
+                [style.width]="profileData.completionPercentage + '%'"
+                [style.background-color]="getProgressBarColor(profileData.completionPercentage)"
+              ></div>
+            </div>
+
+            <!-- Additional info -->
+            <div class="mt-3 text-sm text-gray-600">
+              <span
+                >{{ profileData.completedFields }} of {{ profileData.totalFields }} fields
+                completed</span
+              >
+              <span *ngIf="profileData.requiredFields.missing.length > 0" class="ml-4 text-red-600">
+                {{ profileData.requiredFields.missing.length }} required fields missing
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dashboard data state handling -->
+        <ng-container *ngIf="state$ | async as state">
+          <!-- Loading handled with skeletons per section -->
+
+          <!-- Stats grid (four cards) -->
+          <div
+            *ngIf="!state.error"
+            class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 w-full"
+          >
+            <!-- Stats skeletons while loading or checking empty state -->
+            <ng-container
+              *ngIf="state.isLoading || (isCheckingEmptyState$ | async); else statsContent"
+            >
+              <div
+                class="bg-white rounded-lg shadow-sm border p-4 animate-pulse w-full h-full"
+                *ngFor="let i of [0, 1, 2, 3]"
+              >
+                <div class="h-5 w-full bg-gray-200 rounded mb-3"></div>
+                <div class="h-7 w-full bg-gray-200 rounded"></div>
+                <div class="h-3 w-full bg-gray-100 rounded mt-3"></div>
+              </div>
+            </ng-container>
+            <ng-template #statsContent>
+              <ng-container *ngIf="state.stats">
+                <!-- Projects stat card -->
+                <app-stat-card
+                  icon="folder_open"
+                  iconColor="text-xkorin-blue"
+                  bgColor="bg-blue-100"
+                  title="My projects"
+                  subtitle="Initiative"
+                  [value]="state.stats?.myProjects?.total | number : '2.0'"
+                >
+                  <ng-container *ngIf="state.stats?.myProjects?.total > 0; else noProjects">
+                    <p class="text-sm text-gray-900">
+                      <span class="font-bold"
+                        >{{ state.stats?.myProjects?.evaluated | number : '2.0' }} projects</span
+                      >
+                      evaluated out of
+                      <span class="font-bold">{{
+                        state.stats?.myProjects?.total | number : '2.0'
+                      }}</span>
+                    </p>
+                  </ng-container>
+                  <ng-template #noProjects>
+                    <button
+                      class="text-sm font-medium text-blue-600 hover:underline"
+                      (click)="navigateToProjectsList()"
+                    >
+                      + Create your first project
+                    </button>
+                  </ng-template>
+                </app-stat-card>
+
+                <!-- Applications stat card -->
+                <app-stat-card
+                  icon="assignment_turned_in"
+                  iconColor="text-xkorin-green"
+                  bgColor="bg-green-100"
+                  title="My applications"
+                  subtitle="My Case Status"
+                  [value]="state.stats?.myApplications?.total | number : '2.0'"
+                >
+                  <ng-container *ngIf="state.stats?.myApplications?.total > 0; else noApplications">
+                    <div class="text-sm"></div>
+                  </ng-container>
+                  <ng-template #noApplications>
+                    <div class="text-sm text-gray-500">
+                      Apply to a program to track your applications here.
+                    </div>
+                  </ng-template>
+                </app-stat-card>
+
+                <!-- Open programs stat card -->
+                <app-stat-card
+                  icon="emoji_objects"
+                  iconColor="text-xkorin-blue"
+                  bgColor="bg-blue-100"
+                  title="Open programs"
+                  subtitle="New opportunities"
+                  [value]="state.stats?.openPrograms?.total | number : '2.0'"
+                >
+                  <button
+                    class="text-blue-600 text-sm font-medium hover:underline"
+                    (click)="navigateToOpenPrograms()"
+                  >
+                    See all
+                  </button>
+                </app-stat-card>
+
+                <!-- Matching stat card -->
+                <app-stat-card
+                  icon="link"
+                  iconColor="text-gray-400"
+                  bgColor="bg-gray-100"
+                  title="Automated Matching"
+                  subtitle="New eligibility"
+                  [value]="null"
+                >
+                  <div class="text-sm text-center text-gray-600 px-2">
+                    <strong>Coming soon:</strong> Get automatically matched with programs based on
+                    your detailed project profile.
+                  </div>
+                </app-stat-card>
+              </ng-container>
+            </ng-template>
+          </div>
+
+          <!-- Confidence Index Card -->
+          <div
+            *ngIf="state.lastConfidenceIndex?.hasData"
+            class="lg:col-span-2 bg-gradient-to-br from-xkorin-blue to-blue-500 rounded-lg text-white p-6"
+          >
+            <div class="text-center" *ngIf="!state.isLoading; else ciSkeleton">
+              <div
+                class="w-12 h-12 bg-xkorin-green rounded-full flex items-center justify-center mx-auto mb-4"
+              >
+                <mat-icon class="text-white text-2xl">emoji_events</mat-icon>
+              </div>
+
+              <div class="text-5xl font-bold mb-2">
+                {{ state.lastConfidenceIndex.score }} / {{ state.lastConfidenceIndex.maxScore }}
+              </div>
+
+              <div class="text-lg font-bold uppercase mb-6">Last INCLUSIVE CONFIDENCE INDEX</div>
+
+              <div class="bg-black bg-opacity-10 rounded-lg p-4 mb-4 mx-auto max-w-sm">
+                <div
+                  class="text-sm font-medium mb-1"
+                  [title]="state.lastConfidenceIndex.project?.title"
+                >
+                  Project : {{ state.lastConfidenceIndex.project?.title }}
+                </div>
+                <div class="text-sm font-medium" [title]="state.lastConfidenceIndex.program?.name">
+                  Program : {{ state.lastConfidenceIndex.program?.name }}
+                </div>
+              </div>
+
+              <div class="text-sm opacity-90">
+                {{ formatVsAverage(state.lastConfidenceIndex.vsAveragePercentage) }}
+              </div>
+            </div>
+            <ng-template #ciSkeleton>
+              <div class="animate-pulse">
+                <div class="w-12 h-12 bg-white/30 rounded-full mx-auto mb-4"></div>
+                <div class="h-10 w-40 bg-white/40 rounded mx-auto mb-3"></div>
+                <div class="h-5 w-64 bg-white/30 rounded mx-auto mb-6"></div>
+                <div class="h-20 w-72 bg-white/20 rounded mx-auto"></div>
+              </div>
+            </ng-template>
+          </div>
+
+          <!-- Active Programs and Chart Row -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Active Programs -->
+            <div class="lg:col-span-1 flex w-full">
+              <!-- Skeleton while loading or checking empty state -->
+              <div
+                *ngIf="state.isLoading || (isCheckingEmptyState$ | async)"
+                class="bg-white rounded-lg shadow-sm border p-6 flex-1 h-full w-full animate-pulse"
+              >
+                <div class="h-5 w-full bg-gray-200 rounded mb-4"></div>
+                <div class="h-4 w-full bg-gray-200 rounded mb-2"></div>
+                <div class="space-y-3 w-full">
+                  <div class="h-12 bg-gray-100 rounded w-full"></div>
+                  <div class="h-12 bg-gray-100 rounded w-full"></div>
+                  <div class="h-12 bg-gray-100 rounded w-full"></div>
+                </div>
+                <div class="h-8 bg-gray-200 rounded mt-6 w-1/2 mx-auto"></div>
+              </div>
+              <ng-container *ngIf="!state.isLoading && !(isCheckingEmptyState$ | async)">
+                <div class="bg-white rounded-lg shadow-sm border p-6 flex-1 h-full">
+                  <h3 class="text-lg font-bold text-gray-900">My active programs</h3>
+                  <div *ngIf="state.appliedPrograms && state.appliedPrograms.length > 0">
+                    <div class="text-sm font-semibold text-xkorin-blue mt-4 mb-2">
+                      Total: {{ state.appliedPrograms.length }}
+                    </div>
+                    <div class="space-y-4">
+                      <div
+                        *ngFor="let program of state.appliedPrograms"
+                        class="flex items-center justify-between p-3 bg-gray-100 rounded-lg hover:bg-gray-100 transition-colors"
+                      >
+                        <div class="flex items-center min-w-0">
+                          <div
+                            class="w-10 h-10 bg-blue-200 rounded-full mr-4 flex-shrink-0 flex items-center justify-center"
+                          >
+                            <mat-icon class="text-blue-600 text-lg">assignment</mat-icon>
+                          </div>
+                          <div class="min-w-0">
+                            <div
+                              class="font-semibold text-sm text-gray-900 truncate"
+                              [title]="program.name"
+                            >
+                              {{ program.name }}
+                            </div>
+                            <div class="text-xs text-gray-500">
+                              Phase • {{ program.currentPhase?.name || 'Pending assignment' }}
+                            </div>
+                          </div>
+                        </div>
+                        <span
+                          class="px-2 py-1 rounded text-xs font-medium ml-4"
+                          [ngClass]="{
+                            'bg-green-100 text-green-800': program.status === 'Open',
+                            'bg-gray-200 text-gray-800': program.status === 'Finished'
+                          }"
+                        >
+                          {{ program.status }}
+                        </span>
+                      </div>
+                    </div>
+                    <div class="mt-6 flex justify-center">
+                      <button
+                        class="inline-flex items-center justify-center px-4 py-1.5 border border-xkorin-blue text-xkorin-blue rounded-lg text-xs font-medium hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-xkorin-blue/30 transition-colors"
+                        (click)="navigateToApplications()"
+                      >
+                        See all applications
+                      </button>
+                    </div>
+                  </div>
+                  <div
+                    *ngIf="
+                      (!state.appliedPrograms || state.appliedPrograms.length === 0) &&
+                      !state.isLoading
+                    "
+                    class="flex-1 h-full text-center flex flex-col justify-center items-center py-8"
+                  >
+                    <mat-icon class="text-6xl text-gray-300">work_outline</mat-icon>
+                    <h3 class="text-md font-semibold text-gray-900 mt-4 mb-2">
+                      Track your active programs here
+                    </h3>
+                    <p class="text-sm text-gray-500 mb-4 max-w-xs">
+                      Once you apply on a program, the status of your recent applications and steps
+                      will appear in this section.
+                    </p>
+                    <button
+                      class="px-4 py-2 text-sm text-xkorin-blue font-semibold border border-xkorin-blue rounded-lg px-4 py-1.5 hover:bg-blue-50 transition-colors"
+                      (click)="navigateToOpenPrograms()"
+                    >
+                      Discover programs
+                    </button>
+                  </div>
+                </div>
+              </ng-container>
+            </div>
+
+            <!-- Phases Chart -->
+            <div class="bg-white rounded-lg shadow-sm border p-6 flex-1 h-full w-full">
+              <div class="flex justify-between items-start mb-8">
+                <div>
+                  <h3 class="text-lg font-bold text-gray-900">Projects per phase (all programs)</h3>
+                </div>
+              </div>
+
+              <!-- Skeleton while loading or checking empty state -->
+              <div
+                *ngIf="state.isLoading || (isCheckingEmptyState$ | async)"
+                class="h-72 animate-pulse w-full"
+              >
+                <div class="h-full w-full bg-gray-100 rounded"></div>
+              </div>
+
+              <ng-container
+                *ngIf="!state.isLoading && !(isCheckingEmptyState$ | async) && state.phaseData"
+              >
+                <div
+                  *ngIf="hasNoUserPhaseData(state.phaseData)"
+                  class="flex flex-col justify-center items-center h-64 w-full"
+                >
+                  <mat-icon class="text-6xl text-gray-300 mb-2">leaderboard</mat-icon>
+                  <h4 class="text-md font-bold text-gray-800">
+                    Visualize your performance benchmark
+                  </h4>
+                  <p class="text-sm text-gray-500 max-w-xs text-center mt-2">
+                    This chart activates when you apply to a program, allowing you to benchmark your
+                    project's progress against the community average at every phase.
+                  </p>
+                  <button
+                    class="mt-4 px-4 py-2 text-sm text-xkorin-blue font-semibold border border-xkorin-blue rounded-lg px-4 py-1.5 hover:bg-blue-50 transition-colors"
+                    (click)="navigateToProjectsList()"
+                  >
+                    + Create your first project
+                  </button>
+                </div>
+                <div *ngIf="!hasNoUserPhaseData(state.phaseData)" class="relative">
+                  <!-- Y-axis label (vertical) -->
+                  <div
+                    class="absolute -left-4 top-1/2 transform -translate-y-1/2 -rotate-90 text-xs font-medium text-gray-700"
+                  >
+                    PROJECT
+                  </div>
+
+                  <!-- Main chart grid -->
+                  <div class="ml-12">
+                    <!-- Y-axis ticks and grid lines -->
+                    <div class="relative h-64 border-l-2 border-gray-300">
+                      <!-- Horizontal grid lines and Y labels -->
+                      <div
+                        *ngFor="
+                          let tick of getYAxisTicksDescending(state.phaseData.maxValue);
+                          let i = index
+                        "
+                        class="absolute left-0 w-full border-b border-gray-200"
+                        [style.bottom.%]="(tick / getYAxisMax(state.phaseData.maxValue)) * 100"
+                      >
+                        <!-- Y-axis tick label -->
+                        <span class="absolute -left-8 -translate-y-1/2 text-xs text-gray-500">
+                          {{ tick < 10 ? '0' + tick : tick }}
+                        </span>
+                      </div>
+
+                      <!-- Bars container -->
+                      <div class="absolute bottom-0 left-0 w-full h-full flex items-end">
+                        <div
+                          *ngFor="let phase of state.phaseData.phases; trackBy: trackByPhase"
+                          class="flex-1 h-full flex justify-center items-end space-x-1 px-2"
+                        >
+                          <!-- User bar (Me) -->
+                          <div
+                            class="relative h-full flex items-end"
+                            matTooltip="Me: {{ formatTwo(phase.me) }} project(s) — {{ phase.name }}"
+                            matTooltipPosition="above"
+                          >
+                            <div
+                              class="bg-blue-400 w-8 rounded-t-sm"
+                              [style.height.%]="
+                                phase.me > 0
+                                  ? (phase.me / getYAxisMax(state.phaseData.maxValue)) * 100
+                                  : 0
+                              "
+                              [style.min-height.px]="phase.me > 0 ? 4 : 0"
+                            ></div>
+                            <!-- Value label -->
+                            <span
+                              *ngIf="phase.me > 0"
+                              class="absolute left-1/2 -translate-x-1/2 text-xs font-medium text-gray-700"
+                              [style.bottom.%]="
+                                (phase.me / getYAxisMax(state.phaseData.maxValue)) * 100 + 2
+                              "
+                            >
+                              {{ phase.me < 10 ? '0' + phase.me : phase.me }}
+                            </span>
+                          </div>
+
+                          <!-- Average bar -->
+                          <div
+                            class="relative h-full flex items-end"
+                            matTooltip="Average: {{ formatTwo(phase.average) }} project(s) — {{
+                              phase.name
+                            }}"
+                            matTooltipPosition="above"
+                          >
+                            <div
+                              class="bg-gray-500 w-8 rounded-t-sm"
+                              [style.height.%]="
+                                phase.average > 0
+                                  ? (phase.average / getYAxisMax(state.phaseData.maxValue)) * 100
+                                  : 0
+                              "
+                              [style.min-height.px]="phase.average > 0 ? 4 : 0"
+                            ></div>
+                            <!-- Value label -->
+                            <span
+                              *ngIf="phase.average > 0"
+                              class="absolute left-1/2 -translate-x-1/2 text-xs font-medium text-gray-700"
+                              [style.bottom.%]="
+                                (phase.average / getYAxisMax(state.phaseData.maxValue)) * 100 + 2
+                              "
+                            >
+                              {{ phase.average < 10 ? '0' + phase.average : phase.average }}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- X-axis -->
+                    <div class="border-t-2 border-gray-300 mt-0">
+                      <!-- X-axis labels -->
+                      <div class="flex overflow-hidden">
+                        <div
+                          *ngFor="let phase of state.phaseData.phases"
+                          class="flex-1 text-center py-2 px-1"
+                          matTooltip="{{ phase.number }}. {{ phase.name }}"
+                        >
+                          <div
+                            class="text-[10px] font-medium text-gray-700 leading-tight whitespace-normal break-words hyphens-auto max-h-8 overflow-hidden"
+                            [title]="phase.name"
+                          >
+                            {{ phase.number }}. {{ phase.name }}
+                          </div>
+                        </div>
+                      </div>
+                      <!-- X-axis title -->
+                      <div class="text-center">
+                        <span class="text-xs font-medium text-gray-700">PHASE</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Legend -->
+                  <div class="flex justify-center space-x-6 mt-6">
+                    <div class="flex items-center">
+                      <div class="w-4 h-4 bg-blue-400 rounded mr-2"></div>
+                      <span class="text-sm text-gray-600">Me</span>
+                    </div>
+                    <div class="flex items-center">
+                      <div class="w-4 h-4 bg-gray-500 rounded mr-2"></div>
+                      <span class="text-sm text-gray-600">Average resource seeker of Xkorin</span>
+                    </div>
+                  </div>
+                </div>
+              </ng-container>
+            </div>
+          </div>
+
+          <!-- Resource Needs Section -->
+          <div *ngIf="!state.error" class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6 w-full">
+            <ng-container
+              *ngIf="state.isLoading || (isCheckingEmptyState$ | async); else needsContent"
+            >
+              <div
+                class="bg-white rounded-lg shadow-sm border p-6 animate-pulse w-full h-full"
+              ></div>
+              <div
+                class="bg-white rounded-lg shadow-sm border p-6 animate-pulse w-full h-full"
+              ></div>
+            </ng-container>
+
+            <ng-template #needsContent>
+              <ng-container *ngIf="state.resourceNeeds">
+                <!-- financial needs -->
+                <div class="bg-white rounded-lg shadow-sm border p-6 flex flex-col">
+                  <!-- title and description -->
+                  <div class="flex justify-between items-start mb-4">
+                    <div>
+                      <h3 class="text-lg font-bold text-gray-900">My financial needs</h3>
+                      <p class="text-sm text-gray-500">
+                        A summary of your project's funding requirements.
+                      </p>
+                    </div>
+                    <button mat-icon-button class="text-gray-400">
+                      <mat-icon>more_vert</mat-icon>
+                    </button>
+                  </div>
+
+                  <!-- content when there are financial needs -->
+                  <ng-container
+                    *ngIf="
+                      state.resourceNeeds.financialNeeds.requests > 0 ||
+                        state.resourceNeeds.financialNeeds.certified > 0;
+                      else noFinancialNeeds
+                    "
+                  >
+                    <div class="space-y-2">
+                      <!-- Requests Row -->
+                      <div class="flex justify-between items-center py-3 border-b border-gray-200">
+                        <div class="flex-1">
+                          <div class="text-sm font-medium text-gray-900">Requests</div>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                          <div class="text-xl font-bold text-xkorin-blue">
+                            {{ state.resourceNeeds.financialNeeds.totalAmount | number }}
+                          </div>
+                          <div
+                            class="text-sm font-medium"
+                            [ngClass]="{
+                              'text-green-600':
+                                state.resourceNeeds.financialNeeds.vsAveragePercentage >= 0,
+                              'text-red-600':
+                                state.resourceNeeds.financialNeeds.vsAveragePercentage < 0
+                            }"
+                          >
+                            {{
+                              (state.resourceNeeds.financialNeeds.vsAveragePercentage >= 0
+                                ? '+'
+                                : '') + state.resourceNeeds.financialNeeds.vsAveragePercentage
+                            }}% vs average
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- Certified Row -->
+                      <div class="flex justify-between items-center py-3">
+                        <div class="flex-1">
+                          <div class="text-sm font-medium text-gray-900">Certified</div>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                          <div class="text-xl font-bold text-xkorin-blue">
+                            {{ state.resourceNeeds.financialNeeds.certified | number }}
+                          </div>
+                          <div
+                            class="text-sm font-medium"
+                            [ngClass]="{
+                              'text-green-600':
+                                state.resourceNeeds.financialNeeds.vsAveragePercentage >= 0,
+                              'text-red-600':
+                                state.resourceNeeds.financialNeeds.vsAveragePercentage < 0
+                            }"
+                          >
+                            {{
+                              (state.resourceNeeds.financialNeeds.vsAveragePercentage >= 0
+                                ? '+'
+                                : '') + state.resourceNeeds.financialNeeds.vsAveragePercentage
+                            }}% vs average
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </ng-container>
+
+                  <!-- empty content -->
+                  <ng-template #noFinancialNeeds>
+                    <div
+                      class="flex-grow flex flex-col justify-center items-center text-center py-4"
+                    >
+                      <mat-icon class="text-5xl text-gray-300">account_balance_wallet</mat-icon>
+                      <h4 class="text-md font-semibold text-gray-800 mt-4">
+                        Your financial summary will appear here
+                      </h4>
+                      <p class="text-sm text-gray-500 mt-1 mb-4 max-w-xs">
+                        As you progress in your program(s), the funding needs you define for your
+                        project(s) will be tracked in this card.
+                      </p>
+                      <button
+                        class="text-sm text-xkorin-blue font-semibold border border-xkorin-blue rounded-lg px-4 py-1.5 hover:bg-blue-50 transition-colors"
+                        (click)="onDefineNeedsClick()"
+                      >
+                        Define needs
+                      </button>
+                    </div>
+                  </ng-template>
+                </div>
+
+                <!-- material needs -->
+                <div class="bg-white rounded-lg shadow-sm border p-6 flex flex-col">
+                  <!-- title and description -->
+                  <div class="flex justify-between items-start mb-4">
+                    <div>
+                      <h3 class="text-lg font-bold text-gray-900">My material needs</h3>
+                      <p class="text-sm text-gray-500">
+                        A summary of your project's equipment requirements.
+                      </p>
+                    </div>
+                    <button mat-icon-button class="text-gray-400">
+                      <mat-icon>more_vert</mat-icon>
+                    </button>
+                  </div>
+
+                  <!-- content when there are material needs -->
+                  <ng-container
+                    *ngIf="
+                      state.resourceNeeds.materialNeeds.requests > 0 ||
+                        state.resourceNeeds.materialNeeds.certified > 0;
+                      else noMaterialNeeds
+                    "
+                  >
+                    <div class="space-y-4">
+                      <!-- Requests Row -->
+                      <div class="flex justify-between items-center py-3 border-b border-gray-200">
+                        <div class="flex-1">
+                          <div class="text-sm font-medium text-gray-900">Requests</div>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                          <div class="text-xl font-bold text-xkorin-blue">
+                            {{ state.resourceNeeds.materialNeeds.totalItems | number }} equipments
+                          </div>
+                          <div
+                            class="text-sm font-medium"
+                            [ngClass]="{
+                              'text-green-600':
+                                state.resourceNeeds.materialNeeds.vsAveragePercentage >= 0,
+                              'text-red-600':
+                                state.resourceNeeds.materialNeeds.vsAveragePercentage < 0
+                            }"
+                          >
+                            {{
+                              (state.resourceNeeds.materialNeeds.vsAveragePercentage >= 0
+                                ? '+'
+                                : '') + state.resourceNeeds.materialNeeds.vsAveragePercentage
+                            }}% vs average
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- Certified Row -->
+                      <div class="flex justify-between items-center py-3">
+                        <div class="flex-1">
+                          <div class="text-sm font-medium text-gray-900">Certified</div>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                          <div class="text-xl font-bold text-xkorin-blue">
+                            {{ state.resourceNeeds.materialNeeds.certified | number }} equipments
+                          </div>
+                          <div
+                            class="text-sm font-medium"
+                            [ngClass]="{
+                              'text-green-600':
+                                state.resourceNeeds.materialNeeds.vsAveragePercentage >= 0,
+                              'text-red-600':
+                                state.resourceNeeds.materialNeeds.vsAveragePercentage < 0
+                            }"
+                          >
+                            {{
+                              (state.resourceNeeds.materialNeeds.vsAveragePercentage >= 0
+                                ? '+'
+                                : '') + state.resourceNeeds.materialNeeds.vsAveragePercentage
+                            }}% vs average
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </ng-container>
+
+                  <!-- empty content when there are material needs -->
+                  <ng-template #noMaterialNeeds>
+                    <div
+                      class="flex-grow flex flex-col justify-center items-center text-center py-4"
+                    >
+                      <mat-icon class="text-5xl text-gray-300">build_circle</mat-icon>
+                      <h4 class="text-md font-semibold text-gray-800 mt-4">
+                        Your equipment summary will appear here
+                      </h4>
+                      <p class="text-sm text-gray-500 mt-1 mb-4 max-w-xs">
+                        When you specify your equipment needs during your program(s), you will find
+                        a complete summary in this card.
+                      </p>
+                      <button
+                        class="text-sm text-xkorin-blue font-semibold border border-xkorin-blue rounded-lg px-4 py-1.5 hover:bg-blue-50 transition-colors"
+                        (click)="onDefineNeedsClick()"
+                      >
+                        Define needs
+                      </button>
+                    </div>
+                  </ng-template>
+                </div>
+              </ng-container>
+            </ng-template>
+          </div>
+        </ng-container>
+      </ng-container>
+      <!-- End of regular dashboard content -->
+    </div>
   </div>
 </div>

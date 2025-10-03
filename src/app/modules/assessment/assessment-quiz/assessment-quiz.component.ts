@@ -6,13 +6,7 @@ import { MatCardModule } from '@angular/material/card';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatSnackBarModule, MatSnackBar } from '@angular/material/snack-bar';
 import { first, Subject, takeUntil } from 'rxjs';
-import {
-    Quiz,
-    Child,
-    Question,
-    Imprint,
-    Variable,
-} from 'app/core/quiz/quiz.types';
+import { Quiz, Child, Question, Imprint, Variable } from 'app/core/quiz/quiz.types';
 import { Option } from 'app/core/option/option.types';
 import { QuizService } from 'app/core/quiz/quiz.service';
 import { AssessmentJourneyModalComponent } from '../assessment-journey-modal/assessment-journey-modal.component';
@@ -21,780 +15,701 @@ import { ExamService } from 'app/core/exam/exam.service';
 import { Exam } from 'app/core/exam/exam.types';
 import { ProgramService } from 'app/core/program/program.service';
 import { ActivatedRoute, RouterModule } from '@angular/router';
-import { ProjetsService } from 'app/core/projects/project.service';
 import { ErrorHandlingService } from 'app/core/error/error-handling.service';
 
 interface Project {
-    _id: string;
-    title: string;
-    activitySector: string;
-    amount: number;
-    location?: {
-        country: string[];
-        city: string[];
-    };
+  _id: string;
+  title: string;
+  activitySector: string;
+  amount: number;
+  financingNeeds: number;
+  location?: {
+    country: string[];
+    city: string[];
+  };
 }
 
 @Component({
-    selector: 'app-assessment-quiz',
-    standalone: true,
-    imports: [
-        CommonModule,
-        MatButtonModule,
-        MatIconModule,
-        MatCardModule,
-        MatTooltipModule,
-        MatSnackBarModule,
-        RouterModule,
-    ],
-    templateUrl: './assessment-quiz.component.html',
+  selector: 'app-assessment-quiz',
+  standalone: true,
+  imports: [
+    CommonModule,
+    MatButtonModule,
+    MatIconModule,
+    MatCardModule,
+    MatTooltipModule,
+    MatSnackBarModule,
+    RouterModule,
+  ],
+  templateUrl: './assessment-quiz.component.html',
 })
 export class AssessmentQuizComponent implements OnInit, OnDestroy {
-    /**
-     * ----------------------
-     * Component Properties
-     * ----------------------
-     * Core properties and state management for the quiz component
-     */
-    private _unsubscribeAll: Subject<void> = new Subject<void>();
-    quiz!: Quiz;
-    options: Option[] = [];
-    leftOptions: Option[] = [];
-    middleOptions: Option[] = [];
-    rightOptions: Option[] = [];
-    protected readonly Math = Math;
+  /**
+   * ----------------------
+   * Component Properties
+   * ----------------------
+   * Core properties and state management for the quiz component
+   */
+  private _unsubscribeAll: Subject<void> = new Subject<void>();
+  quiz!: Quiz;
+  options: Option[] = [];
+  leftOptions: Option[] = [];
+  middleOptions: Option[] = [];
+  rightOptions: Option[] = [];
+  protected readonly Math = Math;
 
-    private hasShownModal = false;
-    isLoading: boolean = true;
+  private hasShownModal = false;
+  isLoading: boolean = true;
 
-    currentProject: Project | null = null;
+  currentProject: Project | null = null;
 
-    /**
-     * Component constructor
-     * @param _quizService - Service for managing quiz state and operations
-     * @param _snackBar - Service for displaying snackbar notifications
-     */
-    constructor(
-        private _quizService: QuizService,
-        private _snackBar: MatSnackBar,
-        private _dialog: MatDialog,
-        private examService: ExamService,
-        private programService: ProgramService,
-        private route: ActivatedRoute,
-        private _cdr: ChangeDetectorRef,
-        private projetsService: ProjetsService,
-        private readonly _errorHandlingService: ErrorHandlingService
-    ) {}
+  /**
+   * Get current date for assessment display
+   * @returns Current date
+   */
+  getCurrentDate(): Date {
+    return new Date();
+  }
 
-    /**
-     * ----------------------
-     * Lifecycle Hooks
-     * ----------------------
-     * Angular lifecycle hook implementations
-     */
+  /**
+   * Component constructor
+   * @param _quizService - Service for managing quiz state and operations
+   * @param _snackBar - Service for displaying snackbar notifications
+   */
+  constructor(
+    private _quizService: QuizService,
+    private _snackBar: MatSnackBar,
+    private _dialog: MatDialog,
+    private examService: ExamService,
+    private programService: ProgramService,
+    private route: ActivatedRoute,
+    private _cdr: ChangeDetectorRef,
+    private readonly _errorHandlingService: ErrorHandlingService
+  ) {}
 
-    /**
-     * Initialize the component
-     * Sets up subscriptions and initializes the quiz
-     */
-    ngOnInit(): void {
-        this.isLoading = true;
-        this.route.params.subscribe((params) => {
-            const examId = params['id'];
-            if (examId) {
-                this.examService.getExamById(examId).subscribe({
-                    next: (examDetails) => {
-                        if (examDetails && examDetails.exam) {
-                            // Set the programId in the ProgramService
-                            if (examDetails.exam.programId?._id) {
-                                this.programService.setCurrentProgramId(
-                                    examDetails.exam.programId._id
-                                );
-                            }
-                            // Update localStorage with complete exam information
-                            const examData = {
-                                _id: examDetails.exam._id,
-                                projectId: examDetails.exam.projectId?._id,
-                                aim: examDetails.exam.aim,
-                                amount: examDetails.exam.amount,
-                                status: examDetails.exam.status,
-                                audited: examDetails.exam.audited,
-                            };
-                            localStorage.setItem(
-                                'currentExam',
-                                JSON.stringify(examData)
-                            );
-                            // Load project information
-                            if (examDetails.exam.projectId) {
-                                this.loadProjectInfo(
-                                    examDetails.exam.projectId
-                                );
-                            }
-                            // Initialize or continue the quiz based on exam status
-                            if (examDetails.exam.status === 'in progress') {
-                                this._quizService.initializeContinueQuiz(
-                                    examId
-                                );
-                            } else if (examDetails.exam.status === 'todo') {
-                                this._quizService.initializeQuiz(examId);
-                            } else if (
-                                examDetails.exam.status === 'completed'
-                            ) {
-                            }
-                        } else {
-                        }
-                    },
-                    // Handle errors using the centralized error handling service for consistent UX
-                    error: (error) => {
-                        const processedError =
-                            this._errorHandlingService.processError(error);
-                        this._snackBar.open(processedError.message, 'Close', {
-                            duration: 4000,
-                            horizontalPosition: 'center',
-                            verticalPosition: 'top',
-                        });
-                    },
-                });
+  /**
+   * ----------------------
+   * Lifecycle Hooks
+   * ----------------------
+   * Angular lifecycle hook implementations
+   */
+
+  /**
+   * Initialize the component
+   * Sets up subscriptions and initializes the quiz
+   */
+  ngOnInit(): void {
+    this.isLoading = true;
+    this.route.params.subscribe((params) => {
+      const examId = params['id'];
+      if (examId) {
+        this.examService.getExamById(examId).subscribe({
+          next: (examDetails) => {
+            if (examDetails && examDetails.exam) {
+              // Set the programId in the ProgramService
+              if (examDetails.exam.programId?._id) {
+                this.programService.setCurrentProgramId(examDetails.exam.programId._id);
+              }
+              // Update localStorage with complete exam information
+              const examData = {
+                _id: examDetails.exam._id,
+                projectId: examDetails.exam.project?._id,
+                aim: examDetails.exam.aim,
+                amount: examDetails.exam.amount,
+                status: examDetails.exam.status,
+                audited: examDetails.exam.audited,
+              };
+              localStorage.setItem('currentExam', JSON.stringify(examData));
+
+              // Load project information directly from exam data
+              if (examDetails.project) {
+                this.currentProject = {
+                  _id: examDetails.project._id,
+                  title: examDetails.project.title || '',
+                  activitySector: examDetails.project.activitySector || '',
+                  amount: examDetails.project.financingNeeds || 0,
+                  location: examDetails.project.location || { country: [], city: [] },
+                  financingNeeds: examDetails.project.financingNeeds || 0,
+                };
+              }
+              // Initialize or continue the quiz based on exam status
+              if (examDetails.exam.status === 'in progress') {
+                this._quizService.initializeContinueQuiz(examId);
+              } else if (examDetails.exam.status === 'todo') {
+                this._quizService.initializeQuiz(examId);
+              } else if (examDetails.exam.status === 'completed') {
+              }
+            } else {
             }
-        });
-        this._quizService.quiz$
-            .pipe(takeUntil(this._unsubscribeAll))
-            .subscribe({
-                next: (quiz) => {
-                    if (quiz) {
-                        this.quiz = quiz;
-                        this.isLoading = false;
-                        this._cdr.detectChanges();
-                        const currentQuestion = this.getCurrentQuestion();
-                        if (currentQuestion) {
-                            this.options =
-                                this._quizService.getOptionsByWeighting(
-                                    currentQuestion.weighting
-                                );
-                            // Organize the options into groups based on their position
-                            this.leftOptions = this.options.filter(
-                                (opt) => opt.position === 'left'
-                            );
-                            this.middleOptions = this.options.filter(
-                                (opt) => opt.position === 'center'
-                            );
-                            this.rightOptions = this.options.filter(
-                                (opt) => opt.position === 'right'
-                            );
-                        }
-                    }
-                },
-                // Handle errors using the centralized error handling service for consistent UX
-                error: (error) => {
-                    const processedError =
-                        this._errorHandlingService.processError(error);
-                    this._snackBar.open(processedError.message, 'Close', {
-                        duration: 4000,
-                        horizontalPosition: 'center',
-                        verticalPosition: 'top',
-                    });
-                },
+          },
+          // Handle errors using the centralized error handling service for consistent UX
+          error: (error) => {
+            const processedError = this._errorHandlingService.processError(error);
+            this._snackBar.open(processedError.message, 'Close', {
+              duration: 4000,
+              horizontalPosition: 'center',
+              verticalPosition: 'top',
             });
-    }
-
-    /**
-     * load project information
-     * @param projectId - project id to load
-     */
-    private loadProjectInfo(projectId: string): void {
-        this.projetsService.getProjectById(projectId).subscribe({
-            next: (project) => {
-                if (project) {
-                    this.currentProject = {
-                        _id: project._id,
-                        title: project.title || '',
-                        activitySector: project.activitySector || '',
-                        amount: project.financingNeeds || 0,
-                        location: project.location || { country: [], city: [] },
-                    };
-                }
-            },
-            // Handle errors using the centralized error handling service for consistent UX
-            error: (error) => {
-                const processedError =
-                    this._errorHandlingService.processError(error);
-                this._snackBar.open(processedError.message, 'Close', {
-                    duration: 4000,
-                    horizontalPosition: 'center',
-                    verticalPosition: 'top',
-                });
-            },
+          },
         });
-    }
-
-    /**
-     * Cleanup component resources
-     * Unsubscribe from all subscriptions
-     */
-    ngOnDestroy(): void {
-        this._unsubscribeAll.next();
-        this._unsubscribeAll.complete();
-    }
-
-    /**
-     * ----------------------
-     * Quiz Navigation
-     * ----------------------
-     * Functions for managing quiz navigation and flow
-     */
-
-    /**
-     * Navigate to the next question
-     */
-    nextQuestion(): void {
-        this._quizService.navigateNext();
-    }
-
-    /**
-     * Navigate to the previous question
-     */
-    previousQuestion(): void {
-        this._quizService.navigatePrevious();
-    }
-
-    /**
-     * Check if navigation to next question is possible
-     * @returns boolean indicating if next navigation is allowed
-     */
-    canNavigateNext(): boolean {
-        return this._quizService.canNavigateNext();
-    }
-
-    /**
-     * ----------------------
-     * Question & Answer Management
-     * ----------------------
-     * Functions for managing questions and answers
-     */
-
-    /**
-     * Get the current question being displayed
-     * @returns Current question object or null
-     */
-    getCurrentQuestion(): Question | null {
-        if (!this.quiz?.currentChild) return null;
-        return this.quiz.currentChild.questions[this.quiz.currentQuestionIndex];
-    }
-
-    /**
-     * Get the total number of questions in current child
-     * @returns Total number of questions
-     */
-    getTotalQuestions(): number {
-        return this.quiz?.currentChild?.questions?.length || 0;
-    }
-
-    /**
-     * Handle option selection for current question
-     * @param option Selected option
-     */
-    selectOption(option: Option): void {
-        const currentQuestion = this.getCurrentQuestion();
-        if (currentQuestion) {
-            this._quizService.selectAnswer(currentQuestion, option);
+      }
+    });
+    this._quizService.quiz$.pipe(takeUntil(this._unsubscribeAll)).subscribe({
+      next: (quiz) => {
+        if (quiz) {
+          this.quiz = quiz;
+          this.isLoading = false;
+          this._cdr.detectChanges();
+          const currentQuestion = this.getCurrentQuestion();
+          if (currentQuestion) {
+            this.options = this._quizService.getOptionsByWeighting(currentQuestion.weighting);
+            // Organize the options into groups based on their position
+            this.leftOptions = this.options.filter((opt) => opt.position === 'left');
+            this.middleOptions = this.options.filter((opt) => opt.position === 'center');
+            this.rightOptions = this.options.filter((opt) => opt.position === 'right');
+          }
         }
-    }
-
-    /**
-     * Check if a specific option is selected for current question
-     * @param option Option to check
-     * @returns boolean indicating if option is selected
-     */
-    isOptionSelected(option: Option): boolean {
-        const currentQuestion = this.getCurrentQuestion();
-        return currentQuestion?.selectedOption?._id === option._id;
-    }
-
-    /**
-     * ----------------------
-     * UI Display Helpers
-     * ----------------------
-     * Functions for managing UI display logic
-     */
-
-    /**
-     * Get the width for progress bar
-     * @returns CSS string for progress bar width
-     */
-    getProgressBarWidth(): string {
-        return `${this.quiz?.currentImprint?.progress || 0}%`;
-    }
-
-    /**
-     * Display information about a child section
-     * @param child Child section to display info about
-     */
-    showChildInfo(child: Child): void {
-        if (!child) return;
-        this._snackBar.open(child.name, 'Close', {
-            duration: 5000,
-            horizontalPosition: 'center',
-            verticalPosition: 'bottom',
-            panelClass: ['info-snackbar'],
+      },
+      // Handle errors using the centralized error handling service for consistent UX
+      error: (error) => {
+        const processedError = this._errorHandlingService.processError(error);
+        this._snackBar.open(processedError.message, 'Close', {
+          duration: 4000,
+          horizontalPosition: 'center',
+          verticalPosition: 'top',
         });
+      },
+    });
+  }
+
+  /**
+   * Cleanup component resources
+   * Unsubscribe from all subscriptions
+   */
+  ngOnDestroy(): void {
+    this._unsubscribeAll.next();
+    this._unsubscribeAll.complete();
+  }
+
+  /**
+   * ----------------------
+   * Quiz Navigation
+   * ----------------------
+   * Functions for managing quiz navigation and flow
+   */
+
+  /**
+   * Navigate to the next question
+   */
+  nextQuestion(): void {
+    this._quizService.navigateNext();
+  }
+
+  /**
+   * Navigate to the previous question
+   */
+  previousQuestion(): void {
+    this._quizService.navigatePrevious();
+  }
+
+  /**
+   * Check if navigation to next question is possible
+   * @returns boolean indicating if next navigation is allowed
+   */
+  canNavigateNext(): boolean {
+    return this._quizService.canNavigateNext();
+  }
+
+  /**
+   * ----------------------
+   * Question & Answer Management
+   * ----------------------
+   * Functions for managing questions and answers
+   */
+
+  /**
+   * Get the current question being displayed
+   * @returns Current question object or null
+   */
+  getCurrentQuestion(): Question | null {
+    if (!this.quiz?.currentChild) return null;
+    return this.quiz.currentChild.questions[this.quiz.currentQuestionIndex];
+  }
+
+  /**
+   * Get the total number of questions in current child
+   * @returns Total number of questions
+   */
+  getTotalQuestions(): number {
+    return this.quiz?.currentChild?.questions?.length || 0;
+  }
+
+  /**
+   * Handle option selection for current question
+   * @param option Selected option
+   */
+  selectOption(option: Option): void {
+    const currentQuestion = this.getCurrentQuestion();
+    if (currentQuestion) {
+      this._quizService.selectAnswer(currentQuestion, option);
+    }
+  }
+
+  /**
+   * Check if a specific option is selected for current question
+   * @param option Option to check
+   * @returns boolean indicating if option is selected
+   */
+  isOptionSelected(option: Option): boolean {
+    const currentQuestion = this.getCurrentQuestion();
+    return currentQuestion?.selectedOption?._id === option._id;
+  }
+
+  /**
+   * ----------------------
+   * UI Display Helpers
+   * ----------------------
+   * Functions for managing UI display logic
+   */
+
+  /**
+   * Get the width for progress bar
+   * @returns CSS string for progress bar width
+   */
+  getProgressBarWidth(): string {
+    return `${this.quiz?.currentImprint?.progress || 0}%`;
+  }
+
+  /**
+   * Display information about a child section
+   * @param child Child section to display info about
+   */
+  showChildInfo(child: Child): void {
+    if (!child) return;
+    this._snackBar.open(child.name, 'Close', {
+      duration: 5000,
+      horizontalPosition: 'center',
+      verticalPosition: 'bottom',
+      panelClass: ['info-snackbar'],
+    });
+  }
+
+  /**
+   * ----------------------
+   * Status & Class Helpers
+   * ----------------------
+   * Functions for managing status and CSS classes
+   */
+
+  /**
+   * Get the appropriate CSS class for imprint
+   * @param imprint Current imprint
+   * @returns CSS class string
+   */
+  getImprintClass(imprint: Imprint): string {
+    return this._quizService.getImprintClass(imprint);
+  }
+
+  /**
+   * Get the appropriate icon for imprint
+   * @param imprint Current imprint
+   * @returns Icon name string
+   */
+  getImprintIcon(imprint: Imprint): string {
+    return this._quizService.getImprintIcon(imprint);
+  }
+
+  /**
+   * Get CSS class for dimension
+   * @param dimension Current dimension
+   * @returns CSS class string
+   */
+  getDimensionClass(dimension: Variable): string {
+    // Check if this is the current dimension
+    const isActiveDimension =
+      dimension.children.some((variable) => variable._id === this.quiz.currentVariable._id) ||
+      (dimension.importanceQuestions?.length > 0 &&
+        this.quiz?.currentChild?._id === 'importance_section' &&
+        dimension._id === this.quiz.currentVariable._id);
+
+    if (isActiveDimension) {
+      // For current dimension, use blue styling without border
+      return 'bg-blue-50 shadow-md ring-4 ring-blue-200';
     }
 
-    /**
-     * ----------------------
-     * Status & Class Helpers
-     * ----------------------
-     * Functions for managing status and CSS classes
-     */
+    const status = this._quizService.getDimensionStatus(dimension);
+    switch (status) {
+      case 'completed':
+        return 'bg-green-100';
+      case 'in-progress':
+        return 'bg-blue-50 ring-4 ring-blue-200';
+      default:
+        return 'bg-gray-100';
+    }
+  }
 
-    /**
-     * Get the appropriate CSS class for imprint
-     * @param imprint Current imprint
-     * @returns CSS class string
-     */
-    getImprintClass(imprint: Imprint): string {
-        return this._quizService.getImprintClass(imprint);
+  /**
+   * Get icon for dimension
+   * @param dimension Current dimension
+   * @returns Icon name string
+   */
+  getDimensionIcon(dimension: Variable): string {
+    const status = this._quizService.getDimensionStatus(dimension);
+    return status === 'completed' ? 'check_circle' : 'schedule';
+  }
+
+  /**
+   * Get CSS class for variable
+   * @param variable Current variable
+   * @returns CSS class string
+   */
+  getVariableClass(variable: any): string {
+    const status = this._quizService.getVariableStatus(variable);
+    switch (status) {
+      case 'completed':
+        return 'bg-green-50';
+      case 'in-progress':
+        return 'bg-blue-50';
+      default:
+        return '';
+    }
+  }
+
+  /**
+   * Get text class based on status
+   * @param dimension Current dimension
+   * @returns CSS class string for text
+   */
+  getTextClass(dimension: Variable): string {
+    const status = this._quizService.getDimensionStatus(dimension);
+    switch (status) {
+      case 'completed':
+        return 'text-green-500';
+      case 'in-progress':
+        return 'text-blue-900';
+      default:
+        return 'text-gray-500';
+    }
+  }
+
+  /**
+   * Get common status class based on completion state and active state
+   * Unified styling for both variables and importance sections
+   * @param isCompleted Whether the item is completed
+   * @param isActive Whether the item is currently active
+   * @param isInProgress Whether the item is in progress but not active
+   * @returns CSS classes string
+   */
+  getCommonStatusClass(
+    isCompleted: boolean,
+    isActive: boolean,
+    isInProgress: boolean = false
+  ): string {
+    // Base class that's always applied
+    const baseClass = 'w-full';
+
+    // Active state has highest priority - blue background with left border and animations
+    if (isActive) {
+      return `${baseClass} bg-blue-100 border-l-4 border-blue-500 animate-pulse-gentle current-variable`;
     }
 
-    /**
-     * Get the appropriate icon for imprint
-     * @param imprint Current imprint
-     * @returns Icon name string
-     */
-    getImprintIcon(imprint: Imprint): string {
-        return this._quizService.getImprintIcon(imprint);
+    // Completed state - green background
+    if (isCompleted) {
+      return `${baseClass} bg-green-200`;
     }
 
-    /**
-     * Get CSS class for dimension
-     * @param dimension Current dimension
-     * @returns CSS class string
-     */
-    getDimensionClass(dimension: Variable): string {
-        // Check if this is the current dimension
-        const isActiveDimension =
-            dimension.children.some(
-                (variable) => variable._id === this.quiz.currentVariable._id
-            ) ||
-            (dimension.importanceQuestions?.length > 0 &&
-                this.quiz?.currentChild?._id === 'importance_section' &&
-                dimension._id === this.quiz.currentVariable._id);
+    // In-progress but not active
+    if (isInProgress) {
+      return `${baseClass} bg-blue-50`;
+    }
 
-        if (isActiveDimension) {
-            // For current dimension, use blue styling without border
-            return 'bg-blue-50 shadow-md ring-4 ring-blue-200';
+    // Default/not started state
+    return `${baseClass} bg-white text-gray-300`;
+  }
+
+  /**
+   * Get the CSS classes for variable status visualization
+   * @param variable - Variable to get status classes for
+   * @returns string of CSS classes
+   */
+  getVariableStatusClass(variable: any): string {
+    const isCurrentVariable = this.quiz?.currentChild?._id === variable._id;
+    const status = this._quizService.getVariableStatus(variable);
+    const isCompleted = status === 'completed';
+    const isInProgress = status === 'in-progress';
+
+    return this.getCommonStatusClass(isCompleted, isCurrentVariable, isInProgress);
+  }
+
+  /**
+   * Get common icon class based on completion state and active state
+   * Unified styling for icons in both variables and importance sections
+   * @param isCompleted Whether the item is completed
+   * @param isActive Whether the item is currently active
+   * @param isInProgress Whether the item is in progress but not active
+   * @returns CSS classes for the icon
+   */
+  getCommonIconClass(
+    isCompleted: boolean,
+    isActive: boolean,
+    isInProgress: boolean = false
+  ): string {
+    if (isCompleted) {
+      return 'text-green-500';
+    }
+
+    if (isActive || isInProgress) {
+      return 'text-blue-500';
+    }
+
+    return 'text-gray-400';
+  }
+
+  /**
+   * Get common icon name based on completion state and active state
+   * @param isCompleted Whether the item is completed
+   * @param isActive Whether the item is currently active
+   * @returns Material icon name
+   */
+  getCommonIconName(isCompleted: boolean, isActive: boolean): string {
+    if (isCompleted) {
+      return 'check_circle';
+    }
+
+    if (isActive) {
+      return 'pending';
+    }
+
+    return 'radio_button_unchecked';
+  }
+
+  /**
+   * Get the icon class based on variable status
+   * @param variable - Variable to get icon class for
+   * @returns string of CSS classes
+   */
+  getVariableIconClass(variable: any): string {
+    const isCurrentVariable = this.quiz?.currentChild?._id === variable._id;
+    const status = this._quizService.getVariableStatus(variable);
+    const isCompleted = status === 'completed';
+    const isInProgress = status === 'in-progress';
+
+    return this.getCommonIconClass(isCompleted, isCurrentVariable, isInProgress);
+  }
+
+  /**
+   * Get the variable status icon, with 'pending' for current variable
+   * @param variable - Variable to get icon for
+   * @returns Material icon name
+   */
+  getVariableStatusIcon(variable: any): string {
+    const isCurrentVariable = this.quiz?.currentChild?._id === variable._id;
+    const status = this._quizService.getVariableStatus(variable);
+    const isCompleted = status === 'completed';
+
+    return this.getCommonIconName(isCompleted, isCurrentVariable);
+  }
+
+  /**
+   * Get common text class based on completion and active states
+   * @param isCompleted Whether the item is completed
+   * @param isActive Whether the item is currently active
+   * @param isInProgress Whether the item is in progress
+   * @returns CSS classes for text
+   */
+  getCommonTextClass(
+    isCompleted: boolean,
+    isActive: boolean,
+    isInProgress: boolean = false
+  ): string {
+    if (isCompleted) {
+      return 'text-green-700 font-medium';
+    }
+
+    if (isActive || isInProgress) {
+      return 'text-blue-700 font-medium';
+    }
+
+    return 'text-gray-400';
+  }
+
+  /**
+   * Get text color class based on variable status
+   * @param variable - Variable to get text class for
+   * @returns string of CSS classes
+   */
+  getVariableTextClass(variable: any): string {
+    const isCurrentVariable =
+      this.isCurrentVariable(variable) || variable._id === this.quiz.currentVariable._id;
+    const status = this._quizService.getVariableStatus(variable);
+    const isCompleted = status === 'completed';
+    const isInProgress = status === 'in-progress';
+
+    return this.getCommonTextClass(isCompleted, isCurrentVariable, isInProgress);
+  }
+
+  /**
+   * Check if dimension is currently active in the quiz flow
+   * @param dimension - Dimension to check
+   * @returns boolean indicating active state
+   */
+  isCurrentDimension(dimension: Variable): boolean {
+    if (!this.quiz?.currentVariable) return false;
+    return dimension.children.some((variable) => variable._id === this.quiz.currentVariable._id);
+  }
+
+  /**
+   * Check if variable is currently active in the quiz flow
+   * @param variable - Variable to check
+   * @returns boolean indicating active state
+   */
+  isCurrentVariable(variable: any): boolean {
+    return this.quiz?.currentChild?._id === variable._id;
+  }
+
+  /**
+   * ----------------------
+   * Toggle & Calculation Functions
+   * ----------------------
+   * Functions for handling toggles and calculations
+   */
+
+  /**
+   * Toggle imprint expansion
+   * @param imprint Imprint to toggle
+   */
+  toggleImprint(imprint: Imprint): void {
+    this._quizService.toggleImprint(imprint);
+  }
+
+  /**
+   * Toggle variable expansion
+   * @param variable Variable to toggle
+   */
+  toggleVariable(variable: Variable): void {
+    if (variable.status !== 'not-started') {
+      variable.isExpanded = !variable.isExpanded;
+      this._quizService.quiz$.pipe(first()).subscribe((quiz) => {
+        if (quiz) {
+          this._quizService.updateQuiz(quiz);
         }
+      });
+    }
+  }
 
-        const status = this._quizService.getDimensionStatus(dimension);
-        switch (status) {
-            case 'completed':
-                return 'bg-green-100';
-            case 'in-progress':
-                return 'bg-blue-50 ring-4 ring-blue-200';
-            default:
-                return 'bg-gray-100';
-        }
+  /**
+   * Calculate progress for dimension
+   * @param dimension Dimension to calculate progress for
+   * @returns Progress percentage
+   */
+  calculateProgress(dimension: Variable): number {
+    // If the dimension doesn't include importance questions, use the default calculation
+    if (!dimension.importanceQuestions || dimension.importanceQuestions.length === 0) {
+      return this._quizService.calculateDimensionProgress(dimension);
     }
 
-    /**
-     * Get icon for dimension
-     * @param dimension Current dimension
-     * @returns Icon name string
-     */
-    getDimensionIcon(dimension: Variable): string {
-        const status = this._quizService.getDimensionStatus(dimension);
-        return status === 'completed' ? 'check_circle' : 'schedule';
+    // Calculate importance progress (answered / total)
+    const importanceTotal = dimension.importanceQuestions.length;
+    const importanceAnswered = dimension.importanceQuestions.filter((q) => q.selectedOption).length;
+    const importanceProgress =
+      importanceTotal > 0 ? (importanceAnswered / importanceTotal) * 100 : 0;
+
+    // Calculate evaluation progress from children - already in percentage (0-100)
+    const evaluationProgress = this._quizService.calculateDimensionProgress(dimension);
+
+    // Weighted average: importance counts for 30%, evaluation for 70%
+    // Both are already in percentage form (0-100)
+    const combinedProgress = importanceProgress * 0.3 + evaluationProgress * 0.7;
+
+    // Ensure the progress never exceeds 100%
+    return Math.min(combinedProgress, 100);
+  }
+
+  /**
+   * Check if dimension can be expanded
+   * @param dimension Dimension to check
+   * @returns boolean indicating if dimension can be expanded
+   */
+  canExpand(dimension: Variable): boolean {
+    const status = this._quizService.getDimensionStatus(dimension);
+    return status === 'in-progress' || status === 'completed';
+  }
+
+  /**
+   * Toggle dimension expansion state and update UI
+   * @param dimension - Dimension to toggle
+   */
+  toggleDimension(dimension: Variable): void {
+    this._quizService.toggleDimension(dimension);
+  }
+
+  private showJourneyModal(): void {
+    // Show modal after a short delay to ensure data is loaded
+    setTimeout(() => {
+      this._dialog.open(AssessmentJourneyModalComponent, {
+        width: '1050px',
+        height: '700px',
+        disableClose: true,
+      });
+    }, 1000);
+  }
+  // new
+
+  /**
+   * Checks if we are currently in the importance section of a dimension
+   */
+
+  isImportanceSection(): boolean {
+    return this.quiz?.currentChild?._id === 'importance_section';
+  }
+
+  /**
+   * Gets the title of the current section
+   */
+
+  getCurrentSectionTitle(): string {
+    if (this.isImportanceSection()) {
+      return `${this.quiz.currentVariable.name} - Importance`;
     }
+    return this.quiz?.currentChild?.name || '';
+  }
 
-    /**
-     * Get CSS class for variable
-     * @param variable Current variable
-     * @returns CSS class string
-     */
-    getVariableClass(variable: any): string {
-        const status = this._quizService.getVariableStatus(variable);
-        switch (status) {
-            case 'completed':
-                return 'bg-green-50';
-            case 'in-progress':
-                return 'bg-blue-50';
-            default:
-                return '';
-        }
-    }
+  /**
+   * Checks if a variable has completed its importance section
+   */
 
-    /**
-     * Get text class based on status
-     * @param dimension Current dimension
-     * @returns CSS class string for text
-     */
-    getTextClass(dimension: Variable): string {
-        const status = this._quizService.getDimensionStatus(dimension);
-        switch (status) {
-            case 'completed':
-                return 'text-green-500';
-            case 'in-progress':
-                return 'text-blue-900';
-            default:
-                return 'text-gray-500';
-        }
-    }
+  hasCompletedImportance(variable: Variable): boolean {
+    return (variable.importanceProgress || 0) === 100;
+  }
+  /**
+   * Gets the CSS class for the importance section of a variable
+   */
 
-    /**
-     * Get common status class based on completion state and active state
-     * Unified styling for both variables and importance sections
-     * @param isCompleted Whether the item is completed
-     * @param isActive Whether the item is currently active
-     * @param isInProgress Whether the item is in progress but not active
-     * @returns CSS classes string
-     */
-    getCommonStatusClass(
-        isCompleted: boolean,
-        isActive: boolean,
-        isInProgress: boolean = false
-    ): string {
-        // Base class that's always applied
-        const baseClass = 'w-full';
+  getImportanceSectionClass(variable: Variable): string {
+    if (!variable.importanceQuestions?.length) return 'hidden';
 
-        // Active state has highest priority - blue background with left border and animations
-        if (isActive) {
-            return `${baseClass} bg-blue-100 border-l-4 border-blue-500 animate-pulse-gentle current-variable`;
-        }
+    const isCurrentImportanceSection = this.isCurrentImportanceSection(variable);
+    const isCompleted = this.hasCompletedImportance(variable);
+    const isInProgress = (variable.importanceProgress || 0) > 0 && !isCompleted;
 
-        // Completed state - green background
-        if (isCompleted) {
-            return `${baseClass} bg-green-200`;
-        }
+    return this.getCommonStatusClass(isCompleted, isCurrentImportanceSection, isInProgress);
+  }
 
-        // In-progress but not active
-        if (isInProgress) {
-            return `${baseClass} bg-blue-50`;
-        }
+  /**
+   * Check if the importance section of a variable is currently active
+   */
+  isCurrentImportanceSection(variable: Variable): boolean {
+    return this.isImportanceSection() && this.quiz.currentVariable._id === variable._id;
+  }
 
-        // Default/not started state
-        return `${baseClass} bg-white text-gray-300`;
-    }
-
-    /**
-     * Get the CSS classes for variable status visualization
-     * @param variable - Variable to get status classes for
-     * @returns string of CSS classes
-     */
-    getVariableStatusClass(variable: any): string {
-        const isCurrentVariable = this.quiz?.currentChild?._id === variable._id;
-        const status = this._quizService.getVariableStatus(variable);
-        const isCompleted = status === 'completed';
-        const isInProgress = status === 'in-progress';
-
-        return this.getCommonStatusClass(
-            isCompleted,
-            isCurrentVariable,
-            isInProgress
-        );
-    }
-
-    /**
-     * Get common icon class based on completion state and active state
-     * Unified styling for icons in both variables and importance sections
-     * @param isCompleted Whether the item is completed
-     * @param isActive Whether the item is currently active
-     * @param isInProgress Whether the item is in progress but not active
-     * @returns CSS classes for the icon
-     */
-    getCommonIconClass(
-        isCompleted: boolean,
-        isActive: boolean,
-        isInProgress: boolean = false
-    ): string {
-        if (isCompleted) {
-            return 'text-green-500';
-        }
-
-        if (isActive || isInProgress) {
-            return 'text-blue-500';
-        }
-
-        return 'text-gray-400';
-    }
-
-    /**
-     * Get common icon name based on completion state and active state
-     * @param isCompleted Whether the item is completed
-     * @param isActive Whether the item is currently active
-     * @returns Material icon name
-     */
-    getCommonIconName(isCompleted: boolean, isActive: boolean): string {
-        if (isCompleted) {
-            return 'check_circle';
-        }
-
-        if (isActive) {
-            return 'pending';
-        }
-
-        return 'radio_button_unchecked';
-    }
-
-    /**
-     * Get the icon class based on variable status
-     * @param variable - Variable to get icon class for
-     * @returns string of CSS classes
-     */
-    getVariableIconClass(variable: any): string {
-        const isCurrentVariable = this.quiz?.currentChild?._id === variable._id;
-        const status = this._quizService.getVariableStatus(variable);
-        const isCompleted = status === 'completed';
-        const isInProgress = status === 'in-progress';
-
-        return this.getCommonIconClass(
-            isCompleted,
-            isCurrentVariable,
-            isInProgress
-        );
-    }
-
-    /**
-     * Get the variable status icon, with 'pending' for current variable
-     * @param variable - Variable to get icon for
-     * @returns Material icon name
-     */
-    getVariableStatusIcon(variable: any): string {
-        const isCurrentVariable = this.quiz?.currentChild?._id === variable._id;
-        const status = this._quizService.getVariableStatus(variable);
-        const isCompleted = status === 'completed';
-
-        return this.getCommonIconName(isCompleted, isCurrentVariable);
-    }
-
-    /**
-     * Get common text class based on completion and active states
-     * @param isCompleted Whether the item is completed
-     * @param isActive Whether the item is currently active
-     * @param isInProgress Whether the item is in progress
-     * @returns CSS classes for text
-     */
-    getCommonTextClass(
-        isCompleted: boolean,
-        isActive: boolean,
-        isInProgress: boolean = false
-    ): string {
-        if (isCompleted) {
-            return 'text-green-700 font-medium';
-        }
-
-        if (isActive || isInProgress) {
-            return 'text-blue-700 font-medium';
-        }
-
-        return 'text-gray-400';
-    }
-
-    /**
-     * Get text color class based on variable status
-     * @param variable - Variable to get text class for
-     * @returns string of CSS classes
-     */
-    getVariableTextClass(variable: any): string {
-        const isCurrentVariable =
-            this.isCurrentVariable(variable) ||
-            variable._id === this.quiz.currentVariable._id;
-        const status = this._quizService.getVariableStatus(variable);
-        const isCompleted = status === 'completed';
-        const isInProgress = status === 'in-progress';
-
-        return this.getCommonTextClass(
-            isCompleted,
-            isCurrentVariable,
-            isInProgress
-        );
-    }
-
-    /**
-     * Check if dimension is currently active in the quiz flow
-     * @param dimension - Dimension to check
-     * @returns boolean indicating active state
-     */
-    isCurrentDimension(dimension: Variable): boolean {
-        if (!this.quiz?.currentVariable) return false;
-        return dimension.children.some(
-            (variable) => variable._id === this.quiz.currentVariable._id
-        );
-    }
-
-    /**
-     * Check if variable is currently active in the quiz flow
-     * @param variable - Variable to check
-     * @returns boolean indicating active state
-     */
-    isCurrentVariable(variable: any): boolean {
-        return this.quiz?.currentChild?._id === variable._id;
-    }
-
-    /**
-     * ----------------------
-     * Toggle & Calculation Functions
-     * ----------------------
-     * Functions for handling toggles and calculations
-     */
-
-    /**
-     * Toggle imprint expansion
-     * @param imprint Imprint to toggle
-     */
-    toggleImprint(imprint: Imprint): void {
-        this._quizService.toggleImprint(imprint);
-    }
-
-    /**
-     * Toggle variable expansion
-     * @param variable Variable to toggle
-     */
-    toggleVariable(variable: Variable): void {
-        if (variable.status !== 'not-started') {
-            variable.isExpanded = !variable.isExpanded;
-            this._quizService.quiz$.pipe(first()).subscribe((quiz) => {
-                if (quiz) {
-                    this._quizService.updateQuiz(quiz);
-                }
-            });
-        }
-    }
-
-    /**
-     * Calculate progress for dimension
-     * @param dimension Dimension to calculate progress for
-     * @returns Progress percentage
-     */
-    calculateProgress(dimension: Variable): number {
-        // If the dimension doesn't include importance questions, use the default calculation
-        if (
-            !dimension.importanceQuestions ||
-            dimension.importanceQuestions.length === 0
-        ) {
-            return this._quizService.calculateDimensionProgress(dimension);
-        }
-
-        // Calculate importance progress (answered / total)
-        const importanceTotal = dimension.importanceQuestions.length;
-        const importanceAnswered = dimension.importanceQuestions.filter(
-            (q) => q.selectedOption
-        ).length;
-        const importanceProgress =
-            importanceTotal > 0
-                ? (importanceAnswered / importanceTotal) * 100
-                : 0;
-
-        // Calculate evaluation progress from children - already in percentage (0-100)
-        const evaluationProgress =
-            this._quizService.calculateDimensionProgress(dimension);
-
-        // Weighted average: importance counts for 30%, evaluation for 70%
-        // Both are already in percentage form (0-100)
-        const combinedProgress =
-            importanceProgress * 0.3 + evaluationProgress * 0.7;
-
-        // Ensure the progress never exceeds 100%
-        return Math.min(combinedProgress, 100);
-    }
-
-    /**
-     * Check if dimension can be expanded
-     * @param dimension Dimension to check
-     * @returns boolean indicating if dimension can be expanded
-     */
-    canExpand(dimension: Variable): boolean {
-        const status = this._quizService.getDimensionStatus(dimension);
-        return status === 'in-progress' || status === 'completed';
-    }
-
-    /**
-     * Toggle dimension expansion state and update UI
-     * @param dimension - Dimension to toggle
-     */
-    toggleDimension(dimension: Variable): void {
-        this._quizService.toggleDimension(dimension);
-    }
-
-    private showJourneyModal(): void {
-        // Show modal after a short delay to ensure data is loaded
-        setTimeout(() => {
-            this._dialog.open(AssessmentJourneyModalComponent, {
-                width: '1050px',
-                height: '700px',
-                disableClose: true,
-            });
-        }, 1000);
-    }
-    // new
-
-    /**
-     * Checks if we are currently in the importance section of a dimension
-     */
-
-    isImportanceSection(): boolean {
-        return this.quiz?.currentChild?._id === 'importance_section';
-    }
-
-    /**
-     * Gets the title of the current section
-     */
-
-    getCurrentSectionTitle(): string {
-        if (this.isImportanceSection()) {
-            return `${this.quiz.currentVariable.name} - Importance`;
-        }
-        return this.quiz?.currentChild?.name || '';
-    }
-
-    /**
-     * Checks if a variable has completed its importance section
-     */
-
-    hasCompletedImportance(variable: Variable): boolean {
-        return (variable.importanceProgress || 0) === 100;
-    }
-    /**
-     * Gets the CSS class for the importance section of a variable
-     */
-
-    getImportanceSectionClass(variable: Variable): string {
-        if (!variable.importanceQuestions?.length) return 'hidden';
-
-        const isCurrentImportanceSection =
-            this.isCurrentImportanceSection(variable);
-        const isCompleted = this.hasCompletedImportance(variable);
-        const isInProgress =
-            (variable.importanceProgress || 0) > 0 && !isCompleted;
-
-        return this.getCommonStatusClass(
-            isCompleted,
-            isCurrentImportanceSection,
-            isInProgress
-        );
-    }
-
-    /**
-     * Check if the importance section of a variable is currently active
-     */
-    isCurrentImportanceSection(variable: Variable): boolean {
-        return (
-            this.isImportanceSection() &&
-            this.quiz.currentVariable._id === variable._id
-        );
-    }
-
-    /**
-     * Returns the (1-based) index of the current module (currentVariable) in the list of variables of currentImprint
-     */
-    getCurrentVariableIndex(): number {
-        if (
-            !this.quiz?.currentImprint?.variables ||
-            !this.quiz?.currentVariable
-        )
-            return 0;
-        return (
-            this.quiz.currentImprint.variables.findIndex(
-                (v) => v._id === this.quiz.currentVariable._id
-            ) + 1
-        );
-    }
+  /**
+   * Returns the (1-based) index of the current module (currentVariable) in the list of variables of currentImprint
+   */
+  getCurrentVariableIndex(): number {
+    if (!this.quiz?.currentImprint?.variables || !this.quiz?.currentVariable) return 0;
+    return (
+      this.quiz.currentImprint.variables.findIndex((v) => v._id === this.quiz.currentVariable._id) +
+      1
+    );
+  }
 }

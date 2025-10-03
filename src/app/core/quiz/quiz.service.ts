@@ -84,7 +84,7 @@ export class QuizService {
 
     this.userService.getMe(this.currentUserId).subscribe({
       next: (response) => {
-        const profils = response.usager.profil_id;
+        const profils = response.user.profil_id;
         if (Array.isArray(profils) && profils.length > 0) {
           this.profileId = profils[0]._id;
           this.profileIdReady$.next(this.profileId);

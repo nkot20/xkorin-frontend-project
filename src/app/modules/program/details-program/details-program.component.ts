@@ -1113,29 +1113,51 @@ export class DetailsProgramComponent implements OnInit {
    * Initialize phases tab data for the reusable component
    */
   private initializePhasesTabData(): void {
-    if (!this.programDetails?.phases) {
+    if (!this.programDetails?.programSteps?.phasesWithSteps) {
       this.phasesTabData = { phases: [] };
       return;
     }
 
-    const transformedPhases: PhaseView[] = this.programDetails.phases
-      .sort((a, b) => a.number - b.number)
-      .map((phase: any) => ({
-        id: phase._id || phase.id,
-        title: phase.name || phase.title || `Phase ${phase.number}`,
-        description: phase.description || '',
-        isCurrent: phase.status === 'Current',
-        steps:
-          phase.steps?.map((step: any) => ({
-            id: step._id || step.id,
-            title: step.name || step.title || `Step ${step.number}`,
-            description: step.description || 'No description available.',
-            startDate: step.startDate,
-            endDate: step.endDate,
-            status: this.getStepStatus(step, phase.status),
-            actions: this.getStepActions(phase, step),
-          })) || [],
-      }));
+    const currentPhaseId = this.programDetails?.programSteps?.currentPhase?._id;
+    const currentStepId = this.programDetails?.programSteps?.currentStep?._id;
+
+    const transformedPhases: PhaseView[] = this.programDetails?.programSteps.phasesWithSteps.map(
+      (phaseWithSteps) => {
+        const isCurrentPhase = phaseWithSteps.phase._id === currentPhaseId;
+
+        return {
+          id: phaseWithSteps.phase._id,
+          title: phaseWithSteps.phase.name,
+          description: `Phase with ${phaseWithSteps.totalSteps} step(s)`,
+          isCurrent: isCurrentPhase,
+          steps: phaseWithSteps.steps.map((programStep) => {
+            const isCurrentStep = programStep._id === currentStepId;
+            let stepStatus: 'completed' | 'in_progress' | 'pending' | 'locked' = 'pending';
+
+            // Determine step status based on current step and phase
+            if (isCurrentStep && isCurrentPhase) {
+              stepStatus = 'in_progress';
+            } else if (programStep.status === 'completed') {
+              stepStatus = 'completed';
+            } else if (programStep.status === 'locked') {
+              stepStatus = 'locked';
+            } else {
+              stepStatus = 'pending';
+            }
+
+            return {
+              id: programStep._id,
+              title: programStep.step.name,
+              description: `Duration: ${programStep.durationInDays} days`,
+              startDate: programStep.startDate,
+              endDate: programStep.endDate,
+              status: stepStatus,
+              //  actions: this.getStepActions(programStep, apiData.program),
+            };
+          }),
+        };
+      }
+    );
 
     this.phasesTabData = { phases: transformedPhases };
   }

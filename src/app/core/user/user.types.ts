@@ -1,6 +1,7 @@
 import { Company } from '../company/company.types';
 import { Person } from '../person/person.types';
 import { Institution } from '../institution/institution.type';
+import { Profil } from '../profil/profil.types';
 
 export interface ProfileCompletionRecommendation {
   priority: 'high' | 'medium' | 'low';
@@ -48,11 +49,10 @@ export interface User {
   juryId?: string;
   isTemporaryPassword?: boolean;
   organization?: Organization;
-  usager?: {
-    profil_id: {
-      id: string;
-    }[];
-  };
+  profil?: Profil[];
+  gender?: string;
+  mobile_no?: string;
+  country_code?: string;
   // Simple onboarding fields (frontend-only)
   isFirstTimeUser?: boolean;
 }
