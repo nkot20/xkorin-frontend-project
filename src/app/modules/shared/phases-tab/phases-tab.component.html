@@ -40,9 +40,10 @@
         <div
           class="w-10 h-10 rounded-full border-2 flex items-center justify-center font-semibold"
           [ngClass]="{
-            'border-xkorin-blue text-xkorin-blue bg-blue-50':
-              phase.status === 'in_progress' || phase.status === 'pending',
-            'border-green-500 text-green-500 bg-green-50': phase.status === 'completed',
+            'border-green-500 text-green-600 bg-green-100': phase.status === 'completed',
+            'border-yellow-500 text-yellow-600 bg-yellow-100':
+              !phase.isCurrent && phase.status === 'pending',
+            'border-blue-500 text-blue-600 bg-blue-100': phase.isCurrent,
             'border-gray-300 text-gray-400 bg-gray-50': phase.status === 'locked'
           }"
         >
@@ -54,12 +55,16 @@
           <h3
             class="font-semibold text-lg"
             [ngClass]="{
-              'text-xkorin-blue': phase.status === 'in_progress' || phase.status === 'pending',
               'text-green-600': phase.status === 'completed',
+              'text-yellow-600': !phase.isCurrent && phase.status === 'pending',
+              'text-blue-600': phase.isCurrent,
               'text-gray-600': phase.status === 'locked'
             }"
           >
             {{ phase.title }}
+            <span *ngIf="phase.isCurrent" class="ml-2 text-sm font-normal text-blue-600"
+              >(In Progress)</span
+            >
           </h3>
           <p class="text-sm text-gray-600">{{ phase.description }}</p>
         </div>
@@ -138,13 +143,29 @@
           *ngFor="let step of phase.steps; let j = index"
           class="bg-white border border-gray-200 rounded-lg p-4 border-l-4"
           [ngClass]="{
-            'border-l-xkorin-blue': step.status === 'in_progress' || step.status === 'pending',
             'border-l-green-500': step.status === 'completed',
+            'border-l-yellow-500': step.status === 'pending',
+            'border-l-blue-500': step.status === 'in_progress',
             'border-l-gray-300': step.status === 'locked'
           }"
         >
           <div class="flex items-center justify-between mb-2">
-            <h4 class="font-medium text-xkorin-blue">Step {{ j + 1 }}: {{ step.title }}</h4>
+            <h4
+              class="font-medium"
+              [ngClass]="{
+                'text-green-600': step.status === 'completed',
+                'text-yellow-600': step.status === 'pending',
+                'text-blue-600': step.status === 'in_progress',
+                'text-gray-600': step.status === 'locked'
+              }"
+            >
+              Step {{ j + 1 }}: {{ step.title }}
+              <span
+                *ngIf="step.status === 'in_progress'"
+                class="ml-2 text-sm font-normal text-blue-600"
+                >(Current Step)</span
+              >
+            </h4>
             <div class="flex items-center gap-2">
               <!-- Institution-specific step info -->
               <div
@@ -197,15 +218,15 @@
               </div>
 
               <span
-                class="px-2 py-1 rounded-full text-xs"
+                class="px-2 py-1 rounded-full text-xs font-medium"
                 [ngClass]="{
-                  'bg-blue-100 text-xkorin-blue':
-                    step.status === 'in_progress' || step.status === 'pending',
                   'bg-green-100 text-green-600': step.status === 'completed',
+                  'bg-yellow-100 text-yellow-600': step.status === 'pending',
+                  'bg-blue-100 text-blue-600': step.status === 'in_progress',
                   'bg-gray-100 text-gray-600': step.status === 'locked'
                 }"
               >
-                {{ step.status }}
+                {{ step.status === 'in_progress' ? 'In Progress' : step.status }}
               </span>
             </div>
           </div>

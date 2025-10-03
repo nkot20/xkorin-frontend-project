@@ -167,9 +167,14 @@ export class ApplicationListComponent implements OnInit {
     return this.authService.userId;
   }
 
+  // getter currentUserOrganisationId
+  get currentUserOrganisationId(): string {
+    return this.authService.userOrganisationId;
+  }
+
   loadCandidatures(): void {
     // load candidature
-    this.programSmeService.getUserCandidatures(this.currentUserId);
+    this.programSmeService.getUserCandidatures(this.currentUserOrganisationId);
   }
 
   setupFiltering(): void {

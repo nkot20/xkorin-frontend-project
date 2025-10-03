@@ -360,9 +360,11 @@ export class ProgramListComponent implements OnInit {
   openApplicationModal(program: Program): void {
     try {
       let programDetailsToPass: ProgramDetails | null = null;
-      if (this.lastProgramDetails && this.lastProgramDetails.program._id === program._id) {
+      // Check if we have program details for this specific program
+      if (this.lastProgramDetails && this.lastProgramDetails.program._id === program.id) {
         programDetailsToPass = this.lastProgramDetails;
       }
+
       const dialogRef = this.dialog.open(ApplicationFormComponent, {
         width: '800px',
         maxHeight: '90vh',
@@ -371,8 +373,10 @@ export class ProgramListComponent implements OnInit {
           programDetails: programDetailsToPass,
         },
       });
+
       dialogRef.afterClosed().subscribe((result) => {
         if (result === 'success') {
+          // Refresh the program list after successful application
           this.programService.getOpenPrograms();
         }
       });
@@ -421,8 +425,11 @@ export class ProgramListComponent implements OnInit {
 
   onProgramApply(programId: string): void {
     // Find the program and open application modal
-    const program = this.allPrograms.find((p) => p._id === programId);
+    const program = this.allPrograms.find((p) => p._id === programId || p.id === programId);
+
     if (program) {
+      this.openApplicationModal(program);
+    } else {
     }
   }
 

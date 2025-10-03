@@ -32,16 +32,8 @@ import { ToastrService } from 'ngx-toastr';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { ErrorHandlingService, ErrorInfo } from '../../../../../core/error/error-handling.service';
 
-// Types for better type safety
-interface ExtendedUser extends User {
-  gender?: string;
-  mobile_no?: string;
-  country_code?: string;
-  profil?: string;
-}
-
 interface UserData {
-  user: ExtendedUser;
+  user: User;
   organization?: any;
   userOrganisation?: any;
 }
@@ -362,6 +354,8 @@ export class SettingsAccountComponent implements OnInit, OnDestroy {
    */
   private loadProfils(): void {
     this.profilsLoading = true;
+    // Disable the profil form control while loading
+    this.accountForm.get('user.profil')?.disable();
     this._changeDetectorRef.markForCheck();
 
     this._profilService
@@ -371,10 +365,14 @@ export class SettingsAccountComponent implements OnInit, OnDestroy {
         next: (profils) => {
           this.profils = profils;
           this.profilsLoading = false;
+          // Re-enable the profil form control after loading
+          this.accountForm.get('user.profil')?.enable();
           this._changeDetectorRef.markForCheck();
         },
         error: (error) => {
           this.profilsLoading = false;
+          // Re-enable the profil form control even on error
+          this.accountForm.get('user.profil')?.enable();
           this._changeDetectorRef.markForCheck();
         },
       });
@@ -434,6 +432,10 @@ export class SettingsAccountComponent implements OnInit, OnDestroy {
     this.avatarPreview = this.userData.user.avatar;
     this.avatarFile = null;
 
+    const profilId =
+      (this.userData.user as any).profil_id && (this.userData.user as any).profil_id.length > 0
+        ? (this.userData.user as any).profil_id[0]._id
+        : '';
     // Populate user section
     this.accountForm.patchValue({
       user: {
@@ -444,7 +446,7 @@ export class SettingsAccountComponent implements OnInit, OnDestroy {
         gender: this.userData.user.gender || '',
         mobile_no: this.userData.user.mobile_no || '',
         country_code: this.userData.user.country_code || '',
-        profil: this.userData.user.profil || '',
+        profil: profilId,
       },
     });
 
@@ -458,7 +460,7 @@ export class SettingsAccountComponent implements OnInit, OnDestroy {
           commercialName: this.userData.organization.commercialName || '',
           acronym: this.userData.organization.acronym || '',
           address: {
-            street: this.userData.organization.address?.street || '',
+            street: this.userData.organization.address?.rue || '',
             city: this.userData.organization.address?.city || '',
             state: this.userData.organization.address?.state || '',
             country: this.userData.organization.address?.country || '',
@@ -516,19 +518,57 @@ export class SettingsAccountComponent implements OnInit, OnDestroy {
       mobile_no: formValue.user.mobile_no,
       profil_id: formValue.user.profil ? [formValue.user.profil] : [],
       // Note: country_code is not accepted by the backend API
+
+      // Avatar
+      avatar: this.avatarFile
+        ? this.avatarPreview
+        : this.avatarPreview && this.avatarPreview !== this.userData?.user?.avatar
+        ? this.avatarPreview
+        : undefined,
+
+      // Organization information (flat structure as expected by backend)
+      // Address will be sent as nested object: { address: { city: "...", country: "...", rue: "...", state: "...", postcode: "..." } }
+      legalName: formValue.organization?.legalName,
+      commercialName: formValue.organization?.commercialName,
+      ...(formValue.organization?.acronym &&
+        formValue.organization.acronym.trim() !== '' && {
+          acronym: formValue.organization.acronym,
+        }),
+      // Address as nested object
+      ...(formValue.organization?.address && {
+        address: {
+          city: formValue.organization.address.city || '',
+          country: formValue.organization.address.country || '',
+          rue: formValue.organization.address.street || '',
+          state: formValue.organization.address.state || '',
+          postcode: formValue.organization.address.postalCode || '',
+        },
+      }),
+      ...(formValue.organization?.phone &&
+        formValue.organization.phone.trim() !== '' && { phone: formValue.organization.phone }),
+      ...(formValue.organization?.websiteUrl &&
+        formValue.organization.websiteUrl.trim() !== '' && {
+          websiteUrl: formValue.organization.websiteUrl,
+        }),
+      ...(formValue.organization?.description &&
+        formValue.organization.description.trim() !== '' && {
+          description: formValue.organization.description,
+        }),
+      ...(formValue.organization?.registrationNumber &&
+        formValue.organization.registrationNumber.trim() !== '' && {
+          registrationNumber: formValue.organization.registrationNumber,
+        }),
+      ...(formValue.organization?.taxId &&
+        formValue.organization.taxId.trim() !== '' && {
+          taxId: formValue.organization.taxId,
+        }),
+      ...(formValue.organization?.foundingDate && {
+        foundingDate:
+          formValue.organization.foundingDate instanceof Date
+            ? formValue.organization.foundingDate.toISOString().split('T')[0]
+            : formValue.organization.foundingDate,
+      }),
     };
-
-    // Add avatar only if it has been changed
-    if (this.avatarFile) {
-      // If a new file was selected, convert to base64 string
-      payload.avatar = this.avatarPreview; // avatarPreview is already base64 from onFileSelected
-    } else if (this.avatarPreview && this.avatarPreview !== this.userData?.user?.avatar) {
-      // If only preview changed (e.g., from URL), include the preview
-      payload.avatar = this.avatarPreview;
-    }
-
-    // Note: Organization and userOrganization data are not accepted by this API endpoint
-    // The backend API only accepts basic user information for profile updates
 
     return payload;
   }
@@ -766,5 +806,19 @@ export class SettingsAccountComponent implements OnInit, OnDestroy {
   getProfilDisplayName(profilId: string): string {
     const profil = this.profils.find((p) => p.profil._id === profilId);
     return profil ? profil.translation : 'Unknown Profile';
+  }
+
+  /**
+   * Get current user's profile in English
+   */
+  getCurrentProfilInEnglish(): string {
+    if (
+      this.userData?.user &&
+      (this.userData.user as any).profil_id &&
+      (this.userData.user as any).profil_id.length > 0
+    ) {
+      return (this.userData.user as any).profil_id[0].en || 'Unknown Profile';
+    }
+    return 'No Profile Selected';
   }
 }

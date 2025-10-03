@@ -142,13 +142,13 @@ export class CreateProjectComponent {
         userOrganisationId: this.currentUserOrganisationId,
       })
       .subscribe({
-        next: (exam) => {
+        next: (response: any) => {
           // clean localStorage
           this.clearLocalStorage();
 
           // save project and exam on the local storage
           localStorage.setItem('currentProject', JSON.stringify(this.createdProject));
-          localStorage.setItem('currentExam', JSON.stringify(exam._id));
+          localStorage.setItem('currentExam', JSON.stringify(response.exam._id));
 
           // Set success state after exam creation
           setTimeout(() => {
@@ -193,9 +193,9 @@ export class CreateProjectComponent {
   // Find and start the exam based on the project ID
   private findAndStartExam(projectId: string): void {
     this.projectService.getProjectAssessment(projectId).subscribe({
-      next: (exam) => {
-        localStorage.setItem('currentExam', JSON.stringify(exam.examId));
-        this.router.navigate(['project/details/assessment/quiz', exam.examId]);
+      next: (response: any) => {
+        localStorage.setItem('currentExam', JSON.stringify(response.exam._id));
+        this.router.navigate(['project/details/assessment/quiz', response.exam._id]);
       },
       error: (error) => {
         const processedError = this._errorHandlingService.processError(error);

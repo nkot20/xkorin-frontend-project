@@ -102,17 +102,17 @@
 
     <div class="flex justify-between">
       <button
-        (click)="handlePostCreationAction('evaluate_now')"
-        class="btn btn-primary bg-xkorin-green text-white px-4 py-2 rounded mr-2 hover:bg-green-700 transition-colors"
-      >
-        Start evaluation now
-      </button>
-
-      <button
         (click)="handlePostCreationAction('evaluate_later')"
         class="btn btn-secondary bg-gray-200 text-gray-800 px-4 py-2 rounded hover:bg-gray-300 transition-colors"
       >
         Evaluate later
+      </button>
+
+      <button
+        (click)="handlePostCreationAction('evaluate_now')"
+        class="btn btn-primary bg-xkorin-green text-white px-4 py-2 rounded mr-2 hover:bg-green-700 transition-colors"
+      >
+        Start evaluation now
       </button>
     </div>
   </div>

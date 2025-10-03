@@ -21,14 +21,16 @@
   <!-- Empty State Global - No participants at all -->
   <div
     *ngIf="!state.isLoading && !state.error && !hasAnyParticipants()"
-    class="flex items-center justify-center min-h-screen"
+    class="flex items-start justify-center px-4"
   >
-    <app-empty-state
-      title="No participants yet"
-      description="This program has no participants yet. Either the program is not open for applications or no one has applied yet."
-      icon="people"
-    >
-    </app-empty-state>
+    <div class="max-w-md w-full">
+      <app-empty-state
+        title="No participants yet"
+        description="This program has no participants yet. Either the program is not open for applications or no one has applied yet."
+        icon="people"
+      >
+      </app-empty-state>
+    </div>
   </div>
 
   <!-- Main Content - When we have participants -->
@@ -354,7 +356,7 @@
       </div>
 
       <!-- Empty State when no filtered participants -->
-      <div *ngIf="!hasFilteredParticipants()" class="p-6">
+      <div *ngIf="!hasFilteredParticipants()" class="">
         <app-empty-state
           title="No participants found"
           description="No participants match the current filters. Try adjusting your search criteria or filters."

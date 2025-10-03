@@ -165,12 +165,13 @@
         </mat-form-field>
         <mat-form-field appearance="outline" class="w-full">
           <mat-label>Profile *</mat-label>
-          <mat-select formControlName="profil" [disabled]="profilsLoading">
+          <mat-select formControlName="profil">
             <mat-option *ngIf="profilsLoading" [disabled]="true">Loading profiles...</mat-option>
             <mat-option *ngFor="let profil of profils" [value]="profil.profil._id">
               {{ profil.translation }}
             </mat-option>
           </mat-select>
+
           <mat-error
             *ngIf="
               !accountForm.get('user.profil')?.value && accountForm.get('user.profil')?.touched
