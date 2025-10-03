@@ -99,6 +99,9 @@ export class ClassyLayoutComponent implements OnInit, OnDestroy, AfterViewChecke
    * On init
    */
   ngOnInit(): void {
+    // Load initial navigation
+    this._navigationService.get().subscribe();
+
     // Subscribe to navigation data
     this._navigationService.navigation$
       .pipe(takeUntil(this._unsubscribeAll))
@@ -113,7 +116,11 @@ export class ClassyLayoutComponent implements OnInit, OnDestroy, AfterViewChecke
         this.setUserRoleName(user.role);
 
         // SECURITY: Reload navigation for new user role
-        this._navigationService.get().subscribe();
+        this._navigationService.get().subscribe(() => {
+          // Force change detection after navigation is loaded
+          this._cdr.markForCheck();
+          this._cdr.detectChanges();
+        });
       } else {
         // User is null (logout), reset all user data
         this.user = null;

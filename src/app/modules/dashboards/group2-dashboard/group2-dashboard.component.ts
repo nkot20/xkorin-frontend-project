@@ -77,6 +77,11 @@ export class Group2DashboardComponent implements OnInit, OnDestroy {
 
     this.state$.pipe(takeUntil(this.destroy$)).subscribe((state) => {
       this.currentState = state;
+
+      // If there's an error, stop the checking empty state
+      if (state.error) {
+        this.isCheckingEmptyState$.next(false);
+      }
     });
   }
 
@@ -87,6 +92,7 @@ export class Group2DashboardComponent implements OnInit, OnDestroy {
 
   // Method for the retry button in the error component
   retryLoad(): void {
+    this.isCheckingEmptyState$.next(false);
     this._group2DashboardService.loadAllDashboardData();
   }
 

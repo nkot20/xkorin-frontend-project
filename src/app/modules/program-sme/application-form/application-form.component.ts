@@ -260,16 +260,19 @@ export class ApplicationFormComponent implements OnInit, OnDestroy {
       .subscribe({
         next: (userData) => {
           this.userCompleteData = userData;
+
+          // Rebuild form with pre-filled values if criteria are already loaded
+          if (this.eligibilityCriteria.length > 0) {
+            this.buildDynamicForm();
+          }
         },
         error: (error) => {
-          // Silently fail if user data can't be loaded
-          // The form will still work without pre-filling
+          // Silent fail - form will work without pre-filling
         },
       });
   }
 
   loadEligibilityCriteria(): void {
-    // Use _id if available, otherwise fallback to id (for backend inconsistency)
     const programId = this.data.program._id || this.data.program.id;
     if (!programId) {
       const errorMessage = 'Program ID not available';
@@ -279,10 +282,7 @@ export class ApplicationFormComponent implements OnInit, OnDestroy {
       return;
     }
 
-    // Clear any previous error
     this.criteriaLoadingError = null;
-
-    // Use the service to retrieve eligibility criteria
     this.programSmeService.getEligibilityCriteria(programId, this.currentUserOrganisationId);
   }
 
@@ -329,33 +329,236 @@ export class ApplicationFormComponent implements OnInit, OnDestroy {
       return '';
     }
 
-    // If backend already provided a pre-filled value, use it
+    // Backend pre-filled value takes priority
     if (criterion.isPreFilled && criterion.userValue) {
       return criterion.userValue;
     }
 
-    // Get field name from new structure
     const fieldName = this.getCriterionFieldName(criterion);
+    const displayName = this.getCriterionDisplayName(criterion);
+    const fieldType = this.getCriterionFieldType(criterion);
 
-    // Map common field names to user data structure
-    const fieldMapping: { [key: string]: string } = {
-      // User basic info
-      name: this.userCompleteData.user?.name || '',
-      email: this.userCompleteData.user?.email || '',
-      gender: '', // Gender not in user data, keep empty
+    // Handle date fields
+    if (fieldType === 'DATE') {
+      const dateValue = this.getDateFieldValue(fieldName, displayName);
+      if (dateValue) {
+        return new Date(dateValue).toISOString().split('T')[0];
+      }
+      return '';
+    }
 
-      // Company info
-      "Nom de l'entreprise": this.userCompleteData.company?.name || '',
+    // Try exact match first
+    const exactMatch = this.getExactFieldMatch(fieldName, displayName);
+    if (exactMatch) {
+      return exactMatch;
+    }
 
-      // Profile info
-      profil:
-        this.userCompleteData.usager?.profil_id?.[0]?.en ||
-        this.userCompleteData.usager?.profil_id?.[0]?.fr ||
-        '',
+    // Try normalized fuzzy match
+    const fuzzyMatch = this.getFuzzyFieldMatch(fieldName, displayName);
+    if (fuzzyMatch) {
+      return fuzzyMatch;
+    }
+
+    return '';
+  }
+
+  private getDateFieldValue(fieldName: string, displayName: string): string | null {
+    const normalized = this.normalizeString(fieldName + ' ' + displayName);
+
+    if (
+      normalized.includes('incorporation') ||
+      normalized.includes('creation') ||
+      normalized.includes('fondation')
+    ) {
+      return (
+        this.userCompleteData.organization?.foundingDate ||
+        this.userCompleteData.organization?.incorporationDate ||
+        null
+      );
+    }
+
+    return null;
+  }
+
+  // Helper method for exact field matching
+  private getExactFieldMatch(fieldName: string, displayName: string): string {
+    const user = this.userCompleteData.user;
+    const organization = this.userCompleteData.organization;
+    const userOrg = this.userCompleteData.userOrganisation;
+    const profil = user?.profil_id?.[0];
+
+    // Build comprehensive field mapping
+    const fieldMap: { [key: string]: string } = {
+      // User fields
+      name: user?.name || '',
+      email: user?.email || '',
+      gender: user?.gender || '',
+      Gender: user?.gender || '',
+      Sexe: user?.gender || '',
+      sexe: user?.gender || '',
+      mobile_no: user?.mobile_no || '',
+      country_code: user?.country_code || '',
+
+      // Organization fields - French
+      "Nom de l'entreprise": organization?.legalName || organization?.commercialName || '',
+      'Raison sociale': organization?.legalName || '',
+      'Nom commercial': organization?.commercialName || '',
+      Sigle: organization?.acronym || '',
+      Téléphone: organization?.phone || '',
+      Telephone: organization?.phone || '',
+      'Site web': organization?.websiteUrl || '',
+      Description: organization?.description || '',
+      "Numéro d'enregistrement": organization?.registrationNumber || '',
+      'Identifiant fiscal': organization?.taxId || '',
+
+      // Organization fields - English
+      'Legal Name': organization?.legalName || '',
+      'Commercial Name': organization?.commercialName || '',
+      Acronym: organization?.acronym || '',
+      Phone: organization?.phone || '',
+      Website: organization?.websiteUrl || '',
+      'Registration Number': organization?.registrationNumber || '',
+      'Tax ID': organization?.taxId || '',
+
+      // Address fields - French
+      Rue: organization?.address?.street || organization?.address?.rue || '',
+      Ville: organization?.address?.city || '',
+      État: organization?.address?.state || '',
+      Etat: organization?.address?.state || '',
+      Pays: organization?.address?.country || '',
+      'Code postal': organization?.address?.postalCode || organization?.address?.postcode || '',
+
+      // Address fields - English
+      Street: organization?.address?.street || organization?.address?.rue || '',
+      City: organization?.address?.city || '',
+      State: organization?.address?.state || '',
+      Country: organization?.address?.country || '',
+      'Postal Code': organization?.address?.postalCode || organization?.address?.postcode || '',
+
+      // Profile and function
+      profil: profil?.en || profil?.fr || '',
+      Profil: profil?.en || profil?.fr || '',
+      Profile: profil?.en || profil?.fr || '',
+      Fonction: userOrg?.function || '',
+      Function: userOrg?.function || '',
+      Rôle: userOrg?.role || '',
+      Role: userOrg?.role || '',
     };
 
-    // Return mapped value or empty string
-    return fieldMapping[fieldName] || '';
+    // Try fieldName first, then displayName
+    return fieldMap[fieldName] || fieldMap[displayName] || '';
+  }
+
+  // Helper method for fuzzy field matching using normalized strings
+  private getFuzzyFieldMatch(fieldName: string, displayName: string): string {
+    const user = this.userCompleteData.user;
+    const organization = this.userCompleteData.organization;
+    const userOrg = this.userCompleteData.userOrganisation;
+
+    const normalizedField = this.normalizeString(fieldName);
+    const normalizedDisplay = this.normalizeString(displayName);
+    const combined = normalizedField + ' ' + normalizedDisplay;
+
+    // Gender patterns
+    if (combined.includes('gender') || combined.includes('sexe')) {
+      return user?.gender || '';
+    }
+
+    // Name patterns
+    if (combined.includes('nom') || combined.includes('name')) {
+      if (
+        combined.includes('entreprise') ||
+        combined.includes('company') ||
+        combined.includes('organization')
+      ) {
+        return organization?.legalName || organization?.commercialName || '';
+      }
+      if (combined.includes('commercial')) {
+        return organization?.commercialName || '';
+      }
+      if (
+        combined.includes('legal') ||
+        combined.includes('raison') ||
+        combined.includes('sociale')
+      ) {
+        return organization?.legalName || '';
+      }
+      return user?.name || '';
+    }
+
+    // Email patterns
+    if (combined.includes('email') || combined.includes('courriel')) {
+      return organization?.email || user?.email || '';
+    }
+
+    // Phone patterns
+    if (combined.includes('phone') || combined.includes('telephone') || combined.includes('tel')) {
+      return organization?.phone || user?.mobile_no || '';
+    }
+
+    // Address patterns
+    if (combined.includes('rue') || combined.includes('street') || combined.includes('address')) {
+      return organization?.address?.street || organization?.address?.rue || '';
+    }
+    if (combined.includes('ville') || combined.includes('city')) {
+      return organization?.address?.city || '';
+    }
+    if (combined.includes('etat') || combined.includes('state') || combined.includes('province')) {
+      return organization?.address?.state || '';
+    }
+    if (combined.includes('pays') || combined.includes('country')) {
+      return organization?.address?.country || '';
+    }
+    if (combined.includes('postal') || combined.includes('zip') || combined.includes('postcode')) {
+      return organization?.address?.postalCode || organization?.address?.postcode || '';
+    }
+
+    // Organization info patterns
+    if (combined.includes('sigle') || combined.includes('acronym')) {
+      return organization?.acronym || '';
+    }
+    if (combined.includes('site') || combined.includes('website') || combined.includes('web')) {
+      return organization?.websiteUrl || '';
+    }
+    if (combined.includes('description')) {
+      return organization?.description || '';
+    }
+    if (combined.includes('enregistrement') || combined.includes('registration')) {
+      return organization?.registrationNumber || '';
+    }
+    if (combined.includes('fiscal') || combined.includes('tax')) {
+      return organization?.taxId || '';
+    }
+
+    // Profile and function patterns
+    if (combined.includes('profil') || combined.includes('profile')) {
+      const profil = user?.profil_id?.[0];
+      return profil?.en || profil?.fr || '';
+    }
+    if (
+      combined.includes('fonction') ||
+      combined.includes('function') ||
+      combined.includes('position')
+    ) {
+      return userOrg?.function || '';
+    }
+    if (combined.includes('role')) {
+      return userOrg?.role || '';
+    }
+
+    return '';
+  }
+
+  // Helper method to normalize strings for comparison (remove accents, lowercase, trim)
+  private normalizeString(str: string): string {
+    if (!str) return '';
+
+    return str
+      .toLowerCase()
+      .trim()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '') // Remove diacritics
+      .replace(/[^\w\s]/g, ''); // Remove special characters
   }
 
   /**
@@ -370,13 +573,11 @@ export class ApplicationFormComponent implements OnInit, OnDestroy {
     return fallbackMessage;
   }
 
+  // Update buildDynamicForm to ensure it's called after user data is loaded
   buildDynamicForm(): void {
-    // Reset the form
     this.criteriaForm = this.fb.group({});
 
-    // Add fields dynamically
     this.eligibilityCriteria.forEach((criterion) => {
-      // Determine the validators
       const validators = [];
 
       criterion.validationRules.forEach((rule) => {
@@ -391,13 +592,9 @@ export class ApplicationFormComponent implements OnInit, OnDestroy {
         }
       });
 
-      // Get pre-filled value from user data or backend
       const preFilledValue = this.getPreFilledValue(criterion);
-
-      // Use the field name from the new structure
       const fieldName = this.getCriterionFieldName(criterion);
 
-      // Add the field to the form with the pre-filled value if available
       this.criteriaForm.addControl(fieldName, this.fb.control(preFilledValue, validators));
     });
   }
@@ -610,10 +807,45 @@ export class ApplicationFormComponent implements OnInit, OnDestroy {
 
   // Helper method to get options for a criterion
   getCriterionOptions(criterion: Criterion): string[] {
-    // First try to get options from validation rules
-    const inListRule = criterion.validationRules.find((r) => r.type === 'IN_LIST');
-    if (inListRule && inListRule.values) {
-      return inListRule.values;
+    // For SELECT fields, provide general options without revealing specific criteria
+    if (this.getCriterionFieldType(criterion) === 'SELECT') {
+      // Look for IN_LIST rule for general options
+      const inListRule = criterion.validationRules.find((r) => r.type === 'IN_LIST');
+      if (inListRule && inListRule.values) {
+        return inListRule.values;
+      }
+
+      // For Gender fields, provide common gender options
+      const fieldName = this.getCriterionFieldName(criterion).toLowerCase();
+      const displayName = this.getCriterionDisplayName(criterion).toLowerCase();
+
+      if (
+        fieldName.includes('gender') ||
+        fieldName.includes('sexe') ||
+        displayName.includes('gender') ||
+        displayName.includes('sexe')
+      ) {
+        return ['Male', 'Female', 'Other'];
+      }
+
+      // For Activity Sector or similar fields, provide common options
+      if (fieldName.includes('activity') || fieldName.includes('sector')) {
+        return [
+          'Industry',
+          'Agriculture',
+          'Services',
+          'Technology',
+          'Healthcare',
+          'Education',
+          'Finance',
+          'Manufacturing',
+          'Construction',
+          'Other',
+        ];
+      }
+
+      // For other select fields, provide generic options
+      return ['Option 1', 'Option 2', 'Option 3', 'Other'];
     }
 
     // Fallback to legacy options
@@ -637,6 +869,6 @@ export class ApplicationFormComponent implements OnInit, OnDestroy {
 
   // Helper method to get field type for a criterion
   getCriterionFieldType(criterion: Criterion): string {
-    return criterion.field?.dataType || criterion.type || 'TEXT';
+    return criterion.field?.type || criterion.field?.dataType || criterion.type || 'TEXT';
   }
 }

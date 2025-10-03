@@ -13,10 +13,10 @@ import { FeatureFlagsService } from 'app/core/feature-flags/feature-flags.servic
 
 @Injectable({ providedIn: 'root' })
 export class NavigationMockApi {
-  private readonly _compactNavigation: FuseNavigationItem[] = compactNavigation;
+  private _compactNavigation: FuseNavigationItem[] = compactNavigation;
   private _defaultNavigation: FuseNavigationItem[] = defaultNavigation;
-  private readonly _futuristicNavigation: FuseNavigationItem[] = futuristicNavigation;
-  private readonly _horizontalNavigation: FuseNavigationItem[] = horizontalNavigation;
+  private _futuristicNavigation: FuseNavigationItem[] = futuristicNavigation;
+  private _horizontalNavigation: FuseNavigationItem[] = horizontalNavigation;
   private roles: number[];
 
   /**
@@ -47,11 +47,21 @@ export class NavigationMockApi {
 
   registerHandlers(): void {
     this._fuseMockApiService.onGet('api/common/navigation').reply(() => {
+      // Get fresh roles from localStorage on each request
+      const storedRole = localStorage.getItem('role');
+      if (storedRole) {
+        this.roles = storedRole.split(',').map(Number);
+      }
+
       // Verify that `this.roles` is defined
       if (!this.roles) {
-        console.warn('Roles are not available from localStorage.');
         return [200, {}];
       }
+
+      // Clear navigation arrays to avoid duplicates
+      this._horizontalNavigation = [];
+      this._futuristicNavigation = [];
+      this._compactNavigation = [];
 
       // Filter navigations based on roles
       this._defaultNavigation.forEach((defaultNavItem) => {
@@ -66,7 +76,7 @@ export class NavigationMockApi {
       });
 
       // Filter default navigation with feature flag and role
-      this._defaultNavigation = this._defaultNavigation.filter(
+      const filteredDefaultNavigation = this._defaultNavigation.filter(
         (defaultNavItem) =>
           defaultNavItem.role &&
           this.roles.includes(defaultNavItem.role) &&
@@ -79,7 +89,7 @@ export class NavigationMockApi {
         200,
         {
           compact: cloneDeep(this._compactNavigation),
-          default: cloneDeep(this._defaultNavigation),
+          default: cloneDeep(filteredDefaultNavigation),
           futuristic: cloneDeep(this._futuristicNavigation),
           horizontal: cloneDeep(this._horizontalNavigation),
         },

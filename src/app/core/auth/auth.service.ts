@@ -193,6 +193,9 @@ export class AuthService {
           // Store the enriched user in the UserService
           this._userService.user = enrichedUser;
 
+          // Reload navigation after successful login
+          this._navigationService.get().subscribe();
+
           // Return the full response
           return of(response);
         })
@@ -303,6 +306,9 @@ export class AuthService {
 
           // Update UserService with refreshed user
           this._userService.user = refreshedUser.user;
+
+          // Reload navigation after session verification
+          this._navigationService.get().subscribe();
 
           return of(true);
         }),

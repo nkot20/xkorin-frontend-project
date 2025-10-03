@@ -81,7 +81,20 @@ export class ApplicationDetailsComponent implements OnInit, OnDestroy {
         this.candidatureDetail = state.candidatureDetail;
         // All data processing happens here when new data arrives
         this.criteriaData = this.transformCriteriaData();
-        this.phasesData = this.transformApplicationDataToPhaseView(this.candidatureDetail);
+
+        // Check if we have the new phase structure (from candidatureDetail.phases)
+        // or the old structure (from candidatureDetail.programDetail.programSteps)
+        if (this.candidatureDetail.phases && this.candidatureDetail.phases.length > 0) {
+          // New structure: transform from candidatureDetail.phases
+          this.phasesData = this.transformCandidatureDetailPhasesToPhaseView(
+            this.candidatureDetail
+          );
+        } else if (this.candidatureDetail.programDetail?.programSteps?.phasesWithSteps) {
+          // Old structure: transform from programDetail.programSteps
+          this.phasesData = this.transformApplicationDataToPhaseView(this.candidatureDetail);
+        } else {
+          this.phasesData = { phases: [] };
+        }
       }
     });
     this.subscription.add(stateSub);
@@ -116,6 +129,154 @@ export class ApplicationDetailsComponent implements OnInit, OnDestroy {
     this.programSmeService.getCandidatureDetails(this.programId);
   }
 
+  /**
+   * Transform the new candidatureDetail.phases structure to PhaseView format
+   * This handles the structure with isCurrentPhase, isCurrentStep, and userStatus
+   */
+  private transformCandidatureDetailPhasesToPhaseView(apiData: CandidatureDetail): PhasesTabData {
+    if (!apiData?.phases || apiData.phases.length === 0) {
+      return { phases: [] };
+    }
+
+    const transformedPhases: PhaseView[] = apiData.phases.map((phase) => ({
+      id: phase._id,
+      title: phase.name,
+      description: `Phase ${phase.number} - ${phase.steps?.length || 0} step(s)`,
+      // Use isCurrentPhase to determine if this phase should be highlighted
+      isCurrent: phase.isCurrentPhase === true,
+      steps: (phase.steps || []).map((step) => ({
+        id: step._id,
+        title: step.name,
+        description: `Duration: ${this.calculateDurationInDays(step.startDate, step.endDate)} days`,
+        startDate: step.startDate,
+        endDate: step.endDate,
+        // Map the step status based on isCurrentStep and phase userStatus
+        status: this.mapCandidatureStepStatus(step, phase),
+        actions: this.getActionsForCandidatureStep(step, phase, apiData.program),
+      })),
+    }));
+
+    return { phases: transformedPhases };
+  }
+
+  /**
+   * Map step status for the new candidatureDetail.phases structure
+   * Takes into account isCurrentStep, phase userStatus, and step status
+   */
+  private mapCandidatureStepStatus(
+    step: any,
+    phase: any
+  ): 'pending' | 'in_progress' | 'completed' | 'locked' {
+    // If the phase is locked for the user, all steps are locked
+    if (phase.userStatus === 'locked') {
+      return 'locked';
+    }
+
+    // If step has explicit status, use it
+    if (step.status) {
+      switch (step.status.toLowerCase()) {
+        case 'completed':
+          return 'completed';
+        case 'in_progress':
+        case 'current':
+          return 'in_progress';
+        case 'locked':
+          return 'locked';
+        case 'pending':
+          return 'pending';
+      }
+    }
+
+    // If this is marked as the current step, it's in progress
+    if (step.isCurrentStep === true) {
+      return 'in_progress';
+    }
+
+    // Check if the step date has passed (completed) or not started yet (pending)
+    const now = new Date();
+    const stepStartDate = new Date(step.startDate);
+    const stepEndDate = new Date(step.endDate);
+
+    if (now > stepEndDate) {
+      return 'completed';
+    } else if (now >= stepStartDate && now <= stepEndDate) {
+      return 'in_progress';
+    } else {
+      return 'pending';
+    }
+  }
+
+  /**
+   * Get actions for steps in the new candidatureDetail.phases structure
+   * Only show actions if the user has access (not locked) and it's the current step
+   */
+  private getActionsForCandidatureStep(step: any, phase: any, program: any): PhaseAction[] {
+    const actions: PhaseAction[] = [];
+
+    // Don't show actions if the phase is locked for the user
+    if (phase.userStatus === 'locked') {
+      return actions;
+    }
+
+    // Only show actions for the current step or if explicitly marked
+    const isCurrentStep = step.isCurrentStep === true || step.status === 'current';
+
+    if (!isCurrentStep) {
+      return actions;
+    }
+
+    // Define actions based on step name
+    if (step.name === 'Candidature') {
+      actions.push({
+        label: 'Apply',
+        action: () => this.openCandidatureModal(program),
+        color: 'primary',
+        disabled: false,
+      });
+    }
+
+    if (step.name === 'Pre-selected') {
+      actions.push({
+        label: 'Start evaluation',
+        action: () => {},
+        color: 'primary',
+        disabled: false,
+      });
+    }
+
+    if (step.name === 'Selected') {
+      actions.push({
+        label: 'Fill in my needs',
+        action: () => {
+          this.router.navigate(['/application/needs', program._id]);
+        },
+        color: 'primary',
+        disabled: false,
+      });
+    }
+
+    return actions;
+  }
+
+  /**
+   * Calculate duration in days between two dates
+   */
+  private calculateDurationInDays(startDate: string, endDate: string): number {
+    if (!startDate || !endDate) return 0;
+
+    const start = new Date(startDate);
+    const end = new Date(endDate);
+    const diffTime = Math.abs(end.getTime() - start.getTime());
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+    return diffDays;
+  }
+
+  /**
+   * OLD TRANSFORMATION METHOD - kept for backward compatibility
+   * Transform the old programDetail.programSteps structure to PhaseView format
+   * This is used when the API returns the old structure
+   */
   private transformApplicationDataToPhaseView(apiData: CandidatureDetail): PhasesTabData {
     if (!apiData?.programDetail?.programSteps?.phasesWithSteps) {
       return { phases: [] };
@@ -142,6 +303,9 @@ export class ApplicationDetailsComponent implements OnInit, OnDestroy {
     return { phases: transformedPhases };
   }
 
+  /**
+   * OLD STATUS MAPPING - kept for backward compatibility with old structure
+   */
   private mapStepStatus(status: string): 'pending' | 'in_progress' | 'completed' | 'locked' {
     switch (status?.toLowerCase()) {
       case 'current':
@@ -156,6 +320,7 @@ export class ApplicationDetailsComponent implements OnInit, OnDestroy {
   }
 
   /**
+   * OLD ACTIONS METHOD - kept for backward compatibility with old structure
    * Determines which actions (buttons) should be available for a given step.
    * @param programStep The program step object from the API.
    * @returns An array of PhaseAction objects.
@@ -261,6 +426,7 @@ export class ApplicationDetailsComponent implements OnInit, OnDestroy {
 
     return result;
   }
+
   // Helper method to get document status display
   getStatusClass(status: string): string {
     switch (status?.toLowerCase()) {

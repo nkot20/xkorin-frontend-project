@@ -217,7 +217,7 @@ export class ProgramSmeService {
   /**
    * Fetch application list
    */
-  getUserCandidatures(userId: string): void {
+  getUserCandidatures(userOrganisationId: string): void {
     // update state to show loading
     this.updateCandidatureState({
       loading: true,
@@ -226,7 +226,9 @@ export class ProgramSmeService {
     });
 
     this.http
-      .get<CandidatureResponse>(`${this.apiUrl}program/application/user/${userId}`)
+      .get<CandidatureResponse>(
+        `${this.apiUrl}program/application/userOrganisation/${userOrganisationId}`
+      )
       .pipe(
         tap((response) => {
           this.updateCandidatureState({
