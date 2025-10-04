@@ -118,7 +118,27 @@
         <!-- Recent programs skeleton -->
         <div class="bg-white rounded-lg shadow-sm border p-4 sm:p-6 mb-4 animate-pulse">
           <div class="h-6 w-64 bg-gray-200 rounded mb-4"></div>
-          <div class="overflow-x-auto">
+
+          <!-- Mobile skeleton: Cards (Limited to 3 items) -->
+          <div class="lg:hidden space-y-4">
+            <div *ngFor="let i of [1, 2, 3]" class="bg-white border border-gray-200 rounded-lg p-4">
+              <!-- Header skeleton -->
+              <div class="flex justify-between items-start mb-3">
+                <div class="h-4 bg-gray-200 rounded w-3/4"></div>
+                <div class="h-6 bg-gray-200 rounded-full w-16"></div>
+              </div>
+              <!-- Grid skeleton -->
+              <div class="grid grid-cols-2 gap-3">
+                <div *ngFor="let j of [1, 2, 3, 4]">
+                  <div class="h-3 bg-gray-200 rounded w-16 mb-1"></div>
+                  <div class="h-4 bg-gray-100 rounded w-20"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Desktop skeleton: Table -->
+          <div class="hidden lg:block overflow-x-auto">
             <table class="w-full">
               <thead>
                 <tr class="bg-gray-100">
@@ -328,14 +348,11 @@
                   iconColor="text-xkorin-blue"
                   bgColor="bg-blue-100"
                   title="Total programs"
-                  subtitle="Created projects"
+                  subtitle="Created programs"
                   [value]="state.overview?.programmesKnow | number : '2.0'"
                   [matTooltip]="'Number of active programs managed by your institution'"
                   matTooltipPosition="above"
                 >
-                  <p class="text-sm text-gray-900">
-                    <span class="font-bold text-xkorin-green">+12.5%</span>
-                  </p>
                 </app-stat-card>
 
                 <!-- Program completion score stat card -->
@@ -873,51 +890,67 @@
             </div>
 
             <!-- Skeleton while loading -->
-            <div *ngIf="state.isLoading" class="animate-pulse overflow-x-auto">
-              <table class="w-full">
-                <!-- Header skeleton -->
-                <thead>
-                  <tr class="bg-gray-100">
-                    <th class="px-4 py-3"><div class="h-4 bg-gray-200 rounded w-20"></div></th>
-                    <th class="px-4 py-3"><div class="h-4 bg-gray-200 rounded w-24"></div></th>
-                    <th class="px-4 py-3"><div class="h-4 bg-gray-200 rounded w-20"></div></th>
-                    <th class="px-4 py-3"><div class="h-4 bg-gray-200 rounded w-16"></div></th>
-                    <th class="px-4 py-3"><div class="h-4 bg-gray-200 rounded w-16"></div></th>
-                    <th class="px-4 py-3"><div class="h-4 bg-gray-200 rounded w-16"></div></th>
-                  </tr>
-                </thead>
-                <!-- Rows skeleton -->
-                <tbody>
-                  <tr *ngFor="let i of [1, 2, 3, 4, 5]" class="border-b border-gray-200">
-                    <td class="px-2 sm:px-4 py-2 sm:py-4">
-                      <div class="h-4 bg-gray-100 rounded w-32"></div>
-                    </td>
-                    <td class="px-2 sm:px-4 py-2 sm:py-4">
-                      <!-- Mobile skeleton: two lines -->
-                      <div class="lg:hidden">
-                        <div class="h-3 bg-gray-100 rounded w-20 mb-1"></div>
-                        <div class="h-3 bg-gray-100 rounded w-20"></div>
-                      </div>
-                      <!-- Desktop skeleton: single line -->
-                      <div class="hidden lg:block">
+            <div *ngIf="state.isLoading" class="animate-pulse">
+              <!-- Mobile skeleton: Cards (Limited to 3 items) -->
+              <div class="lg:hidden space-y-4">
+                <div
+                  *ngFor="let i of [1, 2, 3]"
+                  class="bg-white border border-gray-200 rounded-lg p-4"
+                >
+                  <!-- Header skeleton -->
+                  <div class="flex justify-between items-start mb-3">
+                    <div class="h-4 bg-gray-200 rounded w-3/4"></div>
+                    <div class="h-6 bg-gray-200 rounded-full w-16"></div>
+                  </div>
+                  <!-- Grid skeleton -->
+                  <div class="grid grid-cols-2 gap-3">
+                    <div *ngFor="let j of [1, 2, 3, 4]">
+                      <div class="h-3 bg-gray-200 rounded w-16 mb-1"></div>
+                      <div class="h-4 bg-gray-100 rounded w-20"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Desktop skeleton: Table -->
+              <div class="hidden lg:block overflow-x-auto">
+                <table class="w-full">
+                  <!-- Header skeleton -->
+                  <thead>
+                    <tr class="bg-gray-100">
+                      <th class="px-4 py-3"><div class="h-4 bg-gray-200 rounded w-20"></div></th>
+                      <th class="px-4 py-3"><div class="h-4 bg-gray-200 rounded w-24"></div></th>
+                      <th class="px-4 py-3"><div class="h-4 bg-gray-200 rounded w-20"></div></th>
+                      <th class="px-4 py-3"><div class="h-4 bg-gray-200 rounded w-16"></div></th>
+                      <th class="px-4 py-3"><div class="h-4 bg-gray-200 rounded w-16"></div></th>
+                      <th class="px-4 py-3"><div class="h-4 bg-gray-200 rounded w-16"></div></th>
+                    </tr>
+                  </thead>
+                  <!-- Rows skeleton -->
+                  <tbody>
+                    <tr *ngFor="let i of [1, 2, 3, 4, 5]" class="border-b border-gray-200">
+                      <td class="px-2 sm:px-4 py-2 sm:py-4">
                         <div class="h-4 bg-gray-100 rounded w-32"></div>
-                      </div>
-                    </td>
-                    <td class="px-2 sm:px-4 py-2 sm:py-4">
-                      <div class="h-4 bg-gray-100 rounded w-12"></div>
-                    </td>
-                    <td class="px-2 sm:px-4 py-2 sm:py-4">
-                      <div class="h-4 bg-gray-100 rounded w-16"></div>
-                    </td>
-                    <td class="px-2 sm:px-4 py-2 sm:py-4">
-                      <div class="h-4 bg-gray-100 rounded w-24"></div>
-                    </td>
-                    <td class="px-2 sm:px-4 py-2 sm:py-4">
-                      <div class="h-6 bg-gray-100 rounded-full w-16"></div>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
+                      </td>
+                      <td class="px-2 sm:px-4 py-2 sm:py-4">
+                        <div class="h-4 bg-gray-100 rounded w-32"></div>
+                      </td>
+                      <td class="px-2 sm:px-4 py-2 sm:py-4">
+                        <div class="h-4 bg-gray-100 rounded w-12"></div>
+                      </td>
+                      <td class="px-2 sm:px-4 py-2 sm:py-4">
+                        <div class="h-4 bg-gray-100 rounded w-16"></div>
+                      </td>
+                      <td class="px-2 sm:px-4 py-2 sm:py-4">
+                        <div class="h-4 bg-gray-100 rounded w-24"></div>
+                      </td>
+                      <td class="px-2 sm:px-4 py-2 sm:py-4">
+                        <div class="h-6 bg-gray-100 rounded-full w-16"></div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
             </div>
 
             <ng-container
@@ -945,127 +978,185 @@
                 </p>
               </div>
 
-              <div *ngIf="state.recentPrograms.length > 0" class="overflow-x-auto">
-                <!-- Table -->
-                <table class="w-full">
-                  <!-- Table Header -->
-                  <thead>
-                    <tr class="bg-xkorin-blue rounded-lg">
-                      <th
-                        class="text-left px-2 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm font-medium text-white"
-                        [matTooltip]="'Name of the program'"
-                        matTooltipPosition="above"
+              <div *ngIf="state.recentPrograms.length > 0">
+                <!-- Mobile Layout: Cards (Limited to 3 items) -->
+                <div class="lg:hidden space-y-4">
+                  <div
+                    *ngFor="let program of state.recentPrograms | slice : 0 : 3; let i = index"
+                    class="bg-white border border-gray-200 rounded-lg p-4 shadow-sm hover:shadow-md transition-shadow"
+                  >
+                    <!-- Program Name & Status Row -->
+                    <div class="flex justify-between items-start mb-3">
+                      <h4
+                        class="font-semibold text-gray-900 text-sm leading-tight pr-2"
+                        [title]="program.name"
                       >
-                        Program name
-                      </th>
-                      <th
-                        class="text-left px-2 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm font-medium text-white"
-                        [matTooltip]="'Program start and end dates'"
-                        matTooltipPosition="above"
+                        {{ program.name }}
+                      </h4>
+                      <span
+                        class="px-2 py-1 rounded-full text-xs font-medium uppercase text-white flex-shrink-0"
+                        [style.background-color]="program.status?.colorCode"
                       >
-                        StartDate-Enddate
-                      </th>
-                      <th
-                        class="text-left px-2 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm font-medium text-white"
-                        [matTooltip]="'Number of participants enrolled'"
-                        matTooltipPosition="above"
-                      >
-                        Participants
-                      </th>
-                      <th
-                        class="text-left px-2 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm font-medium text-white"
-                        [matTooltip]="'Program budget allocation'"
-                        matTooltipPosition="above"
-                      >
-                        Budget
-                      </th>
-                      <th
-                        class="text-left px-2 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm font-medium text-white"
-                        [matTooltip]="'Current program phase'"
-                        matTooltipPosition="above"
-                      >
-                        Phase
-                      </th>
-                      <th
-                        class="text-left px-2 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm font-medium text-white"
-                        [matTooltip]="'Current program status'"
-                        matTooltipPosition="above"
-                      >
-                        Status
-                      </th>
-                    </tr>
-                  </thead>
+                        {{ program.status?.value || 'OPEN' }}
+                      </span>
+                    </div>
 
-                  <!-- Table Body -->
-                  <tbody>
-                    <tr
-                      *ngFor="let program of state.recentPrograms; let i = index"
-                      [class.bg-gray-50]="i % 2 === 1"
-                      class="border-b border-gray-200 hover:bg-blue-50 transition-colors"
-                    >
-                      <!-- Name program -->
-                      <td class="px-2 sm:px-4 py-2 sm:py-4">
-                        <div
-                          class="font-medium text-gray-900 truncate max-w-48"
-                          [title]="program.name"
-                        >
-                          {{ program.name }}
+                    <!-- Program Details Grid -->
+                    <div class="grid grid-cols-2 gap-3 text-xs">
+                      <!-- Dates -->
+                      <div>
+                        <div class="text-gray-500 font-medium mb-1">Period</div>
+                        <div class="text-gray-900">
+                          <div>{{ formatDate(program.dates?.startDate) }}</div>
+                          <div>{{ formatDate(program.dates?.endDate) }}</div>
                         </div>
-                      </td>
-
-                      <!-- StartDate-Enddate -->
-                      <td class="px-2 sm:px-4 py-2 sm:py-4">
-                        <div class="text-xs sm:text-sm text-gray-600">
-                          <!-- Mobile: dates on separate lines -->
-                          <div class="lg:hidden">
-                            <div>{{ formatDate(program.dates?.startDate) }}</div>
-                            <div>{{ formatDate(program.dates?.endDate) }}</div>
-                          </div>
-                          <!-- Desktop: dates on single line with separator -->
-                          <div class="hidden lg:block">
-                            {{ formatDate(program.dates?.startDate) }} -
-                            {{ formatDate(program.dates?.endDate) }}
-                          </div>
-                        </div>
-                      </td>
+                      </div>
 
                       <!-- Participants -->
-                      <td class="px-2 sm:px-4 py-2 sm:py-4">
-                        <div class="text-xs sm:text-sm font-medium text-gray-900">
+                      <div>
+                        <div class="text-gray-500 font-medium mb-1">Participants</div>
+                        <div class="text-gray-900 font-medium">
                           {{ program.participants?.total || 0 }}/{{
                             program.participants?.invited || 0
                           }}
                         </div>
-                      </td>
+                      </div>
 
                       <!-- Budget -->
-                      <td class="px-2 sm:px-4 py-2 sm:py-4">
-                        <div class="text-xs sm:text-sm font-medium text-gray-900">
+                      <div>
+                        <div class="text-gray-500 font-medium mb-1">Budget</div>
+                        <div class="text-gray-900 font-medium">
                           {{ formatCurrency(program.budget?.total || 0) }}
                         </div>
-                      </td>
+                      </div>
 
                       <!-- Phase -->
-                      <td class="px-2 sm:px-4 py-2 sm:py-4">
+                      <div>
+                        <div class="text-gray-500 font-medium mb-1">Phase</div>
                         <span
-                          class="px-2 py-1 bg-green-100 text-green-800 text-xs font-medium rounded"
+                          class="px-2 py-1 bg-green-100 text-green-800 text-xs font-medium rounded inline-block"
                         >
                           {{ program.currentPhase?.name || 'Identification of beneficiaries' }}
                         </span>
-                      </td>
+                      </div>
+                    </div>
+                  </div>
+                </div>
 
-                      <!-- Status -->
-                      <td class="px-2 sm:px-4 py-2 sm:py-4">
-                        <span
-                          class="px-3 py-1 rounded-full text-xs font-medium uppercase text-white"
-                          [style.background-color]="program.status?.colorCode"
+                <!-- Desktop Layout: Table -->
+                <div class="hidden lg:block overflow-x-auto">
+                  <table class="w-full">
+                    <!-- Table Header -->
+                    <thead>
+                      <tr class="bg-xkorin-blue rounded-lg">
+                        <th
+                          class="text-left px-2 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm font-medium text-white"
+                          [matTooltip]="'Name of the program'"
+                          matTooltipPosition="above"
                         >
-                          {{ program.status?.value || 'OPEN' }}
-                        </span>
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
+                          Program name
+                        </th>
+                        <th
+                          class="text-left px-2 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm font-medium text-white"
+                          [matTooltip]="'Program start and end dates'"
+                          matTooltipPosition="above"
+                        >
+                          StartDate-Enddate
+                        </th>
+                        <th
+                          class="text-left px-2 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm font-medium text-white"
+                          [matTooltip]="'Number of participants enrolled'"
+                          matTooltipPosition="above"
+                        >
+                          Participants
+                        </th>
+                        <th
+                          class="text-left px-2 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm font-medium text-white"
+                          [matTooltip]="'Program budget allocation'"
+                          matTooltipPosition="above"
+                        >
+                          Budget
+                        </th>
+                        <th
+                          class="text-left px-2 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm font-medium text-white"
+                          [matTooltip]="'Current program phase'"
+                          matTooltipPosition="above"
+                        >
+                          Phase
+                        </th>
+                        <th
+                          class="text-left px-2 sm:px-4 py-2 sm:py-3 text-xs sm:text-sm font-medium text-white"
+                          [matTooltip]="'Current program status'"
+                          matTooltipPosition="above"
+                        >
+                          Status
+                        </th>
+                      </tr>
+                    </thead>
+
+                    <!-- Table Body -->
+                    <tbody>
+                      <tr
+                        *ngFor="let program of state.recentPrograms; let i = index"
+                        [class.bg-gray-50]="i % 2 === 1"
+                        class="border-b border-gray-200 hover:bg-blue-50 transition-colors"
+                      >
+                        <!-- Name program -->
+                        <td class="px-2 sm:px-4 py-2 sm:py-4">
+                          <div
+                            class="font-medium text-gray-900 truncate max-w-48"
+                            [title]="program.name"
+                          >
+                            {{ program.name }}
+                          </div>
+                        </td>
+
+                        <!-- StartDate-Enddate -->
+                        <td class="px-2 sm:px-4 py-2 sm:py-4">
+                          <div class="text-xs sm:text-sm text-gray-600">
+                            {{ formatDate(program.dates?.startDate) }} -
+                            {{ formatDate(program.dates?.endDate) }}
+                          </div>
+                        </td>
+
+                        <!-- Participants -->
+                        <td class="px-2 sm:px-4 py-2 sm:py-4">
+                          <div class="text-xs sm:text-sm font-medium text-gray-900">
+                            {{ program.participants?.total || 0 }}/{{
+                              program.participants?.invited || 0
+                            }}
+                          </div>
+                        </td>
+
+                        <!-- Budget -->
+                        <td class="px-2 sm:px-4 py-2 sm:py-4">
+                          <div class="text-xs sm:text-sm font-medium text-gray-900">
+                            {{ formatCurrency(program.budget?.total || 0) }}
+                          </div>
+                        </td>
+
+                        <!-- Phase -->
+                        <td class="px-2 sm:px-4 py-2 sm:py-4">
+                          <span
+                            class="px-2 py-1 bg-green-100 text-green-800 text-xs font-medium rounded"
+                          >
+                            {{ program.currentPhase?.name || 'Identification of beneficiaries' }}
+                          </span>
+                        </td>
+
+                        <!-- Status -->
+                        <td class="px-2 sm:px-4 py-2 sm:py-4">
+                          <span
+                            class="px-3 py-1 rounded-full text-xs font-medium uppercase text-white"
+                            [style.background-color]="program.status?.colorCode"
+                          >
+                            {{ program.status?.value || 'OPEN' }}
+                          </span>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
 
                 <!-- See All button centered below table -->
                 <div class="flex justify-center mt-6">

@@ -66,102 +66,165 @@
       <!-- Carte 1: program header-->
 
       <div class="mb-6">
-        <div class="bg-white rounded-lg shadow-sm border border-gray-100 p-4">
-          <div class="flex justify-between items-center">
-            <!-- Logo and title  -->
-            <div class="flex items-center gap-4">
-              <div class="flex items-center">
+        <div class="bg-white rounded-lg shadow-sm border border-gray-100 p-4 sm:p-6">
+          <!-- Mobile Header -->
+          <div class="block sm:hidden">
+            <div class="space-y-4">
+              <!-- Back button and logo -->
+              <div class="flex items-start space-x-3">
                 <button
                   mat-icon-button
                   (click)="goBack()"
-                  class=""
+                  class="flex-shrink-0"
                   matTooltip="Return to Programs List"
                 >
                   <mat-icon>arrow_back</mat-icon>
                 </button>
-              </div>
-              <!-- Logo -->
-              <div
-                class="w-14 h-14 bg-white border border-gray-200 rounded-lg p-2 flex items-center justify-center"
-              >
-                <img
-                  [src]="
-                    programDetails.institution?.customization?.logo ||
-                    '/assets/images/logo-placeholder.png'
-                  "
-                  [alt]="programDetails.institution?.name || 'Institution'"
-                  class="w-full h-full object-contain"
-                />
-              </div>
 
-              <div class="text-left space-y-2">
-                <!-- title & acronym -->
-                <div class="flex items-center gap-4 w-full ml-1">
-                  <!-- title -->
-                  <h1 class="text-3xl font-bold text-xkorin-blue">
+                <!-- Logo -->
+                <div
+                  class="w-12 h-12 bg-white border border-gray-200 rounded-lg p-2 flex items-center justify-center flex-shrink-0"
+                >
+                  <img
+                    [src]="
+                      programDetails.institution?.customization?.logo ||
+                      '/assets/images/logo-placeholder.png'
+                    "
+                    [alt]="programDetails.institution?.name || 'Institution'"
+                    class="w-full h-full object-contain"
+                  />
+                </div>
+
+                <div class="flex-1 min-w-0">
+                  <!-- Title -->
+                  <h1 class="text-xl font-bold text-xkorin-blue truncate">
                     {{ programDetails.program.name }}
                   </h1>
 
-                  <!-- vertical bar -->
-                  <div class="w-px h-6 bg-gray-300"></div>
-
-                  <!-- acronym -->
-                  <span class="px-4 py-1 bg-blue-100 text-blue-800 rounded text-lg">
-                    {{ programDetails.program.acronym }}
-                  </span>
+                  <!-- Institution name -->
+                  <p class="text-blue-600 text-sm truncate">
+                    {{ programDetails.institution?.name || 'Institution' }}
+                  </p>
                 </div>
 
-                <!-- institution name -->
-                <p class="text-blue-600 text-lg w-full ml-1">
-                  {{ programDetails.institution?.name || 'Institution' }}
-                </p>
-
-                <!-- additional information -->
-                <div class="flex flex-wrap gap-6 mt-2 w-full">
-                  <!-- deadline -->
-                  <div class="flex items-center gap-2">
-                    <mat-icon class="text-gray-400 text-base">calendar_today</mat-icon>
-                    <span class="text-sm text-gray-600">
-                      Deadline:
-                      {{ formatDate(programDetails.program.endDate) }}
-                    </span>
-                  </div>
-
-                  <!-- amount -->
-                  <div class="flex items-center gap-2">
-                    <mat-icon class="text-gray-400 text-base">account_balance_wallet</mat-icon>
-                    <span class="text-sm text-gray-600">
-                      Financing:
-                      {{ programDetails.program.amount | number }}
-                      CFA
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Status & button -->
-            <div class="flex flex-col items-end gap-3">
-              <!-- status -->
-              <span class="px-3 py-1 bg-green-100 text-xkorin-green rounded-full text-sm">
-                {{ programDetails.program.status }}
-              </span>
-              <!-- deadline -->
-              <div class="flex items-center gap-1 text-amber-600">
-                <mat-icon class="text-sm text-amber-600">schedule</mat-icon>
-                <span class="text-sm">
-                  Deadline:
-                  {{ formatDate(programDetails.program.endDate) }}
+                <!-- Status badge -->
+                <span
+                  class="px-2 py-1 bg-green-100 text-xkorin-green rounded-full text-xs flex-shrink-0"
+                >
+                  {{ programDetails.program.status }}
                 </span>
               </div>
-              <!-- button -->
+
+              <!-- Additional info -->
+              <div class="space-y-2">
+                <div class="flex items-center gap-2">
+                  <mat-icon class="text-gray-400 text-sm">calendar_today</mat-icon>
+                  <span class="text-xs text-gray-600">
+                    Deadline: {{ formatDate(programDetails.program.endDate) }}
+                  </span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <mat-icon class="text-gray-400 text-sm">account_balance_wallet</mat-icon>
+                  <span class="text-xs text-gray-600">
+                    Financing: {{ programDetails.program.amount | number }} CFA
+                  </span>
+                </div>
+              </div>
+
+              <!-- Apply button -->
               <button
                 (click)="openCandidatureModal(programDetails.program)"
-                class="px-5 py-2 bg-xkorin-green text-white rounded-lg text-sm font-medium hover:bg-opacity-90 transition-colors flex items-center gap-2"
+                class="w-full px-4 py-2 bg-xkorin-green text-white rounded-lg text-sm font-medium hover:bg-opacity-90 transition-colors flex items-center justify-center gap-2"
               >
                 <mat-icon class="text-sm text-white">check_circle</mat-icon>
                 Apply now
               </button>
+            </div>
+          </div>
+
+          <!-- Desktop Header -->
+          <div class="hidden sm:block">
+            <div class="flex justify-between items-center">
+              <!-- Logo and title -->
+              <div class="flex items-center space-x-4">
+                <button
+                  mat-icon-button
+                  (click)="goBack()"
+                  class="flex-shrink-0"
+                  matTooltip="Return to Programs List"
+                >
+                  <mat-icon>arrow_back</mat-icon>
+                </button>
+
+                <!-- Logo -->
+                <div
+                  class="w-16 h-16 bg-white border border-gray-200 rounded-lg p-2 flex items-center justify-center flex-shrink-0"
+                >
+                  <img
+                    [src]="
+                      programDetails.institution?.customization?.logo ||
+                      '/assets/images/logo-placeholder.png'
+                    "
+                    [alt]="programDetails.institution?.name || 'Institution'"
+                    class="w-full h-full object-contain"
+                  />
+                </div>
+
+                <div class="text-left space-y-2">
+                  <!-- Title & acronym -->
+                  <div class="flex items-center gap-4">
+                    <h1 class="text-3xl font-bold text-xkorin-blue">
+                      {{ programDetails.program.name }}
+                    </h1>
+
+                    <!-- Vertical bar -->
+                    <div class="w-px h-6 bg-gray-300"></div>
+
+                    <!-- Acronym -->
+                    <span class="px-4 py-1 bg-blue-100 text-blue-800 rounded text-lg">
+                      {{ programDetails.program.acronym }}
+                    </span>
+                  </div>
+
+                  <!-- Institution name -->
+                  <p class="text-blue-600 text-lg">
+                    {{ programDetails.institution?.name || 'Institution' }}
+                  </p>
+
+                  <!-- Additional information -->
+                  <div class="flex flex-wrap gap-6">
+                    <div class="flex items-center gap-2">
+                      <mat-icon class="text-gray-400 text-base">calendar_today</mat-icon>
+                      <span class="text-sm text-gray-600">
+                        Deadline: {{ formatDate(programDetails.program.endDate) }}
+                      </span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <mat-icon class="text-gray-400 text-base">account_balance_wallet</mat-icon>
+                      <span class="text-sm text-gray-600">
+                        Financing: {{ programDetails.program.amount | number }} CFA
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Status & button -->
+              <div class="flex flex-col items-end gap-3">
+                <!-- Status -->
+                <span class="px-3 py-1 bg-green-100 text-xkorin-green rounded-full text-sm">
+                  {{ programDetails.program.status }}
+                </span>
+
+                <!-- Apply button -->
+                <button
+                  (click)="openCandidatureModal(programDetails.program)"
+                  class="px-5 py-2 bg-xkorin-green text-white rounded-lg text-sm font-medium hover:bg-opacity-90 transition-colors flex items-center gap-2"
+                >
+                  <mat-icon class="text-sm text-white">check_circle</mat-icon>
+                  Apply now
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -331,8 +394,7 @@
                   <mat-icon class="text-xkorin-blue text-lg">payments</mat-icon>
                   <p class="text-sm text-gray-500">Total Amount:</p>
                   <p class="font-medium">
-                    {{ programDetails.program.amount | number }}
-                    CFA
+                    {{ programDetails.program.totalAmountAllocated | number }}
                   </p>
                 </div>
 
@@ -341,7 +403,7 @@
                   <mat-icon class="text-xkorin-blue text-lg">group</mat-icon>
                   <p class="text-sm text-gray-500">Participants Sought:</p>
                   <p class="font-medium">
-                    {{ programDetails.program.numberOfParticipants }}
+                    {{ programDetails.program.participantCount }}
                   </p>
                 </div>
 
@@ -368,11 +430,19 @@
                   <mat-icon class="text-xkorin-blue">supervisor_account</mat-icon>
                   Program managers
                 </h3>
-                <div class="bg-gray-50 p-3 rounded-lg flex items-center gap-2">
-                  <p class="text-sm text-gray-500 mb-0">Coordinator:</p>
-                  <p class="font-medium mb-0">
-                    {{ programDetails.program.coordinatorName || 'Not specified' }}
-                  </p>
+                <div class="bg-gray-50 p-3 rounded-lg space-y-2">
+                  <div class="flex items-center gap-2">
+                    <p class="text-sm text-gray-500 mb-0">Program administrator:</p>
+                    <p class="font-medium mb-0">
+                      {{ getAdminName() }}
+                    </p>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <p class="text-sm text-gray-500 mb-0">Coordinator:</p>
+                    <p class="font-medium mb-0">
+                      {{ getCoordinatorName() }}
+                    </p>
+                  </div>
                 </div>
               </div>
 

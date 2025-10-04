@@ -192,12 +192,35 @@ export class ProgramDetailComponent implements OnInit, OnDestroy {
     };
     const assessmentCriteria = programDetails?.assessmentCriteria || { criteria: [] };
 
+    // Transform eligibility criteria to match the expected format
+    const transformEligibilityCriteria = (criteria: any[]) => {
+      return criteria.map((criterion) => ({
+        id: criterion._id,
+        name: criterion.description || criterion.standardField?.name,
+        description: criterion.standardField?.description,
+        validationRules: criterion.validationRules || [],
+        standardFieldId: criterion.standardField
+          ? {
+              type: criterion.standardField.type || 'TEXT',
+              options: criterion.standardField.options || [],
+            }
+          : undefined,
+      }));
+    };
+
     const result = {
       eligibilityCriteria: {
-        applicantCriteria: eligibilityCriteria.applicantCriteria || [],
-        projectCriteria: eligibilityCriteria.projectCriteria || [],
+        applicantCriteria: transformEligibilityCriteria(
+          eligibilityCriteria.applicantCriteria || []
+        ),
+        projectCriteria: transformEligibilityCriteria(eligibilityCriteria.projectCriteria || []),
       },
-      assessmentCriteria: assessmentCriteria.criteria || [],
+      assessmentCriteria: (assessmentCriteria.criteria || []).map((criterion) => ({
+        id: criterion._id,
+        title: criterion.title,
+        description: criterion.description,
+        option: criterion.option,
+      })),
     };
 
     return result;
@@ -248,5 +271,54 @@ export class ProgramDetailComponent implements OnInit, OnDestroy {
 
   goBack(): void {
     this.router.navigate(['program/list']);
+  }
+
+  /**
+   * Get coordinator name from stakeholders data
+   */
+  getCoordinatorName(): string {
+    // First try to get from program data (legacy)
+    if (this.programDetails?.program?.coordinatorName) {
+      return this.programDetails.program.coordinatorName;
+    }
+
+    // Try to get from stakeholders with coordinator role
+    const coordinator = this.programDetails?.stakeholders?.byRole?.coordinator?.[0];
+    if (coordinator?.userOrganisation?.user?.name) {
+      return coordinator.userOrganisation.user.name;
+    }
+
+    return 'Not defined';
+  }
+
+  /**
+   * Get project manager name from stakeholders data
+   */
+  getProjectManagerName(): string {
+    // Try to get from stakeholders with project manager role
+    const projectManager = this.programDetails?.stakeholders?.byRole?.projectManager?.[0];
+    if (projectManager?.userOrganisation?.user?.name) {
+      return projectManager.userOrganisation.user.name;
+    }
+
+    return 'Not defined';
+  }
+
+  /**
+   * Get admin name from stakeholders data
+   */
+  getAdminName(): string {
+    // Try to get from stakeholders with admin role
+    const admin = this.programDetails?.stakeholders?.byRole?.admin?.[0];
+    if (admin?.userOrganisation?.user?.name) {
+      return admin.userOrganisation.user.name;
+    }
+
+    // Fallback: try to get from institution data
+    if (this.programDetails?.institution?.name) {
+      return this.programDetails.institution.name;
+    }
+
+    return 'Not defined';
   }
 }

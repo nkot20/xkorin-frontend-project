@@ -1208,4 +1208,52 @@ export class DetailsProgramComponent implements OnInit {
     this.criticalError = null;
     this.loadProgramDetails();
   }
+
+  /**
+   * Get coordinator name from program data or stakeholders
+   */
+  getCoordinatorName(): string {
+    // First try to get from program data
+    if (this.programDetails?.program?.coordinatorName) {
+      return this.programDetails.program.coordinatorName;
+    }
+
+    // Fallback: try to get from stakeholders with coordinator role
+    const coordinator = this.programDetails?.stakeholders?.byRole?.coordinator?.[0];
+    if (coordinator?.userOrganisation?.user?.name) {
+      return coordinator.userOrganisation.user.name;
+    }
+
+    return 'No defini*ed ';
+  }
+
+  /**
+   * Get project manager name from program data or stakeholders
+   */
+  getProjectManagerName(): string {
+    // First try to get from program data
+    if (this.programDetails?.program?.projectManagerName) {
+      return this.programDetails.program.projectManagerName;
+    }
+
+    // Fallback: try to get from stakeholders with project manager role
+    const projectManager = this.programDetails?.stakeholders?.byRole?.projectManager?.[0];
+    if (projectManager?.userOrganisation?.user?.name) {
+      return projectManager.userOrganisation.user.name;
+    }
+
+    return 'Non défini';
+  }
+
+  /**
+   * Get admin name from stakeholders
+   */
+  getAdminName(): string {
+    const admin = this.programDetails?.stakeholders?.byRole?.admin?.[0];
+    if (admin?.userOrganisation?.user?.name) {
+      return admin.userOrganisation.user.name;
+    }
+
+    return 'Non défini';
+  }
 }

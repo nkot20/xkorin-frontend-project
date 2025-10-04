@@ -37,6 +37,12 @@ export class BreadcrumbComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    // Build breadcrumbs on initial load with a small delay to ensure data is loaded
+    setTimeout(() => {
+      this.buildBreadcrumbs();
+    }, 100);
+
+    // Build breadcrumbs on navigation events
     this.router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe(() => {
       this.buildBreadcrumbs();
     });
@@ -112,8 +118,9 @@ export class BreadcrumbComponent implements OnInit {
       currentRoute = currentRoute.firstChild!;
     } while (currentRoute);
 
-    // Always add Dashboard as the first breadcrumb
-    breadcrumbs.unshift({ label: 'Dashboard', url: '/dashboard' });
+    // Always add Dashboard as the first breadcrumb with correct URL based on user role
+    const dashboardUrl = this.getDashboardUrl();
+    breadcrumbs.unshift({ label: 'Dashboard', url: dashboardUrl });
 
     // Handle breadcrumb modifications for application-related pages
     if (this.router.url.includes('/program/list')) {
@@ -315,6 +322,36 @@ export class BreadcrumbComponent implements OnInit {
     } else {
       this.breadcrumbs = breadcrumbs;
     }
+  }
+
+  /**
+   * Get the correct dashboard URL based on user role
+   */
+  private getDashboardUrl(): string {
+    // Get user role from localStorage
+    const userRole = localStorage.getItem('userRole');
+
+    // Check if we're on institution routes
+    if (
+      this.router.url.includes('/programs/') ||
+      this.router.url.includes('/dashboards/institution')
+    ) {
+      return '/dashboards/institution';
+    }
+
+    // Check if we're on SME routes
+    if (this.router.url.includes('/program/') || this.router.url.includes('/application/')) {
+      return '/dashboard';
+    }
+
+    // Default based on user role
+    if (userRole === '5') {
+      // Institution role
+      return '/dashboards/institution';
+    }
+
+    // Default for SME users
+    return '/dashboard';
   }
 
   /**

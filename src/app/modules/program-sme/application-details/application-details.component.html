@@ -216,70 +216,156 @@
   <!-- Application Details Content -->
 
   <!-- Program Header with logo status and phases -->
-  <div *ngIf="candidatureDetail && !loading" class="p-4 md:p-4 mb-6 bg-white rounded-lg shadow-md">
-    <!-- program informations -->
-    <div class="flex flex-col md:flex-row md:justify-between md:items-center mb-2">
-      <div class="flex items-center mb-4 md:mb-0">
-        <!--  back button -->
-        <div class="py-2" *ngIf="candidatureDetail && !loading">
-          <button
-            mat-icon-button
-            (click)="goBack()"
-            class="mr-2"
-            matTooltip="Return to Applications List"
-          >
-            <mat-icon>arrow_back</mat-icon>
-          </button>
-        </div>
-        <div class="bg-blue-50 p-3 rounded-lg mr-4">
-          <img
-            [src]="candidatureDetail?.program?.logoProgram || 'assets/images/pages/noProgram.png'"
-            alt="Program Logo"
-            class="h-12 w-12"
-          />
-        </div>
-        <div>
-          <h1 class="text-xl md:text-2xl font-bold text-gray-900">
-            {{ candidatureDetail?.program?.name || 'No program name' }}
-          </h1>
-          <p class="text-gray-600">
-            {{ candidatureDetail?.program?.institutionName || 'No institution name' }}
-          </p>
-        </div>
-        <div
-          *ngIf="candidatureDetail?.program?.acronym"
-          class="ml-4 px-3 py-1 bg-blue-100 text-blue-800 rounded-md"
-        >
-          {{ candidatureDetail?.program?.acronym || 'No acronym' }}
-        </div>
-      </div>
+  <div
+    *ngIf="candidatureDetail && !loading"
+    class="bg-white rounded-lg shadow-sm border border-gray-100 p-6 mb-6"
+  >
+    <!-- Program Header -->
+    <div class="md:mb-4 border-b-0 md:border-b border-gray-200 pb-4">
+      <div class="program-header-content">
+        <!-- Mobile Layout -->
+        <div class="block sm:hidden">
+          <div class="space-y-4">
+            <!-- Back button, logo, title, MAPA badge and status badges row -->
+            <div class="flex items-center justify-between">
+              <div class="flex items-center space-x-3">
+                <!-- Back button -->
+                <button
+                  mat-icon-button
+                  (click)="goBack()"
+                  class="mr-2"
+                  matTooltip="Return to Applications List"
+                >
+                  <mat-icon>arrow_back</mat-icon>
+                </button>
 
-      <!-- Status Badge -->
-      <div class="flex items-center gap-3">
-        <!-- Current Step Badge -->
-        <div
-          *ngIf="candidatureDetail?.currentStep"
-          class="text-sm px-3 py-1 rounded-full inline-block font-medium bg-blue-100 text-blue-800"
-        >
-          {{ candidatureDetail.currentStep.name }} - In Progress
+                <!-- Logo -->
+                <div class="program-logo flex-shrink-0">
+                  <img
+                    [src]="
+                      candidatureDetail?.program?.logoProgram || 'assets/images/pages/noProgram.png'
+                    "
+                    alt="Program Logo"
+                    class="w-12 h-12 object-cover rounded"
+                  />
+                </div>
+
+                <!-- Title -->
+                <div class="flex-1 min-w-0">
+                  <h1 class="text-lg font-bold text-gray-900 mb-1 leading-tight">
+                    {{ candidatureDetail?.program?.name || 'No program name' }}
+                  </h1>
+                  <p class="text-gray-600 text-xs leading-tight">
+                    {{ candidatureDetail?.program?.institutionName || 'No institution name' }}
+                  </p>
+                </div>
+
+                <!-- MAPA badge -->
+                <div class="flex-shrink-0">
+                  <span
+                    *ngIf="candidatureDetail?.program?.acronym"
+                    class="pfa-badge text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded-full font-medium"
+                  >
+                    {{ candidatureDetail?.program?.acronym || 'No acronym' }}
+                  </span>
+                </div>
+              </div>
+
+              <!-- Status badges on the right for mobile -->
+              <div class="flex items-center gap-2 -mt-24">
+                <!-- Application Status Badge -->
+                <div
+                  class="application-status-badge text-xs px-2 py-1 rounded-full font-medium"
+                  [ngClass]="{
+                    'bg-green-100 text-green-800':
+                      candidatureDetail?.candidature?.status === 'approved',
+                    'bg-red-100 text-red-800':
+                      candidatureDetail?.candidature?.status === 'rejected',
+                    'bg-yellow-100 text-yellow-800':
+                      candidatureDetail?.candidature?.status === 'pending',
+                    'bg-blue-100 text-blue-800':
+                      candidatureDetail?.candidature?.status === 'submitted'
+                  }"
+                >
+                  {{ candidatureDetail?.candidature?.status | titlecase }}
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <!-- Application Status Badge -->
-        <div
-          class="application-status-badge text-sm px-3 py-1 rounded-full inline-block font-medium"
-          [ngClass]="{
-            'bg-green-100 text-green-800': candidatureDetail?.candidature?.status === 'approved',
-            'bg-red-100 text-red-800': candidatureDetail?.candidature?.status === 'rejected',
-            'bg-yellow-100 text-yellow-800': candidatureDetail?.candidature?.status === 'pending',
-            'bg-blue-100 text-blue-800': candidatureDetail?.candidature?.status === 'submitted'
-          }"
-        >
-          {{ candidatureDetail?.candidature?.status | titlecase }}
+        <!-- Desktop Layout -->
+        <div class="hidden sm:block">
+          <div class="flex justify-between items-center">
+            <div class="flex items-center space-x-4">
+              <!-- Back button -->
+              <button
+                mat-icon-button
+                (click)="goBack()"
+                class="mr-2"
+                matTooltip="Return to Applications List"
+              >
+                <mat-icon>arrow_back</mat-icon>
+              </button>
+              <div class="program-logo">
+                <img
+                  [src]="
+                    candidatureDetail?.program?.logoProgram || 'assets/images/pages/noProgram.png'
+                  "
+                  alt="Program Logo"
+                  class="w-16 h-16 object-cover rounded"
+                />
+              </div>
+              <div>
+                <h1 class="text-xl font-bold text-gray-900 mb-1">
+                  {{ candidatureDetail?.program?.name || 'No program name' }}
+                </h1>
+                <p class="text-gray-600 text-sm">
+                  {{ candidatureDetail?.program?.institutionName || 'No institution name' }}
+                </p>
+              </div>
+              <div>
+                <span
+                  *ngIf="candidatureDetail?.program?.acronym"
+                  class="pfa-badge text-sm bg-blue-100 text-blue-800 px-3 py-1 rounded-full font-medium"
+                >
+                  {{ candidatureDetail?.program?.acronym || 'No acronym' }}
+                </span>
+              </div>
+            </div>
+
+            <!-- Status badges on the right -->
+            <div class="flex items-center gap-3 -mt-28">
+              <!-- Current Step Badge -->
+              <div
+                *ngIf="candidatureDetail?.currentStep"
+                class="text-sm px-3 py-1 rounded-full inline-block font-medium bg-blue-100 text-blue-800"
+              >
+                {{ candidatureDetail.currentStep.name }} - In Progress
+              </div>
+
+              <!-- Application Status Badge -->
+              <div
+                class="application-status-badge text-sm px-3 py-1 rounded-full inline-block font-medium"
+                [ngClass]="{
+                  'bg-green-100 text-green-800':
+                    candidatureDetail?.candidature?.status === 'approved',
+                  'bg-red-100 text-red-800': candidatureDetail?.candidature?.status === 'rejected',
+                  'bg-yellow-100 text-yellow-800':
+                    candidatureDetail?.candidature?.status === 'pending',
+                  'bg-blue-100 text-blue-800':
+                    candidatureDetail?.candidature?.status === 'submitted'
+                }"
+              >
+                {{ candidatureDetail?.candidature?.status | titlecase }}
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
     <!-- Progress phase -->
-    <div class="py-6 px-4 border-t hidden md:block">
+    <div class="py-6 px-4 hidden md:block">
       <div class="relative flex items-center justify-between">
         <!-- Connexion line between circles -->
         <div class="absolute top-5 left-[12.5%] w-[75%] h-0.5 bg-gray-300 z-0"></div>
@@ -453,7 +539,7 @@
             <!-- Submission Date -->
             <div class="flex items-center gap-2">
               <mat-icon class="text-xkorin-blue text-lg">event_available</mat-icon>
-              <p class="text-sm text-gray-500">Submission date:</p>
+              <p class="text-sm text-gray-500">Application Submission date:</p>
               <p class="font-medium">
                 {{
                   candidatureDetail.programProject?.submissionDate | date : 'dd MMM yyyy' || 'N/A'
@@ -464,38 +550,40 @@
             <!-- Closing Date -->
             <div class="flex items-center gap-2">
               <mat-icon class="text-xkorin-blue text-lg">event</mat-icon>
-              <p class="text-sm text-gray-500">Closing date:</p>
+              <p class="text-sm text-gray-500">Closing program date:</p>
               <p class="font-medium">
-                {{ candidatureDetail.programDetail?.closingDate || 'N/A' }}
+                {{ candidatureDetail.programDetail?.closingDate || 'Not defined' }}
               </p>
             </div>
 
             <!-- Support Requested -->
             <div class="flex items-center gap-2">
               <mat-icon class="text-xkorin-blue text-lg">volunteer_activism</mat-icon>
-              <p class="text-sm text-gray-500">Requested:</p>
+              <p class="text-sm text-gray-500">Requested support for the project:</p>
               <p class="font-medium">
-                {{ candidatureDetail.project?.financingNeeds || 'N/A' }}
+                {{ candidatureDetail.project?.financingNeeds || 'Not defined' }}
               </p>
             </div>
 
             <!-- Participants Sought -->
             <div class="flex items-center gap-2">
               <mat-icon class="text-xkorin-blue text-lg">group</mat-icon>
-              <p class="text-sm text-gray-500">Participants sought:</p>
+              <p class="text-sm text-gray-500">Participants sought for the porgram:</p>
               <p class="font-medium">
-                {{ candidatureDetail.programDetail?.program?.numberOfParticipants || 'N/A' }}
+                {{
+                  candidatureDetail.programDetail?.program?.numberOfParticipants || 'Not defined'
+                }}
               </p>
             </div>
 
-            <!-- Program Duration -->
+            <!-- Program Duration
             <div class="flex items-center gap-2">
               <mat-icon class="text-xkorin-blue text-lg">schedule</mat-icon>
               <p class="text-sm text-gray-500">Program duration:</p>
               <p class="font-medium">
-                {{ candidatureDetail.programDetail?.duration || 'N/A' }}
+                {{ candidatureDetail.programDetail?.duration || 'Not defined' }}
               </p>
-            </div>
+            </div> -->
           </div>
 
           <div class="border-t border-gray-100"></div>

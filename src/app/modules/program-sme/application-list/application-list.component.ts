@@ -339,7 +339,7 @@ export class ApplicationListComponent implements OnInit {
   emptyStateConfig = {
     title: 'No applications found',
     description: "You don't have any applications yet. Apply to programs to get started.",
-    illustration: 'assets/images/empty-states/no-applications.svg',
+    illustration: 'assets/images/illustration/empty-state-illustration 1.svg',
     illustrationAlt: 'No applications illustration',
     button: {
       text: 'Browse Programs',
