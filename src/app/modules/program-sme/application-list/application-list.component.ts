@@ -96,15 +96,11 @@ export class ApplicationListComponent implements OnInit {
   // Filter options
   statusOptions: string[] = [
     'All Statuses',
-    'Identification of the Beneficiaries',
-    'Pre Financing Support',
-    'Financing Support',
-    'Post Financing Support',
     'locked',
-    'unlocked',
+    'pending_action',
+    'pending_review',
     'completed',
-    'in-progress',
-    'pending',
+    'rejected',
   ];
   dateOptions: string[] = ['All Date', 'Today', 'This Week', 'This Month', 'This Year'];
 

@@ -19,6 +19,8 @@ export interface PhaseStepView {
   // A clear status to drive the UI (colors, icons)
   status: 'completed' | 'in_progress' | 'pending' | 'locked';
   actions?: PhaseAction[];
+  // Current step indicator
+  isCurrentStep?: boolean; // Whether this is the current step
   // Institution-specific properties
   participantCount?: number; // Number of participants in this step
   completionPercentage?: number; // Progress percentage for this step

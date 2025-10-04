@@ -255,9 +255,18 @@
       </div>
 
       <!-- Status Badge -->
-      <div class="flex items-center">
+      <div class="flex items-center gap-3">
+        <!-- Current Step Badge -->
         <div
-          class="application-status-badge text-sm px-3 py-1 -mt-28 rounded-full inline-block font-medium"
+          *ngIf="candidatureDetail?.currentStep"
+          class="text-sm px-3 py-1 rounded-full inline-block font-medium bg-blue-100 text-blue-800"
+        >
+          {{ candidatureDetail.currentStep.name }} - In Progress
+        </div>
+
+        <!-- Application Status Badge -->
+        <div
+          class="application-status-badge text-sm px-3 py-1 rounded-full inline-block font-medium"
           [ngClass]="{
             'bg-green-100 text-green-800': candidatureDetail?.candidature?.status === 'approved',
             'bg-red-100 text-red-800': candidatureDetail?.candidature?.status === 'rejected',
@@ -281,10 +290,10 @@
             <!-- circle number -->
             <div
               [ngClass]="{
-                'bg-blue-500': phase.status === 'in progress' || phase.status === 'in progress',
-                'bg-green-500': phase.status === 'completed',
-                'bg-gray-300': phase.status === 'pending',
-                'bg-red-300': phase.status === 'failed'
+                'bg-blue-500': phase._id === candidatureDetail?.currentPhase?._id,
+                'bg-green-500': phase.userStatus === 'completed',
+                'bg-gray-300': phase.userStatus === 'locked' || phase.userStatus === 'pending',
+                'bg-red-300': phase.userStatus === 'failed'
               }"
               class="flex items-center justify-center w-10 h-10 rounded-full text-white font-bold"
             >
@@ -294,6 +303,16 @@
             <!-- phase name -->
             <div class="mt-2 text-center text-sm text-gray-700 font-medium">
               {{ phase.name }}
+            </div>
+
+            <!-- Current step indicator -->
+            <div
+              *ngIf="
+                phase._id === candidatureDetail?.currentPhase?._id && candidatureDetail?.currentStep
+              "
+              class="mt-1 text-xs text-blue-600 font-medium"
+            >
+              {{ candidatureDetail.currentStep.name }}
             </div>
           </div>
         </ng-container>

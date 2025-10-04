@@ -1,5 +1,5 @@
 <div
-  class="full-screen-container min-h-screen px-3 sm:px-4 xl:px-6 2xl:px-8 3xl:px-12 mb-2 sm:mb-2 xl:mb-2 2xl:mb-2"
+  class="full-screen-container min-h-screen px-3 sm:px-4 xl:px-6 2xl:px-8 3xl:px-12 mb-2 sm:mb-2 xl:mb-2 2xl:mb-2 mt-4"
 >
   <!-- Critical Error Display -->
   <app-page-error
@@ -115,6 +115,17 @@
               <!-- Mobile Layout -->
               <div class="block sm:hidden">
                 <div class="space-y-4">
+                  <!-- Back button row -->
+                  <div class="flex items-center mb-2">
+                    <button
+                      mat-icon-button
+                      (click)="navigateToProgramsList()"
+                      class="mr-2"
+                      matTooltip="Return to Programs List"
+                    >
+                      <mat-icon>arrow_back</mat-icon>
+                    </button>
+                  </div>
                   <!-- Logo and title row -->
                   <div class="flex items-start space-x-3">
                     <div class="program-logo flex-shrink-0">
@@ -164,6 +175,15 @@
               <div class="hidden sm:block">
                 <div class="flex justify-between items-center">
                   <div class="flex items-center space-x-4">
+                    <!-- Back button -->
+                    <button
+                      mat-icon-button
+                      (click)="navigateToProgramsList()"
+                      class="mr-2"
+                      matTooltip="Return to Programs List"
+                    >
+                      <mat-icon>arrow_back</mat-icon>
+                    </button>
                     <div class="program-logo">
                       <img
                         [src]="
