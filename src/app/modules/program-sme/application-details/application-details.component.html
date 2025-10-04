@@ -341,7 +341,7 @@
                 *ngIf="candidatureDetail?.currentStep"
                 class="text-sm px-3 py-1 rounded-full inline-block font-medium bg-blue-100 text-blue-800"
               >
-                {{ candidatureDetail.currentStep.name }} - In Progress
+                {{ candidatureDetail.currentStep.name }} - In progress
               </div>
 
               <!-- Application Status Badge -->
@@ -539,7 +539,7 @@
             <!-- Submission Date -->
             <div class="flex items-center gap-2">
               <mat-icon class="text-xkorin-blue text-lg">event_available</mat-icon>
-              <p class="text-sm text-gray-500">Application Submission date:</p>
+              <p class="text-sm text-gray-500">Application submission date:</p>
               <p class="font-medium">
                 {{
                   candidatureDetail.programProject?.submissionDate | date : 'dd MMM yyyy' || 'N/A'
