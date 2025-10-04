@@ -14,6 +14,7 @@ export interface ProgramCardData {
   status: string;
   numberOfParticipants: number;
   amount: number;
+  totalAmountAllocated?: number;
   coordinatorName: string;
   endDate?: string;
   activitySector?: string;
@@ -80,12 +81,14 @@ export class ProgramCardComponent {
 
   // Format currency - simple utility method
   formatCurrency(amount: number): string {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(amount);
+    if (!amount || amount === 0) return '0 XAF';
+
+    return (
+      new Intl.NumberFormat('fr-FR', {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0,
+      }).format(amount) + ' XAF'
+    );
   }
 
   // Format date - simple utility method

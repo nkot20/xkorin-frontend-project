@@ -1,5 +1,5 @@
 <div
-  class="full-screen-container min-h-screen px-3 sm:px-4 xl:px-6 2xl:px-8 3xl:px-12 mb-2 sm:mb-2 xl:mb-2 2xl:mb-2"
+  class="full-screen-container min-h-screen px-3 sm:px-4 xl:px-6 2xl:px-8 3xl:px-12 mb-2 sm:mb-2 xl:mb-2 2xl:mb-2 mt-4"
 >
   <!-- Critical Error Display -->
   <app-page-error
@@ -115,6 +115,17 @@
               <!-- Mobile Layout -->
               <div class="block sm:hidden">
                 <div class="space-y-4">
+                  <!-- Back button row -->
+                  <div class="flex items-center mb-2">
+                    <button
+                      mat-icon-button
+                      (click)="navigateToProgramsList()"
+                      class="mr-2"
+                      matTooltip="Return to Programs List"
+                    >
+                      <mat-icon>arrow_back</mat-icon>
+                    </button>
+                  </div>
                   <!-- Logo and title row -->
                   <div class="flex items-start space-x-3">
                     <div class="program-logo flex-shrink-0">
@@ -164,6 +175,15 @@
               <div class="hidden sm:block">
                 <div class="flex justify-between items-center">
                   <div class="flex items-center space-x-4">
+                    <!-- Back button -->
+                    <button
+                      mat-icon-button
+                      (click)="navigateToProgramsList()"
+                      class="mr-2"
+                      matTooltip="Return to Programs List"
+                    >
+                      <mat-icon>arrow_back</mat-icon>
+                    </button>
                     <div class="program-logo">
                       <img
                         [src]="
@@ -539,7 +559,7 @@
                       {{ 'ProgramDetails.tabs.phases' | transloco }}
                     </span>
                   </ng-template>
-                  <div class="p-4 sm:p-6 xl:p-8 2xl:p-10">
+                  <div class="p-4 sm:p-2 xl:p-2 2xl:p-6">
                     <!-- Loading Skeleton -->
                     <ng-container *ngIf="isLoadingProgramDetails">
                       <div class="animate-pulse">
@@ -605,7 +625,7 @@
                       {{ 'ProgramDetails.tabs.criteria' | transloco }}
                     </span>
                   </ng-template>
-                  <div class="p-4 sm:p-6 xl:p-8 2xl:p-10">
+                  <div class="p-4 sm:p-2 xl:p-2 2xl:p-6">
                     <!-- Reusable Criteria Component -->
                     <app-criteria-tab [data]="criteriaData"></app-criteria-tab>
                   </div>
@@ -618,7 +638,7 @@
                       {{ 'ProgramDetails.tabs.participants' | transloco }}
                     </span>
                   </ng-template>
-                  <div class="p-4 sm:p-4 xl:p-2 2xl:p-4">
+                  <div class="p-4 sm:p-2 xl:p-2 2xl:p-6">
                     <!-- New Participants Component -->
                     <app-list-participants></app-list-participants>
                   </div>
@@ -631,7 +651,7 @@
                       {{ 'ProgramDetails.tabs.statistics' | transloco }}
                     </span>
                   </ng-template>
-                  <div class="p-4 sm:p-4 xl:p-2 2xl:p-4">
+                  <div class="p-4 sm:p-2 xl:p-2 2xl:p-6">
                     <!-- Program Statistics Component -->
                     <app-program-statistics></app-program-statistics>
                   </div>
@@ -746,109 +766,11 @@
 
               <!-- Loaded Content -->
               <ng-container *ngIf="!isLoadingProgramDetails">
-                <!-- Get current phase and step -->
-                <div class="mb-4">
-                  <h3 class="text-sm xl:text-base 2xl:text-lg font-medium mb-3 xl:mb-4 2xl:mb-5">
-                    {{ 'ProgramDetails.sidebar.program-state' | transloco }}
-                  </h3>
-
-                  <div *ngIf="hasCurrentPhase && currentProgramPhase" class="space-y-2">
-                    <div class="border-l-4 border-blue-500 pl-2 mb-1">
-                      <div class="text-xs text-blue-600 font-medium">
-                        {{ 'ProgramDetails.participants.phase' | transloco | uppercase }}
-                        {{ currentPhase }}
-                      </div>
-                      <div class="text-sm font-medium text-gray-900">
-                        {{ getCurrentPhaseName() }}
-                      </div>
-                      <div class="text-xs text-gray-500 mt-1">
-                        <span
-                          class="inline-block px-2 py-1 rounded-full text-xs font-medium"
-                          [ngClass]="{
-                            'bg-blue-100 text-blue-700': currentProgramPhase.status === 'Current',
-                            'bg-green-100 text-green-700':
-                              currentProgramPhase.status === 'Completed',
-                            'bg-yellow-100 text-yellow-700':
-                              currentProgramPhase.status === 'Upcoming',
-                            'bg-gray-100 text-gray-600': currentProgramPhase.status === 'Locked'
-                          }"
-                        >
-                          <span *ngIf="currentProgramPhase.status === 'Current'">{{
-                            'ProgramDetails.phases.in-progress' | transloco
-                          }}</span>
-                          <span *ngIf="currentProgramPhase.status === 'Completed'">{{
-                            'ProgramDetails.phases.completed' | transloco
-                          }}</span>
-                          <span *ngIf="currentProgramPhase.status === 'Upcoming'">{{
-                            'ProgramDetails.phases.upcoming' | transloco
-                          }}</span>
-                          <span *ngIf="currentProgramPhase.status === 'Locked'">{{
-                            'ProgramDetails.phases.locked' | transloco
-                          }}</span>
-                        </span>
-                      </div>
-                    </div>
-
-                    <div *ngIf="currentProgramStep" class="border-l-4 border-green-500 pl-2">
-                      <div class="text-xs text-green-600 font-medium">
-                        {{ 'ProgramDetails.participants.step' | transloco | uppercase }}
-                      </div>
-                      <div class="text-sm font-medium text-gray-900">
-                        {{ getCurrentStepName() }}
-                      </div>
-                      <div class="text-xs text-gray-500 mt-1">
-                        <span
-                          class="inline-block px-2 py-1 rounded-full text-xs font-medium"
-                          [ngClass]="{
-                            'bg-blue-100 text-blue-700': currentProgramStep.status === 'Current',
-                            'bg-green-100 text-green-700':
-                              currentProgramStep.status === 'Completed',
-                            'bg-yellow-100 text-yellow-700':
-                              currentProgramStep.status === 'No Start',
-                            'bg-gray-100 text-gray-600': currentProgramStep.status === 'Locked'
-                          }"
-                        >
-                          <span *ngIf="currentProgramStep.status === 'Current'">{{
-                            'ProgramDetails.phases.in-progress' | transloco
-                          }}</span>
-                          <span *ngIf="currentProgramStep.status === 'Completed'">{{
-                            'ProgramDetails.phases.completed' | transloco
-                          }}</span>
-                          <span *ngIf="currentProgramStep.status === 'No Start'">{{
-                            'ProgramDetails.phases.not-started' | transloco
-                          }}</span>
-                          <span *ngIf="currentProgramStep.status === 'Locked'">{{
-                            'ProgramDetails.phases.locked' | transloco
-                          }}</span>
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <!-- loading indicator -->
-                  <div *ngIf="isLoadingProgramDetails" class="space-y-2">
-                    <div class="border-l-4 border-gray-300 pl-2 mb-1 animate-pulse">
-                      <div class="h-3 bg-gray-200 rounded w-20 mb-2"></div>
-                      <div class="h-4 bg-gray-200 rounded w-32 mb-2"></div>
-                      <div class="h-3 bg-gray-100 rounded w-16"></div>
-                    </div>
-                    <div class="border-l-4 border-gray-300 pl-2 animate-pulse">
-                      <div class="h-3 bg-gray-200 rounded w-16 mb-2"></div>
-                      <div class="h-4 bg-gray-200 rounded w-24"></div>
-                    </div>
-                    <div class="mt-3 p-2 bg-gray-100 rounded animate-pulse">
-                      <div class="space-y-2">
-                        <div class="h-3 bg-gray-200 rounded w-full"></div>
-                        <div class="h-3 bg-gray-200 rounded w-3/4"></div>
-                        <div class="h-3 bg-gray-200 rounded w-5/6"></div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
                 <!-- Key Information -->
                 <div class="mb-4">
-                  <h3 class="text-sm xl:text-base 2xl:text-lg font-medium mb-3 xl:mb-4 2xl:mb-5">
+                  <h3
+                    class="text-sm xl:text-base 2xl:text-lg font-medium mb-3 xl:mb-4 2xl:mb-5 text-xkorin-blue"
+                  >
                     {{ 'ProgramDetails.sidebar.key-information' | transloco }}
                   </h3>
                   <div class="space-y-2">
@@ -884,7 +806,7 @@
                         'ProgramDetails.sidebar.total-amount' | transloco
                       }}</span>
                       <span class="text-xs sm:text-sm font-medium">{{
-                        programDetails?.program?.amount
+                        programDetails?.program?.totalAmountAllocated
                       }}</span>
                     </div>
                     <div class="flex flex-col sm:flex-row sm:justify-between">
@@ -892,15 +814,20 @@
                         'ProgramDetails.sidebar.participants-sought' | transloco
                       }}</span>
                       <span class="text-xs sm:text-sm font-medium">{{
-                        programDetails?.program?.numberOfParticipants
+                        programDetails?.program?.participantCount
                       }}</span>
                     </div>
                   </div>
                 </div>
 
+                <!-- Divider -->
+                <mat-divider class="my-6"></mat-divider>
+
                 <!-- Key Indicator -->
                 <div class="mb-4">
-                  <h3 class="text-sm xl:text-base 2xl:text-lg font-medium mb-3 xl:mb-4 2xl:mb-5">
+                  <h3
+                    class="text-sm xl:text-base 2xl:text-lg font-medium mb-3 xl:mb-4 2xl:mb-5 text-xkorin-blue"
+                  >
                     {{ 'ProgramDetails.sidebar.key-indicator' | transloco }}
                   </h3>
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 xl:gap-4 2xl:gap-6">
@@ -927,26 +854,29 @@
                   </div>
                 </div>
 
+                <!-- Divider -->
+                <mat-divider class="my-6"></mat-divider>
+
                 <!-- manager name -->
                 <div>
-                  <h3 class="text-sm xl:text-base 2xl:text-lg font-medium mb-3 xl:mb-4 2xl:mb-5">
+                  <h3
+                    class="text-sm xl:text-base 2xl:text-lg font-medium mb-3 xl:mb-4 2xl:mb-5 text-xkorin-blue"
+                  >
                     {{ 'ProgramDetails.sidebar.program-managers' | transloco }}
                   </h3>
                   <div class="space-y-2">
+                    <div>
+                      <div class="text-xs text-gray-600">Program administrator</div>
+                      <div class="text-sm font-medium">
+                        {{ getAdminName() }}
+                      </div>
+                    </div>
                     <div>
                       <div class="text-xs text-gray-600">
                         {{ 'ProgramDetails.sidebar.coordinator' | transloco }}
                       </div>
                       <div class="text-sm font-medium">
-                        {{ programDetails?.program?.coordinatorName }}
-                      </div>
-                    </div>
-                    <div>
-                      <div class="text-xs text-gray-600">
-                        {{ 'ProgramDetails.sidebar.project-manager' | transloco }}
-                      </div>
-                      <div class="text-sm font-medium">
-                        {{ programDetails?.program?.projectManagerName }}
+                        {{ getCoordinatorName() }}
                       </div>
                     </div>
                   </div>

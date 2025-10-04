@@ -96,15 +96,11 @@ export class ApplicationListComponent implements OnInit {
   // Filter options
   statusOptions: string[] = [
     'All Statuses',
-    'Identification of the Beneficiaries',
-    'Pre Financing Support',
-    'Financing Support',
-    'Post Financing Support',
     'locked',
-    'unlocked',
+    'pending_action',
+    'pending_review',
     'completed',
-    'in-progress',
-    'pending',
+    'rejected',
   ];
   dateOptions: string[] = ['All Date', 'Today', 'This Week', 'This Month', 'This Year'];
 
@@ -343,7 +339,7 @@ export class ApplicationListComponent implements OnInit {
   emptyStateConfig = {
     title: 'No applications found',
     description: "You don't have any applications yet. Apply to programs to get started.",
-    illustration: 'assets/images/empty-states/no-applications.svg',
+    illustration: 'assets/images/illustration/empty-state-illustration 1.svg',
     illustrationAlt: 'No applications illustration',
     button: {
       text: 'Browse Programs',

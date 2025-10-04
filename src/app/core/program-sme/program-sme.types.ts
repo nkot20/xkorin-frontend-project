@@ -47,8 +47,68 @@ export interface ProgramDetails {
     total: number;
     steps: ProgramStep[];
     phasesWithSteps: PhaseWithSteps[];
+    currentPhase?: {
+      _id: string;
+      phaseName: string;
+    };
+    currentStep?: {
+      _id: string;
+      stepId: string;
+      stepName: string;
+      status: string;
+      startDate: string;
+      endDate: string;
+      durationInDays: number;
+    };
   };
-  institution: Institution;
+  institution: Institution | null;
+  stakeholders?: {
+    total: number;
+    stakeholders: Stakeholder[];
+    byRole: {
+      admin?: Stakeholder[];
+      coordinator?: Stakeholder[];
+      projectManager?: Stakeholder[];
+    };
+  };
+  imprints?: any[];
+  metadata?: {
+    hasInstitution: boolean;
+    hasEligibilityCriteria: boolean;
+    hasAssessmentCriteria: boolean;
+    hasProgramSteps: boolean;
+    hasStakeholders: boolean;
+    hasImprints: boolean;
+  };
+}
+
+// Stakeholder interface
+export interface Stakeholder {
+  _id: string;
+  role: string;
+  status: string;
+  isActive: boolean;
+  displayName: string;
+  permissions?: any;
+  userOrganisation: {
+    _id: string;
+    function: string;
+    role: string;
+    status: string;
+    organisation: {
+      _id: string;
+    };
+    user: {
+      _id: string;
+      name: string;
+      email: string;
+      avatar: string;
+      type: string;
+    };
+  };
+  activationDate: string;
+  isExpired: boolean;
+  isAccessValid: boolean;
 }
 
 // New phase and step types

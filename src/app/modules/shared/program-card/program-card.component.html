@@ -68,7 +68,9 @@
             <mat-icon class="text-gray-400 text-sm">payments</mat-icon>
             <span class="text-xs text-gray-600">Financing</span>
           </div>
-          <p class="text-sm font-semibold text-gray-900">{{ formatCurrency(program.amount) }}</p>
+          <p class="text-sm font-semibold text-gray-900">
+            {{ formatCurrency(program.totalAmountAllocated || program.amount) }}
+          </p>
         </div>
       </div>
 
@@ -202,7 +204,7 @@
             <span class="text-sm font-medium text-gray-600"> Financing available </span>
           </div>
           <p class="text-sm text-gray-900">
-            {{ formatCurrency(program.amount) }}
+            {{ formatCurrency(program.totalAmountAllocated || program.amount) }}
           </p>
         </div>
 

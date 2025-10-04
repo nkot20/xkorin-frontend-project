@@ -44,34 +44,32 @@ export interface Participant {
     updatedAt: string;
     __v: number;
   };
-  debug: {
-    hasProgramProject: boolean;
-    projectStepsCount: number;
-    programProjectId: string;
+  programProject: {
+    _id: string;
+    programId: string;
+    projectId: string;
+    initialIndex: any;
+    auditedIndex: any;
+    lastIndex: any;
+    phases_status: any[];
+    formData: any;
+    audits: any[];
+    createdAt: string;
+    updatedAt: string;
+    __v: number;
   };
-  projectStatus: {
-    currentStep: {
-      _id: string;
-      programProjectId: string;
-      stepId: string;
-      status: string;
-      statusStyle: {
-        textColor: string;
-        backgroundColor: string;
-        borderColor: string;
-      };
-      actions: any[];
-      metadata: {
-        programStepId: string;
-        startDate: string;
-        endDate: string;
-        durationInDays: number;
-      };
-      createdAt: string;
-      updatedAt: string;
-      __v: number;
+  currentProjectStep: {
+    stepId: string;
+    stepName: string;
+    phaseId: string;
+    phaseName: string;
+    phaseNumber: number;
+    status: string;
+    statusStyle: {
+      textColor: string;
+      backgroundColor: string;
+      borderColor: string;
     };
-    allSteps: any[];
   };
   // Computed properties from mapping
   participantPhase?: Phase;
@@ -85,6 +83,15 @@ export interface Participant {
 export interface ParticipantsResponse {
   success: boolean;
   data: Participant[];
+  currentPhase: {
+    _id: string;
+    name: string;
+    number: number;
+  };
+  currentStep: {
+    _id: string;
+    name: string;
+  };
   pagination: {
     currentPage: number;
     totalPages: number;
@@ -202,15 +209,17 @@ export class ListParticipantsService {
       )
       .subscribe(({ participantsResponse, phases }) => {
         if (participantsResponse.success) {
-          // Replace manual phase extraction with API data
+          // Map participants with their phase and step data from currentProjectStep
+          const participants = this._mapParticipantsData(participantsResponse.data, phases);
+
+          // Find current phase and step based on filters or API data
           const { currentPhase, currentStep } = this._findCurrentPhaseAndStep(
             phases,
+            participantsResponse.currentPhase,
+            participantsResponse.currentStep,
             phaseId,
             stepId
           );
-
-          // Now, enrich participants with their phase and step
-          const participants = this._mapParticipantsData(participantsResponse.data, phases);
 
           // If no filters are specified, use the default current phase/step
           const currentState = this._state.getValue();
@@ -223,7 +232,7 @@ export class ListParticipantsService {
             participants: participants,
             filteredParticipants: participants,
             pagination: participantsResponse.pagination,
-            phases: phases, // Use the actual phases from the API
+            phases: phases, // Use the complete phases list from API
             currentPhase: currentPhase,
             currentStep: currentStep,
           };
@@ -247,73 +256,76 @@ export class ListParticipantsService {
       });
   }
 
-  private _findCurrentPhaseAndStep(
-    phases: Phase[],
-    phaseId?: string,
-    stepId?: string
-  ): { currentPhase: Phase | null; currentStep: any | null } {
-    // If filters are specified, prioritize them
-    if (phaseId || stepId) {
-      const selectedPhase = phaseId
-        ? phases.find((p) => p._id === phaseId) || null
-        : phases.length > 0
-        ? phases[0]
-        : null;
-
-      const selectedStep =
-        stepId && selectedPhase
-          ? selectedPhase.steps?.find((s) => s._id === stepId) || null
-          : selectedPhase?.steps?.[0] || null;
-
-      return { currentPhase: selectedPhase, currentStep: selectedStep };
-    }
-
-    // Otherwise, use the default current phase/step (isCurrentPhase/isCurrentStep)
-    const defaultCurrentPhase =
-      phases.find((p) => p.isCurrentPhase) || (phases.length > 0 ? phases[0] : null);
-
-    const defaultCurrentStep =
-      defaultCurrentPhase?.steps?.find((s) => s.isCurrentStep) ||
-      defaultCurrentPhase?.steps?.[0] ||
-      null;
-
-    return {
-      currentPhase: defaultCurrentPhase,
-      currentStep: defaultCurrentStep,
-    };
-  }
-
   private _mapParticipantsData(participants: Participant[], phases: Phase[]): Participant[] {
     return participants.map((participant) => {
-      // Retrieve the participant's current step ID from projectStatus.currentStep.stepId
-      const participantStepId = participant.projectStatus?.currentStep?.stepId;
+      // Use currentProjectStep data directly from the API response
+      const currentStep = participant.currentProjectStep;
 
+      // Extract phase and step information from currentProjectStep
+      const participantPhaseId = currentStep?.phaseId || null;
+      const participantStepId = currentStep?.stepId || null;
+      const phaseName = currentStep?.phaseName || 'Unknown Phase';
+      const stepName = currentStep?.stepName || 'Unknown Step';
+
+      // Find the corresponding phase and step objects from the complete phases list
       let participantPhase = null;
       let participantStep = null;
 
-      if (participantStepId) {
-        // Iterate through all phases to find the participant's step
-        for (const phase of phases) {
-          const step = phase.steps?.find((s) => s._id === participantStepId);
-          if (step) {
-            participantPhase = phase;
-            participantStep = step;
-            break; // Step found; exit loop
-          }
+      if (participantPhaseId && participantStepId) {
+        // Find the phase in the complete phases list
+        participantPhase = phases.find((p) => p._id === participantPhaseId) || null;
+
+        // Find the step in the phase's steps
+        if (participantPhase) {
+          participantStep =
+            participantPhase.steps?.find((s) => s._id === participantStepId) || null;
         }
       }
 
       return {
         ...participant,
-        // Add mapped phase/step information
+        // Add mapped phase/step information for compatibility with existing logic
+        participantPhaseId: participantPhaseId,
+        participantStepId: participantStepId,
+        phaseName: phaseName,
+        stepName: stepName,
+        // Include the full phase and step objects for potential future use
         participantPhase: participantPhase,
         participantStep: participantStep,
-        participantPhaseId: participantPhase?._id || null,
-        participantStepId: participantStepId || null,
-        phaseName: participantPhase?.name || 'Unknown Phase',
-        stepName: participantStep?.name || 'Unknown Step',
       };
     });
+  }
+
+  private _findCurrentPhaseAndStep(
+    phases: Phase[],
+    apiCurrentPhase: any,
+    apiCurrentStep: any,
+    phaseId?: string,
+    stepId?: string
+  ): { currentPhase: Phase | null; currentStep: any | null } {
+    let currentPhase: Phase | null = null;
+    let currentStep: any | null = null;
+
+    // If phaseId is provided, find that specific phase
+    if (phaseId) {
+      currentPhase = phases.find((p) => p._id === phaseId) || null;
+    } else {
+      // Otherwise, find the current phase from API data
+      currentPhase = phases.find((p) => p._id === apiCurrentPhase?._id) || phases[0] || null;
+    }
+
+    // If stepId is provided and we have a current phase, find that specific step
+    if (stepId && currentPhase) {
+      currentStep = currentPhase.steps?.find((s) => s._id === stepId) || null;
+    } else if (currentPhase) {
+      // Otherwise, find the current step from API data
+      currentStep =
+        currentPhase.steps?.find((s) => s._id === apiCurrentStep?._id) ||
+        currentPhase.steps?.[0] ||
+        null;
+    }
+
+    return { currentPhase, currentStep };
   }
 
   filterParticipants(): void {

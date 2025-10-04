@@ -51,4 +51,27 @@ export interface CandidatureDetail {
   phases: Phase[];
   candidature: Candidature;
   programDetail: ProgramDetails;
+  currentPhase?: {
+    _id: string;
+    name: string;
+    number: number;
+    status: string;
+    isCurrentPhase: boolean;
+    startDate: string;
+    endDate: string;
+    createdAt: string;
+    updatedAt: string;
+  };
+  currentStep?: {
+    _id: string;
+    name: string;
+    number: number;
+    status: string;
+    isCurrentStep: boolean;
+    startDate: string;
+    endDate: string;
+    actions: any[];
+    createdAt: string;
+    updatedAt: string;
+  };
 }

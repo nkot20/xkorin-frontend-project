@@ -95,6 +95,9 @@ export class ApplicationDetailsComponent implements OnInit, OnDestroy {
         } else {
           this.phasesData = { phases: [] };
         }
+
+        // Initialize expanded phases after data is loaded
+        this.initializeExpandedPhases();
       }
     });
     this.subscription.add(stateSub);
@@ -138,12 +141,16 @@ export class ApplicationDetailsComponent implements OnInit, OnDestroy {
       return { phases: [] };
     }
 
+    // Get current phase and step from the API response
+    const currentPhaseId = apiData.currentPhase?._id;
+    const currentStepId = apiData.currentStep?._id;
+
     const transformedPhases: PhaseView[] = apiData.phases.map((phase) => ({
       id: phase._id,
       title: phase.name,
       description: `Phase ${phase.number} - ${phase.steps?.length || 0} step(s)`,
-      // Use isCurrentPhase to determine if this phase should be highlighted
-      isCurrent: phase.isCurrentPhase === true,
+      // Use currentPhaseId to determine if this phase should be highlighted
+      isCurrent: phase._id === currentPhaseId,
       steps: (phase.steps || []).map((step) => ({
         id: step._id,
         title: step.name,
@@ -151,8 +158,10 @@ export class ApplicationDetailsComponent implements OnInit, OnDestroy {
         startDate: step.startDate,
         endDate: step.endDate,
         // Map the step status based on isCurrentStep and phase userStatus
-        status: this.mapCandidatureStepStatus(step, phase),
-        actions: this.getActionsForCandidatureStep(step, phase, apiData.program),
+        status: this.mapCandidatureStepStatus(step, phase, currentStepId),
+        actions: this.getActionsForCandidatureStep(step, phase, apiData.program, currentStepId),
+        // Add special property to mark current step
+        isCurrentStep: step._id === currentStepId || step.isCurrentStep === true,
       })),
     }));
 
@@ -165,11 +174,17 @@ export class ApplicationDetailsComponent implements OnInit, OnDestroy {
    */
   private mapCandidatureStepStatus(
     step: any,
-    phase: any
+    phase: any,
+    currentStepId?: string
   ): 'pending' | 'in_progress' | 'completed' | 'locked' {
     // If the phase is locked for the user, all steps are locked
     if (phase.userStatus === 'locked') {
       return 'locked';
+    }
+
+    // If this is the current step, it's in progress
+    if (step._id === currentStepId || step.isCurrentStep === true) {
+      return 'in_progress';
     }
 
     // If step has explicit status, use it
@@ -185,11 +200,6 @@ export class ApplicationDetailsComponent implements OnInit, OnDestroy {
         case 'pending':
           return 'pending';
       }
-    }
-
-    // If this is marked as the current step, it's in progress
-    if (step.isCurrentStep === true) {
-      return 'in_progress';
     }
 
     // Check if the step date has passed (completed) or not started yet (pending)
@@ -210,7 +220,12 @@ export class ApplicationDetailsComponent implements OnInit, OnDestroy {
    * Get actions for steps in the new candidatureDetail.phases structure
    * Only show actions if the user has access (not locked) and it's the current step
    */
-  private getActionsForCandidatureStep(step: any, phase: any, program: any): PhaseAction[] {
+  private getActionsForCandidatureStep(
+    step: any,
+    phase: any,
+    program: any,
+    currentStepId?: string
+  ): PhaseAction[] {
     const actions: PhaseAction[] = [];
 
     // Don't show actions if the phase is locked for the user
@@ -218,8 +233,8 @@ export class ApplicationDetailsComponent implements OnInit, OnDestroy {
       return actions;
     }
 
-    // Only show actions for the current step or if explicitly marked
-    const isCurrentStep = step.isCurrentStep === true || step.status === 'current';
+    // Only show actions for the current step
+    const isCurrentStep = step._id === currentStepId || step.isCurrentStep === true;
 
     if (!isCurrentStep) {
       return actions;
@@ -399,29 +414,32 @@ export class ApplicationDetailsComponent implements OnInit, OnDestroy {
   // Setup criteria data for the shared component
   private transformCriteriaData(): CriteriaTabData {
     // If there are no details, return the new empty structure for criteria
-    if (!this.candidatureDetail?.programDetail) {
+    if (!this.candidatureDetail?.program) {
       return {
         eligibilityCriteria: { applicantCriteria: [], projectCriteria: [] },
         assessmentCriteria: [],
       };
     }
 
-    const programDetail = this.candidatureDetail.programDetail;
+    const program = this.candidatureDetail.program;
 
-    // Handle the new API structure where eligibilityCriteria and assessmentCriteria are objects
-    const eligibilityCriteria = programDetail.eligibilityCriteria || {
-      applicantCriteria: [],
-      projectCriteria: [],
-    };
-    const assessmentCriteria = programDetail.assessmentCriteria || { criteria: [] };
+    // Handle the new API structure where criteria are directly in program
+    const criteriaEligibility = (program as any).criteriaEligibility || [];
+    const criteriaAssessment = (program as any).criteriaAssessment || [];
 
-    // Return the data mapped to the new structure
+    // Separate applicant and project criteria based on entity field
+    const applicantCriteria =
+      criteriaEligibility.filter((criteria) => criteria.entity === 'applicant') || [];
+    const projectCriteria =
+      criteriaEligibility.filter((criteria) => criteria.entity === 'project') || [];
+
+    // Return the data mapped to the expected structure
     const result = {
       eligibilityCriteria: {
-        applicantCriteria: eligibilityCriteria.applicantCriteria || [],
-        projectCriteria: eligibilityCriteria.projectCriteria || [],
+        applicantCriteria: applicantCriteria,
+        projectCriteria: projectCriteria,
       },
-      assessmentCriteria: assessmentCriteria.criteria || [],
+      assessmentCriteria: criteriaAssessment,
     };
 
     return result;
@@ -455,10 +473,10 @@ export class ApplicationDetailsComponent implements OnInit, OnDestroy {
   }
 
   private initializeExpandedPhases(): void {
-    if (this.candidatureDetail?.phases) {
+    if (this.candidatureDetail?.phases && this.candidatureDetail?.currentPhase) {
       // Find current phase and expand it
       const currentPhaseIndex = this.candidatureDetail.phases.findIndex(
-        (phase) => phase.isCurrentPhase
+        (phase) => phase._id === this.candidatureDetail.currentPhase._id
       );
       if (currentPhaseIndex !== -1) {
         this.expandedPhases.clear();

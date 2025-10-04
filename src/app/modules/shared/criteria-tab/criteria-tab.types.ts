@@ -1,5 +1,6 @@
 export interface ValidationRule {
   type: string;
+  value?: string[];
   values?: string[];
 }
 

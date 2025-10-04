@@ -146,7 +146,8 @@
             'border-l-green-500': step.status === 'completed',
             'border-l-yellow-500': step.status === 'pending',
             'border-l-blue-500': step.status === 'in_progress',
-            'border-l-gray-300': step.status === 'locked'
+            'border-l-gray-300': step.status === 'locked',
+            'ring-2 ring-blue-200': step.isCurrentStep
           }"
         >
           <div class="flex items-center justify-between mb-2">
@@ -161,7 +162,7 @@
             >
               Step {{ j + 1 }}: {{ step.title }}
               <span
-                *ngIf="step.status === 'in_progress'"
+                *ngIf="step.isCurrentStep || step.status === 'in_progress'"
                 class="ml-2 text-sm font-normal text-blue-600"
                 >(Current Step)</span
               >
