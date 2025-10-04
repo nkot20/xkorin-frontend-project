@@ -27,6 +27,9 @@ export interface Program {
   usagers?: string[];
   createdAt?: Date;
   updatedAt?: Date;
+  // New criteria properties
+  criteriaEligibility?: any[];
+  criteriaAssessment?: any[];
 }
 
 export interface targetInstitution {

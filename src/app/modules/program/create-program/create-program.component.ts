@@ -722,6 +722,31 @@ export class CreateProgramComponent implements OnInit, OnDestroy {
     return found ? found.label : '';
   }
 
+  /**
+   * Get a friendly display text for a criterion
+   */
+  getFriendlyCriterion(criterionGroup: any): string {
+    if (!criterionGroup) return 'No criterion set';
+
+    const condition = criterionGroup.get('condition')?.value;
+    const value = criterionGroup.get('value')?.value;
+
+    if (!condition) return 'No criterion set';
+
+    let valueText = '';
+    if (value !== null && value !== undefined) {
+      if (typeof value === 'boolean') {
+        valueText = value ? 'Yes' : 'No';
+      } else if (Array.isArray(value)) {
+        valueText = value.join(', ');
+      } else {
+        valueText = String(value);
+      }
+    }
+
+    return `${condition} ${valueText}`.trim();
+  }
+
   private loadFieldTypesWithConditions(): void {
     this._programService.getFieldTypesWithConditions().subscribe((response) => {
       if (response.success) {

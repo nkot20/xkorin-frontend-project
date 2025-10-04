@@ -60,6 +60,7 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
 
   private hasShownModal = false;
   isLoading: boolean = true;
+  isMobileProgressOpen: boolean = false;
 
   currentProject: Project | null = null;
 
@@ -69,6 +70,13 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
    */
   getCurrentDate(): Date {
     return new Date();
+  }
+
+  /**
+   * Toggle mobile progress sidebar visibility
+   */
+  toggleMobileProgress(): void {
+    this.isMobileProgressOpen = !this.isMobileProgressOpen;
   }
 
   /**

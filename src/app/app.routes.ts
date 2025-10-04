@@ -313,6 +313,7 @@ export const appRoutes: Route[] = [
       //Institutions Programs Routes
       {
         path: 'programs',
+        data: { breadcrumb: 'Programs' },
         canActivate: [AuthGuard],
         canActivateChild: [AuthGuard],
         children: [
@@ -323,11 +324,13 @@ export const appRoutes: Route[] = [
           },
           {
             path: 'list',
+            data: { breadcrumb: null },
             loadChildren: () =>
               import('app/modules/program/list-program/list-program.routes').then((m) => m.default),
           },
           {
             path: 'no-programs',
+            data: { breadcrumb: null },
             loadChildren: () =>
               import('app/modules/program/empty-program/empty-program.routes').then(
                 (m) => m.default
@@ -335,41 +338,15 @@ export const appRoutes: Route[] = [
           },
           {
             path: 'create-programs',
+            data: { breadcrumb: null },
             loadChildren: () =>
               import('app/modules/program/create-program/create-program.routes').then(
                 (m) => m.CreateProgramRoutes
               ),
           },
           {
-            path: 'list-participants/:programId',
-            loadChildren: () =>
-              import('app/modules/program/list-participants/list-participants.routes').then(
-                (m) => m.ListParticipantsRoutes
-              ),
-          },
-          {
-            path: 'add-participant',
-            loadChildren: () =>
-              import('app/modules/program/add-participant-modal/add-participant-modal.routes').then(
-                (m) => m.AddParticipantModalRoutes
-              ),
-          },
-          {
-            path: 'upload-list-participants/:programId',
-            loadChildren: () =>
-              import(
-                'app/modules/program/upload-participants-list-modal/upload-participants-list-modal.routes'
-              ).then((m) => m.UploadParticipantsModalRoutes),
-          },
-          {
-            path: 'confirm-distribution/:programId',
-            loadChildren: () =>
-              import(
-                'app/modules/program/modal-confirm-distribution/modal-confirm-distribution.routes'
-              ).then((m) => m.ModalConfirmDistributionRoutes),
-          },
-          {
-            path: 'details/:programId',
+            path: 'details',
+            data: { breadcrumb: null },
             loadChildren: () =>
               import('app/modules/program/details-program/details-program.routes').then(
                 (m) => m.DetailsProgramRoutes

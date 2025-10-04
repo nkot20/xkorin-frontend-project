@@ -193,10 +193,21 @@ export class ListParticipantsComponent implements OnInit, OnDestroy {
   }
 
   getCurrentPhaseSteps(): any[] {
-    if (!this.currentState?.phases || !this.currentState?.currentPhase) {
+    if (!this.currentState?.phases) {
       return [];
     }
-    return this.currentState.currentPhase.steps || [];
+
+    // Get the selected phase (either filtered or current)
+    let selectedPhase = null;
+    if (this.currentState.phaseFilter) {
+      selectedPhase = this.currentState.phases.find(
+        (p) => p._id === this.currentState?.phaseFilter
+      );
+    } else {
+      selectedPhase = this.currentState.currentPhase;
+    }
+
+    return selectedPhase?.steps || [];
   }
 
   // Helper method for template
@@ -275,9 +286,21 @@ export class ListParticipantsComponent implements OnInit, OnDestroy {
     return (this.currentState?.phases?.length || 0) > 0;
   }
 
-  // Check if current phase has steps
+  // Check if selected phase has steps
   hasSteps(): boolean {
-    return (this.currentState?.currentPhase?.steps?.length || 0) > 0;
+    if (!this.currentState?.phases) return false;
+
+    // Get the selected phase (either filtered or current)
+    let selectedPhase = null;
+    if (this.currentState.phaseFilter) {
+      selectedPhase = this.currentState.phases.find(
+        (p) => p._id === this.currentState?.phaseFilter
+      );
+    } else {
+      selectedPhase = this.currentState.currentPhase;
+    }
+
+    return (selectedPhase?.steps?.length || 0) > 0;
   }
 
   // Check if we have any participants at all (global empty)

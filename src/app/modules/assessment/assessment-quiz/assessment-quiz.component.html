@@ -58,27 +58,53 @@
 
   <!-- Main content area -->
   <div class="flex-1 flex flex-col min-h-0">
-    <div class="flex flex-col xl:flex-row gap-2 sm:gap-4 lg:gap-6 px-2 sm:px-4 pb-2">
+    <div class="flex flex-col xl:flex-row gap-6 sm:gap-4 lg:gap-6 px-2 sm:px-4">
+      <!-- Mobile Progress Toggle Button -->
+      <div class="block xl:hidden mt-2">
+        <button
+          (click)="toggleMobileProgress()"
+          class="w-full flex items-center justify-between p-4 bg-sky-100 hover:bg-sky-200 border border-sky-200 rounded-xl transition-all duration-200 shadow-sm hover:shadow-md"
+        >
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 bg-sky-500 rounded-full flex items-center justify-center">
+              <mat-icon class="text-white text-lg">trending_up</mat-icon>
+            </div>
+            <span class="text-base font-semibold text-sky-800">Your progression</span>
+          </div>
+          <div class="w-8 h-8 bg-sky-500 rounded-full flex items-center justify-center">
+            <mat-icon
+              class="text-white text-lg transition-transform duration-200"
+              [class.rotate-180]="isMobileProgressOpen"
+            >
+              expand_more
+            </mat-icon>
+          </div>
+        </button>
+      </div>
+
       <!-- Progress Sidebar -->
       <div
         class="progress-sidebar w-full xl:w-80 2xl:w-96 bg-white rounded-lg p-3 sm:p-4 lg:p-6 xl:min-w-0 xl:flex-shrink-0"
+        [class.hidden]="!isMobileProgressOpen"
+        [class.block]="isMobileProgressOpen"
+        [class.xl:block]="true"
       >
-        <!-- title -->
+        <!-- title - hidden on mobile to avoid duplication with toggle button -->
         <ng-container *ngIf="isLoading; else title">
-          <div class="flex items-center gap-2 mb-4 sm:mb-6">
+          <div class="hidden xl:flex items-center gap-2 mb-4 sm:mb-6">
             <div class="w-5 h-5 sm:w-6 sm:h-6 bg-gray-200 rounded-full animate-pulse"></div>
             <div class="h-5 sm:h-6 bg-gray-200 rounded w-1/3 animate-pulse"></div>
           </div>
         </ng-container>
         <ng-template #title>
-          <div class="flex items-center gap-2 mb-4 sm:mb-6">
+          <div class="hidden xl:flex items-center gap-2 mb-4 sm:mb-6">
             <mat-icon class="text-gray-400 text-lg sm:text-base">trending_up</mat-icon>
             <h2 class="text-base sm:text-lg font-medium">Your progression</h2>
           </div>
         </ng-template>
 
         <!-- Dimensions Container -->
-        <div class="space-y-2 sm:space-y-4 transition-opacity duration-300">
+        <div class="space-y-4 sm:space-y-4 transition-opacity duration-300">
           <ng-container *ngIf="isLoading; else loadedDimensions">
             <!-- Skeleton Dimensions -->
             <div
@@ -268,7 +294,7 @@
       <!-- Main Content Area -->
       <div class="flex-1 min-w-0">
         <!-- Quiz Content Container -->
-        <div class="bg-white rounded-lg px-3 sm:px-6 lg:px-12 py-3 sm:py-4 lg:py-6">
+        <div class="bg-white rounded-lg px-4 sm:px-6 lg:px-12 py-6 sm:py-4 lg:py-6">
           <ng-container *ngIf="isLoading; else loadedQuiz">
             <!-- Skeleton Quiz -->
             <div class="space-y-4 sm:space-y-6 animate-pulse">
@@ -287,7 +313,7 @@
             <!-- Main block protected by *ngIf to avoid null access -->
             <div *ngIf="quiz.currentImprint && quiz.currentVariable">
               <!-- Header and Progress -->
-              <div class="mb-6 sm:mb-8">
+              <div class="mb-8 sm:mb-8">
                 <div class="flex items-center gap-2 sm:gap-3 mb-3 sm:mb-4">
                   <div
                     class="w-6 h-6 sm:w-8 sm:h-8 rounded-full flex items-center justify-center flex-shrink-0"
@@ -323,7 +349,7 @@
 
               <!-- Variable and Child Navigation -->
               <div
-                class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-0 mb-4 sm:mb-6"
+                class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 sm:gap-0 mb-6 sm:mb-6"
               >
                 <div class="flex items-center gap-1 sm:gap-2 min-w-0">
                   <span class="font-medium text-sm sm:text-base truncate">
@@ -380,7 +406,7 @@
                 </div>
 
                 <!-- Options Grid -->
-                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2 sm:gap-3 lg:gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-3 lg:gap-4">
                   <!-- Left Options -->
                   <div *ngFor="let option of leftOptions" class="option">
                     <button
@@ -457,13 +483,13 @@
               </div>
 
               <!-- Navigation Buttons -->
-              <div class="flex justify-end border-t pt-3 sm:pt-4 mt-4 sm:mt-6">
+              <div class="flex justify-end border-t pt-4 sm:pt-4 mt-6 sm:mt-6">
                 <div class="flex gap-2 sm:gap-4">
                   <button
                     (click)="nextQuestion()"
                     [disabled]="!canNavigateNext()"
                     [class.opacity-50]="!canNavigateNext()"
-                    class="px-6 sm:px-10 py-2 text-white rounded-lg hover:opacity-90 text-sm sm:text-base"
+                    class="w-full sm:w-auto px-6 sm:px-10 py-2 sm:py-2 text-white rounded-lg hover:opacity-90 text-sm sm:text-base"
                     [style.backgroundColor]="quiz.currentImprint?.color"
                   >
                     Next
