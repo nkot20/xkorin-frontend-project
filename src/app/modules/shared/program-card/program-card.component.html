@@ -74,12 +74,23 @@
         </div>
       </div>
 
-      <!-- Coordinator -->
-      <div *ngIf="showCoordinator" class="flex items-center gap-2 mb-3 p-2 bg-gray-50 rounded">
-        <mat-icon class="text-gray-400 text-sm">person</mat-icon>
-        <div class="flex-1 min-w-0">
-          <span class="text-xs text-gray-600">Coordinator</span>
-          <p class="text-sm font-semibold text-gray-900 truncate">{{ program.coordinatorName }}</p>
+      <!-- Category -->
+      <div
+        *ngIf="showCategory"
+        class="flex flex-col items-center gap-2 mb-3 p-2 bg-gray-50 rounded"
+      >
+        <div class="flex items-center gap-2">
+          <mat-icon class="text-gray-400 text-sm">category</mat-icon>
+          <span class="text-xs text-gray-600">Category</span>
+        </div>
+        <div class="w-full flex justify-center">
+          <span
+            *ngIf="program.category"
+            class="inline-block px-3 py-1 rounded-full text-xs font-medium"
+            [ngClass]="getCategoryBgColor(program.category)"
+          >
+            {{ program.category }}
+          </span>
         </div>
       </div>
 
@@ -99,7 +110,11 @@
       <div class="flex gap-2">
         <button
           *ngIf="actions.showViewDetails"
-          class="flex-1 px-3 py-2 border border-[#4052B4] text-[#4052B4] rounded-lg text-xs font-medium hover:bg-gray-50 transition-colors"
+          [class]="
+            actions.filledViewDetails
+              ? 'flex-1 px-3 py-2 bg-[#4052B4] text-white rounded-lg text-xs font-medium hover:bg-[#324894] transition-colors'
+              : 'flex-1 px-3 py-2 border border-[#4052B4] text-[#4052B4] rounded-lg text-xs font-medium hover:bg-gray-50 transition-colors'
+          "
           (click)="onViewDetails()"
         >
           View details
@@ -208,15 +223,21 @@
           </p>
         </div>
 
-        <!-- Coordinator -->
-        <div *ngIf="showCoordinator">
-          <div class="flex items-center gap-2 mb-1">
-            <mat-icon class="text-gray-400 text-xl">person</mat-icon>
-            <span class="text-sm font-medium text-gray-600">Coordinator</span>
+        <!-- Category -->
+        <div *ngIf="showCategory">
+          <div class="flex items-center gap-2 mb-2">
+            <mat-icon class="text-gray-400 text-xl">category</mat-icon>
+            <span class="text-sm font-medium text-gray-600">Category</span>
           </div>
-          <p class="text-sm text-gray-900 truncate">
-            {{ program.coordinatorName }}
-          </p>
+          <div>
+            <span
+              *ngIf="program.category"
+              class="inline-block px-4 py-2 rounded-full text-sm font-medium"
+              [ngClass]="getCategoryBgColor(program.category)"
+            >
+              {{ program.category }}
+            </span>
+          </div>
         </div>
 
         <!-- End Date -->
@@ -238,7 +259,11 @@
         <!-- View Details Button -->
         <button
           *ngIf="actions.showViewDetails"
-          class="flex-1 px-4 py-2 border border-[#4052B4] text-[#4052B4] rounded-lg text-sm font-medium hover:bg-gray-50 transition-colors"
+          [class]="
+            actions.filledViewDetails
+              ? 'flex-1 px-4 py-2 bg-[#4052B4] text-white rounded-lg text-sm font-medium hover:bg-[#324894] transition-colors'
+              : 'flex-1 px-4 py-2 border border-[#4052B4] text-[#4052B4] rounded-lg text-sm font-medium hover:bg-gray-50 transition-colors'
+          "
           (click)="onViewDetails()"
           matTooltip="View program details"
           matTooltipPosition="above"

@@ -19,7 +19,7 @@
     <!-- Search bar and filters -->
     <div
       class="flex flex-col lg:flex-row lg:justify-between lg:items-center gap-4 mb-4 sm:mb-4 xl:mb-6 2xl:mb-6"
-      *ngIf="!isLoading && (paginatedPrograms$ | async)?.length > 0"
+      *ngIf="!isLoading"
     >
       <div
         class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 lg:gap-4 xl:gap-6 flex-1"
@@ -50,10 +50,10 @@
                 [formControl]="aimFilterControl"
                 class="w-full h-full px-4"
                 disableRipple
-                placeholder="{{ t('ProgramList.all-objectives') }}"
+                placeholder="{{ t('ProgramList.all-categories') }}"
               >
                 <mat-option *ngFor="let option of aimOptions" [value]="option.value">
-                  {{ t('ProgramList.' + option.key) }}
+                  {{ t(option.key) }}
                 </mat-option>
               </mat-select>
             </ng-container>
@@ -71,7 +71,25 @@
                 placeholder="{{ t('ProgramList.all-status') }}"
               >
                 <mat-option *ngFor="let option of statusOptions" [value]="option.value">
-                  {{ t('ProgramList.' + option.key) }}
+                  {{ t(option.key) }}
+                </mat-option>
+              </mat-select>
+            </ng-container>
+          </div>
+
+          <!-- Date Filter -->
+          <div
+            class="w-full md:flex-1 min-w-50 xl:min-w-60 2xl:min-w-72 3xl:min-w-80 bg-white rounded-lg border border-gray-200 h-[48px] overflow-hidden"
+          >
+            <ng-container *transloco="let t">
+              <mat-select
+                [formControl]="dateFilterControl"
+                class="w-full h-full px-4"
+                disableRipple
+                placeholder="{{ t('ProgramList.all-dates') }}"
+              >
+                <mat-option *ngFor="let option of dateFilterOptions" [value]="option.value">
+                  {{ t(option.key) }}
                 </mat-option>
               </mat-select>
             </ng-container>
@@ -188,12 +206,11 @@
         [actions]="programCardActions"
         [showStatus]="true"
         [showDescription]="true"
-        [showCoordinator]="true"
+        [showCategory]="true"
         [showParticipants]="true"
         [showFinancing]="true"
         [showEndDate]="false"
         (viewDetails)="onProgramViewDetails($event)"
-        (edit)="onProgramEdit($event)"
         (delete)="onProgramDelete($event)"
         (apply)="onProgramApply($event)"
         (customAction)="onProgramCustomAction($event)"

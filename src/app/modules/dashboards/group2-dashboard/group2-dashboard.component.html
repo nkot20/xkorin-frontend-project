@@ -425,17 +425,21 @@
             </div>
 
             <!-- Phases Chart -->
-            <div class="bg-white rounded-lg shadow-sm border p-6 flex-1 h-full w-full">
-              <div class="flex justify-between items-start mb-8">
+            <div
+              class="bg-white rounded-lg shadow-sm border p-3 sm:p-4 md:p-6 flex-1 h-full w-full"
+            >
+              <div class="flex justify-between items-start mb-4 sm:mb-6 md:mb-8">
                 <div>
-                  <h3 class="text-lg font-bold text-gray-900">Projects per phase (all programs)</h3>
+                  <h3 class="text-base sm:text-lg font-bold text-gray-900">
+                    Projects per phase (all programs)
+                  </h3>
                 </div>
               </div>
 
               <!-- Skeleton while loading or checking empty state -->
               <div
                 *ngIf="state.isLoading || (isCheckingEmptyState$ | async)"
-                class="h-72 animate-pulse w-full"
+                class="h-48 sm:h-64 md:h-72 animate-pulse w-full"
               >
                 <div class="h-full w-full bg-gray-100 rounded"></div>
               </div>
@@ -443,37 +447,42 @@
               <ng-container
                 *ngIf="!state.isLoading && !(isCheckingEmptyState$ | async) && state.phaseData"
               >
+                <!-- Empty state -->
                 <div
                   *ngIf="hasNoUserPhaseData(state.phaseData)"
-                  class="flex flex-col justify-center items-center h-64 w-full"
+                  class="flex flex-col justify-center items-center h-48 sm:h-56 md:h-64 w-full px-2"
                 >
-                  <mat-icon class="text-6xl text-gray-300 mb-2">leaderboard</mat-icon>
-                  <h4 class="text-md font-bold text-gray-800">
+                  <mat-icon class="text-4xl sm:text-5xl md:text-6xl text-gray-300 mb-2"
+                    >leaderboard</mat-icon
+                  >
+                  <h4 class="text-sm sm:text-md font-bold text-gray-800 text-center">
                     Visualize your performance benchmark
                   </h4>
-                  <p class="text-sm text-gray-500 max-w-xs text-center mt-2">
+                  <p class="text-xs sm:text-sm text-gray-500 max-w-xs text-center mt-2 px-2">
                     This chart activates when you apply to a program, allowing you to benchmark your
                     project's progress against the community average at every phase.
                   </p>
                   <button
-                    class="mt-4 px-4 py-2 text-sm text-xkorin-blue font-semibold border border-xkorin-blue rounded-lg px-4 py-1.5 hover:bg-blue-50 transition-colors"
+                    class="mt-3 sm:mt-4 px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm text-xkorin-blue font-semibold border border-xkorin-blue rounded-lg hover:bg-blue-50 transition-colors"
                     (click)="navigateToProjectsList()"
                   >
                     + Create your first project
                   </button>
                 </div>
+
+                <!-- Chart content -->
                 <div *ngIf="!hasNoUserPhaseData(state.phaseData)" class="relative">
-                  <!-- Y-axis label (vertical) -->
+                  <!-- Y-axis label (vertical) - hidden on very small screens -->
                   <div
-                    class="absolute -left-4 top-1/2 transform -translate-y-1/2 -rotate-90 text-xs font-medium text-gray-700"
+                    class="hidden sm:block absolute -left-3 md:-left-4 top-1/2 transform -translate-y-1/2 -rotate-90 text-xs font-medium text-gray-700"
                   >
                     PROJECT
                   </div>
 
                   <!-- Main chart grid -->
-                  <div class="ml-12">
+                  <div class="ml-6 sm:ml-10 md:ml-12">
                     <!-- Y-axis ticks and grid lines -->
-                    <div class="relative h-64 border-l-2 border-gray-300">
+                    <div class="relative h-48 sm:h-56 md:h-64 border-l-2 border-gray-300">
                       <!-- Horizontal grid lines and Y labels -->
                       <div
                         *ngFor="
@@ -484,7 +493,9 @@
                         [style.bottom.%]="(tick / getYAxisMax(state.phaseData.maxValue)) * 100"
                       >
                         <!-- Y-axis tick label -->
-                        <span class="absolute -left-8 -translate-y-1/2 text-xs text-gray-500">
+                        <span
+                          class="absolute -left-5 sm:-left-7 md:-left-8 -translate-y-1/2 text-[10px] sm:text-xs text-gray-500"
+                        >
                           {{ tick < 10 ? '0' + tick : tick }}
                         </span>
                       </div>
@@ -493,7 +504,7 @@
                       <div class="absolute bottom-0 left-0 w-full h-full flex items-end">
                         <div
                           *ngFor="let phase of state.phaseData.phases; trackBy: trackByPhase"
-                          class="flex-1 h-full flex justify-center items-end space-x-1 px-2"
+                          class="flex-1 h-full flex justify-center items-end space-x-0.5 sm:space-x-1 px-0.5 sm:px-1 md:px-2"
                         >
                           <!-- User bar (Me) -->
                           <div
@@ -502,7 +513,7 @@
                             matTooltipPosition="above"
                           >
                             <div
-                              class="bg-blue-400 w-8 rounded-t-sm"
+                              class="bg-blue-400 w-4 sm:w-6 md:w-8 rounded-t-sm"
                               [style.height.%]="
                                 phase.me > 0
                                   ? (phase.me / getYAxisMax(state.phaseData.maxValue)) * 100
@@ -513,7 +524,7 @@
                             <!-- Value label -->
                             <span
                               *ngIf="phase.me > 0"
-                              class="absolute left-1/2 -translate-x-1/2 text-xs font-medium text-gray-700"
+                              class="absolute left-1/2 -translate-x-1/2 text-[9px] sm:text-[10px] md:text-xs font-medium text-gray-700"
                               [style.bottom.%]="
                                 (phase.me / getYAxisMax(state.phaseData.maxValue)) * 100 + 2
                               "
@@ -531,7 +542,7 @@
                             matTooltipPosition="above"
                           >
                             <div
-                              class="bg-gray-500 w-8 rounded-t-sm"
+                              class="bg-gray-500 w-4 sm:w-6 md:w-8 rounded-t-sm"
                               [style.height.%]="
                                 phase.average > 0
                                   ? (phase.average / getYAxisMax(state.phaseData.maxValue)) * 100
@@ -542,7 +553,7 @@
                             <!-- Value label -->
                             <span
                               *ngIf="phase.average > 0"
-                              class="absolute left-1/2 -translate-x-1/2 text-xs font-medium text-gray-700"
+                              class="absolute left-1/2 -translate-x-1/2 text-[9px] sm:text-[10px] md:text-xs font-medium text-gray-700"
                               [style.bottom.%]="
                                 (phase.average / getYAxisMax(state.phaseData.maxValue)) * 100 + 2
                               "
@@ -557,14 +568,14 @@
                     <!-- X-axis -->
                     <div class="border-t-2 border-gray-300 mt-0">
                       <!-- X-axis labels -->
-                      <div class="flex overflow-hidden">
+                      <div class="flex overflow-x-auto overflow-y-hidden scrollbar-thin">
                         <div
                           *ngFor="let phase of state.phaseData.phases"
-                          class="flex-1 text-center py-2 px-1"
+                          class="flex-1 min-w-[40px] sm:min-w-[50px] text-center py-1.5 sm:py-2 px-0.5 sm:px-1"
                           matTooltip="{{ phase.number }}. {{ phase.name }}"
                         >
                           <div
-                            class="text-[10px] font-medium text-gray-700 leading-tight whitespace-normal break-words hyphens-auto max-h-8 overflow-hidden"
+                            class="text-[8px] sm:text-[9px] md:text-[10px] font-medium text-gray-700 leading-tight whitespace-normal break-words hyphens-auto max-h-6 sm:max-h-7 md:max-h-8 overflow-hidden"
                             [title]="phase.name"
                           >
                             {{ phase.number }}. {{ phase.name }}
@@ -572,21 +583,25 @@
                         </div>
                       </div>
                       <!-- X-axis title -->
-                      <div class="text-center">
-                        <span class="text-xs font-medium text-gray-700">PHASE</span>
+                      <div class="text-center py-1">
+                        <span class="text-[10px] sm:text-xs font-medium text-gray-700">PHASE</span>
                       </div>
                     </div>
                   </div>
 
                   <!-- Legend -->
-                  <div class="flex justify-center space-x-6 mt-6">
+                  <div
+                    class="flex flex-col sm:flex-row justify-center items-center space-y-2 sm:space-y-0 sm:space-x-6 mt-4 sm:mt-6"
+                  >
                     <div class="flex items-center">
-                      <div class="w-4 h-4 bg-blue-400 rounded mr-2"></div>
-                      <span class="text-sm text-gray-600">Me</span>
+                      <div class="w-3 h-3 sm:w-4 sm:h-4 bg-blue-400 rounded mr-1.5 sm:mr-2"></div>
+                      <span class="text-xs sm:text-sm text-gray-600">Me</span>
                     </div>
                     <div class="flex items-center">
-                      <div class="w-4 h-4 bg-gray-500 rounded mr-2"></div>
-                      <span class="text-sm text-gray-600">Average resource seeker of Xkorin</span>
+                      <div class="w-3 h-3 sm:w-4 sm:h-4 bg-gray-500 rounded mr-1.5 sm:mr-2"></div>
+                      <span class="text-xs sm:text-sm text-gray-600"
+                        >Average resource seeker of Xkorin</span
+                      >
                     </div>
                   </div>
                 </div>
@@ -619,9 +634,9 @@
                         A summary of your project's funding requirements.
                       </p>
                     </div>
-                    <button mat-icon-button class="text-gray-400">
+                    <!-- <button mat-icon-button class="text-gray-400">
                       <mat-icon>more_vert</mat-icon>
-                    </button>
+                    </button> -->
                   </div>
 
                   <!-- content when there are financial needs -->
@@ -722,9 +737,9 @@
                         A summary of your project's equipment requirements.
                       </p>
                     </div>
-                    <button mat-icon-button class="text-gray-400">
+                    <!-- <button mat-icon-button class="text-gray-400">
                       <mat-icon>more_vert</mat-icon>
-                    </button>
+                    </button> -->
                   </div>
 
                   <!-- content when there are material needs -->

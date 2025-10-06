@@ -15,7 +15,7 @@ export interface ProgramCardData {
   numberOfParticipants: number;
   amount: number;
   totalAmountAllocated?: number;
-  coordinatorName: string;
+  category?: string;
   endDate?: string;
   activitySector?: string;
 }
@@ -25,6 +25,7 @@ export interface ProgramCardActions {
   showEdit?: boolean;
   showDelete?: boolean;
   showApply?: boolean;
+  filledViewDetails?: boolean;
   customActions?: Array<{
     label: string;
     icon: string;
@@ -50,7 +51,7 @@ export class ProgramCardComponent {
   };
   @Input() showStatus: boolean = true;
   @Input() showDescription: boolean = true;
-  @Input() showCoordinator: boolean = true;
+  @Input() showCategory: boolean = true;
   @Input() showParticipants: boolean = true;
   @Input() showFinancing: boolean = true;
   @Input() showEndDate: boolean = false;
@@ -100,6 +101,26 @@ export class ProgramCardComponent {
       month: 'long',
       day: 'numeric',
     });
+  }
+
+  // Get category background color
+  getCategoryBgColor(category: string): string {
+    switch (category?.toLowerCase()) {
+      case 'financing':
+        return 'bg-blue-500 text-white';
+      case 'training':
+        return 'bg-green-500 text-white';
+      case 'support':
+        return 'bg-purple-500 text-white';
+      case 'entrepreneurship':
+        return 'bg-orange-500 text-white';
+      case 'innovation':
+        return 'bg-pink-500 text-white';
+      case 'sustainability':
+        return 'bg-teal-500 text-white';
+      default:
+        return 'bg-gray-500 text-white';
+    }
   }
 
   // Event handlers - just emit events, let parent handle the logic
