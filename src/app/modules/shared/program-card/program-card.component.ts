@@ -107,19 +107,19 @@ export class ProgramCardComponent {
   getCategoryBgColor(category: string): string {
     switch (category?.toLowerCase()) {
       case 'financing':
-        return 'bg-blue-500 text-white';
+        return 'bg-blue-100 text-blue-800 border border-blue-200';
       case 'training':
-        return 'bg-green-500 text-white';
+        return 'bg-green-100 text-green-800 border border-green-200';
       case 'support':
-        return 'bg-purple-500 text-white';
+        return 'bg-purple-100 text-purple-800 border border-purple-200';
       case 'entrepreneurship':
-        return 'bg-orange-500 text-white';
+        return 'bg-orange-100 text-orange-800 border border-orange-200';
       case 'innovation':
-        return 'bg-pink-500 text-white';
+        return 'bg-pink-100 text-pink-800 border border-pink-200';
       case 'sustainability':
-        return 'bg-teal-500 text-white';
+        return 'bg-teal-100 text-teal-800 border border-teal-200';
       default:
-        return 'bg-gray-500 text-white';
+        return 'bg-gray-100 text-gray-800 border border-gray-200';
     }
   }
 

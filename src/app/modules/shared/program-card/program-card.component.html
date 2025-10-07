@@ -2,8 +2,8 @@
   class="program-card bg-white rounded-lg border border-gray-100 overflow-hidden flex flex-col h-full"
   [class]="cardClass"
 >
-  <!-- Mobile: Compact horizontal layout -->
-  <div class="sm:hidden">
+  <!-- Mobile: Compact horizontal layout (disabled to keep identical desktop layout on mobile) -->
+  <div class="hidden">
     <!-- Header with status and title -->
     <div class="flex items-center justify-between p-3 bg-gray-50 border-b">
       <div class="flex items-center gap-3 flex-1 min-w-0">
@@ -34,7 +34,7 @@
             <span
               *ngIf="showStatus"
               [ngClass]="getStatusClasses(program.status)"
-              class="text-xs px-2 py-0.5 rounded-full"
+              class="text-xs px-2 py-0.5 rounded-full -mt-12"
             >
               {{ program.status }}
             </span>
@@ -86,7 +86,7 @@
         <div class="w-full flex justify-center">
           <span
             *ngIf="program.category"
-            class="inline-block px-3 py-1 rounded-full text-xs font-medium"
+            class="inline-flex items-center justify-center text-center px-3 py-1 rounded-full text-[11px] font-medium bg-opacity-30 !text-gray-800 w-auto max-w-max whitespace-nowrap"
             [ngClass]="getCategoryBgColor(program.category)"
           >
             {{ program.category }}
@@ -155,8 +155,8 @@
     </div>
   </div>
 
-  <!-- Desktop: Original layout -->
-  <div class="hidden sm:block">
+  <!-- Desktop: Original layout (now used for all sizes) -->
+  <div class="block">
     <!-- Status badge -->
     <div *ngIf="showStatus" class="flex justify-end p-2">
       <span [ngClass]="getStatusClasses(program.status)" class="text-sm">
@@ -224,12 +224,12 @@
         </div>
 
         <!-- Category -->
-        <div *ngIf="showCategory">
+        <div *ngIf="showCategory" class="flex flex-col items-start">
           <div class="flex items-center gap-2 mb-2">
             <mat-icon class="text-gray-400 text-xl">category</mat-icon>
             <span class="text-sm font-medium text-gray-600">Category</span>
           </div>
-          <div>
+          <div class="w-full flex">
             <span
               *ngIf="program.category"
               class="inline-block px-4 py-2 rounded-full text-sm font-medium"
