@@ -32,7 +32,7 @@
               class="text-sm text-gray-500"
               *ngIf="!(assessmentLoading$ | async) && (projectAssessment$ | async) as assessment"
             >
-              Last Assessment:
+              Last assessment:
               {{ assessment.examDate | date : 'dd MMM yyyy' }}
             </span>
           </div>
@@ -222,7 +222,7 @@
             <div class="mb-8 w-full">
               <div class="flex items-start mb-4">
                 <mat-icon class="text-blue-500 mr-2">business</mat-icon>
-                <h3 class="text-lg font-medium">Activity Sector</h3>
+                <h3 class="text-lg font-medium">Activity sector</h3>
               </div>
               <div class="ml-8">
                 <span class="px-4 py-1 bg-blue-50 text-blue-800 rounded-full text-sm">{{
@@ -241,7 +241,7 @@
                 <div>
                   <p class="text-sm text-gray-500 mb-1">Business plan</p>
                   <span class="px-4 py-1 bg-green-100 text-green-800 rounded-full text-sm">{{
-                    project.hasBusinessPlan ? 'Available' : 'Not Available'
+                    project.hasBusinessPlan ? 'Available' : 'Not available'
                   }}</span>
                 </div>
                 <div>
@@ -581,22 +581,22 @@
                     <th
                       class="py-3 px-4 text-left text-sm font-medium text-gray-500 uppercase tracking-wider"
                     >
-                      Init Index
+                      Init index
                     </th>
                     <th
                       class="py-3 px-4 text-left text-sm font-medium text-gray-500 uppercase tracking-wider"
                     >
-                      First Audited Index (PTS)
+                      First audited index (PTS)
                     </th>
                     <th
                       class="py-3 px-4 text-left text-sm font-medium text-gray-500 uppercase tracking-wider"
                     >
-                      Last Audited Index (PTS)
+                      Last audited index (PTS)
                     </th>
                     <th
                       class="py-3 px-4 text-left text-sm font-medium text-gray-500 uppercase tracking-wider"
                     >
-                      Last Modification Date
+                      Last modification date
                     </th>
                     <th
                       class="py-3 px-4 text-left text-sm font-medium text-gray-500 uppercase tracking-wider"
@@ -661,23 +661,23 @@
                   {{ program.program.name }}
                 </div>
                 <div class="text-sm text-gray-600">
-                  <span class="font-medium">Init Index:</span>
+                  <span class="font-medium">Init index:</span>
                   {{ program.programProject.initIndex }}
                 </div>
                 <div class="text-sm text-gray-600">
-                  <span class="font-medium">First Index:</span>
+                  <span class="font-medium">First index:</span>
                   <span [class.text-green-600]="program.programProject.firstAuditedIndex !== '--'">
                     {{ program.programProject.firstAuditedIndex || '--' }}
                   </span>
                 </div>
                 <div class="text-sm text-gray-600">
-                  <span class="font-medium">Last Index:</span>
+                  <span class="font-medium">Last index:</span>
                   <span [class.text-green-600]="program.programProject.lastAuditedIndex !== '--'">
                     {{ program.programProject.lastAuditedIndex || '--' }}
                   </span>
                 </div>
                 <div class="text-sm text-gray-600">
-                  <span class="font-medium">Last Modified:</span>
+                  <span class="font-medium">Last modified:</span>
                   {{ program.programProject.lastModificationDate }}
                 </div>
                 <div class="pt-2">
@@ -794,22 +794,22 @@
             <th
               class="py-3 px-4 text-left text-sm font-medium text-gray-500 uppercase tracking-wider"
             >
-              Init Index
+              Init index
             </th>
             <th
               class="py-3 px-4 text-left text-sm font-medium text-gray-500 uppercase tracking-wider"
             >
-              First Audited Index (PTS)
+              First audited index (PTS)
             </th>
             <th
               class="py-3 px-4 text-left text-sm font-medium text-gray-500 uppercase tracking-wider"
             >
-              Last Audited Index (PTS)
+              Last audited index (PTS)
             </th>
             <th
               class="py-3 px-4 text-left text-sm font-medium text-gray-500 uppercase tracking-wider"
             >
-              Last Modification Date
+              Last modification date
             </th>
             <th
               class="py-3 px-4 text-left text-sm font-medium text-gray-500 uppercase tracking-wider"

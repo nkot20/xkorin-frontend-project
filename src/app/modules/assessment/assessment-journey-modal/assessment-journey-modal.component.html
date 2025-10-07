@@ -325,7 +325,7 @@
                 <div
                   class="absolute top-0 left-0 bg-gray-200 text-gray-800 px-2 py-1 sm:px-3 sm:py-1 rounded-br-lg rounded-tl-lg text-xs sm:text-sm font-semibold"
                 >
-                  Imprint Rewards
+                  Imprint rewards
                 </div>
                 <div class="text-center mt-5 sm:mt-0">
                   <p class="mb-3 sm:mb-6 text-xs sm:text-sm">
@@ -350,7 +350,9 @@
                     {{ activeImprint?.name || imprintsSorted[0]?.name }}
                     Imprint Certificate
                   </p>
-                  <p class="text-center text-xs sm:text-sm mt-2 text-white font-bold">Marie-Ange</p>
+                  <p class="text-center text-xs sm:text-sm mt-2 text-white font-bold">
+                    {{ user?.name }}
+                  </p>
                   <p class="text-center text-xs text-white mt-1">Score: 100/120</p>
                   <p class="text-center text-xs text-white mt-1">Category: ULTIMATE</p>
                 </div>

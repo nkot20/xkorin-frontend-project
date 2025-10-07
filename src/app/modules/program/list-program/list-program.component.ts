@@ -367,6 +367,8 @@ export class ListProgramComponent implements OnInit, OnDestroy, AfterViewInit {
         program.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         program.acronym?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         program.category?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        program.activitySector?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        program.status?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         program.description?.toLowerCase().includes(searchTerm.toLowerCase());
 
       // Category filter
