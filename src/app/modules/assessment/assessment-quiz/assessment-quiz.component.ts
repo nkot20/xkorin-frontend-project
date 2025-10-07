@@ -61,6 +61,9 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
   private hasShownModal = false;
   isLoading: boolean = true;
   isMobileProgressOpen: boolean = false;
+  /** Ensure skeleton is visible for at least this many milliseconds */
+  private readonly minSkeletonDurationMs: number = 1000;
+  private loadingStartedAtMs: number = 0;
 
   currentProject: Project | null = null;
 
@@ -108,6 +111,7 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
    */
   ngOnInit(): void {
     this.isLoading = true;
+    this.loadingStartedAtMs = performance.now();
     this.route.params.subscribe((params) => {
       const examId = params['id'];
       if (examId) {
@@ -152,6 +156,7 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
           },
           // Handle errors using the centralized error handling service for consistent UX
           error: (error) => {
+            this.isLoading = false;
             const processedError = this._errorHandlingService.processError(error);
             this._snackBar.open(processedError.message, 'Close', {
               duration: 4000,
@@ -166,8 +171,17 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
       next: (quiz) => {
         if (quiz) {
           this.quiz = quiz;
-          this.isLoading = false;
-          this._cdr.detectChanges();
+          const elapsed = performance.now() - this.loadingStartedAtMs;
+          const remaining = Math.max(this.minSkeletonDurationMs - elapsed, 0);
+          if (remaining > 0) {
+            setTimeout(() => {
+              this.isLoading = false;
+              this._cdr.detectChanges();
+            }, remaining);
+          } else {
+            this.isLoading = false;
+            this._cdr.detectChanges();
+          }
           const currentQuestion = this.getCurrentQuestion();
           if (currentQuestion) {
             this.options = this._quizService.getOptionsByWeighting(currentQuestion.weighting);
@@ -180,6 +194,7 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
       },
       // Handle errors using the centralized error handling service for consistent UX
       error: (error) => {
+        this.isLoading = false;
         const processedError = this._errorHandlingService.processError(error);
         this._snackBar.open(processedError.message, 'Close', {
           duration: 4000,
@@ -656,7 +671,9 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
     setTimeout(() => {
       this._dialog.open(AssessmentJourneyModalComponent, {
         width: '1050px',
-        height: '700px',
+        maxWidth: '100vw',
+        height: '800vh',
+        maxHeight: '100vh',
         disableClose: true,
       });
     }, 1000);

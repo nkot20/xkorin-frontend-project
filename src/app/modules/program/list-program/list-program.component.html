@@ -18,11 +18,11 @@
   <div class="py-4 sm:py-4 xl:py-4 2xl:py-6" *ngIf="!hasError">
     <!-- Search bar and filters -->
     <div
-      class="flex flex-col lg:flex-row lg:justify-between lg:items-center gap-4 mb-4 sm:mb-4 xl:mb-6 2xl:mb-6"
-      *ngIf="!isLoading && (paginatedPrograms$ | async)?.length > 0"
+      class="flex flex-col lg:flex-row lg:flex-wrap lg:justify-between lg:items-center gap-4 mb-4 sm:mb-4 xl:mb-6 2xl:mb-6"
+      *ngIf="!isLoading"
     >
       <div
-        class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 lg:gap-4 xl:gap-6 flex-1"
+        class="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 lg:gap-4 xl:gap-6 flex-1 min-w-0 order-1"
       >
         <!-- Search Input -->
         <div
@@ -50,17 +50,17 @@
                 [formControl]="aimFilterControl"
                 class="w-full h-full px-4"
                 disableRipple
-                placeholder="{{ t('ProgramList.all-objectives') }}"
+                placeholder="{{ t('ProgramList.all-categories') }}"
               >
                 <mat-option *ngFor="let option of aimOptions" [value]="option.value">
-                  {{ t('ProgramList.' + option.key) }}
+                  {{ t(option.key) }}
                 </mat-option>
               </mat-select>
             </ng-container>
           </div>
 
           <!-- Status Filter -->
-          <div
+          <!-- <div
             class="w-full md:flex-1 min-w-50 xl:min-w-60 2xl:min-w-72 3xl:min-w-80 bg-white rounded-lg border border-gray-200 h-[48px] overflow-hidden"
           >
             <ng-container *transloco="let t">
@@ -71,17 +71,36 @@
                 placeholder="{{ t('ProgramList.all-status') }}"
               >
                 <mat-option *ngFor="let option of statusOptions" [value]="option.value">
-                  {{ t('ProgramList.' + option.key) }}
+                  {{ t(option.key) }}
+                </mat-option>
+              </mat-select>
+            </ng-container>
+          </div> -->
+
+          <!-- Date Filter -->
+          <div
+            class="w-full md:flex-1 min-w-50 xl:min-w-60 2xl:min-w-72 3xl:min-w-80 bg-white rounded-lg border border-gray-200 h-[48px] overflow-hidden"
+          >
+            <ng-container *transloco="let t">
+              <mat-select
+                [formControl]="dateFilterControl"
+                class="w-full h-full px-4"
+                disableRipple
+                placeholder="{{ t('ProgramList.all-dates') }}"
+              >
+                <mat-option *ngFor="let option of dateFilterOptions" [value]="option.value">
+                  {{ t(option.key) }}
                 </mat-option>
               </mat-select>
             </ng-container>
           </div>
         </div>
+      </div>
 
-        <!-- Clear Filters Button -->
+      <!-- Clear Filters Button (sibling to prevent overlap) -->
+      <div *ngIf="getActiveFiltersCount() > 0" class="order-3 basis-full mt-2 flex justify-end">
         <button
-          *ngIf="getActiveFiltersCount() > 0"
-          class="text-gray-600 hover:text-gray-800 px-4 py-3 xl:px-6 xl:py-4 text-sm xl:text-base border border-gray-300 rounded-xl hover:bg-gray-50 transition-all whitespace-nowrap"
+          class="text-gray-600 hover:text-gray-800 px-4 py-3 xl:px-6 xl:py-4 text-sm xl:text-base border border-gray-300 rounded-xl hover:bg-gray-50 transition-all whitespace-nowrap flex-shrink-0"
           (click)="clearFilters()"
         >
           Clear Filters ({{ getActiveFiltersCount() }})
@@ -90,7 +109,7 @@
 
       <!-- Create Program Button -->
       <button
-        class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 xl:px-6 xl:py-3 2xl:px-8 2xl:py-4 rounded-md flex items-center text-sm xl:text-base font-medium transition-all shadow-lg hover:shadow-xl"
+        class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 xl:px-6 xl:py-3 2xl:px-8 2xl:py-4 rounded-md flex items-center text-sm xl:text-base font-medium transition-all shadow-lg hover:shadow-xl flex-shrink-0 order-2"
         (click)="createProgram()"
       >
         <mat-icon class="mr-2 text-white">add</mat-icon>
@@ -188,12 +207,11 @@
         [actions]="programCardActions"
         [showStatus]="true"
         [showDescription]="true"
-        [showCoordinator]="true"
+        [showCategory]="true"
         [showParticipants]="true"
         [showFinancing]="true"
         [showEndDate]="false"
         (viewDetails)="onProgramViewDetails($event)"
-        (edit)="onProgramEdit($event)"
         (delete)="onProgramDelete($event)"
         (apply)="onProgramApply($event)"
         (customAction)="onProgramCustomAction($event)"

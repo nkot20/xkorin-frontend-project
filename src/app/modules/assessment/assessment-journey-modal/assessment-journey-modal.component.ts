@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ImprintService } from 'app/core/imprint/imprint.service';
 import { QuizService } from 'app/core/quiz/quiz.service';
@@ -15,6 +15,9 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { ErrorHandlingService } from 'app/core/error/error-handling.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
+import { UserService } from 'app/core/user/user.service';
+import { User } from 'app/core/user/user.types';
+import { Subject, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'app-assessment-journey-modal',
@@ -30,7 +33,7 @@ import { MatSnackBarModule } from '@angular/material/snack-bar';
   templateUrl: './assessment-journey-modal.component.html',
   styleUrls: ['./assessment-journey-modal.component.scss'],
 })
-export class AssessmentJourneyModalComponent implements OnInit {
+export class AssessmentJourneyModalComponent implements OnInit, OnDestroy {
   isLoading: boolean = true;
   imprintsSorted: Imprint[] = [];
   activeImprint: Imprint | null = null;
@@ -44,6 +47,8 @@ export class AssessmentJourneyModalComponent implements OnInit {
   examId: string;
   imprintScores: Map<string, number> = new Map(); // New map to store scores for all completed imprints
   imprintCategories: Map<string, string> = new Map(); // New map to store categories for all completed imprints
+  user: User | null = null;
+  private _unsubscribeAll: Subject<void> = new Subject<void>();
 
   constructor(
     private readonly imprintService: ImprintService,
@@ -55,11 +60,17 @@ export class AssessmentJourneyModalComponent implements OnInit {
     private readonly router: Router,
     private route: ActivatedRoute,
     private readonly _errorHandlingService: ErrorHandlingService,
-    private readonly _snackBar: MatSnackBar
+    private readonly _snackBar: MatSnackBar,
+    private readonly _userService: UserService
   ) {}
 
   ngOnInit(): void {
     this.isLoading = true;
+    // Subscribe to current user
+    this._userService.user$.pipe(takeUntil(this._unsubscribeAll)).subscribe((user) => {
+      this.user = user;
+      this.cd.detectChanges();
+    });
     // Retrieve the examId from localStorage
     const storedExam = localStorage.getItem('currentExam');
     if (storedExam) {
@@ -107,6 +118,11 @@ export class AssessmentJourneyModalComponent implements OnInit {
       // Force detection of update
       this.cd.detectChanges();
     });
+  }
+
+  ngOnDestroy(): void {
+    this._unsubscribeAll.next();
+    this._unsubscribeAll.complete();
   }
 
   /**
