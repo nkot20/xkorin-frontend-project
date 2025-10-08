@@ -3,602 +3,464 @@ import { initialDataResolver } from 'app/app.resolvers';
 import { AuthGuard } from 'app/core/auth/guards/auth.guard';
 import { NoAuthGuard } from 'app/core/auth/guards/noAuth.guard';
 import { LayoutComponent } from 'app/layout/layout.component';
+import { UserRoles } from './core/role/role.types';
+import { FeatureFlagGuard } from './core/feature-flags/feature-flags.guard';
 
-// @formatter:off
-/* eslint-disable max-len */
-/* eslint-disable @typescript-eslint/explicit-function-return-type */
 export const appRoutes: Route[] = [
-    // Redirect empty path to '/home'
-    { path: '', pathMatch: 'full', redirectTo: 'home' },
+  // Redirect empty path to '/home'
+  { path: '', pathMatch: 'full', redirectTo: 'home' },
 
-    // Redirect signed-in user to the '/dashboards/project'
-    //
-    // After the user signs in, the sign-in page will redirect the user to the 'signed-in-redirect'
-    // path. Below is another redirection for that path to redirect the user to the desired
-    // location. This is a small convenience to keep all main routes together here on this file.
-    {
-        path: 'signed-in-redirect',
+  // Redirect signed-in user to the '/dashboards/project'
+  //
+  // After the user signs in, the sign-in page will redirect the user to the 'signed-in-redirect'
+  // path. Below is another redirection for that path to redirect the user to the desired
+  // location. This is a small convenience to keep all main routes together here on this file.
+  {
+    path: 'signed-in-redirect',
+    pathMatch: 'full',
+    redirectTo: 'dashboards/project',
+  },
+
+  // Auth routes
+
+  {
+    path: '',
+    canActivate: [NoAuthGuard],
+    canActivateChild: [NoAuthGuard],
+    component: LayoutComponent,
+    data: {
+      layout: 'empty',
+    },
+    children: [
+      {
+        path: 'confirmation-required',
+        loadChildren: () =>
+          import('app/modules/auth/confirmation-required/confirmation-required.routes'),
+      },
+      {
+        path: 'forgot-password',
+        loadChildren: () => import('app/modules/auth/forgot-password/forgot-password.routes'),
+      },
+      {
+        path: 'reset-password',
+        loadChildren: () => import('app/modules/auth/reset-password/reset-password.routes'),
+      },
+      {
+        path: 'change-temporary-password',
+        loadChildren: () =>
+          import('app/modules/auth/change-temporary-password/change-temporary-password.routes'),
+      },
+      {
+        path: 'sign-in',
+        loadChildren: () => import('app/modules/auth/sign-in/sign-in.routes'),
+      },
+      {
+        path: 'sign-up',
+        loadChildren: () => import('app/modules/auth/sign-up/sign-up.routes'),
+      },
+      {
+        path: 'profile-choice',
+        loadChildren: () => import('app/modules/auth/profile-choice/profile-choice.routes'),
+      },
+      {
+        path: 'confirm-email/:token',
+        loadChildren: () => import('app/modules/auth/confirm-email/confirm-email.routes'),
+      },
+    ],
+  },
+
+  // Landing routes
+  {
+    path: '',
+    component: LayoutComponent,
+    data: {
+      layout: 'empty',
+    },
+    children: [
+      {
+        path: 'home',
+        loadChildren: () => import('app/modules/landing/home/home.routes'),
+      },
+
+      {
+        path: 'more-infos',
+        loadChildren: () => import('app/modules/landing/more-infos/more-infos.routes'),
+      },
+    ],
+  },
+
+  // invitation route
+  {
+    path: '',
+    component: LayoutComponent,
+    data: {
+      layout: 'empty',
+    },
+    children: [
+      {
+        path: 'jury/invitation',
+        loadChildren: () => import('app/modules/JURY/invitation/invitation.routes'),
+      },
+    ],
+  },
+
+  // Auth routes for authenticated users
+  {
+    path: '',
+    canActivate: [AuthGuard],
+    canActivateChild: [AuthGuard],
+    component: LayoutComponent,
+    data: {
+      layout: 'empty',
+    },
+    children: [
+      {
+        path: 'sign-out',
+        loadChildren: () => import('app/modules/auth/sign-out/sign-out.routes'),
+      },
+      {
+        path: 'unlock-session',
+        loadChildren: () => import('app/modules/auth/unlock-session/unlock-session.routes'),
+      },
+      // Profile
+      {
+        path: 'profile',
+        loadChildren: () => import('app/modules/admin/pages/profile/profile.routes'),
+      },
+      // Settings
+      // {
+      //   path: 'settings',
+      //   loadChildren: () => import('app/modules/admin/pages/settings/settings.routes'),
+      // },
+    ],
+  },
+
+  // App routes for user SME
+  {
+    path: '',
+    canActivate: [AuthGuard],
+    canActivateChild: [AuthGuard],
+    component: LayoutComponent,
+    data: {
+      roles: [UserRoles.COMPANY_EMPLOYEE, UserRoles.COMPANY_ADMIN],
+    },
+    resolve: {
+      initialData: initialDataResolver,
+    },
+    children: [
+      // Dashboard
+      {
+        path: '',
+        redirectTo: 'dashboard',
         pathMatch: 'full',
-        redirectTo: 'dashboards/project',
-    },
+      },
+      // {
+      //   path: 'dashboard',
+      //   loadChildren: () => import('app/modules/admin/dashboards/project/project.routes'),
+      // },
 
-    // Auth routes for guests
-    {
-        path: 'assessment',
+      {
+        path: 'dashboard',
+        // data: { breadcrumb: 'Dashboard-sme' },
+        loadChildren: () =>
+          import('app/modules/dashboards/group2-dashboard/group2-dashboard.routes'),
+      },
+
+      // Assessment
+      {
+        path: 'assessment/initiate',
+        data: { breadcrumb: 'Initiate Assessment' },
+        loadChildren: () =>
+          import('app/modules/assessment/initiate-assessment/initiate-assessment.routes'),
+      },
+      {
+        path: 'assessment/empty',
+        data: { breadcrumb: 'Empty Assessment' },
+        loadChildren: () =>
+          import('app/modules/assessment/empty-assessment/empty-assessment.routes'),
+      },
+      {
+        path: 'assessment/list',
+        data: { breadcrumb: 'Assessment List' },
+        loadChildren: () => import('app/modules/assessment/assessment-list/assessment-list.routes'),
+      },
+
+      // Project
+      {
+        path: 'project',
+        data: { breadcrumb: 'Project List' },
+        canActivate: [FeatureFlagGuard],
+        children: [
+          {
+            path: 'list',
+            data: { breadcrumb: null },
+            loadChildren: () => import('app/modules/project/project-list/project-list.routes'),
+          },
+          {
+            path: 'details',
+            data: { breadcrumb: null },
+            children: [
+              {
+                path: '',
+                data: { breadcrumb: null },
+                loadChildren: () =>
+                  import('app/modules/project/project-details/project-details.routes'),
+              },
+              {
+                path: 'assessment/quiz',
+                data: { breadcrumb: 'Assessment Quiz' },
+                children: [
+                  {
+                    path: '',
+                    data: { breadcrumb: null },
+                    loadChildren: () =>
+                      import('app/modules/assessment/assessment-quiz/assessment-quiz.routes'),
+                  },
+                ],
+              },
+            ],
+          },
+          // {
+          //     path: 'assessment/quiz',
+          //     data: { breadcrumb: 'Assessment Quiz' },
+          //     children: [
+          //         {
+          //             path: '',
+          //             data: { breadcrumb: null },
+          //             loadChildren: () =>
+          //                 import(
+          //                     'app/modules/assessment/assessment-quiz/assessment-quiz.routes'
+          //                 ),
+          //         },
+          //     ],
+          // },
+        ],
+      },
+
+      // Program routes configuration - Main routing file
+      {
+        path: 'program',
+        data: { breadcrumb: 'Program List' },
+        children: [
+          {
+            path: '',
+            redirectTo: 'list',
+            pathMatch: 'full',
+          },
+          {
+            path: 'list',
+            data: { breadcrumb: null }, // Inherit parent breadcrumb
+            loadChildren: () => import('app/modules/program-sme/program-list/program-list.routes'),
+          },
+          {
+            path: 'detail',
+            data: { breadcrumb: null }, // No breadcrumb for intermediate route
+            loadChildren: () =>
+              import('app/modules/program-sme/program-detail/program-detail.routes'),
+          },
+        ],
+      },
+
+      // Application routes (separate from program hierarchy)
+      {
+        path: 'application',
+        data: { breadcrumb: 'Applications' },
+        children: [
+          {
+            path: 'detail',
+            data: { breadcrumb: null },
+            loadChildren: () =>
+              import('app/modules/program-sme/application-details/application-details.routes'),
+          },
+          {
+            path: 'needs',
+            data: { breadcrumb: null }, // No breadcrumb for intermediate route
+            loadChildren: () =>
+              import(
+                'app/modules/candidate-needs/candidate-needs-selection/candidate-needs-selection.routes'
+              ),
+          },
+        ],
+      },
+    ],
+  },
+  // App routes for user Institution
+  {
+    path: '',
+    canActivate: [AuthGuard],
+    canActivateChild: [AuthGuard],
+    component: LayoutComponent,
+    // institution role
+    data: {
+      roles: [UserRoles.INSTITUTION_ADMIN],
+    },
+    resolve: {
+      initialData: initialDataResolver,
+    },
+    children: [
+      // Dashboards
+      {
+        path: 'dashboards',
+        children: [
+          {
+            path: 'institution',
+            loadChildren: () =>
+              import('app/modules/dashboards/group1-dashboard/group1-dashboard.routes'),
+          },
+        ],
+      },
+
+      //Institutions Programs Routes
+      {
+        path: 'programs',
+        data: { breadcrumb: 'Programs' },
         canActivate: [AuthGuard],
         canActivateChild: [AuthGuard],
-        component: LayoutComponent,
-        data: {
-            layout: 'empty',
-        },
         children: [
-            {
-                path: 'new',
-                loadChildren: () =>
-                    import('app/modules/entity/exam/exam.routes'),
-            },
-            {
-                path: 'complete',
-                loadChildren: () =>
-                    import(
-                        'app/modules/entity/continue-exam/continue-exam.routes'
-                    ),
-            },
+          {
+            path: '',
+            redirectTo: 'list',
+            pathMatch: 'full',
+          },
+          {
+            path: 'list',
+            data: { breadcrumb: null },
+            loadChildren: () =>
+              import('app/modules/program/list-program/list-program.routes').then((m) => m.default),
+          },
+          {
+            path: 'no-programs',
+            data: { breadcrumb: null },
+            loadChildren: () =>
+              import('app/modules/program/empty-program/empty-program.routes').then(
+                (m) => m.default
+              ),
+          },
+          {
+            path: 'create-programs',
+            data: { breadcrumb: null },
+            loadChildren: () =>
+              import('app/modules/program/create-program/create-program.routes').then(
+                (m) => m.CreateProgramRoutes
+              ),
+          },
+          {
+            path: 'details',
+            data: { breadcrumb: null },
+            loadChildren: () =>
+              import('app/modules/program/details-program/details-program.routes').then(
+                (m) => m.DetailsProgramRoutes
+              ),
+          },
         ],
-    },
+      },
+    ],
+  },
 
-    {
-        path: '',
-        canActivate: [NoAuthGuard],
-        canActivateChild: [NoAuthGuard],
-        component: LayoutComponent,
-        data: {
-            layout: 'empty',
-        },
+  // App routes for user Jury
+  {
+    path: '',
+    canActivate: [AuthGuard],
+    canActivateChild: [AuthGuard],
+    component: LayoutComponent,
+    // institution role
+    data: {
+      roles: [UserRoles.JURY],
+    },
+    resolve: {
+      initialData: initialDataResolver,
+    },
+    children: [
+      // Home
+      {
+        path: 'jury',
         children: [
-            {
-                path: 'confirmation-required',
-                loadChildren: () =>
-                    import(
-                        'app/modules/auth/confirmation-required/confirmation-required.routes'
-                    ),
-            },
-            {
-                path: 'forgot-password',
-                loadChildren: () =>
-                    import(
-                        'app/modules/auth/forgot-password/forgot-password.routes'
-                    ),
-            },
-            {
-                path: 'reset-password',
-                loadChildren: () =>
-                    import(
-                        'app/modules/auth/reset-password/reset-password.routes'
-                    ),
-            },
-            {
-                path: 'sign-in',
-                loadChildren: () =>
-                    import('app/modules/auth/sign-in/sign-in.routes'),
-            },
-            {
-                path: 'sign-up',
-                loadChildren: () =>
-                    import('app/modules/auth/sign-up/sign-up.routes'),
-            },
-            {
-                path: 'profile-choice',
-                loadChildren: () =>
-                    import(
-                        'app/modules/auth/profile-choice/profile-choice.routes'
-                    ),
-            },
-            {
-                path: 'confirm-email/:token',
-                loadChildren: () =>
-                    import(
-                        'app/modules/auth/confirm-email/confirm-email.routes'
-                    ),
-            },
+          {
+            path: 'home',
+            loadChildren: () => import('app/modules/JURY/jury-home/jury-home.routes'),
+          },
+          {
+            path: 'criteria',
+            loadChildren: () =>
+              import('app/modules/JURY/evaluation-critera/evaluation-criteria.routes'),
+          },
         ],
-    },
+      },
+    ],
+  },
 
-    // Auth routes for authenticated users
-    {
-        path: '',
-        canActivate: [AuthGuard],
-        canActivateChild: [AuthGuard],
-        component: LayoutComponent,
-        data: {
-            layout: 'empty',
-        },
+  //App Routes for all user
+  {
+    path: '',
+    canActivate: [AuthGuard],
+    canActivateChild: [AuthGuard],
+    component: LayoutComponent,
+    resolve: {
+      initialData: initialDataResolver,
+    },
+    children: [
+      // Dashboards
+      {
+        path: 'dashboards',
         children: [
-            {
-                path: 'sign-out',
-                loadChildren: () =>
-                    import('app/modules/auth/sign-out/sign-out.routes'),
-            },
-            {
-                path: 'unlock-session',
-                loadChildren: () =>
-                    import(
-                        'app/modules/auth/unlock-session/unlock-session.routes'
-                    ),
-            },
+          {
+            path: 'finance',
+            loadChildren: () => import('app/modules/admin/dashboards/finance/finance.routes'),
+          },
+          {
+            path: 'crypto',
+            loadChildren: () => import('app/modules/admin/dashboards/crypto/crypto.routes'),
+          },
         ],
-    },
+      },
+      // Empty Dashboard
+      {
+        path: 'Welcome',
+        loadChildren: () =>
+          import('app/modules/shared/empty-dashboard-state/empty-dashboard-state.routes'),
+      },
+      // Settings
+      {
+        path: 'settings',
+        loadChildren: () => import('app/modules/admin/pages/settings/settings.routes'),
+      },
 
-    // Landing routes
-    {
-        path: '',
-        component: LayoutComponent,
-        data: {
-            layout: 'empty',
-        },
+      // Apps
+      {
+        path: 'apps',
+
         children: [
-            {
-                path: 'home',
-                loadChildren: () =>
-                    import('app/modules/landing/home/home.routes'),
-            },
-            {
-                path: 'choose-profil',
-                loadChildren: () =>
-                    import(
-                        'app/modules/landing/choose-profil/choose-profil.routes'
-                    ),
-            },
-            {
-                path: 'more-infos',
-                loadChildren: () =>
-                    import('app/modules/landing/more-infos/more-infos.routes'),
-            },
+          {
+            path: 'assessments',
+
+            loadChildren: () => import('app/modules/admin/pages/exam/exam.routes'),
+          },
+          {
+            path: 'companies',
+            loadChildren: () => import('app/modules/admin/pages/companies/companies.routes'),
+          },
+          {
+            path: 'programs',
+            loadChildren: () => import('app/modules/admin/pages/programs/programs.routes'),
+          },
+          {
+            path: 'probes',
+            loadChildren: () => import('app/modules/admin/pages/probes/probes.routes'),
+          },
+          {
+            path: 'tasks',
+            loadChildren: () => import('app/modules/admin/apps/tasks/tasks.routes'),
+          },
         ],
-    },
+      },
 
-    // Admin routes
-    {
-        path: '',
-        canActivate: [AuthGuard],
-        canActivateChild: [AuthGuard],
-        component: LayoutComponent,
-        resolve: {
-            initialData: initialDataResolver,
-        },
-        children: [
-            // Dashboards
-            {
-                path: 'dashboards',
-                children: [
-                    {
-                        path: 'sme',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/dashboards/project/project.routes'
-                            ),
-                    },
-                    {
-                        path: 'institution',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/dashboards/analytics/analytics.routes'
-                            ),
-                    },
-                    {
-                        path: 'finance',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/dashboards/finance/finance.routes'
-                            ),
-                    },
-                    {
-                        path: 'crypto',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/dashboards/crypto/crypto.routes'
-                            ),
-                    },
-                ],
-            },
-
-            // Apps
-            {
-                path: 'apps',
-                children: [
-                    {
-                        path: 'academy',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/apps/academy/academy.routes'
-                            ),
-                    },
-                    {
-                        path: 'chat',
-                        loadChildren: () =>
-                            import('app/modules/admin/apps/chat/chat.routes'),
-                    },
-                    {
-                        path: 'contacts',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/apps/contacts/contacts.routes'
-                            ),
-                    },
-                    {
-                        path: 'ecommerce',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/apps/ecommerce/ecommerce.routes'
-                            ),
-                    },
-                    {
-                        path: 'file-manager',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/apps/file-manager/file-manager.routes'
-                            ),
-                    },
-                    {
-                        path: 'help-center',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/apps/help-center/help-center.routes'
-                            ),
-                    },
-                    {
-                        path: 'mailbox',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/apps/mailbox/mailbox.routes'
-                            ),
-                    },
-                    {
-                        path: 'notes',
-                        loadChildren: () =>
-                            import('app/modules/admin/apps/notes/notes.routes'),
-                    },
-                    {
-                        path: 'scrumboard',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/apps/scrumboard/scrumboard.routes'
-                            ),
-                    },
-                    {
-                        path: 'assessments',
-                        loadChildren: () =>
-                            import('app/modules/admin/pages/exam/exam.routes'),
-                    },
-                    {
-                        path: 'companies',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/pages/companies/companies.routes'
-                            ),
-                    },
-                    {
-                        path: 'programs',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/pages/programs/programs.routes'
-                            ),
-                    },
-                    {
-                        path: 'probes',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/pages/probes/probes.routes'
-                            ),
-                    },
-                    {
-                        path: 'tasks',
-                        loadChildren: () =>
-                            import('app/modules/admin/apps/tasks/tasks.routes'),
-                    },
-                ],
-            },
-
-            // Pages
-            {
-                path: 'pages',
-                children: [
-                    // Activities
-                    {
-                        path: 'activities',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/pages/activities/activities.routes'
-                            ),
-                    },
-
-                    // Authentication
-                    {
-                        path: 'authentication',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/pages/authentication/authentication.routes'
-                            ),
-                    },
-
-                    // Coming Soon
-                    {
-                        path: 'coming-soon',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/pages/coming-soon/coming-soon.routes'
-                            ),
-                    },
-
-                    // Error
-                    {
-                        path: 'error',
-                        children: [
-                            {
-                                path: '404',
-                                loadChildren: () =>
-                                    import(
-                                        'app/modules/admin/pages/error/error-404/error-404.routes'
-                                    ),
-                            },
-                            {
-                                path: '500',
-                                loadChildren: () =>
-                                    import(
-                                        'app/modules/admin/pages/error/error-500/error-500.routes'
-                                    ),
-                            },
-                        ],
-                    },
-
-                    // Invoice
-                    {
-                        path: 'invoice',
-                        children: [
-                            {
-                                path: 'printable',
-                                children: [
-                                    {
-                                        path: 'compact',
-                                        loadChildren: () =>
-                                            import(
-                                                'app/modules/admin/pages/invoice/printable/compact/compact.routes'
-                                            ),
-                                    },
-                                    {
-                                        path: 'modern',
-                                        loadChildren: () =>
-                                            import(
-                                                'app/modules/admin/pages/invoice/printable/modern/modern.routes'
-                                            ),
-                                    },
-                                ],
-                            },
-                        ],
-                    },
-
-                    // Maintenance
-                    {
-                        path: 'maintenance',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/pages/maintenance/maintenance.routes'
-                            ),
-                    },
-
-                    // Pricing
-                    {
-                        path: 'pricing',
-                        children: [
-                            {
-                                path: 'modern',
-                                loadChildren: () =>
-                                    import(
-                                        'app/modules/admin/pages/pricing/modern/modern.routes'
-                                    ),
-                            },
-                            {
-                                path: 'simple',
-                                loadChildren: () =>
-                                    import(
-                                        'app/modules/admin/pages/pricing/simple/simple.routes'
-                                    ),
-                            },
-                            {
-                                path: 'single',
-                                loadChildren: () =>
-                                    import(
-                                        'app/modules/admin/pages/pricing/single/single.routes'
-                                    ),
-                            },
-                            {
-                                path: 'table',
-                                loadChildren: () =>
-                                    import(
-                                        'app/modules/admin/pages/pricing/table/table.routes'
-                                    ),
-                            },
-                        ],
-                    },
-
-                    // Profile
-                    {
-                        path: 'profile',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/pages/profile/profile.routes'
-                            ),
-                    },
-
-                    // Settings
-                    {
-                        path: 'settings',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/pages/settings/settings.routes'
-                            ),
-                    },
-                ],
-            },
-
-            // User Interface
-            {
-                path: 'ui',
-                children: [
-                    // Material Components
-                    {
-                        path: 'material-components',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/ui/material-components/material-components.routes'
-                            ),
-                    },
-
-                    // Fuse Components
-                    {
-                        path: 'fuse-components',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/ui/fuse-components/fuse-components.routes'
-                            ),
-                    },
-
-                    // Other Components
-                    {
-                        path: 'other-components',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/ui/other-components/other-components.routes'
-                            ),
-                    },
-
-                    // TailwindCSS
-                    {
-                        path: 'tailwindcss',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/ui/tailwindcss/tailwindcss.routes'
-                            ),
-                    },
-
-                    // Advanced Search
-                    {
-                        path: 'advanced-search',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/ui/advanced-search/advanced-search.routes'
-                            ),
-                    },
-
-                    // Animations
-                    {
-                        path: 'animations',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/ui/animations/animations.routes'
-                            ),
-                    },
-
-                    // Cards
-                    {
-                        path: 'cards',
-                        loadChildren: () =>
-                            import('app/modules/admin/ui/cards/cards.routes'),
-                    },
-
-                    // Colors
-                    {
-                        path: 'colors',
-                        loadChildren: () =>
-                            import('app/modules/admin/ui/colors/colors.routes'),
-                    },
-
-                    // Confirmation Dialog
-                    {
-                        path: 'confirmation-dialog',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/ui/confirmation-dialog/confirmation-dialog.routes'
-                            ),
-                    },
-
-                    // Datatable
-                    {
-                        path: 'datatable',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/ui/datatable/datatable.routes'
-                            ),
-                    },
-
-                    // Forms
-                    {
-                        path: 'forms',
-                        loadChildren: () =>
-                            import('app/modules/admin/ui/forms/forms.routes'),
-                    },
-
-                    // Icons
-                    {
-                        path: 'icons',
-                        loadChildren: () =>
-                            import('app/modules/admin/ui/icons/icons.routes'),
-                    },
-
-                    // Page Layouts
-                    {
-                        path: 'page-layouts',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/ui/page-layouts/page-layouts.routes'
-                            ),
-                    },
-
-                    // Typography
-                    {
-                        path: 'typography',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/ui/typography/typography.routes'
-                            ),
-                    },
-                ],
-            },
-
-            // Documentation
-            {
-                path: 'docs',
-                children: [
-                    // Changelog
-                    {
-                        path: 'changelog',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/docs/changelog/changelog.routes'
-                            ),
-                    },
-
-                    // Guides
-                    {
-                        path: 'guides',
-                        loadChildren: () =>
-                            import(
-                                'app/modules/admin/docs/guides/guides.routes'
-                            ),
-                    },
-                ],
-            },
-
-            // 404 & Catch all
-            {
-                path: '404-not-found',
-                pathMatch: 'full',
-                loadChildren: () =>
-                    import(
-                        'app/modules/admin/pages/error/error-404/error-404.routes'
-                    ),
-            },
-            { path: '**', redirectTo: '404-not-found' },
-        ],
-    },
+      // 404 & Catch all
+      {
+        path: '404-not-found',
+        pathMatch: 'full',
+        loadChildren: () => import('app/modules/admin/pages/error/error-404/error-404.routes'),
+      },
+      { path: '**', redirectTo: '404-not-found' },
+    ],
+  },
 ];

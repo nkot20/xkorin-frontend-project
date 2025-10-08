@@ -1,0 +1,373 @@
+<div class="">
+  <!-- Search bar and filters -->
+  <div
+    class="flex flex-col lg:flex-row lg:justify-between lg:items-center gap-4 mb-6 sm:mb-8 xl:mb-12 2xl:mb-16"
+    *ngIf="!(loading$ | async) && !(error$ | async) && (candidatures$ | async)?.length > 0"
+  >
+    <div
+      class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 lg:gap-4 xl:gap-6 flex-1"
+    >
+      <!-- Search Input -->
+      <div
+        class="relative flex-1 sm:flex-none rounded-lg border border-gray-200 h-[48px] overflow-hidden"
+        [class.animate-pulse]="loading$ | async"
+      >
+        <input
+          type="text"
+          [(ngModel)]="searchText"
+          class="pl-10 pr-4 py-3 w-full sm:w-96 xl:w-[400px] 2xl:w-[500px] 3xl:w-[600px] bg-white focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
+          placeholder="Search candidatures..."
+          (keyup)="filterCandidatures()"
+          [disabled]="loading$ | async"
+        />
+        <mat-icon class="absolute left-3 top-3 text-gray-400 text-xl">search</mat-icon>
+      </div>
+
+      <!-- Filters Row -->
+      <div class="flex flex-col sm:flex-row gap-2 sm:gap-3 xl:gap-4 w-full sm:w-auto">
+        <!-- Status Filter -->
+        <div
+          class="w-full md:flex-1 min-w-50 xl:min-w-60 2xl:min-w-72 3xl:min-w-80 bg-white rounded-lg border border-gray-200 h-[48px] overflow-hidden"
+          [class.animate-pulse]="loading$ | async"
+        >
+          <mat-select
+            [(ngModel)]="selectedStatus"
+            (selectionChange)="filterCandidatures()"
+            class="w-full h-full px-4"
+            disableRipple
+            placeholder="Status"
+            [disabled]="loading$ | async"
+          >
+            <mat-option *ngFor="let status of statusOptions" [value]="status">
+              {{ status }}
+            </mat-option>
+          </mat-select>
+        </div>
+
+        <!-- Date Filter -->
+        <div
+          class="w-full md:flex-1 min-w-50 xl:min-w-60 2xl:min-w-72 3xl:min-w-80 bg-white rounded-lg border border-gray-200 h-[48px] overflow-hidden"
+          [class.animate-pulse]="loading$ | async"
+        >
+          <mat-select
+            [(ngModel)]="selectedDate"
+            (selectionChange)="filterCandidatures()"
+            class="w-full h-full px-4"
+            disableRipple
+            placeholder="Date"
+            [disabled]="loading$ | async"
+          >
+            <mat-option *ngFor="let date of dateOptions" [value]="date">
+              {{ date }}
+            </mat-option>
+          </mat-select>
+        </div>
+      </div>
+
+      <!-- Clear Filters Button -->
+      <button
+        *ngIf="getActiveFiltersCount() > 0"
+        class="text-gray-600 hover:text-gray-800 px-4 py-3 xl:px-6 xl:py-4 text-sm xl:text-base border border-gray-300 rounded-xl hover:bg-gray-50 transition-all whitespace-nowrap"
+        (click)="clearFilters()"
+      >
+        Clear filters ({{ getActiveFiltersCount() }})
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading State with Skeleton -->
+  <ng-container *ngIf="loading$ | async">
+    <!-- Skeleton Total Count -->
+    <div class="bg-gray-200 py-2 px-6 inline-block rounded-md mb-6 w-28 animate-pulse"></div>
+
+    <!-- Skeleton Cards -->
+    <div
+      *ngFor="let i of [1, 2, 3]"
+      class="bg-white rounded-lg mb-4 p-6 shadow-sm border border-gray-100 animate-pulse"
+    >
+      <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-4">
+        <!-- Logo and Program Title Skeleton -->
+        <div class="flex items-start mb-4 lg:mb-0">
+          <div class="w-16 h-16 mr-4 flex-shrink-0 bg-gray-200 rounded-md"></div>
+          <div>
+            <div class="flex items-center mb-1">
+              <div class="h-6 bg-gray-200 rounded w-48 mr-2"></div>
+              <div class="bg-gray-200 h-6 w-16 rounded-md"></div>
+            </div>
+            <div class="h-4 bg-gray-200 rounded w-36 mt-2"></div>
+          </div>
+        </div>
+
+        <!-- Status Badge Skeleton -->
+        <div class="h-10 bg-gray-200 rounded-lg w-28"></div>
+      </div>
+
+      <!-- Progress Bar Skeleton -->
+      <div class="mb-4">
+        <div class="flex justify-between items-center mb-1">
+          <div class="h-4 bg-gray-200 rounded w-24"></div>
+        </div>
+        <div class="w-full h-3 bg-gray-200 rounded-full overflow-hidden"></div>
+      </div>
+
+      <!-- Current Phase Skeleton -->
+      <div class="mb-4">
+        <div class="flex items-center">
+          <div class="w-3 h-3 bg-gray-200 rounded-full mr-2"></div>
+          <div class="h-4 bg-gray-200 rounded w-36"></div>
+        </div>
+      </div>
+
+      <!-- Current Step Skeleton -->
+      <div class="mb-4">
+        <div class="flex items-center">
+          <div class="w-3 h-3 bg-gray-200 rounded-full mr-2"></div>
+          <div class="h-4 bg-gray-200 rounded w-40"></div>
+        </div>
+      </div>
+
+      <!-- Application Details Skeleton -->
+      <div class="flex flex-col md:flex-row flex-wrap gap-y-4 text-base text-gray-700">
+        <div class="flex items-center mr-8">
+          <mat-icon class="text-gray-300 mr-2 text-base">folder</mat-icon>
+          <div class="h-4 bg-gray-200 rounded w-36"></div>
+        </div>
+        <div class="flex items-center mr-8">
+          <mat-icon class="text-gray-300 mr-2 text-base">calendar_today</mat-icon>
+          <div class="h-4 bg-gray-200 rounded w-40"></div>
+        </div>
+        <div class="flex items-center">
+          <mat-icon class="text-gray-300 mr-2 text-base">monetization_on</mat-icon>
+          <div class="h-4 bg-gray-200 rounded w-36"></div>
+        </div>
+      </div>
+
+      <!-- View Details Button Skeleton -->
+      <div class="mt-4 flex justify-end">
+        <div class="bg-gray-200 h-10 w-28 rounded"></div>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- Error State -->
+  <!-- <div
+        *ngIf="error$ | async as error"
+        class="bg-red-50 p-4 rounded-lg mb-4 text-red-700"
+    >
+        {{ error }}
+    </div> -->
+
+  <app-page-error
+    *ngIf="error$ | async as error"
+    [message]="error"
+    (retry)="loadCandidatures()"
+  ></app-page-error>
+
+  <!-- Empty State - No candidatures at all (user has no candidatures yet) -->
+  <div
+    *ngIf="
+      !(loading$ | async) &&
+      !(error$ | async) &&
+      (candidatures$ | async)?.length === 0 &&
+      !hasActiveFilters
+    "
+  >
+    <app-empty-state
+      [title]="emptyStateConfig.title"
+      [description]="emptyStateConfig.description"
+      [illustration]="emptyStateConfig.illustration"
+      [illustrationAlt]="emptyStateConfig.illustrationAlt"
+      [button]="emptyStateConfig.button"
+      (buttonClick)="onEmptyStateButtonClick()"
+    ></app-empty-state>
+  </div>
+
+  <!-- Candidature List (Only shown when not loading, no error, and has candidatures) -->
+  <ng-container
+    *ngIf="!(loading$ | async) && !(error$ | async) && (candidatures$ | async)?.length > 0"
+  >
+    <!-- Results Info Bar -->
+    <div *ngIf="totalItems > 0" class="pb-4">
+      <div
+        class="text-lg w-full xl:text-xl 2xl:text-2xl text-gray-800 bg-gray-200 px-4 py-2 xl:px-6 xl:py-3 2xl:px-8 2xl:py-4 rounded-lg font-medium"
+      >
+        TOTAL: <span class="font-bold">{{ totalItems }}</span> candidatures
+      </div>
+    </div>
+
+    <!-- Success state: Candidature Cards -->
+    <div *ngIf="paginatedCandidatures$ | async as candidatures; else noFilteredResults">
+      <div *ngIf="candidatures.length > 0; else noFilteredResults">
+        <div
+          *ngFor="let candidature of candidatures"
+          class="bg-white rounded-lg mb-4 p-6 shadow-sm border border-gray-100"
+        >
+          <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-4">
+            <!-- Logo and Program Title -->
+            <div class="flex items-start mb-4 lg:mb-0">
+              <div class="w-16 h-16 mr-4 flex-shrink-0">
+                <img
+                  [src]="candidature.program?.logoProgram || 'assets/images/pages/noProgram.png'"
+                  alt="Program Logo"
+                  class="w-full h-full object-contain border border-gray-200 rounded-md p-2"
+                  onerror="this.src='assets/images/pages/noProgram.png'"
+                />
+              </div>
+              <div>
+                <div class="flex items-center mb-1">
+                  <h3 class="text-lg font-bold text-gray-800 mr-2">
+                    {{ candidature.program?.name || 'Program Name Not Available' }}
+                  </h3>
+                  <span
+                    *ngIf="candidature.program?.acronym"
+                    class="bg-indigo-100 text-indigo-700 px-3 py-1 rounded-md text-sm"
+                    >{{ candidature.program?.acronym }}</span
+                  >
+                </div>
+                <p class="text-gray-600">
+                  {{ candidature.program?.institutionName || 'Institution Not Available' }}
+                </p>
+              </div>
+            </div>
+
+            <!-- Status Badges -->
+            <div class="flex flex-col gap-2">
+              <!-- Program Status -->
+              <!-- <div *ngIf="candidature.currentStep?.phaseId?.name">
+                <span
+                  class="px-3 py-1 rounded-md text-sm font-medium"
+                  [style.color]="candidature.currentStep?.phaseId?.programStatusStyle?.textColor"
+                  [style.background-color]="
+                    candidature.currentStep?.phaseId?.programStatusStyle?.backgroundColor
+                  "
+                  [style.border-color]="
+                    candidature.currentStep?.phaseId?.programStatusStyle?.borderColor
+                  "
+                  [style.border-width]="'1px'"
+                  [style.border-style]="'solid'"
+                >
+                  Program: {{ candidature.currentStep?.phaseId?.name }}
+                </span>
+              </div> -->
+
+              <!-- User Status -->
+              <div *ngIf="candidature.currentStep?.userStatus">
+                <span
+                  class="px-3 py-1 rounded-md text-sm font-medium"
+                  [style.color]="candidature.currentStep?.userStatusStyle?.textColor"
+                  [style.background-color]="
+                    candidature.currentStep?.userStatusStyle?.backgroundColor
+                  "
+                  [style.border-color]="candidature.currentStep?.userStatusStyle?.borderColor"
+                  [style.border-width]="'1px'"
+                  [style.border-style]="'solid'"
+                >
+                  User status on current step:
+                  <span class="font-bold">{{ candidature.currentStep?.userStatus }}</span>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="mb-4">
+            <div class="flex justify-between items-center mb-1">
+              <span class="text-gray-600 text-sm">
+                Progression:
+                {{ calculateProgression(candidature) }}%
+              </span>
+            </div>
+            <div class="w-full h-3 bg-gray-200 rounded-full overflow-hidden">
+              <div
+                class="h-full rounded-full transition-all duration-300"
+                [ngStyle]="{
+                  width: calculateProgression(candidature) + '%',
+                  backgroundColor: getProgressColor(candidature)
+                }"
+              ></div>
+            </div>
+          </div>
+
+          <!-- Current Phase -->
+          <div class="mb-4" *ngIf="candidature.currentStep?.phaseId?.name">
+            <div class="flex items-center">
+              <div class="w-3 h-3 bg-orange-500 rounded-full mr-2"></div>
+              <span class="text-gray-600">Current phase:</span>
+              <span class="ml-2 text-blue-600">{{
+                candidature.currentStep?.phaseId?.name || 'Application submitted'
+              }}</span>
+            </div>
+          </div>
+
+          <!-- Current Step (if available) -->
+          <div class="mb-4" *ngIf="candidature.currentStep?.name">
+            <div class="flex items-center">
+              <div class="w-3 h-3 bg-green-500 rounded-full mr-2"></div>
+              <span class="text-gray-600">Current step:</span>
+              <span class="ml-2 text-blue-600">{{ candidature.currentStep?.name }}</span>
+            </div>
+          </div>
+
+          <!-- Application Details -->
+          <div class="flex flex-col md:flex-row flex-wrap gap-y-4 text-base text-gray-700">
+            <div class="flex items-center mr-8">
+              <mat-icon class="text-gray-500 mr-2 text-base">folder</mat-icon>
+              <span>
+                Project:
+                <span class="text-blue-600 font-medium">{{ candidature.project.title }}</span>
+              </span>
+            </div>
+            <div class="flex items-center mr-8">
+              <mat-icon class="text-gray-500 mr-2 text-base">calendar_today</mat-icon>
+              <span>
+                Submitted on:
+                <span class="text-gray-900 font-medium">{{
+                  formatDate(candidature.project.createdAt)
+                }}</span>
+              </span>
+            </div>
+            <div class="flex items-center">
+              <mat-icon class="text-gray-500 mr-2 text-base">monetization_on</mat-icon>
+              <span>
+                Support requested:
+                <span class="text-gray-900 font-medium">{{
+                  formatAmount(candidature.project.financingNeeds)
+                }}</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- View Details Button -->
+          <div class="mt-4 flex justify-end">
+            <button
+              mat-raised-button
+              color="primary"
+              class="bg-green-600 text-white"
+              (click)="viewDetails(candidature.programProject._id)"
+            >
+              View details
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- No Filtered Results Template -->
+    <ng-template #noFilteredResults>
+      <!-- Empty State - No search results (when user has candidatures but no matches) -->
+      <div *ngIf="hasActiveFilters" class="p-8 text-center rounded-2xl mt-20 bg-white">
+        <mat-icon class="text-gray-400 text-5xl mb-4">search_off</mat-icon>
+        <h3 class="text-xl font-semibold text-gray-700 mb-2">No candidatures found</h3>
+        <p class="text-gray-600">Try adjusting your filters to see more results.</p>
+      </div>
+    </ng-template>
+
+    <!-- Pagination Component -->
+    <app-pagination
+      *ngIf="totalItems > 0"
+      [data]="paginationData"
+      (pageChange)="onPageChange($event)"
+      (itemsPerPageChange)="onItemsPerPageChange($event)"
+    ></app-pagination>
+  </ng-container>
+</div>

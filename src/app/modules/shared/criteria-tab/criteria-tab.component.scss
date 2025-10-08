@@ -1,0 +1,36 @@
+/* Custom styles for criteria tab component */
+.criteria-tab {
+  width: 100%;
+}
+
+/* Ensure proper spacing and responsive behavior */
+.space-y-4 > * + * {
+  margin-top: 1rem;
+}
+
+.space-y-3 > * + * {
+  margin-top: 0.75rem;
+}
+
+/* Custom styling for criteria cards */
+.criteria-card {
+  transition: all 0.2s ease-in-out;
+}
+
+.criteria-card:hover {
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+/* Ensure icons align properly */
+.shrink-0 {
+  flex-shrink: 0;
+}
+
+/* Custom color for xkorin theme */
+.text-xkorin-blue {
+  color: #1e40af;
+}
+
+.text-xkorin-green {
+  color: #059669;
+}

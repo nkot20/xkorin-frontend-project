@@ -22,11 +22,16 @@ import { fuseAnimations } from '@fuse/animations';
 import { FuseAlertComponent, FuseAlertType } from '@fuse/components/alert';
 import { AuthService } from 'app/core/auth/auth.service';
 import { MatSelectModule } from '@angular/material/select';
-import { SubCategory } from '../../../core/subCategory/sub-category.types';
 import { Observable } from 'rxjs';
-import { SubCategoryService } from '../../../core/subCategory/sub-category.service';
-import { Profil } from '../../../core/profil/profil.types';
-import { ProfilService } from '../../../core/profil/profil.service';
+import { Store } from '@ngrx/store';
+import {
+    selectCategories,
+    selectCategoryError,
+    selectCategoryLoading,
+} from 'app/state/category/category.selector';
+import { loadCategories } from 'app/state/category/category.actions';
+import { Category } from 'app/core/category/category.types';
+import { ErrorHandlingService } from 'app/core/error/error-handling.service';
 
 @Component({
     selector: 'auth-sign-up',
@@ -60,20 +65,30 @@ export class AuthSignUpComponent implements OnInit {
     };
     signUpForm: UntypedFormGroup;
     showAlert: boolean = false;
-    subCategories$: Observable<SubCategory[]>;
-    profils$: Observable<Profil[]>;
-    categoryType: string;
+    isSubmitting: boolean = false;
+
+    // Category observables
+    categories$: Observable<Category[]>;
+    loading$: Observable<boolean>;
+    error$: Observable<string>;
+
+    // Selected category type
+    selectedCategoryType: string = '';
 
     /**
      * Constructor
      */
     constructor(
-        private _authService: AuthService,
-        private _subCategoryService: SubCategoryService,
-        private _profilService: ProfilService,
-        private _formBuilder: UntypedFormBuilder,
-        private _router: Router
-    ) {}
+        private readonly _authService: AuthService,
+        private readonly _formBuilder: UntypedFormBuilder,
+        private readonly _router: Router,
+        private readonly _store: Store,
+        private readonly _errorHandlingService: ErrorHandlingService
+    ) {
+        this.categories$ = this._store.select(selectCategories);
+        this.loading$ = this._store.select(selectCategoryLoading);
+        this.error$ = this._store.select(selectCategoryError);
+    }
 
     // -----------------------------------------------------------------------------------------------------
     // @ Lifecycle hooks
@@ -83,72 +98,36 @@ export class AuthSignUpComponent implements OnInit {
      * On init
      */
     ngOnInit(): void {
+        const isoCode = 'en';
+
+        // Load categories
+        this._store.dispatch(loadCategories({ isoCode }));
+
+        // Initialize the sign-up form
         this.signUpForm = this._formBuilder.group({
-            name: ['', Validators.required],
+            username: ['', Validators.required],
             email: ['', [Validators.required, Validators.email]],
             password: [
                 '',
                 [Validators.required, this.strongPasswordValidator()],
             ],
-            company: ['', Validators.required],
-            subcategory: ['', Validators.required],
-            profil: ['', Validators.required],
+            category: ['', Validators.required],
             agreements: ['', Validators.requiredTrue],
-            type: [this.categoryType],
         });
-        // this.subCategories$ = this._subCategoryService.subCategories$;
-        // this.profils$ = this._profilService.profils$;
-        // this.categoryType = localStorage.getItem('categoryType');
-        // if (this.categoryType === "company") {
-
-        //     this.signUpForm = this._formBuilder.group({
-        //             name        : ['', Validators.required],
-        //             email       : ['', [Validators.required, Validators.email]],
-        //             password    : ['', [Validators.required, this.strongPasswordValidator()]],
-        //             company     : ['', Validators.required],
-        //             subcategory : ['', Validators.required],
-        //             profil      : ['', Validators.required],
-        //             agreements  : ['', Validators.requiredTrue],
-        //             type  : [this.categoryType],
-        //         },
-        //     );
-        // } else {
-
-        //     this.signUpForm = this._formBuilder.group({
-        //             name        : ['', Validators.required],
-        //             email       : ['', [Validators.required, Validators.email, this.institutionalEmailValidator()]],
-        //             password    : ['', [Validators.required, this.strongPasswordValidator()], ],
-        //             company     : ['', Validators.required],
-        //             subcategory : ['', Validators.required],
-        //             agreements  : ['', Validators.requiredTrue],
-        //             type  : [this.categoryType],
-        //         },
-        //     );
-        // }
     }
 
-    institutionalEmailValidator(): ValidatorFn {
-        return (control: AbstractControl): ValidationErrors | null => {
-            if (!control.value) {
-                return null; // Don't validate empty values to allow for the required validator to handle it
-            }
-            const email = control.value;
-            const regex =
-                /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.(edu|ac|gov|mil|org|net|int)$/i;
+    // -----------------------------------------------------------------------------------------------------
+    // @ Private methods
+    // -----------------------------------------------------------------------------------------------------
 
-            if (regex.test(email)) {
-                return null; // Valid email
-            } else {
-                return { institutionalEmail: true }; // Invalid email
-            }
-        };
-    }
-
-    strongPasswordValidator(): ValidatorFn {
+    /**
+     * Strong password validator
+     */
+    private strongPasswordValidator(): ValidatorFn {
         return (control: AbstractControl): ValidationErrors | null => {
             const password = control.value;
             if (!password) {
-                return null; // Don't validate empty values to allow for the required validator to handle it
+                return null;
             }
 
             const hasUpperCase = /[A-Z]/.test(password);
@@ -177,42 +156,53 @@ export class AuthSignUpComponent implements OnInit {
     // -----------------------------------------------------------------------------------------------------
 
     /**
+     * Handle category selection change
+     */
+    onCategoryChange(category: Category): void {
+        if (category) {
+            this.selectedCategoryType = category.type;
+        }
+    }
+
+    /**
      * Sign up
      */
     signUp(): void {
-        // Do nothing if the form is invalid
         if (this.signUpForm.invalid) {
             return;
         }
 
-        // Disable the form
         this.signUpForm.disable();
-
-        // Hide the alert
+        this.isSubmitting = true;
         this.showAlert = false;
 
-        // Sign up
-        this._authService.signUp(this.signUpForm.value).subscribe(
-            (response) => {
-                // Navigate to the confirmation required page
+        // Prepare the payload with the category type
+        const formValue = this.signUpForm.value;
+        const payload = {
+            username: formValue.username,
+            email: formValue.email,
+            password: formValue.password,
+            type: this.selectedCategoryType,
+        };
+
+        this._authService.signUp(payload).subscribe({
+            next: (response) => {
                 this._router.navigateByUrl('/confirmation-required');
             },
-            (response) => {
-                // Re-enable the form
+            error: (error) => {
                 this.signUpForm.enable();
+                this.isSubmitting = false;
 
-                // Reset the form
-                //this.signUpNgForm.resetForm();
+                const processedError =
+                    this._errorHandlingService.processError(error);
 
-                // Set the alert
                 this.alert = {
                     type: 'error',
-                    message: response.error.message,
+                    message: processedError.message,
                 };
 
-                // Show the alert
                 this.showAlert = true;
-            }
-        );
+            },
+        });
     }
 }

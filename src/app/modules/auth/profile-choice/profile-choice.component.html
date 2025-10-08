@@ -1,11 +1,9 @@
-<div
-    class="flex flex-col sm:flex-row items-center md:items-start sm:justify-center md:justify-start flex-auto min-w-0"
->
+<div class="flex flex-col md:flex-row min-h-screen w-full">
+    <!-- Info Section -->
     <div
-        class="relative hidden md:flex flex-auto items-center justify-center sm:w-[60%] h-full p-16 lg:px-28 overflow-hidden bg-auth-s1 dark:border-r"
+        class="relative hidden md:flex flex-auto items-center justify-center h-96 md:h-auto p-6 sm:p-10 lg:p-16 overflow-hidden bg-auth-s1 dark:border-r"
     >
-        <!-- Background - @formatter:off -->
-        <!-- Rings -->
+        <!-- Backgrounds -->
         <svg
             class="absolute inset-0 pointer-events-none"
             viewBox="0 0 960 540"
@@ -24,7 +22,6 @@
                 <circle r="234" cx="790" cy="491"></circle>
             </g>
         </svg>
-        <!-- Dots -->
         <svg
             class="absolute -top-16 -right-16 text-gray-700"
             viewBox="0 0 220 192"
@@ -34,7 +31,7 @@
         >
             <defs>
                 <pattern
-                    id="837c3e70-6c3a-44e6-8854-cc48c737b659"
+                    id="pattern-dots"
                     x="0"
                     y="0"
                     width="20"
@@ -47,65 +44,67 @@
                         width="4"
                         height="4"
                         fill="currentColor"
-                    ></rect>
+                    />
                 </pattern>
             </defs>
-            <rect
-                width="220"
-                height="192"
-                fill="url(#837c3e70-6c3a-44e6-8854-cc48c737b659)"
-            ></rect>
+            <rect width="220" height="192" fill="url(#pattern-dots)" />
         </svg>
-        <!-- @formatter:on -->
+
         <!-- Content -->
         <div
-            class="z-10 relative w-full max-w-2xl flex flex-col items-center justify-center text-center"
+            class="z-10 relative w-full max-w-2xl flex flex-col items-center justify-center text-center md:text-left"
         >
-            <div class="text-7xl font-bold leading-none text-gray-100">
-                <div>Step 1: Profile choice</div>
+            <div
+                class="text-4xl sm:text-5xl md:text-6xl font-bold leading-none text-gray-100"
+            >
+                Step 1: Profile choice
             </div>
-            <div class="mt-6 text-3xl tracking-tight leading-10 text-gray-300">
+            <div
+                class="mt-4 sm:mt-6 text-lg sm:text-2xl leading-snug text-gray-300"
+            >
                 To get started, choose the profile that best fits your role.
                 This will allow us to personalize your experience on the
                 platform.
             </div>
-            <div class="flex items-center mt-8 justify-center">
-                <div class="flex flex-0 items-center -space-x-1.5">
+            <div class="flex items-center mt-6 sm:mt-8">
+                <div class="flex -space-x-1.5">
                     <img
-                        class="flex-0 w-10 h-10 rounded-full ring-4 ring-offset-1 ring-green-800 ring-offset-white-800 object-cover"
+                        class="w-8 h-8 sm:w-10 sm:h-10 rounded-full ring-2 ring-offset-1 ring-green-800 object-cover"
                         src="assets/images/avatars/female-afro.jpg"
                         alt=""
                     />
                     <img
-                        class="flex-0 w-10 h-10 rounded-full ring-4 ring-offset-1 ring-green-800 ring-offset-white-800 object-cover"
+                        class="w-8 h-8 sm:w-10 sm:h-10 rounded-full ring-2 ring-offset-1 ring-green-800 object-cover"
                         src="assets/images/avatars/male-afro-01.jpg"
                         alt=""
                     />
                     <img
-                        class="flex-0 w-10 h-10 rounded-full ring-4 ring-offset-1 ring-green-800 ring-offset-white-800 object-cover"
+                        class="w-8 h-8 sm:w-10 sm:h-10 rounded-full ring-2 ring-offset-1 ring-green-800 object-cover"
                         src="assets/images/avatars/male-05.jpg"
                         alt=""
                     />
                     <img
-                        class="flex-0 w-10 h-10 rounded-full ring-4 ring-offset-1 ring-green-800 ring-offset-white-800 object-cover"
+                        class="w-8 h-8 sm:w-10 sm:h-10 rounded-full ring-2 ring-offset-1 ring-green-800 object-cover"
                         src="assets/images/avatars/male-afro-02.jpg"
                         alt=""
                     />
                 </div>
                 <div
-                    class="ml-4 font-medium tracking-tight text-gray-300 text-center"
+                    class="ml-4 text-sm sm:text-base font-medium text-gray-300"
                 >
-                    More than 17k people joined us, it's your turn
+                    More than 17k people joined us
                 </div>
             </div>
         </div>
     </div>
+
+    <!-- Auth Section -->
     <div
-        class="w-full sm:w-[40%] py-8 px-4 sm:p-12 md:p-16 flex flex-col items-center justify-center bg-auth-s2"
+        class="w-full md:w-[50%] lg:w-[40%] flex items-center justify-center bg-auth-s2 py-8 px-4 sm:p-10 md:p-16 min-h-screen md:min-h-0"
     >
-        <div class="w-full max-w-80 sm:w-80 mx-auto sm:mx-0">
+        <div class="w-full max-w-sm mx-auto">
             <!-- Logo -->
-            <div class="w-16">
+            <div class="w-16 mb-6">
                 <img
                     src="assets/images/logo/logo-bg-white.jpg"
                     alt="Logo xkorin"
@@ -114,79 +113,77 @@
 
             <!-- Title -->
             <div
-                class="mt-8 text-4xl font-extrabold tracking-tight leading-tight"
+                class="mt-4 text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight"
             >
-                Sign up
-            </div>
-            <div class="flex items-baseline mt-0.5 font-medium">
-                <!-- <div>Already have an account?</div> -->
+                Select your profile
             </div>
 
-            <!-- Alert -->
-            <fuse-alert
-                class="mt-8 -mb-4"
-                *ngIf="showAlert"
-                [appearance]="'outline'"
-                [showIcon]="false"
-                [type]="alert.type"
-                [@shake]="alert.type === 'error'"
+            <!-- Skeleton loader (shown while loading) -->
+            <div class="w-full mt-8" *ngIf="loading$ | async">
+                <span class="font-medium mb-4 text-xl block">Who are you?</span>
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div
+                        *ngFor="let _ of [1, 2, 3, 4, 5, 6, 7, 8, 9]"
+                        class="p-4 border rounded-lg shadow w-full bg-gray-200 animate-pulse h-16"
+                    ></div>
+                </div>
+                <!-- Fake button to preserve layout -->
+                <div
+                    class="w-full mt-6 h-12 bg-gray-300 animate-pulse rounded fuse-mat-button-large"
+                ></div>
+            </div>
+
+            <!-- Loader -->
+            <div
+                *ngIf="loading$ | async"
+                class="flex items-center justify-center h-64"
             >
-                {{ alert.message }}
+                <mat-progress-spinner
+                    color="primary"
+                    [diameter]="100"
+                    mode="indeterminate"
+                ></mat-progress-spinner>
+            </div>
+
+            <!-- Error Message -->
+            <fuse-alert
+                *ngIf="error$ | async as errorMessage"
+                class="mt-4"
+                [type]="'error'"
+                [appearance]="'outline'"
+            >
+                {{ errorMessage }}
             </fuse-alert>
 
-            <!-- Sign Up form -->
+            <!-- Categories List -->
             <form
-                class="mt-6 flex flex-col items-center"
+                class="mt-6 sm:mt-8 flex flex-col items-center"
+                *ngIf="!(loading$ | async)"
                 [formGroup]="profileChoiceForm"
-                #profileChoiceNgForm="ngForm"
             >
-                <div
-                    class="flex flex-col gt-sm:mt-0 gt-sm:ml-16 p-4 w-full max-w-lg"
-                >
-                    <span class="font-medium mb-4 text-2xl">Who are you?</span>
+                <div class="w-full">
+                    <span class="font-medium mb-4 text-xl block"
+                        >Who are you?</span
+                    >
                     <mat-radio-group
-                        class="flex flex-wrap justify-center gap-4"
+                        class="grid gap-4 sm:grid-cols-2"
                         [color]="'primary'"
                         [formControlName]="'profile'"
                     >
-                        <!-- Card for "Owner" radio button -->
-                        <div class="p-4 border rounded-lg shadow-md w-72">
+                        <div
+                            class="p-4 border rounded-lg shadow w-full"
+                            *ngFor="let category of categories$ | async"
+                            [ngClass]="{
+                                'opacity-50 cursor-not-allowed bg-gray-100':
+                                    isDisabledCategory(category)
+                            }"
+                        >
                             <mat-radio-button
                                 class="w-full"
-                                id="owner"
-                                [value]="'everything'"
+                                [value]="category"
+                                [disabled]="isDisabledCategory(category)"
                             >
-                                Owner
-                            </mat-radio-button>
-                        </div>
-
-                        <!-- Card for "Partner" radio button -->
-                        <div class="p-4 border rounded-lg shadow-md w-72">
-                            <mat-radio-button
-                                class="w-full"
-                                [value]="'just-good'"
-                            >
-                                Partner
-                            </mat-radio-button>
-                        </div>
-
-                        <!-- Card for "Business development expert" radio button -->
-                        <div class="p-4 border rounded-lg shadow-md w-72">
-                            <mat-radio-button
-                                class="w-full"
-                                [value]="'no-push'"
-                            >
-                                Business development expert
-                            </mat-radio-button>
-                        </div>
-
-                        <!-- Card for "Consultant" radio button (fourth option) -->
-                        <div class="p-4 border rounded-lg shadow-md w-72">
-                            <mat-radio-button
-                                class="w-full"
-                                [value]="'consultant'"
-                            >
-                                Consultant
+                                {{ category.label }}
                             </mat-radio-button>
                         </div>
                     </mat-radio-group>
@@ -198,38 +195,23 @@
                     mat-flat-button
                     [color]="'primary'"
                     [disabled]="profileChoiceForm.invalid"
-                    (click)="profileChoice()"
+                    (click)="profileChoice(profileChoiceForm.value.profile)"
                 >
-                    <span
-                        *ngIf="
-                            !profileChoiceForm.invalid &&
-                            !profileChoiceForm.disabled
-                        "
-                    >
-                        Join us
-                    </span>
-                    <mat-progress-spinner
-                        *ngIf="
-                            profileChoiceForm.invalid &&
-                            !profileChoiceForm.disabled
-                        "
-                        [diameter]="24"
-                        [mode]="'indeterminate'"
-                    ></mat-progress-spinner>
+                    Join us
                 </button>
-            </form>
 
-            <!-- Link to sign in -->
-            <div
-                class="flex items-center justify-center mt-4 font-medium text-center mt-8"
-            >
-                <div>Already have an account?</div>
-                <a
-                    class="ml-1 text-primary-500 hover:underline"
-                    [routerLink]="['/sign-in']"
-                    >Sign in
-                </a>
-            </div>
+                <!-- Form footer -->
+                <div
+                    class="mt-6 sm:mt-8 flex items-center justify-center text-center text-sm font-medium"
+                >
+                    <div>Return to</div>
+                    <a
+                        class="ml-1 text-primary-500 hover:underline"
+                        [routerLink]="['/sign-in']"
+                        >sign in
+                    </a>
+                </div>
+            </form>
         </div>
     </div>
 </div>

@@ -1,0 +1,891 @@
+<div
+  class="full-screen-container min-h-screen px-3 sm:px-4 xl:px-6 2xl:px-8 3xl:px-12 mb-2 sm:mb-2 xl:mb-2 2xl:mb-2 mt-4"
+>
+  <!-- Critical Error Display -->
+  <app-page-error
+    *ngIf="criticalError"
+    [message]="criticalError"
+    (retry)="onErrorRetry()"
+  ></app-page-error>
+
+  <!-- Main content is only shown if there is no critical error -->
+  <ng-container *ngIf="!criticalError">
+    <div class="mb-6">
+      <!-- Single program header card with integrated progress tracker -->
+      <div class="bg-white rounded-lg shadow-sm border border-gray-100 p-6 mb-6">
+        <!-- Loading Skeleton -->
+        <ng-container *ngIf="isLoadingProgramDetails">
+          <div class="animate-pulse">
+            <div class="md:mb-8 border-b-0 md:border-b border-gray-200 pb-4">
+              <div class="badge-container mb-4">
+                <div class="h-6 bg-gray-200 rounded w-32"></div>
+              </div>
+
+              <!-- Mobile Header Skeleton -->
+              <div class="block sm:hidden">
+                <div class="space-y-4">
+                  <div class="flex items-start space-x-3">
+                    <div class="w-12 h-12 bg-gray-200 rounded flex-shrink-0"></div>
+                    <div class="flex-1 min-w-0">
+                      <div class="h-5 bg-gray-200 rounded w-48 mb-2"></div>
+                      <div class="h-3 bg-gray-100 rounded w-32"></div>
+                    </div>
+                    <div class="w-8 h-6 bg-gray-200 rounded flex-shrink-0"></div>
+                  </div>
+                  <div class="flex space-x-2">
+                    <div class="flex-1 h-8 bg-gray-200 rounded"></div>
+                    <div class="flex-1 h-8 bg-gray-200 rounded"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Desktop Header Skeleton -->
+              <div class="hidden sm:block">
+                <div class="flex justify-between items-center">
+                  <div class="flex items-center space-x-4">
+                    <div class="w-16 h-16 bg-gray-200 rounded"></div>
+                    <div>
+                      <div class="h-6 bg-gray-200 rounded w-64 mb-2"></div>
+                      <div class="h-4 bg-gray-100 rounded w-40"></div>
+                    </div>
+                    <div class="h-6 bg-gray-200 rounded w-12"></div>
+                  </div>
+                  <div class="flex space-x-3">
+                    <div class="h-10 bg-gray-200 rounded w-20"></div>
+                    <div class="h-10 bg-gray-200 rounded w-24"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Mobile Progress Tracker Skeleton -->
+            <div class="block sm:hidden mb-6">
+              <div class="space-y-4">
+                <div
+                  *ngFor="let i of [1, 2, 3, 4]"
+                  class="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg"
+                >
+                  <div class="w-8 h-8 bg-gray-200 rounded-full flex-shrink-0"></div>
+                  <div class="flex-1 min-w-0">
+                    <div class="h-4 bg-gray-200 rounded w-32 mb-2"></div>
+                    <div class="h-3 bg-gray-100 rounded w-16"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Desktop Progress Tracker Skeleton -->
+            <div class="hidden md:flex justify-between items-center relative mb-6">
+              <div class="absolute top-4 left-0 right-0 h-1 bg-gray-200 rounded-full"></div>
+              <div
+                *ngFor="let i of [1, 2, 3, 4]"
+                class="step-item flex flex-col items-center z-10 bg-white px-2"
+              >
+                <div class="w-8 h-8 bg-gray-200 rounded-full mb-2"></div>
+                <div class="h-3 bg-gray-200 rounded w-20 mb-1"></div>
+                <div class="h-4 bg-gray-100 rounded w-16"></div>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+
+        <!-- Loaded Content -->
+        <ng-container *ngIf="!isLoadingProgramDetails">
+          <!-- Program Header -->
+          <div class="md:mb-4 border-b-0 md:border-b border-gray-200 pb-4">
+            <div class="badge-container mb-4">
+              <div
+                class="application-status-badge text-sm px-3 py-1 rounded-full inline-block font-medium"
+                [ngClass]="{
+                  'bg-green-100 text-green-800': programDetails?.program?.status === 'Open',
+                  'bg-orange-100 text-orange-800': programDetails?.program?.status !== 'Open'
+                }"
+              >
+                {{ programDetails?.program?.status }}
+              </div>
+              <div
+                *ngIf="programDetails?.programSteps?.currentPhase"
+                class="current-phase-badge text-sm px-3 py-1 bg-blue-100 text-blue-800 rounded-full inline-block font-medium ml-2"
+              >
+                {{ programDetails?.programSteps?.currentPhase?.phaseName }} - In Progress
+              </div>
+            </div>
+
+            <div class="program-header-content">
+              <!-- Mobile Layout -->
+              <div class="block sm:hidden">
+                <div class="space-y-4">
+                  <!-- Back button row -->
+                  <div class="flex items-center mb-2">
+                    <button
+                      mat-icon-button
+                      (click)="navigateToProgramsList()"
+                      class="mr-2"
+                      matTooltip="Return to Programs List"
+                    >
+                      <mat-icon>arrow_back</mat-icon>
+                    </button>
+                  </div>
+                  <!-- Logo and title row -->
+                  <div class="flex items-start space-x-3">
+                    <div class="program-logo flex-shrink-0">
+                      <img
+                        [src]="
+                          programDetails?.program?.logoProgram || 'assets/icons/shape-2.png.png'
+                        "
+                        alt="Program Logo"
+                        class="w-12 h-12 object-cover rounded"
+                        (error)="$event.target.src = 'assets/icons/shape-2.png.png'"
+                      />
+                    </div>
+                    <div class="flex-1 min-w-0">
+                      <h1 class="text-lg font-bold text-gray-900 mb-1 leading-tight">
+                        {{ programDetails?.program?.name || 'PROGRAM OF FINANCING ACCESS' }}
+                      </h1>
+                      <p class="text-gray-600 text-xs leading-tight">
+                        {{ programDetails?.program?.ministry || 'Ministry Of Economy And Finance' }}
+                      </p>
+                    </div>
+                    <div class="flex-shrink-0">
+                      <span
+                        class="pfa-badge text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded-full font-medium"
+                      >
+                        {{ programDetails?.program?.acronym || 'PFA' }}
+                      </span>
+                    </div>
+                  </div>
+
+                  <!-- Action buttons row -->
+                  <div class="flex space-x-2">
+                    <button
+                      class="modify-button flex-1 text-xs px-3 py-2 border border-blue-600 text-blue-600 rounded-md hover:bg-blue-50 transition-colors font-medium"
+                    >
+                      {{ 'ProgramDetails.header.modify' | transloco : 'Modify' }}
+                    </button>
+                    <button
+                      class="download-button flex-1 text-xs px-3 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition-colors font-medium"
+                    >
+                      {{ 'ProgramDetails.header.download' | transloco : 'Download' }}
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Desktop Layout -->
+              <div class="hidden sm:block">
+                <div class="flex justify-between items-center">
+                  <div class="flex items-center space-x-4">
+                    <!-- Back button -->
+                    <button
+                      mat-icon-button
+                      (click)="navigateToProgramsList()"
+                      class="mr-2"
+                      matTooltip="Return to Programs List"
+                    >
+                      <mat-icon>arrow_back</mat-icon>
+                    </button>
+                    <div class="program-logo">
+                      <img
+                        [src]="
+                          programDetails?.program?.logoProgram || 'assets/icons/shape-2.png.png'
+                        "
+                        alt="Program Logo"
+                        class="w-16 h-16 object-cover rounded"
+                        (error)="$event.target.src = 'assets/icons/shape-2.png.png'"
+                      />
+                    </div>
+                    <div>
+                      <h1 class="text-xl font-bold text-gray-900 mb-1">
+                        {{ programDetails?.program?.name || 'PROGRAM OF FINANCING ACCESS' }}
+                      </h1>
+                      <p class="text-gray-600 text-sm">
+                        {{ programDetails?.program?.ministry || 'Ministry Of Economy And Finance' }}
+                      </p>
+                    </div>
+                    <div>
+                      <span
+                        class="pfa-badge text-sm bg-blue-100 text-blue-800 px-3 py-1 rounded-full font-medium"
+                      >
+                        {{ programDetails?.program?.acronym || 'PFA' }}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div class="header-buttons-container flex space-x-3">
+                    <button
+                      class="modify-button text-sm px-4 py-2 border border-blue-600 text-blue-600 rounded-md hover:bg-blue-50 transition-colors font-medium"
+                    >
+                      {{ 'ProgramDetails.header.modify' | transloco : 'Modify' }}
+                    </button>
+                    <button
+                      class="download-button text-sm px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition-colors font-medium"
+                    >
+                      {{ 'ProgramDetails.header.download' | transloco : 'Download' }}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Progress Tracker -->
+          <div class="steps-container flex justify-between items-start relative hidden md:flex">
+            <!-- Progress bar -->
+            <div class="absolute top-4 left-0 right-0 h-1 bg-gray-200 rounded-full">
+              <div
+                class="progress-line-fill bg-blue-500 h-full rounded-full transition-all duration-500"
+                [style.width.%]="getCurrentPhaseProgressPercentage() || 25"
+              ></div>
+            </div>
+
+            <!-- Phases -->
+            <ng-container
+              *ngFor="
+                let phase of programDetails?.programSteps?.phasesWithSteps || defaultPhases;
+                let i = index
+              "
+            >
+              <div class="step-item flex flex-col items-center z-10 bg-white px-2">
+                <div
+                  [ngClass]="{
+                    'bg-blue-500 text-white':
+                      phase.status === 'Current' ||
+                      (i === 0 && !programDetails?.programSteps?.phasesWithSteps),
+                    'bg-green-500 text-white': phase.status === 'Completed',
+                    'bg-gray-300 text-gray-600':
+                      phase.status === 'Locked' ||
+                      phase.status === 'Upcoming' ||
+                      (!programDetails?.phases && i > 0)
+                  }"
+                  class="phase-circle w-8 h-8 rounded-full flex items-center justify-center font-bold text-lg mb-1"
+                >
+                  {{ phase.number || i + 1 }}
+                </div>
+                <div class="text-center">
+                  <div
+                    class="phase-label text-xs font-medium text-gray-900 uppercase tracking-wide whitespace-nowrap"
+                  >
+                    {{ phase.phase.name }}
+                  </div>
+                </div>
+                <!-- Current phase status - Only show for the current phase -->
+                <div
+                  class="flex items-center"
+                  *ngIf="phase.status === 'Current' || (i === 0 && !programDetails?.phases)"
+                >
+                  <span
+                    class="phase-status-badge px-3 py-2 rounded-full text-sm font-medium bg-blue-100 text-xkorin-blue"
+                  >
+                    {{ 'ProgramDetails.phases.in-progress' | transloco : 'In Progress' }}
+                  </span>
+                </div>
+              </div>
+            </ng-container>
+          </div>
+        </ng-container>
+      </div>
+
+      <!-- Main content area with tabs -->
+      <div class="">
+        <div class="w-full flex flex-col lg:flex-row gap-6">
+          <!-- Left panel with tabs -->
+          <div class="w-full lg:w-3/4">
+            <div class="bg-white rounded-lg shadow-sm border border-gray-100">
+              <!-- Loading Skeleton for Tabs -->
+              <ng-container *ngIf="isLoadingProgramDetails">
+                <div class="animate-pulse">
+                  <!-- Tab Headers Skeleton -->
+                  <div class="flex border-b border-gray-200">
+                    <div class="px-6 py-4">
+                      <div class="h-4 bg-gray-200 rounded w-32"></div>
+                    </div>
+                    <div class="px-6 py-4">
+                      <div class="h-4 bg-gray-200 rounded w-24"></div>
+                    </div>
+                    <div class="px-6 py-4">
+                      <div class="h-4 bg-gray-200 rounded w-20"></div>
+                    </div>
+                    <div class="px-6 py-4">
+                      <div class="h-4 bg-gray-200 rounded w-28"></div>
+                    </div>
+                  </div>
+
+                  <!-- Tab Content Skeleton -->
+                  <div class="p-4 sm:p-4 xl:p-4 2xl:p-10">
+                    <div class="space-y-6">
+                      <!-- Program description skeleton -->
+                      <div class="mb-6">
+                        <div class="flex items-center mb-2">
+                          <div class="w-6 h-6 bg-gray-200 rounded mr-2"></div>
+                          <div class="h-6 bg-gray-200 rounded w-48"></div>
+                        </div>
+                        <div class="pl-8 space-y-2">
+                          <div class="h-4 bg-gray-100 rounded w-full"></div>
+                          <div class="h-4 bg-gray-100 rounded w-5/6"></div>
+                          <div class="h-4 bg-gray-100 rounded w-4/6"></div>
+                        </div>
+                      </div>
+
+                      <!-- General Objective skeleton -->
+                      <div class="mb-6">
+                        <div class="flex items-center mb-2">
+                          <div class="w-6 h-6 bg-gray-200 rounded mr-2"></div>
+                          <div class="h-6 bg-gray-200 rounded w-40"></div>
+                        </div>
+                        <div class="pl-8 space-y-2">
+                          <div class="h-4 bg-gray-100 rounded w-full"></div>
+                          <div class="h-4 bg-gray-100 rounded w-3/4"></div>
+                        </div>
+                      </div>
+
+                      <!-- Specific Objective skeleton -->
+                      <div class="mb-6">
+                        <div class="flex items-center mb-2">
+                          <div class="w-6 h-6 bg-gray-200 rounded mr-2"></div>
+                          <div class="h-6 bg-gray-200 rounded w-44"></div>
+                        </div>
+                        <div class="pl-8 space-y-2">
+                          <div *ngFor="let i of [1, 2, 3]" class="flex items-center">
+                            <div class="w-4 h-4 bg-gray-200 rounded mr-2"></div>
+                            <div class="h-4 bg-gray-100 rounded w-64"></div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- Sectors skeleton -->
+                      <div class="mb-6">
+                        <div class="flex items-center mb-2">
+                          <div class="w-6 h-6 bg-gray-200 rounded mr-2"></div>
+                          <div class="h-6 bg-gray-200 rounded w-56"></div>
+                        </div>
+                        <div class="pl-8 flex flex-wrap gap-2">
+                          <div
+                            *ngFor="let i of [1, 2, 3, 4]"
+                            class="h-8 bg-gray-100 rounded w-20"
+                          ></div>
+                        </div>
+                      </div>
+
+                      <!-- Beneficiaries skeleton -->
+                      <div class="mb-6">
+                        <div class="flex items-center mb-2">
+                          <div class="w-6 h-6 bg-gray-200 rounded mr-2"></div>
+                          <div class="h-6 bg-gray-200 rounded w-48"></div>
+                        </div>
+                        <div class="pl-8 flex flex-wrap gap-2">
+                          <div
+                            *ngFor="let i of [1, 2, 3]"
+                            class="h-8 bg-gray-100 rounded w-24"
+                          ></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </ng-container>
+
+              <!-- Tabs -->
+              <mat-tab-group
+                *ngIf="!isLoadingProgramDetails"
+                #tabGroup
+                [selectedIndex]="selectedTabIndex"
+                (selectedTabChange)="onTabChanged($event)"
+                animationDuration="300ms"
+                dynamicHeight="false"
+              >
+                <!-- General Information -->
+                <mat-tab>
+                  <ng-template mat-tab-label>
+                    <span class="cursor-pointer">
+                      {{ 'ProgramDetails.tabs.general-information' | transloco }}
+                    </span>
+                  </ng-template>
+                  <div class="p-4 sm:p-4 xl:p-4 2xl:p-10">
+                    <!-- Loading Skeleton -->
+                    <ng-container *ngIf="isLoadingProgramDetails">
+                      <div class="animate-pulse space-y-6">
+                        <!-- Program description skeleton -->
+                        <div class="mb-6">
+                          <div class="flex items-center mb-2">
+                            <div class="w-6 h-6 bg-gray-200 rounded mr-2"></div>
+                            <div class="h-6 bg-gray-200 rounded w-48"></div>
+                          </div>
+                          <div class="pl-8 space-y-2">
+                            <div class="h-4 bg-gray-100 rounded w-full"></div>
+                            <div class="h-4 bg-gray-100 rounded w-5/6"></div>
+                            <div class="h-4 bg-gray-100 rounded w-4/6"></div>
+                          </div>
+                        </div>
+
+                        <!-- General Objective skeleton -->
+                        <div class="mb-6">
+                          <div class="flex items-center mb-2">
+                            <div class="w-6 h-6 bg-gray-200 rounded mr-2"></div>
+                            <div class="h-6 bg-gray-200 rounded w-40"></div>
+                          </div>
+                          <div class="pl-8 space-y-2">
+                            <div class="h-4 bg-gray-100 rounded w-full"></div>
+                            <div class="h-4 bg-gray-100 rounded w-3/4"></div>
+                          </div>
+                        </div>
+
+                        <!-- Specific Objective skeleton -->
+                        <div class="mb-6">
+                          <div class="flex items-center mb-2">
+                            <div class="w-6 h-6 bg-gray-200 rounded mr-2"></div>
+                            <div class="h-6 bg-gray-200 rounded w-44"></div>
+                          </div>
+                          <div class="pl-8 space-y-2">
+                            <div *ngFor="let i of [1, 2, 3]" class="flex items-center">
+                              <div class="w-4 h-4 bg-gray-200 rounded mr-2"></div>
+                              <div class="h-4 bg-gray-100 rounded w-64"></div>
+                            </div>
+                          </div>
+                        </div>
+
+                        <!-- Sectors skeleton -->
+                        <div class="mb-6">
+                          <div class="flex items-center mb-2">
+                            <div class="w-6 h-6 bg-gray-200 rounded mr-2"></div>
+                            <div class="h-6 bg-gray-200 rounded w-56"></div>
+                          </div>
+                          <div class="pl-8 flex flex-wrap gap-2">
+                            <div
+                              *ngFor="let i of [1, 2, 3, 4]"
+                              class="h-8 bg-gray-100 rounded w-20"
+                            ></div>
+                          </div>
+                        </div>
+
+                        <!-- Beneficiaries skeleton -->
+                        <div class="mb-6">
+                          <div class="flex items-center mb-2">
+                            <div class="w-6 h-6 bg-gray-200 rounded mr-2"></div>
+                            <div class="h-6 bg-gray-200 rounded w-48"></div>
+                          </div>
+                          <div class="pl-8 flex flex-wrap gap-2">
+                            <div
+                              *ngFor="let i of [1, 2, 3]"
+                              class="h-8 bg-gray-100 rounded w-24"
+                            ></div>
+                          </div>
+                        </div>
+                      </div>
+                    </ng-container>
+
+                    <!-- Loaded Content -->
+                    <ng-container *ngIf="!isLoadingProgramDetails">
+                      <!-- Program description -->
+                      <div class="mb-8">
+                        <h2
+                          class="flex items-center gap-2 text-lg font-semibold text-xkorin-blue mb-4"
+                        >
+                          <mat-icon>description</mat-icon>
+                          Program description
+                        </h2>
+                        <p class="text-gray-600">
+                          {{ programDetails?.program?.description || 'No description available' }}
+                        </p>
+                      </div>
+
+                      <!-- General Objective -->
+                      <div class="mb-8">
+                        <h2
+                          class="flex items-center gap-2 text-lg font-semibold text-xkorin-blue mb-4"
+                        >
+                          <mat-icon>track_changes</mat-icon>
+                          General Objective
+                        </h2>
+                        <p class="text-gray-600">
+                          {{ programDetails?.program?.aim || 'No general objective available' }}
+                        </p>
+                      </div>
+
+                      <!-- Specific Objective -->
+                      <div class="mb-8">
+                        <h2
+                          class="flex items-center gap-2 text-lg font-semibold text-xkorin-blue mb-4"
+                        >
+                          <mat-icon>list</mat-icon>
+                          Specific Objective
+                        </h2>
+                        <ul
+                          class="space-y-2"
+                          *ngIf="
+                            programDetails?.program?.specificObjectives?.length;
+                            else noSpecificObjectives
+                          "
+                        >
+                          <li
+                            *ngFor="let objective of programDetails?.program?.specificObjectives"
+                            class="flex items-start gap-2"
+                          >
+                            <mat-icon class="text-xkorin-blue text-base">check</mat-icon>
+                            <span class="text-gray-600">{{ objective }}</span>
+                          </li>
+                        </ul>
+                        <ng-template #noSpecificObjectives>
+                          <p class="text-gray-600">No specific objectives available</p>
+                        </ng-template>
+                      </div>
+
+                      <!-- Sector of activity concerned -->
+                      <div class="mb-8" *ngIf="programActivitySectors?.length">
+                        <h2
+                          class="flex items-center gap-2 text-lg font-semibold text-xkorin-blue mb-4"
+                        >
+                          <mat-icon>business</mat-icon>
+                          Sector of activity concerned
+                        </h2>
+                        <div class="flex flex-wrap gap-2">
+                          <span
+                            *ngFor="let sector of programActivitySectors"
+                            class="px-3 py-1 rounded-md text-sm"
+                            [style.background-color]="'#E8F5E9'"
+                            [style.color]="'#1B5E20'"
+                          >
+                            {{ sector.ACTIVITY_SECTOR.Title.fr }} ({{ sector.number }})
+                          </span>
+                        </div>
+                      </div>
+                    </ng-container>
+                  </div>
+                </mat-tab>
+
+                <!-- Phases -->
+                <mat-tab>
+                  <ng-template mat-tab-label>
+                    <span class="cursor-pointer">
+                      {{ 'ProgramDetails.tabs.phases' | transloco }}
+                    </span>
+                  </ng-template>
+                  <div class="p-4 sm:p-2 xl:p-2 2xl:p-6">
+                    <!-- Loading Skeleton -->
+                    <ng-container *ngIf="isLoadingProgramDetails">
+                      <div class="animate-pulse">
+                        <!-- Phase header skeleton -->
+                        <div class="flex items-center mb-6">
+                          <div class="w-12 h-12 bg-gray-200 rounded-full mr-4"></div>
+                          <div class="h-6 bg-gray-200 rounded w-80 mr-4"></div>
+                          <div class="h-6 bg-gray-200 rounded w-24"></div>
+                        </div>
+
+                        <!-- Steps skeleton -->
+                        <div class="space-y-6">
+                          <div
+                            *ngFor="let i of [1, 2, 3]"
+                            class="border border-gray-200 rounded-lg p-4"
+                          >
+                            <!-- Step header skeleton -->
+                            <div class="flex items-center mb-3">
+                              <div class="w-6 h-6 bg-gray-200 rounded-full mr-3"></div>
+                              <div class="h-5 bg-gray-200 rounded w-48 mr-4"></div>
+                              <div class="h-5 bg-gray-200 rounded w-20"></div>
+                            </div>
+
+                            <!-- Step content skeleton -->
+                            <div class="ml-9 space-y-2 mb-4">
+                              <div class="h-4 bg-gray-100 rounded w-full"></div>
+                              <div class="h-4 bg-gray-100 rounded w-3/4"></div>
+                            </div>
+
+                            <!-- Action button skeleton -->
+                            <div class="ml-9">
+                              <div class="h-10 bg-gray-200 rounded w-24"></div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </ng-container>
+
+                    <!-- Loaded Content -->
+                    <ng-container *ngIf="!isLoadingProgramDetails">
+                      <div class="mb-6">
+                        <h2
+                          class="text-lg font-semibold text-xkorin-blue mb-2 flex items-center gap-2"
+                        >
+                          <mat-icon>timeline</mat-icon>
+                          {{ 'ProgramDetails.phases.program-phases' | transloco }}
+                        </h2>
+                        <p class="text-gray-600 text-sm">
+                          Follow the different phases of this program and their respective steps.
+                        </p>
+                      </div>
+
+                      <!-- Reusable Phases Component -->
+                      <app-phases-tab [data]="phasesTabData"></app-phases-tab>
+                    </ng-container>
+                  </div>
+                </mat-tab>
+
+                <!-- Criteria -->
+                <mat-tab>
+                  <ng-template mat-tab-label>
+                    <span class="cursor-pointer">
+                      {{ 'ProgramDetails.tabs.criteria' | transloco }}
+                    </span>
+                  </ng-template>
+                  <div class="p-4 sm:p-2 xl:p-2 2xl:p-6">
+                    <!-- Reusable Criteria Component -->
+                    <app-criteria-tab [data]="criteriaData"></app-criteria-tab>
+                  </div>
+                </mat-tab>
+
+                <!-- Participants -->
+                <mat-tab>
+                  <ng-template mat-tab-label>
+                    <span class="cursor-pointer">
+                      {{ 'ProgramDetails.tabs.participants' | transloco }}
+                    </span>
+                  </ng-template>
+                  <div class="p-4 sm:p-2 xl:p-2 2xl:p-6">
+                    <!-- New Participants Component -->
+                    <app-list-participants></app-list-participants>
+                  </div>
+                </mat-tab>
+
+                <!-- Statistics -->
+                <mat-tab>
+                  <ng-template mat-tab-label>
+                    <span class="cursor-pointer">
+                      {{ 'ProgramDetails.tabs.statistics' | transloco }}
+                    </span>
+                  </ng-template>
+                  <div class="p-4 sm:p-2 xl:p-2 2xl:p-6">
+                    <!-- Program Statistics Component -->
+                    <app-program-statistics></app-program-statistics>
+                  </div>
+                </mat-tab>
+
+                <!-- Stakeholders -->
+                <mat-tab>
+                  <ng-template mat-tab-label>
+                    <span class="cursor-pointer">
+                      {{ 'ProgramDetails.tabs.stakeholders' | transloco }}
+                    </span>
+                  </ng-template>
+                  <!-- Loading Skeleton -->
+                  <ng-container *ngIf="isLoadingStakeholders">
+                    <div class="p-6 animate-pulse">
+                      <div class="space-y-6">
+                        <!-- Stakeholders header skeleton -->
+                        <div class="flex items-center justify-between mb-6">
+                          <div class="h-6 bg-gray-200 rounded w-48"></div>
+                          <div class="h-10 bg-gray-200 rounded w-32"></div>
+                        </div>
+
+                        <!-- Stakeholders list skeleton -->
+                        <div class="space-y-4">
+                          <div
+                            *ngFor="let i of [1, 2, 3, 4]"
+                            class="flex items-center p-4 border border-gray-200 rounded-lg"
+                          >
+                            <div class="w-12 h-12 bg-gray-200 rounded-full mr-4"></div>
+                            <div class="flex-1">
+                              <div class="h-5 bg-gray-200 rounded w-40 mb-2"></div>
+                              <div class="h-4 bg-gray-100 rounded w-32 mb-1"></div>
+                              <div class="h-3 bg-gray-100 rounded w-24"></div>
+                            </div>
+                            <div class="flex space-x-2">
+                              <div class="h-8 w-8 bg-gray-200 rounded"></div>
+                              <div class="h-8 w-8 bg-gray-200 rounded"></div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </ng-container>
+
+                  <!-- Loaded Content -->
+                  <ng-container *ngIf="!isLoadingStakeholders">
+                    <app-stakeholders
+                      [stakeholdersData]="programDetails?.stakeholders"
+                    ></app-stakeholders>
+                  </ng-container>
+                </mat-tab>
+              </mat-tab-group>
+            </div>
+          </div>
+
+          <!-- Right panel with program state -->
+          <div class="w-full lg:w-1/4">
+            <div class="bg-white rounded-xl shadow-md border border-gray-100 p-6 sticky top-6">
+              <!-- Loading Skeleton -->
+              <ng-container *ngIf="isLoadingProgramDetails">
+                <div class="animate-pulse">
+                  <!-- Program State skeleton -->
+                  <div class="mb-4">
+                    <div class="h-4 bg-gray-200 rounded w-24 mb-2"></div>
+                    <div class="border-l-4 border-gray-200 pl-2 mb-1">
+                      <div class="h-3 bg-gray-100 rounded w-16 mb-1"></div>
+                      <div class="h-4 bg-gray-100 rounded w-40"></div>
+                    </div>
+                    <div class="border-l-4 border-gray-200 pl-2">
+                      <div class="h-3 bg-gray-100 rounded w-12 mb-1"></div>
+                      <div class="h-4 bg-gray-100 rounded w-32"></div>
+                    </div>
+                  </div>
+
+                  <!-- Key Information skeleton -->
+                  <div class="mb-4">
+                    <div class="h-4 bg-gray-200 rounded w-28 mb-2"></div>
+                    <div class="space-y-2">
+                      <div *ngFor="let i of [1, 2, 3, 4, 5]" class="flex justify-between">
+                        <div class="h-3 bg-gray-100 rounded w-20"></div>
+                        <div class="h-3 bg-gray-100 rounded w-16"></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Key Indicator skeleton -->
+                  <div class="mb-4">
+                    <div class="h-4 bg-gray-200 rounded w-24 mb-2"></div>
+                    <div class="grid grid-cols-3 gap-2">
+                      <div
+                        *ngFor="let i of [1, 2, 3]"
+                        class="bg-gray-100 rounded-md p-2 flex flex-col items-center"
+                      >
+                        <div class="h-6 bg-gray-200 rounded w-8 mb-1"></div>
+                        <div class="h-3 bg-gray-200 rounded w-12"></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Program Managers skeleton -->
+                  <div>
+                    <div class="h-4 bg-gray-200 rounded w-32 mb-2"></div>
+                    <div class="space-y-2">
+                      <div *ngFor="let i of [1, 2]">
+                        <div class="h-3 bg-gray-100 rounded w-20 mb-1"></div>
+                        <div class="h-4 bg-gray-100 rounded w-32"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </ng-container>
+
+              <!-- Loaded Content -->
+              <ng-container *ngIf="!isLoadingProgramDetails">
+                <!-- Key Information -->
+                <div class="mb-4">
+                  <h3
+                    class="text-sm xl:text-base 2xl:text-lg font-medium mb-3 xl:mb-4 2xl:mb-5 text-xkorin-blue"
+                  >
+                    {{ 'ProgramDetails.sidebar.key-information' | transloco }}
+                  </h3>
+                  <div class="space-y-2">
+                    <div class="flex flex-col sm:flex-row sm:justify-between">
+                      <span class="text-xs sm:text-sm text-gray-600">{{
+                        'ProgramDetails.sidebar.opening-date' | transloco
+                      }}</span>
+                      <span class="text-xs sm:text-sm font-medium">{{
+                        formatDate(programDetails?.program?.startDate)
+                      }}</span>
+                    </div>
+                    <div class="flex flex-col sm:flex-row sm:justify-between">
+                      <span class="text-xs sm:text-sm text-gray-600">{{
+                        'ProgramDetails.sidebar.closing-date' | transloco
+                      }}</span>
+                      <span class="text-xs sm:text-sm font-medium">{{
+                        formatDate(programDetails?.program?.endDate)
+                      }}</span>
+                    </div>
+                    <div class="flex flex-col sm:flex-row sm:justify-between">
+                      <span class="text-xs sm:text-sm text-gray-600">{{
+                        'ProgramDetails.sidebar.program-duration' | transloco
+                      }}</span>
+                      <span class="text-xs sm:text-sm font-medium">{{
+                        calculateDuration(
+                          programDetails?.program?.startDate,
+                          programDetails?.program?.endDate
+                        )
+                      }}</span>
+                    </div>
+                    <div class="flex flex-col sm:flex-row sm:justify-between">
+                      <span class="text-xs sm:text-sm text-gray-600">{{
+                        'ProgramDetails.sidebar.total-amount' | transloco
+                      }}</span>
+                      <span class="text-xs sm:text-sm font-medium">{{
+                        programDetails?.program?.totalAmountAllocated
+                      }}</span>
+                    </div>
+                    <div class="flex flex-col sm:flex-row sm:justify-between">
+                      <span class="text-xs sm:text-sm text-gray-600">{{
+                        'ProgramDetails.sidebar.participants-sought' | transloco
+                      }}</span>
+                      <span class="text-xs sm:text-sm font-medium">{{
+                        programDetails?.program?.participantCount
+                      }}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Divider -->
+                <mat-divider class="my-6"></mat-divider>
+
+                <!-- Key Indicator -->
+                <div class="mb-4">
+                  <h3
+                    class="text-sm xl:text-base 2xl:text-lg font-medium mb-3 xl:mb-4 2xl:mb-5 text-xkorin-blue"
+                  >
+                    {{ 'ProgramDetails.sidebar.key-indicator' | transloco }}
+                  </h3>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 xl:gap-4 2xl:gap-6">
+                    <div
+                      class="bg-gray-100 rounded-md p-3 xl:p-4 2xl:p-6 flex flex-col items-center"
+                    >
+                      <div class="text-lg sm:text-xl xl:text-2xl 2xl:text-3xl font-bold">
+                        {{ keyIndicators?.remainingDays }}
+                      </div>
+                      <div class="text-xs xl:text-sm 2xl:text-base text-gray-600 text-center">
+                        {{ 'ProgramDetails.sidebar.remaining-days' | transloco }}
+                      </div>
+                    </div>
+                    <div
+                      class="bg-gray-100 rounded-md p-3 xl:p-4 2xl:p-6 flex flex-col items-center"
+                    >
+                      <div class="text-lg sm:text-xl xl:text-2xl 2xl:text-3xl font-bold">
+                        {{ keyIndicators?.budgetUsed }}
+                      </div>
+                      <div class="text-xs xl:text-sm 2xl:text-base text-gray-600 text-center">
+                        {{ 'ProgramDetails.sidebar.budget-used' | transloco }}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Divider -->
+                <mat-divider class="my-6"></mat-divider>
+
+                <!-- manager name -->
+                <div>
+                  <h3
+                    class="text-sm xl:text-base 2xl:text-lg font-medium mb-3 xl:mb-4 2xl:mb-5 text-xkorin-blue"
+                  >
+                    {{ 'ProgramDetails.sidebar.program-managers' | transloco }}
+                  </h3>
+                  <div class="space-y-2">
+                    <div>
+                      <div class="text-xs text-gray-600">Program administrator</div>
+                      <div class="text-sm font-medium">
+                        {{ getAdminName() }}
+                      </div>
+                    </div>
+                    <div>
+                      <div class="text-xs text-gray-600">
+                        {{ 'ProgramDetails.sidebar.coordinator' | transloco }}
+                      </div>
+                      <div class="text-sm font-medium">
+                        {{ getCoordinatorName() }}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </ng-container>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</div>

@@ -1,205 +1,843 @@
 import { TextFieldModule } from '@angular/cdk/text-field';
 import {
-    ChangeDetectionStrategy,
-    ChangeDetectorRef,
-    Component, ElementRef,
-    OnInit,
-    ViewChild,
-    ViewEncapsulation
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  OnInit,
+  ViewEncapsulation,
+  OnDestroy,
 } from '@angular/core';
-import { FormsModule, ReactiveFormsModule, UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
+import {
+  FormsModule,
+  ReactiveFormsModule,
+  UntypedFormBuilder,
+  UntypedFormGroup,
+  Validators,
+} from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatOptionModule } from '@angular/material/core';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
-import {AsyncPipe, NgForOf, NgIf} from "@angular/common";
-import {UserService} from "../../../../../core/user/user.service";
-import {async, Observable, Subject, takeUntil} from "rxjs";
-import {User} from "../../../../../core/user/user.types";
-import {ToastrService} from "ngx-toastr";
-import {UserRoles} from "../../../../../core/role/role.types";
-import {Helper} from "../../../../../core/Common/Helper";
-import SignaturePad from "signature_pad";
-import {NgxFileDropModule} from "ngx-file-drop";
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatNativeDateModule } from '@angular/material/core';
+import { NgForOf, NgIf } from '@angular/common';
+import { UserService } from '../../../../../core/user/user.service';
+import { ProfilService } from '../../../../../core/profil/profil.service';
+import { NavigationService } from '../../../../../core/navigation/navigation.service';
+import { catchError, Subject, take, takeUntil, finalize, timeout } from 'rxjs';
+import { User } from '../../../../../core/user/user.types';
+import { Profil, ProfilResponse } from '../../../../../core/profil/profil.types';
+import { ToastrService } from 'ngx-toastr';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { ErrorHandlingService, ErrorInfo } from '../../../../../core/error/error-handling.service';
+
+interface UserData {
+  user: User;
+  organization?: any;
+  userOrganisation?: any;
+}
+
+interface AccountFormData {
+  user: {
+    name: string;
+    email: string;
+    avatar: string;
+    status: string;
+    gender: string;
+    mobile_no: string;
+    country_code: string;
+    profil: string;
+  };
+  organization: {
+    _id: string;
+    legalName: string;
+    commercialName: string;
+    acronym: string;
+    address: {
+      street: string;
+      city: string;
+      state: string;
+      country: string;
+      postalCode: string;
+    };
+    email: string;
+    phone: string;
+    websiteUrl: string;
+    description: string;
+    registrationNumber: string;
+    taxId: string;
+    foundingDate: Date | null;
+    status: string;
+    self_organization: boolean;
+  };
+  userOrganization: {
+    _id: string;
+    function: string;
+    role: string;
+    status: string;
+  };
+}
 
 @Component({
-    selector       : 'settings-account',
-    templateUrl    : './account.component.html',
-    encapsulation  : ViewEncapsulation.None,
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    standalone     : true,
-    imports: [FormsModule, ReactiveFormsModule, MatFormFieldModule, MatIconModule, MatInputModule, TextFieldModule, MatSelectModule, MatOptionModule, MatButtonModule, NgForOf, NgIf, AsyncPipe, NgxFileDropModule],
+  selector: 'settings-account',
+  templateUrl: './account.component.html',
+  styleUrls: ['./account.component.scss'],
+  encapsulation: ViewEncapsulation.None,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: true,
+  imports: [
+    FormsModule,
+    ReactiveFormsModule,
+    MatFormFieldModule,
+    MatIconModule,
+    MatInputModule,
+    TextFieldModule,
+    MatSelectModule,
+    MatOptionModule,
+    MatButtonModule,
+    MatDatepickerModule,
+    MatNativeDateModule,
+    NgForOf,
+    NgIf,
+    MatProgressSpinnerModule,
+  ],
 })
-export class SettingsAccountComponent implements OnInit
-{
-    accountForm: UntypedFormGroup;
-    files: File[] = [];
-    schoolLevel = ['Self-taugh', '1st School Living Certificate ', 'GCE O Level/ CAP', 'GCE A Level', '1st year Undergraduate', '2nd year undergraduate', '3rd year undergraduate', 'Postgraduate +1year', 'Masters', 'PhD', 'Other'];
-    selectedFile: any = null;
-    signatureSrc: string;
-    imageSrc: string;
-    user$: Observable<User>
-    userInfos: User;
-    private _unsubscribeAll: Subject<any> = new Subject<any>();
-    /**
-     * Constructor
-     */
-    constructor(
-        private _formBuilder: UntypedFormBuilder,
-        private _userService: UserService,
-        private _changeDetectorRef: ChangeDetectorRef,
-        private toastr: ToastrService
-    )
-    {
+export class SettingsAccountComponent implements OnInit, OnDestroy {
+  // Form
+  accountForm: UntypedFormGroup;
+
+  // Data
+  userData: UserData | null = null;
+  avatarPreview: string | ArrayBuffer | null = null;
+  avatarFile: File | null = null;
+  profils: ProfilResponse[] = [];
+  profilsLoading = false;
+
+  // Loading states
+  isLoading = false;
+  isSaving = false;
+
+  // Role-based properties
+  isInstitutionUser = false;
+  isPMEUser = false;
+  currentUserRole: number | null = null;
+
+  // Error handling
+  errorInfo: ErrorInfo | null = null;
+
+  // Unsubscribe subject
+  private readonly _unsubscribeAll: Subject<any> = new Subject<any>();
+
+  constructor(
+    private readonly _formBuilder: UntypedFormBuilder,
+    private readonly _userService: UserService,
+    private readonly _profilService: ProfilService,
+    private readonly _navigationService: NavigationService,
+    private readonly _changeDetectorRef: ChangeDetectorRef,
+    private readonly _toastr: ToastrService,
+    private readonly _errorHandlingService: ErrorHandlingService
+  ) {
+    this.initializeForm();
+  }
+
+  // -----------------------------------------------------------------------------------------------------
+  // @ Lifecycle hooks
+  // -----------------------------------------------------------------------------------------------------
+
+  ngOnInit(): void {
+    this.loadUserData();
+
+    // Add beforeunload listener to warn about unsaved changes
+    window.addEventListener('beforeunload', this.beforeUnloadHandler.bind(this));
+  }
+
+  ngOnDestroy(): void {
+    this._unsubscribeAll.next(undefined);
+    this._unsubscribeAll.complete();
+
+    // Remove beforeunload listener
+    window.removeEventListener('beforeunload', this.beforeUnloadHandler.bind(this));
+  }
+
+  // -----------------------------------------------------------------------------------------------------
+  // @ Public methods
+  // -----------------------------------------------------------------------------------------------------
+
+  /**
+   * Submit form
+   */
+  onSubmit(): void {
+    // Check if profil is selected (custom validation)
+    if (!this.accountForm.get('user.profil')?.value) {
+      this._toastr.error('Please select a profile');
+      return;
     }
 
-    // -----------------------------------------------------------------------------------------------------
-    // @ Lifecycle hooks
-    // -----------------------------------------------------------------------------------------------------
-
-    /**
-     * On init
-     */
-    ngOnInit(): void
-    {
-        //this.signaturePad = new SignaturePad(this.signatureCanvas.nativeElement);
-
-        // Create the form
-
-        this.user$ = this._userService.user$;
-        // Subscribe to user changes
-        this._userService.user$
-            .pipe(takeUntil(this._unsubscribeAll))
-            .subscribe((user: User) =>
-            {
-                this.userInfos = user;
-                if (user.role.includes(UserRoles.COMPANY_ADMIN) || user.role.includes(UserRoles.COMPANY_EMPLOYEE)) {
-                    this.accountForm = this._formBuilder.group({
-                        name    : [user.name],
-                        company : [user.company.name],
-                        description   : [user.company.description],
-                        email   : [user.email, Validators.email],
-                        companyEmail   : [user.company.email, Validators.email],
-                        phone   : [user.person.mobile_no],
-                        country : [user.company.country],
-                        language: [user.langage],
-                        matrimonial: [user.person.matrimonial_status],
-                        educationLavel: [user.person.level_of_education],
-                        //logo: ['']
-                    });
-                } if (user.role.includes(UserRoles.INSTITUTION_ADMIN)) {
-                    this.imageSrc = user.institution.customization.logo;
-                    this.signatureSrc = user.institution.customization.signature;
-                    this.accountForm = this._formBuilder.group({
-                        name    : [user.name],
-                        company : [user.institution.name],
-                        description   : [user.institution.description],
-                        email   : [user.email, Validators.email],
-                        logo   : [user.institution.customization.logo],
-                        signature   : [user.institution.customization.signature],
-                        companyEmail   : [user.institution.email, Validators.email],
-                        //phone   : [user.institution.mobile_no],
-                        language: [user.langage],
-
-                        //logo: ['']
-                    });
-                }
-
-                // Mark for check
-                this._changeDetectorRef.markForCheck();
-
-            });
+    // Check if form is valid and user data exists
+    if (!this.accountForm.valid) {
+      this._toastr.warning('Please fill in all required fields correctly.');
+      this.accountForm.markAllAsTouched();
+      return;
     }
 
-    onSubmit() {
-        const user = {
-            name: this.accountForm.value['name'],
-            email: this.accountForm.value['email'],
-            mobile_no: this.accountForm.value['phone'],
-        };
-        const person = {
-            _id: this.userInfos.person._id,
-            mobile_no: this.accountForm.value['phone'],
-            matrimonial_status: this.accountForm.value['matrimonial'],
-            level_of_education: this.accountForm.value['educationLavel']
-        };
+    // Resolve userId robustly: prefer _id, then id, then localStorage
+    const resolvedUserId =
+      (this.userData?.user as any)?._id ||
+      this.userData?.user?.id ||
+      localStorage.getItem('userId');
 
-        const company = {
-            _id: this.userInfos.company._id,
-            company: this.accountForm.value['company'],
-            description: this.accountForm.value['description'],
-            country: this.accountForm.value['country'],
-            email: this.accountForm.value['email'],
+    if (!resolvedUserId) {
+      this._toastr.error('User information not available. Please refresh the page.');
+      return;
+    }
+
+    // Check if form has been modified
+    if (this.accountForm.pristine) {
+      this._toastr.info('No changes to save.');
+      return;
+    }
+
+    this.isSaving = true;
+    this.errorInfo = null;
+    this._changeDetectorRef.markForCheck();
+
+    try {
+      const formValue = this.accountForm.value;
+      const payload = this.buildUpdatePayload(formValue);
+
+      this.updateUser(resolvedUserId as string, payload);
+    } catch (error) {
+      this.handleLoadingError('Failed to prepare update data', error);
+    }
+  }
+
+  /**
+   * Handle file selection for avatar
+   */
+  onFileSelected(event: Event): void {
+    const file = (event.target as HTMLInputElement).files?.[0];
+    if (file) {
+      // Validate file type
+      if (!file.type.startsWith('image/')) {
+        this._toastr.error('Please select a valid image file');
+        return;
+      }
+
+      // Validate file size (max 5MB)
+      if (file.size > 5 * 1024 * 1024) {
+        this._toastr.error('Image size should not exceed 5MB');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        this.avatarPreview = reader.result as string;
+        // Store the file for upload
+        this.avatarFile = file;
+
+        // Update the form control and mark as dirty
+        const avatarControl = this.accountForm.get('user.avatar');
+        if (avatarControl) {
+          avatarControl.setValue(file);
+          avatarControl.markAsDirty();
+          avatarControl.markAsTouched();
         }
 
-        this._userService.update(this.userInfos.id, {user, person, company}).subscribe(value => {
-            this.toastr.success('Updated successfully', 'Account');
-        }, error => {
-            this.toastr.error('Something went to wrong please try again', 'Account');
+        // Mark the entire form as dirty to enable the update button
+        this.accountForm.markAsDirty();
+
+        this._changeDetectorRef.markForCheck();
+      };
+      reader.readAsDataURL(file);
+    }
+  }
+
+  /**
+   * Reset form to original values
+   */
+  resetForm(): void {
+    if (this.userData) {
+      this.populateForm();
+      this.avatarPreview = this.userData.user.avatar || null;
+      this.avatarFile = null;
+      this._toastr.info('Form reset to original values');
+    }
+  }
+
+  /**
+   * Handle beforeunload event to warn about unsaved changes
+   */
+  private beforeUnloadHandler(event: BeforeUnloadEvent): void {
+    if (this.accountForm.dirty && !this.isSaving) {
+      event.preventDefault();
+      event.returnValue = 'You have unsaved changes. Are you sure you want to leave?';
+    }
+  }
+
+  /**
+   * Retry loading user data
+   */
+  retryLoad(): void {
+    this.errorInfo = null;
+    this.loadUserData();
+  }
+
+  // -----------------------------------------------------------------------------------------------------
+  // @ Private methods
+  // -----------------------------------------------------------------------------------------------------
+
+  /**
+   * Initialize form structure
+   */
+  initializeForm(): void {
+    this.accountForm = this._formBuilder.group({
+      user: this._formBuilder.group({
+        name: ['', [Validators.required]],
+        email: ['', [Validators.required, Validators.email]],
+        avatar: [''],
+        status: [''],
+        gender: [''],
+        mobile_no: [''],
+        country_code: [''],
+        profil: [''],
+      }),
+      organization: this._formBuilder.group({
+        _id: [''],
+        legalName: [''],
+        commercialName: [''],
+        acronym: [''],
+        address: this._formBuilder.group({
+          street: [''],
+          city: [''],
+          state: [''],
+          country: [''],
+          postalCode: [''],
+        }),
+        email: [''],
+        phone: [''],
+        websiteUrl: [''],
+        description: [''],
+        registrationNumber: [''],
+        taxId: [''],
+        foundingDate: [null],
+        status: [''],
+        self_organization: [false],
+      }),
+      userOrganization: this._formBuilder.group({
+        _id: [''],
+        function: [''],
+        role: [''],
+        status: [''],
+      }),
+    });
+  }
+
+  /**
+   * Load user data
+   */
+  private loadUserData(): void {
+    this.isLoading = true;
+    this.errorInfo = null;
+    this._changeDetectorRef.markForCheck();
+
+    const userId = localStorage.getItem('userId');
+
+    if (userId) {
+      this.fetchDetailedUserData(userId);
+    } else {
+      this.handleLoadingError('No user ID found');
+    }
+  }
+
+  /**
+   * Load profils data
+   */
+  private loadProfils(): void {
+    this.profilsLoading = true;
+    // Disable the profil form control while loading
+    this.accountForm.get('user.profil')?.disable();
+    this._changeDetectorRef.markForCheck();
+
+    this._profilService
+      .getProfils()
+      .pipe(takeUntil(this._unsubscribeAll))
+      .subscribe({
+        next: (profils) => {
+          this.profils = profils;
+          this.profilsLoading = false;
+          // Re-enable the profil form control after loading
+          this.accountForm.get('user.profil')?.enable();
+          this._changeDetectorRef.markForCheck();
+        },
+        error: (error) => {
+          this.profilsLoading = false;
+          // Re-enable the profil form control even on error
+          this.accountForm.get('user.profil')?.enable();
+          this._changeDetectorRef.markForCheck();
+        },
+      });
+  }
+
+  /**
+   * Fetch detailed user data from API
+   */
+  private fetchDetailedUserData(userId: string): void {
+    this._userService
+      .getMe(userId)
+      .pipe(
+        takeUntil(this._unsubscribeAll),
+        finalize(() => {
+          this.isLoading = false;
+          this._changeDetectorRef.markForCheck();
         })
+      )
+      .subscribe({
+        next: (response) => {
+          this.userData = response;
+          this.initializeUserRole();
+          this.populateForm();
+
+          // Update UserService with the loaded user data
+          if (response.user) {
+            this._userService.user = response.user;
+
+            // Update localStorage with the loaded user data
+            localStorage.setItem('user', JSON.stringify(response.user));
+          }
+        },
+        error: (error) => {
+          this.handleLoadingError('Failed to load detailed user data', error);
+        },
+      });
+  }
+
+  /**
+   * Initialize user role and type
+   */
+  private initializeUserRole(): void {
+    if (this.userData?.user?.role) {
+      this.currentUserRole = Array.isArray(this.userData.user.role)
+        ? this.userData.user.role[0]
+        : this.userData.user.role;
+
+      this.isInstitutionUser = this.currentUserRole === 5;
+      this.isPMEUser = this.currentUserRole === 4;
+    }
+  }
+
+  /**
+   * Populate form with user data
+   */
+  private populateForm(): void {
+    if (!this.userData) return;
+
+    // Load profils if not already loaded
+    if (this.profils.length === 0) {
+      this.loadProfils();
     }
 
-    onFileSelected(event: any): void {
-        const file: File = event.target.files[0];
-        if (file) {
-            // Vérifier si le fichier est bien une image
-            if (!file.type.startsWith('image/')) {
-                console.error('Le fichier sélectionné n\'est pas une image.');
-                return;
-            }
-            Helper.uploadImage(file)
-                .then(base64Image => {
-                    this.imageSrc = base64Image;
-                    this.accountForm.patchValue({ logo: file });
-                    this.accountForm.get('logo')?.updateValueAndValidity();
-                    // Gérer la représentation en base64 de l'image selon vos besoins
-                })
-                .catch(error => {
-                    console.error('Erreur lors de l\'upload de l\'image :', error);
-                    // Gérer l'erreur
-                });
+    // Set avatar preview and reset file
+    this.avatarPreview = this.userData.user.avatar;
+    this.avatarFile = null;
+
+    const profilId =
+      (this.userData.user as any).profil_id && (this.userData.user as any).profil_id.length > 0
+        ? (this.userData.user as any).profil_id[0]._id
+        : '';
+    // Populate user section
+    this.accountForm.patchValue({
+      user: {
+        name: this.userData.user.name || '',
+        email: this.userData.user.email || '',
+        avatar: this.userData.user.avatar || '',
+        status: this.userData.user.status || 'Active',
+        gender: this.userData.user.gender || '',
+        mobile_no: this.userData.user.mobile_no || '',
+        country_code: this.userData.user.country_code || '',
+        profil: profilId,
+      },
+    });
+
+    // Populate organization section
+    if (this.userData.organization) {
+      // Organization exists - populate with existing data
+      this.accountForm.patchValue({
+        organization: {
+          _id: this.userData.organization._id || '',
+          legalName: this.userData.organization.legalName || '',
+          commercialName: this.userData.organization.commercialName || '',
+          acronym: this.userData.organization.acronym || '',
+          address: {
+            street: this.userData.organization.address?.rue || '',
+            city: this.userData.organization.address?.city || '',
+            state: this.userData.organization.address?.state || '',
+            country: this.userData.organization.address?.country || '',
+            postalCode: this.userData.organization.address?.postalCode || '',
+          },
+          email: this.userData.organization.email || '',
+          phone: this.userData.organization.phone || '',
+          websiteUrl: this.userData.organization.websiteUrl || '',
+          description: this.userData.organization.description || '',
+          registrationNumber: this.userData.organization.registrationNumber || '',
+          taxId: this.userData.organization.taxId || '',
+          foundingDate: this.userData.organization.foundingDate
+            ? new Date(this.userData.organization.foundingDate)
+            : null,
+          status: this.userData.organization.status || 'Active',
+          self_organization: this.userData.organization.self_organization || false,
+        },
+      });
+    } else {
+      // First-time user - just mark fields as needing attention, don't pre-fill
+      this.markOrganizationFieldsAsTouched();
+
+      // Auto-scroll to organization section after form is populated
+      setTimeout(() => {
+        this.scrollToOrganizationSection();
+      }, 300);
+    }
+
+    // Populate user organization section
+    if (this.userData.userOrganisation) {
+      this.accountForm.patchValue({
+        userOrganization: {
+          _id: this.userData.userOrganisation._id || '',
+          function: this.userData.userOrganisation.function || '',
+          role: this.userData.userOrganisation.role || '',
+          status: this.userData.userOrganisation.status || '',
+        },
+      });
+    }
+
+    // Disable status fields
+    this.accountForm.get('user.status')?.disable();
+    this.accountForm.get('organization.status')?.disable();
+  }
+
+  /**
+   * Build update payload based on user role
+   */
+  private buildUpdatePayload(formValue: any): any {
+    const payload: any = {
+      // User basic information
+      name: formValue.user.name,
+      email: formValue.user.email,
+      gender: formValue.user.gender,
+      mobile_no: formValue.user.mobile_no,
+      profil_id: formValue.user.profil ? [formValue.user.profil] : [],
+      // Note: country_code is not accepted by the backend API
+
+      // Avatar
+      avatar: this.avatarFile
+        ? this.avatarPreview
+        : this.avatarPreview && this.avatarPreview !== this.userData?.user?.avatar
+        ? this.avatarPreview
+        : undefined,
+
+      // Organization information (flat structure as expected by backend)
+      // Address will be sent as nested object: { address: { city: "...", country: "...", rue: "...", state: "...", postcode: "..." } }
+      legalName: formValue.organization?.legalName,
+      commercialName: formValue.organization?.commercialName,
+      ...(formValue.organization?.acronym &&
+        formValue.organization.acronym.trim() !== '' && {
+          acronym: formValue.organization.acronym,
+        }),
+      // Address as nested object
+      ...(formValue.organization?.address && {
+        address: {
+          city: formValue.organization.address.city || '',
+          country: formValue.organization.address.country || '',
+          rue: formValue.organization.address.street || '',
+          state: formValue.organization.address.state || '',
+          postcode: formValue.organization.address.postalCode || '',
+        },
+      }),
+      ...(formValue.organization?.phone &&
+        formValue.organization.phone.trim() !== '' && { phone: formValue.organization.phone }),
+      ...(formValue.organization?.websiteUrl &&
+        formValue.organization.websiteUrl.trim() !== '' && {
+          websiteUrl: formValue.organization.websiteUrl,
+        }),
+      ...(formValue.organization?.description &&
+        formValue.organization.description.trim() !== '' && {
+          description: formValue.organization.description,
+        }),
+      ...(formValue.organization?.registrationNumber &&
+        formValue.organization.registrationNumber.trim() !== '' && {
+          registrationNumber: formValue.organization.registrationNumber,
+        }),
+      ...(formValue.organization?.taxId &&
+        formValue.organization.taxId.trim() !== '' && {
+          taxId: formValue.organization.taxId,
+        }),
+      ...(formValue.organization?.foundingDate && {
+        foundingDate:
+          formValue.organization.foundingDate instanceof Date
+            ? formValue.organization.foundingDate.toISOString().split('T')[0]
+            : formValue.organization.foundingDate,
+      }),
+    };
+
+    return payload;
+  }
+
+  /**
+   * Update user data
+   */
+  private updateUser(userId: string, payload: any): void {
+    this._userService
+      .updateUserCompany(userId, payload)
+      .pipe(
+        takeUntil(this._unsubscribeAll),
+        timeout(30000), // 30 second timeout
+        finalize(() => {
+          this.isSaving = false;
+          this._changeDetectorRef.markForCheck();
+        })
+      )
+      .subscribe({
+        next: (response) => {
+          this._toastr.success('Profile updated successfully');
+
+          // Update local user data with response if available
+          if (response && response.user) {
+            this.userData = response;
+            this.populateForm();
+
+            // Update UserService with the new user data
+            this._userService.user = response.user;
+
+            // Update localStorage with the new user data
+            localStorage.setItem('user', JSON.stringify(response.user));
+
+            // Reload navigation to reflect any role changes
+            this._navigationService.get().subscribe();
+          } else {
+            // Refresh user data from server
+            this.loadUserData();
+          }
+        },
+        error: (error) => {
+          this.handleUpdateError(error);
+        },
+      });
+  }
+
+  /**
+   * Handle update errors - show in snackbar only
+   */
+  private handleUpdateError(error: any): void {
+    this.isSaving = false;
+    this._changeDetectorRef.markForCheck();
+
+    // Use centralized error handling service
+    const errorInfo = this._errorHandlingService.processError(error);
+
+    // Show error in snackbar
+    this._toastr.error(errorInfo.message, 'Update Failed');
+  }
+
+  /**
+   * Handle loading errors - show on page
+   */
+  private handleLoadingError(message: string, error?: any): void {
+    this.isLoading = false;
+    this.isSaving = false;
+
+    if (error) {
+      // Use centralized error handling service
+      this.errorInfo = this._errorHandlingService.processError(error);
+    } else {
+      this.errorInfo = {
+        type: 'backend',
+        message: message,
+        canRetry: true,
+        isTemporary: false,
+      };
+    }
+
+    this._changeDetectorRef.markForCheck();
+  }
+
+  /**
+   * Mark organization fields as touched to draw attention for first-time users
+   */
+  private markOrganizationFieldsAsTouched(): void {
+    const orgForm = this.accountForm.get('organization');
+    if (orgForm) {
+      // Mark key organization fields as touched to show they need attention
+      const importantFields = ['legalName', 'commercialName', 'email', 'phone', 'description'];
+      importantFields.forEach((fieldName) => {
+        const field = orgForm.get(fieldName);
+        if (field) {
+          field.markAsTouched();
         }
+      });
+
+      // Also mark address fields
+      const addressForm = orgForm.get('address');
+      if (addressForm) {
+        const addressFields = ['street', 'city', 'country'];
+        addressFields.forEach((fieldName) => {
+          const field = addressForm.get(fieldName);
+          if (field) {
+            field.markAsTouched();
+          }
+        });
+      }
     }
+  }
 
-    onFileSelectedToSignature(event: any): void {
-        const file: File = event.target.files[0];
-        if (file) {
-            // Vérifier si le fichier est bien une image
-            if (!file.type.startsWith('image/')) {
-                console.error('Le fichier sélectionné n\'est pas une image.');
-                return;
-            }
-            Helper.uploadImage(file)
-                .then(base64Image => {
-                    this.signatureSrc = base64Image;
-                    console.log(this.signatureSrc)
+  /**
+   * Check if this is a first-time user (no organization data)
+   */
+  isFirstTimeUser(): boolean {
+    return !this.userData?.organization;
+  }
 
-                    // Gérer la représentation en base64 de l'image selon vos besoins
-                })
-                .catch(error => {
-                    console.error('Erreur lors de l\'upload de l\'image :', error);
-                    // Gérer l'erreur
-                });
-        }
+  /**
+   * Scroll to organization section for first-time users
+   */
+  private scrollToOrganizationSection(): void {
+    const organizationSection = document.getElementById('organization-section');
+    if (organizationSection) {
+      organizationSection.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+        inline: 'nearest',
+      });
+
+      // Add a subtle highlight animation
+      organizationSection.classList.add('highlight-section');
+      setTimeout(() => {
+        organizationSection.classList.remove('highlight-section');
+      }, 2000);
     }
+  }
 
-    public dropped(files: File[]) {
-        this.files = files;
+  // -----------------------------------------------------------------------------------------------------
+  // @ Helper methods for template
+  // -----------------------------------------------------------------------------------------------------
+
+  /**
+   * Check if user is institution admin
+   */
+  isInstitutionAdmin(): boolean {
+    return this.currentUserRole === 5;
+  }
+
+  /**
+   * Check if user is PME employee
+   */
+  isPMEEmployee(): boolean {
+    return this.currentUserRole === 4;
+  }
+
+  /**
+   * Get user role display name
+   */
+  getUserRoleName(): string {
+    switch (this.currentUserRole) {
+      case 5:
+        return 'Institution Administrator';
+      case 4:
+        return 'PME Employee';
+      default:
+        return 'Unknown Role';
     }
+  }
 
-    public upload() {
-        const formData = new FormData();
-        this.files.forEach(file => formData.append('files', file));
+  /**
+   * Get user type display name
+   */
+  getUserTypeName(): string {
+    if (this.isInstitutionUser) {
+      return 'Institution';
+    } else if (this.isPMEUser) {
+      return 'PME (Petite et Moyenne Entreprise)';
     }
+    return 'Organization';
+  }
 
+  /**
+   * Check if user has organization data
+   */
+  hasOrganizationData(): boolean {
+    return !!this.userData?.organization?._id;
+  }
 
-    hasRole(role) {
-        return this.userInfos.role.includes(role);
+  /**
+   * Check if user has user organization data
+   */
+  hasUserOrganizationData(): boolean {
+    return !!this.userData?.userOrganisation?._id;
+  }
+
+  /**
+   * Get organization display name
+   */
+  getOrganizationDisplayName(): string {
+    if (this.userData?.organization) {
+      return (
+        this.userData.organization.commercialName ||
+        this.userData.organization.legalName ||
+        'Unknown Organization'
+      );
     }
+    return 'No Organization';
+  }
 
+  /**
+   * Get user function/position
+   */
+  getUserFunction(): string {
+    if (this.userData?.userOrganisation) {
+      return this.userData.userOrganisation.function || 'Not specified';
+    }
+    return 'Not specified';
+  }
 
-    protected readonly async = async;
-    protected readonly UserRoles = UserRoles;
+  /**
+   * Get user role in organization
+   */
+  getUserRoleInOrganization(): string {
+    if (this.userData?.userOrganisation) {
+      return this.userData.userOrganisation.role || 'Not specified';
+    }
+    return 'Not specified';
+  }
+
+  /**
+   * Check if avatar has changed
+   */
+  hasAvatarChanged(): boolean {
+    return (
+      this.avatarFile !== null ||
+      (this.avatarPreview !== null && this.avatarPreview !== this.userData?.user?.avatar)
+    );
+  }
+
+  /**
+   * Get profil display name by ID
+   */
+  getProfilDisplayName(profilId: string): string {
+    const profil = this.profils.find((p) => p.profil._id === profilId);
+    return profil ? profil.translation : 'Unknown Profile';
+  }
+
+  /**
+   * Get current user's profile in English
+   */
+  getCurrentProfilInEnglish(): string {
+    if (
+      this.userData?.user &&
+      (this.userData.user as any).profil_id &&
+      (this.userData.user as any).profil_id.length > 0
+    ) {
+      return (this.userData.user as any).profil_id[0].en || 'Unknown Profile';
+    }
+    return 'No Profile Selected';
+  }
 }

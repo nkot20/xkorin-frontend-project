@@ -1,121 +1,285 @@
 import { Injectable } from '@angular/core';
-import {BehaviorSubject, Observable, ReplaySubject, tap} from "rxjs";
-import {Profil} from "../profil/profil.types";
-import {HttpClient} from "@angular/common/http";
-import {environment} from "../../../environments/environment";
-import {Program} from "./program.types";
+import { BehaviorSubject, Observable, ReplaySubject, tap } from 'rxjs';
+import { Profil } from '../profil/profil.types';
+import { HttpClient } from '@angular/common/http';
+import { environment } from '../../../environments/environment';
+import {
+  Program,
+  DemographicStatsResponse,
+  PhasesWithStepsByProgramIdResponse,
+  ProgramParticipantsByPhaseAndStepResponse,
+  AllocatedToEstimatedRatioResponse,
+  ActiveProgramCountResponse,
+  FieldTypesWithConditionsResponse,
+} from './program.types';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class ProgramService {
+  pathProgram = 'program';
 
-    pathProgram = '/program'
+  // Store current program ID for assessment flow
+  private _currentProgramId: BehaviorSubject<string | null> = new BehaviorSubject<string | null>(
+    null
+  );
 
-    private _programs: ReplaySubject<Program[]> = new ReplaySubject<Program[]>();
-    private _program: ReplaySubject<Program> = new ReplaySubject<Program>();
-    private _pagination: BehaviorSubject<any> = new BehaviorSubject(null);
-    private _participants: ReplaySubject<any[]> = new ReplaySubject<any[]>();
+  private _programs: ReplaySubject<Program[]> = new ReplaySubject<Program[]>();
+  private _program: ReplaySubject<Program> = new ReplaySubject<Program>();
+  private _pagination: BehaviorSubject<any> = new BehaviorSubject(null);
+  private _participants: ReplaySubject<any[]> = new ReplaySubject<any[]>();
 
-    /**
-     * Constructor
-     */
-    constructor(private _httpClient: HttpClient)
-    {
-    }
+  /**
+   * Constructor
+   */
+  constructor(private _httpClient: HttpClient) {
+    // Attempt to retrieve the ID from localStorage on startup
+    const storedProgramId = localStorage.getItem('currentProgramId');
+    // Initialize _currentProgramId with the saved ID or null
+    this._currentProgramId = new BehaviorSubject<string | null>(storedProgramId);
+  }
 
-    get programs$(): Observable<Program[]> {
-        return this._programs.asObservable();
-    }
+  get programs$(): Observable<Program[]> {
+    return this._programs.asObservable();
+  }
 
-    get program$(): Observable<Program> {
-        return this._program.asObservable();
-    }
+  get program$(): Observable<Program> {
+    return this._program.asObservable();
+  }
 
-    get participants$(): Observable<any[]> {
-        return this._participants.asObservable();
-    }
+  get participants$(): Observable<any[]> {
+    return this._participants.asObservable();
+  }
 
-    get pagination$(): BehaviorSubject<any> {
-        return this._pagination;
-    }
+  get pagination$(): BehaviorSubject<any> {
+    return this._pagination;
+  }
 
-    set pagination$(value: BehaviorSubject<any>) {
-        this._pagination = value;
-    }
+  set pagination$(value: BehaviorSubject<any>) {
+    this._pagination = value;
+  }
 
-    getProgramsByInstitutionId(page: number = 0, size: number = 10, sort: string = 'creation_date', order: 'asc' | 'desc' | '' = 'asc', search: string = '', institutionId): Observable<Program[]> {
-        return this._httpClient.get<Program[]>(environment.api + this.pathProgram + '/' + institutionId, {
-            params: {
-                page: page,
-                limit: size,
-                sort,
-                order,
-                search,
-            }
-        }).pipe(
-            tap((response: any) => {
-                this._programs.next(response.programs);
-                this._pagination.next(response.pagination);
-            }),
-        );
-    }
+  // Getter to retrieve the current program ID
+  get currentProgramId$(): Observable<string | null> {
+    return this._currentProgramId.asObservable();
+  }
 
-    getProgramsByInstitutionIdWithoutPagination(institutionId): Observable<Program[]> {
-        return this._httpClient.get<Program[]>(environment.api + this.pathProgram + '/' + institutionId + '/no-pagination').pipe(
-            tap((response: any) => {
-                this._programs.next(response);
-            }),
-        );
-    }
+  // Method to set the current program ID and save it in localStorage
+  setCurrentProgramId(id: string): void {
+    this._currentProgramId.next(id);
+    localStorage.setItem('currentProgramId', id); // Save the ID in localStorage
+  }
 
-    getAllPrograms(): Observable<Program[]> {
-        return this._httpClient.get<Program[]>(environment.api + this.pathProgram).pipe(
-            tap((response: any) => {
-                this._programs.next(response);
-            }),
-        );
-    }
+  // Method to clear the current program ID
+  clearCurrentProgramId(): void {
+    this._currentProgramId.next(null);
+    localStorage.removeItem('currentProgramId'); // Remove the ID from localStorage
+  }
 
-    createProgram(payload): Observable<Program> {
-        return this._httpClient.post<Program>(environment.api + this.pathProgram + '/create', payload);
-    }
+  // get program detail by code
+  getProgramDetailsByCode(code): Observable<Program> {
+    return this._httpClient
+      .get<Program>(environment.api + this.pathProgram + '/detailsByCode/' + code)
+      .pipe(
+        tap((response: any) => {
+          this._program.next(response);
+        })
+      );
+  }
 
-    updateProgram(id, payload): Observable<Program> {
-        return this._httpClient.patch<Program>(environment.api + this.pathProgram + '/update/' + id, payload);
-    }
+  getProgramsByInstitutionId(
+    page: number = 0,
+    size: number = 10,
+    sort: string = 'creation_date',
+    order: 'asc' | 'desc' | '' = 'asc',
+    search: string = '',
+    institutionId
+  ): Observable<Program[]> {
+    return this._httpClient
+      .get<Program[]>(environment.api + this.pathProgram + '/' + institutionId, {
+        params: {
+          page: page,
+          limit: size,
+          sort,
+          order,
+          search,
+        },
+      })
+      .pipe(
+        tap((response: any) => {
+          this._programs.next(response.programs);
+          this._pagination.next(response.pagination);
+        })
+      );
+  }
 
-    archivedProgram(id): Observable<any> {
-        return this._httpClient.patch<any>(environment.api + this.pathProgram + '/archived/' + id, null);
-    }
+  getProgramsByInstitutionIdWithoutPagination(
+    userOrganisationId: string
+  ): Observable<{ programs: Program[] }> {
+    return this._httpClient.get<{ programs: Program[] }>(
+      `${environment.api}program/user-organisation/${userOrganisationId}/programs`
+    );
+  }
 
-    getProgramDetails(id): Observable<Program> {
-        return this._httpClient.get<Program>(environment.api + this.pathProgram + '/details/' + id).pipe(
-            tap((response: any) => {
-                this._program.next(response);
-            }),
-        );
-    }
+  getAllPrograms(): Observable<Program[]> {
+    return this._httpClient.get<Program[]>(environment.api + this.pathProgram).pipe(
+      tap((response: any) => {
+        this._programs.next(response);
+      })
+    );
+  }
 
-    getProgramDetailsWithParticipants(id): Observable<Program> {
-        return this._httpClient.get<Program>(environment.api + this.pathProgram + '/details-participants/' + id);
-    }
+  createProgram(payload: any): Observable<any> {
+    return this._httpClient.post<any>(environment.api + 'program-setup/complete', payload);
+  }
 
-    getProgramsParticipants(page: number = 0, size: number = 10, sort: string = 'creation_date', order: 'asc' | 'desc' | '' = 'asc', search: string = '', programId): Observable<any[]> {
-        return this._httpClient.get<any[]>(environment.api + this.pathProgram + '/participants/list/' + programId, {
-            params: {
-                page: page,
-                limit: size,
-                sort,
-                order,
-                search,
-            }
-        }).pipe(
-            tap((response: any) => {
-                console.log(response)
-                this._participants.next(response.participants);
-                this._pagination.next(response.pagination);
-            }),
-        );
-    }
+  /**
+   * Create program with FormData (for file uploads)
+   */
+  createProgramWithFormData(formData: FormData): Observable<any> {
+    return this._httpClient.post<any>(environment.api + 'program-setup/complete', formData);
+  }
+
+  //AffiliedProgramsByUsagerId
+  getAffiliatedProgramsByUsagerId(usagerId: string): Observable<any> {
+    return this._httpClient
+      .get<Program[]>(
+        environment.api + this.pathProgram + '/' + 'affiliatedProgramsByUsagerId/' + usagerId
+      )
+      .pipe(
+        tap((programs: Program[]) => {
+          this._programs.next(programs);
+        })
+      );
+  }
+
+  // /front-office/exam/programs/_id/users/confidence-index
+  confidenceIndex(institutionId: string): Observable<Program[]> {
+    return this._httpClient
+      .get<Program[]>(
+        environment.api + this.pathProgram + '/' + 'affiliatedProgramsByUsagerId/' + institutionId
+      )
+      .pipe(
+        tap((programs: Program[]) => {
+          this._programs.next(programs);
+        })
+      );
+  }
+
+  //Not used//
+  updateProgram(id: string, payload): Observable<Program> {
+    return this._httpClient.patch<Program>(
+      environment.api + this.pathProgram + '/update/' + id,
+      payload
+    );
+  }
+
+  archivedProgram(id): Observable<any> {
+    return this._httpClient.patch<any>(
+      environment.api + this.pathProgram + '/archived/' + id,
+      null
+    );
+  }
+
+  getProgramDetails(programId: String): Observable<Program> {
+    return this._httpClient
+      .get<Program>(environment.api + this.pathProgram + '/details/' + programId)
+      .pipe(
+        tap((response: any) => {
+          this._program.next(response);
+        })
+      );
+  }
+
+  getProgramDetailsWithParticipants(id): Observable<Program> {
+    return this._httpClient.get<Program>(
+      environment.api + this.pathProgram + '/details-participants/' + id
+    );
+  }
+
+  getProgramsParticipants(
+    programId: string,
+    page: number = 0,
+    size: number = 10,
+    sort: string = 'creation_date',
+    order: 'asc' | 'desc' | '' = 'asc',
+    search: string = ''
+  ): Observable<any[]> {
+    return this._httpClient
+      .get<any[]>(`${environment.api}${this.pathProgram}/participants/list/${programId}`, {
+        params: {
+          page: page.toString(),
+          limit: size.toString(),
+          sort,
+          order,
+          search,
+        },
+      })
+      .pipe(tap((response: any) => {}));
+  }
+
+  /**
+   * Get demographic statistics for a program
+   */
+  getDemographicStats(programId: string): Observable<DemographicStatsResponse> {
+    return this._httpClient.get<DemographicStatsResponse>(
+      `${environment.api}${this.pathProgram}/${programId}/demographic-stats`
+    );
+  }
+
+  /**
+   * Get phases with steps by program ID
+   */
+  getPhasesWithStepsByProgramId(programId: string): Observable<PhasesWithStepsByProgramIdResponse> {
+    return this._httpClient.get<PhasesWithStepsByProgramIdResponse>(
+      `${environment.api}${this.pathProgram}/${programId}/phases-with-steps`
+    );
+  }
+
+  /**
+   * Get phases with steps by program ID
+   */
+  getPhaseProgram(programId: string): Observable<PhasesWithStepsByProgramIdResponse> {
+    return this._httpClient.get<PhasesWithStepsByProgramIdResponse>(
+      `${environment.api}${this.pathProgram}/${programId}/phases`
+    );
+  }
+
+  /**
+   * Get program participants by phase and step NOT USED
+   */
+  getProgramParticipantsByPhaseAndStep(
+    programId: string
+  ): Observable<ProgramParticipantsByPhaseAndStepResponse> {
+    return this._httpClient.get<ProgramParticipantsByPhaseAndStepResponse>(
+      `${environment.api}${this.pathProgram}/${programId}/participants-stats`
+    );
+  }
+
+  /**
+   * Get allocated to estimated ratio
+   */
+  getAllocatedToEstimatedRatio(programId: string): Observable<AllocatedToEstimatedRatioResponse> {
+    return this._httpClient.get<AllocatedToEstimatedRatioResponse>(
+      `${environment.api}${this.pathProgram}/ratio/allocated-needs/${programId}`
+    );
+  }
+
+  /**
+   * Get active program count NOT USED
+   */
+  getActiveProgramCount(): Observable<ActiveProgramCountResponse> {
+    return this._httpClient.get<ActiveProgramCountResponse>(
+      `${environment.api}${this.pathProgram}/active-count`
+    );
+  }
+
+  /**
+   * Get field types with their conditions for criteria setup
+   */
+  getFieldTypesWithConditions(): Observable<FieldTypesWithConditionsResponse> {
+    return this._httpClient.get<FieldTypesWithConditionsResponse>(
+      `${environment.api}program-setup/criteria-helper/all-field-types/`
+    );
+  }
 }

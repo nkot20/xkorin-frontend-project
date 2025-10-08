@@ -1,0 +1,226 @@
+{
+  "stats": {
+    "suites": 1,
+    "tests": 1,
+    "passes": 0,
+    "pending": 0,
+    "failures": 1,
+    "start": "2025-04-28T13:44:33.062Z",
+    "end": "2025-04-28T13:44:38.132Z",
+    "duration": 5070,
+    "testsRegistered": 7,
+    "passPercent": 0,
+    "pendingPercent": 0,
+    "other": 0,
+    "hasOther": false,
+    "skipped": 6,
+    "hasSkipped": true
+  },
+  "results": [
+    {
+      "uuid": "32963dfd-d86b-4b16-b6e6-70f92a84f2ee",
+      "title": "",
+      "fullFile": "cypress\\component\\participant\\add-participant-modal.component.cy.ts",
+      "file": "cypress\\component\\participant\\add-participant-modal.component.cy.ts",
+      "beforeHooks": [],
+      "afterHooks": [],
+      "tests": [],
+      "suites": [
+        {
+          "uuid": "069cf97c-8303-4a6f-9155-b9ee5da6e4ca",
+          "title": "Add Participant Modal",
+          "fullFile": "",
+          "file": "",
+          "beforeHooks": [],
+          "afterHooks": [],
+          "tests": [
+            {
+              "title": "should display the modal when opened",
+              "fullTitle": "Add Participant Modal should display the modal when opened",
+              "timedOut": null,
+              "duration": 4433,
+              "state": "failed",
+              "speed": null,
+              "pass": false,
+              "fail": true,
+              "pending": false,
+              "context": null,
+              "code": "cy.get('.modal-container').should('be.visible');\ncy.contains('h2', 'Add a new participant').should('be.visible');",
+              "err": {
+                "message": "Error: cy.visit from a component spec is not allowed\n\nBecause this error occurred during a `before each` hook we are skipping the remaining tests in the current suite: `Add Participant Modal`",
+                "estack": "Error: cy.visit from a component spec is not allowed\n\nBecause this error occurred during a `before each` hook we are skipping the remaining tests in the current suite: `Add Participant Modal`\n    at Context.<anonymous> (webpack://angular/./node_modules/cypress/angular/dist/index.js:879:14)\n    at overridden.fn (http://localhost:8080/__cypress/runner/cypress_runner.js:112167:21)\n    at wrapped (http://localhost:8080/__cypress/runner/cypress_runner.js:140147:43)\n    at <unknown> (http://localhost:8080/__cypress/runner/cypress_runner.js:146100:15)\n    at tryCatcher (http://localhost:8080/__cypress/runner/cypress_runner.js:1777:23)\n    at Promise._settlePromiseFromHandler (http://localhost:8080/__cypress/runner/cypress_runner.js:1489:31)\n    at Promise._settlePromise (http://localhost:8080/__cypress/runner/cypress_runner.js:1546:18)\n    at Promise._settlePromiseCtx (http://localhost:8080/__cypress/runner/cypress_runner.js:1583:10)\n    at _drainQueueStep (http://localhost:8080/__cypress/runner/cypress_runner.js:2381:12)",
+                "diff": null
+              },
+              "uuid": "d660d40a-66db-4193-b78c-bb35c275fa05",
+              "parentUUID": "069cf97c-8303-4a6f-9155-b9ee5da6e4ca",
+              "isHook": false,
+              "skipped": false
+            },
+            {
+              "title": "should close when clicking the close button",
+              "fullTitle": "Add Participant Modal should close when clicking the close button",
+              "timedOut": null,
+              "duration": 0,
+              "state": "skipped",
+              "speed": null,
+              "pass": false,
+              "fail": false,
+              "pending": false,
+              "context": null,
+              "code": "cy.get('.close-button').click();\ncy.get('.modal-container').should('not.exist');",
+              "err": {},
+              "uuid": "06af37b5-9a89-4de8-8243-f03dd59dd7b2",
+              "parentUUID": "069cf97c-8303-4a6f-9155-b9ee5da6e4ca",
+              "isHook": false,
+              "skipped": true
+            },
+            {
+              "title": "should have all required form fields",
+              "fullTitle": "Add Participant Modal should have all required form fields",
+              "timedOut": null,
+              "duration": 0,
+              "state": "skipped",
+              "speed": null,
+              "pass": false,
+              "fail": false,
+              "pending": false,
+              "context": null,
+              "code": "cy.get('input[formControlName=\"email\"]').should('exist');\ncy.get('input[formControlName=\"tel\"]').should('exist');\ncy.get('input[formControlName=\"companyName\"]').should('exist');\ncy.get('input[formControlName=\"promoterName\"]').should('exist');",
+              "err": {},
+              "uuid": "3ab2f8d7-4dff-4cbb-a91b-840d4013e787",
+              "parentUUID": "069cf97c-8303-4a6f-9155-b9ee5da6e4ca",
+              "isHook": false,
+              "skipped": true
+            },
+            {
+              "title": "should show validation errors for empty required fields",
+              "fullTitle": "Add Participant Modal should show validation errors for empty required fields",
+              "timedOut": null,
+              "duration": 0,
+              "state": "skipped",
+              "speed": null,
+              "pass": false,
+              "fail": false,
+              "pending": false,
+              "context": null,
+              "code": "// Test email validation\ncy.get('input[formControlName=\"email\"]').focus().blur();\ncy.contains('Email is required').should('be.visible');\n// Test phone validation\ncy.get('input[formControlName=\"tel\"]').focus().blur();\ncy.contains('Phone number is required').should('be.visible');\n// Test company name validation\ncy.get('input[formControlName=\"companyName\"]').focus().blur();\ncy.contains('Company name is required').should('be.visible');\n// Test promoter name validation\ncy.get('input[formControlName=\"promoterName\"]').focus().blur();\ncy.contains('Promoter name is required').should('be.visible');",
+              "err": {},
+              "uuid": "21ec8d9d-bd24-4182-836f-b6849aee405d",
+              "parentUUID": "069cf97c-8303-4a6f-9155-b9ee5da6e4ca",
+              "isHook": false,
+              "skipped": true
+            },
+            {
+              "title": "should enable submit button only when form is valid",
+              "fullTitle": "Add Participant Modal should enable submit button only when form is valid",
+              "timedOut": null,
+              "duration": 0,
+              "state": "skipped",
+              "speed": null,
+              "pass": false,
+              "fail": false,
+              "pending": false,
+              "context": null,
+              "code": "// Initially disabled\ncy.get('.btn-submit').should('be.disabled');\n// Fill form with valid data\ncy.get('input[formControlName=\"email\"]').type('test@example.com');\ncy.get('input[formControlName=\"tel\"]').type('0612345678');\ncy.get('input[formControlName=\"companyName\"]').type('Test Company');\ncy.get('input[formControlName=\"promoterName\"]').type('John Doe');\n// Should now be enabled\ncy.get('.btn-submit').should('not.be.disabled');",
+              "err": {},
+              "uuid": "22a26827-2e9e-400b-ae69-ed9eed4ea6f6",
+              "parentUUID": "069cf97c-8303-4a6f-9155-b9ee5da6e4ca",
+              "isHook": false,
+              "skipped": true
+            },
+            {
+              "title": "should submit valid form data",
+              "fullTitle": "Add Participant Modal should submit valid form data",
+              "timedOut": null,
+              "duration": 0,
+              "state": "skipped",
+              "speed": null,
+              "pass": false,
+              "fail": false,
+              "pending": false,
+              "context": null,
+              "code": "// Mock the API response\ncy.intercept('POST', '/programs/list-participants/679a31e4be461028a3fbcc63', {\n  statusCode: 201,\n  body: {\n    success: true\n  }\n}).as('createParticipant');\n// Fill and submit the form\ncy.get('input[formControlName=\"email\"]').type('test@example.com');\ncy.get('input[formControlName=\"tel\"]').type('0612345678');\ncy.get('input[formControlName=\"companyName\"]').type('Test Company');\ncy.get('input[formControlName=\"promoterName\"]').type('John Doe');\ncy.get('.btn-submit').click();\n// Verify API call\ncy.wait('@createParticipant').then(interception => {\n  expect(interception.request.body).to.deep.equal({\n    email: 'test@example.com',\n    tel: '0612345678',\n    companyName: 'Test Company',\n    promoterName: 'John Doe'\n  });\n});\n// Verify modal closes after submission\ncy.get('.modal-container').should('not.exist');",
+              "err": {},
+              "uuid": "8881fca1-78f3-40b5-a193-6d68a21e11d1",
+              "parentUUID": "069cf97c-8303-4a6f-9155-b9ee5da6e4ca",
+              "isHook": false,
+              "skipped": true
+            },
+            {
+              "title": "should close when clicking cancel button",
+              "fullTitle": "Add Participant Modal should close when clicking cancel button",
+              "timedOut": null,
+              "duration": 0,
+              "state": "skipped",
+              "speed": null,
+              "pass": false,
+              "fail": false,
+              "pending": false,
+              "context": null,
+              "code": "cy.get('.btn-cancel').click();\ncy.get('.modal-container').should('not.exist');",
+              "err": {},
+              "uuid": "b8f52f58-4dc9-4600-a496-c32141ad2ed1",
+              "parentUUID": "069cf97c-8303-4a6f-9155-b9ee5da6e4ca",
+              "isHook": false,
+              "skipped": true
+            }
+          ],
+          "suites": [],
+          "passes": [],
+          "failures": [
+            "d660d40a-66db-4193-b78c-bb35c275fa05"
+          ],
+          "pending": [],
+          "skipped": [
+            "06af37b5-9a89-4de8-8243-f03dd59dd7b2",
+            "3ab2f8d7-4dff-4cbb-a91b-840d4013e787",
+            "21ec8d9d-bd24-4182-836f-b6849aee405d",
+            "22a26827-2e9e-400b-ae69-ed9eed4ea6f6",
+            "8881fca1-78f3-40b5-a193-6d68a21e11d1",
+            "b8f52f58-4dc9-4600-a496-c32141ad2ed1"
+          ],
+          "duration": 4433,
+          "root": false,
+          "rootEmpty": false,
+          "_timeout": 2000
+        }
+      ],
+      "passes": [],
+      "failures": [],
+      "pending": [],
+      "skipped": [],
+      "duration": 0,
+      "root": true,
+      "rootEmpty": true,
+      "_timeout": 2000
+    }
+  ],
+  "meta": {
+    "mocha": {
+      "version": "7.2.0"
+    },
+    "mochawesome": {
+      "options": {
+        "quiet": false,
+        "reportFilename": "reports",
+        "saveHtml": true,
+        "saveJson": true,
+        "consoleReporter": "spec",
+        "useInlineDiffs": false,
+        "code": true
+      },
+      "version": "7.1.3"
+    },
+    "marge": {
+      "options": {
+        "reportDir": "cypress/reports",
+        "reportFilename": "reports",
+        "charts": true,
+        "reportPageTitle": "Component Tests Report",
+        "embeddedScreenshots": true,
+        "inlineAssets": true
+      },
+      "version": "6.2.0"
+    }
+  }
+}

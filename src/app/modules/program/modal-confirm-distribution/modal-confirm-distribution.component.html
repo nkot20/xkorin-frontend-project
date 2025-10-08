@@ -1,0 +1,66 @@
+<div class="modal-overlay" *ngIf="isOpen">
+  <div class="modal-container">
+    <!-- Icon Confirmation -->
+    <div class="confirm-icon-container">
+      <div class="confirm-icon-circle">
+        <mat-icon class="confirm-icon">task_alt</mat-icon>
+      </div>
+    </div>
+    
+    <!-- Title -->
+    <h2 class="modal-title">Confirm Distribution</h2>
+    
+    <!-- Description --> 
+    <p class="modal-description">
+      An email will be automatically sent to all candidates who have reached<br>
+      the eligibility threshold for this program.<br>
+      <span class="text-sm text-gray-500 mt-2 block">
+        {{ candidatesCount }} candidates out of {{ totalParticipants }} total participants will be notified.
+      </span>
+    </p>
+    
+    <!-- Messages Status -->
+    <div class="status-messages" *ngIf="errorMessage || successMessage">
+      <div *ngIf="errorMessage" class="error-message">
+        <mat-icon class="error-icon">error</mat-icon>
+        {{ errorMessage }}
+      </div>
+      <div *ngIf="successMessage" class="success-message">
+        <mat-icon class="success-icon">check_circle</mat-icon>
+        {{ successMessage }}
+      </div>
+    </div>
+    
+    <!-- Data Container -->
+    <div class="data-container">
+      <div class="data-row">
+        <div class="data-item">
+          <div class="data-label">Eligibility threshold</div>
+          <div class="data-value">{{ eligibilityThreshold }} %</div>
+        </div>
+        <div class="data-item">
+          <div class="data-label">Candidates</div>
+          <div class="data-value">{{ candidatesCount }}</div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Buttons -->
+    <div class="button-container">
+      <button class="btn-cancel" 
+              (click)="onCancel()" 
+              [disabled]="isSubmitting">
+        Cancel
+      </button>
+      <button class="btn-confirm" 
+              (click)="onConfirm()" 
+              [disabled]="isSubmitting">
+        <span *ngIf="!isSubmitting">Confirm</span>
+        <span *ngIf="isSubmitting" class="loading-text">
+          <mat-icon class="loading-icon">hourglass_empty</mat-icon>
+          Processing...
+        </span>
+      </button>
+    </div>
+  </div>
+</div> 

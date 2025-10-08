@@ -1,0 +1,10 @@
+// Utiliser uniquement les classes utilitaires Tailwind CSS dans le template HTML
+// Aucun style personnalisé requis
+
+// Tooltip styles for better UX
+::ng-deep .tooltip-blue {
+  background-color: #3b82f6 !important;
+  color: white !important;
+  font-size: 12px !important;
+  max-width: 250px !important;
+}

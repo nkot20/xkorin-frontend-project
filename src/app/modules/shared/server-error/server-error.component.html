@@ -1,0 +1,120 @@
+<div
+    class="flex flex-col items-center justify-center min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 px-4 py-12 {{
+        containerClass
+    }}"
+>
+    <!-- Main Error Container -->
+    <div
+        class="max-w-2xl mx-auto text-center bg-white rounded-2xl shadow-xl p-8 md:p-12"
+    >
+        <!-- Illustration -->
+        <div *ngIf="showIllustration" class="mb-8">
+            <div class="relative">
+                <img
+                    [src]="illustration"
+                    [alt]="illustrationAlt"
+                    class="w-64 h-64 mx-auto object-contain"
+                    onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+                />
+                <!-- Fallback icon if image fails to load -->
+                <div
+                    class="hidden w-64 h-64 mx-auto flex items-center justify-center bg-gray-100 rounded-xl"
+                >
+                    <mat-icon class="text-8xl text-gray-400"
+                        >cloud_off</mat-icon
+                    >
+                </div>
+            </div>
+        </div>
+
+        <!-- Error Status Badge -->
+        <div
+            class="inline-flex items-center px-4 py-2 rounded-full bg-red-100 text-red-800 text-sm font-medium mb-6"
+        >
+            <mat-icon class="w-4 h-4 mr-2 text-red-600">warning</mat-icon>
+            <span>502 Bad Gateway</span>
+        </div>
+
+        <!-- Title -->
+        <h1 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+            {{ displayTitle }}
+        </h1>
+
+        <!-- Description -->
+        <p class="text-lg text-gray-600 mb-8 leading-relaxed">
+            {{ displayDescription }}
+        </p>
+
+        <!-- Status Indicators -->
+        <div class="flex justify-center items-center gap-6 mb-8 text-sm">
+            <div class="flex items-center gap-2">
+                <div
+                    class="w-2 h-2 rounded-full"
+                    [class]="canRetry ? 'bg-green-500' : 'bg-red-500'"
+                ></div>
+                <span class="text-gray-600">{{
+                    canRetry ? "Retryable" : "Not Retryable"
+                }}</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <div
+                    class="w-2 h-2 rounded-full"
+                    [class]="isTemporary ? 'bg-yellow-500' : 'bg-red-500'"
+                ></div>
+                <span class="text-gray-600">{{
+                    isTemporary ? "Temporary" : "Persistent"
+                }}</span>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div
+            class="flex flex-col sm:flex-row gap-4 justify-center items-center"
+        >
+            <!-- Primary Action -->
+            <button
+                *ngIf="primaryAction && primaryAction.enabled !== false"
+                mat-flat-button
+                [class]="getButtonClasses(primaryAction)"
+                (click)="onPrimaryActionClick()"
+                class="min-w-[160px] order-2 sm:order-1"
+            >
+                <mat-icon *ngIf="primaryAction.icon" class="text-xl mr-2">{{
+                    primaryAction.icon
+                }}</mat-icon>
+                <span>{{ primaryAction.text }}</span>
+            </button>
+
+            <!-- Secondary Action -->
+            <button
+                *ngIf="secondaryAction && secondaryAction.enabled !== false"
+                mat-stroked-button
+                class="min-w-[160px] order-1 sm:order-2 border-2 border-gray-300 text-gray-700 hover:bg-gray-50 px-8 py-4 rounded-xl font-semibold transition-all"
+                (click)="onSecondaryActionClick()"
+            >
+                <mat-icon *ngIf="secondaryAction.icon" class="text-xl mr-2">{{
+                    secondaryAction.icon
+                }}</mat-icon>
+                <span>{{ secondaryAction.text }}</span>
+            </button>
+        </div>
+
+        <!-- Additional Help Text -->
+        <div class="mt-8 pt-6 border-t border-gray-200">
+            <p class="text-sm text-gray-500">
+                If the problem persists, please contact our support team or try
+                again later.
+            </p>
+        </div>
+    </div>
+
+    <!-- Background Decorative Elements -->
+    <div class="absolute inset-0 overflow-hidden pointer-events-none">
+        <div
+            class="absolute -top-40 -right-40 w-80 h-80 bg-blue-50 rounded-full opacity-60"
+        ></div>
+        <div
+            class="absolute -bottom-32 -left-32 w-64 h-64 bg-purple-50 rounded-full opacity-40"
+        ></div>
+    </div>
+</div>

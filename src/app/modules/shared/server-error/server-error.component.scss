@@ -1,0 +1,141 @@
+// Server Error Component Styles
+
+.server-error-container {
+    // Additional custom styles can be added here if needed
+    // Most styling is handled through Tailwind classes in the template
+}
+
+// Ensure smooth animations for loading states
+.fade-in {
+    animation: fadeIn 0.5s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+// Custom pulse animation for status indicators
+.pulse {
+    animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes pulse {
+    0%,
+    100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.5;
+    }
+}
+
+// Button focus states for accessibility
+button {
+    &:focus {
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.5);
+    }
+
+    &:focus-visible {
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.5);
+    }
+}
+
+// Responsive image handling
+img {
+    &:not([src]) {
+        display: none;
+    }
+}
+
+// Enhanced hover effects for better UX
+.hover-lift {
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+
+    &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1),
+            0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    }
+}
+
+// Custom gradient backgrounds
+.bg-error-gradient {
+    background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+}
+
+.bg-success-gradient {
+    background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+}
+
+// Status indicator glow effects
+.status-indicator {
+    &.online {
+        box-shadow: 0 0 10px rgba(34, 197, 94, 0.4);
+    }
+
+    &.offline {
+        box-shadow: 0 0 10px rgba(239, 68, 68, 0.4);
+    }
+
+    &.warning {
+        box-shadow: 0 0 10px rgba(245, 158, 11, 0.4);
+    }
+}
+
+// Mobile optimizations
+@media (max-width: 640px) {
+    .server-error-container {
+        padding: 1rem;
+    }
+
+    img {
+        max-width: 200px;
+        max-height: 200px;
+    }
+
+    .text-3xl {
+        font-size: 1.875rem;
+    }
+
+    .text-4xl {
+        font-size: 2.25rem;
+    }
+}
+
+// Dark mode support (if needed in the future)
+@media (prefers-color-scheme: dark) {
+    .server-error-container {
+        // Dark mode styles can be added here
+    }
+}
+
+// Print styles
+@media print {
+    .server-error-container {
+        background: white !important;
+        color: black !important;
+
+        button {
+            display: none;
+        }
+    }
+}
+
+// High contrast mode support
+@media (prefers-contrast: high) {
+    .server-error-container {
+        border: 2px solid #000;
+
+        button {
+            border: 2px solid #000;
+        }
+    }
+}

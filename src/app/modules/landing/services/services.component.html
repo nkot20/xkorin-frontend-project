@@ -1,0 +1,44 @@
+<!-- services.component.html -->
+<section class="py-16">
+    <div class="container mx-auto px-4">
+        <div class="text-center mb-16">
+            <h2 class="text-4xl font-bold text-blue-800 mb-4">
+                Our Tailored Solutions for Your Success
+            </h2>
+            <p class="text-gray-600 max-w-3xl mx-auto">
+                Explore a range of specialized services designed to empower your
+                organization, drive growth, and unlock new opportunities.
+            </p>
+        </div>
+
+        <!-- Service Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 px-18">
+            <mat-card class="service-card" *ngFor="let service of servicesData">
+                <!-- card header -->
+                <div class="card-header">
+                    <mat-icon class="text-white text-2xl">{{
+                        service.icon
+                    }}</mat-icon>
+                    <h3 class="text-2xl font-medium text-white m-0">
+                        {{ service.title }}
+                    </h3>
+                </div>
+
+                <!-- card content  -->
+                <div class="content-section mt-2">
+                    <div
+                        class="service-item"
+                        *ngFor="let item of service.items"
+                    >
+                        <h4 class="font-semibold text-white mb-3 text-xl">
+                            {{ item.title }}
+                        </h4>
+                        <p class="text-gray-300 font-light text-2sm">
+                            {{ item.description }}
+                        </p>
+                    </div>
+                </div>
+            </mat-card>
+        </div>
+    </div>
+</section>

@@ -1,0 +1,79 @@
+<div class="p-8 bg-white rounded-lg w-full max-w-2xl">
+  <div class="flex justify-between items-center mb-8 border-b border-gray-200 pb-4">
+    <h2 class="text-2xl font-semibold text-gray-800">
+      {{ isEditMode ? 'Edit evaluation criterion' : 'Add an evaluation criterion' }}
+    </h2>
+    <button type="button" (click)="onCancel()" class="text-gray-500 hover:text-gray-800">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <form [formGroup]="criterionForm" (ngSubmit)="onSubmit()">
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Criterion title</mat-label>
+      <input matInput formControlName="title" placeholder="E.g., Project Innovation" />
+      <mat-error *ngIf="criterionForm.get('title')?.hasError('required')"
+        >Title is required.</mat-error
+      >
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="w-full mt-2">
+      <mat-label>Description</mat-label>
+      <textarea
+        matInput
+        formControlName="description"
+        cdkTextareaAutosize
+        cdkAutosizeMinRows="3"
+        placeholder="Explain what this criterion is about..."
+      ></textarea>
+      <mat-error *ngIf="criterionForm.get('description')?.hasError('required')"
+        >Description is required.</mat-error
+      >
+    </mat-form-field>
+
+    <div class="mt-2 mb-6">
+      <label class="block text-gray-700 font-medium mb-4">Level of importance</label>
+      <div *ngIf="isLoadingOptions" class="flex justify-center py-6">
+        <mat-spinner diameter="32"></mat-spinner>
+      </div>
+      <mat-radio-group
+        *ngIf="!isLoadingOptions"
+        formControlName="optionId"
+        class="flex flex-wrap gap-3"
+      >
+        <mat-radio-button
+          *ngFor="let option of allImportanceOptions"
+          [value]="option._id"
+          class="custom-radio-button"
+        >
+          {{ option.label }}
+        </mat-radio-button>
+      </mat-radio-group>
+      <mat-error
+        *ngIf="criterionForm.get('optionId')?.invalid && criterionForm.get('optionId')?.touched"
+        class="text-red-500 text-sm mt-3 block"
+      >
+        Please select an importance level.
+      </mat-error>
+    </div>
+
+    <div *ngIf="errorMessage" class="mb-6 p-3 bg-red-50 text-red-700 rounded-lg text-sm">
+      {{ errorMessage }}
+    </div>
+
+    <div class="flex justify-end space-x-4 border-t border-gray-200 pt-6">
+      <button type="button" mat-stroked-button (click)="onCancel()" [disabled]="isSubmitting">
+        Cancel
+      </button>
+      <button
+        type="submit"
+        mat-flat-button
+        color="primary"
+        [disabled]="criterionForm.invalid || isSubmitting"
+      >
+        <span *ngIf="!isSubmitting">{{ isEditMode ? 'Update criterion' : 'Save criterion' }}</span>
+        <mat-spinner *ngIf="isSubmitting" diameter="20"></mat-spinner>
+      </button>
+    </div>
+  </form>
+</div>

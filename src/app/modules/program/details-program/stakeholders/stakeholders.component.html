@@ -1,0 +1,105 @@
+<div class="space-y-2">
+  <div class="mb-6">
+    <h2 class="text-xl font-semibold text-xkorin-blue mb-2">
+      {{ 'Stakeholders.title' | transloco }}
+    </h2>
+    <p class="text-gray-600">{{ 'Stakeholders.description' | transloco }}</p>
+  </div>
+
+  <!-- Stakeholders List - Matching create-program styling -->
+  <div
+    *ngIf="stakeholdersData?.stakeholders && stakeholdersData.stakeholders.length > 0"
+    class="space-y-6"
+  >
+    <ng-container *ngFor="let roleGroup of getStakeholdersByRole()">
+      <div class="bg-white rounded-lg border border-gray-300">
+        <!-- Role header -->
+        <div
+          class="px-4 py-3 bg-gray-50 border-b border-gray-200 flex items-center justify-between"
+        >
+          <div class="flex items-center">
+            <span class="text-sm font-medium text-gray-700 mr-2">Role :</span>
+            <span
+              class="inline-flex items-center px-3 py-1 rounded-full text-md font-medium"
+              [ngClass]="getRoleStyles(roleGroup.role)"
+            >
+              {{ roleGroup.role | titlecase }}
+              <span *ngIf="roleGroup.role === 'coordinator'" class="ml-1 text-red-500">*</span>
+            </span>
+          </div>
+        </div>
+        <!-- Stakeholder content per group -->
+        <div class="divide-y divide-gray-100">
+          <ng-container *ngFor="let stakeholderData of roleGroup.stakeholders">
+            <div class="p-4">
+              <div
+                class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+              >
+                <div class="flex items-center space-x-4">
+                  <div
+                    class="w-12 h-12 rounded-full bg-gray-200 flex-shrink-0 flex items-center justify-center"
+                  >
+                    <span class="text-gray-600 font-medium text-lg">{{
+                      getInitials(getStakeholderName(stakeholderData.stakeholder))
+                    }}</span>
+                  </div>
+                  <div>
+                    <div class="font-semibold text-gray-900">
+                      {{ getStakeholderName(stakeholderData.stakeholder) }}
+                    </div>
+                    <div class="text-sm text-gray-500 flex flex-wrap items-center gap-x-2">
+                      <span>{{ getStakeholderCompany(stakeholderData.stakeholder) }}</span>
+                      <span class="hidden sm:inline">•</span>
+                      <span>{{ getStakeholderEmail(stakeholderData.stakeholder) }}</span>
+                      <span
+                        *ngIf="getStakeholderPhone(stakeholderData.stakeholder)"
+                        class="hidden sm:inline"
+                        >•</span
+                      >
+                      <span *ngIf="getStakeholderPhone(stakeholderData.stakeholder)">{{
+                        getStakeholderPhone(stakeholderData.stakeholder)
+                      }}</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="flex items-center space-x-2 self-end sm:self-center">
+                  <button
+                    type="button"
+                    mat-icon-button
+                    (click)="editStakeholder('stakeholder', stakeholderData.originalIndex)"
+                    class="text-gray-400 hover:text-blue-600 relative z-20 pointer-events-auto"
+                  >
+                    <mat-icon>edit</mat-icon>
+                  </button>
+                  <button
+                    type="button"
+                    mat-icon-button
+                    *ngIf="roleGroup.role !== 'coordinator'"
+                    (click)="deleteStakeholder('stakeholder', stakeholderData.originalIndex)"
+                    class="text-gray-400 hover:text-red-600 relative z-20 pointer-events-auto"
+                  >
+                    <mat-icon>delete</mat-icon>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </ng-container>
+        </div>
+      </div>
+    </ng-container>
+  </div>
+
+  <!-- Empty state for stakeholders -->
+  <div
+    *ngIf="!stakeholdersData?.stakeholders || stakeholdersData.stakeholders.length === 0"
+    class="flex flex-col items-center justify-center py-12 px-4"
+  >
+    <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
+      <mat-icon class="text-gray-400 text-2xl">people</mat-icon>
+    </div>
+    <h3 class="text-lg font-medium text-gray-900 mb-2">No stakeholders found</h3>
+    <p class="text-gray-500 text-center mb-4">
+      There are no stakeholders assigned to this program yet.
+    </p>
+  </div>
+</div>

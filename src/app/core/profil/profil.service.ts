@@ -1,34 +1,31 @@
 import { Injectable } from '@angular/core';
-import {Observable, ReplaySubject, tap} from "rxjs";
-import {HttpClient} from "@angular/common/http";
-import {Profil} from "./profil.types";
-import {environment} from "../../../environments/environment";
+import { Observable, ReplaySubject, tap } from 'rxjs';
+import { HttpClient } from '@angular/common/http';
+import { Profil, ProfilResponse } from './profil.types';
+import { environment } from '../../../environments/environment';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class ProfilService {
+  pathProfil = '/profil';
 
-    pathProfil = '/profil'
+  private _profils: ReplaySubject<ProfilResponse[]> = new ReplaySubject<ProfilResponse[]>();
 
-    private _profils: ReplaySubject<Profil[]> = new ReplaySubject<Profil[]>();
+  /**
+   * Constructor
+   */
+  constructor(private _httpClient: HttpClient) {}
 
-    /**
-     * Constructor
-     */
-    constructor(private _httpClient: HttpClient)
-    {
-    }
+  get profils$(): Observable<ProfilResponse[]> {
+    return this._profils.asObservable();
+  }
 
-    get profils$(): Observable<Profil[]> {
-        return this._profils.asObservable();
-    }
-
-    getProfils(isoCode): Observable<Profil[]> {
-        return this._httpClient.get<Profil[]>(environment.api + this.pathProfil + '/' + isoCode).pipe(
-            tap((response: any) => {
-                this._profils.next(response);
-            }),
-        );
-    }
+  getProfils(): Observable<ProfilResponse[]> {
+    return this._httpClient.get<ProfilResponse[]>(environment.apiBackOffice + this.pathProfil).pipe(
+      tap((response: ProfilResponse[]) => {
+        this._profils.next(response);
+      })
+    );
+  }
 }

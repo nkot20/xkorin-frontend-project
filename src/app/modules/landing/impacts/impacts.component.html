@@ -1,0 +1,89 @@
+<!-- impacts.component.html -->
+<section class="bg-white w-full py-16">
+    <div class="max-w-7xl mx-auto px-4">
+        <!-- Header -->
+        <div class="text-center mb-12">
+            <h1 class="text-4xl font-bold text-xkorin-blue mb-1">
+                XKORIN: A Revolutionary Tool for
+            </h1>
+            <h2 class="text-4xl font-bold text-xkorin-blue mb-4">
+                Governance and Decision-Making
+            </h2>
+            <p class="text-gray-600 max-w-3xl mx-auto">
+                Empowering organizations with tools for credibility, performance
+                optimization
+            </p>
+            <p class="text-gray-600 max-w-3xl mx-auto">
+                and stakeholder integration.
+            </p>
+        </div>
+
+        <!-- Custom Tabs -->
+        <div class="flex justify-center gap-2 mb-8">
+            <button
+                *ngFor="let impact of impacts; let i = index"
+                (click)="onTabChange(i)"
+                [class.bg-xkorin-blue]="i === activeTabIndex"
+                [class.text-white]="i === activeTabIndex"
+                [class.border-xkorin-green]="i !== activeTabIndex"
+                [class.text-xkorin-green]="i !== activeTabIndex"
+                class="flex items-center gap-2 px-6 py-2.5 rounded-lg border transition-all"
+            >
+                <mat-icon class="text-current">{{
+                    impact.id === "governance"
+                        ? "account_balance"
+                        : impact.id === "decision-making"
+                        ? "assessment"
+                        : "integration_instructions"
+                }}</mat-icon>
+                {{ impact.title }}
+            </button>
+        </div>
+
+        <!-- Content Card with reduced width -->
+        <div
+            class="max-w-4xl mx-auto bg-white rounded-xl border-4 border-gray-200 p-8"
+        >
+            <ng-container *ngFor="let impact of impacts; let i = index">
+                <div
+                    *ngIf="i === activeTabIndex"
+                    class="grid grid-cols-1 md:grid-cols-[1.2fr_0.8fr] gap-16"
+                >
+                    <div class="space-y-5">
+                        <h3 class="text-3xl font-bold text-gray-800 mb-0">
+                            {{ impact.title }}
+                        </h3>
+                        <p class="text-gray-600">{{ impact.description }}</p>
+
+                        <ul class="space-y-3">
+                            <li
+                                *ngFor="let feature of impact.features"
+                                class="flex items-center gap-2"
+                            >
+                                <mat-icon class="text-xkorin-green"
+                                    >check_circle</mat-icon
+                                >
+                                <span class="text-semibold">{{ feature }}</span>
+                            </li>
+                        </ul>
+
+                        <button
+                            class="inline-flex items-center gap-2 px-6 py-2 text-xkorin-blue border border-xkorin-blue hover:bg-xkorin-blue hover:text-white transition-all rounded-lg"
+                        >
+                            {{ impact.buttonText }}
+                            <mat-icon>arrow_forward</mat-icon>
+                        </button>
+                    </div>
+
+                    <div class="flex items-center justify-center">
+                        <img
+                            [src]="impact.image"
+                            [alt]="impact.title"
+                            class="max-w-full h-auto rounded-lg"
+                        />
+                    </div>
+                </div>
+            </ng-container>
+        </div>
+    </div>
+</section>

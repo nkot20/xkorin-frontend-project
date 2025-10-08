@@ -1,0 +1,96 @@
+
+<div class="modal-container" *ngIf="isOpen">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Add an new participant</h2>
+        <button class="close-button" (click)="onClose()">
+          <span class="close-icon">×</span>
+        </button>
+      </div>
+      
+      <div class="modal-divider"></div>
+      <!-- Form Mode -->
+      <div class="form-content">
+        <form [formGroup]="participantForm" (ngSubmit)="onSubmit()">
+          
+          <div class="form-group">
+            <mat-form-field appearance="outline" class="w-full">
+              <mat-label>Email</mat-label>
+              <input 
+                matInput
+                type="email" 
+                formControlName="email" 
+                placeholder="Email *"
+                required
+              >
+              <mat-error *ngIf="participantForm.get('email')?.hasError('required')  && participantForm.get('email')?.touched">
+                Email is required
+              </mat-error>
+            </mat-form-field>
+          </div>
+          
+          <div class="form-group">
+            <mat-form-field appearance="outline" class="w-full">
+              <mat-label>Phone number</mat-label>
+              <input 
+                matInput
+                type="tel" 
+                formControlName="tel" 
+                placeholder="Phone Number *"
+                required
+              >
+              <mat-error *ngIf="participantForm.get('tel')?.invalid && participantForm.get('tel')?.touched">
+                Phone number is required
+              </mat-error>
+            </mat-form-field>
+          </div>
+          
+          <div class="form-group">
+            <mat-form-field appearance="outline" class="w-full">
+              <mat-label>Company Name</mat-label>
+              <input 
+                matInput
+                type="text" 
+                formControlName="companyName" 
+                placeholder="Company Name *"
+                required
+              >
+              <mat-error *ngIf="participantForm.get('companyName')?.invalid && participantForm.get('companyName')?.touched">
+                Company name is required
+              </mat-error>
+            </mat-form-field>
+          </div>
+          
+          <div class="form-group">
+            <mat-form-field appearance="outline" class="w-full">
+              <mat-label>Promoter Name</mat-label>
+              <input 
+                matInput
+                type="text" 
+                formControlName="promoterName" 
+                placeholder="Promoter Name *"
+                required
+              >
+              <mat-error *ngIf="participantForm.get('promoterName')?.invalid && participantForm.get('promoterName')?.touched">
+                Promoter name is required
+              </mat-error>
+            </mat-form-field>
+          </div>
+          
+          <div class="form-actions">
+            <button type="button" mat-stroked-button class="btn-cancel" (click)="onClose()">Cancel</button>
+            <button 
+              type="submit" 
+              mat-raised-button 
+              color="primary" 
+              class="btn-submit" 
+              [disabled]="participantForm.invalid"
+            >
+              Submit
+            </button>
+          </div>
+        </form>
+      </div>
+      
+    </div>
+</div>

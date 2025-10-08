@@ -1,0 +1,658 @@
+<div class="container mx-auto mt-4 px-4 w-full">
+  <!-- Error message -->
+  <app-page-error
+    *ngIf="error && !loading"
+    [message]="error"
+    (retry)="loadApplicationDetails()"
+  ></app-page-error>
+
+  <!-- State loading -->
+  <div *ngIf="loading" class="container mx-auto w-full">
+    <!-- Skeleton for Program Header with logo status and phases -->
+    <div class="p-4 md:p-6 mb-6 bg-white rounded-lg shadow-md animate-pulse">
+      <!-- program informations skeleton -->
+      <div class="flex flex-col md:flex-row md:justify-between md:items-center mb-2">
+        <div class="flex items-center mb-4 md:mb-0">
+          <div class="bg-gray-200 p-3 rounded-lg mr-4 h-12 w-12"></div>
+          <div>
+            <div class="bg-gray-200 h-7 w-48 rounded-md mb-2"></div>
+            <div class="bg-gray-200 h-5 w-32 rounded-md"></div>
+          </div>
+          <div class="ml-4 px-3 py-1 bg-gray-200 h-6 w-16 rounded-md"></div>
+        </div>
+        <div class="bg-gray-200 h-8 w-24 rounded-md"></div>
+      </div>
+
+      <!-- Progress phase skeleton -->
+      <div class="py-6 px-4 border-t">
+        <div class="relative flex items-center justify-between">
+          <!-- Connexion line between circles -->
+          <div class="absolute top-5 left-[12.5%] w-[75%] h-0.5 bg-gray-300 z-0"></div>
+
+          <!-- Phases skeletons -->
+          <div class="flex flex-col items-center relative z-10 w-1/4">
+            <div class="flex items-center justify-center w-10 h-10 rounded-full bg-gray-200"></div>
+            <div class="mt-2 bg-gray-200 h-4 w-16 rounded-md"></div>
+          </div>
+          <div class="flex flex-col items-center relative z-10 w-1/4">
+            <div class="flex items-center justify-center w-10 h-10 rounded-full bg-gray-200"></div>
+            <div class="mt-2 bg-gray-200 h-4 w-16 rounded-md"></div>
+          </div>
+          <div class="flex flex-col items-center relative z-10 w-1/4">
+            <div class="flex items-center justify-center w-10 h-10 rounded-full bg-gray-200"></div>
+            <div class="mt-2 bg-gray-200 h-4 w-16 rounded-md"></div>
+          </div>
+          <div class="flex flex-col items-center relative z-10 w-1/4">
+            <div class="flex items-center justify-center w-10 h-10 rounded-full bg-gray-200"></div>
+            <div class="mt-2 bg-gray-200 h-4 w-16 rounded-md"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Wrapper for Two Columns -->
+    <div class="flex flex-col md:flex-row gap-4 mt-4">
+      <!-- Main Content (3/4 width) Skeleton -->
+      <div class="w-full md:w-3/4 bg-white rounded-lg shadow-md">
+        <!-- Tab headers skeleton -->
+        <div class="border-b border-gray-200">
+          <div class="flex p-4">
+            <div class="bg-gray-200 h-8 w-32 rounded-md mr-4"></div>
+            <div class="bg-gray-200 h-8 w-32 rounded-md mr-4"></div>
+            <div class="bg-gray-200 h-8 w-40 rounded-md mr-4"></div>
+            <div class="bg-gray-200 h-8 w-36 rounded-md"></div>
+          </div>
+        </div>
+
+        <!-- Tab content skeleton -->
+        <div class="p-4">
+          <!-- Program Phases Tab Skeleton -->
+          <div class="mb-8">
+            <!-- Phase 1 -->
+            <div class="flex items-center justify-between mb-4 w-full">
+              <div class="flex items-center">
+                <div class="bg-gray-200 w-8 h-8 rounded-full mr-3"></div>
+                <div class="bg-gray-200 h-6 w-36 rounded-md"></div>
+              </div>
+              <div class="bg-gray-200 px-2 py-1 h-6 w-16 rounded"></div>
+            </div>
+
+            <!-- Steps skeleton -->
+            <div class="ml-11 bg-white rounded-lg border-l-8 border border-gray-200 p-5">
+              <div class="border-l-2 border-gray-300 pl-6 pb-6 relative">
+                <div class="absolute -left-2 top-0">
+                  <div class="w-4 h-4 rounded-full bg-gray-200"></div>
+                </div>
+                <div class="flex items-center justify-between mb-2 w-full">
+                  <div class="bg-gray-200 h-5 w-40 rounded-md"></div>
+                  <div class="bg-gray-200 px-2 py-1 h-5 w-16 rounded"></div>
+                </div>
+                <div class="bg-gray-200 h-4 w-64 rounded-md"></div>
+              </div>
+
+              <div class="border-l-2 border-gray-300 pl-6 pb-6 relative">
+                <div class="absolute -left-2 top-0">
+                  <div class="w-4 h-4 rounded-full bg-gray-200"></div>
+                </div>
+                <div class="flex items-center justify-between mb-2 w-full">
+                  <div class="bg-gray-200 h-5 w-40 rounded-md"></div>
+                  <div class="bg-gray-200 px-2 py-1 h-5 w-16 rounded"></div>
+                </div>
+                <div class="bg-gray-200 h-4 w-64 rounded-md"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Phase 2 -->
+          <div class="mb-8">
+            <div class="flex items-center justify-between mb-4 w-full">
+              <div class="flex items-center">
+                <div class="bg-gray-200 w-8 h-8 rounded-full mr-3"></div>
+                <div class="bg-gray-200 h-6 w-36 rounded-md"></div>
+              </div>
+              <div class="bg-gray-200 px-2 py-1 h-6 w-16 rounded"></div>
+            </div>
+
+            <!-- Steps skeleton -->
+            <div class="ml-11 bg-white rounded-lg border-l-8 border border-gray-200 p-5">
+              <div class="border-l-2 border-gray-300 pl-6 pb-6 relative">
+                <div class="absolute -left-2 top-0">
+                  <div class="w-4 h-4 rounded-full bg-gray-200"></div>
+                </div>
+                <div class="flex items-center justify-between mb-2 w-full">
+                  <div class="bg-gray-200 h-5 w-40 rounded-md"></div>
+                  <div class="bg-gray-200 px-2 py-1 h-5 w-16 rounded"></div>
+                </div>
+                <div class="bg-gray-200 h-4 w-64 rounded-md"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Key Information Sidebar (1/4 width) Skeleton -->
+      <div class="w-full lg:w-1/4 mt-4 md:mt-0">
+        <div
+          class="bg-white rounded-xl shadow-md border border-gray-100 p-6 sticky top-6 animate-pulse"
+        >
+          <div class="bg-gray-200 h-7 w-40 rounded-md mb-6 pb-3 border-b border-gray-100"></div>
+
+          <div class="space-y-6">
+            <div class="space-y-3">
+              <!-- Skeleton for key information items -->
+              <div class="flex items-center gap-2">
+                <div class="bg-gray-200 w-6 h-6 rounded-full"></div>
+                <div class="bg-gray-200 h-5 w-24 rounded-md"></div>
+                <div class="bg-gray-200 h-5 w-16 rounded-md"></div>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <div class="bg-gray-200 w-6 h-6 rounded-full"></div>
+                <div class="bg-gray-200 h-5 w-24 rounded-md"></div>
+                <div class="bg-gray-200 h-5 w-16 rounded-md"></div>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <div class="bg-gray-200 w-6 h-6 rounded-full"></div>
+                <div class="bg-gray-200 h-5 w-24 rounded-md"></div>
+                <div class="bg-gray-200 h-5 w-16 rounded-md"></div>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <div class="bg-gray-200 w-6 h-6 rounded-full"></div>
+                <div class="bg-gray-200 h-5 w-32 rounded-md"></div>
+                <div class="bg-gray-200 h-5 w-12 rounded-md"></div>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <div class="bg-gray-200 w-6 h-6 rounded-full"></div>
+                <div class="bg-gray-200 h-5 w-28 rounded-md"></div>
+                <div class="bg-gray-200 h-5 w-16 rounded-md"></div>
+              </div>
+            </div>
+
+            <div class="border-t border-gray-100"></div>
+
+            <!-- Program Managers skeleton -->
+            <div>
+              <div class="flex items-center gap-2 mb-4">
+                <div class="bg-gray-200 w-6 h-6 rounded-full"></div>
+                <div class="bg-gray-200 h-5 w-36 rounded-md"></div>
+              </div>
+
+              <div class="bg-gray-50 p-3 rounded-lg">
+                <div class="flex flex-col">
+                  <div class="flex items-center gap-2 mb-2">
+                    <div class="bg-gray-200 h-4 w-28 rounded-md"></div>
+                    <div class="bg-gray-200 h-4 w-32 rounded-md"></div>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <div class="bg-gray-200 h-4 w-24 rounded-md"></div>
+                    <div class="bg-gray-200 h-4 w-32 rounded-md"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="border-t border-gray-100"></div>
+
+            <!-- Need Help Section skeleton -->
+            <div>
+              <div class="flex items-center gap-2 mb-4">
+                <div class="bg-gray-200 w-6 h-6 rounded-full"></div>
+                <div class="bg-gray-200 h-5 w-24 rounded-md"></div>
+              </div>
+              <div class="space-y-3">
+                <div class="w-full h-12 bg-gray-200 rounded-lg"></div>
+                <div class="w-full h-12 bg-gray-200 rounded-lg"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Details Content -->
+
+  <!-- Program Header with logo status and phases -->
+  <div
+    *ngIf="candidatureDetail && !loading"
+    class="bg-white rounded-lg shadow-sm border border-gray-100 p-6 mb-6"
+  >
+    <!-- Program Header -->
+    <div class="md:mb-4 border-b-0 md:border-b border-gray-200 pb-4">
+      <div class="program-header-content">
+        <!-- Mobile Layout -->
+        <div class="block sm:hidden">
+          <div class="space-y-4">
+            <!-- Back button, logo, title, MAPA badge and status badges row -->
+            <div class="flex items-center justify-between">
+              <div class="flex items-center space-x-3">
+                <!-- Back button -->
+                <button
+                  mat-icon-button
+                  (click)="goBack()"
+                  class="mr-2"
+                  matTooltip="Return to Applications List"
+                >
+                  <mat-icon>arrow_back</mat-icon>
+                </button>
+
+                <!-- Logo -->
+                <div class="program-logo flex-shrink-0">
+                  <img
+                    [src]="
+                      candidatureDetail?.program?.logoProgram || 'assets/images/pages/noProgram.png'
+                    "
+                    alt="Program Logo"
+                    class="w-12 h-12 object-cover rounded"
+                  />
+                </div>
+
+                <!-- Title -->
+                <div class="flex-1 min-w-0">
+                  <h1 class="text-lg font-bold text-gray-900 mb-1 leading-tight">
+                    {{ candidatureDetail?.program?.name || 'No program name' }}
+                  </h1>
+                  <p class="text-gray-600 text-xs leading-tight">
+                    {{ candidatureDetail?.program?.institutionName || 'No institution name' }}
+                  </p>
+                </div>
+
+                <!-- MAPA badge -->
+                <div class="flex-shrink-0">
+                  <span
+                    *ngIf="candidatureDetail?.program?.acronym"
+                    class="pfa-badge text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded-full font-medium"
+                  >
+                    {{ candidatureDetail?.program?.acronym || 'No acronym' }}
+                  </span>
+                </div>
+              </div>
+
+              <!-- Status badges on the right for mobile -->
+              <div class="flex items-center gap-2 -mt-24">
+                <!-- Application Status Badge -->
+                <div
+                  class="application-status-badge text-xs px-2 py-1 rounded-full font-medium"
+                  [ngClass]="{
+                    'bg-green-100 text-green-800':
+                      candidatureDetail?.candidature?.status === 'approved',
+                    'bg-red-100 text-red-800':
+                      candidatureDetail?.candidature?.status === 'rejected',
+                    'bg-yellow-100 text-yellow-800':
+                      candidatureDetail?.candidature?.status === 'pending',
+                    'bg-blue-100 text-blue-800':
+                      candidatureDetail?.candidature?.status === 'submitted'
+                  }"
+                >
+                  {{ candidatureDetail?.candidature?.status | titlecase }}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Desktop Layout -->
+        <div class="hidden sm:block">
+          <div class="flex justify-between items-center">
+            <div class="flex items-center space-x-4">
+              <!-- Back button -->
+              <button
+                mat-icon-button
+                (click)="goBack()"
+                class="mr-2"
+                matTooltip="Return to Applications List"
+              >
+                <mat-icon>arrow_back</mat-icon>
+              </button>
+              <div class="program-logo">
+                <img
+                  [src]="
+                    candidatureDetail?.program?.logoProgram || 'assets/images/pages/noProgram.png'
+                  "
+                  alt="Program Logo"
+                  class="w-16 h-16 object-cover rounded"
+                />
+              </div>
+              <div>
+                <h1 class="text-xl font-bold text-gray-900 mb-1">
+                  {{ candidatureDetail?.program?.name || 'No program name' }}
+                </h1>
+                <p class="text-gray-600 text-sm">
+                  {{ candidatureDetail?.program?.institutionName || 'No institution name' }}
+                </p>
+              </div>
+              <div>
+                <span
+                  *ngIf="candidatureDetail?.program?.acronym"
+                  class="pfa-badge text-sm bg-blue-100 text-blue-800 px-3 py-1 rounded-full font-medium"
+                >
+                  {{ candidatureDetail?.program?.acronym || 'No acronym' }}
+                </span>
+              </div>
+            </div>
+
+            <!-- Status badges on the right -->
+            <div class="flex items-center gap-3 -mt-28">
+              <!-- Current Step Badge -->
+              <div
+                *ngIf="candidatureDetail?.currentStep"
+                class="text-sm px-3 py-1 rounded-full inline-block font-medium bg-blue-100 text-blue-800"
+              >
+                {{ candidatureDetail.currentStep.name }} - In progress
+              </div>
+
+              <!-- Application Status Badge -->
+              <div
+                class="application-status-badge text-sm px-3 py-1 rounded-full inline-block font-medium"
+                [ngClass]="{
+                  'bg-green-100 text-green-800':
+                    candidatureDetail?.candidature?.status === 'approved',
+                  'bg-red-100 text-red-800': candidatureDetail?.candidature?.status === 'rejected',
+                  'bg-yellow-100 text-yellow-800':
+                    candidatureDetail?.candidature?.status === 'pending',
+                  'bg-blue-100 text-blue-800':
+                    candidatureDetail?.candidature?.status === 'submitted'
+                }"
+              >
+                {{ candidatureDetail?.candidature?.status | titlecase }}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Progress phase -->
+    <div class="py-6 px-4 hidden md:block">
+      <div class="relative flex items-center justify-between">
+        <!-- Connexion line between circles -->
+        <div class="absolute top-5 left-[12.5%] w-[75%] h-0.5 bg-gray-300 z-0"></div>
+
+        <!-- Phases -->
+        <ng-container *ngFor="let phase of sortedPhases; let i = index">
+          <div class="flex flex-col items-center relative z-10 w-1/4">
+            <!-- circle number -->
+            <div
+              [ngClass]="{
+                'bg-blue-500': phase._id === candidatureDetail?.currentPhase?._id,
+                'bg-green-500': phase.userStatus === 'completed',
+                'bg-gray-300': phase.userStatus === 'locked' || phase.userStatus === 'pending',
+                'bg-red-300': phase.userStatus === 'failed'
+              }"
+              class="flex items-center justify-center w-10 h-10 rounded-full text-white font-bold"
+            >
+              {{ phase.number }}
+            </div>
+
+            <!-- phase name -->
+            <div class="mt-2 text-center text-sm text-gray-700 font-medium">
+              {{ phase.name }}
+            </div>
+
+            <!-- Current step indicator -->
+            <div
+              *ngIf="
+                phase._id === candidatureDetail?.currentPhase?._id && candidatureDetail?.currentStep
+              "
+              class="mt-1 text-xs text-blue-600 font-medium"
+            >
+              {{ candidatureDetail.currentStep.name }}
+            </div>
+          </div>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wrapper for Two Columns -->
+  <div *ngIf="candidatureDetail && !loading" class="flex flex-col md:flex-row gap-4 mt-4 mb-8">
+    <!-- Main Content (3/4 width) -->
+    <div class="w-full md:w-3/4 bg-white rounded-lg shadow-md">
+      <!-- Main Content Tabs -->
+      <mat-tab-group animationDuration="0ms" class="mt-4">
+        <!-- Tab 1 : Program Phases  -->
+        <mat-tab label="Program Phases">
+          <div class="p-4 w-full">
+            <app-phases-tab [data]="phasesData"></app-phases-tab>
+          </div>
+        </mat-tab>
+
+        <!--Tab 2: Program Information  -->
+        <mat-tab label="Program Informations">
+          <div class="p-4">
+            <!-- Program description -->
+            <div class="mb-8">
+              <h2 class="flex items-center gap-2 text-lg font-semibold text-xkorin-blue mb-4">
+                <mat-icon class="text-xkorin-blue">description</mat-icon>
+                Program description
+              </h2>
+              <p class="text-gray-600">
+                {{
+                  candidatureDetail.programDetail?.description ||
+                    candidatureDetail.program?.description ||
+                    'No description available'
+                }}
+              </p>
+            </div>
+
+            <!-- General Objective -->
+            <div class="mb-8">
+              <h2 class="flex items-center gap-2 text-lg font-semibold text-xkorin-blue mb-4">
+                <mat-icon class="text-xkorin-blue">flag</mat-icon>
+                General objective
+              </h2>
+              <p class="text-gray-600">
+                {{
+                  candidatureDetail.programDetail?.generalObjective ||
+                    candidatureDetail.program?.generalObjectives ||
+                    'No general objective available'
+                }}
+              </p>
+            </div>
+
+            <!-- Specific Objective -->
+            <div class="mb-8">
+              <h2 class="flex items-center gap-2 text-lg font-semibold text-xkorin-blue mb-4">
+                <mat-icon class="text-xkorin-blue">list</mat-icon>
+                Specific objective
+              </h2>
+              <div
+                *ngIf="
+                  candidatureDetail.programDetail?.specificObjectives &&
+                  candidatureDetail.programDetail.specificObjectives.length > 0
+                "
+              >
+                <ul class="space-y-2">
+                  <li
+                    *ngFor="let objective of candidatureDetail.programDetail.specificObjectives"
+                    class="flex items-start gap-2"
+                  >
+                    <mat-icon class="text-xkorin-blue text-base">check</mat-icon>
+                    <span class="text-gray-600">{{ objective }}</span>
+                  </li>
+                </ul>
+              </div>
+              <div
+                *ngIf="
+                  !candidatureDetail.programDetail?.specificObjectives ||
+                  candidatureDetail.programDetail.specificObjectives.length === 0
+                "
+              >
+                <p class="text-gray-600">
+                  {{
+                    candidatureDetail.program?.specificObjectives ||
+                      'No specific objectives available'
+                  }}
+                </p>
+              </div>
+            </div>
+
+            <!-- Sector of activity concerned -->
+            <div *ngIf="candidatureDetail.programDetail?.sectors" class="mb-8">
+              <h2 class="flex items-center gap-2 text-lg font-semibold text-xkorin-blue mb-4">
+                <mat-icon class="text-xkorin-blue">category</mat-icon>
+                Sectors of activity concerned
+              </h2>
+              <div class="flex flex-wrap gap-2">
+                <div
+                  *ngFor="let sector of candidatureDetail.programDetail.sectors"
+                  class="px-3 py-1 rounded-md text-sm"
+                  [style.background-color]="'#E8F5E9'"
+                  [style.color]="'#1B5E20'"
+                >
+                  {{ sector }}
+                </div>
+              </div>
+              <div
+                *ngIf="
+                  !candidatureDetail.programDetail.sectors ||
+                  candidatureDetail.programDetail.sectors.length === 0
+                "
+                class="text-gray-600"
+              >
+                No sectors available
+              </div>
+            </div>
+          </div>
+        </mat-tab>
+
+        <!-- Tab 3: Program Criteria  -->
+        <mat-tab label="Program Criteria">
+          <div class="p-4 w-full">
+            <app-criteria-tab [data]="criteriaData"></app-criteria-tab>
+          </div>
+        </mat-tab>
+      </mat-tab-group>
+    </div>
+
+    <!-- Key Information Sidebar (1/4 width) -->
+    <div class="w-full lg:w-1/4 mt-4 md:mt-0">
+      <div class="bg-white rounded-xl shadow-md border border-gray-100 p-6 sticky top-6">
+        <h2 class="text-lg font-semibold text-xkorin-blue mb-6 pb-3 border-b border-gray-100">
+          Key information
+        </h2>
+
+        <div class="space-y-6">
+          <div class="space-y-3">
+            <!-- Submission Date -->
+            <div class="flex items-center gap-2">
+              <mat-icon class="text-xkorin-blue text-lg">event_available</mat-icon>
+              <p class="text-sm text-gray-500">Application submission date:</p>
+              <p class="font-medium">
+                {{
+                  candidatureDetail.programProject?.submissionDate | date : 'dd MMM yyyy' || 'N/A'
+                }}
+              </p>
+            </div>
+
+            <!-- Closing Date -->
+            <div class="flex items-center gap-2">
+              <mat-icon class="text-xkorin-blue text-lg">event</mat-icon>
+              <p class="text-sm text-gray-500">Closing program date:</p>
+              <p class="font-medium">
+                {{ candidatureDetail.programDetail?.closingDate || 'Not defined' }}
+              </p>
+            </div>
+
+            <!-- Support Requested -->
+            <div class="flex items-center gap-2">
+              <mat-icon class="text-xkorin-blue text-lg">volunteer_activism</mat-icon>
+              <p class="text-sm text-gray-500">Requested support for the project:</p>
+              <p class="font-medium">
+                {{ candidatureDetail.project?.financingNeeds || 'Not defined' }}
+              </p>
+            </div>
+
+            <!-- Participants Sought -->
+            <div class="flex items-center gap-2">
+              <mat-icon class="text-xkorin-blue text-lg">group</mat-icon>
+              <p class="text-sm text-gray-500">Participants sought for the porgram:</p>
+              <p class="font-medium">
+                {{
+                  candidatureDetail.programDetail?.program?.numberOfParticipants || 'Not defined'
+                }}
+              </p>
+            </div>
+
+            <!-- Program Duration
+            <div class="flex items-center gap-2">
+              <mat-icon class="text-xkorin-blue text-lg">schedule</mat-icon>
+              <p class="text-sm text-gray-500">Program duration:</p>
+              <p class="font-medium">
+                {{ candidatureDetail.programDetail?.duration || 'Not defined' }}
+              </p>
+            </div> -->
+          </div>
+
+          <div class="border-t border-gray-100"></div>
+
+          <!-- Program Managers -->
+          <div>
+            <h3 class="flex items-center gap-2 text-sm font-medium text-xkorin-blue mb-4">
+              <mat-icon class="text-xkorin-blue">supervisor_account</mat-icon>
+              Program managers
+            </h3>
+
+            <div class="bg-gray-50 p-3 rounded-lg">
+              <div class="flex flex-col">
+                <div
+                  *ngIf="candidatureDetail.programDetail?.program?.projectManagerName"
+                  class="flex items-center gap-2 mb-2"
+                >
+                  <p class="text-sm text-gray-500 mb-0">Project manager:</p>
+                  <p class="font-medium mb-0">
+                    {{ candidatureDetail.programDetail.program.projectManagerName }}
+                  </p>
+                </div>
+                <div
+                  *ngIf="candidatureDetail.programDetail?.program?.coordinatorName"
+                  class="flex items-center gap-2"
+                >
+                  <p class="text-sm text-gray-500 mb-0">Coordinator:</p>
+                  <p class="font-medium mb-0">
+                    {{ candidatureDetail.programDetail.program.coordinatorName }}
+                  </p>
+                </div>
+                <div
+                  *ngIf="
+                    !candidatureDetail.programDetail?.program?.projectManagerName &&
+                    !candidatureDetail.programDetail?.program?.coordinatorName
+                  "
+                  class="text-gray-600"
+                >
+                  No program managers available
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="border-t border-gray-100"></div>
+
+          <!-- Need Help Section -->
+          <div>
+            <h3 class="flex items-center gap-2 text-sm font-medium text-xkorin-blue mb-4">
+              <mat-icon class="text-xkorin-blue">support</mat-icon>
+              Need help?
+            </h3>
+            <div class="space-y-3">
+              <button
+                class="w-full flex items-center justify-center gap-2 py-3 px-4 bg-blue-50 text-xkorin-blue rounded-lg hover:bg-blue-100 transition-colors"
+              >
+                <mat-icon>help</mat-icon>
+                <span class="font-medium">FAQ</span>
+              </button>
+              <button
+                class="w-full flex items-center justify-center gap-2 py-3 px-4 bg-gray-50 text-gray-700 rounded-lg hover:bg-gray-100 transition-colors"
+              >
+                <mat-icon>support_agent</mat-icon>
+                <span class="font-medium">Contact an advisor</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

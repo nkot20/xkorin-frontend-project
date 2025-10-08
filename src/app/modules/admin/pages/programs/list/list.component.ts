@@ -38,6 +38,8 @@ import {InstitutionService} from "../../../../../core/institution/institution.se
 import {Institution} from "../../../../../core/institution/institution.type";
 import {MatDialog} from "@angular/material/dialog";
 import {ModalCreateProgramComponent} from "../modal-create-program/modal-create-program.component";
+import {MatMenuModule} from "@angular/material/menu";
+import {TranslocoModule, TranslocoService} from "@ngneat/transloco";
 
 @Component({
   selector: 'app-list',
@@ -46,7 +48,7 @@ import {ModalCreateProgramComponent} from "../modal-create-program/modal-create-
     encapsulation: ViewEncapsulation.None,
     changeDetection: ChangeDetectionStrategy.OnPush,
     standalone: true,
-    imports: [ReactiveFormsModule, CdkScrollable, MatFormFieldModule, MatSortModule, MatTableModule, MatPaginatorModule, MatSelectModule, MatOptionModule, NgFor, MatIconModule, MatInputModule, MatSlideToggleModule, NgIf, NgClass, NgTemplateOutlet, MatTooltipModule, MatProgressBarModule, MatButtonModule, RouterLink, PercentPipe, I18nPluralPipe, AsyncPipe, MatSortModule],
+    imports: [ReactiveFormsModule, CdkScrollable, MatFormFieldModule, MatSortModule, MatTableModule, MatPaginatorModule, MatSelectModule, MatOptionModule, NgFor, MatIconModule, MatInputModule, MatSlideToggleModule, NgIf, NgClass, NgTemplateOutlet, MatTooltipModule, MatProgressBarModule, MatButtonModule, RouterLink, PercentPipe, I18nPluralPipe, AsyncPipe, MatSortModule, MatMenuModule, TranslocoModule],
 })
 export class ListComponent implements AfterViewInit {
 
@@ -54,24 +56,46 @@ export class ListComponent implements AfterViewInit {
     @ViewChild(MatSort) _sort: MatSort;
     readonly dialog = inject(MatDialog);
 
-
     institutionId: string;
-
     programs$: Observable<Program[]>;
-
     searchInputControl: UntypedFormControl = new UntypedFormControl();
+    
+    // Filter controls
+    objectiveFilterControl: UntypedFormControl = new UntypedFormControl('all');
+    statusFilterControl: UntypedFormControl = new UntypedFormControl('all');
 
-    displayColumns: string[] = ['_id', 'title', 'description', 'status', 'details'];
+    displayColumns: string[] = ['logo', 'acronym', 'objective', 'coordinator', 'participants', 'amount', 'status', 'action'];
 
     pagination: Pagination;
     flashMessage: 'success' | 'error' | null = null;
     isLoading: boolean = false;
+    isInitialLoad: boolean = true;
     suggestionDetailsState: { [key: string]: boolean } = {};
     showDetails: boolean = false;
 
     selectedProgram: Program | null = null;
     selectedProgramForm: UntypedFormGroup;
     institutions: Institution[];
+
+    // Filter options - will be translated dynamically
+    objectiveOptions: { value: string, labelKey: string }[] = [
+        { value: 'all', labelKey: 'ProgramList.all-objectives' },
+        { value: 'financing', labelKey: 'ProgramList.financing' },
+        { value: 'entrepreneurship', labelKey: 'ProgramList.entrepreneurship' },
+        { value: 'innovation', labelKey: 'ProgramList.innovation' },
+        { value: 'sustainability', labelKey: 'ProgramList.sustainability' }
+    ];
+
+    statusOptions: { value: string, labelKey: string }[] = [
+        { value: 'all', labelKey: 'ProgramList.all-status' },
+        { value: 'active', labelKey: 'ProgramList.active' },
+        { value: 'not_started', labelKey: 'ProgramList.not-started' },
+        { value: 'completed', labelKey: 'ProgramList.completed' },
+        { value: 'archived', labelKey: 'ProgramList.archived' }
+    ];
+
+    // Skeleton array for loading state
+    skeletonArray = Array(10).fill(0);
 
     private _unsubscribeAll: Subject<any> = new Subject<any>();
 
@@ -82,79 +106,147 @@ export class ListComponent implements AfterViewInit {
         private _liveAnnouncer: LiveAnnouncer,
         private _formBuilder: UntypedFormBuilder,
         private _fuseConfirmationService: FuseConfirmationService,
-        private _institutionService: InstitutionService
+        private _institutionService: InstitutionService,
+        private _translocoService: TranslocoService
     ) {}
 
     ngOnInit(): void {
-        this.getDatas();
-        this.selectedProgramForm = this._formBuilder.group({
-            _id: [''],
-            name: [''],
-            targetInstitutionId: [''],
-            //archived: [''],
-        })
+        this.initializeData();
+        this.setupForm();
+        this.setupFilterSubscriptions();
     }
 
-    getDatas () {
-        this.institutionId = localStorage.getItem('%institution%');
+    initializeData(): void {
+        this.institutionId = localStorage.getItem('institutionId');
+        // Load institutions
         this._institutionService.institutions$.subscribe(value => {
             this.institutions = value.filter(item => item._id !== this.institutionId);
         });
+
         // Get the pagination
         this._programsService.pagination$
             .pipe(takeUntil(this._unsubscribeAll))
             .subscribe((pagination: any) => {
                 this.pagination = pagination;
-
                 this._changeDetectorRef.markForCheck();
             });
 
+        // Initial load with proper pagination (10 per page)
+        this.loadPrograms();
+    }
+
+    setupForm(): void {
+        this.selectedProgramForm = this._formBuilder.group({
+            _id: [''],
+            name: [''],
+            targetInstitutionId: [''],
+        });
+    }
+
+    setupFilterSubscriptions(): void {
         // Subscribe to search input field value changes
         this.searchInputControl.valueChanges
             .pipe(
                 takeUntil(this._unsubscribeAll),
-                switchMap(query =>
-                    // Search
-                    this._programsService.getProgramsByInstitutionId(0, 10, 'creation_date', 'asc', query, this.institutionId),
-                ),
+                switchMap(query => this.performSearch(query))
             )
             .subscribe();
-        this._programsService.getProgramsByInstitutionId(0, 10,'creation_date', 'asc', '', localStorage.getItem('%institution%')).subscribe(value => {
-            this.programs$ = this._programsService.programs$;
-        })
 
+        // Subscribe to filter changes
+        merge(
+            this.objectiveFilterControl.valueChanges,
+            this.statusFilterControl.valueChanges
+        ).pipe(
+            takeUntil(this._unsubscribeAll)
+        ).subscribe(() => {
+            this.loadPrograms();
+        });
+    }
+
+    loadPrograms(): void {
+        this.isLoading = true;
+        const searchQuery = this.searchInputControl.value || '';
+        const objectiveFilter = this.objectiveFilterControl.value;
+        const statusFilter = this.statusFilterControl.value;
+        
+        this._programsService.getProgramsByInstitutionId(
+            0, 
+            10, 
+            'creation_date', 
+            'asc', 
+            searchQuery, 
+            this.institutionId
+        ).subscribe({
+            next: (response) => {
+                this.programs$ = this._programsService.programs$;
+                this.isLoading = false;
+                this.isInitialLoad = false;
+                this._changeDetectorRef.markForCheck();
+            },
+            error: (error) => {
+                this.isLoading = false;
+                this.isInitialLoad = false;
+                this._changeDetectorRef.markForCheck();
+            }
+        });
+    }
+
+    performSearch(query: string): Observable<any> {
+        this.isLoading = true;
+        const objectiveFilter = this.objectiveFilterControl.value;
+        const statusFilter = this.statusFilterControl.value;
+        
+        return this._programsService.getProgramsByInstitutionId(
+            0, 
+            10, 
+            'creation_date', 
+            'asc', 
+            query, 
+            this.institutionId
+        );
     }
 
     ngAfterViewInit(): void {
         if (this._sort && this._paginator) {
-
             // Set the initial sort
             this._sort.sort({
-                id          : 'company_name',
-                start       : 'asc',
+                id: 'creation_date',
+                start: 'asc',
                 disableClear: true
             });
+
+            // Set pagination to 10 items per page
+            this._paginator.pageSize = 10;
+            this._paginator.pageSizeOptions = [10, 25, 50, 100];
 
             this._changeDetectorRef.markForCheck();
 
             this._sort.sortChange
                 .pipe(takeUntil(this._unsubscribeAll))
-                .subscribe(() =>
-                {
+                .subscribe(() => {
                     // Reset back to the first page
-                    this._paginator.pageIndex = 1;
+                    this._paginator.pageIndex = 0;
                 });
-            merge(this._sort.sortChange, this._paginator.page).pipe(
-                switchMap(() =>
-                {
-                    this.isLoading = true;
 
-                    return this._programsService.getProgramsByInstitutionId(this._paginator.pageIndex, this._paginator.pageSize, this._sort.active, this._sort.direction, '', this.institutionId);
+            merge(this._sort.sortChange, this._paginator.page).pipe(
+                switchMap(() => {
+                    this.isLoading = true;
+                    const searchQuery = this.searchInputControl.value || '';
+                    const objectiveFilter = this.objectiveFilterControl.value;
+                    const statusFilter = this.statusFilterControl.value;
+
+                                         return this._programsService.getProgramsByInstitutionId(
+                         this._paginator.pageIndex, 
+                         this._paginator.pageSize, 
+                         this._sort.active, 
+                         this._sort.direction, 
+                         searchQuery, 
+                         this.institutionId
+                     );
                 }),
-                map(() =>
-                {
-                    this.showFlashMessage('success');
+                map(() => {
                     this.isLoading = false;
+                    this._changeDetectorRef.markForCheck();
                 })
             ).subscribe();
         }
@@ -165,111 +257,90 @@ export class ListComponent implements AfterViewInit {
         this._unsubscribeAll.complete();
     }
 
-    // -----------------------------------------------------------------------------------------------------
-    // @ Public methods
-    // -----------------------------------------------------------------------------------------------------
-
-    createSelectedSuggestion(): void {
-        /*this._programsService.createProgram().subscribe((newSuggestion) =>
-        {
-            this.selectedProgram = newSuggestion;
-
-            this.selectedProgramForm.patchValue(newSuggestion);
-
-            this._changeDetectorRef.markForCheck();
-        });*/
+    // Filter methods
+    onObjectiveFilterChange(value: string): void {
+        this.objectiveFilterControl.setValue(value);
     }
 
-    updateSelectedProgram(): void {
-        const pogram = this.selectedProgramForm.getRawValue();
+    onStatusFilterChange(value: string): void {
+        this.statusFilterControl.setValue(value);
+    }
 
-        this._programsService.updateProgram(pogram._id, pogram).subscribe(() =>
-        {
-            this.getDatas();
-            // Show success message
+    getSelectedObjectiveLabel(): string {
+        const selected = this.objectiveOptions.find(opt => opt.value === this.objectiveFilterControl.value);
+        return selected ? this._translocoService.translate(selected.labelKey) : this._translocoService.translate('ProgramList.all-objectives');
+    }
+
+    getSelectedStatusLabel(): string {
+        const selected = this.statusOptions.find(opt => opt.value === this.statusFilterControl.value);
+        return selected ? this._translocoService.translate(selected.labelKey) : this._translocoService.translate('ProgramList.all-status');
+    }
+
+    // Program methods
+    updateSelectedProgram(): void {
+        const program = this.selectedProgramForm.getRawValue();
+
+        this._programsService.updateProgram(program._id, program).subscribe(() => {
+            this.loadPrograms();
             this.showFlashMessage('success');
         });
     }
 
     archivedSelectedProgram(): void {
         const confirmation = this._fuseConfirmationService.open({
-            title: 'Archived program',
-            message: 'Are you sure you want to archived this program? This action cannot be undone!',
+            title: this._translocoService.translate('ProgramList.archive-program'),
+            message: this._translocoService.translate('ProgramList.archive-confirmation'),
             actions: {
                 confirm: {
-                    label: 'Archived',
+                    label: this._translocoService.translate('ProgramList.archive'),
                 },
             },
         });
 
-        confirmation.afterClosed().subscribe((result) =>
-        {
-            if ( result === 'confirmed' )
-            {
+        confirmation.afterClosed().subscribe((result) => {
+            if (result === 'confirmed') {
                 const program = this.selectedProgramForm.getRawValue();
-
-                this._programsService.archivedProgram(program._id).subscribe(() =>
-                {
+                this._programsService.archivedProgram(program._id).subscribe(() => {
                     this.closeDetails();
-                })
+                    this.loadPrograms();
+                });
             }
         });
     }
 
-    updateStatus(newStatus: boolean): void {
-        this.selectedProgramForm.patchValue({ status: newStatus });
-        this.selectedProgram.archived = newStatus;
-    }
-
     openDialog(): void {
         const dialogRef = this.dialog.open(ModalCreateProgramComponent, {
-
+            width: '600px',
+            disableClose: true
         });
 
         dialogRef.afterClosed().subscribe(result => {
-            this.getDatas()
+            if (result) {
+                this.loadPrograms();
+            }
         });
     }
 
     showFlashMessage(type: 'success' | 'error'): void {
         this.flashMessage = type;
-
         this._changeDetectorRef.markForCheck();
 
         setTimeout(() => {
             this.flashMessage = null;
-
             this._changeDetectorRef.markForCheck();
         }, 3000);
     }
 
-    announceSortChange(sortState: Sort) {
-        if (sortState.direction) {
-            this._liveAnnouncer.announce(`Sorted ${sortState.direction}ending`)
-        } else {
-            this._liveAnnouncer.announce('Sorting clear');
-        }
-    }
-
-    /**
-     * Toggle suggestion details
-     *
-     * @param programId
-     */
     toggleDetails(programId: string): void {
         if (this.selectedProgram && this.selectedProgram._id === programId) {
             this.closeDetails();
             return;
         }
+        
         this._programsService.getProgramDetails(programId)
             .subscribe((program) => {
-                // Set the selected product
                 this.selectedProgram = program;
-
-                // Fill the form
                 this.selectedProgramForm.patchValue(program);
-
-                // Mark for check
                 this._changeDetectorRef.markForCheck();
             });
     }
@@ -279,7 +350,33 @@ export class ListComponent implements AfterViewInit {
     }
 
     trackByFn(index: number, item: any): any {
-        return item.id || index;
+        return item._id || index;
     }
 
+    // Status display methods
+    getStatusDisplay(program: Program): string {
+        if (program.archived) {
+            return this._translocoService.translate('ProgramList.archived');
+        }
+        // Add logic based on program status
+        return this._translocoService.translate('ProgramList.not-started');
+    }
+
+    getStatusClass(program: Program): string {
+        if (program.archived) {
+            return 'bg-red-100 text-red-800';
+        }
+        return 'bg-yellow-100 text-yellow-800';
+    }
+
+    // Translation helper methods
+    getTranslation(key: string): string {
+        return this._translocoService.translate(key);
+    }
+
+    // Amount formatting
+    formatAmount(amount: number): string {
+        if (!amount) return '0';
+        return new Intl.NumberFormat('fr-FR').format(amount);
+    }
 }
