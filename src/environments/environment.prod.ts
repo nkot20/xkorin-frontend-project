@@ -1,10 +1,11 @@
-const domain = '185.98.139.202';
-const hostname = '185.98.139.202';
+const domain = 'xkorin.com';
+const hostname = 'xkorin.com';
 export const environment = {
-    production: true,
-    apiDomain: domain,
-    api: `http://${domain}/xkorin/backend/api/v2/front-office/`,
-    apiAuth: `http://${domain}/xkorin/backend/api/v2/`,
-    apiFile: `http://${domain}`,
-    hostname: `http://${hostname}/`,
+  production: true,
+  apiDomain: domain,
+  api: `https://${domain}/xkorin/backend/api/v2/front-office/`,
+  apiAuth: `https://${domain}/xkorin/backend/api/v2/`,
+  apiBackOffice: `https://${domain}/xkorin/backend/api/v2/back-office/`,
+  apiFile: `https://${domain}`,
+  hostname: `https://${hostname}/`,
 };
