@@ -1,131 +1,118 @@
 stages:
   - code_quality
-  - build
+  - build-test
+  - build-prod
   - deploy
 
 variables:
   NODE_VERSION: "20"
-  ARTIFACT_NAME: "app-build.tar.gz"
-  DIST_PATH: "dist/fuse" # Chemin où les fichiers buildés sont générés
   DOCKER_IMAGE: "xkorin-frontend-2.0.0"
   DOCKER_REGISTRY: "nkot20"
 
 cache:
-  key:
-    files:
-      - package-lock.json
   paths:
     - node_modules/
-  policy: pull-push
 
 # ==================================================================
-# ÉTAPE 1 : QUALITÉ DU CODE
+# ÉTAPE 1 : QUALITÉ DU CODE (Identique à l'ancien)
 # ==================================================================
-
 code_quality:
   stage: code_quality
   image:
     name: sonarsource/sonar-scanner-cli:11
     entrypoint: [""]
   script:
-    - echo "Running SonarQube analysis..."
     - sonar-scanner -Dsonar.projectKey=$SONAR_PROJECT_KEY -Dsonar.host.url=$SONAR_HOST_URL -Dsonar.login=$SONAR_TOKEN
   allow_failure: true
   rules:
     - if: '$CI_COMMIT_BRANCH == "Develop" || $CI_COMMIT_BRANCH == "main"'
 
 # ==================================================================
-# ÉTAPE 2 : BUILDS (Simplification des stages)
+# ÉTAPE 2 : BUILD POUR DEVELOP (Identique à l'ancien)
 # ==================================================================
-
 build-test:
-  stage: build
+  stage: build-test
   image: docker:stable
   services:
     - docker:dind
   before_script:
-    - docker login -u "$DOCKER_USER" -p "$DOCKER_PASSWORD" $DOCKER_REGISTRY
+    - echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USER" --password-stdin
+    - echo "Cleaning Docker to free up space..."
+    - docker system prune -a --volumes -f || true
   script:
-    - echo "Building and pushing Docker image for test environment..."
-    - docker build -t $DOCKER_REGISTRY/$DOCKER_IMAGE:$CI_COMMIT_SHORT_SHA .
-    - docker push $DOCKER_REGISTRY/$DOCKER_IMAGE:$CI_COMMIT_SHORT_SHA
+    - echo "Building Docker image for Develop"
+    - docker build -t $DOCKER_REGISTRY/$DOCKER_IMAGE:$CI_COMMIT_REF_NAME .
+    - echo "Pushing Docker image"
+    - docker push $DOCKER_REGISTRY/$DOCKER_IMAGE:$CI_COMMIT_REF_NAME
   rules:
     - if: '$CI_COMMIT_BRANCH == "Develop"'
 
+# ==================================================================
+# ÉTAPE 2 bis : BUILD POUR MAIN (Nouveau job)
+# ==================================================================
 build-prod:
-  stage: build
-  image: node:$NODE_VERSION
+  stage: build-prod
+  image: docker:stable
+  services:
+    - docker:dind
+  before_script:
+    - echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USER" --password-stdin
   script:
-    - echo "Installing dependencies..."
-    - npm ci --legacy-peer-deps
-    - echo "Building application for production..."
-    - npm run build -- --configuration production
-    - echo "Creating artifact..."
-    - tar -czf $ARTIFACT_NAME -C $DIST_PATH .
-  artifacts:
-    paths:
-      - $ARTIFACT_NAME
-    expire_in: 6h
+  - echo "Building Docker image for main with tag:latest"
+  - docker build -t $DOCKER_REGISTRY/$DOCKER_IMAGE:latest .
+  - echo "Pushing Docker image"
+  - docker push $DOCKER_REGISTRY/$DOCKER_IMAGE:latest
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
 
 # ==================================================================
 # ÉTAPE 3 : DÉPLOIEMENTS (Jobs séparés)
 # ==================================================================
-
 deploy-test:
   stage: deploy
   image: alpine:latest
-  # Utilise les variables spécifiques à l'environnement de TEST
-  # (configurées dans les settings CI/CD de GitLab)
   needs:
     - build-test
   environment:
     name: test
-    url: http://$DEPLOY_HOST_TEST # URL de l'environnement de test
   before_script:
-    - apk add --no-cache openssh-client sshpass
-  script:
-    - | 
-      echo "Deploying to test server: $DEPLOY_HOST_TEST"
-      sshpass -p "$DEPLOY_PASSWORD_TEST" ssh -o StrictHostKeyChecking=no -p "$DEPLOY_PORT_TEST" "$DEPLOY_USER_TEST@$DEPLOY_HOST_TEST" "
-        echo '🚀 Deploying Docker container...';
-        echo $DOCKER_PASSWORD | docker login -u $DOCKER_USER --password-stdin $DOCKER_REGISTRY;
-        docker pull $DOCKER_REGISTRY/$DOCKER_IMAGE:$CI_COMMIT_SHORT_SHA;
-        docker rm -f xkorin-frontend || true;
-        docker run -d -p 4200:4200 --name xkorin-frontend $DOCKER_REGISTRY/$DOCKER_IMAGE:$CI_COMMIT_SHORT_SHA;
-        echo '🧹 Cleaning up old images...';
-        docker image prune -a -f;
-      "
+    - apk add --no-cache sshpass openssh
+  script: |
+    # Script de déploiement pour Develop, identique à l'ancien
+    sshpass -p "$DEPLOY_PASSWORD" ssh -o StrictHostKeyChecking=no -p "$DEPLOY_PORT" "$DEPLOY_USER@$DEPLOY_HOST" "
+      echo 'Deploying Docker container';
+      echo $DOCKER_PASSWORD | docker login -u $DOCKER_USER --password-stdin;
+      docker pull $DOCKER_REGISTRY/$DOCKER_IMAGE:$CI_COMMIT_REF_NAME;
+      docker rm -f xkorin-frontend || true;
+      docker run -d -p 4200:4200 --name xkorin-frontend $DOCKER_REGISTRY/$DOCKER_IMAGE:$CI_COMMIT_REF_NAME;
+      echo 'Cleaning up server...';
+      docker image prune -a -f;
+      docker container prune -f;
+      docker volume prune -f;
+    "
   rules:
     - if: '$CI_COMMIT_BRANCH == "Develop"'
 
 deploy-prod:
   stage: deploy
   image: alpine:latest
-  # Utilise les variables spécifiques à l'environnement de PROD
-  # (configurées dans les settings CI/CD de GitLab)
   needs:
     - build-prod
   environment:
     name: production
-    url: https://$DEPLOY_HOST_PROD # URL de du site en production
   before_script:
-    - apk add --no-cache openssh-client sshpass
-  script:
-  - echo "Deploying artifact to production server:$DEPLOY_HOST_PROD"
-  - echo "1. Copying artifact to server..."
-  - sshpass -p "$DEPLOY_PASSWORD_PROD" scp -o StrictHostKeyChecking=no -P "$DEPLOY_PORT_PROD" $ARTIFACT_NAME "$DEPLOY_USER_PROD@$DEPLOY_HOST_PROD:/tmp/$ARTIFACT_NAME"
-  - echo "2. Connecting to server to deploy..."
-  - |
+    - apk add --no-cache sshpass openssh
+  script: |
+    # Nouveau script de déploiement pour main
     sshpass -p "$DEPLOY_PASSWORD_PROD" ssh -o StrictHostKeyChecking=no -p "$DEPLOY_PORT_PROD" "$DEPLOY_USER_PROD@$DEPLOY_HOST_PROD" "
-      echo '🚀 Unpacking artifact in web root...';
-      rm -rf $DEPLOY_PATH_PROD/*;
-      tar -xzf /tmp/$ARTIFACT_NAME -C $DEPLOY_PATH_PROD;
-      echo '🧹 Cleaning up artifact file...';
-      rm /tmp/$ARTIFACT_NAME;
-      echo '✅ Deployment to production finished!';
+      echo '🚀 Deploying Docker container for production...';
+      echo $DOCKER_PASSWORD | docker login -u $DOCKER_USER --password-stdin;
+      docker pull $DOCKER_REGISTRY/$DOCKER_IMAGE:latest;
+      docker rm -f xkorin-frontend-prod || true;
+      docker run -d -p 8080:80 --name xkorin-frontend-prod $DOCKER_REGISTRY/$DOCKER_IMAGE:latest;
+      echo '🧹 Cleaning up old images...';
+      docker image prune -a -f;
     "
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
-      when: manual # Sécurité : le déploiement en prod doit être déclenché manuellement
+      when: manual
