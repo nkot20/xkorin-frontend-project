@@ -109,7 +109,8 @@ deploy-prod:
       echo $DOCKER_PASSWORD | docker login -u $DOCKER_USER --password-stdin;
       docker pull $DOCKER_REGISTRY/$DOCKER_IMAGE:latest;
       docker rm -f xkorin-frontend-prod || true;
-      docker run -d -p 8080:4200 --name xkorin-frontend-prod $DOCKER_REGISTRY/$DOCKER_IMAGE:latest;
+      docker run -d -p 8080:80 --name xkorin-frontend-prod $DOCKER_REGISTRY/$DOCKER_IMAGE:latest;
+      docker network connect backend_appnet xkorin-frontend-prod
       echo '🧹 Cleaning up old images...';
       docker image prune -a -f;
     "
