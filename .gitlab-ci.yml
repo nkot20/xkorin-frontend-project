@@ -14,7 +14,7 @@ cache:
     - node_modules/
 
 # ==================================================================
-# ÉTAPE 1 : QUALITÉ DU CODE (Identique à l'ancien)
+# ÉTAPE 1 : QUALITÉ DU CODE 
 # ==================================================================
 code_quality:
   stage: code_quality
@@ -28,7 +28,7 @@ code_quality:
     - if: '$CI_COMMIT_BRANCH == "Develop" || $CI_COMMIT_BRANCH == "main"'
 
 # ==================================================================
-# ÉTAPE 2 : BUILD POUR DEVELOP (Identique à l'ancien)
+# ÉTAPE 2 : BUILD POUR DEVELOP 
 # ==================================================================
 build-test:
   stage: build-test
@@ -109,7 +109,7 @@ deploy-prod:
       echo $DOCKER_PASSWORD | docker login -u $DOCKER_USER --password-stdin;
       docker pull $DOCKER_REGISTRY/$DOCKER_IMAGE:latest;
       docker rm -f xkorin-frontend-prod || true;
-      docker run -d -p 8080:80 --name xkorin-frontend-prod $DOCKER_REGISTRY/$DOCKER_IMAGE:latest;
+      docker run -d -p 8080:4200 --name xkorin-frontend-prod $DOCKER_REGISTRY/$DOCKER_IMAGE:latest;
       echo '🧹 Cleaning up old images...';
       docker image prune -a -f;
     "
