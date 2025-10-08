@@ -320,6 +320,42 @@ export class AssessmentJourneyModalComponent implements OnInit, OnDestroy {
   }
 
   /**
+   * Request the exam index certificate and open it in a new tab
+   */
+  printCertificate(): void {
+    if (!this.examId) {
+      this._snackBar.open('Exam not found. Please try again later.', 'Close', {
+        duration: 3000,
+        horizontalPosition: 'center',
+        verticalPosition: 'top',
+      });
+      return;
+    }
+
+    this.imprintService.getExamIndexCertificate(this.examId).subscribe(
+      (res) => {
+        if (res && res.certificatePath) {
+          window.open(res.certificatePath, '_blank');
+        } else {
+          this._snackBar.open('Unable to retrieve certificate.', 'Close', {
+            duration: 4000,
+            horizontalPosition: 'center',
+            verticalPosition: 'top',
+          });
+        }
+      },
+      (error) => {
+        const processedError = this._errorHandlingService.processError(error);
+        this._snackBar.open(processedError.message, 'Close', {
+          duration: 4000,
+          horizontalPosition: 'center',
+          verticalPosition: 'top',
+        });
+      }
+    );
+  }
+
+  /**
    * Checks if the given imprint is the next one to complete after the active imprint
    * @param imprint The imprint to check
    * @param activeImprint The current active imprint
