@@ -16,7 +16,7 @@ cache:
     - node_modules/
 
 # ==================================================================
-# ÉTAPE 1 : QUALITÉ DU CODE
+# ÉTAPE 1 : QUALITÉ DU CODE (Aucun changement)
 # ==================================================================
 code_quality:
   stage: code_quality
@@ -30,7 +30,7 @@ code_quality:
     - if: '$CI_COMMIT_BRANCH == "Develop" || $CI_COMMIT_BRANCH == "main"'
 
 # ==================================================================
-# ÉTAPE 2 : BUILDS DOCKER
+# ÉTAPE 2 : BUILD DOCKER (Unifié pour Test et Prod)
 # ==================================================================
 build-docker:
   stage: build
@@ -46,8 +46,8 @@ build-docker:
         IMAGE_TAG="latest"
         echo "Building Docker image for production with tag: $IMAGE_TAG"
       else
-        # Pour les autres branches, on utilise un tag unique
-        IMAGE_TAG="$CI_COMMIT_SHORT_SHA"
+        # Pour le test, on utilise le nom de la branche (comme l'ancien pipeline)
+        IMAGE_TAG="$CI_COMMIT_REF_NAME"
         echo "Building Docker image for test with tag: $IMAGE_TAG"
       fi
     - docker build -t "$DOCKER_REGISTRY/$DOCKER_IMAGE:$IMAGE_TAG" .
@@ -56,7 +56,7 @@ build-docker:
     - if: '$CI_COMMIT_BRANCH == "Develop" || $CI_COMMIT_BRANCH == "main"'
 
 # ==================================================================
-# ÉTAPE 3 : DÉPLOIEMENTS DOCKER
+# ÉTAPE 3 : DÉPLOIEMENTS DOCKER (Jobs séparés)
 # ==================================================================
 deploy-test:
   stage: deploy
@@ -68,13 +68,14 @@ deploy-test:
   before_script:
     - apk add --no-cache openssh-client sshpass
   script: |
-    echo "Deploying to test server: $DEPLOY_HOST_TEST"
-    sshpass -p "$DEPLOY_PASSWORD_TEST" ssh -o StrictHostKeyChecking=no -p "$DEPLOY_PORT_TEST" "$DEPLOY_USER_TEST@$DEPLOY_HOST_TEST" "
-      echo '🚀 Deploying Docker container...';
+    echo "Deploying to test server: $DEPLOY_HOST"
+    # Utilise les variables originales: $DEPLOY_PASSWORD, $DEPLOY_HOST, etc.
+    sshpass -p "$DEPLOY_PASSWORD" ssh -o StrictHostKeyChecking=no -p "$DEPLOY_PORT" "$DEPLOY_USER@$DEPLOY_HOST" "
+      echo '🚀 Deploying Docker container for test...';
       echo $DOCKER_PASSWORD | docker login -u $DOCKER_USER --password-stdin;
-      docker pull $DOCKER_REGISTRY/$DOCKER_IMAGE:$CI_COMMIT_SHORT_SHA;
-      docker rm -f xkorin-frontend-test || true;
-      docker run -d -p 4200:80 --name xkorin-frontend-test $DOCKER_REGISTRY/$DOCKER_IMAGE:$CI_COMMIT_SHORT_SHA;
+      docker pull $DOCKER_REGISTRY/$DOCKER_IMAGE:$CI_COMMIT_REF_NAME;
+      docker rm -f xkorin-frontend || true;
+      docker run -d -p 4200:80 --name xkorin-frontend $DOCKER_REGISTRY/$DOCKER_IMAGE:$CI_COMMIT_REF_NAME;
       echo '🧹 Cleaning up old images...';
       docker image prune -a -f;
     "
@@ -92,6 +93,7 @@ deploy-prod:
     - apk add --no-cache openssh-client sshpass
   script: |
     echo "Deploying to production server: $DEPLOY_HOST_PROD"
+    # Utilise de nouvelles variables pour la production
     sshpass -p "$DEPLOY_PASSWORD_PROD" ssh -o StrictHostKeyChecking=no -p "$DEPLOY_PORT_PROD" "$DEPLOY_USER_PROD@$DEPLOY_HOST_PROD" "
       echo '🚀 Deploying Docker container for production...';
       echo $DOCKER_PASSWORD | docker login -u $DOCKER_USER --password-stdin;
