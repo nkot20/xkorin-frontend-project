@@ -100,7 +100,7 @@ deploy-prod:
     "
     sshpass -p "$DEPLOY_PASSWORD_PROD" scp -P $DEPLOY_PORT_PROD -r $BUILD_DIR/* "$DEPLOY_USER_PROD@$DEPLOY_HOST_PROD:$DEPLOY_TARGET_PROD/"
     sshpass -p "$DEPLOY_PASSWORD_PROD" ssh -o StrictHostKeyChecking=no -p "$DEPLOY_PORT_PROD" "$DEPLOY_USER_PROD@$DEPLOY_HOST_PROD" "
-      sudo systemctl restart xkorin-nginx
+      docker restart xkorin-nginx
     "
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
