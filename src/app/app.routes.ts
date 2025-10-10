@@ -5,10 +5,17 @@ import { NoAuthGuard } from 'app/core/auth/guards/noAuth.guard';
 import { LayoutComponent } from 'app/layout/layout.component';
 import { UserRoles } from './core/role/role.types';
 import { FeatureFlagGuard } from './core/feature-flags/feature-flags.guard';
+import { MaintenancePageComponent } from './modules/shared/maintenance-page/maintenance-page.component';
 
 export const appRoutes: Route[] = [
   // Redirect empty path to '/home'
   { path: '', pathMatch: 'full', redirectTo: 'home' },
+
+  // Maintenance page (accessible without authentication)
+  {
+    path: 'maintenance',
+    component: MaintenancePageComponent,
+  },
 
   // Redirect signed-in user to the '/dashboards/project'
   //

@@ -162,27 +162,34 @@
                   <p class="text-xs sm:text-sm text-gray-500 break-words">
                     {{ getImprintDescription(imprint) }}
                   </p>
-                </div>
-                <!-- imprint skeleton -->
-                <div
-                  *ngIf="imprint.status === 'completed' && !hasImprintScore(imprint._id)"
-                  class="animate-pulse flex-shrink-0"
-                >
-                  <p class="h-4 sm:h-5 w-12 sm:w-16 bg-gray-200 rounded mb-2"></p>
-                  <p class="h-3 sm:h-4 w-10 sm:w-12 bg-gray-100 rounded"></p>
-                </div>
-                <!-- imprint score -->
-                <div
-                  *ngIf="imprint.status === 'completed' && hasImprintScore(imprint._id)"
-                  class="flex-shrink-0"
-                >
-                  <p class="text-green-500 font-semibold mb-1 sm:mb-2 text-xs sm:text-sm">
-                    Score:
-                    {{ getImprintScore(imprint._id) }}
-                  </p>
-                  <p class="text-blue-300 text-xs sm:text-sm">
-                    {{ getImprintCategory(imprint._id) }}
-                  </p>
+
+                  <!-- Score and Category displayed below description -->
+                  <div
+                    *ngIf="imprint.status === 'completed' && hasImprintScore(imprint._id)"
+                    class="mt-2"
+                  >
+                    <p class="text-gray-500 mb-1 text-xs sm:text-sm">
+                      <span class="font-medium">Score : </span>
+                      <span class="text-green-500 font-semibold">{{
+                        getImprintScore(imprint._id)
+                      }}</span>
+                    </p>
+                    <p class="text-gray-500 text-xs sm:text-sm">
+                      <span class="font-medium">Category : </span>
+                      <span class="text-xkorin-blue font-semibold">{{
+                        getImprintCategory(imprint._id)
+                      }}</span>
+                    </p>
+                  </div>
+
+                  <!-- imprint skeleton -->
+                  <div
+                    *ngIf="imprint.status === 'completed' && !hasImprintScore(imprint._id)"
+                    class="animate-pulse mt-2"
+                  >
+                    <p class="h-4 sm:h-5 w-12 sm:w-16 bg-gray-200 rounded mb-2"></p>
+                    <p class="h-3 sm:h-4 w-10 sm:w-12 bg-gray-100 rounded"></p>
+                  </div>
                 </div>
               </div>
             </ng-container>
@@ -251,20 +258,32 @@
                   <button
                     mat-flat-button
                     class="relative w-full sm:w-auto py-2 sm:py-2.5 px-12 sm:px-16 rounded border border-solid border-green-500 flex items-center justify-center text-green-500 text-sm sm:text-base"
+                    [disabled]="isGeneratingCertificate"
                     (click)="printCertificate()"
                   >
+                    <!-- Spinner when generating -->
+                    <mat-spinner
+                      *ngIf="isGeneratingCertificate"
+                      diameter="20"
+                      class="mr-2"
+                    ></mat-spinner>
+
                     <!-- Certificate icon (left) -->
                     <span
+                      *ngIf="!isGeneratingCertificate"
                       class="material-icons absolute left-3 sm:left-4 top-1/2 transform -translate-y-1/2 text-lg sm:text-xl"
                     >
                       workspace_premium
                     </span>
 
                     <!-- Centered text -->
-                    <span class="block"> Get my certificate </span>
+                    <span class="block">
+                      {{ isGeneratingCertificate ? 'Generating...' : 'Get my certificate' }}
+                    </span>
 
                     <!-- Download icon (right) -->
                     <span
+                      *ngIf="!isGeneratingCertificate"
                       class="material-icons absolute right-3 sm:right-4 top-1/2 transform -translate-y-1/2 text-lg sm:text-xl"
                     >
                       download
