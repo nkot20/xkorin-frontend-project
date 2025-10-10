@@ -211,7 +211,6 @@ export class ImprintsComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   onImageError(imageSrc: string, event: any): void {
-    console.warn(`Failed to load image: ${imageSrc}`);
     const imgElement = event.target;
     // Add error class for styling
     imgElement.classList.add('error');

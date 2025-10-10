@@ -54,8 +54,6 @@ export class ContactComponent {
   // Handle demo form submission
   onDemoSubmit(): void {
     if (this.demoForm.valid) {
-      console.log('Demo request submitted:', this.demoForm.value);
-      // Add your demo request logic here
     }
   }
 }

@@ -319,27 +319,36 @@ nav a {
   pointer-events: none;
 }
 
-// Performance optimizations
-* {
+// Performance optimizations - ONLY for specific elements, not global
+.card,
+.card-inner,
+.card-front,
+.card-back,
+.lnob-background-pattern {
   // Enable hardware acceleration for better performance
   transform: translateZ(0);
   backface-visibility: hidden;
   perspective: 1000px;
 }
 
-// Optimize animations for better performance
+// Optimize animations for better performance - ONLY for specific elements
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  .card,
+  .card-inner,
+  .card-front,
+  .card-back,
+  .lnob-background-pattern,
+  .hero-decoration {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }
 
-// Optimize images for better loading
-img {
+// Optimize images for better loading - ONLY for landing page images
+.card img,
+.hero-section img,
+.lnob-section img {
   // Prevent layout shift
   height: auto;
   max-width: 100%;
