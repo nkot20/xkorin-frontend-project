@@ -46,7 +46,16 @@ interface Partner {
 export class LandingHomeComponent implements OnInit {
   isMenuOpen = false;
   activeSection = '';
-  private readonly sectionIds = ['home', 'about', 'services', 'profile', 'pricing', 'contact'];
+  private readonly sectionIds = [
+    'home',
+    'profile',
+    'imprints',
+    'services',
+    'lnob',
+    'pricing',
+    'blogs',
+    'contact',
+  ];
 
   conspartners: Partner[] = [
     {
@@ -86,6 +95,10 @@ export class LandingHomeComponent implements OnInit {
 
   ngOnInit() {
     this.startAutoScroll();
+    // Initialize active section on page load
+    setTimeout(() => {
+      this.checkActiveSection();
+    }, 100);
   }
 
   ngOnDestroy() {
@@ -124,23 +137,34 @@ export class LandingHomeComponent implements OnInit {
    * Check which section is currently in the viewport
    */
   private checkActiveSection(): void {
-    const scrollPosition = window.pageYOffset + window.innerHeight / 3;
+    const scrollPosition = window.pageYOffset + window.innerHeight / 3; // Use 1/3 for better detection
+    let activeSection = '';
 
-    for (const sectionId of this.sectionIds) {
+    // Check sections in order
+    for (let i = this.sectionIds.length - 1; i >= 0; i--) {
+      const sectionId = this.sectionIds[i];
       const element = document.getElementById(sectionId);
-      if (element) {
-        const { top, bottom } = element.getBoundingClientRect();
-        const elementTop = top + window.pageYOffset;
-        const elementBottom = bottom + window.pageYOffset;
 
-        if (scrollPosition >= elementTop && scrollPosition < elementBottom) {
-          if (this.activeSection !== sectionId) {
-            this.activeSection = sectionId;
-            // Active section for debugging
-          }
-          return; // Exit loop as soon as an active section is found
+      if (element) {
+        const { top } = element.getBoundingClientRect();
+        const elementTop = top + window.pageYOffset;
+
+        // If we've scrolled past the top of this section, it's active
+        if (scrollPosition >= elementTop - 100) {
+          // 100px offset for better UX
+          activeSection = sectionId;
+          break;
         }
       }
+    }
+
+    // Fallback to first section if none found
+    if (!activeSection) {
+      activeSection = this.sectionIds[0];
+    }
+
+    if (this.activeSection !== activeSection) {
+      this.activeSection = activeSection;
     }
   }
 

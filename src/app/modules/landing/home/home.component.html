@@ -1,735 +1,756 @@
-<div class="container w-full">
-    <!-- Header -->
-    <div
-        class="bg-green-800 fixed w-full z-10 shadow-lg rounded-lg bg-white dark:bg-gray-800"
-        id="header"
-    >
-        <nav class="bg-white border-gray-200 dark:bg-gray-900">
-            <div
-                class="max-w-screen-xl flex flex-wrap items-center justify-between mx-auto px-4 py-2"
+<!-- Fixed Header - COMPLETELY OUTSIDE -->
+<div class="fixed top-0 left-0 right-0 w-full z-50 shadow-xl bg-white" id="header">
+  <nav class="bg-white border-gray-200">
+    <div class="max-w-screen-xl flex flex-row items-center justify-between mx-auto px-4 py-2">
+      <!-- Logo on the left -->
+      <a href="#" class="flex items-center space-x-3 z-50">
+        <img src="assets/images/logo/logo-bg-white.jpg" class="h-14" alt="Logo Xkorin" />
+      </a>
+
+      <!-- Desktop Menu - Hidden on mobile -->
+      <div class="hidden md:flex flex-1 justify-center">
+        <ul class="flex flex-row items-center justify-center mx-auto w-auto font-medium gap-8">
+          <li>
+            <a
+              (click)="scrollToSection('home')"
+              [ngClass]="isSectionActive('home') ? 'text-blue-700 font-semibold' : 'text-gray-900'"
+              class="block py-2 px-3 rounded md:bg-transparent md:p-0 cursor-pointer hover:text-blue-700 transition-colors"
+              aria-current="page"
+              >Home</a
             >
-                <a
-                    href="#"
-                    class="flex items-center space-x-3 rtl:space-x-reverse"
-                >
-                    <img
-                        src="assets/images/logo/logo-bg-white.jpg"
-                        class="h-14"
-                        alt="Logo Xkorin"
-                    />
-                </a>
-                <!-- Hamburger Button -->
-                <button
-                    (click)="isMenuOpen = !isMenuOpen"
-                    class="inline-flex items-center p-2 w-10 h-10 justify-center text-sm text-gray-500 rounded-lg md:hidden hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-gray-200 dark:text-gray-400 dark:hover:bg-gray-700 dark:focus:ring-gray-600"
-                    aria-controls="navbar-default"
-                    aria-expanded="false"
-                >
-                    <span class="sr-only">Open main menu</span>
-                    <svg
-                        class="w-4 h-4"
-                        aria-hidden="true"
-                        xmlns="http://www.w3.org/2000/svg"
-                        fill="none"
-                        viewBox="0 0 17 14"
-                    >
-                        <path
-                            stroke="currentColor"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke-width="2"
-                            d="M1 1h15M1 7h15M1 13h15"
-                        />
-                    </svg>
-                </button>
-                <!-- Mobile Menu -->
-                <div
-                    [ngClass]="{ hidden: !isMenuOpen, block: isMenuOpen }"
-                    class="w-full md:block md:w-auto"
-                    id="navbar-default"
-                >
-                    <ul
-                        class="font-medium flex flex-col p-4 md:p-0 mt-4 border border-gray-100 rounded-lg bg-gray-50 md:flex-row md:space-x-8 rtl:space-x-reverse md:mt-0 md:border-0 md:bg-white dark:bg-gray-800 md:dark:bg-gray-900 dark:border-gray-700"
-                    >
-                        <li>
-                            <a
-                                (click)="scrollToSection('home')"
-                                [ngClass]="{
-                                    'text-gray-900': !isSectionActive('home')
-                                }"
-                                class="block py-2 px-3 text-white bg-blue-700 rounded md:bg-transparent md:text-blue-700 md:p-0 dark:text-white md:dark:text-blue-500"
-                                aria-current="page"
-                                >Home</a
-                            >
-                        </li>
-                        <li>
-                            <a
-                                (click)="scrollToSection('about')"
-                                [ngClass]="{
-                                    'text-blue-700': isSectionActive('about'),
-                                    'text-gray-900': !isSectionActive('about')
-                                }"
-                                class="block py-2 px-3 text-gray-900 rounded hover:bg-gray-100 md:hover:bg-transparent md:border-0 md:hover:text-blue-700 md:p-0 dark:text-white md:dark:hover:text-blue-500 dark:hover:bg-gray-700 dark:hover:text-white md:dark:hover:bg-transparent"
-                                >About</a
-                            >
-                        </li>
-                        <li>
-                            <a
-                                (click)="scrollToSection('services')"
-                                [ngClass]="{
-                                    'text-blue-700':
-                                        isSectionActive('services'),
-                                    'text-gray-900':
-                                        !isSectionActive('services')
-                                }"
-                                class="block py-2 px-3 text-gray-900 rounded hover:bg-gray-100 md:hover:bg-transparent md:border-0 md:hover:text-blue-700 md:p-0 dark:text-white md:dark:hover:text-blue-500 dark:hover:bg-gray-700 dark:hover:text-white md:dark:hover:bg-transparent"
-                                >Services</a
-                            >
-                        </li>
-                        <li>
-                            <a
-                                (click)="scrollToSection('profile')"
-                                [ngClass]="{
-                                    'text-blue-700': isSectionActive('profile'),
-                                    'text-gray-900': !isSectionActive('profile')
-                                }"
-                                class="block py-2 px-3 text-gray-900 rounded hover:bg-gray-100 md:hover:bg-transparent md:border-0 md:hover:text-blue-700 md:p-0 dark:text-white md:dark:hover:text-blue-500 dark:hover:bg-gray-700 dark:hover:text-white md:dark:hover:bg-transparent"
-                                >For who?</a
-                            >
-                        </li>
-                        <li>
-                            <a
-                                (click)="scrollToSection('pricing')"
-                                [ngClass]="{
-                                    'text-blue-700': isSectionActive('pricing'),
-                                    'text-gray-900': !isSectionActive('pricing')
-                                }"
-                                class="block py-2 px-3 text-gray-900 rounded hover:bg-gray-100 md:hover:bg-transparent md:border-0 md:hover:text-blue-700 md:p-0 dark:text-white md:dark:hover:text-blue-500 dark:hover:bg-gray-700 dark:hover:text-white md:dark:hover:bg-transparent"
-                                >Pricing</a
-                            >
-                        </li>
-                        <li>
-                            <a
-                                (click)="scrollToSection('contact')"
-                                [ngClass]="{
-                                    'text-blue-700': isSectionActive('contact'),
-                                    'text-gray-900': !isSectionActive('contact')
-                                }"
-                                class="block py-2 px-3 text-gray-900 rounded hover:bg-gray-100 md:hover:bg-transparent md:border-0 md:hover:text-blue-700 md:p-0 dark:text-white md:dark:hover:text-blue-500 dark:hover:bg-gray-700 dark:hover:text-white md:dark:hover:bg-transparent"
-                                >Contact</a
-                            >
-                        </li>
-                        <div class="md:flex-1"></div>
-                        <div class="md:flex-1"></div>
-                        <div class="md:flex-1"></div>
-                        <div class="md:flex-1"></div>
-                        <div class="md:flex-1"></div>
-                        <div class="md:flex-1"></div>
-                        <li>
-                            <a
-                                [routerLink]="['/sign-up']"
-                                class="block py-2 px-3 text-gray-900 rounded hover:bg-gray-100 md:hover:bg-transparent md:border-0 md:hover:text-blue-700 md:p-0 dark:text-white md:dark:hover:text-blue-500 dark:hover:bg-gray-700 dark:hover:text-white md:dark:hover:bg-transparent"
-                                >Sign Up</a
-                            >
-                        </li>
-                        <a [routerLink]="['/sign-in']" class="ml-auto">
-                            <button
-                                class="border bg-blue-800 border-white text-white px-4 py-2 rounded -mt-3"
-                            >
-                                Sign In
-                            </button>
-                        </a>
-                    </ul>
-                </div>
-            </div>
-        </nav>
-    </div>
+          </li>
+          <li>
+            <a
+              (click)="scrollToSection('profile')"
+              [ngClass]="
+                isSectionActive('profile') ? 'text-blue-700 font-semibold' : 'text-gray-900'
+              "
+              class="block py-2 px-3 rounded md:bg-transparent md:p-0 cursor-pointer hover:text-blue-700 transition-colors"
+              >For who?</a
+            >
+          </li>
+          <li>
+            <a
+              (click)="scrollToSection('imprints')"
+              [ngClass]="
+                isSectionActive('imprints') ? 'text-blue-700 font-semibold' : 'text-gray-900'
+              "
+              class="block py-2 px-3 rounded md:bg-transparent md:p-0 cursor-pointer hover:text-blue-700 transition-colors"
+              >Imprints</a
+            >
+          </li>
+          <li>
+            <a
+              (click)="scrollToSection('services')"
+              [ngClass]="
+                isSectionActive('services') ? 'text-blue-700 font-semibold' : 'text-gray-900'
+              "
+              class="block py-2 px-3 rounded md:bg-transparent md:p-0 cursor-pointer hover:text-blue-700 transition-colors"
+              >Services</a
+            >
+          </li>
+          <li>
+            <a
+              (click)="scrollToSection('lnob')"
+              [ngClass]="isSectionActive('lnob') ? 'text-blue-700 font-semibold' : 'text-gray-900'"
+              class="block py-2 px-3 rounded md:bg-transparent md:p-0 cursor-pointer hover:text-blue-700 transition-colors"
+              >LNOB</a
+            >
+          </li>
+          <li>
+            <a
+              (click)="scrollToSection('pricing')"
+              [ngClass]="
+                isSectionActive('pricing') ? 'text-blue-700 font-semibold' : 'text-gray-900'
+              "
+              class="block py-2 px-3 rounded md:bg-transparent md:p-0 cursor-pointer hover:text-blue-700 transition-colors"
+              >Pricing</a
+            >
+          </li>
+          <li>
+            <a
+              (click)="scrollToSection('blogs')"
+              [ngClass]="isSectionActive('blogs') ? 'text-blue-700 font-semibold' : 'text-gray-900'"
+              class="block py-2 px-3 rounded md:bg-transparent md:p-0 cursor-pointer hover:text-blue-700 transition-colors"
+              >Blogs</a
+            >
+          </li>
+          <li>
+            <a
+              (click)="scrollToSection('contact')"
+              [ngClass]="
+                isSectionActive('contact') ? 'text-blue-700 font-semibold' : 'text-gray-900'
+              "
+              class="block py-2 px-3 rounded md:bg-transparent md:p-0 cursor-pointer hover:text-blue-700 transition-colors"
+              >Contact</a
+            >
+          </li>
+        </ul>
+      </div>
 
-    <!-- Content -->
-    <div class="mt-16 w-full row" id="main">
-        <!-- Home section -->
-        <section id="home" class="pt-16 bg-white bg-section">
-            <div class="flex flex-1 flex-col md:flex-row custom">
-                <!-- Sidebar -->
-                <div class="w-full md:w-1/2 px-24 py-36">
-                    <p class="text-7xl font-bold">
-                        Strengthen Your <br />Financial Bargaining <br />Power
-                    </p>
-
-                    <p class="mt-4 text-lg">
-                        Click
-                        <a href="#" class="text-blue-500 underline">here</a> to
-                        get your inclusive Confidence Index,
-                    </p>
-                    <button
-                        class="mt-8 bg-blue-800 text-white px-6 py-3 rounded"
-                    >
-                        START
-                    </button>
-                    <img
-                        src="assets/icons/shape-1.png.png"
-                        alt="Logo 1"
-                        class="max-h-8 max-w-8 mt-18"
-                        style="margin-left: 50%"
-                    />
-                    <img
-                        src="assets/icons/shape-4.png.png"
-                        alt="Logo 1"
-                        class="max-h-10 max-w-10 mt-10"
-                    />
-                </div>
-
-                <!-- rigt side -->
-                <div class="hidden md:block w-full md:w-1/2 text-center">
-                    <div class="flex justify-center items-center">
-                        <img
-                            src="assets/images/site/Group 219.png"
-                            alt="Logo 1"
-                            class="max-h-150"
-                        />
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Parteners section -->
-        <section class="partners-section bg-white py-12">
-            <div class="container mx-auto px-4">
-                <div class="text-center mb-6">
-                    <h2 class="text-3xl font-bold text-xkorin-blue mb-4">
-                        Trust By
-                    </h2>
-                    <p class="text-gray-600">
-                        Join a community of excellence and be part of our
-                        network of
-                        <span class="text-xkorin-green"
-                            >privileged partners</span
-                        >.
-                    </p>
-                </div>
-
-                <div class="overflow-hidden relative">
-                    <div class="partners-track flex gap-8 animate-scroll">
-                        <ng-container *ngFor="let partner of partners">
-                            <div class="flex-none w-32">
-                                <img
-                                    [src]="partner.logo"
-                                    [alt]="partner.alt"
-                                    class="w-full h-auto transition-all duration-300 filter grayscale hover:grayscale-0 hover:scale-110"
-                                    (error)="handleImageError($event)"
-                                />
-                            </div>
-                        </ng-container>
-                        <!-- Duplicate for seamless loop -->
-                        <ng-container *ngFor="let partner of partners">
-                            <div class="flex-none w-32">
-                                <img
-                                    [src]="partner.logo"
-                                    [alt]="partner.alt"
-                                    class="w-full h-auto transition-all duration-300 filter grayscale hover:grayscale-0 hover:scale-110"
-                                />
-                            </div>
-                        </ng-container>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- About section -->
-        <section id="about" class="text-center mt-16">
-            <!-- first part -->
-            <div class="flex flex-1 flex-col md:flex-row h-full">
-                <!-- msg -->
-                <div class="w-full md:w-1/2 px-24 mt-36">
-                    <p class="text-4xl font-bold text-blue-800 text-left">
-                        What is Xkorin ?
-                    </p>
-
-                    <p class="mt-4 text-lg text-justify">
-                        In an economy where credibility plays a central role,
-                        XKORIN positions itself as an essential solution for
-                        organizations that wish to measure, understand and
-                        manage their reliability in a dynamic and inclusive way.
-                    </p>
-                    <div></div>
-                    <p class="mt-4 text-lg text-justify">
-                        Thanks to its Inclusive Trust Index®, XKORIN offers an
-                        innovative approach based on multidisciplinary research.
-                        This index allows organizations to measure their
-                        credibility precisely, while adapting to their specific
-                        needs.
-                    </p>
-                </div>
-
-                <!-- img -->
-                <div class="hidden md:block w-full md:w-1/2 text-center">
-                    <div class="flex justify-center items-center">
-                        <img
-                            src="assets/images/site/about1.png"
-                            alt="Logo 1"
-                            class="max-h-150 max-w-150"
-                        />
-                    </div>
-                </div>
-            </div>
-
-            <!-- second part -->
-            <div class="flex flex-1 flex-col md:flex-row bg-white">
-                <!-- img -->
-                <div class="hidden md:block w-full md:w-1/2 text-center py-24">
-                    <div class="flex justify-center items-center">
-                        <img
-                            src="assets/images/site/about2.png"
-                            alt="Logo 1"
-                            class="max-h-140 max-w-140"
-                        />
-                    </div>
-                </div>
-                <!-- texte -->
-                <div class="w-full md:w-1/2 px-24 py-24 mt-12">
-                    <p class="text-4xl font-bold text-blue-800 text-left">
-                        What is the Inclusive Confidence Index® ?
-                    </p>
-
-                    <p class="mt-4 text-lg text-justify">
-                        It empowers organizations to assess their
-                        trustworthiness and optimize their performance in
-                        alignment with their unique goals. Here's what makes it
-                        stand out:
-                    </p>
-
-                    <p class="mt-8 text-lg text-justify">
-                        <span class="text-lg font-bold text-green-800">
-                            A Dynamic Measure:
-                        </span>
-                        At last, credibility can be quantified in an evolving
-                        manner, capturing the multiple dimensions of
-                        organizations.
-                    </p>
-                    <p class="mt-4 text-lg text-justify">
-                        <span class="text-lg font-bold text-green-800">
-                            A Unique Imprint:
-                        </span>
-                        This index operates like an ecological footprint but is
-                        applied to trust and organizational performance.
-                    </p>
-                    <p class="mt-4 text-lg text-justify">
-                        <span class="text-lg font-bold text-green-800">
-                            A Tool For Everyone:
-                        </span>
-                        Each organization can find tailored solutions within it,
-                        addressing their specific needs and challenges.
-                    </p>
-                    <div class="text-left">
-                        <button
-                            class="mt-8 bg-blue-800 text-white px-6 py-3 rounded"
-                        >
-                            START
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Imprints section -->
-        <app-imprints></app-imprints>
-
-        <!-- Services section -->
-        <app-services id="services"></app-services>
-
-        <!-- Impacts section -->
-        <app-impacts></app-impacts>
-
-        <!-- Profile section -->
-        <app-profile id="profile"></app-profile>
-
-        <!-- Testimonial section -->
-        <app-testimonial></app-testimonial>
-
-        <!-- Pricing section -->
-        <app-pricing id="pricing"></app-pricing>
-
-        <!-- Gallery section -->
-        <app-gallery></app-gallery>
-
-        <!-- Blogs section -->
-        <app-blogs></app-blogs>
-
-        <!-- FAQ section -->
-        <app-faq></app-faq>
-
-        <!-- Contact section -->
-        <app-contact id="contact"></app-contact>
-    </div>
-
-    <!-- Footer -->
-    <!-- Call to action -->
-    <section class="relative">
-        <!-- Call to action -->
-        <div
-            class="relative z-10 bg-xkorin-blue rounded-3xl mx-4 md:mx-auto max-w-5xl p-8 md:p-12 -mt-36 -mb-24"
+      <!-- Desktop Buttons - Hidden on mobile -->
+      <div class="hidden md:flex flex-row items-center gap-3 ml-4">
+        <a
+          [routerLink]="['/sign-up']"
+          class="block py-2 px-3 text-gray-900 rounded hover:bg-gray-100 md:hover:bg-transparent md:border-0 md:hover:text-blue-700 md:p-0 transition-colors"
+          >Sign Up</a
         >
-            <!-- Left content -->
-            <div class="w-full md:w-1/2">
-                <p class="text-sm text-white/80 mb-2 uppercase tracking-wide">
-                    We help you on every step of the journey
-                </p>
-                <h2 class="text-2xl md:text-4xl font-bold text-white mb-2">
-                    Get Started Today
-                </h2>
-                <h3 class="text-xl md:text-3xl text-white">
-                    Assessment Enterprise
-                </h3>
-            </div>
+        <a [routerLink]="['/sign-in']">
+          <button
+            class="border bg-blue-800 border-white text-white px-4 py-2 rounded hover:bg-blue-900 transition-colors"
+          >
+            Sign In
+          </button>
+        </a>
+      </div>
 
-            <!-- Right content -->
-            <div class="absolute top-1/2 right-12 -translate-y-1/2">
-                <a
-                    href="#"
-                    class="inline-flex items-center bg-white hover:bg-gray-50 text-black px-6 py-2.5 rounded-lg font-medium transition-colors"
-                >
-                    Get Started Today
-                    <span class="ml-2">→</span>
-                </a>
-            </div>
-        </div>
-    </section>
+      <!-- Mobile hamburger button -->
+      <button
+        (click)="isMenuOpen = !isMenuOpen"
+        class="md:hidden inline-flex items-center p-2 w-10 h-10 justify-center text-gray-500 rounded-lg hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-gray-200 z-50"
+        aria-controls="mobile-menu"
+        [attr.aria-expanded]="isMenuOpen"
+      >
+        <span class="sr-only">Open main menu</span>
+        <svg
+          class="w-5 h-5"
+          aria-hidden="true"
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          viewBox="0 0 17 14"
+        >
+          <path
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M1 1h15M1 7h15M1 13h15"
+          />
+        </svg>
+      </button>
+    </div>
 
-    <section id="footer" class="mt-16">
-        <!-- Footer Content -->
-        <div class="container mx-auto px-4 max-w-6xl pt-24">
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 pb-16">
-                <!-- Logo & Description -->
-                <div class="space-y-6">
-                    <img
-                        src="assets/images/logo/logo-bg-white-removebg-preview.png"
-                        alt="Xkorin"
-                        class="h-12 w-12"
-                    />
-                    <p class="text-gray-600 text-sm leading-relaxed">
-                        XKORIN is a revolutionary application that measures the
-                        credibility of organizations thanks to its index
-                        inclusive of trust® Inspired by the concept of imprint
-                        ecological.
-                    </p>
-                    <div class="flex space-x-3">
-                        <a
-                            href="#"
-                            class="bg-green-50 p-2 rounded-full hover:bg-green-100 transition-colors"
-                        >
-                            <img
-                                src="assets/icons/instagram.svg"
-                                alt="Instagram"
-                                class="w-5 h-5"
-                            />
-                        </a>
-                        <a
-                            href="#"
-                            class="bg-green-50 p-2 rounded-full hover:bg-green-100 transition-colors"
-                        >
-                            <img
-                                src="assets/icons/google.svg"
-                                alt="Google"
-                                class="w-5 h-5"
-                            />
-                        </a>
-                        <a
-                            href="#"
-                            class="bg-green-50 p-2 rounded-full hover:bg-green-100 transition-colors"
-                        >
-                            <img
-                                src="assets/icons/facebook.svg"
-                                alt="Facebook"
-                                class="w-5 h-5"
-                            />
-                        </a>
-                        <a
-                            href="#"
-                            class="bg-green-50 p-2 rounded-full hover:bg-green-100 transition-colors"
-                        >
-                            <img
-                                src="assets/icons/twitter.svg"
-                                alt="Twitter"
-                                class="w-5 h-5"
-                            />
-                        </a>
-                    </div>
-                </div>
+    <!-- Mobile Menu - Below Header -->
+    <div
+      id="mobile-menu"
+      [class.hidden]="!isMenuOpen"
+      class="md:hidden fixed top-16 left-0 right-0 bg-white z-40 shadow-lg rounded-lg"
+      style="max-height: calc(100vh - 5rem)"
+    >
+      <ul class="flex flex-col font-medium px-4 py-4 space-y-2">
+        <li>
+          <a
+            (click)="scrollToSection('home'); isMenuOpen = false"
+            [ngClass]="
+              isSectionActive('home')
+                ? 'text-xkorin-blue font-semibold bg-blue-50 border-l-4 border-xkorin-blue'
+                : 'text-gray-900 hover:bg-gray-100'
+            "
+            class="block py-3 px-4 cursor-pointer transition-colors"
+            >Home</a
+          >
+        </li>
+        <li>
+          <a
+            (click)="scrollToSection('profile'); isMenuOpen = false"
+            [ngClass]="
+              isSectionActive('profile')
+                ? 'text-xkorin-blue font-semibold bg-blue-50 border-l-4 border-xkorin-blue'
+                : 'text-gray-900 hover:bg-gray-100'
+            "
+            class="block py-3 px-4 cursor-pointer transition-colors"
+            >For who?</a
+          >
+        </li>
+        <li>
+          <a
+            (click)="scrollToSection('imprints'); isMenuOpen = false"
+            [ngClass]="
+              isSectionActive('imprints')
+                ? 'text-xkorin-blue font-semibold bg-blue-50 border-l-4 border-xkorin-blue'
+                : 'text-gray-900 hover:bg-gray-100'
+            "
+            class="block py-3 px-4 cursor-pointer transition-colors"
+            >Imprints</a
+          >
+        </li>
+        <li>
+          <a
+            (click)="scrollToSection('services'); isMenuOpen = false"
+            [ngClass]="
+              isSectionActive('services')
+                ? 'text-xkorin-blue font-semibold bg-blue-50 border-l-4 border-xkorin-blue'
+                : 'text-gray-900 hover:bg-gray-100'
+            "
+            class="block py-3 px-4 cursor-pointer transition-colors"
+            >Services</a
+          >
+        </li>
+        <li>
+          <a
+            (click)="scrollToSection('lnob'); isMenuOpen = false"
+            [ngClass]="
+              isSectionActive('lnob')
+                ? 'text-xkorin-blue font-semibold bg-blue-50 border-l-4 border-xkorin-blue'
+                : 'text-gray-900 hover:bg-gray-100'
+            "
+            class="block py-3 px-4 cursor-pointer transition-colors"
+            >LNOB</a
+          >
+        </li>
+        <li>
+          <a
+            (click)="scrollToSection('pricing'); isMenuOpen = false"
+            [ngClass]="
+              isSectionActive('pricing')
+                ? 'text-xkorin-blue font-semibold bg-blue-50 border-l-4 border-xkorin-blue'
+                : 'text-gray-900 hover:bg-gray-100'
+            "
+            class="block py-3 px-4 cursor-pointer transition-colors"
+            >Pricing</a
+          >
+        </li>
+        <li>
+          <a
+            (click)="scrollToSection('blogs'); isMenuOpen = false"
+            [ngClass]="
+              isSectionActive('blogs')
+                ? 'text-xkorin-blue font-semibold bg-blue-50 border-l-4 border-xkorin-blue'
+                : 'text-gray-900 hover:bg-gray-100'
+            "
+            class="block py-3 px-4 cursor-pointer transition-colors"
+            >Blogs</a
+          >
+        </li>
+        <li>
+          <a
+            (click)="scrollToSection('contact'); isMenuOpen = false"
+            [ngClass]="
+              isSectionActive('contact')
+                ? 'text-xkorin-blue font-semibold bg-blue-50 border-l-4 border-xkorin-blue'
+                : 'text-gray-900 hover:bg-gray-100'
+            "
+            class="block py-3 px-4 cursor-pointer transition-colors"
+            >Contact</a
+          >
+        </li>
 
-                <!-- Links Section -->
-                <div>
-                    <h3 class="text-xl font-semibold text-xkorin-green mb-6">
-                        Links
-                    </h3>
-                    <ul class="space-y-4">
-                        <li>
-                            <a
-                                href="#"
-                                class="text-gray-600 hover:text-gray-900"
-                                >→ About</a
-                            >
-                        </li>
-                        <li>
-                            <a
-                                href="#"
-                                class="text-gray-600 hover:text-gray-900"
-                                >→ Services</a
-                            >
-                        </li>
-                        <li>
-                            <a
-                                href="#"
-                                class="text-gray-600 hover:text-gray-900"
-                                >→ For who</a
-                            >
-                        </li>
-                        <li>
-                            <a
-                                href="#"
-                                class="text-gray-600 hover:text-gray-900"
-                                >→ Pricing</a
-                            >
-                        </li>
-                        <li>
-                            <a
-                                href="#"
-                                class="text-gray-600 hover:text-gray-900"
-                                >→ Contact</a
-                            >
-                        </li>
-                    </ul>
-                </div>
-
-                <!-- Xkorin Section -->
-                <div>
-                    <h3 class="text-xl font-semibold text-xkorin-green mb-6">
-                        Xkorin
-                    </h3>
-                    <ul class="space-y-4">
-                        <li>
-                            <a
-                                href="#"
-                                class="text-gray-600 hover:text-gray-900"
-                                >→ Legal mention</a
-                            >
-                        </li>
-                        <li>
-                            <a
-                                href="#"
-                                class="text-gray-600 hover:text-gray-900"
-                                >→ General Conditions</a
-                            >
-                        </li>
-                        <li>
-                            <a
-                                href="#"
-                                class="text-gray-600 hover:text-gray-900"
-                                >→ Privacy policy</a
-                            >
-                        </li>
-                    </ul>
-                </div>
-
-                <!-- Contact Section -->
-                <div>
-                    <h3 class="text-xl font-semibold text-xkorin-green mb-6">
-                        Contact
-                    </h3>
-                    <div class="space-y-4">
-                        <div class="flex items-center space-x-3">
-                            <div class="bg-xkorin-green p-2 rounded">
-                                <mat-icon class="text-white">phone</mat-icon>
-                            </div>
-                            <div>
-                                <p class="font-medium">Phone</p>
-                                <p class="text-gray-600">+237 699999999</p>
-                            </div>
-                        </div>
-                        <div class="flex items-center space-x-3">
-                            <div class="bg-xkorin-green p-2 rounded">
-                                <mat-icon class="text-white">email</mat-icon>
-                            </div>
-                            <div>
-                                <p class="font-medium">Email</p>
-                                <p class="text-gray-600">contactm4moveralls</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Copyright -->
-        <div class="bg-xkorin-green py-4">
-            <div class="container mx-auto px-4 max-h-25 max-w-6xl">
-                <p class="text-white text-center">© 2025 Xkorin.</p>
-            </div>
-        </div>
-    </section>
-    <!-- <div id="footer" class="bg-white w-full dark:bg-gray-900 mt-8">
-        <div class="mx-auto w-full max-w-screen-xl p-4 py-6 lg:py-8">
-            <div class="md:flex md:justify-between">
-                <div class="mb-6 md:mb-0">
-                    <a href="#" class="flex items-center">
-                        <img
-                            src="assets/images/logo/logo-bg-white.jpg"
-                            class="max-h-16 md:max-h-12 lg:max-h-16 w-auto"
-                            alt="Logo Xkorin"
-                        />
-                    </a>
-                </div>
-                <div class="grid grid-cols-2 gap-8 sm:gap-6 sm:grid-cols-3">
-                    <div>
-                        <h2
-                            class="mb-6 text-sm font-semibold text-gray-900 uppercase dark:text-white"
-                        >
-                            Resources
-                        </h2>
-                        <ul
-                            class="text-gray-500 dark:text-gray-400 font-medium"
-                        >
-                            <li class="mb-4">
-                                <a href="#" class="hover:underline">Books</a>
-                            </li>
-                            <li>
-                                <a href="#" class="hover:underline">Images</a>
-                            </li>
-                        </ul>
-                    </div>
-                    <div>
-                        <h2
-                            class="mb-6 text-sm font-semibold text-gray-900 uppercase dark:text-white"
-                        >
-                            Follow us
-                        </h2>
-                        <ul
-                            class="text-gray-500 dark:text-gray-400 font-medium"
-                        >
-                            <li class="mb-4">
-                                <a
-                                    href="https://github.com/themesberg/flowbite"
-                                    class="hover:underline"
-                                    >Github</a
-                                >
-                            </li>
-                            <li>
-                                <a
-                                    href="https://discord.gg/4eeurUVvTy"
-                                    class="hover:underline"
-                                    >Twitter</a
-                                >
-                            </li>
-                        </ul>
-                    </div>
-                    <div>
-                        <h2
-                            class="mb-6 text-sm font-semibold text-gray-900 uppercase dark:text-white"
-                        >
-                            LinkedIn
-                        </h2>
-                        <ul
-                            class="text-gray-500 dark:text-gray-400 font-medium"
-                        >
-                            <li class="mb-4">
-                                <a href="#" class="hover:underline"
-                                    >Privacy Policy</a
-                                >
-                            </li>
-                            <li>
-                                <a href="#" class="hover:underline"
-                                    >Terms &amp; Conditions</a
-                                >
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-            <hr
-                class="my-6 border-gray-200 sm:mx-auto dark:border-gray-700 lg:my-8"
-            />
-            <div class="sm:flex sm:items-center sm:justify-between">
-                <span
-                    class="text-sm text-gray-500 sm:text-center dark:text-gray-400"
-                    >© 2024 <a href="#" class="hover:underline">Xkorin™</a>. All
-                    Rights Reserved.
-                </span>
-                <div class="flex mt-4 space-x-5 sm:justify-center sm:mt-0">
-                    <a
-                        href="#"
-                        class="text-gray-500 hover:text-gray-900 dark:hover:text-white"
-                    >
-                        <svg
-                            class="w-4 h-4"
-                            aria-hidden="true"
-                            xmlns="http://www.w3.org/2000/svg"
-                            fill="currentColor"
-                            viewBox="0 0 8 19"
-                        >
-                            <path
-                                fill-rule="evenodd"
-                                d="M5.891 18.667v-8.423H8.53l.4-3.16H5.89V5.24c0-.915.254-1.538 1.563-1.538h1.669V1.055C8.486.73 7.465.5 6.371.5 4.083.5 2.607 1.816 2.607 4.024v3.06H0v3.16h2.607v8.423h3.284Z"
-                                clip-rule="evenodd"
-                            />
-                        </svg>
-                        <span class="sr-only">Facebook page</span>
-                    </a>
-                    <a
-                        href="#"
-                        class="text-gray-500 hover:text-gray-900 dark:hover:text-white"
-                    >
-                        <svg
-                            class="w-4 h-4"
-                            aria-hidden="true"
-                            xmlns="http://www.w3.org/2000/svg"
-                            fill="currentColor"
-                            viewBox="0 0 21 16"
-                        >
-                            <path
-                                d="M19.83 4.31a8.91 8.91 0 0 1-.86.42c-.26.11-.53.2-.81.26a4.53 4.53 0 0 0 .71-.76c.18-.22.33-.47.45-.73a9.13 9.13 0 0 1-1.16.56c-.21.09-.42.17-.65.22a4.52 4.52 0 0 0-.92-.98 4.35 4.35 0 0 0-1.2-.64 4.31 4.31 0 0 0-1.38-.22c-.74 0-1.43.18-2.04.52-.61.34-1.12.83-1.48 1.43-.36.6-.55 1.29-.55 2.01 0 .28.03.56.1.84-1.51-.08-2.9-.46-4.16-1.14a8.47 8.47 0 0 1-3.23-3.08 2.3 2.3 0 0 0-.3 1.14c0 .78.4 1.48 1 1.89-.34 0-.67-.1-.98-.26v.03c0 1.08.77 1.98 1.79 2.19a4.3 4.3 0 0 1-2.01.07c.57 1.76 2.22 3.04 4.18 3.08a8.64 8.64 0 0 1-5.32 1.84c-.34 0-.67-.02-1-.06A12.2 12.2 0 0 0 6.8 16c8.01 0 12.39-6.63 12.39-12.38 0-.19 0-.37-.01-.56a8.85 8.85 0 0 0 2.17-2.26l-.02-.01Z"
-                            />
-                        </svg>
-                        <span class="sr-only">Twitter page</span>
-                    </a>
-                    <a
-                        href="#"
-                        class="text-gray-500 hover:text-gray-900 dark:hover:text-white"
-                    >
-                        <svg
-                            class="w-4 h-4"
-                            aria-hidden="true"
-                            xmlns="http://www.w3.org/2000/svg"
-                            fill="currentColor"
-                            viewBox="0 0 20 20"
-                        >
-                            <path
-                                fill-rule="evenodd"
-                                d="M10 .222a9.78 9.78 0 0 0-3.094 19.066c.49.091.668-.213.668-.474 0-.234-.01-.858-.013-1.683-2.714.585-3.287-1.306-3.287-1.306-.445-1.133-1.086-1.435-1.086-1.435-.888-.606.067-.594.067-.594.982.068 1.498 1.004 1.498 1.004.873 1.497 2.288 1.064 2.846.814.089-.633.342-1.064.623-1.31-2.168-.246-4.444-1.083-4.444-4.82 0-1.064.38-1.935 1.004-2.617-.1-.247-.436-1.237.097-2.58 0 0 .82-.263 2.688 1.001A9.383 9.383 0 0 1 10 5.877c.83.004 1.666.112 2.448.328 1.866-1.264 2.685-1.001 2.685-1.001.536 1.343.198 2.333.098 2.58.626.682 1.002 1.553 1.002 2.617 0 3.747-2.281 4.571-4.454 4.812.351.303.664.903.664 1.82 0 1.313-.012 2.374-.012 2.696 0 .263.177.57.674.473A9.78 9.78 0 0 0 10 .222Z"
-                                clip-rule="evenodd"
-                            />
-                        </svg>
-                        <span class="sr-only">GitHub account</span>
-                    </a>
-                    <a
-                        href="#"
-                        class="text-gray-500 hover:text-gray-900 dark:hover:text-white"
-                    >
-                        <svg
-                            class="w-4 h-4"
-                            aria-hidden="true"
-                            xmlns="http://www.w3.org/2000/svg"
-                            fill="currentColor"
-                            viewBox="0 0 20 20"
-                        >
-                            <path
-                                fill-rule="evenodd"
-                                d="M6.94 0h6.12C17.14 0 20 2.814 20 6.28v7.44c0 3.467-2.86 6.28-6.94 6.28H6.94C2.86 20 0 17.186 0 13.72V6.28C0 2.814 2.86 0 6.94 0Zm1.738 15.5v-8L14 10l-5.322 3.5Z"
-                                clip-rule="evenodd"
-                            />
-                        </svg>
-                        <span class="sr-only">Dribbble account</span>
-                    </a>
-                </div>
-            </div>
-        </div>
-    </div> -->
+        <!-- Mobile Buttons -->
+        <li class="pt-4 border-t border-gray-200 mt-4">
+          <a
+            [routerLink]="['/sign-up']"
+            (click)="isMenuOpen = false"
+            class="block py-3 px-4 text-center text-gray-900 rounded-lg hover:bg-gray-100 transition-colors"
+            >Sign Up</a
+          >
+        </li>
+        <li>
+          <a [routerLink]="['/sign-in']" (click)="isMenuOpen = false" class="block">
+            <button
+              class="w-full bg-xkorin-blue text-white px-4 py-3 rounded-lg hover:bg-blue-800 transition-colors font-medium"
+            >
+              Sign In
+            </button>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </nav>
 </div>
+
+<!-- Main content - With padding-top to compensate for header -->
+<main class="w-full pt-10">
+  <!-- Home section -->
+  <section
+    id="home"
+    class="pt-20 bg-gradient-to-br from-gray-50 via-white to-blue-50 min-h-screen flex items-center justify-center relative overflow-hidden"
+    role="main"
+    aria-label="Hero section"
+  >
+    <!-- Background decorative elements -->
+    <div class="absolute inset-0 overflow-hidden">
+      <!-- Main gradient circles -->
+      <div
+        class="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-xkorin-green/10 to-xkorin-blue/10 rounded-full blur-3xl"
+      ></div>
+      <div
+        class="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-tr from-xkorin-blue/10 to-xkorin-green/10 rounded-full blur-3xl"
+      ></div>
+      <div
+        class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-gradient-to-r from-xkorin-green/5 to-xkorin-blue/5 rounded-full blur-3xl"
+      ></div>
+
+      <!-- Corner decorative elements -->
+      <!-- Top-left corner -->
+      <div
+        class="absolute top-8 left-8 w-16 h-16 bg-gradient-to-br from-xkorin-green/20 to-xkorin-blue/20 rounded-2xl rotate-12 blur-sm"
+      ></div>
+      <div class="absolute top-16 left-4 w-8 h-8 bg-xkorin-green/30 rounded-full blur-sm"></div>
+      <div class="absolute top-4 left-20 w-6 h-6 bg-xkorin-blue/25 rounded-full blur-sm"></div>
+
+      <!-- Top-right corner -->
+      <div
+        class="absolute top-12 right-12 w-12 h-12 bg-gradient-to-bl from-xkorin-blue/25 to-xkorin-green/25 rounded-xl -rotate-12 blur-sm"
+      ></div>
+      <div class="absolute top-6 right-6 w-6 h-6 bg-xkorin-green/30 rounded-full blur-sm"></div>
+      <div class="absolute top-20 right-8 w-8 h-8 bg-xkorin-blue/20 rounded-full blur-sm"></div>
+
+      <!-- Bottom-left corner -->
+      <div
+        class="absolute bottom-8 left-6 w-14 h-14 bg-gradient-to-tr from-xkorin-green/20 to-xkorin-blue/20 rounded-2xl rotate-45 blur-sm"
+      ></div>
+      <div class="absolute bottom-16 left-2 w-7 h-7 bg-xkorin-blue/30 rounded-full blur-sm"></div>
+      <div class="absolute bottom-4 left-16 w-5 h-5 bg-xkorin-green/25 rounded-full blur-sm"></div>
+
+      <!-- Bottom-right corner -->
+      <div
+        class="absolute bottom-12 right-8 w-10 h-10 bg-gradient-to-tl from-xkorin-blue/25 to-xkorin-green/25 rounded-xl -rotate-45 blur-sm"
+      ></div>
+      <div class="absolute bottom-6 right-4 w-6 h-6 bg-xkorin-green/30 rounded-full blur-sm"></div>
+      <div class="absolute bottom-20 right-12 w-7 h-7 bg-xkorin-blue/20 rounded-full blur-sm"></div>
+
+      <!-- Floating geometric shapes -->
+      <div
+        class="absolute top-1/4 left-1/4 w-4 h-4 bg-xkorin-green/40 rounded-full animate-pulse"
+      ></div>
+      <div
+        class="absolute top-3/4 right-1/4 w-3 h-3 bg-xkorin-blue/40 rounded-full animate-pulse"
+        style="animation-delay: 1s"
+      ></div>
+      <div
+        class="absolute top-1/2 left-1/6 w-5 h-5 bg-xkorin-green/30 rounded-full animate-pulse"
+        style="animation-delay: 2s"
+      ></div>
+      <div
+        class="absolute top-1/3 right-1/6 w-4 h-4 bg-xkorin-blue/35 rounded-full animate-pulse"
+        style="animation-delay: 0.5s"
+      ></div>
+    </div>
+
+    <div class="container mx-auto px-4 max-w-5xl text-center relative z-10">
+      <!-- Badge/Tag -->
+      <div
+        class="inline-flex items-center px-6 py-3 bg-gradient-to-r from-xkorin-green/10 to-xkorin-blue/10 rounded-full border border-xkorin-green/20 mb-8 shadow-sm"
+      >
+        <div class="flex items-center gap-2">
+          <div class="w-2 h-2 bg-xkorin-green rounded-full animate-pulse"></div>
+          <span class="text-sm font-semibold text-xkorin-blue"
+            >Trusted by 500+ organizations worldwide</span
+          >
+        </div>
+      </div>
+
+      <!-- Main Heading -->
+      <h1
+        class="text-4xl md:text-6xl lg:text-7xl font-bold text-gray-900 mb-8 leading-tight tracking-tight hero-title"
+      >
+        <span class="hero-line-1">Manage your programs with</span><br />
+        <span
+          class="bg-gradient-to-r from-xkorin-green via-xkorin-blue to-xkorin-green bg-clip-text text-transparent hero-gradient"
+        >
+          Transparency and impact
+        </span>
+      </h1>
+
+      <!-- Description -->
+      <p class="text-lg md:text-xl text-gray-700 mb-16 max-w-4xl mx-auto leading-relaxed">
+        The complete enterprise platform for funders and project holders. Manage your programs,
+        measure real impact with
+        <span class="text-xkorin-blue font-semibold">disaggregated data</span> (Gender, LNOB) and
+        generate <span class="text-xkorin-green font-semibold">auditable reports</span> in one
+        click.
+      </p>
+
+      <!-- Buttons -->
+      <div class="flex flex-col sm:flex-row gap-6 justify-center items-center mb-12">
+        <!-- Primary Button -->
+        <button
+          type="button"
+          (click)="scrollToSection('contact')"
+          class="group relative bg-gradient-to-r from-xkorin-green via-xkorin-blue to-xkorin-green text-white px-8 py-4 rounded-xl font-semibold text-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 min-w-[220px] overflow-hidden"
+        >
+          <div
+            class="absolute inset-0 bg-xkorin-blue opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+          ></div>
+          <span class="relative z-10 flex items-center justify-center">
+            Request a demo
+            <svg
+              class="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform duration-300"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M13 7l5 5m0 0l-5 5m5-5H6"
+              ></path>
+            </svg>
+          </span>
+        </button>
+
+        <!-- Secondary Button -->
+        <button
+          type="button"
+          (click)="scrollToSection('services')"
+          class="group bg-white text-xkorin-green border-2 border-xkorin-green px-8 py-4 rounded-xl font-semibold text-lg hover:bg-xkorin-green hover:text-white transition-all duration-300 transform hover:scale-105 min-w-[220px] shadow-md hover:shadow-lg"
+        >
+          <span class="flex items-center justify-center">
+            Discover features
+            <svg
+              class="ml-2 w-5 h-5 group-hover:rotate-12 transition-transform duration-300"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"
+              ></path>
+            </svg>
+          </span>
+        </button>
+      </div>
+
+      <!-- Trust indicators -->
+      <div class="flex flex-wrap justify-center items-center gap-8 text-gray-600">
+        <div class="flex items-center gap-3">
+          <div class="w-3 h-3 bg-xkorin-green rounded-full"></div>
+          <span class="text-sm font-semibold">99.9% uptime SLA</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="w-3 h-3 bg-xkorin-blue rounded-full"></div>
+          <span class="text-sm font-semibold">SOC 2 Type II certified</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="w-3 h-3 bg-xkorin-green rounded-full"></div>
+          <span class="text-sm font-semibold">GDPR & ISO 27001 compliant</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- For Who section -->
+  <section id="profile" class="py-20 bg-gray-100" role="region" aria-label="Target audience">
+    <div class="container mx-auto px-4 max-w-6xl">
+      <!-- Section Header -->
+      <div class="text-center mb-16">
+        <h2 class="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
+          Dedicated solutions for each ecosystem player
+        </h2>
+      </div>
+
+      <!-- Actor Cards - New Pin/Badge Design -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-16">
+        <!-- Fund Organizations Card -->
+        <div class="relative group">
+          <!-- Pin/Badge Shape -->
+          <div
+            class="bg-white rounded-3xl shadow-xl hover:shadow-2xl transition-all duration-500 transform hover:scale-105 relative overflow-hidden"
+          >
+            <!-- Top Pin Head -->
+            <div
+              class="absolute -top-4 left-1/2 transform -translate-x-1/2 w-8 h-8 bg-xkorin-blue rounded-full shadow-lg z-10"
+            ></div>
+
+            <!-- Card Content -->
+            <div class="pt-8 pb-8 px-8">
+              <!-- Icon Section -->
+              <div class="text-center mb-6">
+                <div
+                  class="w-20 h-20 mx-auto mb-4 bg-gradient-to-br from-xkorin-blue to-blue-600 rounded-full flex items-center justify-center shadow-lg"
+                >
+                  <svg class="w-10 h-10 text-white" fill="currentColor" viewBox="0 0 20 20">
+                    <path
+                      d="M4 4a2 2 0 00-2 2v1h16V6a2 2 0 00-2-2H4zM18 9H2v5a2 2 0 002 2h12a2 2 0 002-2V9zM4 13a1 1 0 011-1h1a1 1 0 110 2H5a1 1 0 01-1-1zm5-1a1 1 0 100 2h1a1 1 0 100-2H9z"
+                    />
+                  </svg>
+                </div>
+                <div
+                  class="inline-block bg-xkorin-blue text-white px-4 py-2 rounded-full text-sm font-semibold"
+                >
+                  Fund organizations
+                </div>
+              </div>
+
+              <!-- Content -->
+              <div class="text-center">
+                <h3 class="text-2xl font-bold text-gray-900 mb-4">Program providers</h3>
+                <p class="text-gray-600 leading-relaxed">
+                  Gain total visibility on your investments. Track performance, automate your
+                  reports and ensure that every euro spent generates a real and auditable impact.
+                </p>
+              </div>
+            </div>
+
+            <!-- Decorative Elements -->
+            <div
+              class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-xkorin-blue/10 to-transparent rounded-full -translate-y-16 translate-x-16"
+            ></div>
+            <div
+              class="absolute bottom-0 left-0 w-24 h-24 bg-gradient-to-tr from-xkorin-blue/5 to-transparent rounded-full translate-y-12 -translate-x-12"
+            ></div>
+          </div>
+        </div>
+
+        <!-- Project Holders Card -->
+        <div class="relative group">
+          <!-- Pin/Badge Shape -->
+          <div
+            class="bg-white rounded-3xl shadow-xl hover:shadow-2xl transition-all duration-500 transform hover:scale-105 relative overflow-hidden"
+          >
+            <!-- Top Pin Head -->
+            <div
+              class="absolute -top-4 left-1/2 transform -translate-x-1/2 w-8 h-8 bg-xkorin-green rounded-full shadow-lg z-10"
+            ></div>
+
+            <!-- Card Content -->
+            <div class="pt-8 pb-8 px-8">
+              <!-- Icon Section -->
+              <div class="text-center mb-6">
+                <div
+                  class="w-20 h-20 mx-auto mb-4 bg-gradient-to-br from-xkorin-green to-green-600 rounded-full flex items-center justify-center shadow-lg"
+                >
+                  <svg class="w-10 h-10 text-white" fill="currentColor" viewBox="0 0 20 20">
+                    <path
+                      fill-rule="evenodd"
+                      d="M6 6V5a3 3 0 013-3h2a3 3 0 013 3v1h2a2 2 0 012 2v3.57A22.952 22.952 0 0110 13a22.95 22.95 0 01-8-1.43V8a2 2 0 012-2h2zm2-1a1 1 0 011-1h2a1 1 0 011 1v1H8V5zm1 5a1 1 0 011-1h.01a1 1 0 110 2H10a1 1 0 01-1-1z"
+                      clip-rule="evenodd"
+                    />
+                    <path
+                      d="M2 13.692V16a2 2 0 002 2h12a2 2 0 002-2v-2.308A24.974 24.974 0 0110 15c-2.796 0-5.487-.46-8-1.308z"
+                    />
+                  </svg>
+                </div>
+                <div
+                  class="inline-block bg-xkorin-green text-white px-4 py-2 rounded-full text-sm font-semibold"
+                >
+                  Project holders
+                </div>
+              </div>
+
+              <!-- Content -->
+              <div class="text-center">
+                <h3 class="text-2xl font-bold text-gray-900 mb-4">Resource seekers</h3>
+                <p class="text-gray-600 leading-relaxed">
+                  Access opportunities more easily. Highlight the credibility of your projects,
+                  track your progress and communicate transparently with your financial partners.
+                </p>
+              </div>
+            </div>
+
+            <!-- Decorative Elements -->
+            <div
+              class="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-xkorin-green/10 to-transparent rounded-full -translate-y-16 translate-x-16"
+            ></div>
+            <div
+              class="absolute bottom-0 left-0 w-24 h-24 bg-gradient-to-tr from-xkorin-green/5 to-transparent rounded-full translate-y-12 -translate-x-12"
+            ></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ecosystem Description -->
+      <div class="text-center">
+        <p class="text-lg text-gray-700 max-w-4xl mx-auto leading-relaxed">
+          Xkorin is designed to become the trusted ecosystem for all development actors, including
+          governments, evaluation experts, NGOs and financial institutions.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Imprints section -->
+  <app-imprints id="imprints"></app-imprints>
+
+  <!-- Services section -->
+  <app-services id="services"></app-services>
+
+  <!-- LNOB Commitment section -->
+  <section
+    id="lnob"
+    class="py-20 bg-white relative overflow-hidden"
+    role="region"
+    aria-label="Leave No One Behind commitment"
+  >
+    <!-- Background Pattern -->
+    <div class="lnob-background-pattern"></div>
+
+    <div class="container mx-auto px-4 max-w-6xl relative z-10">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+        <!-- Left Content -->
+        <div class="space-y-6">
+          <h2 class="text-4xl md:text-5xl font-bold text-gray-900 leading-tight">
+            Our commitment: "Leave No One Behind" (LNOB)
+          </h2>
+          <p class="text-gray-700 text-lg leading-relaxed">
+            Inclusion is not an option. For candidates who are not selected, we do not close the
+            door. The platform offers them a path to develop skills and be ready for future
+            programs.
+          </p>
+        </div>
+
+        <!-- Right Content - White Box with Features -->
+        <div class="bg-white rounded-2xl p-8 shadow-lg border border-gray-100">
+          <div class="space-y-6">
+            <div class="flex items-start gap-4">
+              <div
+                class="w-6 h-6 bg-xkorin-green rounded-full flex items-center justify-center flex-shrink-0 mt-1"
+              >
+                <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+                  <path
+                    fill-rule="evenodd"
+                    d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                    clip-rule="evenodd"
+                  ></path>
+                </svg>
+              </div>
+              <div>
+                <h3 class="text-lg font-semibold text-gray-900 mb-2">
+                  Identification of skill gaps
+                </h3>
+                <p class="text-gray-600">
+                  Personalized analysis of training needs for each non-selected candidate.
+                </p>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-4">
+              <div
+                class="w-6 h-6 bg-xkorin-green rounded-full flex items-center justify-center flex-shrink-0 mt-1"
+              >
+                <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+                  <path
+                    fill-rule="evenodd"
+                    d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                    clip-rule="evenodd"
+                  ></path>
+                </svg>
+              </div>
+              <div>
+                <h3 class="text-lg font-semibold text-gray-900 mb-2">
+                  Proposal of personalized training and support
+                </h3>
+                <p class="text-gray-600">
+                  Access to adapted training resources and personalized support.
+                </p>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-4">
+              <div
+                class="w-6 h-6 bg-xkorin-green rounded-full flex items-center justify-center flex-shrink-0 mt-1"
+              >
+                <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+                  <path
+                    fill-rule="evenodd"
+                    d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                    clip-rule="evenodd"
+                  ></path>
+                </svg>
+              </div>
+              <div>
+                <h3 class="text-lg font-semibold text-gray-900 mb-2">
+                  Increase future success chances
+                </h3>
+                <p class="text-gray-600">
+                  Optimal preparation for future opportunities and programs.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Impacts section -->
+  <!-- <app-impacts></app-impacts> -->
+
+  <!-- Testimonial section -->
+  <!-- <app-testimonial></app-testimonial> -->
+
+  <!-- Pricing section -->
+  <app-pricing id="pricing"></app-pricing>
+
+  <!-- Gallery section -->
+  <!-- <app-gallery></app-gallery> -->
+
+  <!-- Blogs section -->
+  <app-blogs id="blogs"></app-blogs>
+
+  <!-- FAQ section -->
+  <!-- <app-faq></app-faq> -->
+
+  <!-- Contact section -->
+  <app-contact id="contact"></app-contact>
+
+  <!-- Footer -->
+
+  <footer id="footer" class="mt-16" role="contentinfo" aria-label="Site footer">
+    <!-- Footer Content -->
+    <div class="container mx-auto px-4 max-w-6xl pt-16">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 pb-16">
+        <!-- Logo & Description -->
+        <div class="space-y-6">
+          <div class="flex items-center space-x-3">
+            <img
+              src="assets/images/logo/logo-bg-white-removebg-preview.png"
+              alt="Xkorin Logo"
+              class="h-12 w-12"
+              loading="lazy"
+              width="48"
+              height="48"
+              decoding="async"
+            />
+            <span class="text-xl font-bold text-xkorin-green">Xkorin</span>
+          </div>
+          <p class="text-gray-600 text-sm leading-relaxed">
+            XKORIN is a revolutionary application that measures the credibility of organizations
+            thanks to its index inclusive of trust® Inspired by the concept of imprint ecological.
+          </p>
+        </div>
+
+        <!-- Legal Section -->
+        <div>
+          <h3 class="text-xl font-semibold text-xkorin-green mb-6">Legal</h3>
+          <ul class="space-y-4">
+            <li>
+              <a href="#" class="text-gray-600 hover:text-gray-900">→ Legal mention</a>
+            </li>
+            <li>
+              <a href="#" class="text-gray-600 hover:text-gray-900">→ General Conditions</a>
+            </li>
+            <li>
+              <a href="#" class="text-gray-600 hover:text-gray-900">→ Privacy policy</a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Contact Section -->
+        <div>
+          <h3 class="text-xl font-semibold text-xkorin-green mb-6">Contact</h3>
+          <div class="flex items-center space-x-3">
+            <div class="bg-xkorin-green p-2 rounded">
+              <mat-icon class="text-white">email</mat-icon>
+            </div>
+            <div>
+              <p class="font-medium">Email</p>
+              <p class="text-gray-600">hello@xkorin.com</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Copyright -->
+    <div class="bg-xkorin-green py-4">
+      <div class="container mx-auto px-4 max-h-25 max-w-6xl">
+        <p class="text-white text-center">© 2025 Xkorin.</p>
+      </div>
+    </div>
+  </footer>
+</main>
