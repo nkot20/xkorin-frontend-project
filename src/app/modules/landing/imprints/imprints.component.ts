@@ -49,7 +49,7 @@ export class ImprintsComponent implements OnInit, OnDestroy, AfterViewInit {
       image: 'assets/images/site/images/vulnerability.jpg',
       evidence: 'Risk assessment',
       description:
-        'Evaluates the internal and external vulnerabilities of your organization to identify major risks and improve resilience.',
+        'Evaluates the internal and external vulnerabilities of the organization to identify major risks and improve resilience.',
       backContent: {
         title: 'Risk assessment framework',
         description:
@@ -67,7 +67,7 @@ export class ImprintsComponent implements OnInit, OnDestroy, AfterViewInit {
       image: 'assets/images/site/images/training.jpg',
       evidence: 'Skill analysis',
       description:
-        'Analyzes the skills and capabilities of your teams to promote upskilling and support organizational growth.',
+        'Analyzes the skills and capabilities of the teams to promote upskilling and support organizational growth.',
       backContent: {
         title: 'Skill Development Program',
         description:
@@ -101,7 +101,7 @@ export class ImprintsComponent implements OnInit, OnDestroy, AfterViewInit {
       icon: 'assets/images/site/icons/modernization-icon.svg',
       title: 'Modernization imprint',
       image: 'assets/images/site/images/modernization.jpg',
-      evidence: 'Digital readiness',
+      evidence: 'Project readiness',
       description:
         'Assesses your ability to adopt new technologies and adapt to a changing environment.',
       backContent: {
@@ -121,7 +121,7 @@ export class ImprintsComponent implements OnInit, OnDestroy, AfterViewInit {
       image: 'assets/images/site/images/well-being.jpg',
       evidence: 'Wellness assessment',
       description:
-        'Evaluates employee satisfaction, work-life balance, and overall organizational well-being to create a healthy workplace culture.',
+        'Evaluates people satisfaction, work-life balance, and overall organizational well-being to create a healthy workplace culture.',
       backContent: {
         title: 'Employee wellness program',
         description:
