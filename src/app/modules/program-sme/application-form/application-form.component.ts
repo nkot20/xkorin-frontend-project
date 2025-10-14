@@ -825,7 +825,7 @@ export class ApplicationFormComponent implements OnInit, OnDestroy {
         displayName.includes('gender') ||
         displayName.includes('sexe')
       ) {
-        return ['Male', 'Female', 'Other'];
+        return ['Male', 'Female'];
       }
 
       // For Activity Sector or similar fields, provide common options

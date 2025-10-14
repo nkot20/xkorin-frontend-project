@@ -49,6 +49,15 @@ interface Project {
   category: string; // Project category
   hasPrograms?: boolean; // Flag indicating if project has associated programs
   relatedPrograms?: RelatedProgram[]; // List of programs associated with the project
+  exam?: {
+    _id: string;
+    corporateProjectId: string;
+    createdAt: string;
+    status: string;
+    completionRate: number;
+    type: string;
+    audited: boolean;
+  };
 }
 
 /**
@@ -386,31 +395,55 @@ export class ProjectListComponent implements OnInit, OnDestroy {
   }
 
   /**
+   * Check if the project assessment is actually completed
+   * This handles cases where the backend doesn't update the project status correctly
+   */
+  isAssessmentCompleted(project: Project): boolean {
+    // If project status is 'Completed', it's definitely completed
+    if (project.status === 'Completed') {
+      return true;
+    }
+
+    // If project has an exam, check the exam's completion status
+    if (project.exam) {
+      // Check if exam completion rate is 100% or exam status indicates completion
+      if (project.exam.completionRate >= 100 || project.exam.status === 'completed') {
+        return true;
+      }
+    }
+
+    // If project has a score and category, it's likely completed
+    if (project.score && project.category) {
+      // Convert score to number if it's a string, then check if it's greater than 0
+      const scoreValue =
+        typeof project.score === 'string' ? parseFloat(project.score) : project.score;
+      if (scoreValue > 0) {
+        return true;
+      }
+    }
+
+    return false;
+  }
+
+  /**
+   * Get the actual status of the project assessment
+   * This handles cases where the backend doesn't update the project status correctly
+   */
+  getActualAssessmentStatus(project: Project): string {
+    if (this.isAssessmentCompleted(project)) {
+      return 'Completed';
+    }
+    return project.status;
+  }
+
+  /**
    * start project assessment
    * @param exam exam to do
    */
   startAssessment(projectId: string) {
-    // firstly verify if an exam exist for this project
-    this.projetService.getProjectAssessment(projectId).subscribe({
-      next: (exam) => {
-        if (exam) {
-          this.clearLocalStorage();
-          localStorage.setItem('currentExam', JSON.stringify(exam.examId));
-          this.router.navigate(['project/details/assessment/quiz', exam.examId]);
-        } else {
-          // if any exam, create it
-          this.createNewExam(projectId);
-        }
-      },
-      error: (error) => {
-        const processedError = this._errorHandlingService.processError(error);
-        this.snackBar.open(processedError.message, 'Close', {
-          duration: 4000,
-          horizontalPosition: 'center',
-          verticalPosition: 'top',
-        });
-      },
-    });
+    // Always create a new exam for each assessment to ensure each project has its own unique exam
+    // This avoids the backend issue where getProjectAssessment returns the same exam ID for all projects
+    this.createNewExam(projectId);
   }
 
   private createNewExam(projectId: string): void {
@@ -420,10 +453,10 @@ export class ProjectListComponent implements OnInit, OnDestroy {
         userOrganisationId: this.currentUserOrganisationId,
       })
       .subscribe({
-        next: (exam) => {
+        next: (examResponse: any) => {
           this.clearLocalStorage();
-          localStorage.setItem('currentExam', JSON.stringify(exam._id));
-          this.router.navigate(['project/details/assessment/quiz', exam._id]);
+          localStorage.setItem('currentExam', JSON.stringify(examResponse.exam._id));
+          this.router.navigate(['project/details/assessment/quiz', examResponse.exam._id]);
         },
         error: (error) => {
           const processedError = this._errorHandlingService.processError(error);

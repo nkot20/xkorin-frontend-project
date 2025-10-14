@@ -60,20 +60,7 @@ button:focus {
   outline-offset: 2px;
 }
 
-// Responsive adjustments
-@media (max-width: 768px) {
-  .program-card {
-    .flex {
-      flex-direction: column;
-      gap: 0.5rem;
-    }
-
-    button {
-      font-size: 0.875rem;
-      padding: 0.5rem 0.75rem;
-    }
-  }
-}
+// Responsive adjustments removed to keep desktop layout identical on mobile
 
 // Animation for loading states
 @keyframes fadeIn {

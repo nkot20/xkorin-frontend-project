@@ -100,6 +100,7 @@ export class ListProgramComponent implements OnInit, OnDestroy, AfterViewInit {
   searchControl = new FormControl('');
   aimFilterControl = new FormControl('all');
   statusFilterControl = new FormControl('all');
+  dateFilterControl = new FormControl('all');
   destroy$ = new Subject<void>();
 
   programs$: Observable<any[]>;
@@ -141,9 +142,9 @@ export class ListProgramComponent implements OnInit, OnDestroy, AfterViewInit {
 
   // Filter options
   aimOptions = [
-    { value: 'all', key: 'all-objectives' },
+    { value: 'all', key: 'all-categories' },
     { value: 'Financing', key: 'financing' },
-    { value: 'Grant', key: 'grant' },
+    { value: 'Training', key: 'training' },
     { value: 'Support', key: 'support' },
   ];
 
@@ -151,11 +152,19 @@ export class ListProgramComponent implements OnInit, OnDestroy, AfterViewInit {
     { value: 'all', key: 'all-status' },
     { value: 'Open', key: 'open' },
     { value: 'Not open', key: 'not-open' },
-    { value: 'Identification of the beneficiaries', key: 'identification-beneficiaries' },
   ];
 
-  selectedAimLabel: string = 'all-objectives';
+  dateFilterOptions = [
+    { value: 'all', key: 'all-dates' },
+    { value: 'today', key: 'today' },
+    { value: 'week', key: 'this-week' },
+    { value: 'month', key: 'this-month' },
+    { value: 'year', key: 'this-year' },
+  ];
+
+  selectedAimLabel: string = 'all-categories';
   selectedStatusLabel: string = 'all-status';
+  selectedDateLabel: string = 'all-dates';
 
   // Filter tracking
   applyFilter: boolean = false;
@@ -166,9 +175,10 @@ export class ListProgramComponent implements OnInit, OnDestroy, AfterViewInit {
   // Program card configuration
   programCardActions: ProgramCardActions = {
     showViewDetails: true,
-    showEdit: true,
+    showEdit: false,
     showDelete: false,
     showApply: false,
+    filledViewDetails: true,
   };
 
   constructor(
@@ -192,15 +202,17 @@ export class ListProgramComponent implements OnInit, OnDestroy, AfterViewInit {
       this.searchControl.valueChanges.pipe(startWith('')),
       this.aimFilterControl.valueChanges.pipe(startWith('all')),
       this.statusFilterControl.valueChanges.pipe(startWith('all')),
+      this.dateFilterControl.valueChanges.pipe(startWith('all')),
     ]).pipe(
-      map(([programs, searchTerm, aimFilter, statusFilter]) => {
+      map(([programs, searchTerm, aimFilter, statusFilter, dateFilter]) => {
         // Ensure programs is an array before filtering
         const programsArray = Array.isArray(programs) ? programs : [];
         const filteredPrograms = this.filterPrograms(
           programsArray,
           searchTerm,
           aimFilter,
-          statusFilter
+          statusFilter,
+          dateFilter
         );
         this.totalItems = filteredPrograms.length;
         this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
@@ -258,7 +270,7 @@ export class ListProgramComponent implements OnInit, OnDestroy, AfterViewInit {
     // Listen to filter changes to update labels and reset pagination
     this.aimFilterControl.valueChanges.pipe(takeUntil(this.destroy$)).subscribe((value) => {
       const option = this.aimOptions.find((opt) => opt.value === value);
-      this.selectedAimLabel = option ? option.key : 'all-objectives';
+      this.selectedAimLabel = option ? option.key : 'all-categories';
       this.currentPage = 1; // Reset to first page when filter changes
       this.updatePagination();
     });
@@ -266,6 +278,13 @@ export class ListProgramComponent implements OnInit, OnDestroy, AfterViewInit {
     this.statusFilterControl.valueChanges.pipe(takeUntil(this.destroy$)).subscribe((value) => {
       const option = this.statusOptions.find((opt) => opt.value === value);
       this.selectedStatusLabel = option ? option.key : 'all-status';
+      this.currentPage = 1; // Reset to first page when filter changes
+      this.updatePagination();
+    });
+
+    this.dateFilterControl.valueChanges.pipe(takeUntil(this.destroy$)).subscribe((value) => {
+      const option = this.dateFilterOptions.find((opt) => opt.value === value);
+      this.selectedDateLabel = option ? option.key : 'all-dates';
       this.currentPage = 1; // Reset to first page when filter changes
       this.updatePagination();
     });
@@ -328,13 +347,18 @@ export class ListProgramComponent implements OnInit, OnDestroy, AfterViewInit {
     programs: any[],
     searchTerm: string,
     aimFilter: string,
-    statusFilter: string
+    statusFilter: string,
+    dateFilter: string
   ): any[] {
     // Check if programs is not an array or is falsy
     if (!programs || !Array.isArray(programs)) return [];
 
     // Check if any filter is active
-    this.applyFilter = searchTerm?.trim() !== '' || aimFilter !== 'all' || statusFilter !== 'all';
+    this.applyFilter =
+      searchTerm?.trim() !== '' ||
+      aimFilter !== 'all' ||
+      statusFilter !== 'all' ||
+      dateFilter !== 'all';
 
     return programs.filter((program) => {
       // Search filter
@@ -342,17 +366,65 @@ export class ListProgramComponent implements OnInit, OnDestroy, AfterViewInit {
         !searchTerm ||
         program.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         program.acronym?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        program.coordinatorName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        program.category?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        program.activitySector?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        program.status?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         program.description?.toLowerCase().includes(searchTerm.toLowerCase());
 
-      // Aim filter
-      const matchesAim = aimFilter === 'all' || program.aim === aimFilter;
+      // Category filter
+      const matchesCategory = aimFilter === 'all' || program.category === aimFilter;
 
       // Status filter
       const matchesStatus = statusFilter === 'all' || program.status === statusFilter;
 
-      return matchesSearch && matchesAim && matchesStatus;
+      // Date filter
+      const matchesDate = dateFilter === 'all' || this.filterByDate(program, dateFilter);
+
+      return matchesSearch && matchesCategory && matchesStatus && matchesDate;
     });
+  }
+
+  // Filter programs by date range
+  private filterByDate(program: any, dateFilter: string): boolean {
+    // Use createdAt as primary date, fallback to updatedAt if createdAt is not available
+    const programDate = program.createdAt
+      ? new Date(program.createdAt)
+      : program.updatedAt
+      ? new Date(program.updatedAt)
+      : null;
+
+    if (!programDate) return false;
+
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+    switch (dateFilter) {
+      case 'today':
+        const programToday = new Date(
+          programDate.getFullYear(),
+          programDate.getMonth(),
+          programDate.getDate()
+        );
+        return programToday.getTime() === today.getTime();
+
+      case 'week':
+        const weekAgo = new Date(today);
+        weekAgo.setDate(today.getDate() - 7);
+        return programDate >= weekAgo && programDate <= today;
+
+      case 'month':
+        const monthAgo = new Date(today);
+        monthAgo.setMonth(today.getMonth() - 1);
+        return programDate >= monthAgo && programDate <= today;
+
+      case 'year':
+        const yearAgo = new Date(today);
+        yearAgo.setFullYear(today.getFullYear() - 1);
+        return programDate >= yearAgo && programDate <= today;
+
+      default:
+        return true;
+    }
   }
 
   selectAimFilter(option: any): void {
@@ -363,11 +435,16 @@ export class ListProgramComponent implements OnInit, OnDestroy, AfterViewInit {
     this.statusFilterControl.setValue(option.value);
   }
 
+  selectDateFilter(option: any): void {
+    this.dateFilterControl.setValue(option.value);
+  }
+
   // Clear all filters
   clearFilters(): void {
     this.searchControl.setValue('');
     this.aimFilterControl.setValue('all');
     this.statusFilterControl.setValue('all');
+    this.dateFilterControl.setValue('all');
     this.currentPage = 1;
     this.applyFilter = false;
   }
@@ -378,6 +455,7 @@ export class ListProgramComponent implements OnInit, OnDestroy, AfterViewInit {
     if (this.searchControl.value?.trim()) count++;
     if (this.aimFilterControl.value !== 'all') count++;
     if (this.statusFilterControl.value !== 'all') count++;
+    if (this.dateFilterControl.value !== 'all') count++;
     return count;
   }
 
@@ -424,7 +502,8 @@ export class ListProgramComponent implements OnInit, OnDestroy, AfterViewInit {
     return (
       this.searchControl.value !== '' ||
       this.aimFilterControl.value !== 'all' ||
-      this.statusFilterControl.value !== 'all'
+      this.statusFilterControl.value !== 'all' ||
+      this.dateFilterControl.value !== 'all'
     );
   }
 

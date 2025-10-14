@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ImprintService } from 'app/core/imprint/imprint.service';
 import { QuizService } from 'app/core/quiz/quiz.service';
@@ -15,6 +15,10 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { ErrorHandlingService } from 'app/core/error/error-handling.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { UserService } from 'app/core/user/user.service';
+import { User } from 'app/core/user/user.types';
+import { Subject, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'app-assessment-journey-modal',
@@ -26,11 +30,12 @@ import { MatSnackBarModule } from '@angular/material/snack-bar';
     MatButtonModule,
     MatCardModule,
     MatSnackBarModule,
+    MatProgressSpinnerModule,
   ],
   templateUrl: './assessment-journey-modal.component.html',
   styleUrls: ['./assessment-journey-modal.component.scss'],
 })
-export class AssessmentJourneyModalComponent implements OnInit {
+export class AssessmentJourneyModalComponent implements OnInit, OnDestroy {
   isLoading: boolean = true;
   imprintsSorted: Imprint[] = [];
   activeImprint: Imprint | null = null;
@@ -44,6 +49,9 @@ export class AssessmentJourneyModalComponent implements OnInit {
   examId: string;
   imprintScores: Map<string, number> = new Map(); // New map to store scores for all completed imprints
   imprintCategories: Map<string, string> = new Map(); // New map to store categories for all completed imprints
+  user: User | null = null;
+  isGeneratingCertificate: boolean = false;
+  private _unsubscribeAll: Subject<void> = new Subject<void>();
 
   constructor(
     private readonly imprintService: ImprintService,
@@ -55,11 +63,17 @@ export class AssessmentJourneyModalComponent implements OnInit {
     private readonly router: Router,
     private route: ActivatedRoute,
     private readonly _errorHandlingService: ErrorHandlingService,
-    private readonly _snackBar: MatSnackBar
+    private readonly _snackBar: MatSnackBar,
+    private readonly _userService: UserService
   ) {}
 
   ngOnInit(): void {
     this.isLoading = true;
+    // Subscribe to current user
+    this._userService.user$.pipe(takeUntil(this._unsubscribeAll)).subscribe((user) => {
+      this.user = user;
+      this.cd.detectChanges();
+    });
     // Retrieve the examId from localStorage
     const storedExam = localStorage.getItem('currentExam');
     if (storedExam) {
@@ -109,13 +123,24 @@ export class AssessmentJourneyModalComponent implements OnInit {
     });
   }
 
+  ngOnDestroy(): void {
+    this._unsubscribeAll.next();
+    this._unsubscribeAll.complete();
+  }
+
   /**
-   * fetch Imprint score
+   * fetch Imprint score - only fetch if not already cached
    */
-  fetchImprintScore(imprintId: string, examId: string) {
+  fetchImprintScore(imprintId: string, examId: string, forceFetch: boolean = false) {
     if (!imprintId || !examId) {
       return;
     }
+
+    // Don't fetch if we already have the score for this imprint (unless forced)
+    if (!forceFetch && this.imprintScores.has(imprintId)) {
+      return;
+    }
+
     this.imprintService.getImprintScore(imprintId, examId).subscribe(
       (response) => {
         // Handle different response formats - ensure we get a number
@@ -205,8 +230,8 @@ export class AssessmentJourneyModalComponent implements OnInit {
       this.imprintsSorted[i].status = 'completed';
       this.imprintsSorted[i].progress = 100;
 
-      // Fetch scores for all completed imprints if we have an examId
-      if (this.examId) {
+      // Only fetch scores for completed imprints that don't already have scores
+      if (this.examId && !this.imprintScores.has(this.imprintsSorted[i]._id)) {
         this.fetchImprintScore(this.imprintsSorted[i]._id, this.examId);
       }
     }
@@ -214,9 +239,9 @@ export class AssessmentJourneyModalComponent implements OnInit {
     // Update the status of the active imprint
     this.activeImprint = activeImprint;
 
-    // Fetch the score for the active imprint if it's completed
+    // Fetch the score for the active imprint if it's completed and doesn't already have a score
     if (this.examId) {
-      if (activeImprint.progress === 100) {
+      if (activeImprint.progress === 100 && !this.imprintScores.has(activeImprint._id)) {
         this.fetchImprintScore(activeImprint._id, this.examId);
       }
     }
@@ -301,6 +326,46 @@ export class AssessmentJourneyModalComponent implements OnInit {
    */
   startImprint(): void {
     this.close();
+  }
+
+  /**
+   * Request the exam index certificate and open it in a new tab
+   */
+  printCertificate(): void {
+    if (!this.examId) {
+      this._snackBar.open('Exam not found. Please try again later.', 'Close', {
+        duration: 3000,
+        horizontalPosition: 'center',
+        verticalPosition: 'top',
+      });
+      return;
+    }
+
+    this.isGeneratingCertificate = true;
+
+    this.imprintService.getExamIndexCertificate(this.examId).subscribe(
+      (res) => {
+        this.isGeneratingCertificate = false;
+        if (res && res.certificatePath) {
+          window.open(res.certificatePath, '_blank');
+        } else {
+          this._snackBar.open('Unable to retrieve certificate.', 'Close', {
+            duration: 4000,
+            horizontalPosition: 'center',
+            verticalPosition: 'top',
+          });
+        }
+      },
+      (error) => {
+        this.isGeneratingCertificate = false;
+        const processedError = this._errorHandlingService.processError(error);
+        this._snackBar.open(processedError.message, 'Close', {
+          duration: 4000,
+          horizontalPosition: 'center',
+          verticalPosition: 'top',
+        });
+      }
+    );
   }
 
   /**
@@ -449,5 +514,15 @@ export class AssessmentJourneyModalComponent implements OnInit {
    */
   getImprintCategory(imprintId: string): string | null {
     return this.imprintCategories.get(imprintId) || null;
+  }
+
+  /**
+   * Force fetch score for a specific imprint (used when imprint is completed)
+   * @param imprintId The ID of the imprint to fetch score for
+   */
+  forceFetchImprintScore(imprintId: string): void {
+    if (this.examId && imprintId) {
+      this.fetchImprintScore(imprintId, this.examId, true);
+    }
   }
 }

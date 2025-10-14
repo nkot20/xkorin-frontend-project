@@ -1,196 +1,256 @@
 :host {
-    display: block;
-    width: 100%;
+  display: block;
+  width: 100%;
 }
 
 .bg-section {
-    background-color: #009c58;
-    position: relative;
-    overflow: hidden;
-    z-index: 1;
+  background-color: #009c58;
+  position: relative;
+  overflow: visible; // Changed from hidden to visible to allow buttons to show
+  z-index: 1;
 }
 
 // Leaf pattern background
-.leaf-pattern {
-    background-image: url("/assets/images/site/bg-imprint.jpeg");
-    background-repeat: repeat;
-    background-size: 500px;
-    opacity: 0.1;
+.leaf-background {
+  background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="leaf" patternUnits="userSpaceOnUse" width="50" height="50"><path d="M25,5 Q15,15 25,25 Q35,15 25,5 M25,25 Q15,35 25,45 Q35,35 25,25" fill="rgba(255,255,255,0.2)" opacity="0.3"/></pattern></defs><rect width="100" height="100" fill="url(%23leaf)"/></svg>');
+  background-size: 200px 200px;
+  background-repeat: repeat;
+  background-position: 0 0;
+  z-index: 1;
+  pointer-events: none; // Prevent interference with button clicks
 }
 
 // Cards container
 .cards-container {
-    overflow-x: auto;
-    scroll-behavior: smooth;
-    -webkit-overflow-scrolling: touch;
-    padding: 1rem 0;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  padding: 1rem 0;
 
-    // Hide scrollbar
-    scrollbar-width: none;
-    &::-webkit-scrollbar {
-        display: none;
-    }
+  // Hide scrollbar
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 // Cards wrapper
 .cards-wrapper {
-    display: flex;
-    gap: 24px;
-    padding: 0 1rem;
+  display: flex;
+  gap: 24px;
+  padding: 0 1rem 0 1rem; // Only left padding, no right padding for carousel
 }
 
-// Individual card
+// Individual card - restored original flip animation
 .card {
-    width: calc((100vw - 200px) / 4);
-    max-width: 350px;
-    min-width: 280px;
-    flex: 0 0 auto;
-    perspective: 1000px; // Add perspective for 3D effect
-    height: 450px; // Fixed height for better flipping
+  width: calc((100vw - 200px) / 4);
+  max-width: 350px;
+  min-width: 280px;
+  flex: 0 0 auto;
+  perspective: 1000px; // Add perspective for 3D effect
+  height: 450px; // Fixed height for better flipping
 
-    &:hover .card-inner {
-        transform: rotateY(180deg);
-    }
+  &:hover .card-inner {
+    transform: rotateY(180deg);
+  }
 }
 
-// Card inner container for flip effect
+// Card inner container for flip effect - RESTORED
 .card-inner {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    text-align: center;
-    transition: transform 0.3s ease; // Fast transition for flip
-    transform-style: preserve-3d;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  text-align: center;
+  transition: transform 0.3s ease; // Fast transition for flip
+  transform-style: preserve-3d;
 }
 
-// Common styles for front and back
+// Common styles for front and back - RESTORED
 .card-front,
 .card-back {
-    position: absolute;
-    width: 100%;
-    height: 100%;
-    backface-visibility: hidden;
-    background: white;
-    border-radius: 0.5rem;
-    overflow: hidden;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  background: white;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
 }
 
-// Front side styling
+// Front side styling - RESTORED
 .card-front {
-    z-index: 2;
+  z-index: 2;
 }
 
-// Back side styling
+// Back side styling - RESTORED
 .card-back {
-    background: white;
-    transform: rotateY(180deg);
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding: 2rem;
+  background: white;
+  transform: rotateY(180deg);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 2rem;
 
-    h4 {
-        color: #2f855a;
-        font-size: 1.25rem;
-        font-weight: 600;
-        margin-bottom: 1rem;
-    }
+  h4 {
+    color: #2f855a;
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+  }
 
-    p {
-        color: #4a5568;
-        line-height: 1.6;
-        margin-bottom: 1.5rem;
-    }
+  p {
+    color: #4a5568;
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+  }
 }
 
 // Navigation buttons
 .nav-button {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 40px;
-    height: 40px;
-    background: white;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    z-index: 10;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-    transition: all 0.2s ease;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 50px;
+  height: 50px;
+  background: white;
+  border: none;
+  border-radius: 50%;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 999 !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  transition: all 0.3s ease;
+  color: #374151;
+  pointer-events: auto !important;
 
-    &:hover {
-        background-color: #f8f9fa;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  &:hover {
+    background: #f9fafb !important;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+    transform: translateY(-50%) scale(1.05);
+  }
 
-        svg {
-            transform: scale(1.1);
-        }
-    }
+  &:active {
+    transform: translateY(-50%) scale(0.95);
+    background: #e5e7eb !important;
+  }
 
-    &.left {
-        left: 0;
-    }
+  &.left {
+    left: 20px;
+  }
 
-    &.right {
-        right: 0;
-    }
+  &.right {
+    right: 20px;
+  }
 
-    svg {
-        transition: transform 0.2s ease;
-    }
+  svg {
+    width: 24px;
+    height: 24px;
+    transition: transform 0.2s ease;
+    pointer-events: none;
+  }
 }
 
 // Icon container
 .icon-container {
-    background-color: #cde2d3;
-    border-radius: 50%;
-    width: 40px;
-    height: 40px;
+  background-color: #cde2d3;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  img {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+// Card image with slide-in animation
+.card-image {
+  width: 100%;
+  height: 200px;
+  overflow: hidden;
+  position: relative;
+  background-color: #f3f4f6; // Light gray background while loading
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.8s ease-out, opacity 0.8s ease-out;
+    transform: translateX(-100%);
+    opacity: 0;
+
+    &.loaded {
+      transform: translateX(0);
+      opacity: 1;
+    }
+
+    &.error {
+      transform: translateX(0);
+      opacity: 1;
+      background-color: #f3f4f6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  }
+
+  // Loading indicator
+  .loading-indicator {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
     display: flex;
     align-items: center;
     justify-content: center;
+    background-color: #f3f4f6;
+  }
 
-    img {
-        width: 24px;
-        height: 24px;
+  .loading-spinner {
+    width: 40px;
+    height: 40px;
+    border: 3px solid #e5e7eb;
+    border-top: 3px solid #009c58;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+
+  @keyframes spin {
+    0% {
+      transform: rotate(0deg);
     }
-}
-
-// Card image
-.card-image {
-    width: 100%;
-    height: 200px;
-    overflow: hidden;
-
-    img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
+    100% {
+      transform: rotate(360deg);
     }
+  }
 }
 
 // Media queries
 @media screen and (max-width: 1200px) {
-    .card {
-        width: calc((100vw - 150px) / 3);
-    }
+  .card {
+    width: calc((100vw - 150px) / 3);
+  }
 }
 
 @media screen and (max-width: 992px) {
-    .card {
-        width: calc((100vw - 100px) / 2);
-    }
+  .card {
+    width: calc((100vw - 100px) / 2);
+  }
 }
 
 @media screen and (max-width: 576px) {
-    .card {
-        width: calc(100vw - 48px);
-    }
+  .card {
+    width: calc(100vw - 48px);
+  }
 
-    .nav-button {
-        display: none;
-    }
+  .nav-button {
+    display: none;
+  }
 }

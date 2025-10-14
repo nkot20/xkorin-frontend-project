@@ -27,6 +27,7 @@ import { signInReducer } from './state/sign-in/sign-in.reducer';
 import { TranslocoModule } from '@ngneat/transloco';
 import { networkErrorInterceptor } from './core/error/network-error.interceptor';
 import { authInterceptor } from './core/auth/auth.interceptor';
+import { maintenanceInterceptor } from './core/interceptors/maintenance.interceptor';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -35,6 +36,8 @@ export const appConfig: ApplicationConfig = {
       withInterceptors([
         // network error interceptor
         networkErrorInterceptor,
+        // maintenance interceptor (must be before auth interceptor)
+        maintenanceInterceptor,
         // auth interceptor
         authInterceptor,
       ])

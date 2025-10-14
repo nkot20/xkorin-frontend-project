@@ -1,295 +1,585 @@
+#header {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100vw !important;
+  z-index: 50 !important;
+  background: white !important;
+}
+
 header {
-    width: 100%;
-    height: 3rem !important;
+  width: 100%;
+  height: 3rem !important;
 }
 
 #footer {
-    width: 100%;
-    margin-top: 22rem;
+  width: 100%;
+  margin-top: 22rem;
 }
 
 #main {
-    width: 100% !important;
+  width: 100% !important;
 }
 
 #mobile-menu {
-    width: 100%;
+  width: 100%;
 }
 
 .custom {
-    height: 51.6rem;
+  height: 51.6rem;
 }
 
 .personal-margin {
-    margin-left: 9rem;
+  margin-left: 9rem;
 }
 
 .offer {
-    margin-left: 7%;
+  margin-left: 7%;
 }
 
 .bg-green-custom {
-    background-color: #009c58;
+  background-color: #009c58;
 }
 
 .bg-green-imprint {
-    background-color: #359b52;
+  background-color: #359b52;
 }
 
 .bg-imprint {
-    background-image: url("../../../../assets/images/site/bg-imprint.jpeg");
-    background-color: #359b52;
+  background-image: url('../../../../assets/images/site/bg-imprint.jpeg');
+  background-color: #359b52;
 }
 
 // New styles for card flip effect
 .cards-container {
-    overflow-x: auto;
-    scroll-behavior: smooth;
-    padding: 1rem 0;
-    -webkit-overflow-scrolling: touch;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  padding: 1rem 0;
+  -webkit-overflow-scrolling: touch;
 
-    // Hide scrollbar
-    scrollbar-width: none;
-    &::-webkit-scrollbar {
-        display: none;
-    }
+  // Hide scrollbar
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 .cards-wrapper {
-    display: flex;
-    gap: 24px;
-    padding: 0 1rem;
+  display: flex;
+  gap: 24px;
+  padding: 0 1rem;
 }
 
 // Card container
 .card {
-    width: calc((100vw - 200px) / 4);
-    max-width: 350px;
-    min-width: 280px;
-    perspective: 1000px; // 3D effect
-    flex: 0 0 auto;
-    height: 450px; // Fixed height for consistent flipping
+  width: calc((100vw - 200px) / 4);
+  max-width: 350px;
+  min-width: 280px;
+  perspective: 1000px; // 3D effect
+  flex: 0 0 auto;
+  height: 450px; // Fixed height for consistent flipping
 }
 
 // Card inner wrapper
 .card-inner {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    text-align: center;
-    transition: transform 0.8s;
-    transform-style: preserve-3d;
-    cursor: pointer;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  text-align: center;
+  transition: transform 0.8s;
+  transform-style: preserve-3d;
+  cursor: pointer;
 
-    &:hover {
-        transform: rotateY(180deg);
-    }
+  &:hover {
+    transform: rotateY(180deg);
+  }
 }
 
 // Common styles for both sides
 .card-front,
 .card-back {
-    position: absolute;
-    width: 100%;
-    height: 100%;
-    backface-visibility: hidden;
-    background: white;
-    border-radius: 8px;
-    overflow: hidden;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  background: white;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
 }
 
 // Front side specific
 .card-front {
-    z-index: 2;
+  z-index: 2;
 
-    .card-image {
-        height: 200px;
-        overflow: hidden;
+  .card-image {
+    height: 200px;
+    overflow: hidden;
 
-        img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
     }
+  }
 }
 
 // Back side specific
 .card-back {
-    background: white;
-    transform: rotateY(180deg);
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding: 2rem;
+  background: white;
+  transform: rotateY(180deg);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 2rem;
 
-    h4 {
-        color: #359b52;
-        font-size: 1.5rem;
-        font-weight: 600;
-        margin-bottom: 1rem;
-    }
+  h4 {
+    color: #359b52;
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+  }
 
-    p {
+  p {
+    color: #4a5568;
+    margin-bottom: 2rem;
+    line-height: 1.6;
+  }
+
+  .stats {
+    text-align: left;
+
+    .stat-item {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid #e2e8f0;
+
+      &:last-child {
+        border-bottom: none;
+      }
+
+      .label {
         color: #4a5568;
-        margin-bottom: 2rem;
-        line-height: 1.6;
+      }
+
+      .value {
+        color: #359b52;
+        font-weight: 600;
+      }
     }
-
-    .stats {
-        text-align: left;
-
-        .stat-item {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 1rem;
-            padding: 0.5rem 0;
-            border-bottom: 1px solid #e2e8f0;
-
-            &:last-child {
-                border-bottom: none;
-            }
-
-            .label {
-                color: #4a5568;
-            }
-
-            .value {
-                color: #359b52;
-                font-weight: 600;
-            }
-        }
-    }
+  }
 }
 
 // Navigation buttons
 .nav-button {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 40px;
-    height: 40px;
-    background: white;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    z-index: 10;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-    transition: all 0.2s ease;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  background: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 10;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  transition: all 0.2s ease;
 
-    &:hover {
-        background-color: #f8f9fa;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  &:hover {
+    background-color: #f8f9fa;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 
-        svg {
-            transform: scale(1.1);
-        }
+    svg {
+      transform: scale(1.1);
     }
+  }
 
-    &.left {
-        left: 0;
-    }
+  &.left {
+    left: 0;
+  }
 
-    &.right {
-        right: 0;
-    }
+  &.right {
+    right: 0;
+  }
 }
 
 // Responsive design
 @media screen and (max-width: 1200px) {
-    .card {
-        width: calc((100vw - 150px) / 3);
-    }
+  .card {
+    width: calc((100vw - 150px) / 3);
+  }
 }
 
 @media screen and (max-width: 992px) {
-    .card {
-        width: calc((100vw - 100px) / 2);
-    }
+  .card {
+    width: calc((100vw - 100px) / 2);
+  }
 }
 
 @media screen and (max-width: 576px) {
 }
 .card {
-    width: calc(100vw - 48px);
+  width: calc(100vw - 48px);
 } // home.component.scss
 
 section {
-    scroll-margin-top: 80px; // Adjust based on your header height
+  scroll-margin-top: 80px; // Adjust based on your header height
 }
 
 .cursor-pointer {
-    cursor: pointer;
+  cursor: pointer;
 }
 
 // Optional: Add smooth scrolling to the whole page
 html {
-    scroll-behavior: smooth;
+  scroll-behavior: smooth;
 }
 
 .nav-button {
-    display: none;
+  display: none;
 }
 nav a {
-    cursor: pointer !important;
-    user-select: none;
+  cursor: pointer !important;
+  user-select: none;
 }
 
 :host {
-    display: block;
-    width: 100%;
+  display: block;
+  width: 100%;
 
-    ::ng-deep section {
-        min-height: 50vh; // This helps with section detection
-    }
+  ::ng-deep section {
+    min-height: 50vh; // This helps with section detection
+  }
 }
 
 // partner section
 
 .partners-section {
-    .partner-logo {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        height: 120px;
-        padding: 1rem;
-        background-color: white;
-        border-radius: 8px;
-        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  .partner-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 120px;
+    padding: 1rem;
+    background-color: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
 
-        img {
-            max-width: 100%;
-            max-height: 100%;
-            object-fit: contain;
-            transition: transform 0.3s ease;
+    img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      transition: transform 0.3s ease;
 
-            &:hover {
-                transform: scale(1.05);
-            }
-        }
+      &:hover {
+        transform: scale(1.05);
+      }
     }
+  }
 }
 
 @keyframes scroll {
-    0% {
-        transform: translateX(0);
-    }
-    100% {
-        transform: translateX(-50%);
-    }
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
 }
 
 .animate-scroll {
-    animation: scroll 20s linear infinite;
+  animation: scroll 20s linear infinite;
 
-    &:hover {
-        animation-play-state: paused;
-    }
+  &:hover {
+    animation-play-state: paused;
+  }
 }
 
 .partners-track {
-    width: 200%; // Double width for seamless loop
+  width: 200%; // Double width for seamless loop
+}
+
+// LNOB Background Pattern
+.lnob-background-pattern {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60"><defs><pattern id="lnob-dots" patternUnits="userSpaceOnUse" width="60" height="60"><g opacity="0.15"><circle cx="15" cy="15" r="2.5" fill="%23009c58"/><circle cx="45" cy="15" r="2" fill="%23009c58"/><circle cx="30" cy="30" r="2.2" fill="%23009c58"/><circle cx="10" cy="45" r="2" fill="%23009c58"/><circle cx="50" cy="45" r="2.5" fill="%23009c58"/><path d="M20 20 Q25 15 30 20 Q25 25 20 20" fill="%23009c58" opacity="0.6"/><path d="M40 40 Q45 35 50 40 Q45 45 40 40" fill="%23009c58" opacity="0.6"/></g></pattern></defs><rect width="60" height="60" fill="url(%23lnob-dots)"/></svg>');
+  background-size: 60px 60px;
+  background-repeat: repeat;
+  background-position: 0 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+// Performance optimizations - ONLY for specific elements, not global
+.card,
+.card-inner,
+.card-front,
+.card-back,
+.lnob-background-pattern {
+  // Enable hardware acceleration for better performance
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  perspective: 1000px;
+}
+
+// Optimize animations for better performance - ONLY for specific elements
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .card-inner,
+  .card-front,
+  .card-back,
+  .lnob-background-pattern,
+  .hero-decoration {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+// Optimize images for better loading - ONLY for landing page images
+.card img,
+.hero-section img,
+.lnob-section img {
+  // Prevent layout shift
+  height: auto;
+  max-width: 100%;
+
+  // Optimize rendering
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: crisp-edges;
+}
+
+// Optimize scroll performance
+html {
+  scroll-behavior: smooth;
+}
+
+// Optimize font loading
+@font-face {
+  font-display: swap;
+}
+
+// LNOB Section specific styles
+#lnob {
+  position: relative;
+  overflow: hidden;
+
+  .container {
+    position: relative;
+    z-index: 10;
+  }
+}
+
+// Hero section corner animations
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(5deg);
+  }
+}
+
+@keyframes floatReverse {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(10px) rotate(-5deg);
+  }
+}
+
+@keyframes scale {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+}
+
+@keyframes slideInUp {
+  0% {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInLeft {
+  0% {
+    opacity: 0;
+    transform: translateX(-30px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideInRight {
+  0% {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes gradientShift {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+@keyframes textGlow {
+  0%,
+  100% {
+    text-shadow: 0 0 5px rgba(0, 156, 88, 0.3);
+  }
+  50% {
+    text-shadow: 0 0 20px rgba(0, 156, 88, 0.6), 0 0 30px rgba(50, 72, 148, 0.4);
+  }
+}
+
+@keyframes typewriter {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+@keyframes blink {
+  0%,
+  50% {
+    border-color: transparent;
+  }
+  51%,
+  100% {
+    border-color: currentColor;
+  }
+}
+
+@keyframes bounceIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.3) translateY(-50px);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.05) translateY(0);
+  }
+  70% {
+    transform: scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+// Apply animations to corner elements
+#home {
+  .absolute {
+    &:nth-child(4),
+    &:nth-child(5),
+    &:nth-child(6) {
+      animation: float 6s ease-in-out infinite;
+    }
+
+    &:nth-child(7),
+    &:nth-child(8),
+    &:nth-child(9) {
+      animation: floatReverse 8s ease-in-out infinite;
+    }
+
+    &:nth-child(10),
+    &:nth-child(11),
+    &:nth-child(12) {
+      animation: float 7s ease-in-out infinite;
+    }
+
+    &:nth-child(13),
+    &:nth-child(14),
+    &:nth-child(15) {
+      animation: floatReverse 9s ease-in-out infinite;
+    }
+  }
+}
+
+// Hero title animations
+.hero-title {
+  animation: slideInUp 1.2s ease-out;
+  overflow: hidden;
+}
+
+.hero-line-1 {
+  display: inline-block;
+  animation: slideInLeft 1s ease-out 0.3s both, bounceIn 1.5s ease-out 0.5s both;
+}
+
+.hero-gradient {
+  display: inline-block;
+  background-size: 200% 200%;
+  animation: gradientShift 3s ease-in-out infinite, bounceIn 1.8s ease-out 1s both;
+}
+
+@keyframes shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+// Badge animation
+#home .inline-flex {
+  animation: slideInUp 0.8s ease-out 0.2s both;
+}
+
+// Description animation
+#home p {
+  animation: slideInUp 1s ease-out 0.6s both;
+}
+
+// Buttons animation
+#home .flex.flex-col {
+  animation: slideInUp 1.2s ease-out 0.8s both;
+}
+
+// Trust indicators animation
+#home .flex.flex-wrap {
+  animation: slideInUp 1s ease-out 1s both;
+}
+
+// Mobile menu styles
+#mobile-menu {
+  background-color: white !important;
+  border-radius: 0.5rem !important;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25) !important;
+  overflow-y: auto;
 }

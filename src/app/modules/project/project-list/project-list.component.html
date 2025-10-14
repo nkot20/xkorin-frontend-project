@@ -1,6 +1,7 @@
 <div class="px-4 py-1 lg:py-1 lg:px-8">
   <h1 class="text-3xl font-bold tracking-tight text-gray-900">Projects list</h1>
 </div>
+
 <!-- Search and Filters Section - Only shown when data is loaded and not empty -->
 <div
   *ngIf="!loading && projects.length > 0"
@@ -253,9 +254,9 @@
             <td class="px-4 py-8">
               <span
                 class="px-3 py-1 rounded-full text-sm font-medium"
-                [ngClass]="getStatusClass(project.status)"
+                [ngClass]="getStatusClass(getActualAssessmentStatus(project))"
               >
-                {{ project.status }}
+                {{ getActualAssessmentStatus(project) }}
               </span>
             </td>
             <td class="px-4 py-8 font-semibold text-gray-700">
@@ -296,7 +297,11 @@
                   Start assessment
                 </button>
                 <button
-                  *ngIf="project.status === 'in progress' && isProjectContinueEnabled$ | async"
+                  *ngIf="
+                    project.status === 'in progress' &&
+                      !isAssessmentCompleted(project) &&
+                      isProjectContinueEnabled$ | async
+                  "
                   class="bg-xkorin-blue hover:bg-blue-800 text-white px-4 py-2 rounded-lg text-sm font-medium transition-all shadow-md hover:shadow-lg"
                   (click)="continueAssessment(project.exam._id)"
                 >
@@ -396,9 +401,9 @@
         </div>
         <span
           class="px-3 py-1 rounded-full text-sm font-medium"
-          [ngClass]="getStatusClass(project.status)"
+          [ngClass]="getStatusClass(getActualAssessmentStatus(project))"
         >
-          {{ project.status }}
+          {{ getActualAssessmentStatus(project) }}
         </span>
       </div>
 
@@ -449,7 +454,11 @@
         Start assessment
       </button>
       <button
-        *ngIf="project.status === 'in progress' && isProjectContinueEnabled$ | async"
+        *ngIf="
+          project.status === 'in progress' &&
+            !isAssessmentCompleted(project) &&
+            isProjectContinueEnabled$ | async
+        "
         class="flex-1 bg-xkorin-blue hover:bg-blue-800 text-white px-4 py-3 rounded-xl text-sm font-medium transition-all shadow-md hover:shadow-lg"
         (click)="continueAssessment(project.exam._id)"
       >

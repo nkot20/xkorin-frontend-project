@@ -1,103 +1,109 @@
-<div class="flex flex-col h-full">
+<div class="flex flex-col h-full w-full max-w-full overflow-x-hidden">
   <!-- loading state: skeleton -->
   <ng-container *ngIf="isLoading; else loadedContent">
-    <div class="flex justify-between items-center p-3 border-b">
-      <div class="h-8 w-64 bg-gray-200 rounded"></div>
-      <div class="h-8 w-8 bg-gray-200 rounded-full"></div>
+    <div class="flex justify-between items-center p-3 sm:p-4 md:p-3 border-b">
+      <div class="h-6 sm:h-8 w-48 sm:w-64 bg-gray-200 rounded"></div>
+      <div class="h-6 sm:h-8 w-6 sm:w-8 bg-gray-200 rounded-full"></div>
     </div>
 
-    <div class="flex-1 p-6">
-      <div class="flex gap-8">
+    <div
+      class="flex-1 px-3 py-3 sm:px-4 sm:py-4 md:px-6 md:py-6 overflow-y-auto overflow-x-hidden max-w-full"
+    >
+      <div class="flex flex-col md:flex-row gap-4 sm:gap-6 md:gap-8 max-w-full">
         <!-- Imprint Timeline Skeleton -->
-        <div class="w-1/3">
+        <div class="w-full md:w-1/3 order-1 md:order-1">
           <div class="flex flex-col">
             <!-- Repeat this block for each expected imprint (3-5 items) -->
-            <div class="flex items-start gap-4 mb-6">
-              <div class="flex flex-col items-center">
-                <div class="w-8 h-8 rounded-full bg-gray-200"></div>
-                <div class="w-1 h-18 bg-gray-200"></div>
+            <div class="flex items-start gap-3 sm:gap-4 mb-3 sm:mb-4 md:mb-6">
+              <div class="flex flex-col items-center flex-shrink-0">
+                <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-gray-200"></div>
+                <div class="w-0.5 sm:w-1 h-10 sm:h-12 md:h-18 bg-gray-200"></div>
               </div>
-              <div class="flex-1">
-                <div class="h-6 w-32 bg-gray-200 rounded mb-2"></div>
-                <div class="h-4 w-48 bg-gray-100 rounded"></div>
-              </div>
-            </div>
-            <div class="flex items-start gap-4 mb-6">
-              <div class="flex flex-col items-center">
-                <div class="w-8 h-8 rounded-full bg-gray-200"></div>
-                <div class="w-1 h-18 bg-gray-200"></div>
-              </div>
-              <div class="flex-1">
-                <div class="h-6 w-36 bg-gray-200 rounded mb-2"></div>
-                <div class="h-4 w-40 bg-gray-100 rounded"></div>
+              <div class="flex-1 min-w-0">
+                <div class="h-5 sm:h-6 w-28 sm:w-32 bg-gray-200 rounded mb-2"></div>
+                <div class="h-3 sm:h-4 w-40 sm:w-48 bg-gray-100 rounded"></div>
               </div>
             </div>
-            <div class="flex items-start gap-4 mb-6">
-              <div class="flex flex-col items-center">
-                <div class="w-8 h-8 rounded-full bg-gray-200"></div>
-                <div class="w-1 h-18 bg-gray-200"></div>
+            <div class="flex items-start gap-3 sm:gap-4 mb-3 sm:mb-4 md:mb-6">
+              <div class="flex flex-col items-center flex-shrink-0">
+                <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-gray-200"></div>
+                <div class="w-0.5 sm:w-1 h-10 sm:h-12 md:h-18 bg-gray-200"></div>
               </div>
-              <div class="flex-1">
-                <div class="h-6 w-28 bg-gray-200 rounded mb-2"></div>
-                <div class="h-4 w-44 bg-gray-100 rounded"></div>
+              <div class="flex-1 min-w-0">
+                <div class="h-5 sm:h-6 w-32 sm:w-36 bg-gray-200 rounded mb-2"></div>
+                <div class="h-3 sm:h-4 w-36 sm:w-40 bg-gray-100 rounded"></div>
               </div>
             </div>
-            <div class="flex items-start gap-4">
-              <div class="flex flex-col items-center">
-                <div class="w-8 h-8 rounded-full bg-gray-200"></div>
+            <div class="flex items-start gap-3 sm:gap-4 mb-3 sm:mb-4 md:mb-6">
+              <div class="flex flex-col items-center flex-shrink-0">
+                <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-gray-200"></div>
+                <div class="w-0.5 sm:w-1 h-10 sm:h-12 md:h-18 bg-gray-200"></div>
               </div>
-              <div class="flex-1">
-                <div class="h-6 w-32 bg-gray-200 rounded mb-2"></div>
-                <div class="h-4 w-40 bg-gray-100 rounded"></div>
+              <div class="flex-1 min-w-0">
+                <div class="h-5 sm:h-6 w-24 sm:w-28 bg-gray-200 rounded mb-2"></div>
+                <div class="h-3 sm:h-4 w-38 sm:w-44 bg-gray-100 rounded"></div>
+              </div>
+            </div>
+            <div class="flex items-start gap-3 sm:gap-4">
+              <div class="flex flex-col items-center flex-shrink-0">
+                <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-gray-200"></div>
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="h-5 sm:h-6 w-28 sm:w-32 bg-gray-200 rounded mb-2"></div>
+                <div class="h-3 sm:h-4 w-36 sm:w-40 bg-gray-100 rounded"></div>
               </div>
             </div>
           </div>
         </div>
 
         <!-- Content Skeleton -->
-        <div class="w-2/3">
-          <div class="bg-gray-100 p-6 rounded-lg">
+        <div class="w-full md:w-2/3 order-2 md:order-2">
+          <div class="bg-gray-100 px-3 py-4 sm:px-4 sm:py-4 md:px-6 md:py-6 rounded-lg">
             <!-- Title Skeleton -->
-            <div class="h-6 w-48 bg-gray-200 rounded mb-6"></div>
+            <div class="h-5 sm:h-6 w-40 sm:w-48 bg-gray-200 rounded mb-4 sm:mb-6"></div>
 
             <!-- Description Box Skeleton -->
-            <div class="relative bg-white p-4 rounded-lg mb-6">
+            <div
+              class="relative bg-white px-3 py-3 sm:px-4 sm:py-3 md:px-4 md:py-4 rounded-lg mb-4 sm:mb-6"
+            >
               <div
-                class="absolute top-0 left-0 bg-gray-200 px-3 py-1 rounded-br-lg rounded-tl-lg h-6 w-36"
+                class="absolute top-0 left-0 bg-gray-200 px-2 py-1 sm:px-3 sm:py-1 rounded-br-lg rounded-tl-lg h-5 sm:h-6 w-28 sm:w-36 text-xs sm:text-sm"
               ></div>
-              <div class="mt-6 mb-2">
-                <div class="h-4 w-full bg-gray-200 rounded mb-2"></div>
-                <div class="h-4 w-full bg-gray-200 rounded mb-2"></div>
-                <div class="h-4 w-3/4 bg-gray-200 rounded"></div>
+              <div class="mt-5 sm:mt-6 mb-2">
+                <div class="h-3 sm:h-4 w-full bg-gray-200 rounded mb-2"></div>
+                <div class="h-3 sm:h-4 w-full bg-gray-200 rounded mb-2"></div>
+                <div class="h-3 sm:h-4 w-3/4 bg-gray-200 rounded"></div>
               </div>
             </div>
 
             <!-- Certificate Info Skeleton -->
-            <div class="relative bg-white p-4 rounded-lg mb-6 flex justify-center items-center">
+            <div
+              class="relative bg-white px-3 py-3 sm:px-4 sm:py-3 md:px-4 md:py-4 rounded-lg mb-4 sm:mb-6 flex flex-col sm:flex-row justify-center items-center gap-3 sm:gap-0"
+            >
               <div
-                class="absolute top-0 left-0 bg-gray-200 px-3 py-1 rounded-br-lg rounded-tl-lg h-6 w-36"
+                class="absolute top-0 left-0 bg-gray-200 px-2 py-1 sm:px-3 sm:py-1 rounded-br-lg rounded-tl-lg h-5 sm:h-6 w-28 sm:w-36 text-xs sm:text-sm"
               ></div>
-              <div class="text-center w-full">
-                <div class="h-4 w-3/4 bg-gray-200 rounded mx-auto mb-6"></div>
-                <div class="h-5 w-1/2 bg-gray-200 rounded mx-auto"></div>
+              <div class="text-center w-full mt-4 sm:mt-0">
+                <div class="h-3 sm:h-4 w-3/4 bg-gray-200 rounded mx-auto mb-4 sm:mb-6"></div>
+                <div class="h-4 sm:h-5 w-1/2 bg-gray-200 rounded mx-auto"></div>
               </div>
 
               <!-- Certificate Preview Skeleton -->
-              <div class="w-40 rounded-lg p-3 shadow-md transform scale-90 bg-gray-200">
+              <div class="w-32 sm:w-40 rounded-lg p-2 sm:p-3 shadow-md bg-gray-200 flex-shrink-0">
                 <div class="flex justify-center mb-2">
-                  <div class="w-10 h-10 rounded-full bg-gray-300"></div>
+                  <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-gray-300"></div>
                 </div>
-                <div class="h-4 w-full bg-gray-300 rounded mb-2"></div>
-                <div class="h-4 w-1/2 bg-gray-300 rounded mx-auto mb-2"></div>
-                <div class="h-3 w-3/4 bg-gray-300 rounded mx-auto mb-1"></div>
-                <div class="h-3 w-3/4 bg-gray-300 rounded mx-auto"></div>
+                <div class="h-3 sm:h-4 w-full bg-gray-300 rounded mb-2"></div>
+                <div class="h-3 sm:h-4 w-1/2 bg-gray-300 rounded mx-auto mb-2"></div>
+                <div class="h-2 sm:h-3 w-3/4 bg-gray-300 rounded mx-auto mb-1"></div>
+                <div class="h-2 sm:h-3 w-3/4 bg-gray-300 rounded mx-auto"></div>
               </div>
             </div>
 
             <!-- Buttons Skeleton -->
-            <div class="flex justify-end gap-4 w-full">
-              <div class="w-24 h-10 bg-gray-200 rounded"></div>
-              <div class="w-32 h-10 bg-gray-300 rounded"></div>
+            <div class="flex flex-col sm:flex-row justify-end gap-2 sm:gap-4 w-full">
+              <div class="w-full sm:w-24 h-9 sm:h-10 bg-gray-200 rounded"></div>
+              <div class="w-full sm:w-32 h-9 sm:h-10 bg-gray-300 rounded"></div>
             </div>
           </div>
         </div>
@@ -105,64 +111,85 @@
     </div>
   </ng-container>
 
-  <!-- sucess state: template list -->
+  <!-- success state: template list -->
   <ng-template #loadedContent>
-    <div class="flex justify-between items-center p-3 border-b">
-      <h2 class="text-2xl font-semibold">Your assessment journey</h2>
-      <button mat-icon-button (click)="close()">
-        <mat-icon>close</mat-icon>
+    <div class="flex justify-between items-center p-3 sm:p-4 md:p-3 border-b">
+      <h2 class="text-lg sm:text-xl md:text-2xl font-semibold truncate">Your assessment journey</h2>
+      <button mat-icon-button (click)="close()" class="flex-shrink-0">
+        <mat-icon class="text-xl sm:text-2xl">close</mat-icon>
       </button>
     </div>
 
-    <div class="flex-1 p-6">
-      <div class="flex gap-8">
+    <div
+      class="flex-1 px-3 py-3 sm:px-4 sm:py-4 md:px-6 md:py-6 overflow-y-auto overflow-x-hidden max-w-full"
+    >
+      <div class="flex flex-col md:flex-row gap-4 sm:gap-6 md:gap-8">
         <!-- Imprint Timeline -->
-        <div class="w-1/3">
+        <div class="w-full md:w-1/3 order-1 md:order-1">
           <div class="flex flex-col">
             <ng-container *ngFor="let imprint of imprintsSorted; let i = index">
-              <div class="flex items-start gap-4">
-                <div class="flex flex-col items-center">
+              <div class="flex items-start gap-3 sm:gap-4 mb-4 sm:mb-5 md:mb-6">
+                <div class="flex flex-col items-center flex-shrink-0">
                   <div
                     [class]="getImprintStatusClass(imprint)"
                     [style.background-color]="imprint.status !== 'completed' ? imprint.color : null"
+                    class="text-sm sm:text-base"
                   >
                     {{ i + 1 }}
                   </div>
                   <div
                     *ngIf="i < imprintsSorted.length - 1"
-                    class="w-1 h-18"
+                    class="w-0.5 sm:w-1 h-10 sm:h-12 md:h-18"
                     [class.bg-green-500]="imprint.status === 'completed'"
                     [class.bg-gray-200]="imprint.status !== 'completed'"
                   ></div>
                 </div>
-                <div class="flex-1">
-                  <div class="flex items-center gap-2">
-                    <h3 [class]="getImprintTextClass(imprint)">{{ imprint.name }} Imprint</h3>
-                    <mat-icon *ngIf="imprint.status === 'completed'" class="text-green-500 text-sm">
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <h3
+                      class="text-sm sm:text-base md:text-lg break-words"
+                      [class]="getImprintTextClass(imprint)"
+                    >
+                      {{ imprint.name }} Imprint
+                    </h3>
+                    <mat-icon
+                      *ngIf="imprint.status === 'completed'"
+                      class="text-green-500 text-base sm:text-lg flex-shrink-0"
+                    >
                       check_circle
                     </mat-icon>
                   </div>
-                  <p class="text-sm text-gray-500">
+                  <p class="text-xs sm:text-sm text-gray-500 break-words">
                     {{ getImprintDescription(imprint) }}
                   </p>
-                </div>
-                <!-- imprint skeleton -->
-                <div
-                  *ngIf="imprint.status === 'completed' && !hasImprintScore(imprint._id)"
-                  class="animate-pulse"
-                >
-                  <p class="h-5 w-16 bg-gray-200 rounded mb-2"></p>
-                  <p class="h-4 w-12 bg-gray-100 rounded"></p>
-                </div>
-                <!-- imprint score -->
-                <div *ngIf="imprint.status === 'completed' && hasImprintScore(imprint._id)">
-                  <p class="text-green-500 font-semibold mb-2">
-                    Score:
-                    {{ getImprintScore(imprint._id) }}
-                  </p>
-                  <p class="text-blue-300">
-                    {{ getImprintCategory(imprint._id) }}
-                  </p>
+
+                  <!-- Score and Category displayed below description -->
+                  <div
+                    *ngIf="imprint.status === 'completed' && hasImprintScore(imprint._id)"
+                    class="mt-2"
+                  >
+                    <p class="text-gray-500 mb-1 text-xs sm:text-sm">
+                      <span class="font-medium">Score : </span>
+                      <span class="text-green-500 font-semibold">{{
+                        getImprintScore(imprint._id)
+                      }}</span>
+                    </p>
+                    <p class="text-gray-500 text-xs sm:text-sm">
+                      <span class="font-medium">Category : </span>
+                      <span class="text-xkorin-blue font-semibold">{{
+                        getImprintCategory(imprint._id)
+                      }}</span>
+                    </p>
+                  </div>
+
+                  <!-- imprint skeleton -->
+                  <div
+                    *ngIf="imprint.status === 'completed' && !hasImprintScore(imprint._id)"
+                    class="animate-pulse mt-2"
+                  >
+                    <p class="h-4 sm:h-5 w-12 sm:w-16 bg-gray-200 rounded mb-2"></p>
+                    <p class="h-3 sm:h-4 w-10 sm:w-12 bg-gray-100 rounded"></p>
+                  </div>
                 </div>
               </div>
             </ng-container>
@@ -170,9 +197,9 @@
         </div>
 
         <!-- Content -->
-        <div class="w-2/3">
-          <div class="bg-gray-100 p-6 rounded-lg">
-            <!-- When assessment is finish -->
+        <div class="w-full md:w-2/3 order-2 md:order-2">
+          <div class="bg-gray-100 px-3 py-4 sm:px-4 sm:py-5 md:px-6 md:py-6 rounded-lg">
+            <!-- When assessment is finished -->
             <ng-container
               *ngIf="!nextImprint && activeImprint?.status === 'completed'; else normalContent"
             >
@@ -182,64 +209,82 @@
                   <img
                     src="assets/images/illustration/Product quality-pana.png"
                     alt="Congratulation illustration"
-                    class="mx-auto mb-2 w-40 max-w-md"
+                    class="mx-auto mb-2 w-32 sm:w-40 max-w-md"
                   />
-                  <h2 class="text-2xl font-bold text-green-500 mb-2">CONGRATULATIONS! 🎉</h2>
-                  <p class="text-gray-700 mb-4">
-                    You’ve successfully completed your evaluation — well done!
-
+                  <h2 class="text-lg sm:text-xl md:text-2xl font-bold text-green-500 mb-2">
+                    CONGRATULATIONS! 🎉
+                  </h2>
+                  <p class="text-sm sm:text-base text-gray-700 mb-4 px-2">
+                    You've successfully completed your evaluation – well done!
                     <br />
                     You can get your certificate now!<br />
                   </p>
                 </div>
 
                 <!-- Score & Category Card -->
-                <mat-card class="p-2 shadow-md mb-6">
+                <mat-card class="p-3 sm:p-4 shadow-md mb-4 sm:mb-6">
                   <mat-card-content>
-                    <h3 class="text-xl font-medium text-gray-800 mb-4 text-center">
+                    <h3
+                      class="text-base sm:text-lg md:text-xl font-medium text-gray-800 mb-3 sm:mb-4 text-center"
+                    >
                       Your Inclusive Confidence Index
                     </h3>
 
                     <div class="flex items-center justify-center">
                       <!-- Score Section -->
                       <div class="flex-1 text-center">
-                        <span class="block text-3xl font-bold text-green-600">{{
+                        <span class="block text-2xl sm:text-3xl font-bold text-green-600">{{
                           scoreIndex
                         }}</span>
-                        <span class="text-sm text-gray-500">Score</span>
+                        <span class="text-xs sm:text-sm text-gray-500">Score</span>
                       </div>
 
                       <!-- Vertical Divider -->
-                      <div class="w-px h-16 bg-gray-300 mx-4"></div>
+                      <div class="w-px h-12 sm:h-16 bg-gray-300 mx-3 sm:mx-4"></div>
 
                       <!-- Category Section -->
                       <div class="flex-1 text-center">
-                        <span class="block text-3xl font-bold text-blue-600">{{
+                        <span class="block text-2xl sm:text-3xl font-bold text-blue-600">{{
                           categoryIndex
                         }}</span>
-                        <span class="text-sm text-gray-500">Category</span>
+                        <span class="text-xs sm:text-sm text-gray-500">Category</span>
                       </div>
                     </div>
                   </mat-card-content>
                 </mat-card>
 
                 <!-- certificate button -->
-                <div class="flex justify-center">
+                <div class="flex justify-center px-2">
                   <button
                     mat-flat-button
-                    class="relative w-full sm:w-auto py-2 px-16 rounded border border-solid border-green-500 flex items-center justify-center text-green-500"
+                    class="relative w-full sm:w-auto py-2 sm:py-2.5 px-12 sm:px-16 rounded border border-solid border-green-500 flex items-center justify-center text-green-500 text-sm sm:text-base"
+                    [disabled]="isGeneratingCertificate"
+                    (click)="printCertificate()"
                   >
+                    <!-- Spinner when generating -->
+                    <mat-spinner
+                      *ngIf="isGeneratingCertificate"
+                      diameter="20"
+                      class="mr-2"
+                    ></mat-spinner>
+
                     <!-- Certificate icon (left) -->
-                    <span class="material-icons absolute left-4 top-1/2 transform -translate-y-1/2">
+                    <span
+                      *ngIf="!isGeneratingCertificate"
+                      class="material-icons absolute left-3 sm:left-4 top-1/2 transform -translate-y-1/2 text-lg sm:text-xl"
+                    >
                       workspace_premium
                     </span>
 
                     <!-- Centered text -->
-                    <span class="block"> Get my certificate </span>
+                    <span class="block">
+                      {{ isGeneratingCertificate ? 'Generating...' : 'Get my certificate' }}
+                    </span>
 
                     <!-- Download icon (right) -->
                     <span
-                      class="material-icons absolute right-4 top-1/2 transform -translate-y-1/2"
+                      *ngIf="!isGeneratingCertificate"
+                      class="material-icons absolute right-3 sm:right-4 top-1/2 transform -translate-y-1/2 text-lg sm:text-xl"
                     >
                       download
                     </span>
@@ -248,11 +293,11 @@
               </div>
             </ng-container>
 
-            <!-- when the assessment is not finish -->
+            <!-- when the assessment is not finished -->
 
             <ng-template #normalContent>
               <!-- title -->
-              <h3 class="text-xl font-medium mb-6">
+              <h3 class="text-base sm:text-lg md:text-xl font-medium mb-4 sm:mb-6">
                 <ng-container *ngIf="!activeImprint; else continueSection">
                   let begin
                   <strong>{{ imprintsSorted[0]?.name }} Imprint</strong>
@@ -272,15 +317,16 @@
               </h3>
 
               <!-- description -->
-              <div class="relative bg-white p-4 rounded-lg mb-6">
-                <!-- Sous-titre -->
-
+              <div
+                class="relative bg-white px-3 py-3 sm:px-4 sm:py-3 md:px-4 md:py-4 rounded-lg mb-4 sm:mb-6"
+              >
+                <!-- Subtitle -->
                 <div
-                  class="absolute top-0 left-0 bg-gray-200 text-gray-800 px-3 py-1 rounded-br-lg rounded-tl-lg text-sm font-semibold mb-4"
+                  class="absolute top-0 left-0 bg-gray-200 text-gray-800 px-2 py-1 sm:px-3 sm:py-1 rounded-br-lg rounded-tl-lg text-xs sm:text-sm font-semibold"
                 >
                   Imprint description
                 </div>
-                <p class="text-gray-400 mb-2 mt-6">
+                <p class="text-gray-400 text-xs sm:text-sm mb-2 mt-5 sm:mt-6">
                   {{ activeImprint?.description }}
 
                   An imprint represents a key milestone in a learner's journey, marking their
@@ -291,49 +337,51 @@
               </div>
 
               <!-- certificate message -->
-
               <div
                 *ngIf="showCertificateInfo"
-                class="relative bg-white p-4 rounded-lg mb-6 flex justify-center items-center"
+                class="relative bg-white px-3 py-3 sm:px-4 sm:py-3 md:px-4 md:py-4 rounded-lg mb-4 sm:mb-6 flex flex-col sm:flex-row justify-center items-center gap-3 sm:gap-4"
               >
                 <!-- subtitle -->
                 <div
-                  class="absolute top-0 left-0 bg-gray-200 text-gray-800 px-3 py-1 rounded-br-lg rounded-tl-lg text-sm font-semibold mb-4"
+                  class="absolute top-0 left-0 bg-gray-200 text-gray-800 px-2 py-1 sm:px-3 sm:py-1 rounded-br-lg rounded-tl-lg text-xs sm:text-sm font-semibold"
                 >
-                  Imprint Rewards
+                  Imprint rewards
                 </div>
-                <div class="text-center">
-                  <p class="mb-6">At the end of this step, you will receive a certificate.</p>
-                  <p class="font-medium">Complete the journey to get it</p>
+                <div class="text-center mt-5 sm:mt-0">
+                  <p class="mb-3 sm:mb-6 text-xs sm:text-sm">
+                    At the end of this step, you will receive a certificate.
+                  </p>
+                  <p class="font-medium text-xs sm:text-sm">Complete the journey to get it</p>
                 </div>
 
                 <!-- Certificate Preview -->
-
                 <div
-                  class="w-40 rounded-lg p-3 shadow-md transform scale-90"
+                  class="w-32 sm:w-36 md:w-40 rounded-lg p-2 sm:p-3 shadow-md transform scale-90 sm:scale-100 flex-shrink-0"
                   [style.background-color]="activeImprint?.color || imprintsSorted[0]?.color"
                 >
                   <div class="flex justify-center mb-2">
                     <div
-                      class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center"
+                      class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-green-100 flex items-center justify-center"
                     >
-                      <mat-icon class="text-green-500">eco</mat-icon>
+                      <mat-icon class="text-green-500 text-lg sm:text-xl">eco</mat-icon>
                     </div>
                   </div>
                   <p class="text-center text-xs text-white font-semibold">
                     {{ activeImprint?.name || imprintsSorted[0]?.name }}
                     Imprint Certificate
                   </p>
-                  <p class="text-center text-sm mt-2 text-white font-bold">Marie-Ange</p>
+                  <p class="text-center text-xs sm:text-sm mt-2 text-white font-bold">
+                    {{ user?.name }}
+                  </p>
                   <p class="text-center text-xs text-white mt-1">Score: 100/120</p>
                   <p class="text-center text-xs text-white mt-1">Category: ULTIMATE</p>
                 </div>
               </div>
 
-              <div class="flex justify-end gap-4 w-full">
+              <div class="flex flex-col sm:flex-row justify-end gap-2 sm:gap-4 w-full">
                 <button
                   mat-flat-button
-                  class="w-full sm:w-auto text-[color] py-2 px-16 rounded border border-[1px] border-solid"
+                  class="w-full sm:w-auto text-sm sm:text-base py-2 px-8 sm:px-16 rounded border border-solid order-2 sm:order-1"
                   [style.border-color]="activeImprint?.color || imprintsSorted[0]?.color"
                   [style.color]="activeImprint?.color || imprintsSorted[0]?.color"
                   (click)="navigateToProjectList()"
@@ -342,7 +390,7 @@
                 </button>
                 <button
                   mat-flat-button
-                  class="w-full sm:w-auto text-white py-2 px-4 rounded"
+                  class="w-full sm:w-auto text-white text-sm sm:text-base py-2 px-4 sm:px-6 rounded order-1 sm:order-2"
                   [style.background-color]="activeImprint?.color || imprintsSorted[0]?.color"
                   (click)="startImprint()"
                 >
@@ -352,12 +400,12 @@
             </ng-template>
           </div>
 
-          <!-- button when the quiz is finish  -->
+          <!-- button when the quiz is finished  -->
           <div class="flex justify-end gap-4 w-full mt-3">
             <button
               *ngIf="!nextImprint && activeImprint?.status === 'completed'"
               mat-flat-button
-              class="w-full sm:w-auto text-white py-2 px-4 rounded bg-xkorin-blue"
+              class="w-full sm:w-auto text-white text-sm sm:text-base py-2 px-4 sm:px-6 rounded bg-xkorin-blue"
               (click)="navigateToProjectList()"
             >
               Return to project list
