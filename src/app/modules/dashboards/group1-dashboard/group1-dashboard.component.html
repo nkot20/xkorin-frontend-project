@@ -10,8 +10,8 @@
     >
       <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">Hello {{ user?.name }} !</h1>
       <p class="text-gray-600">
-        Xkorin helps you to manage your programs, track participant progress, and measure the impact
-        of your funding initiatives more effectively.
+        Xkorin helps your institution to manage your programs, track participant progress, and
+        measure the impact of your funding initiatives more effectively.
       </p>
     </div>
 
@@ -368,7 +368,7 @@
                   "
                   matTooltipPosition="above"
                 >
-                  <div class="text-sm text-gray-500">Based on your progression</div>
+                  <div class="text-sm text-gray-500">Based on your beneficiaries progression</div>
                 </app-stat-card>
 
                 <!-- Participants all programs stat card -->
@@ -376,7 +376,7 @@
                   icon="assignment_turned_in"
                   iconColor="text-xkorin-blue"
                   bgColor="bg-blue-100"
-                  title="Participants all programs"
+                  title="All programs participants"
                   subtitle="People enrolled"
                   [value]="state.overview?.participantsAllPrograms | number : '2.0'"
                   [matTooltip]="'Total number of participants enrolled across all your programs'"
@@ -390,7 +390,7 @@
                   icon="person"
                   iconColor="text-gray-400"
                   bgColor="bg-gray-100"
-                  title="Impact indicators"
+                  title="Performance achieved"
                   subtitle="Results measurement"
                   [value]="null"
                   [matTooltip]="
@@ -588,7 +588,7 @@
                     No gender distribution data available
                   </h4>
                   <p class="text-sm text-gray-500 max-w-xs text-center mt-2">
-                    Gender distribution will display when participant data is available.
+                    Gender distribution will be displayed when participant data is available.
                   </p>
                 </div>
               </ng-template>
@@ -758,7 +758,7 @@
                   <mat-icon class="text-6xl text-gray-300 mb-2">bar_chart</mat-icon>
                   <h4 class="text-md font-bold text-gray-800">No data available</h4>
                   <p class="text-sm text-gray-500 max-w-xs text-center mt-2">
-                    Chart will display when participants are enrolled in your programs.
+                    Chart will be displayed when participants will be enrolled in your programs.
                   </p>
                 </div>
 
@@ -963,7 +963,7 @@
                   [matTooltip]="'Overview of your most recent programs with key information'"
                   matTooltipPosition="above"
                 >
-                  List of recent programs
+                  Recent programs
                 </h3>
               </div>
 
@@ -1266,7 +1266,7 @@
                 <div class="space-y-4">
                   <!-- Me Bar -->
                   <div class="flex items-center justify-between">
-                    <span class="text-sm font-medium text-gray-700">Me</span>
+                    <span class="text-sm font-medium text-gray-700">Your institution</span>
                     <span class="text-sm font-semibold text-gray-900">{{
                       getFinancialMeValue()
                     }}</span>
@@ -1371,7 +1371,7 @@
                 <div class="space-y-4">
                   <!-- Me Bar -->
                   <div class="flex items-center justify-between">
-                    <span class="text-sm font-medium text-gray-700">Me</span>
+                    <span class="text-sm font-medium text-gray-700">Your institution</span>
                     <span class="text-sm font-semibold text-gray-900">{{
                       getMaterialMeValue()
                     }}</span>
@@ -1587,7 +1587,7 @@
             >
               <div class="flex flex-col justify-center items-center py-12">
                 <mat-icon class="text-6xl text-gray-300 mb-4">public</mat-icon>
-                <h3 class="text-lg font-medium text-gray-900 mb-2">No Geographic Data Available</h3>
+                <h3 class="text-lg font-medium text-gray-900 mb-2">No geographic data available</h3>
                 <p class="text-sm text-gray-500 text-center max-w-md">
                   We couldn't load your geographic distribution data. Please try refreshing the page
                   or contact support if the issue persists.
