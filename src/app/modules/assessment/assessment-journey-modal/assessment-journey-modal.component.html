@@ -210,7 +210,7 @@
                         {{
                           isDownloadingImprintCertificate(imprint._id)
                             ? 'Generating...'
-                            : 'Download Certificate'
+                            : 'Download imprint certificate'
                         }}
                       </button>
                     </div>
@@ -334,18 +334,18 @@
               <h3 class="text-base sm:text-lg md:text-xl font-medium mb-4 sm:mb-6">
                 <ng-container *ngIf="!activeImprint; else continueSection">
                   let begin
-                  <strong>{{ imprintsSorted[0]?.name }} Imprint</strong>
+                  <strong>{{ imprintsSorted[0]?.name }} imprint</strong>
                 </ng-container>
 
                 <ng-template #continueSection>
                   <ng-container *ngIf="nextImprint; else activeSection">
                     let continue with
-                    <strong>{{ nextImprint.name }} Imprint</strong>
+                    <strong>{{ nextImprint.name }} imprint</strong>
                   </ng-container>
 
                   <ng-template #activeSection>
                     let continue with
-                    <strong>{{ activeImprint.name }} Imprint</strong>
+                    <strong>{{ activeImprint.name }} imprint</strong>
                   </ng-template>
                 </ng-template>
               </h3>
@@ -402,7 +402,7 @@
                   </div>
                   <p class="text-center text-xs text-white font-semibold">
                     {{ activeImprint?.name || imprintsSorted[0]?.name }}
-                    Imprint Certificate
+                    Imprint certificate
                   </p>
                   <p class="text-center text-xs sm:text-sm mt-2 text-white font-bold">
                     {{ user?.name }}
