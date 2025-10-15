@@ -26,6 +26,7 @@ import { NgForOf, NgIf } from '@angular/common';
 import { UserService } from '../../../../../core/user/user.service';
 import { ProfilService } from '../../../../../core/profil/profil.service';
 import { NavigationService } from '../../../../../core/navigation/navigation.service';
+import { QuizService } from '../../../../../core/quiz/quiz.service';
 import { catchError, Subject, take, takeUntil, finalize, timeout } from 'rxjs';
 import { User } from '../../../../../core/user/user.types';
 import { Profil, ProfilResponse } from '../../../../../core/profil/profil.types';
@@ -137,7 +138,8 @@ export class SettingsAccountComponent implements OnInit, OnDestroy {
     private readonly _navigationService: NavigationService,
     private readonly _changeDetectorRef: ChangeDetectorRef,
     private readonly _toastr: ToastrService,
-    private readonly _errorHandlingService: ErrorHandlingService
+    private readonly _errorHandlingService: ErrorHandlingService,
+    private readonly _quizService: QuizService
   ) {
     this.initializeForm();
   }
@@ -405,6 +407,9 @@ export class SettingsAccountComponent implements OnInit, OnDestroy {
 
             // Update localStorage with the loaded user data
             localStorage.setItem('user', JSON.stringify(response.user));
+
+            // Reload profile ID in QuizService to ensure synchronization
+            this._quizService.reloadProfileId();
           }
         },
         error: (error) => {
@@ -614,6 +619,9 @@ export class SettingsAccountComponent implements OnInit, OnDestroy {
 
             // Reload navigation to reflect any role changes
             this._navigationService.get().subscribe();
+
+            // Reload profile ID in QuizService to reflect profile changes
+            this._quizService.reloadProfileId();
           } else {
             // Refresh user data from server
             this.loadUserData();

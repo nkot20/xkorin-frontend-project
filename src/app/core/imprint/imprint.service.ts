@@ -165,6 +165,23 @@ export class ImprintService {
   }
 
   /**
+   * Fetch the imprint certificate and return its path
+   */
+  getImprintCertificate(
+    examId: string,
+    imprintId: string
+  ): Observable<{
+    success: boolean;
+    certificatePath: string;
+  }> {
+    const url = `${environment.api}imprint/certificate-imprint/${examId}/${imprintId}`;
+    return this._httpClient.get<{
+      success: boolean;
+      certificatePath: string;
+    }>(url);
+  }
+
+  /**
    * get imprint without child
    */
   getImprints(): Observable<any> {

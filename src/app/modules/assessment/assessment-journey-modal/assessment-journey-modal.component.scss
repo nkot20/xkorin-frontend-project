@@ -1,0 +1,19 @@
+// Custom styles for imprint certificate download buttons
+button[mat-flat-button] {
+  &:hover:not(:disabled) {
+    background-color: inherit !important;
+    color: inherit !important;
+    opacity: 0.8;
+  }
+
+  &:focus:not(:disabled) {
+    outline: none !important;
+    box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.1) !important;
+  }
+
+  &:active:not(:disabled) {
+    background-color: inherit !important;
+    color: inherit !important;
+    opacity: 0.9;
+  }
+}

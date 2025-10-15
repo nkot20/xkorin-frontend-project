@@ -83,11 +83,11 @@ export class ImprintsComponent implements OnInit, OnDestroy, AfterViewInit {
       icon: 'assets/images/site/icons/entrepreneurial-icon.svg',
       title: 'Entrepreneurial Imprint',
       image: 'assets/images/site/images/entrepreneurial.jpg',
-      evidence: 'Innovation Metrics',
+      evidence: 'Leadership Metrics',
       description:
         'Measures innovation and initiative within your organization to foster a strong entrepreneurial culture.',
       backContent: {
-        title: 'Innovation metrics',
+        title: 'Leadership metrics',
         description:
           "Track and boost your organization's innovative potential through our proven methodology.",
         stats: [
@@ -105,7 +105,7 @@ export class ImprintsComponent implements OnInit, OnDestroy, AfterViewInit {
       description:
         'Assesses your ability to adopt new technologies and adapt to a changing environment.',
       backContent: {
-        title: 'Digital transformation',
+        title: 'Technological transformation',
         description:
           'Accelerate your digital journey with our modernization framework and proven methodologies.',
         stats: [

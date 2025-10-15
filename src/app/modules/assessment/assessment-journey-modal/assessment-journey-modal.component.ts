@@ -51,6 +51,8 @@ export class AssessmentJourneyModalComponent implements OnInit, OnDestroy {
   imprintCategories: Map<string, string> = new Map(); // New map to store categories for all completed imprints
   user: User | null = null;
   isGeneratingCertificate: boolean = false;
+  // States for imprint certificate download
+  downloadingImprintCertificates: Map<string, boolean> = new Map(); // Map to track download state for each imprint
   private _unsubscribeAll: Subject<void> = new Subject<void>();
 
   constructor(
@@ -524,5 +526,69 @@ export class AssessmentJourneyModalComponent implements OnInit, OnDestroy {
     if (this.examId && imprintId) {
       this.fetchImprintScore(imprintId, this.examId, true);
     }
+  }
+
+  /**
+   * Download the certificate for a specific imprint
+   * @param imprintId The ID of the imprint to download certificate for
+   */
+  downloadImprintCertificate(imprintId: string): void {
+    if (!this.examId || !imprintId) {
+      this._snackBar.open('Exam or imprint not found. Please try again later.', 'Close', {
+        duration: 3000,
+        horizontalPosition: 'center',
+        verticalPosition: 'top',
+      });
+      return;
+    }
+
+    // Set loading state for this specific imprint
+    this.downloadingImprintCertificates.set(imprintId, true);
+    this.cd.detectChanges();
+
+    this.imprintService.getImprintCertificate(this.examId, imprintId).subscribe(
+      (res) => {
+        this.downloadingImprintCertificates.set(imprintId, false);
+        if (res && res.success && res.certificatePath) {
+          window.open(res.certificatePath, '_blank');
+        } else {
+          this._snackBar.open('Unable to retrieve certificate.', 'Close', {
+            duration: 4000,
+            horizontalPosition: 'center',
+            verticalPosition: 'top',
+          });
+        }
+        this.cd.detectChanges();
+      },
+      (error) => {
+        this.downloadingImprintCertificates.set(imprintId, false);
+        const processedError = this._errorHandlingService.processError(error);
+        this._snackBar.open(processedError.message, 'Close', {
+          duration: 4000,
+          horizontalPosition: 'center',
+          verticalPosition: 'top',
+        });
+        this.cd.detectChanges();
+      }
+    );
+  }
+
+  /**
+   * Check if a certificate is being downloaded for a specific imprint
+   * @param imprintId The ID of the imprint to check
+   * @returns True if the certificate is being downloaded, false otherwise
+   */
+  isDownloadingImprintCertificate(imprintId: string): boolean {
+    return this.downloadingImprintCertificates.get(imprintId) || false;
+  }
+
+  /**
+   * Get the button styles for a specific imprint based on its color
+   * @param imprint The imprint to get styles for
+   * @returns Object with CSS styles
+   */
+  getImprintButtonStyles(imprint: Imprint): any {
+    // This method is kept for compatibility but styles are now applied inline
+    return {};
   }
 }
