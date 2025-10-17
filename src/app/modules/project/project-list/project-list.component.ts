@@ -611,7 +611,25 @@ export class ProjectListComponent implements OnInit, OnDestroy {
    * Update pagination based on filtered results
    */
   private updatePagination(): void {
-    this.totalPages = Math.ceil(this.filteredProjects.length / this.itemsPerPage);
+    const totalItems = this.filteredProjects.length;
+
+    // Build items-per-page options starting with 5, then tens up to next multiple of 10
+    const dynamicOptions: number[] = [];
+    if (!dynamicOptions.includes(5)) dynamicOptions.push(5);
+    const maxOption = totalItems > 0 ? Math.ceil(totalItems / 10) * 10 : 10;
+    for (let n = 10; n <= maxOption; n += 10) {
+      dynamicOptions.push(n);
+    }
+    this.paginationData.itemsPerPageOptions = dynamicOptions;
+
+    // Cap itemsPerPage to the max offered option
+    const maxOffered = Math.max(...dynamicOptions);
+    if (this.itemsPerPage > maxOffered) {
+      this.itemsPerPage = maxOffered;
+    }
+
+    // Recalculate total pages
+    this.totalPages = Math.ceil(totalItems / this.itemsPerPage);
 
     // Reset to first page if current page is beyond total pages
     if (this.currentPage > this.totalPages && this.totalPages > 0) {
@@ -621,7 +639,7 @@ export class ProjectListComponent implements OnInit, OnDestroy {
     // Update pagination data
     this.paginationData.currentPage = this.currentPage;
     this.paginationData.totalPages = this.totalPages;
-    this.paginationData.totalItems = this.filteredProjects.length;
+    this.paginationData.totalItems = totalItems;
     this.paginationData.itemsPerPage = this.itemsPerPage;
 
     this.updatePaginatedProjects();

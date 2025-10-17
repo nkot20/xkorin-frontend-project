@@ -255,10 +255,34 @@ export class ProgramListComponent implements OnInit {
 
   // Pagination methods
   updatePagination(): void {
-    this.totalPages = Math.ceil(this.filteredPrograms.length / this.itemsPerPage);
+    // Build items-per-page options as tens up to the next multiple of 10
+    const totalItems = this.filteredPrograms.length;
+    const dynamicOptions: number[] = [];
+    const maxOption = totalItems > 0 ? Math.ceil(totalItems / 10) * 10 : 10;
+    for (let n = 10; n <= maxOption; n += 10) {
+      dynamicOptions.push(n);
+    }
 
+    // Ensure current itemsPerPage is present if valid
+    if (this.itemsPerPage > 0 && !dynamicOptions.includes(this.itemsPerPage)) {
+      dynamicOptions.push(this.itemsPerPage);
+      dynamicOptions.sort((a, b) => a - b);
+    }
+
+    this.paginationData.itemsPerPageOptions = dynamicOptions;
+
+    // Cap itemsPerPage to the max offered option
+    const maxOffered = Math.max(...dynamicOptions);
+    if (this.itemsPerPage > maxOffered) {
+      this.itemsPerPage = maxOffered;
+    }
+
+    // Recalculate total pages with possibly updated itemsPerPage
+    this.totalPages = Math.ceil(totalItems / this.itemsPerPage);
+
+    // Reset current page if beyond total pages
     if (this.currentPage > this.totalPages && this.totalPages > 0) {
-      this.currentPage = this.totalPages;
+      this.currentPage = 1;
     }
 
     this.updatePaginatedPrograms();
@@ -304,7 +328,7 @@ export class ProgramListComponent implements OnInit {
     this.currentPage = 1; // Reset to first page
     this.paginationData.itemsPerPage = event.itemsPerPage!;
     this.paginationData.currentPage = 1;
-    this.updatePaginatedPrograms();
+    this.updatePagination();
   }
 
   // Legacy method (kept for backward compatibility if needed)
