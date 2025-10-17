@@ -62,14 +62,20 @@
     </div>
 
     <div class="flex justify-end space-x-4 border-t border-gray-200 pt-6">
-      <button type="button" mat-stroked-button (click)="onCancel()" [disabled]="isSubmitting">
+      <button
+        type="button"
+        mat-stroked-button
+        (click)="onCancel()"
+        [disabled]="isSubmitting"
+        class="rounded-lg"
+      >
         Cancel
       </button>
       <button
         type="submit"
         mat-flat-button
-        color="primary"
         [disabled]="criterionForm.invalid || isSubmitting"
+        class="bg-xkorin-green text-white hover:bg-green-800 rounded-lg"
       >
         <span *ngIf="!isSubmitting">{{ isEditMode ? 'Update criterion' : 'Save criterion' }}</span>
         <mat-spinner *ngIf="isSubmitting" diameter="20"></mat-spinner>
