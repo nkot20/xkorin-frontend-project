@@ -96,6 +96,28 @@ export class QuizService {
     });
   }
 
+  /**
+   * Reload profile ID from current user data
+   * This method should be called when user profile is updated
+   */
+  reloadProfileId(): void {
+    if (!this.currentUserId) {
+      return;
+    }
+
+    this.userService.getMe(this.currentUserId).subscribe({
+      next: (response) => {
+        const profils = response.user.profil_id;
+        if (Array.isArray(profils) && profils.length > 0) {
+          this.profileId = profils[0]._id;
+          this.profileIdReady$.next(this.profileId);
+        } else {
+          this.profileIdReady$.next(profils);
+        }
+      },
+    });
+  }
+
   /** use to call profile id on the service */
   getProfileIdSync(): string | null {
     return this.profileId;

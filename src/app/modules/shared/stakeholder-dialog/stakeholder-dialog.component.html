@@ -32,8 +32,13 @@
   </form>
 </mat-dialog-content>
 <mat-dialog-actions align="end" class="p-4">
-  <button mat-stroked-button (click)="onCancel()">Cancel</button>
-  <button mat-flat-button color="primary" [disabled]="form.invalid" (click)="onSave()">
+  <button mat-stroked-button (click)="onCancel()" class="rounded-lg">Cancel</button>
+  <button
+    mat-flat-button
+    [disabled]="form.invalid"
+    (click)="onSave()"
+    class="bg-xkorin-green text-white hover:bg-green-800 rounded-lg"
+  >
     Save stakeholder
   </button>
 </mat-dialog-actions>

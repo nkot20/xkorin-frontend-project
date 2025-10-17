@@ -29,10 +29,10 @@ const BLOG_DATA: BlogSection = {
     {
       id: '1',
       category: 'Software Engineer',
-      title: 'He wrote his dissertation on the confidence index',
+      title: 'she wrote her dissertation on the confidence index',
       description: '',
       imageUrl: 'assets/images/persons/women-confidence2.webp',
-      date: 'July 5, 2024',
+      date: 'September 15, 2024',
     },
     {
       id: '2',
@@ -41,7 +41,7 @@ const BLOG_DATA: BlogSection = {
       description:
         'learn everything about the imprint which allows you to see the weaknesses of your business',
       imageUrl: 'assets/images/persons/p2.png',
-      date: 'July 5, 2024',
+      date: 'July 5, 2025',
     },
     {
       id: '3',
@@ -49,7 +49,7 @@ const BLOG_DATA: BlogSection = {
       title: 'She did her internship on xkorin',
       description: 'A young 21 year old student supports on xkorin',
       imageUrl: 'assets/images/persons/women-confidence1.jpg',
-      date: 'July 5, 2024',
+      date: 'August 29, 2024',
     },
   ],
 };
