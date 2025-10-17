@@ -1,43 +1,87 @@
-<div class="min-h-screen px-4 sm:px-6 lg:px-36 py-8 pb-40 pb-[env(safe-area-inset-bottom)]">
+<div class="min-h-screen px-4 sm:px-6 lg:px-36 py-8 pb-6 sm:pb-6 pb-[env(safe-area-inset-bottom)]">
+  <!-- Page Title -->
+  <div class="px-1 py-1 lg:py-1 lg:px-2 -mt-6">
+    <h1 class="text-3xl font-bold text-gray-900 mb-3">Create new program</h1>
+  </div>
+
   <!-- Stepper -->
   <div class="max-w-5xl mx-auto mb-8">
-    <div class="flex flex-wrap items-start justify-center sm:justify-between gap-x-2 gap-y-4">
-      <ng-container *ngFor="let step of steps; let i = index">
-        <div class="flex flex-col items-center flex-none w-24 sm:flex-1 sm:min-w-0">
-          <div
-            class="flex items-center justify-center w-8 h-8 rounded-full text-sm font-semibold mb-2 cursor-pointer transition-colors duration-200"
-            [ngClass]="{
-              'bg-green-500 text-white': i + 1 < currentStep,
-              'text-white': currentStep === i + 1,
-              'bg-gray-300 text-gray-500': i + 1 > currentStep
-            }"
-            [class]="currentStep === i + 1 ? step.color + ' text-white' : ''"
-            (click)="goToStep(i + 1)"
-          >
-            <ng-container *ngIf="i + 1 < currentStep; else showIndex">
-              <mat-icon class="text-base text-white">check</mat-icon>
-            </ng-container>
-            <ng-template #showIndex>{{ i + 1 }}</ng-template>
+    <!-- Mobile stepper - vertical layout -->
+    <div class="block sm:hidden">
+      <div class="space-y-3">
+        <ng-container *ngFor="let step of steps; let i = index">
+          <div class="flex items-center space-x-3">
+            <div
+              class="flex items-center justify-center w-8 h-8 rounded-full text-sm font-semibold cursor-pointer transition-colors duration-200 flex-shrink-0"
+              [ngClass]="{
+                'bg-green-500 text-white': i + 1 < currentStep,
+                'text-white': currentStep === i + 1,
+                'bg-gray-300 text-gray-500': i + 1 > currentStep
+              }"
+              [class]="currentStep === i + 1 ? step.color : ''"
+              (click)="goToStep(i + 1)"
+            >
+              <ng-container *ngIf="i + 1 < currentStep; else showIndex">
+                <mat-icon class="text-base text-white">check</mat-icon>
+              </ng-container>
+              <ng-template #showIndex>{{ i + 1 }}</ng-template>
+            </div>
+            <div class="flex-1 min-w-0">
+              <span
+                class="text-sm font-medium leading-tight block"
+                [ngClass]="{
+                  'text-gray-900': currentStep === i + 1,
+                  'text-gray-500': currentStep !== i + 1
+                }"
+              >
+                {{ step.label }}
+              </span>
+            </div>
           </div>
-          <span
-            class="text-xs sm:text-sm font-medium text-center leading-tight"
+        </ng-container>
+      </div>
+    </div>
+
+    <!-- Desktop stepper - horizontal layout -->
+    <div class="hidden sm:block">
+      <div class="flex flex-wrap items-start justify-center lg:justify-between gap-x-2 gap-y-4">
+        <ng-container *ngFor="let step of steps; let i = index">
+          <div class="flex flex-col items-center flex-none w-24 lg:flex-1 lg:min-w-0">
+            <div
+              class="flex items-center justify-center w-8 h-8 rounded-full text-sm font-semibold mb-2 cursor-pointer transition-colors duration-200"
+              [ngClass]="{
+                'bg-green-500 text-white': i + 1 < currentStep,
+                'text-white': currentStep === i + 1,
+                'bg-gray-300 text-gray-500': i + 1 > currentStep
+              }"
+              [class]="currentStep === i + 1 ? step.color : ''"
+              (click)="goToStep(i + 1)"
+            >
+              <ng-container *ngIf="i + 1 < currentStep; else showIndex">
+                <mat-icon class="text-base text-white">check</mat-icon>
+              </ng-container>
+              <ng-template #showIndex>{{ i + 1 }}</ng-template>
+            </div>
+            <span
+              class="text-xs lg:text-sm font-medium text-center leading-tight"
+              [ngClass]="{
+                'text-gray-900': currentStep === i + 1,
+                'text-gray-500': currentStep !== i + 1
+              }"
+            >
+              {{ step.label }}
+            </span>
+          </div>
+          <div
+            *ngIf="i < steps.length - 1"
+            class="flex-1 h-1 mt-4 min-w-[32px] max-w-[100px] hidden lg:block"
             [ngClass]="{
-              'text-gray-900': currentStep === i + 1,
-              'text-gray-500': currentStep !== i + 1
+              'bg-green-500': i + 1 < currentStep,
+              'bg-gray-300': i + 1 >= currentStep
             }"
-          >
-            {{ step.label }}
-          </span>
-        </div>
-        <div
-          *ngIf="i < steps.length - 1"
-          class="flex-1 h-1 mt-4 min-w-[32px] max-w-[100px] hidden sm:block"
-          [ngClass]="{
-            'bg-green-500': i + 1 < currentStep,
-            'bg-gray-300': i + 1 >= currentStep
-          }"
-        ></div>
-      </ng-container>
+          ></div>
+        </ng-container>
+      </div>
     </div>
   </div>
 
@@ -49,7 +93,7 @@
       <p class="text-indigo-100">{{ steps[currentStep - 1].description }}</p>
     </div>
 
-    <div class="p-4 sm:p-6 lg:p-6">
+    <div class="p-4 sm:p-6 lg:p-6 pb-12 sm:pb-6">
       <!-- instructions -->
       <div class="mb-4 transition-all duration-300">
         <ng-container
@@ -214,12 +258,8 @@
             </mat-form-field>
 
             <mat-form-field class="md:col-span-2" appearance="outline">
-              <mat-label>Specific objectives</mat-label>
-              <input
-                matInput
-                formControlName="specificObjectives"
-                placeholder="Comma-separated objectives"
-              />
+              <mat-label>Specific objective</mat-label>
+              <input matInput formControlName="specificObjectives" />
               <mat-error *ngIf="step1Form.get('specificObjectives')?.hasError('minlength')"
                 >Specific objectives must be at least 10 characters.</mat-error
               >
@@ -324,7 +364,7 @@
             <button
               type="button"
               mat-stroked-button
-              class="border-xkorin-blue text-xkorin-blue hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-xkorin-blue/40"
+              class="border-xkorin-blue text-xkorin-blue hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-xkorin-blue/40 rounded-lg"
               (click)="openStakeholderDialog()"
             >
               <mat-icon class="mr-2">add</mat-icon>
@@ -379,8 +419,8 @@
                     <button
                       type="button"
                       mat-flat-button
-                      color="primary"
                       (click)="saveCoordinator(i)"
+                      class="rounded-lg bg-xkorin-green text-white hover:bg-green-800"
                     >
                       Save {{ stakeholder.get('role')?.value | titlecase }}
                     </button>
@@ -783,6 +823,7 @@
                                 type="button"
                                 mat-stroked-button
                                 (click)="cancelCriterion(field._id)"
+                                class="rounded-lg"
                               >
                                 Cancel
                               </button>
@@ -791,6 +832,7 @@
                                 mat-flat-button
                                 (click)="saveCriterion(field._id)"
                                 style="background-color: #2c9b7c; color: white"
+                                class="rounded-lg"
                               >
                                 Save
                               </button>
@@ -1034,6 +1076,7 @@
                                 type="button"
                                 mat-stroked-button
                                 (click)="cancelCriterion(field._id)"
+                                class="rounded-lg"
                               >
                                 Cancel
                               </button>
@@ -1042,6 +1085,7 @@
                                 mat-flat-button
                                 (click)="saveCriterion(field._id)"
                                 style="background-color: #2c9b7c; color: white"
+                                class="rounded-lg"
                               >
                                 Save
                               </button>
@@ -1231,15 +1275,30 @@
         class="mx-auto w-full max-w-screen-2xl px-4 sm:px-6 lg:px-36 py-4 bg-white/95 backdrop-blur border-t border-gray-200 shadow-lg pointer-events-auto"
       >
         <ng-container *ngIf="submissionState$ | async as state">
+          <!-- Single button layout (first step) -->
+          <div *ngIf="currentStep === 1" class="flex justify-end">
+            <button
+              type="button"
+              mat-flat-button
+              (click)="nextStep()"
+              [disabled]="state.isLoading"
+              class="w-full sm:w-auto bg-xkorin-blue text-white hover:bg-blue-800 min-w-[140px] rounded-lg shadow-md transition-all duration-200"
+            >
+              Next
+            </button>
+          </div>
+
+          <!-- Two buttons layout (other steps) -->
           <div
+            *ngIf="currentStep > 1"
             class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-4"
           >
             <button
               type="button"
               mat-stroked-button
               (click)="previousStep()"
-              [class.invisible]="currentStep === 1"
               [disabled]="state.isLoading"
+              class="rounded-lg"
             >
               Previous
             </button>
@@ -1247,9 +1306,9 @@
               *ngIf="currentStep < steps.length"
               type="button"
               mat-flat-button
-              color="primary"
               (click)="nextStep()"
               [disabled]="state.isLoading"
+              class="bg-xkorin-blue text-white hover:bg-blue-800 rounded-lg shadow-md transition-all duration-200 min-w-[140px]"
             >
               Next
             </button>
@@ -1257,13 +1316,12 @@
               *ngIf="currentStep === steps.length"
               type="submit"
               mat-flat-button
-              color="primary"
               (click)="submitProgram()"
               [disabled]="state.isLoading"
-              class="min-w-[140px]"
+              class="min-w-[140px] bg-xkorin-green text-white hover:bg-green-800 rounded-lg shadow-md transition-all duration-200"
             >
               <mat-spinner *ngIf="state.isLoading" [diameter]="24" class="mr-2"></mat-spinner>
-              <span>{{ state.isLoading ? 'Submitting...' : 'Submit Program' }}</span>
+              <span>{{ state.isLoading ? 'Submitting...' : 'Submit program' }}</span>
             </button>
           </div>
         </ng-container>

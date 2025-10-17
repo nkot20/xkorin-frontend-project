@@ -59,7 +59,9 @@
             <mat-icon class="text-gray-400 text-sm">group</mat-icon>
             <span class="text-xs text-gray-600">Participants</span>
           </div>
-          <p class="text-sm font-semibold text-gray-900">{{ program.numberOfParticipants }}</p>
+          <p class="text-sm font-semibold text-gray-900">
+            {{ program.participantCount || program.numberOfParticipants }}
+          </p>
         </div>
 
         <!-- Financing -->
@@ -209,7 +211,9 @@
             <mat-icon class="text-gray-400 text-xl">group</mat-icon>
             <span class="text-sm font-medium text-gray-600"> Number of participants sought </span>
           </div>
-          <p class="text-sm text-gray-900">Maximum {{ program.numberOfParticipants }}</p>
+          <p class="text-sm text-gray-900">
+            Maximum {{ program.participantCount || program.numberOfParticipants }}
+          </p>
         </div>
 
         <!-- Financing Available -->

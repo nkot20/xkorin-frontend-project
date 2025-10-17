@@ -1,100 +1,159 @@
 /* Sidebar responsive styles */
 .sidebar-responsive {
+  min-height: 100vh !important;
+  height: 100vh !important;
+  display: flex !important;
+  flex-direction: column !important;
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  z-index: 1000 !important;
+
+  /* Ensure sidebar adapts to content height */
+  &.fuse-vertical-navigation-aside-opened {
     min-height: 100vh !important;
     height: auto !important;
+  }
+
+  /* Navigation content wrapper */
+  .fuse-vertical-navigation-content-wrapper {
+    height: auto !important;
+    min-height: 100vh !important;
     display: flex !important;
     flex-direction: column !important;
-    position: fixed !important;
-    top: 0 !important;
-    left: 0 !important;
-    z-index: 1000 !important;
-    
-    /* Ensure sidebar adapts to content height */
-    &.fuse-vertical-navigation-aside-opened {
-        min-height: 100vh !important;
-        height: auto !important;
-    }
-    
-    /* Navigation content wrapper */
-    .fuse-vertical-navigation-content-wrapper {
-        height: auto !important;
-        min-height: 100vh !important;
-        display: flex !important;
-        flex-direction: column !important;
-    }
-    
-    /* Navigation wrapper */
-    .fuse-vertical-navigation-wrapper {
-        height: auto !important;
-        min-height: 100vh !important;
-        flex: 1 !important;
-    }
-    
-    /* Navigation content */
-    .fuse-vertical-navigation-content {
-        height: auto !important;
-        min-height: calc(100vh - 200px) !important;
-        flex: 1 !important;
-    }
+  }
+
+  /* Navigation wrapper */
+  .fuse-vertical-navigation-wrapper {
+    height: auto !important;
+    min-height: 100vh !important;
+    flex: 1 !important;
+  }
+
+  /* Navigation content */
+  .fuse-vertical-navigation-content {
+    height: auto !important;
+    min-height: calc(100vh - 200px) !important;
+    flex: 1 !important;
+  }
 }
 
 /* Main content wrapper adjustments */
 .main-content-wrapper {
-    margin-left: 280px; /* Adjust based on sidebar width */
-    transition: margin-left 0.3s ease;
-    min-height: 100vh;
-    
-    @media (max-width: 768px) {
-        margin-left: 0;
-    }
+  margin-left: 280px; /* Adjust based on sidebar width */
+  transition: margin-left 0.3s ease;
+  min-height: 100vh;
+
+  @media (max-width: 768px) {
+    margin-left: 0;
+  }
 }
 
 /* Content area adjustments */
 .content-area {
-    min-height: calc(100vh - 120px); /* Adjust for header and footer */
-    display: flex;
-    flex-direction: column;
+  min-height: calc(100vh - 120px); /* Adjust for header and footer */
+  display: flex;
+  flex-direction: column;
 }
 
 /* Force layout recalculation on route changes */
 .layout-update {
-    .sidebar-responsive {
-        height: auto !important;
-        min-height: 100vh !important;
-    }
+  .sidebar-responsive {
+    height: auto !important;
+    min-height: 100vh !important;
+  }
 }
 
 /* Ensure proper scrolling behavior */
 body {
-    overflow-x: hidden;
+  overflow-x: hidden;
 }
 
 /* Sidebar scroll behavior */
 .sidebar-responsive {
-    overflow-y: auto;
-    overflow-x: hidden;
-    
-    /* Custom scrollbar for sidebar */
-    &::-webkit-scrollbar {
-        width: 6px;
-    }
-    
-    &::-webkit-scrollbar-track {
-        background: rgba(255, 255, 255, 0.1);
-    }
-    
-    &::-webkit-scrollbar-thumb {
-        background: rgba(255, 255, 255, 0.3);
-        border-radius: 3px;
-    }
-    
-    &::-webkit-scrollbar-thumb:hover {
-        background: rgba(255, 255, 255, 0.5);
-    }
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  /* Custom scrollbar for sidebar */
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 3px;
+  }
+
+  &::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.5);
+  }
 }
 
 /* Animation for smooth transitions */
 .sidebar-responsive,
 .main-content-wrapper {
-    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-} 
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+/* Mobile-specific fix to prevent menu from moving with scroll */
+@media (max-width: 768px) {
+  .sidebar-responsive {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: auto !important;
+    bottom: 0 !important;
+    width: 280px !important;
+    height: 100vh !important;
+    min-height: 100vh !important;
+    max-height: 100vh !important;
+    z-index: 9999 !important;
+    transform: translateX(-100%) !important;
+    transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1) !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+
+    &.fuse-vertical-navigation-opened {
+      transform: translateX(0) !important;
+    }
+
+    /* Force the wrapper to be fixed as well */
+    .fuse-vertical-navigation-wrapper {
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      right: auto !important;
+      bottom: 0 !important;
+      width: 100% !important;
+      height: 100vh !important;
+      min-height: 100vh !important;
+      max-height: 100vh !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      overflow: hidden !important;
+    }
+  }
+
+  /* Force body to not scroll when menu is open */
+  body {
+    overflow-x: hidden !important;
+  }
+
+  /* Additional fix to ensure menu stays in place */
+  .sidebar-responsive.fuse-vertical-navigation-opened {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: auto !important;
+    bottom: 0 !important;
+    width: 280px !important;
+    height: 100vh !important;
+    z-index: 9999 !important;
+    transform: translateX(0) !important;
+  }
+}
