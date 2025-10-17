@@ -29,7 +29,7 @@ const BLOG_DATA: BlogSection = {
     {
       id: '1',
       category: 'Software Engineer',
-      title: 'she wrote here dissertation on the confidence index',
+      title: 'she wrote her dissertation on the confidence index',
       description: '',
       imageUrl: 'assets/images/persons/women-confidence2.webp',
       date: 'September 15, 2024',
