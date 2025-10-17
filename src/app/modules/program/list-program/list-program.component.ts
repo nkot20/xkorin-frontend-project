@@ -543,6 +543,34 @@ export class ListProgramComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   private updatePagination(): void {
+    // Build items-per-page options as tens up to the next multiple of 10
+    const totalItems = this.totalItems;
+    const dynamicOptions: number[] = [];
+    const maxOption = totalItems > 0 ? Math.ceil(totalItems / 10) * 10 : 10;
+    for (let n = 10; n <= maxOption; n += 10) {
+      dynamicOptions.push(n);
+    }
+    // Ensure current itemsPerPage is present if valid
+    if (this.itemsPerPage > 0 && !dynamicOptions.includes(this.itemsPerPage)) {
+      dynamicOptions.push(this.itemsPerPage);
+      dynamicOptions.sort((a, b) => a - b);
+    }
+    this.paginationData.itemsPerPageOptions = dynamicOptions;
+
+    // Cap itemsPerPage to the max offered option
+    const maxOffered = Math.max(...dynamicOptions);
+    if (this.itemsPerPage > maxOffered) {
+      this.itemsPerPage = maxOffered;
+    }
+
+    // Recalculate total pages based on current items per page
+    this.totalPages = Math.ceil(totalItems / this.itemsPerPage);
+
+    // Reset to first page if current page is beyond total pages
+    if (this.currentPage > this.totalPages && this.totalPages > 0) {
+      this.currentPage = 1;
+    }
+
     // Update pagination data
     this.paginationData.currentPage = this.currentPage;
     this.paginationData.totalPages = this.totalPages;
