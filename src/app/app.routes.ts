@@ -199,6 +199,11 @@ export const appRoutes: Route[] = [
         canActivate: [FeatureFlagGuard],
         children: [
           {
+            path: '',
+            redirectTo: 'list',
+            pathMatch: 'full',
+          },
+          {
             path: 'list',
             data: { breadcrumb: null },
             loadChildren: () => import('app/modules/project/project-list/project-list.routes'),
@@ -291,6 +296,7 @@ export const appRoutes: Route[] = [
       },
     ],
   },
+
   // App routes for user Institution
   {
     path: '',

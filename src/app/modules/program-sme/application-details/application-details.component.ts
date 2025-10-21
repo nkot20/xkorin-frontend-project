@@ -490,4 +490,16 @@ export class ApplicationDetailsComponent implements OnInit, OnDestroy {
       ? [...this.candidatureDetail.phases].sort((a, b) => a.number - b.number)
       : [];
   }
+
+  // Centralized date formatting in English for UI consistency
+  formatDate(dateInput?: string | Date | null): string {
+    if (!dateInput) return '';
+    const date = new Date(dateInput);
+    if (isNaN(date.getTime())) return '';
+    return date.toLocaleDateString('en-US', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    });
+  }
 }

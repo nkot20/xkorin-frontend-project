@@ -166,10 +166,10 @@ export class ProgramDetailComponent implements OnInit, OnDestroy {
   private formatDate(dateString: string): string {
     const options: Intl.DateTimeFormatOptions = {
       year: 'numeric',
-      month: 'long',
+      month: 'short',
       day: 'numeric',
     };
-    return new Date(dateString).toLocaleDateString(undefined, options);
+    return new Date(dateString).toLocaleDateString('en-US', options);
   }
 
   private calculateDuration(startDate: string, endDate: string): string {
