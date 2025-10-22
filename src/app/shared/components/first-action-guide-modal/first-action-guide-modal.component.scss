@@ -1,0 +1,11 @@
+// Component-specific styles (if needed beyond Tailwind)
+// Most styling is handled by Tailwind utility classes in the template
+
+:host {
+  display: block;
+}
+
+// Ensure smooth animations
+button {
+  transition: all 0.2s ease-in-out;
+}

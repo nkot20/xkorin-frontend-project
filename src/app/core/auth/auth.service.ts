@@ -171,10 +171,11 @@ export class AuthService {
       })
       .pipe(
         switchMap((response: any) => {
-          // Merge isTemporaryPassword into the user object
+          // Merge isTemporaryPassword and firstLogin into the user object
           const enrichedUser = {
             ...response.user,
             isTemporaryPassword: response.isTemporaryPassword,
+            firstLogin: response.firstLogin,
           };
 
           // Store enriched user in local storage
@@ -186,6 +187,13 @@ export class AuthService {
           localStorage.setItem('role', response.user.role);
           localStorage.setItem('institutionId', response.user.institutionId);
           localStorage.setItem('juryId', response.user.juryId);
+
+          // Store firstLogin flag if it's true (from backend)
+          if (response.firstLogin === true) {
+            localStorage.setItem('firstLogin', 'true');
+          } else {
+            localStorage.removeItem('firstLogin');
+          }
 
           // Set the authenticated flag to true
           this._authenticated = true;

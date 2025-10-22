@@ -1,0 +1,59 @@
+<!-- Modal Container -->
+<div
+  class="relative bg-blue-50 rounded-2xl overflow-hidden max-w-full border-2 border-gradient-to-r from-blue-400 to-green-400"
+>
+  <!-- Header with light blue background -->
+  <div class="bg-blue-100 px-6 py-8 text-center relative">
+    <!-- Close button -->
+    <button
+      (click)="onClose()"
+      class="absolute top-4 right-4 text-gray-600 hover:bg-gray-200 rounded-full p-2 transition-colors"
+      aria-label="Close"
+    >
+      <mat-icon class="text-2xl">close</mat-icon>
+    </button>
+
+    <!-- Icon -->
+    <div class="flex justify-center mb-4">
+      <div class="w-16 h-16 bg-blue-200 rounded-full flex items-center justify-center">
+        <mat-icon class="text-blue-700 text-4xl">{{ icon }}</mat-icon>
+      </div>
+    </div>
+
+    <!-- Title -->
+    <h2 class="text-2xl sm:text-3xl font-bold text-gray-800 mb-2">
+      {{ title }}
+    </h2>
+  </div>
+
+  <!-- Content -->
+  <div class="px-6 py-8">
+    <!-- Description -->
+    <p class="text-gray-600 text-base sm:text-lg leading-relaxed text-center mb-8">
+      {{ description }}
+    </p>
+
+    <!-- Action button -->
+    <div class="flex flex-col items-center space-y-4">
+      <!-- Primary action button -->
+      <button
+        (click)="onActionClick()"
+        class="bg-gradient-to-r from-green-600 to-green-500 hover:from-green-700 hover:to-green-600 text-white font-semibold px-8 py-3 rounded-lg transition-all duration-200 transform hover:scale-105 shadow-lg hover:shadow-xl flex items-center space-x-2"
+      >
+        <mat-icon class="text-xl text-white">add_circle</mat-icon>
+        <span>{{ actionText }}</span>
+      </button>
+    </div>
+
+    <!-- Additional info text -->
+    <div class="mt-6 text-center">
+      <!-- Skip option -->
+      <button
+        (click)="onClose()"
+        class="text-gray-400 hover:text-gray-600 text-sm font-medium transition-colors"
+      >
+        I'll do this later
+      </button>
+    </div>
+  </div>
+</div>

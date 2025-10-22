@@ -48,6 +48,7 @@ export interface User {
   employeeId?: string;
   juryId?: string;
   isTemporaryPassword?: boolean;
+  firstLogin?: boolean;
   organization?: Organization;
   profil?: Profil[];
   gender?: string;

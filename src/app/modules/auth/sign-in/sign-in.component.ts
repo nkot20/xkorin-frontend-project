@@ -125,21 +125,38 @@ export class AuthSignInComponent implements OnInit {
         const roleArray = this._authService.user.role || [];
 
         // We check if the API returned information about a temporary password.
-        // Note: We might need to adjust how this information is stored if necessary.
-        // For now, we assume it's in the 'user' object.
         const isTemporaryPassword = this._authService.user.isTemporaryPassword === true;
 
-        // The redirection is now cleaner and more reliable.
+        // Check if this is the user's first login (from backend)
+        const firstLogin = this._authService.user.firstLogin === true;
+
+        // Priority 1: Temporary password (must be changed immediately)
+        if (isTemporaryPassword && roleArray.includes(8)) {
+          this._router.navigate(['change-temporary-password']);
+          return;
+        }
+
+        // Priority 2: First login for PME and Institution users (redirect to dashboard with empty state)
+        if (
+          firstLogin &&
+          (roleArray.includes(3) || roleArray.includes(4) || roleArray.includes(5))
+        ) {
+          // Redirect to appropriate dashboard based on role
+          if (roleArray.includes(3) || roleArray.includes(4)) {
+            this._router.navigate(['/dashboard']);
+          } else if (roleArray.includes(5)) {
+            this._router.navigate(['/dashboards/institution']);
+          }
+          return;
+        }
+
+        // Priority 3: Normal redirection based on role
         if (roleArray.includes(3) || roleArray.includes(4)) {
           this._router.navigate(['/dashboard']);
         } else if (roleArray.includes(5)) {
           this._router.navigate(['/dashboards/institution']);
         } else if (roleArray.includes(8)) {
-          if (isTemporaryPassword) {
-            this._router.navigate(['change-temporary-password']);
-          } else {
-            this._router.navigate(['/jury/home']);
-          }
+          this._router.navigate(['/jury/home']);
         } else {
           // Fallback in case no role matches.
           this._router.navigate(['/dashboard']);

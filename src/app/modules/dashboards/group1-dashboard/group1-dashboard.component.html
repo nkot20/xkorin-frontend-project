@@ -17,16 +17,18 @@
 
     <!-- Empty state for first-time users -->
     <ng-container *ngIf="(shouldShowEmptyState$ | async) && !(isCheckingEmptyState$ | async)">
-      <app-empty-dashboard-state
-        title="Welcome to Xkorin!"
-        description="Let's get you started! Complete your profile to unlock all features and begin managing your programs and funding initiatives."
-        primaryButtonText="Complete My Profile"
-        secondaryButtonText="Explore Dashboard"
-        [showProgress]="true"
-        [progressPercentage]="(profileCompletion$ | async)?.completionPercentage || 0"
-        (primaryAction)="onEmptyStatePrimaryAction()"
-        (secondaryAction)="onEmptyStateSecondaryAction()"
-      ></app-empty-dashboard-state>
+      <div>
+        <app-empty-dashboard-state
+          [title]="emptyStateTitle$ | async"
+          [description]="emptyStateDescription$ | async"
+          [primaryButtonText]="emptyStatePrimaryButtonText$ | async"
+          secondaryButtonText="Explore Dashboard"
+          [showProgress]="isFirstLogin && (profileCompletion$ | async)?.completionPercentage < 40"
+          [progressPercentage]="(profileCompletion$ | async)?.completionPercentage || 0"
+          (primaryAction)="onEmptyStatePrimaryAction()"
+          (secondaryAction)="onEmptyStateSecondaryAction()"
+        ></app-empty-dashboard-state>
+      </div>
     </ng-container>
 
     <!-- Loading state while checking empty state -->

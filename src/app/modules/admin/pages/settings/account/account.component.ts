@@ -32,7 +32,9 @@ import { User } from '../../../../../core/user/user.types';
 import { Profil, ProfilResponse } from '../../../../../core/profil/profil.types';
 import { ToastrService } from 'ngx-toastr';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatDialog } from '@angular/material/dialog';
 import { ErrorHandlingService, ErrorInfo } from '../../../../../core/error/error-handling.service';
+import { FirstActionGuideModalComponent } from 'app/shared/components/first-action-guide-modal/first-action-guide-modal.component';
 
 interface UserData {
   user: User;
@@ -139,7 +141,8 @@ export class SettingsAccountComponent implements OnInit, OnDestroy {
     private readonly _changeDetectorRef: ChangeDetectorRef,
     private readonly _toastr: ToastrService,
     private readonly _errorHandlingService: ErrorHandlingService,
-    private readonly _quizService: QuizService
+    private readonly _quizService: QuizService,
+    private readonly _dialog: MatDialog
   ) {
     this.initializeForm();
   }
@@ -592,6 +595,7 @@ export class SettingsAccountComponent implements OnInit, OnDestroy {
    * Update user data
    */
   private updateUser(userId: string, payload: any): void {
+    console.log('🔍 updateUser called with userId:', userId, 'payload:', payload);
     this._userService
       .updateUserCompany(userId, payload)
       .pipe(
@@ -607,22 +611,30 @@ export class SettingsAccountComponent implements OnInit, OnDestroy {
           this._toastr.success('Profile updated successfully');
 
           // Update local user data with response if available
-          if (response && response.user) {
-            this.userData = response;
+          if (response && response.data) {
+            this.userData = response.data;
             this.populateForm();
 
             // Update UserService with the new user data
-            this._userService.user = response.user;
+            this._userService.user = response.data.user;
 
             // Update localStorage with the new user data
-            localStorage.setItem('user', JSON.stringify(response.user));
+            localStorage.setItem('user', JSON.stringify(response.data.user));
 
             // Reload navigation to reflect any role changes
             this._navigationService.get().subscribe();
 
             // Reload profile ID in QuizService to reflect profile changes
             this._quizService.reloadProfileId();
+
+            // Check and show first action guide modal if this is first login
+            console.log(
+              '🔍 About to call checkAndShowFirstActionGuide with user:',
+              response.data.user
+            );
+            this.checkAndShowFirstActionGuide(response.data.user);
           } else {
+            console.log('🔍 Response has NO data - calling loadUserData()');
             // Refresh user data from server
             this.loadUserData();
           }
@@ -847,5 +859,108 @@ export class SettingsAccountComponent implements OnInit, OnDestroy {
       return (this.userData.user as any).profil_id[0].en || 'Unknown Profile';
     }
     return 'No Profile Selected';
+  }
+
+  /**
+   * Check if this is first login and show the action guide modal
+   */
+  private checkAndShowFirstActionGuide(user: User): void {
+    console.log('🔍 checkAndShowFirstActionGuide called with user:', user);
+
+    // Check if firstLogin flag exists in localStorage
+    const firstLogin = localStorage.getItem('firstLogin') === 'true';
+    console.log('🔍 firstLogin from localStorage:', firstLogin);
+    console.log('🔍 localStorage firstLogin value:', localStorage.getItem('firstLogin'));
+
+    if (!firstLogin || !user.role || !Array.isArray(user.role)) {
+      console.log('❌ Modal conditions not met - exiting');
+      console.log('❌ firstLogin:', firstLogin);
+      console.log('❌ user.role:', user.role);
+      console.log('❌ Array.isArray(user.role):', Array.isArray(user.role));
+      return;
+    }
+
+    // Check if user is PME or Institution (roles 3, 4, 5)
+    const isPMEorInstitution =
+      user.role.includes(3) || user.role.includes(4) || user.role.includes(5);
+
+    console.log('🔍 isPMEorInstitution:', isPMEorInstitution);
+    console.log('🔍 user.role includes 3:', user.role.includes(3));
+    console.log('🔍 user.role includes 4:', user.role.includes(4));
+    console.log('🔍 user.role includes 5:', user.role.includes(5));
+
+    if (!isPMEorInstitution) {
+      console.log('❌ User is not PME or Institution - exiting');
+      return;
+    }
+
+    console.log('✅ All conditions met - showing modal in 500ms');
+
+    // Show the modal after a small delay to ensure smooth UX
+    setTimeout(() => {
+      console.log('🚀 Opening modal now...');
+      const dialogRef = this._dialog.open(FirstActionGuideModalComponent, {
+        width: '600px',
+        maxWidth: '95vw',
+        disableClose: false,
+        panelClass: 'first-action-guide-dialog',
+        data: {
+          userRole: user.role,
+          userName: user.name?.split(' ')[0] || 'there',
+        },
+      });
+
+      // Keep firstLogin flag for future onboarding scenarios
+      dialogRef.afterClosed().subscribe(() => {
+        console.log('🔍 Modal closed - keeping firstLogin flag for future onboarding');
+        // Don't remove firstLogin - keep it for other onboarding scenarios
+      });
+    }, 500);
+  }
+
+  /**
+   * Check if this is an institution's first login
+   */
+  public isInstitutionFirstLogin(): boolean {
+    const firstLogin = localStorage.getItem('firstLogin') === 'true';
+    const isInstitution = this.userData?.user?.role?.includes(5); // Institution Admin
+    const orgName = this.userData?.user?.organization?.name || '';
+    const userName = this.userData?.user?.name || '';
+    // Organization is not customized if it's empty OR if it equals the user name
+    const organizationNotCustomized = !orgName || orgName === userName;
+
+    console.log('🔍 isInstitutionFirstLogin debug:', {
+      firstLogin,
+      isInstitution,
+      orgName,
+      userName,
+      organizationNotCustomized,
+      userData: this.userData,
+    });
+
+    return firstLogin && isInstitution && organizationNotCustomized;
+  }
+
+  /**
+   * Check if this is a PME's first login
+   */
+  public isPMEFirstLogin(): boolean {
+    const firstLogin = localStorage.getItem('firstLogin') === 'true';
+    const isPME = this.userData?.user?.role?.includes(3) || this.userData?.user?.role?.includes(4); // PME roles
+    const orgName = this.userData?.user?.organization?.name || '';
+    const userName = this.userData?.user?.name || '';
+    // Organization is not customized if it's empty OR if it equals the user name
+    const organizationNotCustomized = !orgName || orgName === userName;
+
+    console.log('🔍 isPMEFirstLogin debug:', {
+      firstLogin,
+      isPME,
+      orgName,
+      userName,
+      organizationNotCustomized,
+      userData: this.userData,
+    });
+
+    return firstLogin && isPME && organizationNotCustomized;
   }
 }
