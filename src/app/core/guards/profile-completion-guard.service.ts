@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { UserService } from '../user/user.service';
-import { BehaviorSubject, Observable, combineLatest, map } from 'rxjs';
+import { BehaviorSubject, Observable, combineLatest, map, of } from 'rxjs';
 import { ProfileCompletionData } from '../user/user.types';
 
 @Injectable({
@@ -18,12 +18,19 @@ export class ProfileCompletionGuardService {
    * Load profile completion data
    */
   private loadProfileCompletion(): void {
-    const userId = this._userService.user?.id;
+    const userId = this._userService.userValue?.id;
     if (!userId) return;
 
-    this._userService.getProfileCompletion(userId).subscribe((response) => {
-      this._profileCompletion$.next(response.data);
-      this.updateProfileCompletionStatus();
+    // Get fresh user data from API
+    this._userService.getMe(userId).subscribe((response) => {
+      // Update user data with fresh data from server
+      this._userService.userValue = response.data.user;
+
+      // Get profile completion data
+      this._userService.getProfileCompletion(userId).subscribe((profileResponse) => {
+        this._profileCompletion$.next(profileResponse.data);
+        this.updateProfileCompletionStatus();
+      });
     });
   }
 
@@ -32,7 +39,7 @@ export class ProfileCompletionGuardService {
    */
   private updateProfileCompletionStatus(): void {
     const profileCompletion = this._profileCompletion$.value;
-    const user = this._userService.user;
+    const user = this._userService.userValue;
 
     if (!profileCompletion || !user) {
       this._isProfileComplete$.next(false);
@@ -43,7 +50,7 @@ export class ProfileCompletionGuardService {
     const isProfileComplete = profileCompletion.completionPercentage >= 40;
 
     // Check if organization is customized (different from user name)
-    const orgName = user.organization?.name || '';
+    const orgName = (user as any).organisation?.legalName || '';
     const userName = user.name || '';
     const organizationCustomized = orgName && orgName !== userName;
 
@@ -54,17 +61,143 @@ export class ProfileCompletionGuardService {
   }
 
   /**
-   * Check if profile is complete for PME users
+   * Check if profile is complete for PME users (synchronous version)
    */
   public isPMEProfileComplete(): boolean {
-    const user = this._userService.user;
+    const user = this._userService.userValue;
     if (!user) return false;
 
     // Check if user is PME (roles 3 or 4)
     const isPME = user.role?.includes(3) || user.role?.includes(4);
     if (!isPME) return true; // Not PME, so no restriction
 
-    return this._isProfileComplete$.value;
+    // Check organization directly from user data
+    // Note: organization is in user.organisation (with 's') - cast to any to access it
+    const orgName = (user as any).organisation?.legalName || '';
+    const userName = user.name || '';
+    const organizationCustomized = orgName && orgName !== userName;
+
+    // Debug: check values and structure
+
+    // Profile is complete if organization is customized
+    // This applies to both first login and subsequent logins
+    return organizationCustomized;
+  }
+
+  /**
+   * Check if profile is complete for Institution users (using localStorage data)
+   */
+  public isInstitutionProfileCompleteAsync(): Observable<boolean> {
+    // Try to get complete user data from localStorage first
+    const completeUserData = localStorage.getItem('completeUserData');
+
+    if (completeUserData) {
+      try {
+        const data = JSON.parse(completeUserData);
+        const user = data.user;
+
+        // Check if user is Institution (role 5)
+        const isInstitution = user.role?.includes(5);
+        if (!isInstitution) {
+          return of(true); // Not Institution, so no restriction
+        }
+
+        // Check organization from the complete data structure
+        const orgName = data.organization?.legalName || '';
+        const userName = user.name || '';
+        const organizationCustomized = orgName && orgName !== userName;
+
+        return of(organizationCustomized);
+      } catch (e) {
+        // Failed to parse complete user data from localStorage
+      }
+    }
+
+    // Fallback: try to get user ID and call API
+    const userId = localStorage.getItem('userId') || this._userService.userValue?.id;
+
+    if (!userId) {
+      return of(false);
+    }
+
+    // Get fresh user data from API
+    return this._userService.getMe(userId).pipe(
+      map((response) => {
+        // The response structure is {user: {...}, organization: {...}, ...}
+        const user = response.user;
+
+        // Check if user is Institution (role 5)
+        const isInstitution = user.role?.includes(5);
+        if (!isInstitution) {
+          return true; // Not Institution, so no restriction
+        }
+
+        // Check organization directly from user data
+        const orgName = (user as any).organisation?.legalName || '';
+        const userName = user.name || '';
+        const organizationCustomized = orgName && orgName !== userName;
+
+        return organizationCustomized;
+      })
+    );
+  }
+
+  /**
+   * Check if profile is complete for PME users (using localStorage data)
+   */
+  public isPMEProfileCompleteAsync(): Observable<boolean> {
+    // Try to get complete user data from localStorage first
+    const completeUserData = localStorage.getItem('completeUserData');
+
+    if (completeUserData) {
+      try {
+        const data = JSON.parse(completeUserData);
+        const user = data.user;
+
+        // Check if user is PME (roles 3 or 4)
+        const isPME = user.role?.includes(3) || user.role?.includes(4);
+        if (!isPME) {
+          return of(true); // Not PME, so no restriction
+        }
+
+        // Check organization from the complete data structure
+        const orgName = data.organization?.legalName || '';
+        const userName = user.name || '';
+        const organizationCustomized = orgName && orgName !== userName;
+
+        return of(organizationCustomized);
+      } catch (e) {
+        // Failed to parse complete user data from localStorage
+      }
+    }
+
+    // Fallback: try to get user ID and call API
+    const userId = localStorage.getItem('userId') || this._userService.userValue?.id;
+
+    if (!userId) {
+      return of(false);
+    }
+
+    // Get fresh user data from API
+    return this._userService.getMe(userId).pipe(
+      map((response) => {
+        // The response structure is {user: {...}, organization: {...}, ...}
+        const user = response.user;
+
+        // Check if user is PME (roles 3 or 4)
+        const isPME = user.role?.includes(3) || user.role?.includes(4);
+        if (!isPME) {
+          return true; // Not PME, so no restriction
+        }
+
+        // Check organization directly from user data
+        const orgName = (user as any).organisation?.legalName || '';
+        const userName = user.name || '';
+        const organizationCustomized = orgName && orgName !== userName;
+
+        return organizationCustomized;
+      })
+    );
   }
 
   /**
@@ -86,5 +219,25 @@ export class ProfileCompletionGuardService {
    */
   public refreshProfileCompletion(): void {
     this.loadProfileCompletion();
+  }
+
+  /**
+   * Force refresh user data from API
+   */
+  public refreshUserData(): void {
+    const userId = this._userService.userValue?.id;
+    if (!userId) return;
+
+    // Get fresh user data from API
+    this._userService.getMe(userId).subscribe((response) => {
+      // Update user data with fresh data from server
+      this._userService.userValue = response.data.user;
+
+      // Update localStorage with fresh data
+      localStorage.setItem('user', JSON.stringify(response.data.user));
+
+      // Refresh profile completion
+      this.refreshProfileCompletion();
+    });
   }
 }

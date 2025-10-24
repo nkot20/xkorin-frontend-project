@@ -387,12 +387,22 @@ export class ProgramListComponent implements OnInit {
    * After closing, refreshes the list if a successful application was made.
    */
   openApplicationModal(program: Program): void {
-    // Check if profile is complete for PME users
-    if (!this.profileGuardService.isPMEProfileComplete()) {
-      this.showProfileCompletionRequiredModal('apply_program');
-      return;
-    }
+    // Check if profile is complete for PME users with fresh data
+    this.profileGuardService.isPMEProfileCompleteAsync().subscribe((isComplete) => {
+      if (!isComplete) {
+        this.showProfileCompletionRequiredModal('apply_program');
+        return;
+      }
 
+      // Profile is complete, proceed with application
+      this.proceedWithApplication(program);
+    });
+  }
+
+  /**
+   * Proceed with application after profile check
+   */
+  private proceedWithApplication(program: Program): void {
     try {
       let programDetailsToPass: ProgramDetails | null = null;
       // Check if we have program details for this specific program

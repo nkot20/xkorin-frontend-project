@@ -61,5 +61,8 @@ export interface User {
 export interface Organization {
   id: string;
   name: string;
+  legalName?: string;
+  commercialName?: string;
+  acronym?: string;
   email: string;
 }

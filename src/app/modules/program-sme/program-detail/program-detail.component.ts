@@ -256,12 +256,22 @@ export class ProgramDetailComponent implements OnInit, OnDestroy {
   }
 
   openCandidatureModal(program: Program): void {
-    // Check if profile is complete for PME users
-    if (!this.profileGuardService.isPMEProfileComplete()) {
-      this.showProfileCompletionRequiredModal('apply_program');
-      return;
-    }
+    // Check if profile is complete for PME users with fresh data
+    this.profileGuardService.isPMEProfileCompleteAsync().subscribe((isComplete) => {
+      if (!isComplete) {
+        this.showProfileCompletionRequiredModal('apply_program');
+        return;
+      }
 
+      // Profile is complete, proceed with application
+      this.proceedWithApplication(program);
+    });
+  }
+
+  /**
+   * Proceed with application after profile check
+   */
+  private proceedWithApplication(program: Program): void {
     this.currentProgram = program;
     const dialogRef = this.dialog.open(ApplicationFormComponent, {
       width: '800px',

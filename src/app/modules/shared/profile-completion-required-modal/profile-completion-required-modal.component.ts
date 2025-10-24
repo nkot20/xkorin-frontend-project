@@ -7,7 +7,7 @@ import { Router } from '@angular/router';
 
 export interface ProfileCompletionRequiredData {
   userRole: number[];
-  actionType: 'create_project' | 'apply_program';
+  actionType: 'create_project' | 'apply_program' | 'create_program';
 }
 
 @Component({
@@ -42,6 +42,13 @@ export class ProfileCompletionRequiredModalComponent {
         : 'You need to complete your profile before creating projects.';
       this.actionText = 'Complete my profile';
       this.icon = 'assignment';
+    } else if (this.data.actionType === 'create_program') {
+      this.title = 'Complete your profile first';
+      this.description = isInstitution
+        ? 'You need to complete your profile and customize your institution information before creating programs. This helps us better understand your institution.'
+        : 'You need to complete your profile before creating programs.';
+      this.actionText = 'Complete my profile';
+      this.icon = 'school';
     } else if (this.data.actionType === 'apply_program') {
       this.title = 'Complete your profile first';
       this.description = isPME

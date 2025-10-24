@@ -353,12 +353,22 @@ export class ProjectListComponent implements OnInit, OnDestroy {
    * FEATURE FLAG ADDED-------------------
    */
   openProjetModal(): void {
-    // Check if profile is complete for PME users
-    if (!this.profileGuardService.isPMEProfileComplete()) {
-      this.showProfileCompletionRequiredModal('create_project');
-      return;
-    }
+    // Check if profile is complete for PME users with fresh data
+    this.profileGuardService.isPMEProfileCompleteAsync().subscribe((isComplete) => {
+      if (!isComplete) {
+        this.showProfileCompletionRequiredModal('create_project');
+        return;
+      }
 
+      // Profile is complete, proceed with project creation
+      this.proceedWithProjectCreation();
+    });
+  }
+
+  /**
+   * Proceed with project creation after profile check
+   */
+  private proceedWithProjectCreation(): void {
     // only open if the flag of this functionality is active
     if (this.featureFlagsService.isEnabled(FEATURE_FLAGS.PROJECT_CREATION)) {
       const modalSub = this.projetService.openProjetCreationModal().subscribe((result) => {
