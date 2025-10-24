@@ -7,3 +7,21 @@
 .cdk-overlay-container {
   z-index: 10001 !important;
 }
+
+/* Custom dialog styles for first action guide modal */
+.first-action-guide-dialog {
+  .mat-mdc-dialog-container {
+    border-radius: 20px !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+  }
+}
+
+/* Custom dialog styles for profile completion required modal */
+.profile-completion-required-dialog {
+  .mat-mdc-dialog-container {
+    border-radius: 20px !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+  }
+}

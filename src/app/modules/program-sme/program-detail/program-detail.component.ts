@@ -14,6 +14,9 @@ import { PhasesTabData, PhaseView } from 'app/modules/shared/phases-tab/phases-t
 import { ErrorHandlingService } from 'app/core/error/error-handling.service';
 import { PageErrorComponent } from 'app/modules/shared/page-error/page-error.component';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { ProfileCompletionGuardService } from 'app/core/guards/profile-completion-guard.service';
+import { ProfileCompletionRequiredModalComponent } from 'app/modules/shared/profile-completion-required-modal/profile-completion-required-modal.component';
+import { AuthService } from 'app/core/auth/auth.service';
 
 @Component({
   selector: 'app-program-detail',
@@ -51,7 +54,9 @@ export class ProgramDetailComponent implements OnInit, OnDestroy {
     private programService: ProgramSmeService,
     private router: Router,
     public dialog: MatDialog,
-    private readonly _errorHandlingService: ErrorHandlingService
+    private readonly _errorHandlingService: ErrorHandlingService,
+    private profileGuardService: ProfileCompletionGuardService,
+    private authService: AuthService
   ) {}
 
   ngOnInit(): void {
@@ -251,6 +256,12 @@ export class ProgramDetailComponent implements OnInit, OnDestroy {
   }
 
   openCandidatureModal(program: Program): void {
+    // Check if profile is complete for PME users
+    if (!this.profileGuardService.isPMEProfileComplete()) {
+      this.showProfileCompletionRequiredModal('apply_program');
+      return;
+    }
+
     this.currentProgram = program;
     const dialogRef = this.dialog.open(ApplicationFormComponent, {
       width: '800px',
@@ -320,5 +331,29 @@ export class ProgramDetailComponent implements OnInit, OnDestroy {
     }
 
     return 'Not defined';
+  }
+
+  /**
+   * Show profile completion required modal
+   */
+  private showProfileCompletionRequiredModal(actionType: 'create_project' | 'apply_program'): void {
+    const user = this.authService.user;
+    if (!user) return;
+
+    const dialogRef = this.dialog.open(ProfileCompletionRequiredModalComponent, {
+      width: '600px',
+      maxWidth: '95vw',
+      disableClose: false,
+      panelClass: 'profile-completion-required-dialog',
+      data: {
+        userRole: user.role || [],
+        actionType: actionType,
+      },
+    });
+
+    dialogRef.afterClosed().subscribe(() => {
+      // Refresh profile completion status after modal closes
+      this.profileGuardService.refreshProfileCompletion();
+    });
   }
 }

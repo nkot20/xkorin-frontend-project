@@ -34,7 +34,7 @@ import { ToastrService } from 'ngx-toastr';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatDialog } from '@angular/material/dialog';
 import { ErrorHandlingService, ErrorInfo } from '../../../../../core/error/error-handling.service';
-import { FirstActionGuideModalComponent } from 'app/shared/components/first-action-guide-modal/first-action-guide-modal.component';
+import { FirstActionGuideModalComponent } from '../../../../shared/first-action-guide-modal/first-action-guide-modal.component';
 
 interface UserData {
   user: User;
