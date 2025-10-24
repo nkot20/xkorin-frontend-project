@@ -127,6 +127,7 @@ export class ProjectListComponent implements OnInit, OnDestroy {
   loading: boolean = false; // Loading state indicator
   error: string | null = null; // Error message if any
   private loadingPrograms: { [key: string]: boolean } = {}; // Loading state for each project's programs
+  private programErrors: { [key: string]: string } = {}; // Error state for each project's programs
   isEmpty: boolean = false;
 
   // Search and filter properties
@@ -306,14 +307,16 @@ export class ProjectListComponent implements OnInit, OnDestroy {
     if (!project.relatedPrograms) {
       this.loadingPrograms[project._id] = true;
       const programSub = this.projetService
-        .getProjectPrograms(this.currentUsagerId, project._id)
+        .getProjectPrograms(this.currentUserOrganisationId, project._id)
         .subscribe({
           next: (programs) => {
             project.relatedPrograms = programs;
             this.loadingPrograms[project._id] = false;
+            this.programErrors[project._id] = ''; // Clear any previous error
           },
           error: (error) => {
             this.loadingPrograms[project._id] = false;
+            this.programErrors[project._id] = error.message || 'Failed to load programs';
           },
         });
 
@@ -328,6 +331,42 @@ export class ProjectListComponent implements OnInit, OnDestroy {
    */
   isLoadingPrograms(projectId: string): boolean {
     return this.loadingPrograms[projectId] || false;
+  }
+
+  hasProgramError(projectId: string): boolean {
+    return !!this.programErrors[projectId];
+  }
+
+  getProgramError(projectId: string): string {
+    return this.programErrors[projectId] || '';
+  }
+
+  /**
+   * Retry loading programs for a project
+   * @param project The project to retry loading programs for
+   */
+  retryLoadPrograms(project: Project): void {
+    // Clear previous error and data
+    this.programErrors[project._id] = '';
+    project.relatedPrograms = undefined;
+
+    // Reload programs
+    this.loadingPrograms[project._id] = true;
+    const programSub = this.projetService
+      .getProjectPrograms(this.currentUserOrganisationId, project._id)
+      .subscribe({
+        next: (programs) => {
+          project.relatedPrograms = programs;
+          this.loadingPrograms[project._id] = false;
+          this.programErrors[project._id] = ''; // Clear any previous error
+        },
+        error: (error) => {
+          this.loadingPrograms[project._id] = false;
+          this.programErrors[project._id] = error.message || 'Failed to load programs';
+        },
+      });
+
+    this.subscriptions.push(programSub);
   }
 
   /**
@@ -387,15 +426,15 @@ export class ProjectListComponent implements OnInit, OnDestroy {
    * @returns Formatted date string
    */
   formatDate(dateString: string): string {
-    if (!dateString) return '';
+    if (!dateString) return '--';
 
     const date = new Date(dateString);
-    if (isNaN(date.getTime())) return dateString;
+    if (isNaN(date.getTime())) return '--';
 
     return date.toLocaleDateString('en-US', {
       year: 'numeric',
       month: 'short',
-      day: 'numeric',
+      day: '2-digit',
     });
   }
 

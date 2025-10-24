@@ -198,7 +198,9 @@ export class ProjetsService {
     this._programsError.next(null);
 
     return this.http
-      .get(`${this.apiUrl}program-project/usagers/${usagerId}/programs?projectId=${projectId}`)
+      .get(
+        `${this.apiUrl}program-project/userOrganisation/${usagerId}/programs?projectId=${projectId}`
+      )
       .pipe(
         tap((programs: any[]) => {
           this._projectPrograms.next(programs);
