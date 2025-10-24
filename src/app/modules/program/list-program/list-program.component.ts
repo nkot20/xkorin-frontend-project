@@ -54,6 +54,8 @@ import {
 import { PageErrorComponent } from 'app/modules/shared/page-error/page-error.component';
 import { EmptyStateComponent, EmptyStateButton } from 'app/modules/shared/empty-state';
 import { ErrorHandlingService, ErrorInfo } from 'app/core/error/error-handling.service';
+import { ProfileCompletionGuardService } from 'app/core/guards/profile-completion-guard.service';
+import { ProfileCompletionRequiredModalComponent } from 'app/modules/shared/profile-completion-required-modal/profile-completion-required-modal.component';
 
 @Component({
   selector: 'list-program',
@@ -188,7 +190,8 @@ export class ListProgramComponent implements OnInit, OnDestroy, AfterViewInit {
     private readonly authService: AuthService,
     private readonly cdr: ChangeDetectorRef,
     private readonly layoutUpdateService: LayoutUpdateService,
-    private readonly errorHandlingService: ErrorHandlingService
+    private readonly errorHandlingService: ErrorHandlingService,
+    private readonly profileGuardService: ProfileCompletionGuardService
   ) {}
 
   ngOnInit(): void {
@@ -336,11 +339,44 @@ export class ListProgramComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   createProgram(): void {
-    this.router.navigate(['/programs/create-programs']);
+    // Check if profile is complete for Institution users
+    this.profileGuardService.isInstitutionProfileCompleteAsync().subscribe((isComplete) => {
+      if (!isComplete) {
+        this.showProfileCompletionRequiredModal('create_program');
+        return;
+      }
+
+      // Profile is complete, proceed with program creation
+      this.router.navigate(['/programs/create-programs']);
+    });
   }
 
   viewParticipants(programId: string): void {
     this.router.navigate(['/programs/details', programId]);
+  }
+
+  /**
+   * Show profile completion required modal
+   */
+  private showProfileCompletionRequiredModal(actionType: 'create_program'): void {
+    const user = this.authService.user;
+    if (!user) return;
+
+    const dialogRef = this.dialog.open(ProfileCompletionRequiredModalComponent, {
+      width: '600px',
+      maxWidth: '95vw',
+      disableClose: false,
+      panelClass: 'profile-completion-required-dialog',
+      data: {
+        userRole: user.role || [],
+        actionType: actionType,
+      },
+    });
+
+    dialogRef.afterClosed().subscribe(() => {
+      // Refresh profile completion status after modal closes
+      this.profileGuardService.refreshProfileCompletion();
+    });
   }
 
   private filterPrograms(

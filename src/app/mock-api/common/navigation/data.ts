@@ -24,7 +24,7 @@ export const defaultNavigation: FuseNavigationItem[] = [
     title: 'Programs',
     type: 'basic',
     icon: 'heroicons_outline:document',
-    link: '/program/list',
+    link: '/program',
     classes: {
       wrapper: 'text-white hover:bg-white/10 nav-item-active:bg-white ',
     },
@@ -37,7 +37,7 @@ export const defaultNavigation: FuseNavigationItem[] = [
     title: 'My projects',
     type: 'basic',
     icon: 'heroicons_outline:briefcase',
-    link: '/project/list',
+    link: '/project',
     classes: {
       wrapper: 'text-white hover:bg-white/10 nav-item-active:bg-white ',
     },
@@ -66,7 +66,7 @@ export const defaultNavigation: FuseNavigationItem[] = [
     title: 'Programs',
     type: 'basic',
     icon: 'heroicons_outline:document',
-    link: '/program/list',
+    link: '/program',
     classes: {
       wrapper: 'text-white hover:bg-white/10 nav-item-active:bg-white ',
     },
@@ -79,7 +79,7 @@ export const defaultNavigation: FuseNavigationItem[] = [
     title: 'My projects',
     type: 'basic',
     icon: 'heroicons_outline:briefcase',
-    link: '/project/list',
+    link: '/project',
     classes: {
       wrapper: 'text-white hover:bg-white/10 nav-item-active:bg-white ',
     },
@@ -108,10 +108,11 @@ export const defaultNavigation: FuseNavigationItem[] = [
     title: 'Programs Institution',
     type: 'basic',
     icon: 'heroicons_outline:document',
-    link: '/programs/list',
+    link: '/programs',
     classes: {
       wrapper: 'text-white hover:bg-white/10 nav-item-active:bg-white ',
     },
+
     role: UserRoles.INSTITUTION_ADMIN,
   },
 

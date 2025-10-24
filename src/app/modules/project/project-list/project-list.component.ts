@@ -23,6 +23,9 @@ import {
   PaginationData,
   PaginationEvent,
 } from 'app/modules/shared/pagination';
+import { ProfileCompletionGuardService } from 'app/core/guards/profile-completion-guard.service';
+import { MatDialog } from '@angular/material/dialog';
+import { ProfileCompletionRequiredModalComponent } from 'app/modules/shared/profile-completion-required-modal/profile-completion-required-modal.component';
 
 export interface Assessment {
   id: string;
@@ -186,7 +189,9 @@ export class ProjectListComponent implements OnInit, OnDestroy {
     private authService: AuthService,
     private examService: ExamService,
     private snackBar: MatSnackBar,
-    private readonly _errorHandlingService: ErrorHandlingService
+    private readonly _errorHandlingService: ErrorHandlingService,
+    private profileGuardService: ProfileCompletionGuardService,
+    private dialog: MatDialog
   ) {
     // Initialize applyFilter to false by default
     this.applyFilter = false;
@@ -348,6 +353,22 @@ export class ProjectListComponent implements OnInit, OnDestroy {
    * FEATURE FLAG ADDED-------------------
    */
   openProjetModal(): void {
+    // Check if profile is complete for PME users with fresh data
+    this.profileGuardService.isPMEProfileCompleteAsync().subscribe((isComplete) => {
+      if (!isComplete) {
+        this.showProfileCompletionRequiredModal('create_project');
+        return;
+      }
+
+      // Profile is complete, proceed with project creation
+      this.proceedWithProjectCreation();
+    });
+  }
+
+  /**
+   * Proceed with project creation after profile check
+   */
+  private proceedWithProjectCreation(): void {
     // only open if the flag of this functionality is active
     if (this.featureFlagsService.isEnabled(FEATURE_FLAGS.PROJECT_CREATION)) {
       const modalSub = this.projetService.openProjetCreationModal().subscribe((result) => {
@@ -663,6 +684,30 @@ export class ProjectListComponent implements OnInit, OnDestroy {
    */
   onEmptyStateButtonClick(): void {
     this.openProjetModal();
+  }
+
+  /**
+   * Show profile completion required modal
+   */
+  private showProfileCompletionRequiredModal(actionType: 'create_project' | 'apply_program'): void {
+    const user = this.authService.user;
+    if (!user) return;
+
+    const dialogRef = this.dialog.open(ProfileCompletionRequiredModalComponent, {
+      width: '600px',
+      maxWidth: '95vw',
+      disableClose: false,
+      panelClass: 'profile-completion-required-dialog',
+      data: {
+        userRole: user.role || [],
+        actionType: actionType,
+      },
+    });
+
+    dialogRef.afterClosed().subscribe(() => {
+      // Refresh profile completion status after modal closes
+      this.profileGuardService.refreshProfileCompletion();
+    });
   }
 
   // Pagination event handlers

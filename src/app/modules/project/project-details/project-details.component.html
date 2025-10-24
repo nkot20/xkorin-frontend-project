@@ -4,14 +4,14 @@
     *ngIf="!(projectLoading$ | async) && (projectDetails$ | async); else projectLoading"
   >
     <!-- HEADER-->
-    <div class="bg-white rounded-lg shadow-sm mb-6 p-6 w-full">
-      <div class="flex flex-col md:flex-row md:items-start md:justify-between w-full">
-        <!-- Left section: Title and date -->
-        <div class="flex-1">
-          <div class="flex items-center">
+    <div class="bg-white rounded-lg shadow-sm mb-6 p-4 sm:p-6 w-full">
+      <div class="flex flex-col w-full gap-4">
+        <!-- Top row: Title and Status -->
+        <div class="flex items-start justify-between w-full">
+          <div class="flex items-start sm:items-center gap-2 sm:gap-3 flex-1 min-w-0">
             <button
               mat-icon-button
-              class="mt-2"
+              class="flex-shrink-0 mt-0.5 sm:mt-0.5"
               [routerLink]="['/project/list']"
               matTooltip="Return to Projects List"
             >
@@ -19,31 +19,17 @@
             </button>
 
             <h1
-              class="ml-4 text-2xl uppercase font-bold tracking-tight text-gray-900"
+              class="text-lg sm:text-xl lg:text-2xl uppercase font-bold tracking-tight text-gray-900 truncate"
               *ngIf="projectDetails$ | async as project"
             >
               {{ project.title }}
             </h1>
           </div>
 
-          <div class="flex items-center mt-2 ml-8" *ngIf="projectDetails$ | async as project">
-            <mat-icon class="text-gray-400 mr-2 text-sm">event</mat-icon>
+          <!-- Status Badge - aligned with title -->
+          <div class="flex justify-end ml-4">
             <span
-              class="text-sm text-gray-500"
-              *ngIf="!(assessmentLoading$ | async) && (projectAssessment$ | async) as assessment"
-            >
-              Last assessment:
-              {{ assessment.examDate | date : 'dd MMM yyyy' }}
-            </span>
-          </div>
-        </div>
-
-        <!-- Right section: Status + Buttons -->
-        <div class="flex flex-col items-end mt-4 md:mt-0 space-y-3">
-          <!-- Status Badge -->
-          <div class="flex justify-end w-full">
-            <span
-              class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium"
+              class="inline-flex items-center px-3 py-1 rounded-full text-xs sm:text-sm font-medium"
               *ngIf="!(assessmentLoading$ | async) && (projectAssessment$ | async) as assessment"
               [ngClass]="getStatusClass(assessment.examStatus)"
             >
@@ -54,30 +40,38 @@
             <!-- Loading state for status -->
             <div
               *ngIf="assessmentLoading$ | async"
-              class="h-8 bg-gray-200 rounded-full w-24 animate-pulse"
+              class="h-6 sm:h-8 bg-gray-200 rounded-full w-20 sm:w-24 animate-pulse"
             ></div>
           </div>
+        </div>
 
-          <!-- Buttons  -->
+        <!-- Bottom row: Date and Buttons -->
+        <div
+          class="flex flex-col sm:flex-row lg:flex-row items-start sm:items-center lg:items-center justify-between w-full gap-3"
+        >
+          <!-- Date section -->
+          <div class="flex items-center ml-6 sm:ml-8" *ngIf="projectDetails$ | async as project">
+            <mat-icon class="text-gray-400 mr-2 text-sm flex-shrink-0">event</mat-icon>
+            <span
+              class="text-xs sm:text-sm text-gray-500 truncate"
+              *ngIf="!(assessmentLoading$ | async) && (projectAssessment$ | async) as assessment"
+            >
+              Last assessment: {{ formatDate(assessment.examDate) }}
+            </span>
+          </div>
+
+          <!-- Buttons section -->
           <div
-            class="flex items-center space-x-2"
+            class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto"
             *ngIf="!(assessmentLoading$ | async) && (projectAssessment$ | async) as assessment"
           >
-            <!-- Bouton Modify project - always there-->
-            <!-- <button
-                            (click)="modifyProject()"
-                            class="px-4 py-2 border border-blue-500 text-blue-500 rounded-md hover:bg-blue-50"
-                        >
-                            Modify project
-                        </button> -->
-
             <!--  conditionnels Boutons -->
             <ng-container [ngSwitch]="assessment.examStatus">
               <!-- Status: todo -->
               <button
                 *ngSwitchCase="'todo'"
                 (click)="startAssessment(assessment.examId)"
-                class="px-4 py-2 bg-green-500 text-white rounded-md hover:bg-green-600"
+                class="px-3 sm:px-4 py-2 bg-green-500 text-white rounded-md hover:bg-green-600 text-sm sm:text-base font-medium transition-colors"
               >
                 Start assessment
               </button>
@@ -86,35 +80,38 @@
               <button
                 *ngSwitchCase="'in progress'"
                 (click)="continueAssessment(assessment.examId)"
-                class="px-4 py-2 bg-orange-500 text-white rounded-md hover:bg-orange-600"
+                class="px-3 sm:px-4 py-2 bg-orange-500 text-white rounded-md hover:bg-orange-600 text-sm sm:text-base font-medium transition-colors"
               >
                 Continue assessment
               </button>
 
               <!-- Status: completed -->
-              <button
+              <!-- <button
                 *ngSwitchCase="'completed'"
                 (click)="renewIndex()"
-                class="px-4 py-2 bg-green-500 text-white rounded-md hover:bg-green-600"
+                class="px-3 sm:px-4 py-2 bg-green-500 text-white rounded-md hover:bg-green-600 text-sm sm:text-base font-medium transition-colors"
               >
                 Renew index
-              </button>
+              </button> -->
 
               <!-- Default case -->
-              <button
+              <!-- <button
                 *ngSwitchDefault
                 (click)="renewIndex()"
-                class="px-4 py-2 bg-gray-500 text-white rounded-md hover:bg-gray-600"
+                class="px-3 sm:px-4 py-2 bg-gray-500 text-white rounded-md hover:bg-gray-600 text-sm sm:text-base font-medium transition-colors"
               >
                 Renew index
-              </button>
+              </button> -->
             </ng-container>
           </div>
 
           <!-- Loading state pour les boutons -->
-          <div *ngIf="assessmentLoading$ | async" class="flex items-center space-x-2">
-            <div class="h-10 bg-gray-200 rounded w-32 animate-pulse"></div>
-            <div class="h-10 bg-gray-200 rounded w-32 animate-pulse"></div>
+          <div
+            *ngIf="assessmentLoading$ | async"
+            class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto"
+          >
+            <div class="h-8 sm:h-10 bg-gray-200 rounded w-full sm:w-32 animate-pulse"></div>
+            <div class="h-8 sm:h-10 bg-gray-200 rounded w-full sm:w-32 animate-pulse"></div>
           </div>
         </div>
       </div>
@@ -124,6 +121,7 @@
     <div class="bg-white rounded-lg shadow-sm mb-6 w-full">
       <!-- Tabs -->
       <mat-tab-group (selectedTabChange)="onTabChange($event.index)" class="project-tabs w-full">
+        <!-- Tab 1: General Information -->
         <mat-tab label="General Information">
           <div
             class="p-6 w-full"
@@ -257,6 +255,7 @@
           </div>
         </mat-tab>
 
+        <!-- Tab 2: Assessment -->
         <mat-tab label="Assessment">
           <div class="p-6 w-full">
             <ng-container
@@ -280,15 +279,11 @@
                   </div>
 
                   <!-- <button
-                                        (click)="
-                                            continueAssessment(
-                                                assessment.index.examId
-                                            )
-                                        "
-                                        class="mt-4 md:mt-0 px-4 py-2 bg-green-500 text-white rounded-md hover:bg-green-600"
-                                    >
-                                        Continue assessment
-                                    </button> -->
+                    (click)="continueAssessment(assessment.index.examId)"
+                    class="mt-4 md:mt-0 px-4 py-2 bg-green-500 text-white rounded-md hover:bg-green-600"
+                  >
+                    Continue assessment
+                  </button> -->
                 </div>
               </div>
               <!-- when exam status = completed  and we infom the user that he can renew -->
@@ -305,72 +300,73 @@
                   </div>
 
                   <!-- <button
-                                        (click)="
-                                            continueAssessment(
-                                                assessment.index.examId
-                                            )
-                                        "
-                                        class="mt-4 md:mt-0 px-4 py-2 bg-green-500 text-white rounded-md hover:bg-green-600"
-                                    >
-                                        Continue assessment
-                                    </button> -->
+                    (click)="continueAssessment(assessment.index.examId)"
+                    class="mt-4 md:mt-0 px-4 py-2 bg-green-500 text-white rounded-md hover:bg-green-600"
+                  >
+                    Continue assessment
+                  </button> -->
                 </div>
               </div>
               <!-- when exam status = completed or in progress -->
               <div
-                class="bg-gray-50 p-6 rounded-lg mb-8 w-full"
+                class="bg-gray-50 p-4 sm:p-6 rounded-lg mb-8 w-full"
                 *ngIf="assessment.examStatus != 'todo'"
               >
                 <div
-                  class="flex flex-col md:flex-row items-start md:items-center justify-between w-full"
+                  class="flex flex-col lg:flex-row items-start lg:items-center justify-between w-full gap-4 lg:gap-6"
                 >
-                  <div class="ml-16">
-                    <p class="text-gray-500 mb-2">Your reference index</p>
-                    <div class="flex items-baseline">
-                      <span class="text-4xl font-bold text-green-500">{{
+                  <!-- Index Value Section -->
+                  <div class="w-full lg:w-auto">
+                    <p class="text-gray-500 mb-2 text-sm sm:text-base">Your reference index</p>
+                    <div class="flex items-baseline flex-wrap gap-2">
+                      <span class="text-3xl sm:text-4xl font-bold text-green-500">{{
                         assessment.evolution?.current?.user - assessment.evolution?.current?.initial
                       }}</span>
                       <span
-                        class="ml-4 text-sm bg-green-100 text-green-800 px-2 py-1 rounded flex items-center"
+                        class="text-xs sm:text-sm bg-green-100 text-green-800 px-2 py-1 rounded flex items-center"
                         *ngIf="
                           assessment.evolution?.current?.user !==
                           assessment.evolution?.current?.initial
                         "
                       >
-                        <mat-icon class="text-sm mr-1">arrow_upward</mat-icon>
+                        <mat-icon class="text-xs sm:text-sm mr-1">arrow_upward</mat-icon>
                         0
                       </span>
                     </div>
                   </div>
-                  <div class="mt-4 md:mt-0 grid grid-cols-1 md:grid-cols-3 gap-20 w-full md:w-auto">
-                    <div>
-                      <p class="text-sm text-gray-500 mb-4">Category</p>
-                      <span
-                        class="px-3 py-1 rounded text-sm"
-                        [ngClass]="getIndexCategoryClass(assessment.index.category)"
-                      >
-                        {{ assessment.index?.category || 'Explorer' }}
-                      </span>
-                    </div>
-                    <div>
-                      <p class="text-sm text-gray-500 mb-3">Last exam</p>
-                      <p>
-                        {{ assessment.examDate | date : 'dd MMM yyyy' }}
-                      </p>
-                    </div>
-                    <div>
-                      <p class="text-sm text-gray-500 mb-3">Status</p>
-                      <p class="text-green-600">
-                        {{ assessment.examStatus | titlecase }}
-                      </p>
+
+                  <!-- Info Grid Section -->
+                  <div class="w-full lg:w-auto">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 lg:gap-8 w-full">
+                      <div class="text-center sm:text-left">
+                        <p class="text-xs sm:text-sm text-gray-500 mb-2 sm:mb-3">Category</p>
+                        <span
+                          class="inline-block px-3 py-1 rounded text-xs sm:text-sm"
+                          [ngClass]="getIndexCategoryClass(assessment.index.category)"
+                        >
+                          {{ assessment.index?.category || 'Not defined' }}
+                        </span>
+                      </div>
+                      <div class="text-center sm:text-left">
+                        <p class="text-xs sm:text-sm text-gray-500 mb-2 sm:mb-3">Last exam</p>
+                        <p class="text-xs sm:text-sm">
+                          {{ formatDate(assessment.examDate) }}
+                        </p>
+                      </div>
+                      <div class="text-center sm:text-left">
+                        <p class="text-xs sm:text-sm text-gray-500 mb-2 sm:mb-3">Status</p>
+                        <p class="text-xs sm:text-sm text-green-600">
+                          {{ assessment.examStatus | titlecase }}
+                        </p>
+                      </div>
                     </div>
                   </div>
-                  <button
+                  <!-- <button
                     (click)="renewIndex()"
                     class="mt-4 md:mt-0 px-4 py-2 bg-green-500 text-white rounded-md hover:bg-green-600"
                   >
                     Renew the index
-                  </button>
+                  </button> -->
                 </div>
               </div>
               <!-- when exam status = todo -->
@@ -392,7 +388,7 @@
                     (click)="startAssessment(assessment.examId)"
                     class="mt-4 md:mt-0 px-4 py-2 bg-green-500 text-white rounded-md hover:bg-green-600"
                   >
-                    Evaluate now
+                    Start assessment
                   </button>
                 </div>
               </div>
@@ -563,6 +559,7 @@
           </div>
         </mat-tab>
 
+        <!-- Tab 3: Affiliated Programs -->
         <mat-tab label="Affiliated Program">
           <div class="p-6 w-full">
             <!-- Desktop Table View -->

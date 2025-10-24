@@ -198,8 +198,64 @@
     >
       <!-- Header with special styling for first-time users -->
       <div class="mb-6">
+        <!-- Institution organization customization message -->
         <div
-          *ngIf="isFirstTimeUser()"
+          *ngIf="isInstitutionFirstLogin()"
+          class="bg-gradient-to-r from-amber-50 to-orange-50 border-l-4 border-amber-500 p-4 mb-4 rounded-r-lg shadow-lg"
+        >
+          <div class="flex items-start">
+            <div class="flex-shrink-0">
+              <div
+                class="w-10 h-10 bg-gradient-to-r from-amber-500 to-orange-500 rounded-full flex items-center justify-center"
+              >
+                <mat-icon class="text-white text-xl">edit</mat-icon>
+              </div>
+            </div>
+            <div class="ml-4">
+              <h4 class="text-amber-800 font-bold mb-2 text-lg flex items-center">
+                <span class="mr-2">⚠️</span>
+                Action required: Customize your organization
+              </h4>
+              <p class="text-amber-700 text-sm leading-relaxed">
+                Your organization is currently set to your personal name "<span
+                  class="font-semibold text-amber-800"
+                  >{{ userData?.user?.name }}</span
+                >". <strong>Please update it</strong> to reflect your institution's identity.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- PME organization customization message -->
+        <div
+          *ngIf="isPMEFirstLogin()"
+          class="bg-gradient-to-r from-amber-50 to-orange-50 border-l-4 border-amber-500 p-4 mb-4 rounded-r-lg shadow-lg"
+        >
+          <div class="flex items-start">
+            <div class="flex-shrink-0">
+              <div
+                class="w-10 h-10 bg-gradient-to-r from-amber-500 to-orange-500 rounded-full flex items-center justify-center"
+              >
+                <mat-icon class="text-white text-xl">edit</mat-icon>
+              </div>
+            </div>
+            <div class="ml-4">
+              <h4 class="text-amber-800 font-bold mb-2 text-lg flex items-center">
+                <span class="mr-2">⚠️</span>
+                Action required: Customize your company
+              </h4>
+              <p class="text-amber-700 text-sm leading-relaxed">
+                Your company is currently set to your personal name "<span
+                  class="font-semibold text-amber-800"
+                  >{{ userData?.user?.name }}</span
+                >". <strong>Please update it</strong> to reflect your company's identity.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div
+          *ngIf="isFirstTimeUser() && !isInstitutionFirstLogin()"
           class="bg-blue-50 border-l-4 border-blue-400 p-4 mb-4 rounded-r-lg"
         >
           <div class="flex items-start">
@@ -227,14 +283,35 @@
         <mat-form-field
           appearance="outline"
           class="w-full"
-          [class.important-field]="isFirstTimeUser()"
+          [class.important-field]="
+            isFirstTimeUser() || isInstitutionFirstLogin() || isPMEFirstLogin()
+          "
         >
           <mat-label>
             {{ isInstitutionUser ? 'Legal name' : 'Company name' }}
-            <span *ngIf="isFirstTimeUser()" class="text-red-500">*</span>
+            <span
+              *ngIf="isFirstTimeUser() || isInstitutionFirstLogin() || isPMEFirstLogin()"
+              class="text-red-500"
+              >*</span
+            >
           </mat-label>
           <input formControlName="legalName" matInput />
-          <mat-hint *ngIf="isFirstTimeUser()" class="text-blue-600">
+          <mat-hint *ngIf="isInstitutionFirstLogin()" class="text-amber-600 font-medium">
+            ⚠️ Change from "<span class="font-semibold text-amber-800">{{
+              userData?.user?.name
+            }}</span
+            >" to your institution's name
+          </mat-hint>
+          <mat-hint *ngIf="isPMEFirstLogin()" class="text-amber-600 font-medium">
+            ⚠️ Change from "<span class="font-semibold text-amber-800">{{
+              userData?.user?.name
+            }}</span
+            >" to your company's name
+          </mat-hint>
+          <mat-hint
+            *ngIf="isFirstTimeUser() && !isInstitutionFirstLogin() && !isPMEFirstLogin()"
+            class="text-blue-600"
+          >
             Please complete this field
           </mat-hint>
         </mat-form-field>

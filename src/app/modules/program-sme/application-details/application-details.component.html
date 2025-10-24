@@ -541,9 +541,7 @@
               <mat-icon class="text-xkorin-blue text-lg">event_available</mat-icon>
               <p class="text-sm text-gray-500">Application submission date:</p>
               <p class="font-medium">
-                {{
-                  candidatureDetail.programProject?.submissionDate | date : 'dd MMM yyyy' || 'N/A'
-                }}
+                {{ formatDate(candidatureDetail.programProject?.submissionDate) || 'Not defined' }}
               </p>
             </div>
 
@@ -552,7 +550,7 @@
               <mat-icon class="text-xkorin-blue text-lg">event</mat-icon>
               <p class="text-sm text-gray-500">Closing program date:</p>
               <p class="font-medium">
-                {{ candidatureDetail.programDetail?.closingDate || 'Not defined' }}
+                {{ formatDate(candidatureDetail.programDetail?.closingDate) || 'Not defined' }}
               </p>
             </div>
 

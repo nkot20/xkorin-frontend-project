@@ -93,11 +93,11 @@
       <ng-container *ngIf="(shouldShowEmptyState$ | async) && !(isCheckingEmptyState$ | async)">
         <div class="mb-6">
           <app-empty-dashboard-state
-            title="Welcome to Xkorin!"
-            description="Let's get you started! Complete your profile to unlock all features and discover programs that match your project needs."
-            primaryButtonText="Complete My Profile"
+            [title]="emptyStateTitle$ | async"
+            [description]="emptyStateDescription$ | async"
+            [primaryButtonText]="emptyStatePrimaryButtonText$ | async"
             secondaryButtonText="Explore Dashboard"
-            [showProgress]="true"
+            [showProgress]="isFirstLogin && (profileCompletion$ | async)?.completionPercentage < 40"
             [progressPercentage]="(profileCompletion$ | async)?.completionPercentage || 0"
             (primaryAction)="onEmptyStatePrimaryAction()"
             (secondaryAction)="onEmptyStateSecondaryAction()"
