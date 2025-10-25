@@ -470,6 +470,17 @@
                             ></div>
                           </div>
                         </div>
+
+                        <!-- Program category skeleton -->
+                        <div class="mb-6">
+                          <div class="flex items-center mb-2">
+                            <div class="w-6 h-6 bg-gray-200 rounded mr-2"></div>
+                            <div class="h-6 bg-gray-200 rounded w-40"></div>
+                          </div>
+                          <div class="pl-8">
+                            <div class="h-4 bg-gray-100 rounded w-32"></div>
+                          </div>
+                        </div>
                       </div>
                     </ng-container>
 
@@ -497,7 +508,10 @@
                           General Objective
                         </h2>
                         <p class="text-gray-600">
-                          {{ programDetails?.program?.aim || 'No general objective available' }}
+                          {{
+                            programDetails?.program?.generalObjective ||
+                              'No general objective available'
+                          }}
                         </p>
                       </div>
 
@@ -547,6 +561,19 @@
                             {{ sector.ACTIVITY_SECTOR.Title.fr }} ({{ sector.number }})
                           </span>
                         </div>
+                      </div>
+
+                      <!-- Program category -->
+                      <div class="mb-8">
+                        <h2
+                          class="flex items-center gap-2 text-lg font-semibold text-xkorin-blue mb-4"
+                        >
+                          <mat-icon>category</mat-icon>
+                          Program category
+                        </h2>
+                        <p class="text-gray-600">
+                          {{ programDetails?.program?.category || 'No category available' }}
+                        </p>
                       </div>
                     </ng-container>
                   </div>
