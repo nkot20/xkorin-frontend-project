@@ -84,8 +84,12 @@ export class Group1DashboardComponent implements OnInit, OnDestroy {
       }
     });
 
-    // First check if we should show empty state based on user data only
-    this.checkEmptyStateFromUserData();
+    // Check if we should load dashboard data immediately (not first login)
+    const isFirstLogin = localStorage.getItem('firstLogin') === 'true';
+    if (!isFirstLogin) {
+      // Not first login - load dashboard data immediately
+      this._group1DashboardService.loadAllDashboardData();
+    }
 
     // Load profile completion data with a slight delay to ensure user data is available
     setTimeout(() => {
@@ -188,8 +192,7 @@ export class Group1DashboardComponent implements OnInit, OnDestroy {
     // If organization is customized, we know we won't show empty state
     if (!organizationNotCustomized) {
       this.shouldShowEmptyState$.next(false);
-      // Load dashboard data since we won't show empty state
-      this._group1DashboardService.loadAllDashboardData();
+      // Note: loadAllDashboardData() is now called in ngOnInit() when not first login
     }
     // If organization is not customized, we need to wait for profile completion data
   }
@@ -277,7 +280,7 @@ export class Group1DashboardComponent implements OnInit, OnDestroy {
           // Not first login = Normal dashboard
           this.isFirstTimeUser$.next(false);
           this.shouldShowEmptyState$.next(false);
-          this._group1DashboardService.loadAllDashboardData();
+          // Note: loadAllDashboardData() is now called in ngOnInit() when not first login
         }
 
         this.isCheckingEmptyState$.next(false);

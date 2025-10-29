@@ -220,7 +220,12 @@
 
     <!-- Empty State - No programs at all (user has no programs yet) -->
     <app-empty-state
-      *ngIf="!isLoading && totalItems === 0 && !hasActiveFilters()"
+      *ngIf="
+        !isLoading &&
+        totalItems === 0 &&
+        !hasActiveFilters() &&
+        !(paginatedPrograms$ | async)?.length
+      "
       title="No programs found"
       description="You don't have any programs yet. Create your first program to get started."
       [button]="emptyStateButton"

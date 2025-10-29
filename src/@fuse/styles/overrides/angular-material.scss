@@ -7,7 +7,6 @@
 
 /* Ensure Material overlays (menus, dialogs, tooltips) are above mobile sidebar */
 .cdk-overlay-container,
-.cdk-global-overlay-wrapper,
 .cdk-overlay-pane,
 .mat-mdc-menu-panel {
   z-index: 10002 !important;

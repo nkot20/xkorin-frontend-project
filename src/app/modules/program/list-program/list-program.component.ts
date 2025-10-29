@@ -219,6 +219,7 @@ export class ListProgramComponent implements OnInit, OnDestroy, AfterViewInit {
         );
         this.totalItems = filteredPrograms.length;
         this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
+
         // Update pagination data
         this.updatePagination();
         // Trigger pagination update

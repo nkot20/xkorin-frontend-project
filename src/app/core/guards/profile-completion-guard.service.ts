@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { UserService } from '../user/user.service';
-import { BehaviorSubject, Observable, combineLatest, map, of } from 'rxjs';
+import { BehaviorSubject, Observable, combineLatest, map, of, catchError } from 'rxjs';
 import { ProfileCompletionData } from '../user/user.types';
 
 @Injectable({
@@ -91,6 +91,58 @@ export class ProfileCompletionGuardService {
     // Try to get complete user data from localStorage first
     const completeUserData = localStorage.getItem('completeUserData');
 
+    // If no completeUserData exists, check user data from localStorage or API
+    if (!completeUserData) {
+      // Try to get user data from localStorage first (from sign-in)
+      const userJson = localStorage.getItem('user');
+
+      if (userJson) {
+        try {
+          const user = JSON.parse(userJson);
+
+          // Check if user is Institution (role 5)
+          const isInstitution = user.role?.includes(5);
+          if (!isInstitution) {
+            return of(true); // Not Institution, so no restriction
+          }
+
+          // Check organization from user.organisation (from sign-in response)
+          const orgName = user.organisation?.legalName || '';
+          const userName = user.name || '';
+          const organizationCustomized = orgName && orgName !== userName;
+
+          return of(organizationCustomized);
+        } catch (e) {
+          // Failed to parse user data from localStorage
+        }
+      }
+
+      // Fallback: load from API if no user data in localStorage
+      const userId = localStorage.getItem('userId') || this._userService.userValue?.id;
+
+      if (userId) {
+        return this._userService.getMe(userId).pipe(
+          map((response) => {
+            // Response already saved to localStorage by getMe()
+            const user = response.user;
+            const isInstitution = user.role?.includes(5);
+            if (!isInstitution) {
+              return true; // Not Institution, so no restriction
+            }
+
+            const orgName = response.organization?.legalName || '';
+            const userName = user.name || '';
+            const organizationCustomized = orgName && orgName !== userName;
+
+            return organizationCustomized;
+          }),
+          catchError(() => of(false))
+        );
+      } else {
+        return of(false);
+      }
+    }
+
     if (completeUserData) {
       try {
         const data = JSON.parse(completeUserData);
@@ -148,6 +200,58 @@ export class ProfileCompletionGuardService {
   public isPMEProfileCompleteAsync(): Observable<boolean> {
     // Try to get complete user data from localStorage first
     const completeUserData = localStorage.getItem('completeUserData');
+
+    // If no completeUserData exists, check user data from localStorage or API
+    if (!completeUserData) {
+      // Try to get user data from localStorage first (from sign-in)
+      const userJson = localStorage.getItem('user');
+
+      if (userJson) {
+        try {
+          const user = JSON.parse(userJson);
+
+          // Check if user is PME (roles 3 or 4)
+          const isPME = user.role?.includes(3) || user.role?.includes(4);
+          if (!isPME) {
+            return of(true); // Not PME, so no restriction
+          }
+
+          // Check organization from user.organisation (from sign-in response)
+          const orgName = user.organisation?.legalName || '';
+          const userName = user.name || '';
+          const organizationCustomized = orgName && orgName !== userName;
+
+          return of(organizationCustomized);
+        } catch (e) {
+          // Failed to parse user data from localStorage
+        }
+      }
+
+      // Fallback: load from API if no user data in localStorage
+      const userId = localStorage.getItem('userId') || this._userService.userValue?.id;
+
+      if (userId) {
+        return this._userService.getMe(userId).pipe(
+          map((response) => {
+            // Response already saved to localStorage by getMe()
+            const user = response.user;
+            const isPME = user.role?.includes(3) || user.role?.includes(4);
+            if (!isPME) {
+              return true; // Not PME, so no restriction
+            }
+
+            const orgName = response.organization?.legalName || '';
+            const userName = user.name || '';
+            const organizationCustomized = orgName && orgName !== userName;
+
+            return organizationCustomized;
+          }),
+          catchError(() => of(false))
+        );
+      } else {
+        return of(false);
+      }
+    }
 
     if (completeUserData) {
       try {
