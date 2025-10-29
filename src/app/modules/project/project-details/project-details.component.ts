@@ -56,6 +56,11 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
     return this.authService.usagerId;
   }
 
+  // getter usagerId
+  get curentUserOrganisationId(): string {
+    return this.authService.userOrganisationId;
+  }
+
   constructor(
     private route: ActivatedRoute,
     private router: Router,
@@ -160,7 +165,7 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
    */
   loadProjectPrograms(): void {
     const programsSub = this.projectService
-      .getProjectPrograms(this.currentUsagerId, this.projectId)
+      .getProjectPrograms(this.curentUserOrganisationId, this.projectId)
       .subscribe({
         error: (error) => {},
       });
@@ -389,6 +394,26 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
       const y = 100 - (item.user / maxValue) * 100;
       return { x, y };
     });
+  }
+
+  /**
+   * Get filtered months for display based on screen size
+   * For very small screens, show every 2nd month
+   */
+  getFilteredMonths(): any[] {
+    if (!this.chartData || this.chartData.length === 0) {
+      return [];
+    }
+
+    // Check if screen is very small using window.innerWidth
+    const isVerySmallScreen = window.innerWidth < 400;
+
+    if (isVerySmallScreen) {
+      // Show every 2nd month on very small screens
+      return this.chartData.filter((_, index) => index % 2 === 0);
+    }
+
+    return this.chartData;
   }
 
   /**

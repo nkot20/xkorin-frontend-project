@@ -39,6 +39,7 @@
         formControlName="activitySector"
         placeholder="Select a sector"
         required
+        disableOptionCentering
       >
         <mat-option *ngFor="let sector of sectors; trackBy: trackBySectorId" [value]="sector._id">
           {{ getSectorTitle(sector) }}

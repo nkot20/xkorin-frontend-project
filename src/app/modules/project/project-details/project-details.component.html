@@ -151,31 +151,31 @@
                 <div>
                   <p class="text-sm text-gray-500 mb-1">Country</p>
                   <p>
-                    {{ project.location?.country?.[0] || 'N/A' }}
+                    {{ project.location?.country?.[0] || 'Not defined' }}
                   </p>
                 </div>
                 <div>
                   <p class="text-sm text-gray-500 mb-1">City</p>
                   <p>
-                    {{ project.location?.city?.[0] || 'N/A' }}
+                    {{ project.location?.city?.[0] || 'Not defined' }}
                   </p>
                 </div>
                 <div>
                   <p class="text-sm text-gray-500 mb-1">Region</p>
                   <p>
-                    {{ project.location?.region?.[0] || 'N/A' }}
+                    {{ project.location?.region?.[0] || 'Not defined' }}
                   </p>
                 </div>
                 <div>
                   <p class="text-sm text-gray-500 mb-1">Departement</p>
                   <p>
-                    {{ project.location?.department?.[0] || 'N/A' }}
+                    {{ project.location?.department?.[0] || 'Not defined' }}
                   </p>
                 </div>
                 <div>
                   <p class="text-sm text-gray-500 mb-1">Installation site</p>
                   <p>
-                    {{ project.location?.installationSites?.[0] || 'N/A' }}
+                    {{ project.location?.installationSites?.[0] || 'Not defined' }}
                   </p>
                 </div>
               </div>
@@ -224,7 +224,7 @@
               </div>
               <div class="ml-8">
                 <span class="px-4 py-1 bg-blue-50 text-blue-800 rounded-full text-sm">{{
-                  project.activitySector || 'N/A'
+                  project.activitySector || 'Not defined'
                 }}</span>
               </div>
             </div>
@@ -246,7 +246,9 @@
                   <p class="text-sm text-gray-500 mb-1">Financing need</p>
                   <p>
                     {{
-                      project.financingNeeds ? (project.financingNeeds | number) + ' FCFA' : 'N/A'
+                      project.financingNeeds
+                        ? (project.financingNeeds | number) + ' ' + project.currency?.isoCode
+                        : 'Not defined'
                     }}
                   </p>
                 </div>
@@ -257,7 +259,7 @@
 
         <!-- Tab 2: Assessment -->
         <mat-tab label="Assessment">
-          <div class="p-6 w-full">
+          <div class="px-3 py-6 sm:p-6 w-full">
             <ng-container
               *ngIf="
                 !(assessmentLoading$ | async) && (projectAssessment$ | async) as assessment;
@@ -267,7 +269,7 @@
               <!-- Reference Index Card -->
               <!-- when exam status = in progress -->
               <div
-                class="bg-orange-50 p-6 rounded-lg mb-8 w-full"
+                class="bg-orange-50 px-3 py-5 sm:p-6 rounded-lg mb-6 sm:mb-8 w-full"
                 *ngIf="assessment.examStatus == 'in progress'"
               >
                 <div class="flex flex-col md:flex-row items-center w-full">
@@ -288,7 +290,7 @@
               </div>
               <!-- when exam status = completed  and we infom the user that he can renew -->
               <div
-                class="bg-green-50 p-6 rounded-lg mb-8 w-full"
+                class="bg-green-50 px-3 py-5 sm:p-6 rounded-lg mb-6 sm:mb-8 w-full"
                 *ngIf="assessment.examStatus == 'completed'"
               >
                 <div class="flex flex-col md:flex-row items-center w-full">
@@ -309,27 +311,29 @@
               </div>
               <!-- when exam status = completed or in progress -->
               <div
-                class="bg-gray-50 p-4 sm:p-6 rounded-lg mb-8 w-full"
+                class="bg-gray-50 px-3 py-4 sm:p-6 rounded-lg mb-6 sm:mb-8 w-full"
                 *ngIf="assessment.examStatus != 'todo'"
               >
                 <div
-                  class="flex flex-col lg:flex-row items-start lg:items-center justify-between w-full gap-4 lg:gap-6"
+                  class="flex flex-col lg:flex-row items-start lg:items-center justify-between w-full gap-3 lg:gap-6"
                 >
                   <!-- Index Value Section -->
                   <div class="w-full lg:w-auto">
-                    <p class="text-gray-500 mb-2 text-sm sm:text-base">Your reference index</p>
-                    <div class="flex items-baseline flex-wrap gap-2">
-                      <span class="text-3xl sm:text-4xl font-bold text-green-500">{{
+                    <p class="text-gray-500 mb-1 text-sm sm:text-base">Your reference index</p>
+                    <div class="flex items-baseline flex-wrap gap-1.5">
+                      <span class="text-2xl sm:text-4xl font-bold text-green-500">{{
                         assessment.evolution?.current?.user - assessment.evolution?.current?.initial
                       }}</span>
                       <span
-                        class="text-xs sm:text-sm bg-green-100 text-green-800 px-2 py-1 rounded flex items-center"
+                        class="text-[10px] sm:text-sm bg-green-100 text-green-800 px-1.5 py-0.5 sm:px-2 sm:py-1 rounded flex items-center"
                         *ngIf="
                           assessment.evolution?.current?.user !==
                           assessment.evolution?.current?.initial
                         "
                       >
-                        <mat-icon class="text-xs sm:text-sm mr-1">arrow_upward</mat-icon>
+                        <mat-icon class="text-[10px] sm:text-sm mr-0.5 sm:mr-1"
+                          >arrow_upward</mat-icon
+                        >
                         0
                       </span>
                     </div>
@@ -337,25 +341,25 @@
 
                   <!-- Info Grid Section -->
                   <div class="w-full lg:w-auto">
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 lg:gap-8 w-full">
-                      <div class="text-center sm:text-left">
-                        <p class="text-xs sm:text-sm text-gray-500 mb-2 sm:mb-3">Category</p>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-6 lg:gap-8 w-full">
+                      <div class="text-left">
+                        <p class="text-[10px] sm:text-sm text-gray-500 mb-1 sm:mb-3">Category</p>
                         <span
-                          class="inline-block px-3 py-1 rounded text-xs sm:text-sm"
+                          class="inline-block px-2 py-0.5 sm:px-3 sm:py-1 rounded text-[10px] sm:text-sm"
                           [ngClass]="getIndexCategoryClass(assessment.index.category)"
                         >
                           {{ assessment.index?.category || 'Not defined' }}
                         </span>
                       </div>
-                      <div class="text-center sm:text-left">
-                        <p class="text-xs sm:text-sm text-gray-500 mb-2 sm:mb-3">Last exam</p>
-                        <p class="text-xs sm:text-sm">
+                      <div class="text-left">
+                        <p class="text-[10px] sm:text-sm text-gray-500 mb-1 sm:mb-3">Last exam</p>
+                        <p class="text-[10px] sm:text-sm">
                           {{ formatDate(assessment.examDate) }}
                         </p>
                       </div>
-                      <div class="text-center sm:text-left">
-                        <p class="text-xs sm:text-sm text-gray-500 mb-2 sm:mb-3">Status</p>
-                        <p class="text-xs sm:text-sm text-green-600">
+                      <div class="text-left">
+                        <p class="text-[10px] sm:text-sm text-gray-500 mb-1 sm:mb-3">Status</p>
+                        <p class="text-[10px] sm:text-sm text-green-600">
                           {{ assessment.examStatus | titlecase }}
                         </p>
                       </div>
@@ -399,25 +403,27 @@
                 *ngIf="assessment.examStatus != 'todo'"
               >
                 <!-- Imprints Score Card -->
-                <div class="bg-white border border-gray-100 rounded-lg p-6 w-full">
-                  <h3 class="text-lg font-medium mb-6">Your imprints score</h3>
-                  <div class="space-y-6 w-full">
+                <div class="bg-white border border-gray-100 rounded-lg px-3 py-4 sm:p-6 w-full">
+                  <h3 class="text-base sm:text-lg font-medium mb-4 sm:mb-6">Your imprints score</h3>
+                  <div class="space-y-4 sm:space-y-6 w-full">
                     <div *ngFor="let imprint of assessment.index.imprintIndexes" class="w-full">
-                      <div class="flex justify-between mb-2 w-full">
-                        <span>{{ imprint.imprintName }} Imprint</span>
-                        <div class="flex items-center">
-                          <span class="font-bold mr-2">{{ imprint.indexValue }}</span>
+                      <div class="flex items-center justify-between mb-1.5 w-full">
+                        <span class="text-sm sm:text-base">{{ imprint.imprintName }} imprint</span>
+                        <div class="flex items-center gap-1.5 sm:gap-2">
+                          <span class="font-bold text-sm sm:text-base">{{
+                            imprint.indexValue
+                          }}</span>
                           <span
-                            class="px-2 py-1 text-xs rounded"
+                            class="px-1.5 py-0.5 sm:px-2 sm:py-1 text-[10px] sm:text-xs rounded"
                             [ngClass]="getIndexCategoryClass(imprint.category)"
                           >
                             {{ imprint.category }}
                           </span>
                         </div>
                       </div>
-                      <div class="w-full bg-gray-200 rounded-full h-2">
+                      <div class="w-full bg-gray-200 rounded-full h-1.5 sm:h-2">
                         <div
-                          class="bg-blue-500 h-2 rounded-full"
+                          class="bg-blue-500 h-1.5 sm:h-2 rounded-full"
                           [style.width]="getProgressWidth(imprint.indexValue)"
                         ></div>
                       </div>
@@ -427,8 +433,11 @@
 
                 <!-- Index Evolution Chart -->
                 <div
-                  *ngIf="assessment.examStatus != 'todo'"
-                  class="bg-white border border-gray-100 rounded-lg p-6 w-full"
+                  *ngIf="
+                    assessment.examStatus === 'completed' && chartData?.length > 1;
+                    else evolutionFallback
+                  "
+                  class="bg-white border border-gray-100 rounded-lg px-3 py-4 sm:p-6 w-full"
                 >
                   <div class="flex justify-between items-center mb-6 w-full">
                     <h3 class="text-lg font-medium">Your index evolution</h3>
@@ -439,27 +448,37 @@
                   <div class="h-64 w-full bg-white border border-gray-100 rounded p-4">
                     <div class="w-full h-full relative">
                       <!-- Chart header -->
-                      <div class="flex justify-between mb-2">
+                      <div
+                        class="flex flex-col min-[400px]:flex-row justify-between mb-2 gap-2 min-[400px]:gap-0"
+                      >
                         <h3 class="text-sm font-medium text-gray-700"></h3>
-                        <div class="flex items-center space-x-4">
+                        <div
+                          class="flex flex-wrap items-center gap-1.5 text-[10px] min-[400px]:gap-2 min-[400px]:text-xs min-[400px]:space-x-4"
+                        >
                           <!-- Legend -->
                           <div class="flex items-center">
-                            <span class="inline-block w-3 h-1 bg-red-500 mr-1"></span>
-                            <span class="text-xs text-gray-600">Min</span>
-                          </div>
-                          <div class="flex items-center">
-                            <span class="inline-block w-3 h-1 bg-green-500 mr-1"></span>
-                            <span class="text-xs text-gray-600">Max</span>
+                            <span
+                              class="inline-block w-2.5 h-0.5 min-[400px]:w-3 min-[400px]:h-1 bg-red-500 mr-0.5 min-[400px]:mr-1"
+                            ></span>
+                            <span class="text-gray-600">Min</span>
                           </div>
                           <div class="flex items-center">
                             <span
-                              class="inline-block w-3 h-1 border-b border-dotted border-black mr-1"
+                              class="inline-block w-2.5 h-0.5 min-[400px]:w-3 min-[400px]:h-1 bg-green-500 mr-0.5 min-[400px]:mr-1"
                             ></span>
-                            <span class="text-xs text-gray-600">Avg</span>
+                            <span class="text-gray-600">Max</span>
                           </div>
                           <div class="flex items-center">
-                            <span class="inline-block w-3 h-1 bg-purple-500 mr-1"></span>
-                            <span class="text-xs text-gray-600">User</span>
+                            <span
+                              class="inline-block w-2.5 h-0.5 min-[400px]:w-3 min-[400px]:h-1 border-b border-dotted border-black mr-0.5 min-[400px]:mr-1"
+                            ></span>
+                            <span class="text-gray-600">Avg</span>
+                          </div>
+                          <div class="flex items-center">
+                            <span
+                              class="inline-block w-2.5 h-0.5 min-[400px]:w-3 min-[400px]:h-1 bg-purple-500 mr-0.5 min-[400px]:mr-1"
+                            ></span>
+                            <span class="text-gray-600">User</span>
                           </div>
                         </div>
                       </div>
@@ -485,7 +504,7 @@
                         <!-- SVG for chart lines -->
                         <svg
                           *ngIf="chartData.length > 0"
-                          class="absolute top-0 left-10 h-full w-[calc(100%-40px)]"
+                          class="absolute top-0 left-8 min-[400px]:left-10 h-full w-[calc(100%-32px)] min-[400px]:w-[calc(100%-40px)]"
                           preserveAspectRatio="none"
                           viewBox="0 0 100 100"
                         >
@@ -537,8 +556,14 @@
                         </svg>
 
                         <!-- X-axis (months) -->
-                        <div class="absolute bottom-0 left-10 right-0 flex justify-between">
-                          <div *ngFor="let item of chartData" class="text-xs text-gray-500">
+                        <div
+                          class="absolute bottom-0 left-8 min-[400px]:left-10 right-0 flex justify-between"
+                        >
+                          <div
+                            *ngFor="let item of getFilteredMonths()"
+                            class="text-[8px] min-[400px]:text-xs text-gray-500 truncate whitespace-nowrap"
+                            style="transform: rotate(-45deg); transform-origin: center"
+                          >
                             {{ item.month }}
                           </div>
                         </div>
@@ -554,6 +579,22 @@
                     </div>
                   </div>
                 </div>
+
+                <!-- Fallback when evolution is not meaningful in V1 -->
+                <ng-template #evolutionFallback>
+                  <div class="bg-white border border-gray-100 rounded-lg px-1 py-4 sm:p-6 w-full">
+                    <h3 class="text-lg font-medium mb-2">Your index evolution</h3>
+                    <p class="text-sm text-gray-600">
+                      Evolution will be available when multiple assessments exist.
+                    </p>
+                    <button
+                      class="mt-3 px-3 py-1.5 text-xs rounded bg-gray-100 text-gray-400 cursor-not-allowed"
+                      disabled
+                    >
+                      Reassessment coming soon
+                    </button>
+                  </div>
+                </ng-template>
               </div>
             </ng-container>
           </div>
@@ -631,7 +672,7 @@
                       {{ program.programProject.lastAuditedIndex || '--' }}
                     </td>
                     <td class="py-4 px-4">
-                      {{ program.programProject.lastModificationDate }}
+                      {{ formatDate(program.programProject.lastModificationDate) }}
                     </td>
                     <td class="py-4 px-4">
                       <button class="px-3 py-1 bg-blue-50 text-blue-600 rounded hover:bg-blue-100">
@@ -675,7 +716,7 @@
                 </div>
                 <div class="text-sm text-gray-600">
                   <span class="font-medium">Last modified:</span>
-                  {{ program.programProject.lastModificationDate }}
+                  {{ formatDate(program.programProject.lastModificationDate) }}
                 </div>
                 <div class="pt-2">
                   <button

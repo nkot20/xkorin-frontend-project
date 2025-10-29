@@ -16,7 +16,7 @@ export class ProgramEffects {
         this.programService.getProgramsByInstitutionIdWithoutPagination(userOrganisationId).pipe(
           map((response) => {
             // Extract programs array from the response object
-            const programs = response.programs;
+            const programs = Array.isArray(response) ? response : response.programs || [];
             return ProgramActions.loadProgramsSuccess({ programs });
           }),
           catchError((error) => {

@@ -46,25 +46,28 @@
     <button
       mat-flat-button
       color="primary"
-      class="flex-1 py-3 px-6 rounded-lg font-medium"
-      (click)="retry()"
+      class="flex-1 py-3 px-6 rounded-lg font-medium bg-xkorin-blue text-white"
+      (click)="goBack()"
     >
       <mat-icon class="mr-2">refresh</mat-icon>
       Try again now
     </button>
 
-    <button
+    <!-- <button
       mat-stroked-button
-      class="flex-1 py-3 px-6 rounded-lg font-medium border-gray-300 text-gray-700"
+      class="flex-1 py-3 px-6 rounded-lg font-medium border-gray-300 bg-xkorin-blue text-white"
       (click)="goBack()"
     >
       <mat-icon class="mr-2">arrow_back</mat-icon>
       Go back
-    </button>
+    </button> -->
   </div>
 
   <!-- Footer -->
   <div class="mt-12 text-center">
-    <p class="text-xs text-gray-400">If the issue persists, please contact our support team.</p>
+    <p class="text-xs text-gray-400">
+      If the issue persists, please contact our support team on
+      <span class="text-xkorin-blue font-bold">hello@xkorin.com</span>.
+    </p>
   </div>
 </div>

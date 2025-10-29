@@ -1,9 +1,10 @@
 <div
-  class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 overflow-auto py-6"
+  class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-[1000] py-6"
   *ngIf="creationState !== ProjectCreationState.SUCCESS"
 >
   <div
-    class="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-auto relative mx-4"
+    class="bg-white rounded-lg shadow-xl w-full max-w-3xl max-h-[90vh] overflow-y-auto relative mx-4"
+    style="overflow-x: visible"
   >
     <!-- header -->
     <div class="header bg-xkorin-blue text-white px-6 py-4 flex justify-between items-center">
