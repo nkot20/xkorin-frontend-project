@@ -19,7 +19,7 @@
   </div>
 
   <div class="form-group mb-6">
-    <label for="activitySector" class="block mb-2 font-bold">Activity sector *</label>
+    <label for="activitySector" class="block mb-2 font-bold">Main activity sector *</label>
 
     <!-- Show loader if sectors are loading -->
     <div *ngIf="sectorsLoading" class="mb-2 text-blue-600 flex items-center">
@@ -39,6 +39,7 @@
         formControlName="activitySector"
         placeholder="Select a sector"
         required
+        disableOptionCentering
       >
         <mat-option *ngFor="let sector of sectors; trackBy: trackBySectorId" [value]="sector._id">
           {{ getSectorTitle(sector) }}
@@ -250,7 +251,7 @@
     <label class="block mb-3 text-lg font-medium">Market availability</label>
     <div class="market-availability border border-gray-200 rounded p-4 bg-gray-50">
       <div class="market-title font-medium mb-3">
-        Select the markets where your project will be available:
+        Select the markets where your products/services offerings will be available:
       </div>
 
       <div class="space-y-2">
@@ -368,11 +369,8 @@
           class="mr-2 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
         />
         <label for="hasBusinessPlan" class="flex-grow cursor-pointer">
-          Does the project have a business plan?
+          Check this box if you have already developed a business plan for your project
         </label>
-      </div>
-      <div class="text-gray-600 text-sm ml-6">
-        Check this box if you have already developed a business plan for your project
       </div>
     </div>
 

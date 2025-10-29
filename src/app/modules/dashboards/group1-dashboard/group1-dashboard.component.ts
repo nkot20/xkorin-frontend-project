@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
@@ -48,11 +48,21 @@ export class Group1DashboardComponent implements OnInit, OnDestroy {
   public shouldShowEmptyState$ = new BehaviorSubject<boolean>(false);
   public isCheckingEmptyState$ = new BehaviorSubject<boolean>(true);
 
+  // Dynamic empty state content - using BehaviorSubject for change detection
+  public emptyStateTitle$ = new BehaviorSubject<string>('');
+  public emptyStateDescription$ = new BehaviorSubject<string>('');
+  public emptyStatePrimaryButtonText$ = new BehaviorSubject<string>('');
+  public isFirstLogin: boolean = false;
+
+  // Force template re-render
+  public emptyStateKey$ = new BehaviorSubject<number>(0);
+
   constructor(
     private _group1DashboardService: Group1DashboardService,
     private _authService: AuthService,
     private _router: Router,
-    private _userService: UserService
+    private _userService: UserService,
+    private _changeDetectorRef: ChangeDetectorRef
   ) {
     this.state$ = this._group1DashboardService.state$;
   }
@@ -60,13 +70,26 @@ export class Group1DashboardComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     // Get the user information from AuthService
     this.user = this._authService.user;
+    this.isFirstLogin = localStorage.getItem('firstLogin') === 'true';
+    this.updateEmptyStateContent(); // Set initial content
 
     this.state$.pipe(takeUntil(this.destroy$)).subscribe((state) => {
       this.currentState = state;
     });
 
-    // First check if we should show empty state based on user data only
-    this.checkEmptyStateFromUserData();
+    // Listen for profile completion changes to update empty state content
+    this.profileCompletion$.pipe(takeUntil(this.destroy$)).subscribe((profileData) => {
+      if (profileData) {
+        this.updateEmptyStateContent();
+      }
+    });
+
+    // Check if we should load dashboard data immediately (not first login)
+    const isFirstLogin = localStorage.getItem('firstLogin') === 'true';
+    if (!isFirstLogin) {
+      // Not first login - load dashboard data immediately
+      this._group1DashboardService.loadAllDashboardData();
+    }
 
     // Load profile completion data with a slight delay to ensure user data is available
     setTimeout(() => {
@@ -169,10 +192,49 @@ export class Group1DashboardComponent implements OnInit, OnDestroy {
     // If organization is customized, we know we won't show empty state
     if (!organizationNotCustomized) {
       this.shouldShowEmptyState$.next(false);
-      // Load dashboard data since we won't show empty state
-      this._group1DashboardService.loadAllDashboardData();
+      // Note: loadAllDashboardData() is now called in ngOnInit() when not first login
     }
     // If organization is not customized, we need to wait for profile completion data
+  }
+
+  /**
+   * Update empty state content based on firstLogin and profile completion
+   */
+  private updateEmptyStateContent(): void {
+    // Check if profile is complete (completion >= 40%)
+    const profileCompletion = this.profileCompletion$.value?.completionPercentage || 0;
+    const isProfileComplete = profileCompletion >= 40;
+
+    // Check if organization is customized (different from user name)
+    const orgName = this.user.organization?.name || '';
+    const userName = this.user.name || '';
+    const organizationNotCustomized = orgName === userName;
+
+    if (this.isFirstLogin && !isProfileComplete) {
+      // First login + incomplete profile = Welcome + Complete profile
+      this.emptyStateTitle$.next('Welcome to Xkorin!');
+      this.emptyStateDescription$.next(
+        "Let's get you started! Complete your profile to unlock all features and begin managing your programs and funding initiatives."
+      );
+      this.emptyStatePrimaryButtonText$.next('Complete my profile');
+    } else if (this.isFirstLogin && isProfileComplete && organizationNotCustomized) {
+      // First login + profile complete + organization not customized = Customize organization
+      this.emptyStateTitle$.next('Customize your organization');
+      this.emptyStateDescription$.next(
+        "Your organization is currently set to your personal name. Let's customize it to reflect your institution's identity and start managing your programs effectively."
+      );
+      this.emptyStatePrimaryButtonText$.next('Customize organization');
+    } else {
+      // Profile complete + organization customized OR not first login = Ready to get started + Create program
+      this.emptyStateTitle$.next('Ready to get started!');
+      this.emptyStateDescription$.next(
+        'Create your first program to start managing beneficiaries, tracking funding, and measuring the impact of your initiatives.'
+      );
+      this.emptyStatePrimaryButtonText$.next('Create my first program');
+    }
+
+    // Force change detection
+    this._changeDetectorRef.detectChanges();
   }
 
   /**
@@ -207,26 +269,47 @@ export class Group1DashboardComponent implements OnInit, OnDestroy {
         const programCount = dashboardState?.overview?.programmesKnow || 0;
         const noProgramsCreated = programCount === 0;
 
-        // Show empty state if all conditions are met
-        const shouldShow =
-          hasLowProfileCompletion && organizationNotCustomized && noProgramsCreated;
+        // Show empty state for first login (regardless of profile completion)
+        const isFirstLogin = localStorage.getItem('firstLogin') === 'true';
 
-        this.isFirstTimeUser$.next(shouldShow);
-        this.shouldShowEmptyState$.next(shouldShow);
-        this.isCheckingEmptyState$.next(false);
-
-        // Load dashboard data only if we should NOT show empty state and haven't loaded yet
-        if (!shouldShow && !dashboardState) {
-          this._group1DashboardService.loadAllDashboardData();
+        if (isFirstLogin) {
+          this.updateEmptyStateContent(); // Welcome + Complete profile
+          this.isFirstTimeUser$.next(true);
+          this.shouldShowEmptyState$.next(true);
+        } else {
+          // Not first login = Normal dashboard
+          this.isFirstTimeUser$.next(false);
+          this.shouldShowEmptyState$.next(false);
+          // Note: loadAllDashboardData() is now called in ngOnInit() when not first login
         }
+
+        this.isCheckingEmptyState$.next(false);
       });
   }
 
   /**
-   * Handle empty state primary action (go to profile settings)
+   * Handle empty state primary action (go to profile settings or customize organization)
    */
   onEmptyStatePrimaryAction(): void {
-    this.navigateToAccountSettings();
+    // Check if profile is complete (completion >= 40%)
+    const profileCompletion = this.profileCompletion$.value?.completionPercentage || 0;
+    const isProfileComplete = profileCompletion >= 40;
+
+    // Check if organization is customized (different from user name)
+    const orgName = this.user.organization?.name || '';
+    const userName = this.user.name || '';
+    const organizationNotCustomized = orgName === userName;
+
+    if (this.isFirstLogin && !isProfileComplete) {
+      // First login + incomplete profile = Go to settings
+      this.navigateToAccountSettings();
+    } else if (this.isFirstLogin && isProfileComplete && organizationNotCustomized) {
+      // First login + profile complete + organization not customized = Go to settings to customize organization
+      this.navigateToAccountSettings();
+    } else {
+      // Profile complete + organization customized OR not first login = Go to create program
+      this.navigateToProgramsList();
+    }
   }
 
   /**

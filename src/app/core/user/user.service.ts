@@ -125,6 +125,10 @@ export class UserService {
     const url = `${environment.api}user/me/${userId}`;
     return this._httpClient.get(url).pipe(
       map((response: any) => {
+        // Save complete user data to localStorage for the guard service
+        if (response && response.data) {
+          localStorage.setItem('completeUserData', JSON.stringify(response.data));
+        }
         return response;
       }),
       catchError((error: any) => {

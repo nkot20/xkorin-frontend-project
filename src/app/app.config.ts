@@ -24,9 +24,12 @@ import { EffectsModule } from '@ngrx/effects';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { SignInEffects } from './state/sign-in/sign-in.effects';
 import { signInReducer } from './state/sign-in/sign-in.reducer';
+import { ProgramEffects } from './state/programs/program.effects';
+import { programReducer } from './state/programs/program.reducer';
 import { TranslocoModule } from '@ngneat/transloco';
 import { networkErrorInterceptor } from './core/error/network-error.interceptor';
 import { authInterceptor } from './core/auth/auth.interceptor';
+import { maintenanceInterceptor } from './core/interceptors/maintenance.interceptor';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -35,6 +38,8 @@ export const appConfig: ApplicationConfig = {
       withInterceptors([
         // network error interceptor
         networkErrorInterceptor,
+        // maintenance interceptor (must be before auth interceptor)
+        maintenanceInterceptor,
         // auth interceptor
         authInterceptor,
       ])
@@ -47,10 +52,11 @@ export const appConfig: ApplicationConfig = {
       StoreModule.forRoot({
         category: categoryReducer,
         signIn: signInReducer,
+        programs: programReducer,
       }),
 
       StoreDevtoolsModule.instrument(),
-      EffectsModule.forRoot([CategoryEffects, SignInEffects])
+      EffectsModule.forRoot([CategoryEffects, SignInEffects, ProgramEffects])
     ),
     provideAnimations(),
     provideRouter(

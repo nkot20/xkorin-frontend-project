@@ -1,44 +1,50 @@
 <!-- services.component.html -->
-<section class="py-16">
-    <div class="container mx-auto px-4">
-        <div class="text-center mb-16">
-            <h2 class="text-4xl font-bold text-blue-800 mb-4">
-                Our Tailored Solutions for Your Success
-            </h2>
-            <p class="text-gray-600 max-w-3xl mx-auto">
-                Explore a range of specialized services designed to empower your
-                organization, drive growth, and unlock new opportunities.
-            </p>
-        </div>
-
-        <!-- Service Cards -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 px-18">
-            <mat-card class="service-card" *ngFor="let service of servicesData">
-                <!-- card header -->
-                <div class="card-header">
-                    <mat-icon class="text-white text-2xl">{{
-                        service.icon
-                    }}</mat-icon>
-                    <h3 class="text-2xl font-medium text-white m-0">
-                        {{ service.title }}
-                    </h3>
-                </div>
-
-                <!-- card content  -->
-                <div class="content-section mt-2">
-                    <div
-                        class="service-item"
-                        *ngFor="let item of service.items"
-                    >
-                        <h4 class="font-semibold text-white mb-3 text-xl">
-                            {{ item.title }}
-                        </h4>
-                        <p class="text-gray-300 font-light text-2sm">
-                            {{ item.description }}
-                        </p>
-                    </div>
-                </div>
-            </mat-card>
-        </div>
+<section class="py-20 bg-white">
+  <div class="container mx-auto px-4 max-w-6xl">
+    <div class="text-center mb-16">
+      <h2 class="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
+        A platform built on shared benefits
+      </h2>
     </div>
+
+    <!-- Service Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+      <div
+        class="bg-xkorin-blue rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 overflow-hidden"
+        *ngFor="let service of servicesData"
+      >
+        <!-- Card Content -->
+        <div class="p-8 text-center">
+          <!-- Icon -->
+          <div
+            class="w-16 h-16 mx-auto mb-6 bg-white/20 rounded-full flex items-center justify-center"
+          >
+            <mat-icon class="text-white text-2xl">{{ service.icon }}</mat-icon>
+          </div>
+
+          <!-- Title -->
+          <h3 class="text-2xl font-bold text-white mb-4">
+            {{ service.title }}
+          </h3>
+
+          <!-- Description -->
+          <p class="text-white/90 leading-relaxed mb-6">
+            {{ service.description }}
+          </p>
+
+          <!-- Features List -->
+          <div class="space-y-3">
+            <div class="flex items-center gap-3" *ngFor="let feature of service.features">
+              <div
+                class="w-5 h-5 bg-xkorin-green rounded-full flex items-center justify-center flex-shrink-0"
+              >
+                <mat-icon class="text-white text-sm">check</mat-icon>
+              </div>
+              <span class="text-white/90 text-sm">{{ feature.name }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 </section>

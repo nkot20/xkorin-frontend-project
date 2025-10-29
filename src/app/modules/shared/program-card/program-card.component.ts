@@ -12,7 +12,8 @@ export interface ProgramCardData {
   description?: string;
   logoProgram?: string;
   status: string;
-  numberOfParticipants: number;
+  numberOfParticipants?: number;
+  participantCount?: number;
   amount: number;
   totalAmountAllocated?: number;
   category?: string;

@@ -17,6 +17,9 @@ import { ApplicationFormComponent } from '../application-form/application-form.c
 import { ErrorHandlingService } from 'app/core/error/error-handling.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { ProfileCompletionGuardService } from 'app/core/guards/profile-completion-guard.service';
+import { ProfileCompletionRequiredModalComponent } from 'app/modules/shared/profile-completion-required-modal/profile-completion-required-modal.component';
+import { AuthService } from 'app/core/auth/auth.service';
 
 import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { PageErrorComponent } from 'app/modules/shared/page-error/page-error.component';
@@ -116,7 +119,9 @@ export class ProgramListComponent implements OnInit {
     public tabService: TabService,
     private dialog: MatDialog, // Inject MatDialog for modal dialogs
     private errorHandlingService: ErrorHandlingService, // Centralized error handling
-    private snackBar: MatSnackBar // Snackbar for secondary errors
+    private snackBar: MatSnackBar, // Snackbar for secondary errors
+    private profileGuardService: ProfileCompletionGuardService,
+    private authService: AuthService
   ) {
     this.programState$ = this.programService.programState$;
     // Subscribe to program details to keep the latest for modal
@@ -255,10 +260,34 @@ export class ProgramListComponent implements OnInit {
 
   // Pagination methods
   updatePagination(): void {
-    this.totalPages = Math.ceil(this.filteredPrograms.length / this.itemsPerPage);
+    // Build items-per-page options as tens up to the next multiple of 10
+    const totalItems = this.filteredPrograms.length;
+    const dynamicOptions: number[] = [];
+    const maxOption = totalItems > 0 ? Math.ceil(totalItems / 10) * 10 : 10;
+    for (let n = 10; n <= maxOption; n += 10) {
+      dynamicOptions.push(n);
+    }
 
+    // Ensure current itemsPerPage is present if valid
+    if (this.itemsPerPage > 0 && !dynamicOptions.includes(this.itemsPerPage)) {
+      dynamicOptions.push(this.itemsPerPage);
+      dynamicOptions.sort((a, b) => a - b);
+    }
+
+    this.paginationData.itemsPerPageOptions = dynamicOptions;
+
+    // Cap itemsPerPage to the max offered option
+    const maxOffered = Math.max(...dynamicOptions);
+    if (this.itemsPerPage > maxOffered) {
+      this.itemsPerPage = maxOffered;
+    }
+
+    // Recalculate total pages with possibly updated itemsPerPage
+    this.totalPages = Math.ceil(totalItems / this.itemsPerPage);
+
+    // Reset current page if beyond total pages
     if (this.currentPage > this.totalPages && this.totalPages > 0) {
-      this.currentPage = this.totalPages;
+      this.currentPage = 1;
     }
 
     this.updatePaginatedPrograms();
@@ -304,7 +333,7 @@ export class ProgramListComponent implements OnInit {
     this.currentPage = 1; // Reset to first page
     this.paginationData.itemsPerPage = event.itemsPerPage!;
     this.paginationData.currentPage = 1;
-    this.updatePaginatedPrograms();
+    this.updatePagination();
   }
 
   // Legacy method (kept for backward compatibility if needed)
@@ -358,6 +387,22 @@ export class ProgramListComponent implements OnInit {
    * After closing, refreshes the list if a successful application was made.
    */
   openApplicationModal(program: Program): void {
+    // Check if profile is complete for PME users with fresh data
+    this.profileGuardService.isPMEProfileCompleteAsync().subscribe((isComplete) => {
+      if (!isComplete) {
+        this.showProfileCompletionRequiredModal('apply_program');
+        return;
+      }
+
+      // Profile is complete, proceed with application
+      this.proceedWithApplication(program);
+    });
+  }
+
+  /**
+   * Proceed with application after profile check
+   */
+  private proceedWithApplication(program: Program): void {
     try {
       let programDetailsToPass: ProgramDetails | null = null;
       // Check if we have program details for this specific program
@@ -389,7 +434,7 @@ export class ProgramListComponent implements OnInit {
 
   formatDate(dateString: string): string {
     const date = new Date(dateString);
-    return date.toLocaleDateString('fr-FR', {
+    return date.toLocaleDateString('en-US', {
       year: 'numeric',
       month: 'long',
       day: 'numeric',
@@ -435,5 +480,29 @@ export class ProgramListComponent implements OnInit {
 
   onProgramCustomAction(event: { action: string; programId: string }): void {
     // Handle custom actions if needed
+  }
+
+  /**
+   * Show profile completion required modal
+   */
+  private showProfileCompletionRequiredModal(actionType: 'create_project' | 'apply_program'): void {
+    const user = this.authService.user;
+    if (!user) return;
+
+    const dialogRef = this.dialog.open(ProfileCompletionRequiredModalComponent, {
+      width: '600px',
+      maxWidth: '95vw',
+      disableClose: false,
+      panelClass: 'profile-completion-required-dialog',
+      data: {
+        userRole: user.role || [],
+        actionType: actionType,
+      },
+    });
+
+    dialogRef.afterClosed().subscribe(() => {
+      // Refresh profile completion status after modal closes
+      this.profileGuardService.refreshProfileCompletion();
+    });
   }
 }

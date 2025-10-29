@@ -1,10 +1,13 @@
 <div class="max-w-6xl mx-auto">
   <!-- User Information Summary -->
   <div class="mb-8" *ngIf="!isLoading && userData">
-    <div class="bg-xkorin-blue rounded-2xl p-8 text-white flex items-center gap-8 shadow-2xl">
+    <div
+      class="bg-xkorin-blue rounded-lg xs:rounded-xl sm:rounded-2xl p-2 xs:p-3 sm:p-4 md:p-6 lg:p-8 xl:p-10 text-white flex flex-col sm:flex-row items-center sm:items-start gap-2 xs:gap-3 sm:gap-4 md:gap-6 lg:gap-8 xl:gap-10 shadow-lg xs:shadow-xl sm:shadow-2xl"
+    >
+      <!-- Avatar Section -->
       <div class="flex-shrink-0 flex flex-col items-center">
         <div
-          class="w-32 h-32 rounded-full overflow-hidden border-4 border-white border-opacity-30 flex items-center justify-center mb-4"
+          class="w-16 h-16 xs:w-20 xs:h-20 sm:w-24 sm:h-24 md:w-28 md:h-28 lg:w-32 lg:h-32 xl:w-36 xl:h-36 rounded-full overflow-hidden border-2 xs:border-3 sm:border-4 border-white border-opacity-30 flex items-center justify-center mb-2 xs:mb-3 sm:mb-4"
         >
           <img
             *ngIf="avatarPreview"
@@ -16,66 +19,68 @@
             *ngIf="!avatarPreview"
             class="w-full h-full bg-white bg-opacity-20 flex items-center justify-center"
           >
-            <mat-icon class="text-5xl text-white">person</mat-icon>
+            <mat-icon
+              class="text-xl xs:text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl text-white"
+              >person</mat-icon
+            >
           </div>
         </div>
 
         <!-- Avatar Upload Button -->
         <label
-          class="flex items-center gap-2 px-4 py-2 bg-white bg-opacity-20 border border-white border-opacity-30 rounded-lg cursor-pointer hover:bg-opacity-30 transition-all text-sm font-medium"
+          class="flex items-center gap-1 xs:gap-2 px-2 py-1 xs:px-3 xs:py-2 sm:px-4 sm:py-2 md:px-5 md:py-2 lg:px-6 lg:py-3 bg-white bg-opacity-20 border border-white border-opacity-30 rounded-md sm:rounded-lg cursor-pointer hover:bg-opacity-30 transition-all text-xs xs:text-sm sm:text-sm font-medium"
         >
           <input type="file" accept="image/*" (change)="onFileSelected($event)" class="hidden" />
-          <mat-icon class="text-lg text-white">camera_alt</mat-icon>
-          Upload avatar
+          <mat-icon class="text-base sm:text-lg text-white">camera_alt</mat-icon>
+          <span class="hidden sm:inline">Upload avatar</span>
+          <span class="sm:hidden">Upload</span>
         </label>
       </div>
 
+      <!-- User Info Section -->
       <div class="flex-1">
-        <h2 class="text-3xl font-semibold mb-2">{{ userData.user.name || 'Unknown User' }}</h2>
-        <!-- <p class="text-lg opacity-90 mb-4">{{ userData.user.email }}</p>
-
-        <div class="flex gap-4 mb-4">
-          <span
-            class="px-4 py-2 rounded-full text-sm font-medium bg-white bg-opacity-20 backdrop-blur-sm"
-            [class.bg-green-500]="isInstitutionUser"
-            [class.bg-blue-500]="isPMEUser"
-            [class.bg-opacity-30]="isInstitutionUser || isPMEUser"
-          >
-            {{ getUserRoleName() }}
-          </span>
-          <span
-            class="px-4 py-2 rounded-full text-sm font-medium bg-white bg-opacity-20 backdrop-blur-sm"
-          >
-            {{ getUserTypeName() }}
-          </span>
-        </div> -->
+        <h2
+          class="text-base xs:text-lg sm:text-xl md:text-xl lg:text-2xl xl:text-3xl font-semibold mb-1 xs:mb-2 text-center sm:text-left"
+        >
+          {{ userData.user.name || 'Unknown User' }}
+        </h2>
 
         <div class="organization-info" *ngIf="hasOrganizationData()">
           <div class="org-details">
-            <h4 class="text-xl font-medium mb-2">{{ getOrganizationDisplayName() }}</h4>
+            <h4
+              class="text-sm xs:text-base sm:text-lg md:text-xl lg:text-xl font-medium mb-1 xs:mb-2 text-center sm:text-left"
+            >
+              {{ getOrganizationDisplayName() }}
+            </h4>
           </div>
         </div>
 
         <!-- User Role Information -->
-        <div class="user-role-info" *ngIf="hasUserOrganizationData()">
-          <div class="bg-white bg-opacity-10 rounded-lg p-4 mt-4">
-            <div class="flex items-center gap-3 mb-3">
-              <mat-icon class="text-white">work</mat-icon>
-              <h4 class="text-lg font-medium text-white">Your position</h4>
+        <div class="user-role-info text-left" *ngIf="hasUserOrganizationData()">
+          <div
+            class="bg-white bg-opacity-10 rounded-md sm:rounded-lg p-2 xs:p-3 sm:p-4 mt-3 sm:mt-4"
+          >
+            <div class="flex items-center gap-2 sm:gap-3 mb-3">
+              <mat-icon class="text-white text-lg sm:text-xl">work</mat-icon>
+              <h4 class="text-base sm:text-lg font-medium text-white">Your position</h4>
             </div>
             <div class="space-y-2">
-              <div class="flex justify-between items-center">
-                <span class="text-white text-opacity-90">Function:</span>
-                <span class="font-medium text-white">{{ getUserFunction() }}</span>
+              <div class="flex items-center gap-2">
+                <span class="text-white text-opacity-90 text-sm sm:text-base">Function:</span>
+                <span class="font-medium text-white text-sm sm:text-base">{{
+                  getUserFunction()
+                }}</span>
               </div>
-              <div class="flex justify-between items-center">
-                <span class="text-white text-opacity-90">Role:</span>
-                <span class="font-medium text-white">{{ getUserRoleInOrganization() }}</span>
+              <div class="flex items-center gap-2">
+                <span class="text-white text-opacity-90 text-sm sm:text-base">Role:</span>
+                <span class="font-medium text-white text-sm sm:text-base">{{
+                  getUserRoleInOrganization()
+                }}</span>
               </div>
-              <div class="flex justify-between items-center">
-                <span class="text-white text-opacity-90">Status:</span>
+              <div class="flex items-center gap-2">
+                <span class="text-white text-opacity-90 text-sm sm:text-base">Status:</span>
                 <span
-                  class="px-3 py-1 rounded-full text-sm font-medium bg-white bg-opacity-20 text-white"
+                  class="px-2 py-1 sm:px-3 sm:py-1 rounded-full text-xs sm:text-sm font-medium bg-white bg-opacity-20 text-green inline-block w-fit"
                 >
                   {{ userData?.userOrganisation?.status || 'Not specified' }}
                 </span>
@@ -117,8 +122,10 @@
   <!-- Form -->
   <form [formGroup]="accountForm" (ngSubmit)="onSubmit()" *ngIf="!isLoading && userData">
     <!-- User Information -->
-    <div class="bg-white rounded-xl p-8 mb-8 shadow-lg">
-      <h3 class="text-2xl font-semibold text-gray-800 mb-6 pb-2 border-b-2 border-gray-200">
+    <div class="bg-white rounded-xl p-4 sm:p-6 lg:p-8 mb-6 sm:mb-8 shadow-lg">
+      <h3
+        class="text-xl sm:text-2xl font-semibold text-gray-800 mb-4 sm:mb-6 pb-2 border-b-2 border-gray-200"
+      >
         Personal Information
       </h3>
 
@@ -149,7 +156,7 @@
           <mat-select formControlName="gender">
             <mat-option value="Male">Male</mat-option>
             <mat-option value="Female">Female</mat-option>
-            <mat-option value="Other">Other</mat-option>
+            <!-- <mat-option value="Other">Other</mat-option> -->
           </mat-select>
         </mat-form-field>
         <mat-form-field appearance="outline" class="w-full">
@@ -186,13 +193,69 @@
     <!-- Organization Information -->
     <div
       id="organization-section"
-      class="bg-white rounded-xl p-8 mb-8 shadow-lg"
+      class="bg-white rounded-xl p-4 sm:p-6 lg:p-8 mb-6 sm:mb-8 shadow-lg"
       *ngIf="hasOrganizationData() || isFirstTimeUser()"
     >
       <!-- Header with special styling for first-time users -->
       <div class="mb-6">
+        <!-- Institution organization customization message -->
         <div
-          *ngIf="isFirstTimeUser()"
+          *ngIf="isInstitutionFirstLogin()"
+          class="bg-gradient-to-r from-amber-50 to-orange-50 border-l-4 border-amber-500 p-4 mb-4 rounded-r-lg shadow-lg"
+        >
+          <div class="flex items-start">
+            <div class="flex-shrink-0">
+              <div
+                class="w-10 h-10 bg-gradient-to-r from-amber-500 to-orange-500 rounded-full flex items-center justify-center"
+              >
+                <mat-icon class="text-white text-xl">edit</mat-icon>
+              </div>
+            </div>
+            <div class="ml-4">
+              <h4 class="text-amber-800 font-bold mb-2 text-lg flex items-center">
+                <span class="mr-2">⚠️</span>
+                Action required: Customize your organization
+              </h4>
+              <p class="text-amber-700 text-sm leading-relaxed">
+                Your organization is currently set to your personal name "<span
+                  class="font-semibold text-amber-800"
+                  >{{ userData?.user?.name }}</span
+                >". <strong>Please update it</strong> to reflect your institution's identity.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- PME organization customization message -->
+        <div
+          *ngIf="isPMEFirstLogin()"
+          class="bg-gradient-to-r from-amber-50 to-orange-50 border-l-4 border-amber-500 p-4 mb-4 rounded-r-lg shadow-lg"
+        >
+          <div class="flex items-start">
+            <div class="flex-shrink-0">
+              <div
+                class="w-10 h-10 bg-gradient-to-r from-amber-500 to-orange-500 rounded-full flex items-center justify-center"
+              >
+                <mat-icon class="text-white text-xl">edit</mat-icon>
+              </div>
+            </div>
+            <div class="ml-4">
+              <h4 class="text-amber-800 font-bold mb-2 text-lg flex items-center">
+                <span class="mr-2">⚠️</span>
+                Action required: Customize your company
+              </h4>
+              <p class="text-amber-700 text-sm leading-relaxed">
+                Your company is currently set to your personal name "<span
+                  class="font-semibold text-amber-800"
+                  >{{ userData?.user?.name }}</span
+                >". <strong>Please update it</strong> to reflect your company's identity.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div
+          *ngIf="isFirstTimeUser() && !isInstitutionFirstLogin()"
           class="bg-blue-50 border-l-4 border-blue-400 p-4 mb-4 rounded-r-lg"
         >
           <div class="flex items-start">
@@ -208,7 +271,7 @@
         </div>
 
         <h3
-          class="text-2xl font-semibold text-gray-800 pb-2 border-b-2 border-gray-200"
+          class="text-xl sm:text-2xl font-semibold text-gray-800 pb-2 border-b-2 border-gray-200"
           [class.text-blue-800]="isFirstTimeUser()"
         >
           {{ isInstitutionUser ? 'Institution details' : 'Organization details' }}
@@ -220,14 +283,35 @@
         <mat-form-field
           appearance="outline"
           class="w-full"
-          [class.important-field]="isFirstTimeUser()"
+          [class.important-field]="
+            isFirstTimeUser() || isInstitutionFirstLogin() || isPMEFirstLogin()
+          "
         >
           <mat-label>
             {{ isInstitutionUser ? 'Legal name' : 'Company name' }}
-            <span *ngIf="isFirstTimeUser()" class="text-red-500">*</span>
+            <span
+              *ngIf="isFirstTimeUser() || isInstitutionFirstLogin() || isPMEFirstLogin()"
+              class="text-red-500"
+              >*</span
+            >
           </mat-label>
           <input formControlName="legalName" matInput />
-          <mat-hint *ngIf="isFirstTimeUser()" class="text-blue-600">
+          <mat-hint *ngIf="isInstitutionFirstLogin()" class="text-amber-600 font-medium">
+            ⚠️ Change from "<span class="font-semibold text-amber-800">{{
+              userData?.user?.name
+            }}</span
+            >" to your institution's name
+          </mat-hint>
+          <mat-hint *ngIf="isPMEFirstLogin()" class="text-amber-600 font-medium">
+            ⚠️ Change from "<span class="font-semibold text-amber-800">{{
+              userData?.user?.name
+            }}</span
+            >" to your company's name
+          </mat-hint>
+          <mat-hint
+            *ngIf="isFirstTimeUser() && !isInstitutionFirstLogin() && !isPMEFirstLogin()"
+            class="text-blue-600"
+          >
             Please complete this field
           </mat-hint>
         </mat-form-field>
@@ -341,40 +425,46 @@
     </div>
 
     <!-- Submit Button -->
-    <div class="flex justify-between items-center pt-8 border-t border-gray-200 mt-8">
+    <div
+      class="flex flex-col lg:flex-row lg:justify-between lg:items-center pt-6 sm:pt-8 border-t border-gray-200 mt-6 sm:mt-8 gap-4 lg:gap-0"
+    >
       <!-- Form Status -->
-      <div class="flex items-center gap-3 text-sm">
+      <div class="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm order-2 lg:order-1">
         <div
           *ngIf="(accountForm.dirty || hasAvatarChanged()) && !isSaving"
-          class="flex items-center gap-2 text-amber-600"
+          class="flex items-center gap-1 sm:gap-2 text-amber-600"
         >
-          <mat-icon class="text-lg">edit</mat-icon>
-          <span>You have unsaved changes</span>
+          <mat-icon class="text-base sm:text-lg">edit</mat-icon>
+          <span class="hidden sm:inline">You have unsaved changes</span>
+          <span class="sm:hidden">Unsaved changes</span>
         </div>
         <div
           *ngIf="!accountForm.dirty && !hasAvatarChanged() && !isSaving"
-          class="flex items-center gap-2 text-gray-500"
+          class="flex items-center gap-1 sm:gap-2 text-gray-500"
         >
-          <mat-icon class="text-lg">check_circle</mat-icon>
-          <span>All changes saved</span>
+          <mat-icon class="text-base sm:text-lg">check_circle</mat-icon>
+          <span class="hidden sm:inline">All changes saved</span>
+          <span class="sm:hidden">All saved</span>
         </div>
-        <div *ngIf="isSaving" class="flex items-center gap-2 text-blue-600">
-          <mat-spinner diameter="20"></mat-spinner>
-          <span>Saving your changes...</span>
+        <div *ngIf="isSaving" class="flex items-center gap-1 sm:gap-2 text-blue-600">
+          <mat-spinner diameter="16" class="sm:hidden"></mat-spinner>
+          <mat-spinner diameter="20" class="hidden sm:block"></mat-spinner>
+          <span class="hidden sm:inline">Saving your changes...</span>
+          <span class="sm:hidden">Saving...</span>
         </div>
       </div>
 
       <!-- Action Buttons -->
-      <div class="flex gap-3">
+      <div class="flex flex-col sm:flex-row gap-2 sm:gap-3 order-1 lg:order-2">
         <button
           mat-stroked-button
           type="button"
           (click)="resetForm()"
           [disabled]="isSaving || (!accountForm.dirty && !hasAvatarChanged())"
-          class="flex items-center gap-2 px-6 py-3"
+          class="flex items-center justify-center gap-2 px-4 py-2 sm:px-6 sm:py-3 w-full sm:w-auto"
         >
-          <mat-icon>refresh</mat-icon>
-          Reset
+          <mat-icon class="text-base sm:text-lg">refresh</mat-icon>
+          <span class="text-sm sm:text-base">Reset</span>
         </button>
         <button
           mat-raised-button
@@ -383,11 +473,12 @@
           [disabled]="
             isSaving || accountForm.invalid || (!accountForm.dirty && !hasAvatarChanged())
           "
-          class="flex items-center gap-2 px-8 py-3 text-lg font-medium"
+          class="flex items-center justify-center gap-2 px-6 py-3 sm:px-8 sm:py-3 text-base sm:text-lg font-medium w-full sm:w-auto"
         >
-          <mat-icon *ngIf="isSaving">hourglass_empty</mat-icon>
-          <mat-icon *ngIf="!isSaving">save</mat-icon>
-          {{ isSaving ? 'Saving...' : 'Save changes' }}
+          <mat-icon *ngIf="isSaving" class="text-base sm:text-lg">hourglass_empty</mat-icon>
+          <mat-icon *ngIf="!isSaving" class="text-base sm:text-lg">save</mat-icon>
+          <span class="hidden sm:inline">{{ isSaving ? 'Saving...' : 'Save changes' }}</span>
+          <span class="sm:hidden">{{ isSaving ? 'Saving...' : 'Save' }}</span>
         </button>
       </div>
     </div>

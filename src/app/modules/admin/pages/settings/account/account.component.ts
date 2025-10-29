@@ -26,12 +26,16 @@ import { NgForOf, NgIf } from '@angular/common';
 import { UserService } from '../../../../../core/user/user.service';
 import { ProfilService } from '../../../../../core/profil/profil.service';
 import { NavigationService } from '../../../../../core/navigation/navigation.service';
+import { QuizService } from '../../../../../core/quiz/quiz.service';
+import { ProfileCompletionGuardService } from '../../../../../core/guards/profile-completion-guard.service';
 import { catchError, Subject, take, takeUntil, finalize, timeout } from 'rxjs';
 import { User } from '../../../../../core/user/user.types';
 import { Profil, ProfilResponse } from '../../../../../core/profil/profil.types';
 import { ToastrService } from 'ngx-toastr';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatDialog } from '@angular/material/dialog';
 import { ErrorHandlingService, ErrorInfo } from '../../../../../core/error/error-handling.service';
+import { FirstActionGuideModalComponent } from '../../../../shared/first-action-guide-modal/first-action-guide-modal.component';
 
 interface UserData {
   user: User;
@@ -137,7 +141,10 @@ export class SettingsAccountComponent implements OnInit, OnDestroy {
     private readonly _navigationService: NavigationService,
     private readonly _changeDetectorRef: ChangeDetectorRef,
     private readonly _toastr: ToastrService,
-    private readonly _errorHandlingService: ErrorHandlingService
+    private readonly _errorHandlingService: ErrorHandlingService,
+    private readonly _quizService: QuizService,
+    private readonly _dialog: MatDialog,
+    private readonly _profileCompletionGuardService: ProfileCompletionGuardService
   ) {
     this.initializeForm();
   }
@@ -405,6 +412,9 @@ export class SettingsAccountComponent implements OnInit, OnDestroy {
 
             // Update localStorage with the loaded user data
             localStorage.setItem('user', JSON.stringify(response.user));
+
+            // Reload profile ID in QuizService to ensure synchronization
+            this._quizService.reloadProfileId();
           }
         },
         error: (error) => {
@@ -602,18 +612,31 @@ export class SettingsAccountComponent implements OnInit, OnDestroy {
           this._toastr.success('Profile updated successfully');
 
           // Update local user data with response if available
-          if (response && response.user) {
-            this.userData = response;
+          if (response && response.data) {
+            this.userData = response.data;
             this.populateForm();
 
             // Update UserService with the new user data
-            this._userService.user = response.user;
+            this._userService.user = response.data.user;
+            this._userService.userValue = response.data.user;
 
             // Update localStorage with the new user data
-            localStorage.setItem('user', JSON.stringify(response.user));
+            localStorage.setItem('user', JSON.stringify(response.data.user));
+
+            // Also update the complete user data structure in localStorage for the guard service
+            localStorage.setItem('completeUserData', JSON.stringify(response.data));
 
             // Reload navigation to reflect any role changes
             this._navigationService.get().subscribe();
+
+            // Reload profile ID in QuizService to reflect profile changes
+            this._quizService.reloadProfileId();
+
+            // Force change detection to update the UI
+            this._changeDetectorRef.detectChanges();
+
+            // Check and show first action guide modal if this is first login
+            this.checkAndShowFirstActionGuide(response.data.user);
           } else {
             // Refresh user data from server
             this.loadUserData();
@@ -839,5 +862,72 @@ export class SettingsAccountComponent implements OnInit, OnDestroy {
       return (this.userData.user as any).profil_id[0].en || 'Unknown Profile';
     }
     return 'No Profile Selected';
+  }
+
+  /**
+   * Check if this is first login and show the action guide modal
+   */
+  private checkAndShowFirstActionGuide(user: User): void {
+    // Check if firstLogin flag exists in localStorage
+    const firstLogin = localStorage.getItem('firstLogin') === 'true';
+
+    if (!firstLogin || !user.role || !Array.isArray(user.role)) {
+      return;
+    }
+
+    // Check if user is PME or Institution (roles 3, 4, 5)
+    const isPMEorInstitution =
+      user.role.includes(3) || user.role.includes(4) || user.role.includes(5);
+
+    if (!isPMEorInstitution) {
+      return;
+    }
+
+    // Show the modal after a small delay to ensure smooth UX
+    setTimeout(() => {
+      const dialogRef = this._dialog.open(FirstActionGuideModalComponent, {
+        width: '600px',
+        maxWidth: '95vw',
+        disableClose: false,
+        panelClass: 'first-action-guide-dialog',
+        data: {
+          userRole: user.role,
+          userName: user.name?.split(' ')[0] || 'there',
+        },
+      });
+
+      // Keep firstLogin flag for future onboarding scenarios
+      dialogRef.afterClosed().subscribe(() => {
+        // Don't remove firstLogin - keep it for other onboarding scenarios
+      });
+    }, 500);
+  }
+
+  /**
+   * Check if this is an institution's first login
+   */
+  public isInstitutionFirstLogin(): boolean {
+    const firstLogin = localStorage.getItem('firstLogin') === 'true';
+    const isInstitution = this.userData?.user?.role?.includes(5); // Institution Admin
+    const orgName = this.userData?.organization?.legalName || '';
+    const userName = this.userData?.user?.name || '';
+    // Organization is not customized if it's empty OR if it equals the user name
+    const organizationNotCustomized = !orgName || orgName === userName;
+
+    return firstLogin && isInstitution && organizationNotCustomized;
+  }
+
+  /**
+   * Check if this is a PME's first login
+   */
+  public isPMEFirstLogin(): boolean {
+    const firstLogin = localStorage.getItem('firstLogin') === 'true';
+    const isPME = this.userData?.user?.role?.includes(3) || this.userData?.user?.role?.includes(4); // PME roles
+    const orgName = this.userData?.organization?.legalName || '';
+    const userName = this.userData?.user?.name || '';
+    // Organization is not customized if it's empty OR if it equals the user name
+    const organizationNotCustomized = !orgName || orgName === userName;
+
+    return firstLogin && isPME && organizationNotCustomized;
   }
 }

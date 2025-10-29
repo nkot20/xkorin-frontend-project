@@ -23,6 +23,9 @@ import {
   PaginationData,
   PaginationEvent,
 } from 'app/modules/shared/pagination';
+import { ProfileCompletionGuardService } from 'app/core/guards/profile-completion-guard.service';
+import { MatDialog } from '@angular/material/dialog';
+import { ProfileCompletionRequiredModalComponent } from 'app/modules/shared/profile-completion-required-modal/profile-completion-required-modal.component';
 
 export interface Assessment {
   id: string;
@@ -49,6 +52,15 @@ interface Project {
   category: string; // Project category
   hasPrograms?: boolean; // Flag indicating if project has associated programs
   relatedPrograms?: RelatedProgram[]; // List of programs associated with the project
+  exam?: {
+    _id: string;
+    corporateProjectId: string;
+    createdAt: string;
+    status: string;
+    completionRate: number;
+    type: string;
+    audited: boolean;
+  };
 }
 
 /**
@@ -115,6 +127,7 @@ export class ProjectListComponent implements OnInit, OnDestroy {
   loading: boolean = false; // Loading state indicator
   error: string | null = null; // Error message if any
   private loadingPrograms: { [key: string]: boolean } = {}; // Loading state for each project's programs
+  private programErrors: { [key: string]: string } = {}; // Error state for each project's programs
   isEmpty: boolean = false;
 
   // Search and filter properties
@@ -177,7 +190,9 @@ export class ProjectListComponent implements OnInit, OnDestroy {
     private authService: AuthService,
     private examService: ExamService,
     private snackBar: MatSnackBar,
-    private readonly _errorHandlingService: ErrorHandlingService
+    private readonly _errorHandlingService: ErrorHandlingService,
+    private profileGuardService: ProfileCompletionGuardService,
+    private dialog: MatDialog
   ) {
     // Initialize applyFilter to false by default
     this.applyFilter = false;
@@ -292,14 +307,16 @@ export class ProjectListComponent implements OnInit, OnDestroy {
     if (!project.relatedPrograms) {
       this.loadingPrograms[project._id] = true;
       const programSub = this.projetService
-        .getProjectPrograms(this.currentUsagerId, project._id)
+        .getProjectPrograms(this.currentUserOrganisationId, project._id)
         .subscribe({
           next: (programs) => {
             project.relatedPrograms = programs;
             this.loadingPrograms[project._id] = false;
+            this.programErrors[project._id] = ''; // Clear any previous error
           },
           error: (error) => {
             this.loadingPrograms[project._id] = false;
+            this.programErrors[project._id] = error.message || 'Failed to load programs';
           },
         });
 
@@ -314,6 +331,42 @@ export class ProjectListComponent implements OnInit, OnDestroy {
    */
   isLoadingPrograms(projectId: string): boolean {
     return this.loadingPrograms[projectId] || false;
+  }
+
+  hasProgramError(projectId: string): boolean {
+    return !!this.programErrors[projectId];
+  }
+
+  getProgramError(projectId: string): string {
+    return this.programErrors[projectId] || '';
+  }
+
+  /**
+   * Retry loading programs for a project
+   * @param project The project to retry loading programs for
+   */
+  retryLoadPrograms(project: Project): void {
+    // Clear previous error and data
+    this.programErrors[project._id] = '';
+    project.relatedPrograms = undefined;
+
+    // Reload programs
+    this.loadingPrograms[project._id] = true;
+    const programSub = this.projetService
+      .getProjectPrograms(this.currentUserOrganisationId, project._id)
+      .subscribe({
+        next: (programs) => {
+          project.relatedPrograms = programs;
+          this.loadingPrograms[project._id] = false;
+          this.programErrors[project._id] = ''; // Clear any previous error
+        },
+        error: (error) => {
+          this.loadingPrograms[project._id] = false;
+          this.programErrors[project._id] = error.message || 'Failed to load programs';
+        },
+      });
+
+    this.subscriptions.push(programSub);
   }
 
   /**
@@ -339,6 +392,22 @@ export class ProjectListComponent implements OnInit, OnDestroy {
    * FEATURE FLAG ADDED-------------------
    */
   openProjetModal(): void {
+    // Check if profile is complete for PME users with fresh data
+    this.profileGuardService.isPMEProfileCompleteAsync().subscribe((isComplete) => {
+      if (!isComplete) {
+        this.showProfileCompletionRequiredModal('create_project');
+        return;
+      }
+
+      // Profile is complete, proceed with project creation
+      this.proceedWithProjectCreation();
+    });
+  }
+
+  /**
+   * Proceed with project creation after profile check
+   */
+  private proceedWithProjectCreation(): void {
     // only open if the flag of this functionality is active
     if (this.featureFlagsService.isEnabled(FEATURE_FLAGS.PROJECT_CREATION)) {
       const modalSub = this.projetService.openProjetCreationModal().subscribe((result) => {
@@ -357,15 +426,15 @@ export class ProjectListComponent implements OnInit, OnDestroy {
    * @returns Formatted date string
    */
   formatDate(dateString: string): string {
-    if (!dateString) return '';
+    if (!dateString) return '--';
 
     const date = new Date(dateString);
-    if (isNaN(date.getTime())) return dateString;
+    if (isNaN(date.getTime())) return '--';
 
     return date.toLocaleDateString('en-US', {
       year: 'numeric',
       month: 'short',
-      day: 'numeric',
+      day: '2-digit',
     });
   }
 
@@ -386,31 +455,55 @@ export class ProjectListComponent implements OnInit, OnDestroy {
   }
 
   /**
+   * Check if the project assessment is actually completed
+   * This handles cases where the backend doesn't update the project status correctly
+   */
+  isAssessmentCompleted(project: Project): boolean {
+    // If project status is 'Completed', it's definitely completed
+    if (project.status === 'Completed') {
+      return true;
+    }
+
+    // If project has an exam, check the exam's completion status
+    if (project.exam) {
+      // Check if exam completion rate is 100% or exam status indicates completion
+      if (project.exam.completionRate >= 100 || project.exam.status === 'completed') {
+        return true;
+      }
+    }
+
+    // If project has a score and category, it's likely completed
+    if (project.score && project.category) {
+      // Convert score to number if it's a string, then check if it's greater than 0
+      const scoreValue =
+        typeof project.score === 'string' ? parseFloat(project.score) : project.score;
+      if (scoreValue > 0) {
+        return true;
+      }
+    }
+
+    return false;
+  }
+
+  /**
+   * Get the actual status of the project assessment
+   * This handles cases where the backend doesn't update the project status correctly
+   */
+  getActualAssessmentStatus(project: Project): string {
+    if (this.isAssessmentCompleted(project)) {
+      return 'Completed';
+    }
+    return project.status;
+  }
+
+  /**
    * start project assessment
    * @param exam exam to do
    */
   startAssessment(projectId: string) {
-    // firstly verify if an exam exist for this project
-    this.projetService.getProjectAssessment(projectId).subscribe({
-      next: (exam) => {
-        if (exam) {
-          this.clearLocalStorage();
-          localStorage.setItem('currentExam', JSON.stringify(exam.examId));
-          this.router.navigate(['project/details/assessment/quiz', exam.examId]);
-        } else {
-          // if any exam, create it
-          this.createNewExam(projectId);
-        }
-      },
-      error: (error) => {
-        const processedError = this._errorHandlingService.processError(error);
-        this.snackBar.open(processedError.message, 'Close', {
-          duration: 4000,
-          horizontalPosition: 'center',
-          verticalPosition: 'top',
-        });
-      },
-    });
+    // Always create a new exam for each assessment to ensure each project has its own unique exam
+    // This avoids the backend issue where getProjectAssessment returns the same exam ID for all projects
+    this.createNewExam(projectId);
   }
 
   private createNewExam(projectId: string): void {
@@ -420,10 +513,10 @@ export class ProjectListComponent implements OnInit, OnDestroy {
         userOrganisationId: this.currentUserOrganisationId,
       })
       .subscribe({
-        next: (exam) => {
+        next: (examResponse: any) => {
           this.clearLocalStorage();
-          localStorage.setItem('currentExam', JSON.stringify(exam._id));
-          this.router.navigate(['project/details/assessment/quiz', exam._id]);
+          localStorage.setItem('currentExam', JSON.stringify(examResponse.exam._id));
+          this.router.navigate(['project/details/assessment/quiz', examResponse.exam._id]);
         },
         error: (error) => {
           const processedError = this._errorHandlingService.processError(error);
@@ -578,7 +671,25 @@ export class ProjectListComponent implements OnInit, OnDestroy {
    * Update pagination based on filtered results
    */
   private updatePagination(): void {
-    this.totalPages = Math.ceil(this.filteredProjects.length / this.itemsPerPage);
+    const totalItems = this.filteredProjects.length;
+
+    // Build items-per-page options starting with 5, then tens up to next multiple of 10
+    const dynamicOptions: number[] = [];
+    if (!dynamicOptions.includes(5)) dynamicOptions.push(5);
+    const maxOption = totalItems > 0 ? Math.ceil(totalItems / 10) * 10 : 10;
+    for (let n = 10; n <= maxOption; n += 10) {
+      dynamicOptions.push(n);
+    }
+    this.paginationData.itemsPerPageOptions = dynamicOptions;
+
+    // Cap itemsPerPage to the max offered option
+    const maxOffered = Math.max(...dynamicOptions);
+    if (this.itemsPerPage > maxOffered) {
+      this.itemsPerPage = maxOffered;
+    }
+
+    // Recalculate total pages
+    this.totalPages = Math.ceil(totalItems / this.itemsPerPage);
 
     // Reset to first page if current page is beyond total pages
     if (this.currentPage > this.totalPages && this.totalPages > 0) {
@@ -588,7 +699,7 @@ export class ProjectListComponent implements OnInit, OnDestroy {
     // Update pagination data
     this.paginationData.currentPage = this.currentPage;
     this.paginationData.totalPages = this.totalPages;
-    this.paginationData.totalItems = this.filteredProjects.length;
+    this.paginationData.totalItems = totalItems;
     this.paginationData.itemsPerPage = this.itemsPerPage;
 
     this.updatePaginatedProjects();
@@ -612,6 +723,30 @@ export class ProjectListComponent implements OnInit, OnDestroy {
    */
   onEmptyStateButtonClick(): void {
     this.openProjetModal();
+  }
+
+  /**
+   * Show profile completion required modal
+   */
+  private showProfileCompletionRequiredModal(actionType: 'create_project' | 'apply_program'): void {
+    const user = this.authService.user;
+    if (!user) return;
+
+    const dialogRef = this.dialog.open(ProfileCompletionRequiredModalComponent, {
+      width: '600px',
+      maxWidth: '95vw',
+      disableClose: false,
+      panelClass: 'profile-completion-required-dialog',
+      data: {
+        userRole: user.role || [],
+        actionType: actionType,
+      },
+    });
+
+    dialogRef.afterClosed().subscribe(() => {
+      // Refresh profile completion status after modal closes
+      this.profileGuardService.refreshProfileCompletion();
+    });
   }
 
   // Pagination event handlers

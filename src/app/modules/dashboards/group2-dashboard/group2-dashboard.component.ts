@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
@@ -51,13 +51,23 @@ export class Group2DashboardComponent implements OnInit, OnDestroy {
   public shouldShowEmptyState$ = new BehaviorSubject<boolean>(false);
   public isCheckingEmptyState$ = new BehaviorSubject<boolean>(true);
 
+  // Dynamic empty state content - using BehaviorSubject for change detection
+  public emptyStateTitle$ = new BehaviorSubject<string>('');
+  public emptyStateDescription$ = new BehaviorSubject<string>('');
+  public emptyStatePrimaryButtonText$ = new BehaviorSubject<string>('');
+  public isFirstLogin: boolean = false;
+
+  // Force template re-render
+  public emptyStateKey$ = new BehaviorSubject<number>(0);
+
   constructor(
     private _group2DashboardService: Group2DashboardService,
     private _authService: AuthService,
     private _userService: UserService,
     private _router: Router,
     private _tabService: TabService,
-    private _snackBar: MatSnackBar
+    private _snackBar: MatSnackBar,
+    private _changeDetectorRef: ChangeDetectorRef
   ) {
     this.state$ = this._group2DashboardService.state$;
   }
@@ -65,6 +75,7 @@ export class Group2DashboardComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     // Get the user information from AuthService
     this.user = this._authService.user;
+    this.isFirstLogin = localStorage.getItem('firstLogin') === 'true';
 
     // Trigger the data load for the dashboard
     this._group2DashboardService.loadAllDashboardData();
@@ -82,6 +93,20 @@ export class Group2DashboardComponent implements OnInit, OnDestroy {
       if (state.error) {
         this.isCheckingEmptyState$.next(false);
       }
+    });
+
+    // Listen for profile completion changes to update empty state content
+    this.profileCompletion$.pipe(takeUntil(this.destroy$)).subscribe((profileData) => {
+      if (profileData) {
+        this.updateEmptyStateContent();
+      }
+    });
+
+    // Listen for window focus to update empty state content after reconnection
+    window.addEventListener('focus', () => {
+      this.user = this._authService.user;
+      this.isFirstLogin = localStorage.getItem('firstLogin') === 'true';
+      this.updateEmptyStateContent();
     });
   }
 
@@ -152,10 +177,39 @@ export class Group2DashboardComponent implements OnInit, OnDestroy {
   }
 
   /**
+   * Update empty state content - After modal was shown, always show "Ready to get started!"
+   */
+  private updateEmptyStateContent(): void {
+    // Check if profile is complete (completion >= 40%)
+    const profileCompletion = this.profileCompletion$.value?.completionPercentage || 0;
+    const isProfileComplete = profileCompletion >= 40;
+
+    if (this.isFirstLogin && !isProfileComplete) {
+      // First login + incomplete profile = Welcome + Complete profile
+      this.emptyStateTitle$.next('Welcome to Xkorin!');
+      this.emptyStateDescription$.next(
+        "Let's get you started! Complete your profile to unlock all features and discover programs that match your project needs."
+      );
+      this.emptyStatePrimaryButtonText$.next('Complete my profile');
+    } else {
+      // Profile complete OR not first login = Ready to get started + Create project
+      this.emptyStateTitle$.next('Ready to get started!');
+      this.emptyStateDescription$.next(
+        'Create your first project to structure your initiatives and access funding opportunities.'
+      );
+      this.emptyStatePrimaryButtonText$.next('Create my first project');
+    }
+
+    // Force change detection
+    this._changeDetectorRef.detectChanges();
+  }
+
+  /**
    * Check empty state logic for Group2 Dashboard
    * For Group2: Show empty state if:
-   * - Profile completion < 40%
-   * - No projects created yet
+   * - firstLogin is true (first time user)
+   * - OR profile completion < 40%
+   * - OR no projects created yet
    */
   private checkEmptyState(): void {
     this.profileCompletion$.pipe(takeUntil(this.destroy$)).subscribe((profileData) => {
@@ -170,27 +224,28 @@ export class Group2DashboardComponent implements OnInit, OnDestroy {
         return; // Wait for profile data
       }
 
+      // Check if this is first login
+      const isFirstLogin = localStorage.getItem('firstLogin') === 'true';
+
       // Check profile completion (< 40%)
       const hasLowProfileCompletion = profileData.completionPercentage < 40;
 
-      // For Group2, we can make a decision based on profile completion only
-      // If completion is >= 40%, likely not empty state, so load data
-      if (!hasLowProfileCompletion) {
-        this.shouldShowEmptyState$.next(false);
+      // Show empty state ONLY for first login with incomplete profile
+      if (isFirstLogin && hasLowProfileCompletion) {
+        this.updateEmptyStateContent(); // Welcome + Complete profile
+        this.shouldShowEmptyState$.next(true);
+        this.isFirstTimeUser$.next(true);
         this.isCheckingEmptyState$.next(false);
-        this._group2DashboardService.loadAllDashboardData();
         return;
       }
 
-      // If completion < 40%, we need to check project count
-      // But we don't want to load data just to check, so we'll assume empty state
-      // and only load data when user chooses to explore
-      this.shouldShowEmptyState$.next(true);
-      this.isFirstTimeUser$.next(true);
+      // After profile completion + modal OR not first login = Normal dashboard
+      this.shouldShowEmptyState$.next(false);
+      this.isFirstTimeUser$.next(false);
       this.isCheckingEmptyState$.next(false);
 
-      // TODO: When backend provides project count in user profile, use that instead
-      // For now, we assume low completion = empty state
+      // Load dashboard data
+      this._group2DashboardService.loadAllDashboardData();
     });
   }
 
@@ -198,7 +253,17 @@ export class Group2DashboardComponent implements OnInit, OnDestroy {
    * Handle empty state primary action (go to profile settings)
    */
   onEmptyStatePrimaryAction(): void {
-    this.navigateToAccountSettings();
+    // Check if this is first login with incomplete profile
+    const profileCompletion = this.profileCompletion$.value?.completionPercentage || 0;
+    const isProfileComplete = profileCompletion >= 40;
+
+    if (this.isFirstLogin && !isProfileComplete) {
+      // First login + incomplete profile = Go to settings
+      this.navigateToAccountSettings();
+    } else {
+      // Profile complete OR not first login = Go to create project
+      this.navigateToProjectsList();
+    }
   }
 
   /**

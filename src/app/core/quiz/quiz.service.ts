@@ -1,7 +1,7 @@
 /* The `QuizService` class in TypeScript manages quiz initialization, state management, navigation,
 answer selection, progress calculation, UI visualization, and modal display for an Angular
 application. */
-import { Injectable } from '@angular/core';
+import { Injectable, ChangeDetectorRef } from '@angular/core';
 import {
   BehaviorSubject,
   filter,
@@ -9,6 +9,7 @@ import {
   Observable,
   ReplaySubject,
   switchMap,
+  take,
   tap,
   throwError,
 } from 'rxjs';
@@ -78,6 +79,28 @@ export class QuizService {
   }
 
   private initProfileId(): void {
+    if (!this.currentUserId) {
+      return;
+    }
+
+    this.userService.getMe(this.currentUserId).subscribe({
+      next: (response) => {
+        const profils = response.user.profil_id;
+        if (Array.isArray(profils) && profils.length > 0) {
+          this.profileId = profils[0]._id;
+          this.profileIdReady$.next(this.profileId);
+        } else {
+          this.profileIdReady$.next(profils);
+        }
+      },
+    });
+  }
+
+  /**
+   * Reload profile ID from current user data
+   * This method should be called when user profile is updated
+   */
+  reloadProfileId(): void {
     if (!this.currentUserId) {
       return;
     }
@@ -166,88 +189,99 @@ export class QuizService {
 
   private loadImprint(quiz: any, imprint: any, isFirstImprint: boolean): void {
     this.clearExamState();
-    const id = this.getProfileIdSync();
-    this._imprintService.getImprintsWithVariables(id, imprint._id).subscribe((data: any) => {
-      // Ensure that the first dimension is always expanded
-      const formattedVariables = data.variables.map((item: any, index) => {
-        // Extract importance questions from children
-        const importanceQuestions: Question[] = [];
-        item.children.forEach((child: any) => {
-          const importanceQs = child.questions.filter((q: Question) => q.weighting);
-          importanceQuestions.push(...importanceQs);
-        });
 
-        return {
-          _id: item.variable._id,
-          name: item.variable.name,
-          label: item.variable.label,
-          isAddedByCompany: item.variable.isAddedByCompany,
-          dafaultWeight: item.variable.dafaultWeight,
-          isFactor: item.variable.isFactor,
-          imprintId: item.variable.imprintId,
-          children: item.children.map((child: any) => ({
-            ...child,
-            questions: child.questions.filter((q: Question) => !q.weighting),
+    // Wait for profileId to be available before making the API call
+    this.profileIdReady$
+      .pipe(
+        filter((profileId) => profileId !== null && profileId !== undefined),
+        take(1)
+      )
+      .subscribe((id: string) => {
+        this._imprintService.getImprintsWithVariables(id, imprint._id).subscribe((data: any) => {
+          // Ensure that the first dimension is always expanded
+          const formattedVariables = data.variables.map((item: any, index) => {
+            // Extract importance questions from children
+            const importanceQuestions: Question[] = [];
+            item.children.forEach((child: any) => {
+              const importanceQs = child.questions.filter((q: Question) => q.weighting);
+              importanceQuestions.push(...importanceQs);
+            });
+
+            return {
+              _id: item.variable._id,
+              name: item.variable.name,
+              label: item.variable.label,
+              isAddedByCompany: item.variable.isAddedByCompany,
+              dafaultWeight: item.variable.dafaultWeight,
+              isFactor: item.variable.isFactor,
+              imprintId: item.variable.imprintId,
+              children: item.children.map((child: any) => ({
+                ...child,
+                questions: child.questions.filter((q: Question) => !q.weighting),
+                progress: 0,
+                finished: false,
+              })),
+              importanceQuestions,
+              importanceProgress: 0,
+              progress: 0,
+              status: 'not-started' as const,
+              isExpanded: index === 0,
+            };
+          });
+
+          // Preserve the previous imprint's status and progress
+          const previousImprint = quiz.currentImprint;
+          if (previousImprint) {
+            const imprintIndex = quiz.allImprints.findIndex(
+              (imp: any) => imp._id === previousImprint._id
+            );
+            if (imprintIndex !== -1) {
+              quiz.allImprints[imprintIndex] = {
+                ...previousImprint,
+                status: previousImprint.progress === 100 ? 'completed' : 'in-progress',
+              };
+            }
+          }
+
+          quiz.currentImprint = {
+            ...imprint,
             progress: 0,
-            finished: false,
-          })),
-          importanceQuestions,
-          importanceProgress: 0,
-          progress: 0,
-          status: 'not-started' as const,
-          isExpanded: index === 0,
-        };
-      });
-
-      // Preserve the previous imprint's status and progress
-      const previousImprint = quiz.currentImprint;
-      if (previousImprint) {
-        const imprintIndex = quiz.allImprints.findIndex(
-          (imp: any) => imp._id === previousImprint._id
-        );
-        if (imprintIndex !== -1) {
-          quiz.allImprints[imprintIndex] = {
-            ...previousImprint,
-            status: previousImprint.progress === 100 ? 'completed' : 'in-progress',
+            status: 'in-progress' as const,
+            isExpanded: true,
+            variables: formattedVariables,
           };
-        }
-      }
 
-      quiz.currentImprint = {
-        ...imprint,
-        progress: 0,
-        status: 'in-progress' as const,
-        isExpanded: true,
-        variables: formattedVariables,
-      };
+          quiz.currentVariable = formattedVariables[0];
+          // If importance questions exist, start with them
+          if (quiz.currentVariable.importanceQuestions?.length > 0) {
+            quiz.currentChild = {
+              _id: 'importance_section',
+              name: 'Importance',
+              label: 'Importance Questions',
+              questions: quiz.currentVariable.importanceQuestions,
+              progress: 0,
+              isAddedByCompany: false,
+              dafaultWeight: 0,
+              definition: '',
+              isFactor: false,
+              children: [],
+              finished: false,
+            };
+          } else {
+            quiz.currentChild = formattedVariables[0]?.children[0];
+          }
+          quiz.currentQuestionIndex = 0;
 
-      quiz.currentVariable = formattedVariables[0];
-      // If importance questions exist, start with them
-      if (quiz.currentVariable.importanceQuestions?.length > 0) {
-        quiz.currentChild = {
-          _id: 'importance_section',
-          name: 'Importance',
-          label: 'Importance Questions',
-          questions: quiz.currentVariable.importanceQuestions,
-          progress: 0,
-          isAddedByCompany: false,
-          dafaultWeight: 0,
-          definition: '',
-          isFactor: false,
-          children: [],
-          finished: false,
-        };
-      } else {
-        quiz.currentChild = formattedVariables[0]?.children[0];
-      }
-      quiz.currentQuestionIndex = 0;
+          // Use setTimeout to avoid ExpressionChangedAfterItHasBeenCheckedError
+          setTimeout(() => {
+            this._quiz.next(quiz);
+          }, 0);
 
-      this._quiz.next(quiz);
-
-      if (isFirstImprint) {
-        this.showJourneyModal();
-      }
-    });
+          if (isFirstImprint) {
+            this.showJourneyModal();
+          }
+        });
+      });
   }
 
   /**

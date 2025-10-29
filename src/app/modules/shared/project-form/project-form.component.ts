@@ -270,6 +270,10 @@ export class ProjectFormComponent implements OnInit, OnDestroy, ControlValueAcce
     });
   }
 
+  onSelectOpened(opened: boolean): void {
+    // Method to handle select opening/closing events
+  }
+
   getSectorTitle(sector: any): string {
     if (sector.Title) {
       return sector.Title;

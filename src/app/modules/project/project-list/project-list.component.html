@@ -1,6 +1,7 @@
 <div class="px-4 py-1 lg:py-1 lg:px-8">
   <h1 class="text-3xl font-bold tracking-tight text-gray-900">Projects list</h1>
 </div>
+
 <!-- Search and Filters Section - Only shown when data is loaded and not empty -->
 <div
   *ngIf="!loading && projects.length > 0"
@@ -253,9 +254,9 @@
             <td class="px-4 py-8">
               <span
                 class="px-3 py-1 rounded-full text-sm font-medium"
-                [ngClass]="getStatusClass(project.status)"
+                [ngClass]="getStatusClass(getActualAssessmentStatus(project))"
               >
-                {{ project.status }}
+                {{ getActualAssessmentStatus(project) }}
               </span>
             </td>
             <td class="px-4 py-8 font-semibold text-gray-700">
@@ -296,7 +297,11 @@
                   Start assessment
                 </button>
                 <button
-                  *ngIf="project.status === 'in progress' && isProjectContinueEnabled$ | async"
+                  *ngIf="
+                    project.status === 'in progress' &&
+                      !isAssessmentCompleted(project) &&
+                      isProjectContinueEnabled$ | async
+                  "
                   class="bg-xkorin-blue hover:bg-blue-800 text-white px-4 py-2 rounded-lg text-sm font-medium transition-all shadow-md hover:shadow-lg"
                   (click)="continueAssessment(project.exam._id)"
                 >
@@ -316,15 +321,34 @@
               </ng-container>
               <ng-container *ngIf="!isLoadingPrograms(project._id)">
                 <div class="bg-white rounded-xl shadow-md overflow-hidden">
+                  <!-- Error State -->
+                  <div *ngIf="hasProgramError(project._id)" class="p-8 text-center text-red-500">
+                    <mat-icon class="text-4xl mb-2 text-red-400">error</mat-icon>
+                    <p class="font-medium mb-4">Failed to load programs</p>
+                    <button
+                      (click)="retryLoadPrograms(project)"
+                      class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+                    >
+                      Retry
+                    </button>
+                  </div>
+                  <!-- Empty State -->
                   <div
-                    *ngIf="!project.relatedPrograms || project.relatedPrograms.length === 0"
+                    *ngIf="
+                      !hasProgramError(project._id) &&
+                      (!project.relatedPrograms || project.relatedPrograms.length === 0)
+                    "
                     class="p-8 text-center text-gray-500"
                   >
                     <mat-icon class="text-4xl mb-2 text-gray-400">folder_open</mat-icon>
                     <p>This project has not participated in any program.</p>
                   </div>
                   <div
-                    *ngIf="project.relatedPrograms && project.relatedPrograms.length > 0"
+                    *ngIf="
+                      !hasProgramError(project._id) &&
+                      project.relatedPrograms &&
+                      project.relatedPrograms.length > 0
+                    "
                     class="overflow-x-auto"
                   >
                     <table class="w-full">
@@ -335,7 +359,7 @@
                           <th class="p-3 text-left">FIRST AUDIT</th>
                           <th class="p-3 text-left">LAST AUDIT</th>
                           <th class="p-3 text-left">LAST MODIFIED</th>
-                          <th class="p-3 text-left">ACTION</th>
+                          <!-- <th class="p-3 text-left">ACTION</th> -->
                         </tr>
                       </thead>
                       <tbody class="divide-y divide-gray-100">
@@ -347,24 +371,24 @@
                             {{ program.program.name }}
                           </td>
                           <td class="p-3 text-gray-600">
-                            {{ program.initIndex }}
+                            {{ program.programProject.initIndex || '--' }}
                           </td>
                           <td class="p-3 text-gray-600">
-                            {{ program.firstAuditedIndex }}
+                            {{ program.programProject.firstAuditedIndex || '--' }}
                           </td>
                           <td class="p-3 text-gray-600">
-                            {{ program.lastAuditedIndex }}
+                            {{ program.programProject.lastAuditedIndex || '--' }}
                           </td>
                           <td class="p-3 text-gray-600">
-                            {{ program.lastModificationDate }}
+                            {{ formatDate(program.programProject.lastModificationDate) }}
                           </td>
-                          <td class="p-3">
+                          <!-- <td class="p-3">
                             <button
                               class="text-blue-600 hover:text-blue-700 border border-blue-200 hover:border-blue-300 hover:bg-blue-50 px-3 py-1 rounded-lg text-sm font-medium transition-all"
                             >
                               Details
                             </button>
-                          </td>
+                          </td> -->
                         </tr>
                       </tbody>
                     </table>
@@ -387,23 +411,23 @@
   >
     <!-- Card Header -->
     <div class="p-4 border-b border-gray-100">
-      <div class="flex justify-between items-start mb-3">
-        <div class="flex-1">
-          <h3 class="font-semibold text-gray-800 text-lg mb-1">
+      <div class="flex items-start justify-between mb-3 gap-2">
+        <div class="flex-1 min-w-0">
+          <h3 class="font-semibold text-gray-800 text-base min-[400px]:text-lg mb-0 truncate">
             {{ project.title }}
           </h3>
-          <p class="text-sm text-gray-500">{{ project.date }}</p>
+          <p class="text-xs min-[400px]:text-sm text-gray-500">{{ project.date }}</p>
         </div>
         <span
-          class="px-3 py-1 rounded-full text-sm font-medium"
-          [ngClass]="getStatusClass(project.status)"
+          class="shrink-0 px-2.5 py-0.5 min-[400px]:px-3 min-[400px]:py-1 rounded-full text-xs min-[400px]:text-sm font-medium"
+          [ngClass]="getStatusClass(getActualAssessmentStatus(project))"
         >
-          {{ project.status }}
+          {{ getActualAssessmentStatus(project) }}
         </span>
       </div>
 
       <!-- Project Stats -->
-      <div class="grid grid-cols-2 gap-4 mb-4">
+      <div class="grid grid-cols-2 gap-3 mb-4">
         <div class="text-center p-3 bg-gray-50 rounded-xl">
           <div class="text-sm text-gray-500 mb-1">Score</div>
           <div class="font-semibold text-gray-800">
@@ -414,7 +438,7 @@
           <div class="text-sm text-gray-500 mb-1">Category</div>
           <span
             *ngIf="project.score !== 'Not Available'"
-            class="px-2 py-1 rounded-full text-xs font-medium"
+            class="inline-block max-w-[140px] min-[400px]:max-w-none px-2 py-1 rounded-full text-[10px] min-[400px]:text-xs font-medium truncate"
             [ngClass]="getIndexCategoryClass(project.category)"
           >
             {{ project.category }}
@@ -449,7 +473,11 @@
         Start assessment
       </button>
       <button
-        *ngIf="project.status === 'in progress' && isProjectContinueEnabled$ | async"
+        *ngIf="
+          project.status === 'in progress' &&
+            !isAssessmentCompleted(project) &&
+            isProjectContinueEnabled$ | async
+        "
         class="flex-1 bg-xkorin-blue hover:bg-blue-800 text-white px-4 py-3 rounded-xl text-sm font-medium transition-all shadow-md hover:shadow-lg"
         (click)="continueAssessment(project.exam._id)"
       >
@@ -487,15 +515,34 @@
           </div>
         </ng-container>
         <ng-container *ngIf="!isLoadingPrograms(project._id)">
+          <!-- Error State -->
+          <div *ngIf="hasProgramError(project._id)" class="text-center py-8 text-red-500">
+            <mat-icon class="text-3xl mb-2 text-red-400">error</mat-icon>
+            <p class="text-sm font-medium mb-3">Failed to load programs</p>
+            <button
+              (click)="retryLoadPrograms(project)"
+              class="bg-red-500 hover:bg-red-600 text-white px-3 py-1.5 rounded-lg text-xs font-medium transition-colors"
+            >
+              Retry
+            </button>
+          </div>
+          <!-- Empty State -->
           <div
-            *ngIf="!project.relatedPrograms || project.relatedPrograms.length === 0"
+            *ngIf="
+              !hasProgramError(project._id) &&
+              (!project.relatedPrograms || project.relatedPrograms.length === 0)
+            "
             class="text-center py-8 text-gray-500"
           >
             <mat-icon class="text-3xl mb-2 text-gray-400">folder_open</mat-icon>
             <p class="text-sm">No program associated with this project.</p>
           </div>
           <div
-            *ngIf="project.relatedPrograms && project.relatedPrograms.length > 0"
+            *ngIf="
+              !hasProgramError(project._id) &&
+              project.relatedPrograms &&
+              project.relatedPrograms.length > 0
+            "
             class="space-y-3"
           >
             <div *ngFor="let program of project.relatedPrograms" class="bg-gray-50 rounded-xl p-4">
@@ -506,7 +553,7 @@
                 <div>Init: {{ program.initIndex }}</div>
                 <div>First: {{ program.firstAuditedIndex }}</div>
                 <div>Last: {{ program.lastAuditedIndex }}</div>
-                <div>Modified: {{ program.lastModificationDate }}</div>
+                <div>Modified: {{ formatDate(program.lastModificationDate) }}</div>
               </div>
               <button
                 class="text-blue-600 hover:text-blue-700 border border-blue-200 hover:border-blue-300 hover:bg-blue-50 px-3 py-2 rounded-lg text-sm font-medium transition-all w-full"

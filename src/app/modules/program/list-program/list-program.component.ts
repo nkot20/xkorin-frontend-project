@@ -54,6 +54,8 @@ import {
 import { PageErrorComponent } from 'app/modules/shared/page-error/page-error.component';
 import { EmptyStateComponent, EmptyStateButton } from 'app/modules/shared/empty-state';
 import { ErrorHandlingService, ErrorInfo } from 'app/core/error/error-handling.service';
+import { ProfileCompletionGuardService } from 'app/core/guards/profile-completion-guard.service';
+import { ProfileCompletionRequiredModalComponent } from 'app/modules/shared/profile-completion-required-modal/profile-completion-required-modal.component';
 
 @Component({
   selector: 'list-program',
@@ -188,7 +190,8 @@ export class ListProgramComponent implements OnInit, OnDestroy, AfterViewInit {
     private readonly authService: AuthService,
     private readonly cdr: ChangeDetectorRef,
     private readonly layoutUpdateService: LayoutUpdateService,
-    private readonly errorHandlingService: ErrorHandlingService
+    private readonly errorHandlingService: ErrorHandlingService,
+    private readonly profileGuardService: ProfileCompletionGuardService
   ) {}
 
   ngOnInit(): void {
@@ -216,6 +219,7 @@ export class ListProgramComponent implements OnInit, OnDestroy, AfterViewInit {
         );
         this.totalItems = filteredPrograms.length;
         this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
+
         // Update pagination data
         this.updatePagination();
         // Trigger pagination update
@@ -336,11 +340,44 @@ export class ListProgramComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   createProgram(): void {
-    this.router.navigate(['/programs/create-programs']);
+    // Check if profile is complete for Institution users
+    this.profileGuardService.isInstitutionProfileCompleteAsync().subscribe((isComplete) => {
+      if (!isComplete) {
+        this.showProfileCompletionRequiredModal('create_program');
+        return;
+      }
+
+      // Profile is complete, proceed with program creation
+      this.router.navigate(['/programs/create-programs']);
+    });
   }
 
   viewParticipants(programId: string): void {
     this.router.navigate(['/programs/details', programId]);
+  }
+
+  /**
+   * Show profile completion required modal
+   */
+  private showProfileCompletionRequiredModal(actionType: 'create_program'): void {
+    const user = this.authService.user;
+    if (!user) return;
+
+    const dialogRef = this.dialog.open(ProfileCompletionRequiredModalComponent, {
+      width: '600px',
+      maxWidth: '95vw',
+      disableClose: false,
+      panelClass: 'profile-completion-required-dialog',
+      data: {
+        userRole: user.role || [],
+        actionType: actionType,
+      },
+    });
+
+    dialogRef.afterClosed().subscribe(() => {
+      // Refresh profile completion status after modal closes
+      this.profileGuardService.refreshProfileCompletion();
+    });
   }
 
   private filterPrograms(
@@ -543,6 +580,34 @@ export class ListProgramComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   private updatePagination(): void {
+    // Build items-per-page options as tens up to the next multiple of 10
+    const totalItems = this.totalItems;
+    const dynamicOptions: number[] = [];
+    const maxOption = totalItems > 0 ? Math.ceil(totalItems / 10) * 10 : 10;
+    for (let n = 10; n <= maxOption; n += 10) {
+      dynamicOptions.push(n);
+    }
+    // Ensure current itemsPerPage is present if valid
+    if (this.itemsPerPage > 0 && !dynamicOptions.includes(this.itemsPerPage)) {
+      dynamicOptions.push(this.itemsPerPage);
+      dynamicOptions.sort((a, b) => a - b);
+    }
+    this.paginationData.itemsPerPageOptions = dynamicOptions;
+
+    // Cap itemsPerPage to the max offered option
+    const maxOffered = Math.max(...dynamicOptions);
+    if (this.itemsPerPage > maxOffered) {
+      this.itemsPerPage = maxOffered;
+    }
+
+    // Recalculate total pages based on current items per page
+    this.totalPages = Math.ceil(totalItems / this.itemsPerPage);
+
+    // Reset to first page if current page is beyond total pages
+    if (this.currentPage > this.totalPages && this.totalPages > 0) {
+      this.currentPage = 1;
+    }
+
     // Update pagination data
     this.paginationData.currentPage = this.currentPage;
     this.paginationData.totalPages = this.totalPages;

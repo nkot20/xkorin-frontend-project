@@ -162,27 +162,68 @@
                   <p class="text-xs sm:text-sm text-gray-500 break-words">
                     {{ getImprintDescription(imprint) }}
                   </p>
-                </div>
-                <!-- imprint skeleton -->
-                <div
-                  *ngIf="imprint.status === 'completed' && !hasImprintScore(imprint._id)"
-                  class="animate-pulse flex-shrink-0"
-                >
-                  <p class="h-4 sm:h-5 w-12 sm:w-16 bg-gray-200 rounded mb-2"></p>
-                  <p class="h-3 sm:h-4 w-10 sm:w-12 bg-gray-100 rounded"></p>
-                </div>
-                <!-- imprint score -->
-                <div
-                  *ngIf="imprint.status === 'completed' && hasImprintScore(imprint._id)"
-                  class="flex-shrink-0"
-                >
-                  <p class="text-green-500 font-semibold mb-1 sm:mb-2 text-xs sm:text-sm">
-                    Score:
-                    {{ getImprintScore(imprint._id) }}
-                  </p>
-                  <p class="text-blue-300 text-xs sm:text-sm">
-                    {{ getImprintCategory(imprint._id) }}
-                  </p>
+
+                  <!-- Score and Category displayed below description -->
+                  <div
+                    *ngIf="imprint.status === 'completed' && hasImprintScore(imprint._id)"
+                    class="mt-2"
+                  >
+                    <p class="text-gray-500 mb-1 text-xs sm:text-sm">
+                      <span class="font-medium">Score : </span>
+                      <span class="text-green-500 font-semibold">{{
+                        getImprintScore(imprint._id)
+                      }}</span>
+                    </p>
+                    <p class="text-gray-500 text-xs sm:text-sm">
+                      <span class="font-medium">Category : </span>
+                      <span class="text-xkorin-blue font-semibold">{{
+                        getImprintCategory(imprint._id)
+                      }}</span>
+                    </p>
+
+                    <!-- Download Certificate Button -->
+                    <div class="mt-3">
+                      <button
+                        mat-flat-button
+                        (click)="downloadImprintCertificate(imprint._id)"
+                        [disabled]="isDownloadingImprintCertificate(imprint._id)"
+                        class="text-xs sm:text-sm py-1 px-3 rounded border border-solid transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                        [style.border-color]="imprint.color || '#3B82F6'"
+                        [style.color]="imprint.color || '#3B82F6'"
+                        [style.background-color]="
+                          isDownloadingImprintCertificate(imprint._id)
+                            ? (imprint.color || '#3B82F6') + '20'
+                            : 'transparent'
+                        "
+                      >
+                        <mat-icon
+                          *ngIf="!isDownloadingImprintCertificate(imprint._id)"
+                          class="mr-1 text-sm"
+                        >
+                          download
+                        </mat-icon>
+                        <mat-spinner
+                          *ngIf="isDownloadingImprintCertificate(imprint._id)"
+                          diameter="16"
+                          class="mr-1"
+                        ></mat-spinner>
+                        {{
+                          isDownloadingImprintCertificate(imprint._id)
+                            ? 'Generating...'
+                            : 'Download imprint certificate'
+                        }}
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- imprint skeleton -->
+                  <div
+                    *ngIf="imprint.status === 'completed' && !hasImprintScore(imprint._id)"
+                    class="animate-pulse mt-2"
+                  >
+                    <p class="h-4 sm:h-5 w-12 sm:w-16 bg-gray-200 rounded mb-2"></p>
+                    <p class="h-3 sm:h-4 w-10 sm:w-12 bg-gray-100 rounded"></p>
+                  </div>
                 </div>
               </div>
             </ng-container>
@@ -251,20 +292,32 @@
                   <button
                     mat-flat-button
                     class="relative w-full sm:w-auto py-2 sm:py-2.5 px-12 sm:px-16 rounded border border-solid border-green-500 flex items-center justify-center text-green-500 text-sm sm:text-base"
+                    [disabled]="isGeneratingCertificate"
                     (click)="printCertificate()"
                   >
+                    <!-- Spinner when generating -->
+                    <mat-spinner
+                      *ngIf="isGeneratingCertificate"
+                      diameter="20"
+                      class="mr-2"
+                    ></mat-spinner>
+
                     <!-- Certificate icon (left) -->
                     <span
+                      *ngIf="!isGeneratingCertificate"
                       class="material-icons absolute left-3 sm:left-4 top-1/2 transform -translate-y-1/2 text-lg sm:text-xl"
                     >
                       workspace_premium
                     </span>
 
                     <!-- Centered text -->
-                    <span class="block"> Get my certificate </span>
+                    <span class="block">
+                      {{ isGeneratingCertificate ? 'Generating...' : 'Get your Index certificate' }}
+                    </span>
 
                     <!-- Download icon (right) -->
                     <span
+                      *ngIf="!isGeneratingCertificate"
                       class="material-icons absolute right-3 sm:right-4 top-1/2 transform -translate-y-1/2 text-lg sm:text-xl"
                     >
                       download
@@ -281,18 +334,18 @@
               <h3 class="text-base sm:text-lg md:text-xl font-medium mb-4 sm:mb-6">
                 <ng-container *ngIf="!activeImprint; else continueSection">
                   let begin
-                  <strong>{{ imprintsSorted[0]?.name }} Imprint</strong>
+                  <strong>{{ imprintsSorted[0]?.name }} imprint</strong>
                 </ng-container>
 
                 <ng-template #continueSection>
                   <ng-container *ngIf="nextImprint; else activeSection">
                     let continue with
-                    <strong>{{ nextImprint.name }} Imprint</strong>
+                    <strong>{{ nextImprint.name }} imprint</strong>
                   </ng-container>
 
                   <ng-template #activeSection>
                     let continue with
-                    <strong>{{ activeImprint.name }} Imprint</strong>
+                    <strong>{{ activeImprint.name }} imprint</strong>
                   </ng-template>
                 </ng-template>
               </h3>
@@ -349,7 +402,7 @@
                   </div>
                   <p class="text-center text-xs text-white font-semibold">
                     {{ activeImprint?.name || imprintsSorted[0]?.name }}
-                    Imprint Certificate
+                    Imprint certificate
                   </p>
                   <p class="text-center text-xs sm:text-sm mt-2 text-white font-bold">
                     {{ user?.name }}
