@@ -186,9 +186,17 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
           if (currentQuestion) {
             this.options = this._quizService.getOptionsByWeighting(currentQuestion.weighting);
             // Organize the options into groups based on their position
-            this.leftOptions = this.options.filter((opt) => opt.position === 'left');
-            this.middleOptions = this.options.filter((opt) => opt.position === 'center');
-            this.rightOptions = this.options.filter((opt) => opt.position === 'right');
+            this.leftOptions = this.options
+              .filter((opt) => opt.position === 'left')
+              .sort((a, b) => a.value - b.value);
+
+            this.middleOptions = this.options
+              .filter((opt) => opt.position === 'center')
+              .sort((a, b) => a.value - b.value);
+
+            this.rightOptions = this.options
+              .filter((opt) => opt.position === 'right')
+              .sort((a, b) => a.value - b.value);
           }
         }
       },
