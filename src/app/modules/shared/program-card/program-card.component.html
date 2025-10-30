@@ -96,13 +96,14 @@
         </div>
       </div>
 
-      <!-- End Date -->
+      <!-- End Date of application-->
       <div *ngIf="showEndDate && program.endDate" class="mb-3">
         <div class="bg-[#FFF3E0] p-2 rounded-lg flex items-center gap-2">
           <mat-icon class="text-[#F57C00] text-sm">schedule</mat-icon>
           <span class="text-xs text-[#F57C00] font-medium"
-            >Deadline: {{ formatDate(program.endDate) }}</span
-          >
+            >Deadline :
+            <span class="font-bold">{{ formatDate(program.applicationDeadline) }}</span>
+          </span>
         </div>
       </div>
     </div>
@@ -249,7 +250,8 @@
           <div class="bg-[#FFF3E0] p-3 rounded-lg flex items-center gap-2">
             <mat-icon class="text-[#F57C00] text-xl">schedule</mat-icon>
             <span class="text-sm text-[#F57C00]">
-              Deadline: {{ formatDate(program.endDate) }}
+              Deadline :
+              <span class="font-bold">{{ formatDate(program.applicationDeadline) }}</span>
             </span>
           </div>
         </div>

@@ -12,11 +12,24 @@ export const appRoutes: Route[] = [
   { path: '', pathMatch: 'full', redirectTo: 'home' },
 
   // Maintenance page (accessible without authentication)
-  {
-    path: 'maintenance',
-    component: MaintenancePageComponent,
-  },
+  // {
+  //   path: 'maintenance',
+  //   component: MaintenancePageComponent,
+  // },
 
+  {
+    path: '',
+    component: LayoutComponent,
+    data: {
+      layout: 'empty',
+    },
+    children: [
+      {
+        path: 'maintenance',
+        loadChildren: () => import('app/modules/shared/maintenance-page/maintenance-page.routes'),
+      },
+    ],
+  },
   // Redirect signed-in user to the '/dashboards/project'
   //
   // After the user signs in, the sign-in page will redirect the user to the 'signed-in-redirect'
