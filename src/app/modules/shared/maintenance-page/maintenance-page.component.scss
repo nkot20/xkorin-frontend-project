@@ -1,4 +1,4 @@
-// Animation pour l'icône qui tourne lentement
+// Animation for the icon that spins slowly
 @keyframes spin-slow {
   from {
     transform: rotate(0deg);
@@ -12,7 +12,7 @@
   animation: spin-slow 3s linear infinite;
 }
 
-// Animation pour l'icône refresh pendant le checking
+// Animation for the refresh icon during the checking
 @keyframes spin {
   from {
     transform: rotate(0deg);
@@ -26,7 +26,7 @@
   animation: spin 1s linear infinite;
 }
 
-// Amélioration du hover sur l'email
+// Improvement of the hover on the email
 a[href^='mailto'] {
   transition: all 0.2s ease;
 
