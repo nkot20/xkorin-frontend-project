@@ -1,73 +1,95 @@
-<div class="min-h-screen bg-gray-50 flex flex-col items-center justify-center px-4">
-  <!-- Maintenance Illustration -->
-  <div class="text-center mb-8">
-    <div class="w-32 h-32 mx-auto mb-6 bg-orange-100 rounded-full flex items-center justify-center">
-      <mat-icon class="text-6xl text-orange-500">build</mat-icon>
-    </div>
-
-    <h1 class="text-3xl font-bold text-gray-900 mb-4">Under maintenance</h1>
-
-    <p class="text-lg text-gray-600 mb-2 max-w-md">
-      Our application is currently under maintenance to improve your experience.
-    </p>
-
-    <p class="text-sm text-gray-500 mb-8">
-      We're working hard to resolve this issue. Please try again in a few minutes.
-    </p>
-  </div>
-
-  <!-- Status Information -->
-  <div class="bg-white rounded-lg shadow-sm p-6 mb-8 max-w-md w-full">
-    <div class="flex items-center mb-4">
-      <mat-icon class="text-blue-500 mr-2">info</mat-icon>
-      <h3 class="text-lg font-semibold text-gray-900">Information</h3>
-    </div>
-
-    <div class="space-y-3 text-sm text-gray-600">
-      <div class="flex items-center">
-        <mat-icon class="text-gray-400 mr-2 text-sm">schedule</mat-icon>
-        <span>Estimated duration: 15-30 minutes</span>
+<div class="fixed inset-0 flex items-center justify-center p-4">
+  <div class="w-full max-w-md">
+    <!-- Maintenance Illustration -->
+    <div class="text-center mb-8">
+      <div
+        class="w-24 h-24 sm:w-32 sm:h-32 mx-auto mb-4 sm:mb-6 bg-orange-100 rounded-full flex items-center justify-center"
+      >
+        <mat-icon class="text-4xl sm:text-6xl text-orange-500 animate-spin-slow">build</mat-icon>
       </div>
 
-      <div class="flex items-center">
-        <mat-icon class="text-gray-400 mr-2 text-sm">refresh</mat-icon>
-        <span>Automatic check every 30 seconds</span>
-      </div>
+      <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 mb-3 sm:mb-4">Under maintenance</h1>
 
-      <div class="flex items-center">
-        <mat-icon class="text-gray-400 mr-2 text-sm">support_agent</mat-icon>
-        <span>Support available if needed</span>
-      </div>
+      <p class="text-base sm:text-lg text-gray-600 mb-2">
+        Our application is currently under maintenance to improve your experience.
+      </p>
+
+      <p class="text-sm text-gray-500 mb-6 sm:mb-8">
+        We're working hard to resolve this issue. Please try again in a few minutes.
+      </p>
     </div>
-  </div>
 
-  <!-- Action Buttons -->
-  <div class="flex flex-col sm:flex-row gap-4 w-full max-w-md">
-    <button
-      mat-flat-button
-      color="primary"
-      class="flex-1 py-3 px-6 rounded-lg font-medium bg-xkorin-blue text-white"
-      (click)="goBack()"
+    <!-- Status Information -->
+    <div
+      class="bg-white rounded-lg shadow-sm p-4 sm:p-6 mb-6 sm:mb-8 border-l-4 border-xkorin-blue"
     >
-      <mat-icon class="mr-2">refresh</mat-icon>
-      Try again now
-    </button>
+      <div class="flex items-center mb-4">
+        <mat-icon class="text-blue-500 mr-2 text-xl sm:text-2xl">info</mat-icon>
+        <h3 class="text-base sm:text-lg font-semibold text-gray-900">Information</h3>
+      </div>
 
-    <!-- <button
-      mat-stroked-button
-      class="flex-1 py-3 px-6 rounded-lg font-medium border-gray-300 bg-xkorin-blue text-white"
-      (click)="goBack()"
-    >
-      <mat-icon class="mr-2">arrow_back</mat-icon>
-      Go back
-    </button> -->
-  </div>
+      <div class="space-y-3 text-sm text-gray-600">
+        <div class="flex items-start sm:items-center">
+          <mat-icon class="text-gray-400 mr-2 text-base sm:text-lg flex-shrink-0"
+            >schedule</mat-icon
+          >
+          <span class="leading-relaxed">Estimated duration: 15-30 minutes</span>
+        </div>
 
-  <!-- Footer -->
-  <div class="mt-12 text-center">
-    <p class="text-xs text-gray-400">
-      If the issue persists, please contact our support team on
-      <span class="text-xkorin-blue font-bold">hello@xkorin.com</span>.
-    </p>
+        <div class="flex items-start sm:items-center">
+          <mat-icon class="text-gray-400 mr-2 text-base sm:text-lg flex-shrink-0">refresh</mat-icon>
+          <div class="flex-1">
+            <span class="leading-relaxed">Automatic check every 30 seconds</span>
+            <div class="text-xs text-gray-500 mt-1">Next check in: {{ countdown }}s</div>
+          </div>
+        </div>
+
+        <div class="flex items-start sm:items-center">
+          <mat-icon class="text-gray-400 mr-2 text-base sm:text-lg flex-shrink-0"
+            >support_agent</mat-icon
+          >
+          <span class="leading-relaxed">Support available if needed</span>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="w-full bg-gray-200 rounded-full h-1 mt-4">
+        <div
+          class="bg-blue-500 h-1 rounded-full transition-all duration-1000"
+          [style.width.%]="progressWidth"
+        ></div>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="mb-6 sm:mb-8">
+      <button
+        mat-flat-button
+        color="primary"
+        [disabled]="isChecking"
+        class="w-full py-3 px-6 rounded-lg font-medium text-white flex items-center justify-center transition-all duration-200"
+        [ngClass]="
+          isChecking
+            ? 'bg-xkorin-blue cursor-not-allowed'
+            : 'bg-xkorin-blue hover:bg-xkorin-blue-700'
+        "
+        (click)="goBack()"
+      >
+        <mat-icon class="mr-2" [ngClass]="{ 'animate-spin': isChecking }">
+          {{ isChecking ? 'hourglass_empty' : 'refresh' }}
+        </mat-icon>
+        {{ isChecking ? 'Checking...' : 'Try again now' }}
+      </button>
+    </div>
+
+    <!-- Footer -->
+    <div class="text-center">
+      <p class="text-xs text-gray-400">
+        If the issue persists, please contact our support team on
+        <a href="mailto:hello@xkorin.com" class="text-xkorin-blue font-bold hover:underline">
+          hello@xkorin.com </a
+        >.
+      </p>
+    </div>
   </div>
 </div>

@@ -581,10 +581,14 @@
                           matTooltip="{{ phase.number }}. {{ phase.name }}"
                         >
                           <div
-                            class="text-[8px] sm:text-[9px] md:text-[10px] font-medium text-gray-700 leading-tight whitespace-normal break-words hyphens-auto max-h-6 sm:max-h-7 md:max-h-8 overflow-hidden"
+                            class="text-[10px] sm:text-[11px] md:text-[10px] font-medium text-gray-700 leading-tight sm:whitespace-normal sm:break-words sm:hyphens-auto sm:max-h-14 sm:overflow-hidden"
                             [title]="phase.name"
                           >
-                            {{ phase.number }}. {{ phase.name }}
+                            <span class="sm:hidden">{{ phase.number }}</span>
+
+                            <span class="hidden sm:inline"
+                              >{{ phase.number }}. {{ phase.name }}</span
+                            >
                           </div>
                         </div>
                       </div>
