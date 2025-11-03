@@ -48,6 +48,132 @@ export class Group1DashboardComponent implements OnInit, OnDestroy {
   public shouldShowEmptyState$ = new BehaviorSubject<boolean>(false);
   public isCheckingEmptyState$ = new BehaviorSubject<boolean>(true);
 
+  // Selected SDGs by user's programs (temporary mock data - should come from API)
+  public selectedSdgs = new Set([1, 3, 4, 6, 8, 11, 13, 16]); // Example: SDGs selected by user's programs
+
+  // SDGs (Sustainable Development Goals) data with official colors and Material icons
+  public sdgsData = [
+    {
+      number: 1,
+      title: 'NO POVERTY',
+      description: 'End poverty in all its forms everywhere',
+      color: '#e5243b',
+      icon: 'group', // Family/group of people
+    },
+    {
+      number: 2,
+      title: 'ZERO HUNGER',
+      description: 'End hunger, achieve food security and improved nutrition',
+      color: '#dda63a',
+      icon: 'restaurant', // Bowl/food
+    },
+    {
+      number: 3,
+      title: 'GOOD HEALTH AND WELL-BEING',
+      description: 'Ensure healthy lives and promote well-being for all',
+      color: '#4c9f38',
+      icon: 'favorite', // Heart
+    },
+    {
+      number: 4,
+      title: 'QUALITY EDUCATION',
+      description: 'Ensure inclusive and equitable quality education',
+      color: '#c5192d',
+      icon: 'school', // Book/education
+    },
+    {
+      number: 5,
+      title: 'GENDER EQUALITY',
+      description: 'Achieve gender equality and empower all women and girls',
+      color: '#ff3a21',
+      icon: 'wc', // Gender equality symbol
+    },
+    {
+      number: 6,
+      title: 'CLEAN WATER AND SANITATION',
+      description: 'Ensure availability and sustainable management of water',
+      color: '#26bde2',
+      icon: 'water_drop', // Water drop
+    },
+    {
+      number: 7,
+      title: 'AFFORDABLE AND CLEAN ENERGY',
+      description: 'Ensure access to affordable, reliable, sustainable energy',
+      color: '#fcc30b',
+      icon: 'wb_sunny', // Sun
+    },
+    {
+      number: 8,
+      title: 'DECENT WORK AND ECONOMIC GROWTH',
+      description: 'Promote sustained, inclusive economic growth',
+      color: '#a21942',
+      icon: 'trending_up', // Growth chart
+    },
+    {
+      number: 9,
+      title: 'INDUSTRY, INNOVATION AND INFRASTRUCTURE',
+      description: 'Build resilient infrastructure, promote innovation',
+      color: '#fd6925',
+      icon: 'precision_manufacturing', // Industry/manufacturing
+    },
+    {
+      number: 10,
+      title: 'REDUCED INEQUALITIES',
+      description: 'Reduce inequality within and among countries',
+      color: '#dd1367',
+      icon: 'balance', // Balance/equality
+    },
+    {
+      number: 11,
+      title: 'SUSTAINABLE CITIES AND COMMUNITIES',
+      description: 'Make cities and human settlements inclusive, safe',
+      color: '#fd9d24',
+      icon: 'location_city', // Buildings/city
+    },
+    {
+      number: 12,
+      title: 'RESPONSIBLE CONSUMPTION AND PRODUCTION',
+      description: 'Ensure sustainable consumption and production patterns',
+      color: '#bf8b2e',
+      icon: 'recycling', // Recycling symbol
+    },
+    {
+      number: 13,
+      title: 'CLIMATE ACTION',
+      description: 'Take urgent action to combat climate change',
+      color: '#3f7e44',
+      icon: 'visibility', // Eye/Earth
+    },
+    {
+      number: 14,
+      title: 'LIFE BELOW WATER',
+      description: 'Conserve and sustainably use the oceans, seas',
+      color: '#0a97d9',
+      icon: 'waves', // Fish/water waves
+    },
+    {
+      number: 15,
+      title: 'LIFE ON LAND',
+      description: 'Protect, restore and promote sustainable use of ecosystems',
+      color: '#56c02b',
+      icon: 'park', // Tree/nature
+    },
+    {
+      number: 16,
+      title: 'PEACE, JUSTICE AND STRONG INSTITUTIONS',
+      description: 'Promote peaceful and inclusive societies for sustainable development',
+      color: '#00689d',
+      icon: 'security', // Shield/protection
+    },
+    {
+      number: 17,
+      title: 'PARTNERSHIPS FOR THE GOALS',
+      description: 'Strengthen the means of implementation and revitalize partnerships',
+      color: '#19486a',
+      icon: 'handshake', // Partnership/cooperation
+    },
+  ];
+
   // Dynamic empty state content - using BehaviorSubject for change detection
   public emptyStateTitle$ = new BehaviorSubject<string>('');
   public emptyStateDescription$ = new BehaviorSubject<string>('');
@@ -711,5 +837,18 @@ export class Group1DashboardComponent implements OnInit, OnDestroy {
     const percentage = this.getIndexPercentage();
     const circumference = 251.2;
     return circumference - (percentage / 100) * circumference;
+  }
+
+  // SDG Helper Methods
+  isSdgSelected(sdgNumber: number): boolean {
+    return this.selectedSdgs.has(sdgNumber);
+  }
+
+  getSelectedSdgsCount(): number {
+    return this.selectedSdgs.size;
+  }
+
+  getPriorityGoalsCount(): number {
+    return Math.min(3, this.selectedSdgs.size);
   }
 }
