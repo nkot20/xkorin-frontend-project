@@ -15,7 +15,8 @@ import { ExamService } from 'app/core/exam/exam.service';
 import { Exam } from 'app/core/exam/exam.types';
 import { ProgramService } from 'app/core/program/program.service';
 import { ActivatedRoute, RouterModule } from '@angular/router';
-import { ErrorHandlingService } from 'app/core/error/error-handling.service';
+import { ErrorHandlingService, ErrorInfo } from 'app/core/error/error-handling.service';
+import { PageErrorComponent } from 'app/modules/shared/page-error/page-error.component';
 
 interface Project {
   _id: string;
@@ -40,6 +41,7 @@ interface Project {
     MatTooltipModule,
     MatSnackBarModule,
     RouterModule,
+    PageErrorComponent,
   ],
   templateUrl: './assessment-quiz.component.html',
 })
@@ -64,8 +66,12 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
   /** Ensure skeleton is visible for at least this many milliseconds */
   private readonly minSkeletonDurationMs: number = 1000;
   private loadingStartedAtMs: number = 0;
+  /** Maximum time to wait for quiz to load before showing error (30 seconds) */
+  private readonly maxLoadingTimeMs: number = 30000;
+  private loadingTimeout: any = null;
 
   currentProject: Project | null = null;
+  errorInfo: ErrorInfo | null = null;
 
   /**
    * Get current date for assessment display
@@ -111,76 +117,49 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
    */
   ngOnInit(): void {
     this.isLoading = true;
+    this.errorInfo = null;
     this.loadingStartedAtMs = performance.now();
-    this.route.params.subscribe((params) => {
+    this.setLoadingTimeout();
+    this.route.params.pipe(takeUntil(this._unsubscribeAll)).subscribe((params) => {
       const examId = params['id'];
       if (examId) {
-        this.examService.getExamById(examId).subscribe({
-          next: (examDetails) => {
-            if (examDetails && examDetails.exam) {
-              // Set the programId in the ProgramService
-              if (examDetails.exam.programId?._id) {
-                this.programService.setCurrentProgramId(examDetails.exam.programId._id);
-              }
-              // Update localStorage with complete exam information
-              const examData = {
-                _id: examDetails.exam._id,
-                projectId: examDetails.exam.project?._id,
-                aim: examDetails.exam.aim,
-                amount: examDetails.exam.amount,
-                status: examDetails.exam.status,
-                audited: examDetails.exam.audited,
-              };
-              localStorage.setItem('currentExam', JSON.stringify(examData));
-
-              // Load project information directly from exam data
-              if (examDetails.project) {
-                this.currentProject = {
-                  _id: examDetails.project._id,
-                  title: examDetails.project.title || '',
-                  activitySector: examDetails.project.activitySector || '',
-                  amount: examDetails.project.financingNeeds || 0,
-                  location: examDetails.project.location || { country: [], city: [] },
-                  financingNeeds: examDetails.project.financingNeeds || 0,
-                };
-              }
-              // Initialize or continue the quiz based on exam status
-              if (examDetails.exam.status === 'in progress') {
-                this._quizService.initializeContinueQuiz(examId);
-              } else if (examDetails.exam.status === 'todo') {
-                this._quizService.initializeQuiz(examId);
-              } else if (examDetails.exam.status === 'completed') {
-              }
-            } else {
-            }
-          },
-          // Handle errors using the centralized error handling service for consistent UX
-          error: (error) => {
-            this.isLoading = false;
-            const processedError = this._errorHandlingService.processError(error);
-            this._snackBar.open(processedError.message, 'Close', {
-              duration: 4000,
-              horizontalPosition: 'center',
-              verticalPosition: 'top',
-            });
-          },
-        });
+        this.loadExamData(examId);
+      } else {
+        this.clearLoadingTimeout();
+        this.isLoading = false;
+        this.errorInfo = {
+          type: 'backend',
+          message: 'Exam ID is missing. Please check the URL and try again.',
+          canRetry: false,
+          isTemporary: false,
+        };
+        this._cdr.detectChanges();
       }
     });
     this._quizService.quiz$.pipe(takeUntil(this._unsubscribeAll)).subscribe({
       next: (quiz) => {
+        // Don't process quiz data if there's an error
+        if (this.errorInfo) {
+          return;
+        }
         if (quiz) {
+          // Clear timeout when quiz is successfully loaded
+          this.clearLoadingTimeout();
           this.quiz = quiz;
           const elapsed = performance.now() - this.loadingStartedAtMs;
           const remaining = Math.max(this.minSkeletonDurationMs - elapsed, 0);
           if (remaining > 0) {
             setTimeout(() => {
-              this.isLoading = false;
-              this._cdr.detectChanges();
+              if (!this.errorInfo) {
+                this.isLoading = false;
+                this._cdr.detectChanges();
+              }
             }, remaining);
           } else {
-            this.isLoading = false;
-            this._cdr.detectChanges();
+            if (!this.errorInfo) {
+              this.isLoading = false;
+              this._cdr.detectChanges();
+            }
           }
           const currentQuestion = this.getCurrentQuestion();
           if (currentQuestion) {
@@ -202,15 +181,109 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
       },
       // Handle errors using the centralized error handling service for consistent UX
       error: (error) => {
+        this.clearLoadingTimeout();
         this.isLoading = false;
-        const processedError = this._errorHandlingService.processError(error);
-        this._snackBar.open(processedError.message, 'Close', {
-          duration: 4000,
-          horizontalPosition: 'center',
-          verticalPosition: 'top',
-        });
+        this.errorInfo = this._errorHandlingService.processError(error);
+        this._cdr.detectChanges();
       },
     });
+  }
+
+  /**
+   * Load exam data by ID
+   * @param examId - The exam ID to load
+   */
+  private loadExamData(examId: string): void {
+    this.examService.getExamById(examId).subscribe({
+      next: (examDetails) => {
+        // Don't process if there's already an error
+        if (this.errorInfo) {
+          return;
+        }
+        if (examDetails && examDetails.exam) {
+          // Set the programId in the ProgramService
+          if (examDetails.exam.programId?._id) {
+            this.programService.setCurrentProgramId(examDetails.exam.programId._id);
+          }
+          // Update localStorage with complete exam information
+          const examData = {
+            _id: examDetails.exam._id,
+            projectId: examDetails.exam.project?._id,
+            aim: examDetails.exam.aim,
+            amount: examDetails.exam.amount,
+            status: examDetails.exam.status,
+            audited: examDetails.exam.audited,
+          };
+          localStorage.setItem('currentExam', JSON.stringify(examData));
+
+          // Load project information directly from exam data
+          if (examDetails.project) {
+            this.currentProject = {
+              _id: examDetails.project._id,
+              title: examDetails.project.title || '',
+              activitySector: examDetails.project.activitySector || '',
+              amount: examDetails.project.financingNeeds || 0,
+              location: examDetails.project.location || { country: [], city: [] },
+              financingNeeds: examDetails.project.financingNeeds || 0,
+            };
+          }
+          // Initialize or continue the quiz based on exam status
+          if (examDetails.exam.status === 'in progress') {
+            this._quizService.initializeContinueQuiz(examId);
+          } else if (examDetails.exam.status === 'todo') {
+            this._quizService.initializeQuiz(examId);
+          } else if (examDetails.exam.status === 'completed') {
+          }
+        } else {
+          this.isLoading = false;
+          this.errorInfo = {
+            type: 'backend',
+            message: 'Exam data is invalid or missing.',
+            canRetry: true,
+            isTemporary: false,
+          };
+          this._cdr.detectChanges();
+        }
+      },
+      // Handle errors using the centralized error handling service for consistent UX
+      error: (error) => {
+        this.clearLoadingTimeout();
+        this.isLoading = false;
+        this.errorInfo = this._errorHandlingService.processError(error);
+        this._cdr.detectChanges();
+      },
+    });
+  }
+
+  /**
+   * Set a timeout to detect if loading takes too long
+   * This catches cases where services fail silently
+   */
+  private setLoadingTimeout(): void {
+    this.clearLoadingTimeout();
+    this.loadingTimeout = setTimeout(() => {
+      if (this.isLoading && !this.errorInfo) {
+        this.isLoading = false;
+        this.errorInfo = {
+          type: 'timeout',
+          message:
+            'The assessment is taking too long to load. Please check your connection and try again.',
+          canRetry: true,
+          isTemporary: true,
+        };
+        this._cdr.detectChanges();
+      }
+    }, this.maxLoadingTimeMs);
+  }
+
+  /**
+   * Clear the loading timeout
+   */
+  private clearLoadingTimeout(): void {
+    if (this.loadingTimeout) {
+      clearTimeout(this.loadingTimeout);
+      this.loadingTimeout = null;
+    }
   }
 
   /**
@@ -218,8 +291,36 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
    * Unsubscribe from all subscriptions
    */
   ngOnDestroy(): void {
+    this.clearLoadingTimeout();
     this._unsubscribeAll.next();
     this._unsubscribeAll.complete();
+  }
+
+  /**
+   * Retry loading quiz data
+   */
+  retryLoad(): void {
+    this.clearLoadingTimeout();
+    this.errorInfo = null;
+    this.isLoading = true;
+    this.loadingStartedAtMs = performance.now();
+    this.setLoadingTimeout();
+    this.route.params.pipe(first()).subscribe((params) => {
+      const examId = params['id'];
+      if (examId) {
+        this.loadExamData(examId);
+      } else {
+        this.clearLoadingTimeout();
+        this.isLoading = false;
+        this.errorInfo = {
+          type: 'backend',
+          message: 'Exam ID is missing. Please check the URL and try again.',
+          canRetry: false,
+          isTemporary: false,
+        };
+        this._cdr.detectChanges();
+      }
+    });
   }
 
   /**

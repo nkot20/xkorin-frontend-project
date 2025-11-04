@@ -893,6 +893,158 @@
             </ng-template>
           </div>
 
+          <!-- SDGs (Sustainable Development Goals) Section -->
+          <div
+            *ngIf="!state.isLoading"
+            class="mt-6 sm:mt-8 bg-white rounded-lg shadow-sm border p-4 sm:p-6"
+          >
+            <div class="mb-6">
+              <h3 class="text-lg font-bold text-gray-900 mb-2">
+                Alignment with ESG (Environmental, social and Governance)
+              </h3>
+              <p class="text-sm text-gray-600">
+                The Sustainable Development Goals (SDGs) are 17 objectives defined by the UN to
+                improve the world. Here are the ones your institution helps achieve through ESG :
+              </p>
+            </div>
+
+            <!-- SDGs Summary Stats -->
+            <div class="mb-6 bg-blue-50 rounded-lg p-4">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="text-center">
+                  <div class="text-2xl font-bold text-xkorin-blue">
+                    {{ getSelectedSdgsCount() }}
+                  </div>
+                  <div class="text-sm text-gray-600">SDGs Addressed</div>
+                </div>
+                <div class="text-center">
+                  <div class="text-2xl font-bold text-xkorin-green">
+                    {{ (getSelectedSdgsCount() / 17) * 100 | number : '1.0-0' }}%
+                  </div>
+                  <div class="text-sm text-gray-600">Impact Coverage</div>
+                </div>
+                <div class="text-center">
+                  <div class="text-2xl font-bold text-orange-500">
+                    {{ getPriorityGoalsCount() }}
+                  </div>
+                  <div class="text-sm text-gray-600">Priority Goals</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- SDGs Grid - UN Official Layout with JSON Data -->
+            <div
+              class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-6 gap-2 sm:gap-3"
+            >
+              <div
+                *ngFor="let sdg of sdgsData"
+                class="group cursor-pointer transition-all duration-200 hover:scale-105"
+              >
+                <div
+                  class="aspect-square rounded-lg p-2 sm:p-4 text-white shadow-md hover:shadow-lg flex flex-col relative transition-all duration-200"
+                  [style.background-color]="sdg.color"
+                  [class.ring-4]="isSdgSelected(sdg.number)"
+                  [class.ring-white]="isSdgSelected(sdg.number)"
+                  [class.opacity-30]="!isSdgSelected(sdg.number)"
+                  [matTooltip]="
+                    isSdgSelected(sdg.number)
+                      ? '✅ Addressed by your programs'
+                      : '❌ Not addressed by your programs'
+                  "
+                  matTooltipPosition="above"
+                  matTooltipClass="custom-tooltip"
+                >
+                  <!-- Selected indicator (checkmark) -->
+                  <div
+                    *ngIf="isSdgSelected(sdg.number)"
+                    class="absolute top-1 right-1 bg-white rounded-full p-0.5 shadow-md"
+                  >
+                    <svg class="w-3 h-3 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+                      <path
+                        fill-rule="evenodd"
+                        d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                        clip-rule="evenodd"
+                      />
+                    </svg>
+                  </div>
+
+                  <!-- Header: Number (left) and Title (right) -->
+                  <div class="flex justify-between items-start mb-2">
+                    <div class="text-xl sm:text-5xl font-semibold">{{ sdg.number }}</div>
+                    <div class="text-left flex-1 ml-2 mt-2">
+                      <h4 class="text-[10px] sm:text-xs font-bold leading-tight uppercase">
+                        {{ sdg.title }}
+                      </h4>
+                    </div>
+                  </div>
+
+                  <!-- Icon centered and larger -->
+                  <div class="flex-1 flex items-center justify-center p-1">
+                    <mat-icon
+                      class="!text-6xl sm:!text-8xl text-white !leading-none !h-auto !w-auto"
+                    >
+                      {{ sdg.icon }}
+                    </mat-icon>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SDGs Section Skeleton -->
+          <div
+            *ngIf="state.isLoading"
+            class="mt-6 sm:mt-8 mb-6 bg-white rounded-lg shadow-sm border p-4 sm:p-6 animate-pulse"
+          >
+            <!-- Title and description skeleton -->
+            <div class="mb-6">
+              <div class="h-6 w-80 bg-gray-200 rounded mb-2"></div>
+              <div class="h-4 w-full bg-gray-200 rounded mb-1"></div>
+              <div class="h-4 w-3/4 bg-gray-200 rounded"></div>
+            </div>
+
+            <!-- Stats skeleton with blue background -->
+            <div class="mb-6 bg-blue-50 rounded-lg p-4">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="text-center">
+                  <div class="h-8 w-12 bg-gray-200 rounded mx-auto mb-2"></div>
+                  <div class="h-4 w-24 bg-gray-200 rounded mx-auto"></div>
+                </div>
+                <div class="text-center">
+                  <div class="h-8 w-12 bg-gray-200 rounded mx-auto mb-2"></div>
+                  <div class="h-4 w-28 bg-gray-200 rounded mx-auto"></div>
+                </div>
+                <div class="text-center">
+                  <div class="h-8 w-8 bg-gray-200 rounded mx-auto mb-2"></div>
+                  <div class="h-4 w-24 bg-gray-200 rounded mx-auto"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- SDGs Grid skeleton -->
+            <div
+              class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-6 gap-2 sm:gap-3"
+            >
+              <div
+                *ngFor="let i of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]"
+                class="aspect-square bg-gray-200 rounded-lg p-2 sm:p-4 animate-pulse flex flex-col"
+              >
+                <!-- Header skeleton -->
+                <div class="flex justify-between items-start mb-2">
+                  <div class="h-6 w-6 bg-gray-300 rounded"></div>
+                  <div class="flex-1 ml-2">
+                    <div class="h-3 w-full bg-gray-300 rounded mb-1"></div>
+                    <div class="h-3 w-3/4 bg-gray-300 rounded ml-auto"></div>
+                  </div>
+                </div>
+                <!-- Icon skeleton -->
+                <div class="flex-1 flex items-center justify-center">
+                  <div class="w-12 h-12 sm:w-16 sm:h-16 bg-gray-300 rounded"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <!-- Recent Programs Section -->
           <div *ngIf="!state.error" class="bg-white rounded-lg shadow-sm border p-4 sm:p-6 mb-4">
             <div class="mb-4">
@@ -1607,158 +1759,6 @@
               </div>
             </div>
           </ng-template>
-
-          <!-- SDGs (Sustainable Development Goals) Section -->
-          <div
-            *ngIf="!state.isLoading"
-            class="mt-6 sm:mt-8 bg-white rounded-lg shadow-sm border p-4 sm:p-6"
-          >
-            <div class="mb-6">
-              <h3 class="text-lg font-bold text-gray-900 mb-2">
-                Alignment with ESG (Environmental, social and Governance)
-              </h3>
-              <p class="text-sm text-gray-600">
-                The Sustainable Development Goals (SDGs) are 17 objectives defined by the UN to
-                improve the world. Here are the ones your institution helps achieve through ESG :
-              </p>
-            </div>
-
-            <!-- SDGs Summary Stats -->
-            <div class="mb-6 bg-blue-50 rounded-lg p-4">
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div class="text-center">
-                  <div class="text-2xl font-bold text-xkorin-blue">
-                    {{ getSelectedSdgsCount() }}
-                  </div>
-                  <div class="text-sm text-gray-600">SDGs Addressed</div>
-                </div>
-                <div class="text-center">
-                  <div class="text-2xl font-bold text-xkorin-green">
-                    {{ (getSelectedSdgsCount() / 17) * 100 | number : '1.0-0' }}%
-                  </div>
-                  <div class="text-sm text-gray-600">Impact Coverage</div>
-                </div>
-                <div class="text-center">
-                  <div class="text-2xl font-bold text-orange-500">
-                    {{ getPriorityGoalsCount() }}
-                  </div>
-                  <div class="text-sm text-gray-600">Priority Goals</div>
-                </div>
-              </div>
-            </div>
-
-            <!-- SDGs Grid - UN Official Layout with JSON Data -->
-            <div
-              class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-6 gap-2 sm:gap-3"
-            >
-              <div
-                *ngFor="let sdg of sdgsData"
-                class="group cursor-pointer transition-all duration-200 hover:scale-105"
-              >
-                <div
-                  class="aspect-square rounded-lg p-2 sm:p-4 text-white shadow-md hover:shadow-lg flex flex-col relative transition-all duration-200"
-                  [style.background-color]="sdg.color"
-                  [class.ring-4]="isSdgSelected(sdg.number)"
-                  [class.ring-white]="isSdgSelected(sdg.number)"
-                  [class.opacity-30]="!isSdgSelected(sdg.number)"
-                  [matTooltip]="
-                    isSdgSelected(sdg.number)
-                      ? '✅ Addressed by your programs'
-                      : '❌ Not addressed by your programs'
-                  "
-                  matTooltipPosition="above"
-                  matTooltipClass="custom-tooltip"
-                >
-                  <!-- Selected indicator (checkmark) -->
-                  <div
-                    *ngIf="isSdgSelected(sdg.number)"
-                    class="absolute top-1 right-1 bg-white rounded-full p-0.5 shadow-md"
-                  >
-                    <svg class="w-3 h-3 text-green-600" fill="currentColor" viewBox="0 0 20 20">
-                      <path
-                        fill-rule="evenodd"
-                        d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                        clip-rule="evenodd"
-                      />
-                    </svg>
-                  </div>
-
-                  <!-- Header: Number (left) and Title (right) -->
-                  <div class="flex justify-between items-start mb-2">
-                    <div class="text-xl sm:text-5xl font-semibold">{{ sdg.number }}</div>
-                    <div class="text-left flex-1 ml-2 mt-2">
-                      <h4 class="text-[10px] sm:text-xs font-bold leading-tight uppercase">
-                        {{ sdg.title }}
-                      </h4>
-                    </div>
-                  </div>
-
-                  <!-- Icon centered and larger -->
-                  <div class="flex-1 flex items-center justify-center p-1">
-                    <mat-icon
-                      class="!text-6xl sm:!text-8xl text-white !leading-none !h-auto !w-auto"
-                    >
-                      {{ sdg.icon }}
-                    </mat-icon>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- SDGs Section Skeleton -->
-          <div
-            *ngIf="state.isLoading"
-            class="mt-6 sm:mt-8 bg-white rounded-lg shadow-sm border p-4 sm:p-6 animate-pulse"
-          >
-            <!-- Title and description skeleton -->
-            <div class="mb-6">
-              <div class="h-6 w-80 bg-gray-200 rounded mb-2"></div>
-              <div class="h-4 w-full bg-gray-200 rounded mb-1"></div>
-              <div class="h-4 w-3/4 bg-gray-200 rounded"></div>
-            </div>
-
-            <!-- Stats skeleton with blue background -->
-            <div class="mb-6 bg-blue-50 rounded-lg p-4">
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div class="text-center">
-                  <div class="h-8 w-12 bg-gray-200 rounded mx-auto mb-2"></div>
-                  <div class="h-4 w-24 bg-gray-200 rounded mx-auto"></div>
-                </div>
-                <div class="text-center">
-                  <div class="h-8 w-12 bg-gray-200 rounded mx-auto mb-2"></div>
-                  <div class="h-4 w-28 bg-gray-200 rounded mx-auto"></div>
-                </div>
-                <div class="text-center">
-                  <div class="h-8 w-8 bg-gray-200 rounded mx-auto mb-2"></div>
-                  <div class="h-4 w-24 bg-gray-200 rounded mx-auto"></div>
-                </div>
-              </div>
-            </div>
-
-            <!-- SDGs Grid skeleton -->
-            <div
-              class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-6 gap-2 sm:gap-3"
-            >
-              <div
-                *ngFor="let i of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]"
-                class="aspect-square bg-gray-200 rounded-lg p-2 sm:p-4 animate-pulse flex flex-col"
-              >
-                <!-- Header skeleton -->
-                <div class="flex justify-between items-start mb-2">
-                  <div class="h-6 w-6 bg-gray-300 rounded"></div>
-                  <div class="flex-1 ml-2">
-                    <div class="h-3 w-full bg-gray-300 rounded mb-1"></div>
-                    <div class="h-3 w-3/4 bg-gray-300 rounded ml-auto"></div>
-                  </div>
-                </div>
-                <!-- Icon skeleton -->
-                <div class="flex-1 flex items-center justify-center">
-                  <div class="w-12 h-12 sm:w-16 sm:h-16 bg-gray-300 rounded"></div>
-                </div>
-              </div>
-            </div>
-          </div>
         </div>
       </ng-container>
     </ng-container>

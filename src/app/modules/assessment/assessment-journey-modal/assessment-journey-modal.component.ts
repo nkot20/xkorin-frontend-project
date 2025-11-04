@@ -19,6 +19,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { UserService } from 'app/core/user/user.service';
 import { User } from 'app/core/user/user.types';
 import { Subject, takeUntil } from 'rxjs';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'app-assessment-journey-modal',
@@ -66,7 +67,8 @@ export class AssessmentJourneyModalComponent implements OnInit, OnDestroy {
     private route: ActivatedRoute,
     private readonly _errorHandlingService: ErrorHandlingService,
     private readonly _snackBar: MatSnackBar,
-    private readonly _userService: UserService
+    private readonly _userService: UserService,
+    private readonly _translocoService: TranslocoService
   ) {}
 
   ngOnInit(): void {
@@ -590,5 +592,32 @@ export class AssessmentJourneyModalComponent implements OnInit, OnDestroy {
   getImprintButtonStyles(imprint: Imprint): any {
     // This method is kept for compatibility but styles are now applied inline
     return {};
+  }
+
+  /**
+   * Get the description of the active imprint (or next imprint if none is active)
+   * Supports multiple languages (fr/en)
+   * @returns The description text with proper line breaks
+   */
+  getActiveImprintDescription(): string {
+    const imprint = this.activeImprint || this.nextImprint;
+    if (!imprint) {
+      return '';
+    }
+
+    // Access description property (may not be in type definition but exists in API response)
+    const descriptionObj = (imprint as any).description;
+    if (!descriptionObj || typeof descriptionObj !== 'object') {
+      return '';
+    }
+
+    // Get the current language from TranslocoService, default to 'en'
+    const currentLang = this._translocoService.getActiveLang() || 'en';
+
+    // Try to get the description in the current language, fallback to 'en' if not available
+    const description = descriptionObj[currentLang] || descriptionObj['en'] || '';
+
+    // Replace \n with actual line breaks for proper display
+    return description.replace(/\\n/g, '\n');
   }
 }

@@ -188,6 +188,14 @@ export class AuthService {
           localStorage.setItem('institutionId', response.user.institutionId);
           localStorage.setItem('juryId', response.user.juryId);
 
+          // Store organization separately if it exists in the user object
+          if (response.user.organisation) {
+            localStorage.setItem('organization', JSON.stringify(response.user.organisation));
+          } else if (response.user.organization) {
+            // Fallback: try with 'o' instead of 'ou'
+            localStorage.setItem('organization', JSON.stringify(response.user.organization));
+          }
+
           // Store firstLogin flag if it's true (from backend)
           if (response.firstLogin === true) {
             localStorage.setItem('firstLogin', 'true');
