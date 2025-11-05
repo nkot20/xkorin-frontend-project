@@ -722,14 +722,18 @@
         <div>
           <h3 class="text-xl font-semibold text-xkorin-green mb-6">Legal</h3>
           <ul class="space-y-4">
-            <li>
+            <!-- <li>
               <a href="#" class="text-gray-600 hover:text-gray-900">→ Legal mention</a>
+            </li> -->
+            <li>
+              <a [routerLink]="['/terms-of-use']" class="text-gray-600 hover:text-gray-900"
+                >→ Terms of use</a
+              >
             </li>
             <li>
-              <a href="#" class="text-gray-600 hover:text-gray-900">→ General conditions</a>
-            </li>
-            <li>
-              <a href="#" class="text-gray-600 hover:text-gray-900">→ Privacy policy</a>
+              <a [routerLink]="['/privacy-policy']" class="text-gray-600 hover:text-gray-900"
+                >→ Privacy policy</a
+              >
             </li>
           </ul>
         </div>
