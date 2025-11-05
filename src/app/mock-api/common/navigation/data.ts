@@ -105,7 +105,7 @@ export const defaultNavigation: FuseNavigationItem[] = [
   // Institution's program list
   {
     id: 'program institution',
-    title: 'Programs Institution',
+    title: 'Programs',
     type: 'basic',
     icon: 'heroicons_outline:document',
     link: '/programs',

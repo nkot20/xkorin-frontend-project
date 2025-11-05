@@ -2,6 +2,7 @@
 <div class="flex flex-col min-h-0 h-full w-full">
   <!-- header -->
   <div
+    *ngIf="!errorInfo"
     class="flex items-start p-3 sm:p-4 lg:p-6 mb-2 sm:mb-4 bg-white border-b shadow-sm mx-4 rounded-lg"
   >
     <button
@@ -56,8 +57,16 @@
     </div>
   </div>
 
+  <!-- Error State -->
+  <app-page-error
+    *ngIf="errorInfo"
+    title="Unable to load assessment"
+    [message]="errorInfo.message"
+    (retry)="retryLoad()"
+  ></app-page-error>
+
   <!-- Main content area -->
-  <div class="flex-1 flex flex-col min-h-0">
+  <div class="flex-1 flex flex-col min-h-0" *ngIf="!errorInfo">
     <div class="flex flex-col xl:flex-row gap-6 sm:gap-4 lg:gap-6 px-2 sm:px-4">
       <!-- Mobile Progress Toggle Button -->
       <div class="block xl:hidden mt-2">
@@ -451,78 +460,87 @@
                 </div>
 
                 <!-- Options Grid -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-3 lg:gap-4">
-                  <!-- Left Options -->
-                  <div *ngFor="let option of leftOptions" class="option">
-                    <button
-                      class="flex items-center gap-2 sm:gap-3 p-2 sm:p-3 w-full min-h-[2.5rem] sm:h-10 rounded-lg border transition-colors text-left hover:border-[#324894] text-sm sm:text-base"
-                      [style.borderColor]="
-                        isOptionSelected(option) ? quiz?.currentImprint?.color : ''
-                      "
-                      (click)="selectOption(option)"
-                    >
-                      <svg
-                        class="w-4 h-4 sm:w-5 sm:h-5 shrink-0"
-                        [style.color]="
-                          isOptionSelected(option) ? quiz?.currentImprint?.color : '#D1D5DB'
+                <!-- Options Grid - Responsive: 1 colonne sur petits écrans, 3 colonnes sur grands écrans -->
+                <div class="flex flex-col lg:grid lg:grid-cols-3 gap-4 sm:gap-3 lg:gap-4">
+                  <!-- left column -->
+                  <div class="space-y-4 lg:col-span-1">
+                    <div *ngFor="let option of leftOptions" class="option">
+                      <button
+                        class="flex items-center gap-2 sm:gap-3 p-2 sm:p-3 w-full min-h-[2.5rem] sm:h-10 rounded-lg border transition-colors text-left hover:border-[#324894] text-sm sm:text-base"
+                        [style.borderColor]="
+                          isOptionSelected(option) ? quiz?.currentImprint?.color : ''
                         "
-                        viewBox="0 0 24 24"
+                        (click)="selectOption(option)"
                       >
-                        <path
-                          fill="currentColor"
-                          d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-8-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"
-                        />
-                      </svg>
-                      <span class="break-words">{{ option.label }}</span>
-                    </button>
+                        <svg
+                          class="w-4 h-4 sm:w-5 sm:h-5 shrink-0"
+                          [style.color]="
+                            isOptionSelected(option) ? quiz?.currentImprint?.color : '#D1D5DB'
+                          "
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            fill="currentColor"
+                            d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-8-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"
+                          />
+                        </svg>
+                        <span class="break-words">{{ option.label }}</span>
+                      </button>
+                    </div>
                   </div>
-                  <!-- Middle Options -->
-                  <div *ngFor="let option of middleOptions" class="option">
-                    <button
-                      class="flex items-center gap-2 sm:gap-3 p-2 sm:p-3 w-full min-h-[2.5rem] sm:h-10 rounded-lg border transition-colors text-left hover:border-[#324894] text-sm sm:text-base"
-                      [style.borderColor]="
-                        isOptionSelected(option) ? quiz?.currentImprint?.color : ''
-                      "
-                      (click)="selectOption(option)"
-                    >
-                      <svg
-                        class="w-4 h-4 sm:w-5 sm:h-5 shrink-0"
-                        [style.color]="
-                          isOptionSelected(option) ? quiz?.currentImprint?.color : '#D1D5DB'
+
+                  <!-- center column -->
+                  <div class="space-y-4 lg:flex lg:flex-col lg:justify-center lg:col-span-1">
+                    <div *ngFor="let option of middleOptions" class="option">
+                      <button
+                        class="flex items-center gap-2 sm:gap-3 p-2 sm:p-3 w-full min-h-[2.5rem] sm:h-10 rounded-lg border transition-colors text-left hover:border-[#324894] text-sm sm:text-base"
+                        [style.borderColor]="
+                          isOptionSelected(option) ? quiz?.currentImprint?.color : ''
                         "
-                        viewBox="0 0 24 24"
+                        (click)="selectOption(option)"
                       >
-                        <path
-                          fill="currentColor"
-                          d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-8-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"
-                        />
-                      </svg>
-                      <span class="break-words">{{ option.label }}</span>
-                    </button>
+                        <svg
+                          class="w-4 h-4 sm:w-5 sm:h-5 shrink-0"
+                          [style.color]="
+                            isOptionSelected(option) ? quiz?.currentImprint?.color : '#D1D5DB'
+                          "
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            fill="currentColor"
+                            d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-8-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"
+                          />
+                        </svg>
+                        <span class="break-words">{{ option.label }}</span>
+                      </button>
+                    </div>
                   </div>
-                  <!-- Right Options -->
-                  <div *ngFor="let option of rightOptions" class="option">
-                    <button
-                      class="flex items-center gap-2 sm:gap-3 p-2 sm:p-3 w-full min-h-[2.5rem] sm:h-10 rounded-lg border transition-colors text-left hover:border-[#324894] text-sm sm:text-base"
-                      [style.borderColor]="
-                        isOptionSelected(option) ? quiz?.currentImprint?.color : ''
-                      "
-                      (click)="selectOption(option)"
-                    >
-                      <svg
-                        class="w-4 h-4 sm:w-5 sm:h-5 shrink-0"
-                        [style.color]="
-                          isOptionSelected(option) ? quiz?.currentImprint?.color : '#D1D5DB'
+
+                  <!-- right column -->
+                  <div class="space-y-4 lg:col-span-1">
+                    <div *ngFor="let option of rightOptions" class="option">
+                      <button
+                        class="flex items-center gap-2 sm:gap-3 p-2 sm:p-3 w-full min-h-[2.5rem] sm:h-10 rounded-lg border transition-colors text-left hover:border-[#324894] text-sm sm:text-base"
+                        [style.borderColor]="
+                          isOptionSelected(option) ? quiz?.currentImprint?.color : ''
                         "
-                        viewBox="0 0 24 24"
+                        (click)="selectOption(option)"
                       >
-                        <path
-                          fill="currentColor"
-                          d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-8-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"
-                        />
-                      </svg>
-                      <span class="break-words">{{ option.label }}</span>
-                    </button>
+                        <svg
+                          class="w-4 h-4 sm:w-5 sm:h-5 shrink-0"
+                          [style.color]="
+                            isOptionSelected(option) ? quiz?.currentImprint?.color : '#D1D5DB'
+                          "
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            fill="currentColor"
+                            d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-8-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"
+                          />
+                        </svg>
+                        <span class="break-words">{{ option.label }}</span>
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>

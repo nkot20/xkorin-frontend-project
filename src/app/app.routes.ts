@@ -106,6 +106,14 @@ export const appRoutes: Route[] = [
         path: 'more-infos',
         loadChildren: () => import('app/modules/landing/more-infos/more-infos.routes'),
       },
+      {
+        path: 'privacy-policy',
+        loadChildren: () => import('app/modules/landing/privacy-policy/privacy-policy.routes'),
+      },
+      {
+        path: 'terms-of-use',
+        loadChildren: () => import('app/modules/landing/terms-of-use/terms-of-use.routes'),
+      },
     ],
   },
 

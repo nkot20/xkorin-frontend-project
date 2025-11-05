@@ -47,7 +47,7 @@ interface Project {
   date: string; // Project creation date
   title: string; // Project name
   description: string; // Project description
-  status: 'Completed' | 'In Progress'; // Project status
+  status: 'Completed' | 'In Progress' | 'completed' | 'in progress' | 'todo'; // Project status
   score: number | string; // Project score
   category: string; // Project category
   hasPrograms?: boolean; // Flag indicating if project has associated programs
@@ -492,6 +492,13 @@ export class ProjectListComponent implements OnInit, OnDestroy {
   getActualAssessmentStatus(project: Project): string {
     if (this.isAssessmentCompleted(project)) {
       return 'Completed';
+    }
+    // Format status for display
+    if (project.status === 'todo') {
+      return 'To do';
+    }
+    if (project.status === 'in progress') {
+      return 'In progress';
     }
     return project.status;
   }
