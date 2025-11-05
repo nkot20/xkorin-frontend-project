@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewEncapsulation, HostListener } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewEncapsulation, HostListener } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
@@ -13,6 +13,7 @@ import { BlogsComponent } from '../blogs/blogs.component';
 import { PricingComponent } from '../pricing/pricing.component';
 import { ContactComponent } from '../contact/contact.component';
 import { FaqComponent } from '../faq/faq.component';
+import { SeoService } from 'app/core/seo/seo.service';
 
 interface Partner {
   name: string;
@@ -43,7 +44,7 @@ interface Partner {
     FaqComponent,
   ],
 })
-export class LandingHomeComponent implements OnInit {
+export class LandingHomeComponent implements OnInit, OnDestroy {
   isMenuOpen = false;
   activeSection = '';
   private readonly sectionIds = [
@@ -89,11 +90,25 @@ export class LandingHomeComponent implements OnInit {
       alt: 'Partner 6 Logo',
     },
   ];
-  tructor() {}
+
+  constructor(private seoService: SeoService) {}
 
   private autoScrollInterval: any;
 
   ngOnInit() {
+    // Set SEO meta tags
+    this.seoService.updateMetaTags({
+      title: 'Xkorin - Manage your programs with Transparency and Impact',
+      description:
+        'The complete enterprise platform for funders and project holders. Manage your programs with our Inclusive Confidence Index, measure real impact through imprints (vulnerability, training, entrepreneurial, modernization) and generate auditable reports with LNOB tracking.',
+      keywords:
+        'program management, impact measurement, transparency, LNOB, gender disaggregation, auditable reports, funders, project holders, development programs, impact assessment, imprints, index, inclusive confidence index, vulnerability imprint, training imprint, entrepreneurial imprint, modernization imprint',
+      ogUrl: 'https://xkorin.com/home',
+      ogTitle: 'Xkorin - Manage your programs with Transparency and Impact',
+      ogDescription:
+        'The complete enterprise platform for funders and project holders. Manage your programs with our Inclusive Confidence Index, measure real impact through imprints and generate auditable reports with LNOB tracking.',
+    });
+
     this.startAutoScroll();
     // Initialize active section on page load
     setTimeout(() => {
