@@ -150,7 +150,7 @@
 
         <!-- Category field -->
         <mat-form-field class="w-full" appearance="outline">
-          <mat-label>Profile Category</mat-label>
+          <mat-label>Profile category</mat-label>
           <mat-select formControlName="category" (selectionChange)="onCategoryChange($event.value)">
             <mat-option
               *ngFor="let category of categories$ | async"
@@ -193,7 +193,7 @@
           [color]="'primary'"
           [disabled]="signUpForm.invalid || isSubmitting"
         >
-          {{ isSubmitting ? 'Creating Account...' : 'Sign Up' }}
+          {{ isSubmitting ? 'Creating account...' : 'Sign up' }}
         </button>
 
         <!-- Form footer -->
