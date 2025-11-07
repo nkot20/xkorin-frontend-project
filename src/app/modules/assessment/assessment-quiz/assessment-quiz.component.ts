@@ -122,7 +122,6 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
       if (examId) {
         this.loadExamData(examId);
       } else {
-        // Si pas d'examId, laisser l'appel API se faire pour que l'API retourne l'erreur appropriée
         this.loadExamData('');
       }
     });
@@ -185,9 +184,7 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
       .getExamById(examId)
       .pipe(
         map((examDetails) => {
-          // Vérifier que examDetails et examDetails.exam existent
           if (!examDetails || !examDetails.exam) {
-            // Déclencher une erreur - le service centralisé générera le message approprié
             throw {
               status: 404,
               error: {},
@@ -196,7 +193,6 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
           return examDetails;
         }),
         catchError((error) => {
-          // Toutes les erreurs (API ou validation) sont gérées par le service centralisé
           this.isLoading = false;
           this.errorInfo = this._errorHandlingService.processError(error);
           this._cdr.detectChanges();
