@@ -5,7 +5,8 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatCardModule } from '@angular/material/card';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatSnackBarModule, MatSnackBar } from '@angular/material/snack-bar';
-import { first, Subject, takeUntil } from 'rxjs';
+import { first, Subject, takeUntil, throwError } from 'rxjs';
+import { map, catchError } from 'rxjs/operators';
 import { Quiz, Child, Question, Imprint, Variable } from 'app/core/quiz/quiz.types';
 import { Option } from 'app/core/option/option.types';
 import { QuizService } from 'app/core/quiz/quiz.service';
@@ -66,9 +67,6 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
   /** Ensure skeleton is visible for at least this many milliseconds */
   private readonly minSkeletonDurationMs: number = 1000;
   private loadingStartedAtMs: number = 0;
-  /** Maximum time to wait for quiz to load before showing error (30 seconds) */
-  private readonly maxLoadingTimeMs: number = 30000;
-  private loadingTimeout: any = null;
 
   currentProject: Project | null = null;
   errorInfo: ErrorInfo | null = null;
@@ -119,21 +117,13 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
     this.isLoading = true;
     this.errorInfo = null;
     this.loadingStartedAtMs = performance.now();
-    this.setLoadingTimeout();
     this.route.params.pipe(takeUntil(this._unsubscribeAll)).subscribe((params) => {
       const examId = params['id'];
       if (examId) {
         this.loadExamData(examId);
       } else {
-        this.clearLoadingTimeout();
-        this.isLoading = false;
-        this.errorInfo = {
-          type: 'backend',
-          message: 'Exam ID is missing. Please check the URL and try again.',
-          canRetry: false,
-          isTemporary: false,
-        };
-        this._cdr.detectChanges();
+        // Si pas d'examId, laisser l'appel API se faire pour que l'API retourne l'erreur appropriée
+        this.loadExamData('');
       }
     });
     this._quizService.quiz$.pipe(takeUntil(this._unsubscribeAll)).subscribe({
@@ -143,8 +133,6 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
           return;
         }
         if (quiz) {
-          // Clear timeout when quiz is successfully loaded
-          this.clearLoadingTimeout();
           this.quiz = quiz;
           const elapsed = performance.now() - this.loadingStartedAtMs;
           const remaining = Math.max(this.minSkeletonDurationMs - elapsed, 0);
@@ -181,7 +169,6 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
       },
       // Handle errors using the centralized error handling service for consistent UX
       error: (error) => {
-        this.clearLoadingTimeout();
         this.isLoading = false;
         this.errorInfo = this._errorHandlingService.processError(error);
         this._cdr.detectChanges();
@@ -194,13 +181,34 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
    * @param examId - The exam ID to load
    */
   private loadExamData(examId: string): void {
-    this.examService.getExamById(examId).subscribe({
-      next: (examDetails) => {
-        // Don't process if there's already an error
-        if (this.errorInfo) {
-          return;
-        }
-        if (examDetails && examDetails.exam) {
+    this.examService
+      .getExamById(examId)
+      .pipe(
+        map((examDetails) => {
+          // Vérifier que examDetails et examDetails.exam existent
+          if (!examDetails || !examDetails.exam) {
+            // Déclencher une erreur - le service centralisé générera le message approprié
+            throw {
+              status: 404,
+              error: {},
+            };
+          }
+          return examDetails;
+        }),
+        catchError((error) => {
+          // Toutes les erreurs (API ou validation) sont gérées par le service centralisé
+          this.isLoading = false;
+          this.errorInfo = this._errorHandlingService.processError(error);
+          this._cdr.detectChanges();
+          return throwError(() => error);
+        })
+      )
+      .subscribe({
+        next: (examDetails) => {
+          // Don't process if there's already an error
+          if (this.errorInfo) {
+            return;
+          }
           // Set the programId in the ProgramService
           if (examDetails.exam.programId?._id) {
             this.programService.setCurrentProgramId(examDetails.exam.programId._id);
@@ -234,56 +242,8 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
             this._quizService.initializeQuiz(examId);
           } else if (examDetails.exam.status === 'completed') {
           }
-        } else {
-          this.isLoading = false;
-          this.errorInfo = {
-            type: 'backend',
-            message: 'Exam data is invalid or missing.',
-            canRetry: true,
-            isTemporary: false,
-          };
-          this._cdr.detectChanges();
-        }
-      },
-      // Handle errors using the centralized error handling service for consistent UX
-      error: (error) => {
-        this.clearLoadingTimeout();
-        this.isLoading = false;
-        this.errorInfo = this._errorHandlingService.processError(error);
-        this._cdr.detectChanges();
-      },
-    });
-  }
-
-  /**
-   * Set a timeout to detect if loading takes too long
-   * This catches cases where services fail silently
-   */
-  private setLoadingTimeout(): void {
-    this.clearLoadingTimeout();
-    this.loadingTimeout = setTimeout(() => {
-      if (this.isLoading && !this.errorInfo) {
-        this.isLoading = false;
-        this.errorInfo = {
-          type: 'timeout',
-          message:
-            'The assessment is taking too long to load. Please check your connection and try again.',
-          canRetry: true,
-          isTemporary: true,
-        };
-        this._cdr.detectChanges();
-      }
-    }, this.maxLoadingTimeMs);
-  }
-
-  /**
-   * Clear the loading timeout
-   */
-  private clearLoadingTimeout(): void {
-    if (this.loadingTimeout) {
-      clearTimeout(this.loadingTimeout);
-      this.loadingTimeout = null;
-    }
+        },
+      });
   }
 
   /**
@@ -291,7 +251,6 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
    * Unsubscribe from all subscriptions
    */
   ngOnDestroy(): void {
-    this.clearLoadingTimeout();
     this._unsubscribeAll.next();
     this._unsubscribeAll.complete();
   }
@@ -300,26 +259,12 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
    * Retry loading quiz data
    */
   retryLoad(): void {
-    this.clearLoadingTimeout();
     this.errorInfo = null;
     this.isLoading = true;
     this.loadingStartedAtMs = performance.now();
-    this.setLoadingTimeout();
     this.route.params.pipe(first()).subscribe((params) => {
-      const examId = params['id'];
-      if (examId) {
-        this.loadExamData(examId);
-      } else {
-        this.clearLoadingTimeout();
-        this.isLoading = false;
-        this.errorInfo = {
-          type: 'backend',
-          message: 'Exam ID is missing. Please check the URL and try again.',
-          canRetry: false,
-          isTemporary: false,
-        };
-        this._cdr.detectChanges();
-      }
+      const examId = params['id'] || '';
+      this.loadExamData(examId);
     });
   }
 
@@ -424,6 +369,89 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
       verticalPosition: 'bottom',
       panelClass: ['info-snackbar'],
     });
+  }
+
+  /**
+   * Apply dynamic color to snackbar
+   * @param snackBarRef Reference to the opened snackbar
+   * @param color Color to apply
+   */
+  private applySnackbarColor(snackBarRef: any, color: string): void {
+    snackBarRef.afterOpened().subscribe(() => {
+      // Use setTimeout to ensure DOM is fully rendered
+      setTimeout(() => {
+        const snackbarElements = document.querySelectorAll('.info-snackbar .mdc-snackbar__surface');
+        // Get the last opened snackbar (most recent)
+        if (snackbarElements.length > 0) {
+          const surface = snackbarElements[snackbarElements.length - 1] as HTMLElement;
+          surface.style.backgroundColor = color;
+          surface.style.color = '#ffffff';
+
+          // Style the action button
+          const parent = surface.closest('.info-snackbar') as HTMLElement;
+          if (parent) {
+            const actionButton = parent.querySelector(
+              '.mdc-snackbar__actions .mdc-button'
+            ) as HTMLElement;
+            if (actionButton) {
+              actionButton.style.color = '#ffffff';
+            }
+          }
+        }
+      }, 100);
+    });
+  }
+
+  /**
+   * Show dimension objective in a snackbar
+   * @param variable Variable (dimension) to show objective for
+   */
+  showDimensionInfo(variable: Variable): void {
+    if (!variable?.objective) return;
+    const imprintColor = this.quiz?.currentImprint?.color || '#324894';
+    const snackBarRef = this._snackBar.open(variable.objective, 'Close', {
+      duration: 0, // Keep open indefinitely until user closes manually
+      horizontalPosition: 'center',
+      verticalPosition: 'bottom',
+      panelClass: ['info-snackbar'],
+    });
+
+    this.applySnackbarColor(snackBarRef, imprintColor);
+  }
+
+  /**
+   * Show variable definition in a snackbar
+   * @param child Child (variable) to show definition for
+   */
+  showVariableDefinition(child: Child): void {
+    if (!child?.definition) return;
+    const imprintColor = this.quiz?.currentImprint?.color || '#324894';
+    const snackBarRef = this._snackBar.open(child.definition, 'Close', {
+      duration: 0, // Keep open indefinitely until user closes manually
+      horizontalPosition: 'center',
+      verticalPosition: 'bottom',
+      panelClass: ['info-snackbar'],
+    });
+
+    this.applySnackbarColor(snackBarRef, imprintColor);
+  }
+
+  /**
+   * Show importance questions explanation in a snackbar
+   * Static text explaining the purpose of importance questions
+   */
+  showImportanceInfo(): void {
+    const importanceText =
+      'These importance questions allow you to indicate the level of importance you assign to each element within this dimension. This helps prioritize the aspects that matter most to you and ensures your assessment reflects your true priorities.';
+    const imprintColor = this.quiz?.currentImprint?.color || '#324894';
+    const snackBarRef = this._snackBar.open(importanceText, 'Close', {
+      duration: 0, // Keep open indefinitely until user closes manually
+      horizontalPosition: 'center',
+      verticalPosition: 'bottom',
+      panelClass: ['info-snackbar'],
+    });
+
+    this.applySnackbarColor(snackBarRef, imprintColor);
   }
 
   /**

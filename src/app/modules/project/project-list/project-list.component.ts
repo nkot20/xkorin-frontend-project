@@ -15,6 +15,7 @@ import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { ErrorHandlingService } from 'app/core/error/error-handling.service';
 import { EmptyStateComponent, EmptyStateButton } from 'app/modules/shared/empty-state';
 import { PageErrorComponent } from 'app/modules/shared/page-error/page-error.component';
@@ -87,6 +88,7 @@ interface RelatedProgram {
     FormsModule,
     MatSelectModule,
     MatFormFieldModule,
+    MatTooltipModule,
     EmptyStateComponent,
     PageErrorComponent,
     PaginationComponent,

@@ -43,6 +43,8 @@ export interface Variable {
   isExpanded?: boolean;
   importanceQuestions?: Question[];
   importanceProgress?: number;
+  objective?: string;
+  definition?: string;
 }
 
 export interface Child {
@@ -51,7 +53,7 @@ export interface Child {
   label: string;
   isAddedByCompany: boolean;
   dafaultWeight: number;
-  definition: string;
+  definition?: string;
   isFactor: boolean;
   parent?: string;
   children: any[];
