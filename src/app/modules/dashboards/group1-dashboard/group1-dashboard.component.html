@@ -713,7 +713,7 @@
                             cy="50"
                             r="40"
                             fill="none"
-                            [attr.stroke]="getCategoryColor(state.averageIndex.category)"
+                            [attr.stroke]="getCategoryColor(state.averageIndex.category.name)"
                             stroke-width="8"
                             stroke-linecap="round"
                             stroke-dasharray="251.2"
@@ -724,8 +724,12 @@
 
                         <!-- Center Content -->
                         <div class="absolute inset-0 flex items-center justify-center">
-                          <div class="text-xl font-bold text-gray-900 min-[400px]:text-xl text-sm">
-                            {{ state.averageIndex.category }}
+                          <div
+                            class="text-xl font-bold text-gray-900 min-[400px]:text-xl text-sm"
+                            [matTooltip]="state.averageIndex.category.description"
+                            matTooltipPosition="above"
+                          >
+                            {{ state.averageIndex.category.name }}
                           </div>
                         </div>
                       </div>
@@ -1189,7 +1193,8 @@
                       <div>
                         <div class="text-gray-500 font-medium mb-1">Budget</div>
                         <div class="text-gray-900 font-medium">
-                          {{ formatCurrency(program.budget?.total || 0) }}
+                          {{ program.budget?.total || 0 }}
+                          {{ program.budget?.currency }}
                         </div>
                       </div>
 
@@ -1292,7 +1297,8 @@
                         <!-- Budget -->
                         <td class="px-2 sm:px-4 py-2 sm:py-4">
                           <div class="text-xs sm:text-sm font-medium text-gray-900">
-                            {{ formatCurrency(program.budget?.total || 0) }}
+                            {{ program.budget?.total || 0 }}
+                            {{ program.budget?.currency }}
                           </div>
                         </td>
 

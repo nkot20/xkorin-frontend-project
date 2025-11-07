@@ -66,8 +66,10 @@
   ></app-page-error>
 
   <!-- Main content area -->
-  <div class="flex-1 flex flex-col min-h-0" *ngIf="!errorInfo">
-    <div class="flex flex-col xl:flex-row gap-6 sm:gap-4 lg:gap-6 px-2 sm:px-4">
+  <div class="flex-1 flex flex-col min-h-0 overflow-hidden" *ngIf="!errorInfo">
+    <div
+      class="flex flex-col xl:flex-row gap-6 sm:gap-4 lg:gap-6 px-2 sm:px-4 min-w-0 overflow-x-hidden"
+    >
       <!-- Mobile Progress Toggle Button -->
       <div class="block xl:hidden mt-2">
         <button
@@ -307,9 +309,11 @@
       </div>
 
       <!-- Main Content Area -->
-      <div class="flex-1 min-w-0">
+      <div class="flex-1 min-w-0 overflow-hidden">
         <!-- Quiz Content Container -->
-        <div class="bg-white rounded-lg px-4 sm:px-6 lg:px-12 py-6 sm:py-4 lg:py-6">
+        <div
+          class="bg-white rounded-lg px-4 sm:px-6 lg:px-12 py-6 sm:py-4 lg:py-6 min-w-0 overflow-x-hidden w-full max-w-full"
+        >
           <ng-container *ngIf="isLoading; else loadedQuiz">
             <!-- Skeleton Quiz (enhanced to mirror layout) -->
             <div class="space-y-6 animate-pulse">
@@ -405,41 +409,65 @@
               <div
                 class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 sm:gap-0 mb-6 sm:mb-6"
               >
-                <div class="flex items-center gap-1 sm:gap-2 min-w-0">
+                <div class="flex items-center gap-1 sm:gap-2 min-w-0 flex-1">
                   <span class="font-medium text-sm sm:text-base truncate">
-                    <span class="hidden sm:inline">Module </span>
-                    <span class="sm:hidden">M</span>
+                    <span class="hidden sm:inline">Dimension </span>
+                    <span class="sm:hidden">D</span>
                     {{ getCurrentVariableIndex() }}
                     <span class="hidden sm:inline"> : </span>
                     <span class="sm:hidden">:</span>
                     {{ quiz.currentVariable?.name }}
                   </span>
+                  <!-- Info icon for dimension objective -->
+                  <button
+                    mat-icon-button
+                    *ngIf="quiz.currentVariable?.objective"
+                    class="flex-shrink-0 w-5 h-5 sm:w-6 sm:h-6"
+                    [matTooltip]="'Click to learn more about the purpose of this dimension'"
+                    matTooltipPosition="below"
+                    [style.color]="quiz.currentImprint?.color"
+                    (click)="showDimensionInfo(quiz.currentVariable)"
+                  >
+                    <mat-icon class="text-sm sm:text-base">info</mat-icon>
+                  </button>
                   <span class="text-gray-400 mx-1 sm:mx-2 flex-shrink-0">></span>
                   <span
                     class="text-sm sm:text-base truncate"
                     [style.color]="quiz.currentImprint?.color"
                   >
-                    {{
-                      quiz.currentVariable?.isImportanceStep
-                        ? 'Importance'
-                        : quiz.currentChild?.name
-                    }}
+                    {{ isImportanceSection() ? 'Importance' : quiz.currentChild?.name }}
                   </span>
+                  <!-- Info icon for importance explanation -->
+                  <button
+                    mat-icon-button
+                    *ngIf="isImportanceSection()"
+                    class="flex-shrink-0 w-5 h-5 sm:w-6 sm:h-6"
+                    [matTooltip]="'Click to learn more about importance questions'"
+                    matTooltipPosition="below"
+                    [style.color]="quiz.currentImprint?.color"
+                    (click)="showImportanceInfo()"
+                  >
+                    <mat-icon class="text-sm sm:text-base">info</mat-icon>
+                  </button>
+                  <!-- Info icon for variable definition -->
+                  <button
+                    mat-icon-button
+                    *ngIf="!isImportanceSection() && quiz.currentChild?.definition"
+                    class="flex-shrink-0 w-5 h-5 sm:w-6 sm:h-6"
+                    [matTooltip]="'Click to learn more about this part'"
+                    matTooltipPosition="below"
+                    [style.color]="quiz.currentImprint?.color"
+                    (click)="showVariableDefinition(quiz.currentChild)"
+                  >
+                    <mat-icon class="text-sm sm:text-base">info</mat-icon>
+                  </button>
                 </div>
-                <button
-                  mat-icon-button
-                  *ngIf="quiz.currentChild"
-                  class="self-start sm:self-auto flex-shrink-0"
-                  (click)="showChildInfo(quiz.currentChild)"
-                >
-                  <mat-icon class="text-gray-400 text-lg sm:text-base">help_outline</mat-icon>
-                </button>
               </div>
 
               <!-- Question Section -->
               <div
                 *ngIf="getCurrentQuestion()"
-                class="border border-gray-200 rounded-lg p-3 sm:p-4 lg:p-6"
+                class="border border-gray-200 rounded-lg p-3 sm:p-4 lg:p-6 min-w-0 overflow-x-hidden w-full max-w-full"
               >
                 <!-- Question Header -->
                 <div class="text-gray-500 mb-2 pb-2 text-sm sm:text-base">
@@ -461,19 +489,26 @@
 
                 <!-- Options Grid -->
                 <!-- Options Grid - Responsive: 1 colonne sur petits écrans, 3 colonnes sur grands écrans -->
-                <div class="flex flex-col lg:grid lg:grid-cols-3 gap-4 sm:gap-3 lg:gap-4">
+                <div
+                  class="flex flex-col lg:grid gap-3 sm:gap-4 lg:gap-3 xl:gap-4 min-w-0 w-full max-w-full"
+                  style="grid-template-columns: repeat(3, minmax(0, 1fr))"
+                >
                   <!-- left column -->
-                  <div class="space-y-4 lg:col-span-1">
-                    <div *ngFor="let option of leftOptions" class="option">
+                  <div
+                    class="space-y-3 sm:space-y-4 lg:col-span-1 min-w-0"
+                    style="max-width: 100%; overflow: hidden"
+                  >
+                    <div *ngFor="let option of leftOptions" class="option min-w-0 w-full">
                       <button
-                        class="flex items-center gap-2 sm:gap-3 p-2 sm:p-3 w-full min-h-[2.5rem] sm:h-10 rounded-lg border transition-colors text-left hover:border-[#324894] text-sm sm:text-base"
+                        class="flex items-center gap-2 sm:gap-3 p-2 sm:p-3 w-full min-h-[2.5rem] rounded-lg border transition-colors text-left hover:border-[#324894] text-sm sm:text-base min-w-0"
+                        style="max-width: 100%"
                         [style.borderColor]="
                           isOptionSelected(option) ? quiz?.currentImprint?.color : ''
                         "
                         (click)="selectOption(option)"
                       >
                         <svg
-                          class="w-4 h-4 sm:w-5 sm:h-5 shrink-0"
+                          class="w-4 h-4 sm:w-5 sm:h-5 shrink-0 flex-shrink-0"
                           [style.color]="
                             isOptionSelected(option) ? quiz?.currentImprint?.color : '#D1D5DB'
                           "
@@ -484,23 +519,35 @@
                             d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-8-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"
                           />
                         </svg>
-                        <span class="break-words">{{ option.label }}</span>
+                        <span
+                          class="break-words min-w-0 flex-1"
+                          style="
+                            word-break: break-word;
+                            overflow-wrap: break-word;
+                            line-height: 1.4;
+                          "
+                          >{{ option.label }}</span
+                        >
                       </button>
                     </div>
                   </div>
 
                   <!-- center column -->
-                  <div class="space-y-4 lg:flex lg:flex-col lg:justify-center lg:col-span-1">
-                    <div *ngFor="let option of middleOptions" class="option">
+                  <div
+                    class="space-y-3 sm:space-y-4 lg:flex lg:flex-col lg:justify-center lg:col-span-1 min-w-0"
+                    style="max-width: 100%; overflow: hidden"
+                  >
+                    <div *ngFor="let option of middleOptions" class="option min-w-0 w-full">
                       <button
-                        class="flex items-center gap-2 sm:gap-3 p-2 sm:p-3 w-full min-h-[2.5rem] sm:h-10 rounded-lg border transition-colors text-left hover:border-[#324894] text-sm sm:text-base"
+                        class="flex items-center gap-2 sm:gap-3 p-2 sm:p-3 w-full min-h-[2.5rem] rounded-lg border transition-colors text-left hover:border-[#324894] text-sm sm:text-base min-w-0"
+                        style="max-width: 100%"
                         [style.borderColor]="
                           isOptionSelected(option) ? quiz?.currentImprint?.color : ''
                         "
                         (click)="selectOption(option)"
                       >
                         <svg
-                          class="w-4 h-4 sm:w-5 sm:h-5 shrink-0"
+                          class="w-4 h-4 sm:w-5 sm:h-5 shrink-0 flex-shrink-0"
                           [style.color]="
                             isOptionSelected(option) ? quiz?.currentImprint?.color : '#D1D5DB'
                           "
@@ -511,23 +558,35 @@
                             d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-8-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"
                           />
                         </svg>
-                        <span class="break-words">{{ option.label }}</span>
+                        <span
+                          class="break-words min-w-0 flex-1"
+                          style="
+                            word-break: break-word;
+                            overflow-wrap: break-word;
+                            line-height: 1.4;
+                          "
+                          >{{ option.label }}</span
+                        >
                       </button>
                     </div>
                   </div>
 
                   <!-- right column -->
-                  <div class="space-y-4 lg:col-span-1">
-                    <div *ngFor="let option of rightOptions" class="option">
+                  <div
+                    class="space-y-3 sm:space-y-4 lg:col-span-1 min-w-0"
+                    style="max-width: 100%; overflow: hidden"
+                  >
+                    <div *ngFor="let option of rightOptions" class="option min-w-0 w-full">
                       <button
-                        class="flex items-center gap-2 sm:gap-3 p-2 sm:p-3 w-full min-h-[2.5rem] sm:h-10 rounded-lg border transition-colors text-left hover:border-[#324894] text-sm sm:text-base"
+                        class="flex items-center gap-2 sm:gap-3 p-2 sm:p-3 w-full min-h-[2.5rem] rounded-lg border transition-colors text-left hover:border-[#324894] text-sm sm:text-base min-w-0"
+                        style="max-width: 100%"
                         [style.borderColor]="
                           isOptionSelected(option) ? quiz?.currentImprint?.color : ''
                         "
                         (click)="selectOption(option)"
                       >
                         <svg
-                          class="w-4 h-4 sm:w-5 sm:h-5 shrink-0"
+                          class="w-4 h-4 sm:w-5 sm:h-5 shrink-0 flex-shrink-0"
                           [style.color]="
                             isOptionSelected(option) ? quiz?.currentImprint?.color : '#D1D5DB'
                           "
@@ -538,7 +597,15 @@
                             d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-8-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"
                           />
                         </svg>
-                        <span class="break-words">{{ option.label }}</span>
+                        <span
+                          class="break-words min-w-0 flex-1"
+                          style="
+                            word-break: break-word;
+                            overflow-wrap: break-word;
+                            line-height: 1.4;
+                          "
+                          >{{ option.label }}</span
+                        >
                       </button>
                     </div>
                   </div>
