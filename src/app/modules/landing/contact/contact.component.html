@@ -76,8 +76,18 @@
               <label class="block text-white text-sm font-medium mb-1">Full name</label>
               <input
                 type="text"
+                formControlName="fullName"
                 class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-gray-900 placeholder-gray-500 focus:outline-none focus:border-xkorin-green focus:bg-gray-50"
+                [class.border-red-500]="
+                  demoForm.get('fullName')?.invalid && demoForm.get('fullName')?.touched
+                "
               />
+              <div
+                *ngIf="demoForm.get('fullName')?.invalid && demoForm.get('fullName')?.touched"
+                class="text-red-200 text-xs mt-1"
+              >
+                Full name is required
+              </div>
             </div>
 
             <!-- Work Email -->
@@ -87,7 +97,21 @@
                 type="email"
                 formControlName="workEmail"
                 class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-gray-900 placeholder-gray-500 focus:outline-none focus:border-xkorin-green focus:bg-gray-50"
+                [class.border-red-500]="
+                  demoForm.get('workEmail')?.invalid && demoForm.get('workEmail')?.touched
+                "
               />
+              <div
+                *ngIf="demoForm.get('workEmail')?.invalid && demoForm.get('workEmail')?.touched"
+                class="text-red-200 text-xs mt-1"
+              >
+                <span *ngIf="demoForm.get('workEmail')?.errors?.['required']"
+                  >Work email is required</span
+                >
+                <span *ngIf="demoForm.get('workEmail')?.errors?.['email']"
+                  >Please enter a valid email address</span
+                >
+              </div>
             </div>
 
             <!-- Organization -->
@@ -97,7 +121,18 @@
                 type="text"
                 formControlName="organization"
                 class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-gray-900 placeholder-gray-500 focus:outline-none focus:border-xkorin-green focus:bg-gray-50"
+                [class.border-red-500]="
+                  demoForm.get('organization')?.invalid && demoForm.get('organization')?.touched
+                "
               />
+              <div
+                *ngIf="
+                  demoForm.get('organization')?.invalid && demoForm.get('organization')?.touched
+                "
+                class="text-red-200 text-xs mt-1"
+              >
+                Organization is required
+              </div>
             </div>
 
             <!-- Country -->
@@ -107,7 +142,16 @@
                 type="text"
                 formControlName="country"
                 class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-gray-900 placeholder-gray-500 focus:outline-none focus:border-xkorin-green focus:bg-gray-50"
+                [class.border-red-500]="
+                  demoForm.get('country')?.invalid && demoForm.get('country')?.touched
+                "
               />
+              <div
+                *ngIf="demoForm.get('country')?.invalid && demoForm.get('country')?.touched"
+                class="text-red-200 text-xs mt-1"
+              >
+                Country is required
+              </div>
             </div>
           </div>
 
@@ -121,18 +165,38 @@
               placeholder="e.g., completion, beneficiaries, LNOB, SDG..."
               rows="3"
               class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-gray-900 placeholder-gray-500 focus:outline-none focus:border-xkorin-green focus:bg-gray-50 resize-none"
+              [class.border-red-500]="
+                demoForm.get('measurementGoals')?.invalid &&
+                demoForm.get('measurementGoals')?.touched
+              "
             ></textarea>
+            <div
+              *ngIf="
+                demoForm.get('measurementGoals')?.invalid &&
+                demoForm.get('measurementGoals')?.touched
+              "
+              class="text-red-200 text-xs mt-1"
+            >
+              This field is required
+            </div>
           </div>
 
           <!-- Submit Button and Response Time -->
           <div class="flex items-center gap-3">
             <button
               type="submit"
-              class="bg-xkorin-green hover:bg-xkorin-green/90 text-white px-6 py-2 rounded-lg font-medium transition-all duration-300"
+              [disabled]="state.loading || !demoForm.valid"
+              class="bg-xkorin-green hover:bg-xkorin-green/90 disabled:bg-gray-400 disabled:cursor-not-allowed disabled:text-gray-600 text-white px-6 py-2 rounded-lg font-medium transition-all duration-300 flex items-center gap-2"
             >
-              Request demo
+              <mat-spinner
+                *ngIf="state.loading"
+                diameter="16"
+                class="inline-block"
+                [style.color]="'white'"
+              ></mat-spinner>
+              <span>{{ state.loading ? 'Submitting...' : 'Request demo' }}</span>
             </button>
-            <span class="text-white/80 text-sm">We reply within 48h.</span>
+            <span class="text-white/80 text-sm" *ngIf="!state.loading">We reply within 48h.</span>
           </div>
         </form>
       </div>
