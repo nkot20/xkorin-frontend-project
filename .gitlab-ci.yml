@@ -31,7 +31,7 @@ code_quality:
 # =============================
 build-test:
   stage: build
-  image: docker:stable
+  image: docker:latest
   services:
     - docker:dind
   before_script:
