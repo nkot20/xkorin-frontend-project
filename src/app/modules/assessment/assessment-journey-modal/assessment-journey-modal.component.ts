@@ -605,19 +605,12 @@ export class AssessmentJourneyModalComponent implements OnInit, OnDestroy {
       return '';
     }
 
-    // Access description property (may not be in type definition but exists in API response)
-    const descriptionObj = (imprint as any).description;
-    if (!descriptionObj || typeof descriptionObj !== 'object') {
+    const description = (imprint as any).description;
+
+    if (!description || typeof description !== 'string') {
       return '';
     }
 
-    // Get the current language from TranslocoService, default to 'en'
-    const currentLang = this._translocoService.getActiveLang() || 'en';
-
-    // Try to get the description in the current language, fallback to 'en' if not available
-    const description = descriptionObj[currentLang] || descriptionObj['en'] || '';
-
-    // Replace \n with actual line breaks for proper display
-    return description.replace(/\\n/g, '\n');
+    return description;
   }
 }

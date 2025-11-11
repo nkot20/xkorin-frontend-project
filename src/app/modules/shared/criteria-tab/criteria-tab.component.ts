@@ -61,11 +61,22 @@ export class CriteriaTabComponent implements OnChanges {
    * Get a user-friendly description for validation rules with values
    */
   getFriendlyRuleDescription(ruleType: string, values: string[]): string {
-    if (!values || values.length === 0) {
+    // 1. Convertir en tableau si ce n'est pas déjà un tableau et que ce n'est pas null/undefined
+    let arrayValues: string[] = [];
+    if (values) {
+      if (Array.isArray(values)) {
+        arrayValues = values.map((v) => String(v)); // Assurer que les éléments sont des strings
+      } else {
+        arrayValues = [String(values)]; // Convertir la valeur simple en tableau d'une seule string
+      }
+    }
+
+    // 2. Utiliser le nouveau tableau
+    if (arrayValues.length === 0) {
       return this.getRuleDescription(ruleType);
     }
 
-    const valueText = values.length === 1 ? values[0] : values.join(', ');
+    const valueText = arrayValues.length === 1 ? arrayValues[0] : arrayValues.join(', ');
 
     switch (ruleType) {
       case 'LESS_THAN':
