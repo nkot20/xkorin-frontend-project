@@ -41,3 +41,37 @@ button.mat-raised-button {
     transition: all 0.2s ease-in-out;
   }
 }
+
+// Styles for snackbars
+::ng-deep .success-snackbar {
+  background-color: #10b981 !important;
+  color: white !important;
+}
+
+::ng-deep .success-snackbar .mat-simple-snackbar-action {
+  color: white !important;
+}
+
+::ng-deep .error-snackbar {
+  background-color: #ef4444 !important;
+  color: white !important;
+}
+
+::ng-deep .error-snackbar .mat-simple-snackbar-action {
+  color: white !important;
+}
+
+// Spinner styles in button
+::ng-deep button mat-spinner circle {
+  stroke: white !important;
+}
+
+// Ensure button text is visible when disabled
+button[type='submit'][disabled] {
+  opacity: 1 !important;
+  background-color: #9ca3af !important; // gray-400
+
+  span {
+    color: #374151 !important; // gray-700 for better contrast
+  }
+}
