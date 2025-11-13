@@ -492,7 +492,7 @@ export class ProjectListComponent implements OnInit, OnDestroy {
    * This handles cases where the backend doesn't update the project status correctly
    */
   getActualAssessmentStatus(project: Project): string {
-    if (this.isAssessmentCompleted(project)) {
+    if (project.status === 'Completed') {
       return 'Completed';
     }
     // Format status for display

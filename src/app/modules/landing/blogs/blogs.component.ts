@@ -59,7 +59,7 @@ const BLOG_DATA: BlogSection = {
       title: 'Mathias Mondo: Founder & Creator of Xkorin',
       description:
         'Founder and creator of Xkorin, an innovative platform for funding management, matchmaking, and impact measurement designed to restore trust between donors, project leaders, and public institutions. At the intersection of applied research, digital governance, and inclusive development, he structured Xkorin around the Inclusive Trust Index and performance Imprints. A pragmatic visionary, he promotes an African innovation model based on transparency, ethical data, and accountability. His conviction: "Trust is the first resource to restore in order to rebuild development."',
-      imageUrl: 'assets/images/persons/mondo.jpg',
+      imageUrl: 'assets/images/persons/mondo3.jpg',
       date: 'July 5, 2024',
     },
   ],
