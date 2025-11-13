@@ -32,7 +32,7 @@ code_quality:
 # ==================================================================
 build-test:
   stage: build-test
-  image: docker:stable
+  image: docker:latest
   services:
     - docker:dind
   before_script:
@@ -63,10 +63,10 @@ build-prod:
   - echo "Pushing Docker image"
   - docker push $DOCKER_REGISTRY/$DOCKER_IMAGE:latest
   rules:
-    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_BRANCH == "main"' 
 
 # ==================================================================
-# ÉTAPE 3 : DÉPLOIEMENTS (Jobs séparés)
+# ÉTAPE 3 : DÉPLOIEMENTS (Jobs séparés de test et prod)
 # ==================================================================
 deploy-test:
   stage: deploy
