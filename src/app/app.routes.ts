@@ -12,24 +12,11 @@ export const appRoutes: Route[] = [
   { path: '', pathMatch: 'full', redirectTo: 'home' },
 
   // Maintenance page (accessible without authentication)
-  // {
-  //   path: 'maintenance',
-  //   component: MaintenancePageComponent,
-  // },
-
   {
-    path: '',
-    component: LayoutComponent,
-    data: {
-      layout: 'empty',
-    },
-    children: [
-      {
-        path: 'maintenance',
-        loadChildren: () => import('app/modules/shared/maintenance-page/maintenance-page.routes'),
-      },
-    ],
+    path: 'maintenance',
+    component: MaintenancePageComponent,
   },
+
   // Redirect signed-in user to the '/dashboards/project'
   //
   // After the user signs in, the sign-in page will redirect the user to the 'signed-in-redirect'
@@ -105,14 +92,6 @@ export const appRoutes: Route[] = [
       {
         path: 'more-infos',
         loadChildren: () => import('app/modules/landing/more-infos/more-infos.routes'),
-      },
-      {
-        path: 'privacy-policy',
-        loadChildren: () => import('app/modules/landing/privacy-policy/privacy-policy.routes'),
-      },
-      {
-        path: 'terms-of-use',
-        loadChildren: () => import('app/modules/landing/terms-of-use/terms-of-use.routes'),
       },
     ],
   },

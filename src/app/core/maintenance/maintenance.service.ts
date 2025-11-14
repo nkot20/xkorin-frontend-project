@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { ErrorHandlingService } from '../../core/error/error-handling.service';
-import { environment } from '../../../environments/environment';
+import { ErrorHandlingService, ErrorInfo } from '../../core/error/error-handling.service';
 
 @Injectable({
   providedIn: 'root',
@@ -34,10 +33,13 @@ export class MaintenanceService {
    * Redirect to maintenance page
    */
   private redirectToMaintenancePage(): void {
+    // Store current URL to return after maintenance
     const currentUrl = this.router.url;
     if (currentUrl !== '/maintenance') {
       sessionStorage.setItem('preMaintenanceUrl', currentUrl);
     }
+
+    // Navigate to maintenance page
     this.router.navigate(['/maintenance']);
   }
 
@@ -47,6 +49,7 @@ export class MaintenanceService {
   exitMaintenanceMode(): void {
     this.isMaintenanceMode = false;
 
+    // Try to return to previous page
     const preMaintenanceUrl = sessionStorage.getItem('preMaintenanceUrl');
     if (preMaintenanceUrl) {
       sessionStorage.removeItem('preMaintenanceUrl');
@@ -61,41 +64,20 @@ export class MaintenanceService {
    */
   async checkMaintenanceStatus(): Promise<boolean> {
     try {
-      const storedUserId = localStorage.getItem('userId') || sessionStorage.getItem('userId');
-
-      if (!storedUserId) {
-        this.exitMaintenanceMode();
-        return true;
-      }
-
-      // Use get me endpoint to check if we always have 502 error (we can use an other endpoint if we want)
-      const response = await fetch(`${environment.api}user/me/${storedUserId}`, {
-        method: 'GET',
+      // Make a simple request to check if the server is back online
+      const response = await fetch('/api/health', {
+        method: 'HEAD',
         cache: 'no-cache',
-        credentials: 'include',
-        headers: {
-          'Content-Type': 'application/json',
-        },
       });
 
       if (response.ok) {
         this.exitMaintenanceMode();
         return true;
       }
-
-      if (response.status === 502) {
-        return false;
-      }
-
-      // Server responds (even with error) = no maintenance
-      if (response.status >= 400 && response.status < 600) {
-        this.exitMaintenanceMode();
-        return true;
-      }
-
-      return false;
     } catch (error) {
-      return false;
+      // Server still down
     }
+
+    return false;
   }
 }

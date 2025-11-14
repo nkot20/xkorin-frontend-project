@@ -9,41 +9,29 @@
     </div>
 
     <!-- Blog Posts Grid with Carousel -->
-    <div class="relative" (mouseenter)="onMouseEnter()" (mouseleave)="onMouseLeave()">
+    <div class="relative">
       <div class="overflow-hidden">
         <div
           class="flex transition-transform duration-500 ease-in-out"
           [style.transform]="'translateX(-' + currentPage * 100 + '%)'"
         >
-          <div *ngFor="let i of getPageIndices()" class="w-full flex-shrink-0">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8" style="align-items: stretch">
+          <div *ngFor="let i of [0, 1, 2]" class="w-full flex-shrink-0">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
               <!-- Featured Post -->
-              <div class="md:col-span-1 flex" style="height: 100%">
+              <div class="md:col-span-1">
                 <mat-card
-                  class="flex flex-col w-full h-full transition-transform duration-300 hover:-translate-y-1 hover:shadow-lg"
-                  style="display: flex; flex-direction: column; height: 100%; overflow: hidden"
+                  class="flex flex-col transition-transform duration-300 hover:-translate-y-1 hover:shadow-lg overflow-hidden"
                 >
-                  <div style="flex: 1 1 0%; min-height: 0; overflow: hidden; display: flex">
-                    <img
-                      [src]="blogSection.posts[i].imageUrl"
-                      [alt]="blogSection.posts[i].title + ' - Blog post image'"
-                      class="w-full h-full object-cover"
-                      style="min-height: 0"
-                      loading="lazy"
-                      width="400"
-                      height="306"
-                      decoding="async"
-                    />
-                  </div>
-                  <mat-card-content
-                    style="
-                      flex: 0 0 auto;
-                      overflow-y: auto;
-                      display: flex;
-                      flex-direction: column;
-                      padding: 1.5rem;
-                    "
-                  >
+                  <img
+                    [src]="blogSection.posts[i].imageUrl"
+                    [alt]="blogSection.posts[i].title + ' - Blog post image'"
+                    class="w-full flex-1 object-cover"
+                    loading="lazy"
+                    width="400"
+                    height="250"
+                    decoding="async"
+                  />
+                  <mat-card-content class="p-6">
                     <div class="mb-4">
                       <div
                         class="inline-block bg-xkorin-green text-white text-sm px-3 py-1 rounded"
@@ -54,9 +42,6 @@
                     <h3 class="text-xl font-bold mb-2 text-gray-900">
                       {{ blogSection.posts[i].title }}
                     </h3>
-                    <p *ngIf="blogSection.posts[i].description" class="text-gray-600 mb-3 text-sm">
-                      {{ blogSection.posts[i].description }}
-                    </p>
                     <div class="flex items-center text-gray-600">
                       <mat-icon class="mr-1 text-xl text-xkorin-green">calendar_today</mat-icon>
                       <span class="text-sm">{{ blogSection.posts[i].date }}</span>
@@ -66,11 +51,12 @@
               </div>
 
               <!-- Side Posts -->
-              <div class="space-y-8 flex flex-col">
+              <div class="space-y-8">
                 <mat-card
-                  *ngFor="let post of getSidePosts(i)"
-                  class="transition-transform duration-300 hover:-translate-y-1 hover:shadow-lg overflow-hidden cursor-pointer"
-                  (click)="onSidePostClick(post.id)"
+                  *ngFor="
+                    let post of [blogSection.posts[(i + 1) % 3], blogSection.posts[(i + 2) % 3]]
+                  "
+                  class="transition-transform duration-300 hover:-translate-y-1 hover:shadow-lg overflow-hidden"
                 >
                   <div class="flex flex-col md:flex-row">
                     <div class="md:w-48">
@@ -121,7 +107,7 @@
       </button>
       <button
         mat-icon-button
-        (click)="onNextClick()"
+        (click)="nextPage()"
         class="absolute right-0 top-1/2 -translate-y-1/2 bg-white shadow-lg z-10"
       >
         <mat-icon>chevron_right</mat-icon>

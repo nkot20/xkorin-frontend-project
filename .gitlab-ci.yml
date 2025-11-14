@@ -30,7 +30,7 @@ code_quality:
 # Build pour Develop (Docker)
 # =============================
 build-test:
-  stage: build-test
+  stage: build
   image: docker:latest
   services:
     - docker:dind
@@ -57,11 +57,11 @@ build-prod:
     paths:
       - $BUILD_DIR
   rules:
-    - if: '$CI_COMMIT_BRANCH == "main"' 
+    - if: '$CI_COMMIT_BRANCH == "main"'
 
-# ==================================================================
-# ÉTAPE 3 : DÉPLOIEMENTS (Jobs séparés de test et prod)
-# ==================================================================
+# =============================
+# Déploiement Test (Docker)
+# =============================
 deploy-test:
   stage: deploy
   image: alpine:latest

@@ -360,17 +360,13 @@
                 >
                   Imprint description
                 </div>
-                <p
-                  class="text-gray-400 text-xs sm:text-sm mb-2 mt-5 sm:mt-6 whitespace-pre-line"
-                  *ngIf="getActiveImprintDescription()"
-                >
-                  {{ getActiveImprintDescription() }}
-                </p>
-                <p
-                  class="text-gray-400 text-xs sm:text-sm mb-2 mt-5 sm:mt-6 italic"
-                  *ngIf="!getActiveImprintDescription()"
-                >
-                  No description available for this imprint.
+                <p class="text-gray-400 text-xs sm:text-sm mb-2 mt-5 sm:mt-6">
+                  {{ activeImprint?.description }}
+
+                  An imprint represents a key milestone in a learner's journey, marking their
+                  progress and understanding of a specific concept. Each imprint is associated with
+                  a unique theme, color, and set of challenges designed to assess and reinforce
+                  knowledge.
                 </p>
               </div>
 
