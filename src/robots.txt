@@ -1,0 +1,21 @@
+User-agent: *
+Allow: /home
+Allow: /privacy-policy
+Allow: /terms-of-use
+Disallow: /sign-in
+Disallow: /sign-up
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /confirmation-required
+Disallow: /change-temporary-password
+Disallow: /profile-choice
+Disallow: /confirm-email
+Disallow: /dashboards
+Disallow: /admin
+Disallow: /programs
+Disallow: /projects
+Disallow: /jury
+Disallow: /assessment
+
+Sitemap: https://xkorin.com/sitemap.xml
+

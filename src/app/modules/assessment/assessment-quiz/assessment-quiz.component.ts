@@ -5,7 +5,8 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatCardModule } from '@angular/material/card';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatSnackBarModule, MatSnackBar } from '@angular/material/snack-bar';
-import { first, Subject, takeUntil } from 'rxjs';
+import { first, Subject, takeUntil, throwError } from 'rxjs';
+import { map, catchError } from 'rxjs/operators';
 import { Quiz, Child, Question, Imprint, Variable } from 'app/core/quiz/quiz.types';
 import { Option } from 'app/core/option/option.types';
 import { QuizService } from 'app/core/quiz/quiz.service';
@@ -15,7 +16,8 @@ import { ExamService } from 'app/core/exam/exam.service';
 import { Exam } from 'app/core/exam/exam.types';
 import { ProgramService } from 'app/core/program/program.service';
 import { ActivatedRoute, RouterModule } from '@angular/router';
-import { ErrorHandlingService } from 'app/core/error/error-handling.service';
+import { ErrorHandlingService, ErrorInfo } from 'app/core/error/error-handling.service';
+import { PageErrorComponent } from 'app/modules/shared/page-error/page-error.component';
 
 interface Project {
   _id: string;
@@ -40,6 +42,7 @@ interface Project {
     MatTooltipModule,
     MatSnackBarModule,
     RouterModule,
+    PageErrorComponent,
   ],
   templateUrl: './assessment-quiz.component.html',
 })
@@ -66,6 +69,7 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
   private loadingStartedAtMs: number = 0;
 
   currentProject: Project | null = null;
+  errorInfo: ErrorInfo | null = null;
 
   /**
    * Get current date for assessment display
@@ -111,98 +115,131 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
    */
   ngOnInit(): void {
     this.isLoading = true;
+    this.errorInfo = null;
     this.loadingStartedAtMs = performance.now();
-    this.route.params.subscribe((params) => {
+    this.route.params.pipe(takeUntil(this._unsubscribeAll)).subscribe((params) => {
       const examId = params['id'];
       if (examId) {
-        this.examService.getExamById(examId).subscribe({
-          next: (examDetails) => {
-            if (examDetails && examDetails.exam) {
-              // Set the programId in the ProgramService
-              if (examDetails.exam.programId?._id) {
-                this.programService.setCurrentProgramId(examDetails.exam.programId._id);
-              }
-              // Update localStorage with complete exam information
-              const examData = {
-                _id: examDetails.exam._id,
-                projectId: examDetails.exam.project?._id,
-                aim: examDetails.exam.aim,
-                amount: examDetails.exam.amount,
-                status: examDetails.exam.status,
-                audited: examDetails.exam.audited,
-              };
-              localStorage.setItem('currentExam', JSON.stringify(examData));
-
-              // Load project information directly from exam data
-              if (examDetails.project) {
-                this.currentProject = {
-                  _id: examDetails.project._id,
-                  title: examDetails.project.title || '',
-                  activitySector: examDetails.project.activitySector || '',
-                  amount: examDetails.project.financingNeeds || 0,
-                  location: examDetails.project.location || { country: [], city: [] },
-                  financingNeeds: examDetails.project.financingNeeds || 0,
-                };
-              }
-              // Initialize or continue the quiz based on exam status
-              if (examDetails.exam.status === 'in progress') {
-                this._quizService.initializeContinueQuiz(examId);
-              } else if (examDetails.exam.status === 'todo') {
-                this._quizService.initializeQuiz(examId);
-              } else if (examDetails.exam.status === 'completed') {
-              }
-            } else {
-            }
-          },
-          // Handle errors using the centralized error handling service for consistent UX
-          error: (error) => {
-            this.isLoading = false;
-            const processedError = this._errorHandlingService.processError(error);
-            this._snackBar.open(processedError.message, 'Close', {
-              duration: 4000,
-              horizontalPosition: 'center',
-              verticalPosition: 'top',
-            });
-          },
-        });
+        this.loadExamData(examId);
+      } else {
+        this.loadExamData('');
       }
     });
     this._quizService.quiz$.pipe(takeUntil(this._unsubscribeAll)).subscribe({
       next: (quiz) => {
+        // Don't process quiz data if there's an error
+        if (this.errorInfo) {
+          return;
+        }
         if (quiz) {
           this.quiz = quiz;
           const elapsed = performance.now() - this.loadingStartedAtMs;
           const remaining = Math.max(this.minSkeletonDurationMs - elapsed, 0);
           if (remaining > 0) {
             setTimeout(() => {
-              this.isLoading = false;
-              this._cdr.detectChanges();
+              if (!this.errorInfo) {
+                this.isLoading = false;
+                this._cdr.detectChanges();
+              }
             }, remaining);
           } else {
-            this.isLoading = false;
-            this._cdr.detectChanges();
+            if (!this.errorInfo) {
+              this.isLoading = false;
+              this._cdr.detectChanges();
+            }
           }
           const currentQuestion = this.getCurrentQuestion();
           if (currentQuestion) {
             this.options = this._quizService.getOptionsByWeighting(currentQuestion.weighting);
             // Organize the options into groups based on their position
-            this.leftOptions = this.options.filter((opt) => opt.position === 'left');
-            this.middleOptions = this.options.filter((opt) => opt.position === 'center');
-            this.rightOptions = this.options.filter((opt) => opt.position === 'right');
+            this.leftOptions = this.options
+              .filter((opt) => opt.position === 'left')
+              .sort((a, b) => a.value - b.value);
+
+            this.middleOptions = this.options
+              .filter((opt) => opt.position === 'center')
+              .sort((a, b) => a.value - b.value);
+
+            this.rightOptions = this.options
+              .filter((opt) => opt.position === 'right')
+              .sort((a, b) => a.value - b.value);
           }
         }
       },
       // Handle errors using the centralized error handling service for consistent UX
       error: (error) => {
         this.isLoading = false;
-        const processedError = this._errorHandlingService.processError(error);
-        this._snackBar.open(processedError.message, 'Close', {
-          duration: 4000,
-          horizontalPosition: 'center',
-          verticalPosition: 'top',
-        });
+        this.errorInfo = this._errorHandlingService.processError(error);
+        this._cdr.detectChanges();
       },
     });
+  }
+
+  /**
+   * Load exam data by ID
+   * @param examId - The exam ID to load
+   */
+  private loadExamData(examId: string): void {
+    this.examService
+      .getExamById(examId)
+      .pipe(
+        map((examDetails) => {
+          if (!examDetails || !examDetails.exam) {
+            throw {
+              status: 404,
+              error: {},
+            };
+          }
+          return examDetails;
+        }),
+        catchError((error) => {
+          this.isLoading = false;
+          this.errorInfo = this._errorHandlingService.processError(error);
+          this._cdr.detectChanges();
+          return throwError(() => error);
+        })
+      )
+      .subscribe({
+        next: (examDetails) => {
+          // Don't process if there's already an error
+          if (this.errorInfo) {
+            return;
+          }
+          // Set the programId in the ProgramService
+          if (examDetails.exam.programId?._id) {
+            this.programService.setCurrentProgramId(examDetails.exam.programId._id);
+          }
+          // Update localStorage with complete exam information
+          const examData = {
+            _id: examDetails.exam._id,
+            projectId: examDetails.exam.project?._id,
+            aim: examDetails.exam.aim,
+            amount: examDetails.exam.amount,
+            status: examDetails.exam.status,
+            audited: examDetails.exam.audited,
+          };
+          localStorage.setItem('currentExam', JSON.stringify(examData));
+
+          // Load project information directly from exam data
+          if (examDetails.project) {
+            this.currentProject = {
+              _id: examDetails.project._id,
+              title: examDetails.project.title || '',
+              activitySector: examDetails.project.activitySector || '',
+              amount: examDetails.project.financingNeeds || 0,
+              location: examDetails.project.location || { country: [], city: [] },
+              financingNeeds: examDetails.project.financingNeeds || 0,
+            };
+          }
+          // Initialize or continue the quiz based on exam status
+          if (examDetails.exam.status === 'in progress') {
+            this._quizService.initializeContinueQuiz(examId);
+          } else if (examDetails.exam.status === 'todo') {
+            this._quizService.initializeQuiz(examId);
+          } else if (examDetails.exam.status === 'completed') {
+          }
+        },
+      });
   }
 
   /**
@@ -212,6 +249,19 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this._unsubscribeAll.next();
     this._unsubscribeAll.complete();
+  }
+
+  /**
+   * Retry loading quiz data
+   */
+  retryLoad(): void {
+    this.errorInfo = null;
+    this.isLoading = true;
+    this.loadingStartedAtMs = performance.now();
+    this.route.params.pipe(first()).subscribe((params) => {
+      const examId = params['id'] || '';
+      this.loadExamData(examId);
+    });
   }
 
   /**
@@ -315,6 +365,89 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
       verticalPosition: 'bottom',
       panelClass: ['info-snackbar'],
     });
+  }
+
+  /**
+   * Apply dynamic color to snackbar
+   * @param snackBarRef Reference to the opened snackbar
+   * @param color Color to apply
+   */
+  private applySnackbarColor(snackBarRef: any, color: string): void {
+    snackBarRef.afterOpened().subscribe(() => {
+      // Use setTimeout to ensure DOM is fully rendered
+      setTimeout(() => {
+        const snackbarElements = document.querySelectorAll('.info-snackbar .mdc-snackbar__surface');
+        // Get the last opened snackbar (most recent)
+        if (snackbarElements.length > 0) {
+          const surface = snackbarElements[snackbarElements.length - 1] as HTMLElement;
+          surface.style.backgroundColor = color;
+          surface.style.color = '#ffffff';
+
+          // Style the action button
+          const parent = surface.closest('.info-snackbar') as HTMLElement;
+          if (parent) {
+            const actionButton = parent.querySelector(
+              '.mdc-snackbar__actions .mdc-button'
+            ) as HTMLElement;
+            if (actionButton) {
+              actionButton.style.color = '#ffffff';
+            }
+          }
+        }
+      }, 100);
+    });
+  }
+
+  /**
+   * Show dimension objective in a snackbar
+   * @param variable Variable (dimension) to show objective for
+   */
+  showDimensionInfo(variable: Variable): void {
+    if (!variable?.objective) return;
+    const imprintColor = this.quiz?.currentImprint?.color || '#324894';
+    const snackBarRef = this._snackBar.open(variable.objective, 'Close', {
+      duration: 0, // Keep open indefinitely until user closes manually
+      horizontalPosition: 'center',
+      verticalPosition: 'bottom',
+      panelClass: ['info-snackbar'],
+    });
+
+    this.applySnackbarColor(snackBarRef, imprintColor);
+  }
+
+  /**
+   * Show variable definition in a snackbar
+   * @param child Child (variable) to show definition for
+   */
+  showVariableDefinition(child: Child): void {
+    if (!child?.definition) return;
+    const imprintColor = this.quiz?.currentImprint?.color || '#324894';
+    const snackBarRef = this._snackBar.open(child.definition, 'Close', {
+      duration: 0, // Keep open indefinitely until user closes manually
+      horizontalPosition: 'center',
+      verticalPosition: 'bottom',
+      panelClass: ['info-snackbar'],
+    });
+
+    this.applySnackbarColor(snackBarRef, imprintColor);
+  }
+
+  /**
+   * Show importance questions explanation in a snackbar
+   * Static text explaining the purpose of importance questions
+   */
+  showImportanceInfo(): void {
+    const importanceText =
+      'These importance questions allow you to indicate the level of importance you assign to each element within this dimension. This helps prioritize the aspects that matter most to you and ensures your assessment reflects your true priorities.';
+    const imprintColor = this.quiz?.currentImprint?.color || '#324894';
+    const snackBarRef = this._snackBar.open(importanceText, 'Close', {
+      duration: 0, // Keep open indefinitely until user closes manually
+      horizontalPosition: 'center',
+      verticalPosition: 'bottom',
+      panelClass: ['info-snackbar'],
+    });
+
+    this.applySnackbarColor(snackBarRef, imprintColor);
   }
 
   /**

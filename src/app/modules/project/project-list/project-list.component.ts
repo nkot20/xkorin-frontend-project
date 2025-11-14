@@ -15,6 +15,7 @@ import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { ErrorHandlingService } from 'app/core/error/error-handling.service';
 import { EmptyStateComponent, EmptyStateButton } from 'app/modules/shared/empty-state';
 import { PageErrorComponent } from 'app/modules/shared/page-error/page-error.component';
@@ -47,7 +48,7 @@ interface Project {
   date: string; // Project creation date
   title: string; // Project name
   description: string; // Project description
-  status: 'Completed' | 'In Progress'; // Project status
+  status: 'Completed' | 'In Progress' | 'completed' | 'in progress' | 'todo'; // Project status
   score: number | string; // Project score
   category: string; // Project category
   hasPrograms?: boolean; // Flag indicating if project has associated programs
@@ -87,6 +88,7 @@ interface RelatedProgram {
     FormsModule,
     MatSelectModule,
     MatFormFieldModule,
+    MatTooltipModule,
     EmptyStateComponent,
     PageErrorComponent,
     PaginationComponent,
@@ -490,8 +492,15 @@ export class ProjectListComponent implements OnInit, OnDestroy {
    * This handles cases where the backend doesn't update the project status correctly
    */
   getActualAssessmentStatus(project: Project): string {
-    if (this.isAssessmentCompleted(project)) {
+    if (project.status === 'Completed') {
       return 'Completed';
+    }
+    // Format status for display
+    if (project.status === 'todo') {
+      return 'To do';
+    }
+    if (project.status === 'in progress') {
+      return 'In progress';
     }
     return project.status;
   }
