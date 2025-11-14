@@ -36,7 +36,6 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatDialog } from '@angular/material/dialog';
 import { ErrorHandlingService, ErrorInfo } from '../../../../../core/error/error-handling.service';
 import { FirstActionGuideModalComponent } from '../../../../shared/first-action-guide-modal/first-action-guide-modal.component';
-import { PageErrorComponent } from '../../../../shared/page-error/page-error.component';
 
 interface UserData {
   user: User;
@@ -107,7 +106,6 @@ interface AccountFormData {
     NgForOf,
     NgIf,
     MatProgressSpinnerModule,
-    PageErrorComponent,
   ],
 })
 export class SettingsAccountComponent implements OnInit, OnDestroy {
@@ -624,17 +622,6 @@ export class SettingsAccountComponent implements OnInit, OnDestroy {
 
             // Update localStorage with the new user data
             localStorage.setItem('user', JSON.stringify(response.data.user));
-
-            // Update organization separately if it exists
-            if (response.data.organization) {
-              localStorage.setItem('organization', JSON.stringify(response.data.organization));
-            } else if (response.data.user?.organisation) {
-              // Fallback: try from user object
-              localStorage.setItem('organization', JSON.stringify(response.data.user.organisation));
-            } else if (response.data.user?.organization) {
-              // Fallback: try with 'o' instead of 'ou'
-              localStorage.setItem('organization', JSON.stringify(response.data.user.organization));
-            }
 
             // Also update the complete user data structure in localStorage for the guard service
             localStorage.setItem('completeUserData', JSON.stringify(response.data));

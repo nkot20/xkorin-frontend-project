@@ -21,8 +21,8 @@ export const authInterceptor = (
     catchError((error) => {
       // We intercept 401 errors
       if (error instanceof HttpErrorResponse && error.status === 401) {
-        // We ignore errors on the signin route and refresh token route
-        if (req.url.includes('/auth/signin') || req.url.includes('/auth/token/refresh')) {
+        // We ignore errors on the signin route
+        if (req.url.includes('/auth/signin')) {
           return throwError(() => error);
         }
 

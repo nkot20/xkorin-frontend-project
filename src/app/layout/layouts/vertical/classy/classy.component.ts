@@ -10,7 +10,7 @@ import {
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { ActivatedRoute, Router, RouterLink, RouterOutlet, NavigationEnd } from '@angular/router';
+import { ActivatedRoute, Router, RouterOutlet, NavigationEnd } from '@angular/router';
 import { FuseFullscreenComponent } from '@fuse/components/fullscreen';
 import { FuseLoadingBarComponent } from '@fuse/components/loading-bar';
 import {
@@ -54,7 +54,6 @@ import { UserRoleNames } from 'app/core/role/role.types';
     ShortcutsComponent,
     MessagesComponent,
     RouterOutlet,
-    RouterLink,
     QuickChatComponent,
     BreadcrumbComponent,
   ],

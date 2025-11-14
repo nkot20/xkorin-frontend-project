@@ -1,37 +1,29 @@
-// Animation for the icon that spins slowly
-@keyframes spin-slow {
-  from {
-    transform: rotate(0deg);
+/* Maintenance Page Styles */
+.maintenance-page {
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+}
+
+.maintenance-icon {
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(1);
   }
-  to {
-    transform: rotate(360deg);
+  50% {
+    transform: scale(1.05);
+  }
+  100% {
+    transform: scale(1);
   }
 }
 
-.animate-spin-slow {
-  animation: spin-slow 3s linear infinite;
+.retry-button {
+  transition: all 0.3s ease;
 }
 
-// Animation for the refresh icon during the checking
-@keyframes spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.animate-spin {
-  animation: spin 1s linear infinite;
-}
-
-// Improvement of the hover on the email
-a[href^='mailto'] {
-  transition: all 0.2s ease;
-
-  &:hover {
-    text-decoration: underline;
-    transform: translateY(-1px);
-  }
+.retry-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }

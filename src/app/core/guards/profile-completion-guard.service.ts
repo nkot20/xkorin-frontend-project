@@ -96,9 +96,6 @@ export class ProfileCompletionGuardService {
       // Try to get user data from localStorage first (from sign-in)
       const userJson = localStorage.getItem('user');
 
-      // Check if there's organization data stored separately
-      const organizationJson = localStorage.getItem('organization');
-
       if (userJson) {
         try {
           const user = JSON.parse(userJson);
@@ -109,31 +106,12 @@ export class ProfileCompletionGuardService {
             return of(true); // Not Institution, so no restriction
           }
 
-          // Try to get organization from user.organisation (from sign-in response)
-          // The organisation is saved within the user object during sign-in
-          let orgName = '';
-          if (user.organisation?.legalName) {
-            orgName = user.organisation.legalName;
-          } else if (user.organization?.legalName) {
-            // Fallback: try with 'o' instead of 'ou'
-            orgName = user.organization.legalName;
-          } else if (organizationJson) {
-            // Fallback: try separate localStorage item
-            try {
-              const organization = JSON.parse(organizationJson);
-              orgName = organization?.legalName || '';
-            } catch (e) {
-              // Failed to parse organization from localStorage
-            }
-          }
+          // Check organization from user.organisation (from sign-in response)
+          const orgName = user.organisation?.legalName || '';
+          const userName = user.name || '';
+          const organizationCustomized = orgName && orgName !== userName;
 
-          // If we found organization in user data, use it
-          if (orgName) {
-            const userName = user.name || '';
-            const organizationCustomized = orgName && orgName !== userName;
-            return of(organizationCustomized);
-          }
-          // If no organization found, fall back to API below
+          return of(organizationCustomized);
         } catch (e) {
           // Failed to parse user data from localStorage
         }
@@ -145,17 +123,15 @@ export class ProfileCompletionGuardService {
       if (userId) {
         return this._userService.getMe(userId).pipe(
           map((response) => {
-            const data = response.data || response;
-            const user = data.user;
-            const organization = data.organization;
-
-            const isInstitution = user?.role?.includes(5);
+            // Response already saved to localStorage by getMe()
+            const user = response.user;
+            const isInstitution = user.role?.includes(5);
             if (!isInstitution) {
               return true; // Not Institution, so no restriction
             }
 
-            const orgName = organization?.legalName || '';
-            const userName = user?.name || '';
+            const orgName = response.organization?.legalName || '';
+            const userName = user.name || '';
             const organizationCustomized = orgName && orgName !== userName;
 
             return organizationCustomized;
@@ -173,14 +149,14 @@ export class ProfileCompletionGuardService {
         const user = data.user;
 
         // Check if user is Institution (role 5)
-        const isInstitution = user?.role?.includes(5);
+        const isInstitution = user.role?.includes(5);
         if (!isInstitution) {
           return of(true); // Not Institution, so no restriction
         }
 
         // Check organization from the complete data structure
         const orgName = data.organization?.legalName || '';
-        const userName = user?.name || '';
+        const userName = user.name || '';
         const organizationCustomized = orgName && orgName !== userName;
 
         return of(organizationCustomized);
@@ -199,24 +175,22 @@ export class ProfileCompletionGuardService {
     // Get fresh user data from API
     return this._userService.getMe(userId).pipe(
       map((response) => {
-        const data = response.data || response;
-        const user = data.user;
-        const organization = data.organization;
+        // The response structure is {user: {...}, organization: {...}, ...}
+        const user = response.user;
 
         // Check if user is Institution (role 5)
-        const isInstitution = user?.role?.includes(5);
+        const isInstitution = user.role?.includes(5);
         if (!isInstitution) {
           return true; // Not Institution, so no restriction
         }
 
-        // Check organization from response structure
-        const orgName = organization?.legalName || '';
-        const userName = user?.name || '';
+        // Check organization directly from user data
+        const orgName = (user as any).organisation?.legalName || '';
+        const userName = user.name || '';
         const organizationCustomized = orgName && orgName !== userName;
 
         return organizationCustomized;
-      }),
-      catchError(() => of(false))
+      })
     );
   }
 
@@ -259,19 +233,15 @@ export class ProfileCompletionGuardService {
       if (userId) {
         return this._userService.getMe(userId).pipe(
           map((response) => {
-            // Response structure from API is {data: {user: {...}, organization: {...}, ...}}
-            // But we need to check if response has data wrapper or not
-            const data = response.data || response;
-            const user = data.user;
-            const organization = data.organization;
-
-            const isPME = user?.role?.includes(3) || user?.role?.includes(4);
+            // Response already saved to localStorage by getMe()
+            const user = response.user;
+            const isPME = user.role?.includes(3) || user.role?.includes(4);
             if (!isPME) {
               return true; // Not PME, so no restriction
             }
 
-            const orgName = organization?.legalName || '';
-            const userName = user?.name || '';
+            const orgName = response.organization?.legalName || '';
+            const userName = user.name || '';
             const organizationCustomized = orgName && orgName !== userName;
 
             return organizationCustomized;
@@ -315,26 +285,22 @@ export class ProfileCompletionGuardService {
     // Get fresh user data from API
     return this._userService.getMe(userId).pipe(
       map((response) => {
-        // Response structure from API is {data: {user: {...}, organization: {...}, ...}}
-        // But we need to check if response has data wrapper or not
-        const data = response.data || response;
-        const user = data.user;
-        const organization = data.organization;
+        // The response structure is {user: {...}, organization: {...}, ...}
+        const user = response.user;
 
         // Check if user is PME (roles 3 or 4)
-        const isPME = user?.role?.includes(3) || user?.role?.includes(4);
+        const isPME = user.role?.includes(3) || user.role?.includes(4);
         if (!isPME) {
           return true; // Not PME, so no restriction
         }
 
-        // Check organization from response structure
-        const orgName = organization?.legalName || '';
-        const userName = user?.name || '';
+        // Check organization directly from user data
+        const orgName = (user as any).organisation?.legalName || '';
+        const userName = user.name || '';
         const organizationCustomized = orgName && orgName !== userName;
 
         return organizationCustomized;
-      }),
-      catchError(() => of(false))
+      })
     );
   }
 

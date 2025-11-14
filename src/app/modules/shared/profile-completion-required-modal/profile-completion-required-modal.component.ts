@@ -43,9 +43,9 @@ export class ProfileCompletionRequiredModalComponent {
       this.actionText = 'Complete my profile';
       this.icon = 'assignment';
     } else if (this.data.actionType === 'create_program') {
-      this.title = 'Customize your institution name';
+      this.title = 'Complete your profile first';
       this.description = isInstitution
-        ? "To create programs, you need to customize your institution's legal name to be different from your personal name. Please go to your profile settings and update your institution information with a proper organization name."
+        ? 'You need to complete your profile and customize your institution information before creating programs. This helps us better understand your institution.'
         : 'You need to complete your profile before creating programs.';
       this.actionText = 'Complete my profile';
       this.icon = 'school';
