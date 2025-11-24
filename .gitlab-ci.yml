@@ -31,7 +31,7 @@ code_quality:
 # ÉTAPE 2 : BUILD POUR DEVELOP (Identique à l'ancien)
 # ==================================================================
 build-test:
-  stage: build
+  stage: build-test
   image: docker:latest
   services:
     - docker:dind
@@ -63,11 +63,11 @@ build-prod:
   - echo "Pushing Docker image"
   - docker push $DOCKER_REGISTRY/$DOCKER_IMAGE:latest
   rules:
-    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_BRANCH == "main"' 
 
-# =============================
-# Déploiement Test (Docker)
-# =============================
+# ==================================================================
+# ÉTAPE 3 : DÉPLOIEMENTS (Jobs séparés de test et prod)
+# ==================================================================
 deploy-test:
   stage: deploy
   image: alpine:latest
