@@ -502,6 +502,7 @@ export class ProjectListComponent implements OnInit, OnDestroy {
     if (project.status === 'in progress') {
       return 'In progress';
     }
+    //result
     return project.status;
   }
 
