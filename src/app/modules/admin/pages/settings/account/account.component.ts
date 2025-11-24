@@ -859,8 +859,31 @@ export class SettingsAccountComponent implements OnInit, OnDestroy {
    * Get profil display name by ID
    */
   getProfilDisplayName(profilId: string): string {
-    const profil = this.profils.find((p) => p.profil._id === profilId);
+    const profil = this.profils.find(
+      (p) => p.subcategory?._id === profilId || p.profil?._id === profilId
+    );
     return profil ? profil.translation : 'Unknown Profile';
+  }
+
+  /**
+   * Get filtered profils based on the connected user's role
+   */
+  get filteredProfils(): ProfilResponse[] {
+    if (!this.currentUserRole) {
+      return this.profils;
+    }
+
+    return this.profils.filter((profil) => {
+      const roles = profil.subcategory?.role;
+      return Array.isArray(roles) && roles.includes(this.currentUserRole as number);
+    });
+  }
+
+  /**
+   * Resolve profil ID independent of payload shape
+   */
+  getProfilId(profil: ProfilResponse): string | undefined {
+    return profil.subcategory?._id || profil.profil?._id;
   }
 
   /**
