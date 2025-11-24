@@ -1,222 +1,275 @@
 <div class="flex flex-col md:flex-row min-h-screen w-full">
-  <!-- Left side (illustration / welcome) -->
-  <div
-    class="relative hidden md:flex flex-auto items-center justify-center h-96 md:h-auto p-6 sm:p-10 lg:p-16 overflow-hidden bg-auth-s1 dark:border-r"
-  >
-    <!-- Backgrounds -->
-    <svg
-      class="absolute inset-0 pointer-events-none"
-      viewBox="0 0 960 540"
-      width="100%"
-      height="100%"
-      preserveAspectRatio="xMidYMax slice"
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      <g class="text-gray-700 opacity-25" fill="none" stroke="currentColor" stroke-width="100">
-        <circle r="234" cx="196" cy="23"></circle>
-        <circle r="234" cx="790" cy="491"></circle>
-      </g>
-    </svg>
-    <svg
-      class="absolute -top-16 -right-16 text-gray-700"
-      viewBox="0 0 220 192"
-      width="220"
-      height="192"
-      fill="none"
-    >
-      <defs>
-        <pattern id="pattern-dots" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse">
-          <rect x="0" y="0" width="4" height="4" fill="currentColor" />
-        </pattern>
-      </defs>
-      <rect width="220" height="192" fill="url(#pattern-dots)" />
-    </svg>
-
-    <!-- Content -->
+    <!-- Left side (illustration / welcome) -->
     <div
-      class="z-10 relative w-full max-w-2xl flex flex-col items-center justify-center text-center md:text-left"
+        class="relative hidden md:flex flex-auto items-center justify-center h-96 md:h-auto p-6 sm:p-10 lg:p-16 overflow-hidden bg-auth-s1 dark:border-r"
     >
-      <div class="text-4xl sm:text-5xl md:text-6xl font-bold leading-none text-gray-100">
-        <div *ngIf="!isNewJury">Welcome back!</div>
-        <div *ngIf="isNewJury">Welcome to our jury!</div>
-      </div>
-      <div class="mt-4 sm:mt-6 text-lg sm:text-2xl leading-snug text-gray-300">
-        <span>We’re glad you’re here. </span>
-      </div>
-      <div class="mt-1 sm:mt-2 text-lg sm:text-2xl leading-snug text-gray-300">
-        <span *ngIf="!isNewJury">keep exploring and achieving your goals!</span>
-        <span *ngIf="isNewJury">" Thank you for accepting our invitation "</span>
-      </div>
-      <div class="flex items-center mt-6 sm:mt-8">
-        <div class="flex -space-x-1.5">
-          <img
-            class="w-8 h-8 sm:w-10 sm:h-10 rounded-full ring-2 ring-offset-1 ring-green-800 object-cover"
-            src="assets/images/avatars/female-afro.jpg"
-          />
-          <img
-            class="w-8 h-8 sm:w-10 sm:h-10 rounded-full ring-2 ring-offset-1 ring-green-800 object-cover"
-            src="assets/images/avatars/male-afro-01.jpg"
-          />
-          <img
-            class="w-8 h-8 sm:w-10 sm:h-10 rounded-full ring-2 ring-offset-1 ring-green-800 object-cover"
-            src="assets/images/avatars/male-05.jpg"
-          />
-          <img
-            class="w-8 h-8 sm:w-10 sm:h-10 rounded-full ring-2 ring-offset-1 ring-green-800 object-cover"
-            src="assets/images/avatars/male-afro-02.jpg"
-          />
-        </div>
-        <div class="ml-4 text-sm sm:text-base font-medium text-gray-300">
-          More than 17k people joined us
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Right side (form) -->
-  <div
-    class="w-full md:w-[50%] lg:w-[40%] flex items-center justify-center bg-white py-8 px-4 sm:p-10 md:p-16 min-h-screen md:min-h-0"
-  >
-    <div class="w-full max-w-sm mx-auto">
-      <!-- Logo -->
-      <div class="w-16">
-        <img src="assets/images/logo/logo-bg-white.jpg" alt="logo" />
-      </div>
-
-      <!-- Title -->
-      <div class="mt-4 text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight">
-        Sign in
-      </div>
-
-      <!-- Subtext -->
-      <p class="mt-4 text-sm text-gray-400 sm:text-base" *ngIf="isNewJury">
-        Use the login information sent in the invitation email
-      </p>
-
-      <!-- Alerts -->
-      <fuse-alert
-        class="mt-6 sm:mt-8 -mb-4"
-        *ngIf="showAlert"
-        [appearance]="'outline'"
-        [showIcon]="false"
-        [type]="alert.type"
-        [@shake]="alert.type === 'error'"
-      >
-        {{ alert.message }}
-      </fuse-alert>
-
-      <fuse-alert
-        class="mt-6 sm:mt-8"
-        *ngIf="showSuccessAlert"
-        [appearance]="'outline'"
-        [showIcon]="true"
-        [type]="'success'"
-      >
-        {{ successMessage }}
-      </fuse-alert>
-
-      <!-- Form -->
-      <form class="mt-6 sm:mt-8" [formGroup]="signInForm" #signInNgForm="ngForm">
-        <!-- Email -->
-        <mat-form-field class="w-full" appearance="outline">
-          <mat-label>Email</mat-label>
-          <input id="email" matInput [formControlName]="'email'" />
-          <mat-error *ngIf="signInForm.get('email').hasError('required')">
-            Email address is required
-          </mat-error>
-          <mat-error *ngIf="signInForm.get('email').hasError('email')">
-            Please enter a valid email address
-          </mat-error>
-        </mat-form-field>
-
-        <!-- Password -->
-        <mat-form-field class="w-full mt-2" appearance="outline">
-          <mat-label>Password</mat-label>
-          <input
-            id="password"
-            matInput
-            type="password"
-            [formControlName]="'password'"
-            #passwordField
-          />
-          <button
-            mat-icon-button
-            aria-label="Show or hide password"
-            type="button"
-            (click)="
-              passwordField.type === 'password'
-                ? (passwordField.type = 'text')
-                : (passwordField.type = 'password')
-            "
-            matSuffix
-          >
-            <mat-icon
-              *ngIf="passwordField.type === 'password'"
-              [svgIcon]="'heroicons_solid:eye'"
-            ></mat-icon>
-            <mat-icon
-              *ngIf="passwordField.type === 'text'"
-              [svgIcon]="'heroicons_solid:eye-slash'"
-            ></mat-icon>
-          </button>
-          <mat-error>Password is required</mat-error>
-        </mat-form-field>
-
-        <!-- Options -->
-        <div class="flex items-center justify-between w-full mt-2">
-          <a
-            class="text-sm font-medium hover:underline text-blue-800"
-            [routerLink]="['/forgot-password']"
-          >
-            Forgot password?
-          </a>
-        </div>
-
-        <!-- Submit -->
-        <button
-          class="fuse-mat-button-large w-full mt-6 bg-green-800"
-          mat-flat-button
-          [color]="'primary'"
-          [disabled]="signInForm.disabled"
-          (click)="signIn()"
+        <!-- Backgrounds -->
+        <svg
+            class="absolute inset-0 pointer-events-none"
+            viewBox="0 0 960 540"
+            width="100%"
+            height="100%"
+            preserveAspectRatio="xMidYMax slice"
+            xmlns="http://www.w3.org/2000/svg"
         >
-          <span *ngIf="!signInForm.disabled">Sign in</span>
-          <mat-progress-spinner
-            *ngIf="signInForm.disabled"
-            [diameter]="24"
-            [mode]="'indeterminate'"
-          ></mat-progress-spinner>
-        </button>
+            <g
+                class="text-gray-700 opacity-25"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="100"
+            >
+                <circle r="234" cx="196" cy="23"></circle>
+                <circle r="234" cx="790" cy="491"></circle>
+            </g>
+        </svg>
+        <svg
+            class="absolute -top-16 -right-16 text-gray-700"
+            viewBox="0 0 220 192"
+            width="220"
+            height="192"
+            fill="none"
+        >
+            <defs>
+                <pattern
+                    id="pattern-dots"
+                    x="0"
+                    y="0"
+                    width="20"
+                    height="20"
+                    patternUnits="userSpaceOnUse"
+                >
+                    <rect
+                        x="0"
+                        y="0"
+                        width="4"
+                        height="4"
+                        fill="currentColor"
+                    />
+                </pattern>
+            </defs>
+            <rect width="220" height="192" fill="url(#pattern-dots)" />
+        </svg>
 
-        <!-- added feature flag on other auth option -->
-        <div *ngIf="isOtherAuthOption">
-          <!-- Separator -->
-          <div class="flex items-center mt-8">
-            <div class="flex-auto border-t"></div>
-            <div class="mx-2 text-secondary text-sm sm:text-base">Or continue with</div>
-            <div class="flex-auto border-t"></div>
-          </div>
-
-          <!-- Social -->
-          <div class="flex items-center justify-center mt-6 space-x-4">
-            <button class="flex-1" type="button" mat-stroked-button>
-              <mat-icon [svgIcon]="'feather:facebook'"></mat-icon>
-            </button>
-            <button class="flex-1" type="button" mat-stroked-button>
-              <mat-icon [svgIcon]="'feather:linkedin'"></mat-icon>
-            </button>
-            <button class="flex-1" type="button" mat-stroked-button>
-              <mat-icon [svgIcon]="'feather:twitter'"></mat-icon>
-            </button>
-          </div>
+        <!-- Content -->
+        <div
+            class="z-10 relative w-full max-w-2xl flex flex-col items-center justify-center text-center md:text-left"
+        >
+            <div
+                class="text-4xl sm:text-5xl md:text-6xl font-bold leading-none text-gray-100"
+            >
+                <div *ngIf="!isNewJury">Welcome back!</div>
+                <div *ngIf="isNewJury">Welcome to our jury!</div>
+            </div>
+            <div
+                class="mt-4 sm:mt-6 text-lg sm:text-2xl leading-snug text-gray-300"
+            >
+                <span>We’re glad you’re here. </span>
+            </div>
+            <div
+                class="mt-1 sm:mt-2 text-lg sm:text-2xl leading-snug text-gray-300"
+            >
+                <span *ngIf="!isNewJury"
+                    >keep exploring and achieving your goals!</span
+                >
+                <span *ngIf="isNewJury"
+                    >" Thank you for accepting our invitation "</span
+                >
+            </div>
+            <div class="flex items-center mt-6 sm:mt-8">
+                <div class="flex -space-x-1.5">
+                    <img
+                        class="w-8 h-8 sm:w-10 sm:h-10 rounded-full ring-2 ring-offset-1 ring-green-800 object-cover"
+                        src="assets/images/avatars/female-afro.jpg"
+                    />
+                    <img
+                        class="w-8 h-8 sm:w-10 sm:h-10 rounded-full ring-2 ring-offset-1 ring-green-800 object-cover"
+                        src="assets/images/avatars/male-afro-01.jpg"
+                    />
+                    <img
+                        class="w-8 h-8 sm:w-10 sm:h-10 rounded-full ring-2 ring-offset-1 ring-green-800 object-cover"
+                        src="assets/images/avatars/male-05.jpg"
+                    />
+                    <img
+                        class="w-8 h-8 sm:w-10 sm:h-10 rounded-full ring-2 ring-offset-1 ring-green-800 object-cover"
+                        src="assets/images/avatars/male-afro-02.jpg"
+                    />
+                </div>
+                <div
+                    class="ml-4 text-sm sm:text-base font-medium text-gray-300"
+                >
+                    More than 17k people joined us
+                </div>
+            </div>
         </div>
-      </form>
-
-      <!-- Signup -->
-      <div class="flex items-center justify-center mt-6 sm:mt-8 text-center text-sm font-medium">
-        <div>Don't have an account?</div>
-        <a class="ml-1 text-green-800 hover:underline" [routerLink]="['/sign-up']">Sign up</a>
-      </div>
     </div>
-  </div>
+
+    <!-- Right side (form) -->
+    <div
+        class="w-full md:w-[50%] lg:w-[40%] flex items-center justify-center bg-white py-8 px-4 sm:p-10 md:p-16 min-h-screen md:min-h-0"
+    >
+        <div class="w-full max-w-sm mx-auto">
+            <!-- Logo -->
+            <div class="w-16">
+                <img src="assets/images/logo/logo-bg-white.jpg" alt="logo" />
+            </div>
+
+            <!-- Title -->
+            <div
+                class="mt-4 text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight"
+            >
+                Sign in
+            </div>
+
+            <!-- Subtext -->
+            <p
+                class="mt-4 text-sm text-gray-400 sm:text-base"
+                *ngIf="isNewJury"
+            >
+                Use the login information sent in the invitation email
+            </p>
+
+            <!-- Alerts -->
+            <fuse-alert
+                class="mt-6 sm:mt-8 -mb-4"
+                *ngIf="showAlert"
+                [appearance]="'outline'"
+                [showIcon]="false"
+                [type]="alert.type"
+                [@shake]="alert.type === 'error'"
+            >
+                {{ alert.message }}
+            </fuse-alert>
+
+            <fuse-alert
+                class="mt-6 sm:mt-8"
+                *ngIf="showSuccessAlert"
+                [appearance]="'outline'"
+                [showIcon]="true"
+                [type]="'success'"
+            >
+                {{ successMessage }}
+            </fuse-alert>
+
+            <!-- Form -->
+            <form
+                class="mt-6 sm:mt-8"
+                [formGroup]="signInForm"
+                #signInNgForm="ngForm"
+            >
+                <!-- Email -->
+                <mat-form-field class="w-full" appearance="outline">
+                    <mat-label>Email</mat-label>
+                    <input id="email" matInput [formControlName]="'email'" />
+                    <mat-error
+                        *ngIf="signInForm.get('email').hasError('required')"
+                    >
+                        Email address is required
+                    </mat-error>
+                    <mat-error
+                        *ngIf="signInForm.get('email').hasError('email')"
+                    >
+                        Please enter a valid email address
+                    </mat-error>
+                </mat-form-field>
+
+                <!-- Password -->
+                <mat-form-field class="w-full mt-2" appearance="outline">
+                    <mat-label>Password</mat-label>
+                    <input
+                        id="password"
+                        matInput
+                        type="password"
+                        [formControlName]="'password'"
+                        #passwordField
+                    />
+                    <button
+                        mat-icon-button
+                        aria-label="Show or hide password"
+                        type="button"
+                        (click)="
+                            passwordField.type === 'password'
+                                ? (passwordField.type = 'text')
+                                : (passwordField.type = 'password')
+                        "
+                        matSuffix
+                    >
+                        <mat-icon
+                            *ngIf="passwordField.type === 'password'"
+                            [svgIcon]="'heroicons_solid:eye'"
+                        ></mat-icon>
+                        <mat-icon
+                            *ngIf="passwordField.type === 'text'"
+                            [svgIcon]="'heroicons_solid:eye-slash'"
+                        ></mat-icon>
+                    </button>
+                    <mat-error>Password is required</mat-error>
+                </mat-form-field>
+
+                <!-- Options -->
+                <div class="flex items-center justify-between w-full mt-2">
+                    <a
+                        class="text-sm font-medium hover:underline text-blue-800"
+                        [routerLink]="['/forgot-password']"
+                    >
+                        Forgot password?
+                    </a>
+                </div>
+
+                <!-- Submit -->
+                <button
+                    class="fuse-mat-button-large w-full mt-6 bg-green-800"
+                    mat-flat-button
+                    [color]="'primary'"
+                    [disabled]="signInForm.disabled"
+                    (click)="signIn()"
+                >
+                    <span *ngIf="!signInForm.disabled">Sign in</span>
+                    <mat-progress-spinner
+                        *ngIf="signInForm.disabled"
+                        [diameter]="24"
+                        [mode]="'indeterminate'"
+                    ></mat-progress-spinner>
+                </button>
+
+                <!-- added feature flag on other auth option -->
+                <div *ngIf="isOtherAuthOption">
+                    <!-- Separator -->
+                    <div class="flex items-center mt-8">
+                        <div class="flex-auto border-t"></div>
+                        <div class="mx-2 text-secondary text-sm sm:text-base">
+                            Or continue with
+                        </div>
+                        <div class="flex-auto border-t"></div>
+                    </div>
+
+                    <!-- Social -->
+                    <div
+                        class="flex items-center justify-center mt-6 space-x-4"
+                    >
+                        <button class="flex-1" type="button" mat-stroked-button>
+                            <mat-icon [svgIcon]="'feather:facebook'"></mat-icon>
+                        </button>
+                        <button class="flex-1" type="button" mat-stroked-button>
+                            <mat-icon [svgIcon]="'feather:linkedin'"></mat-icon>
+                        </button>
+                        <button class="flex-1" type="button" mat-stroked-button>
+                            <mat-icon [svgIcon]="'feather:twitter'"></mat-icon>
+                        </button>
+                    </div>
+                </div>
+            </form>
+
+            <!-- Signup -->
+            <div
+                class="flex items-center justify-center mt-6 sm:mt-8 text-center text-sm font-medium"
+            >
+                <div>Don't have an account?</div>
+                <a
+                    class="ml-1 text-green-800 hover:underline"
+                    [routerLink]="['/sign-up']"
+                    >Sign up</a
+                >
+            </div>
+        </div>
+    </div>
 </div>

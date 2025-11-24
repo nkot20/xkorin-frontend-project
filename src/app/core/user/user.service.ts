@@ -128,17 +128,6 @@ export class UserService {
         // Save complete user data to localStorage for the guard service
         if (response && response.data) {
           localStorage.setItem('completeUserData', JSON.stringify(response.data));
-
-          // Also save organization separately if it exists
-          if (response.data.organization) {
-            localStorage.setItem('organization', JSON.stringify(response.data.organization));
-          } else {
-            // Try to get organization from response structure
-            const data = response.data || response;
-            if (data.organization) {
-              localStorage.setItem('organization', JSON.stringify(data.organization));
-            }
-          }
         }
         return response;
       }),

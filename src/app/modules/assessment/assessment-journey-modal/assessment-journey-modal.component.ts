@@ -19,7 +19,6 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { UserService } from 'app/core/user/user.service';
 import { User } from 'app/core/user/user.types';
 import { Subject, takeUntil } from 'rxjs';
-import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'app-assessment-journey-modal',
@@ -67,8 +66,7 @@ export class AssessmentJourneyModalComponent implements OnInit, OnDestroy {
     private route: ActivatedRoute,
     private readonly _errorHandlingService: ErrorHandlingService,
     private readonly _snackBar: MatSnackBar,
-    private readonly _userService: UserService,
-    private readonly _translocoService: TranslocoService
+    private readonly _userService: UserService
   ) {}
 
   ngOnInit(): void {
@@ -592,25 +590,5 @@ export class AssessmentJourneyModalComponent implements OnInit, OnDestroy {
   getImprintButtonStyles(imprint: Imprint): any {
     // This method is kept for compatibility but styles are now applied inline
     return {};
-  }
-
-  /**
-   * Get the description of the active imprint (or next imprint if none is active)
-   * Supports multiple languages (fr/en)
-   * @returns The description text with proper line breaks
-   */
-  getActiveImprintDescription(): string {
-    const imprint = this.activeImprint || this.nextImprint;
-    if (!imprint) {
-      return '';
-    }
-
-    const description = (imprint as any).description;
-
-    if (!description || typeof description !== 'string') {
-      return '';
-    }
-
-    return description;
   }
 }

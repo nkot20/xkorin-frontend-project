@@ -213,9 +213,9 @@
           <th class="p-4 w-12"></th>
           <th class="p-4">DATE</th>
           <th class="p-4">PROJECT</th>
-          <th class="p-4">EXAM STATUS</th>
+          <th class="p-4">STATUS</th>
           <th class="p-4">INDEX SCORE</th>
-          <th class="p-4">INDEX CATEGORY</th>
+          <th class="p-4">CATEGORY</th>
           <th class="p-4">ACTIONS</th>
         </tr>
       </thead>
@@ -265,17 +265,13 @@
             <td class="px-4 py-8">
               <span
                 *ngIf="project.score !== 'Not Available'"
-                class="px-3 py-1 rounded-full text-sm font-medium inline-block"
+                class="px-3 py-1 rounded-full text-sm font-medium"
                 [ngClass]="getIndexCategoryClass(project.category)"
-                [matTooltip]="project.category?.description"
-                [matTooltipDisabled]="!project.category?.description"
-                matTooltipPosition="above"
-                [style.cursor]="project.category?.description ? 'help' : 'default'"
               >
-                {{ project.category.name }}
+                {{ project.category }}
               </span>
               <span *ngIf="project.category === 'Not Available'" class="text-gray-500">
-                {{ project.category.name }}
+                {{ project.category }}
               </span>
             </td>
             <td class="px-4 py-8">
@@ -431,7 +427,7 @@
       </div>
 
       <!-- Project Stats -->
-      <div class="grid grid-cols-2 gap-3 mb-1">
+      <div class="grid grid-cols-2 gap-3 mb-4">
         <div class="text-center p-3 bg-gray-50 rounded-xl">
           <div class="text-sm text-gray-500 mb-1">Score</div>
           <div class="font-semibold text-gray-800">
@@ -444,32 +440,28 @@
             *ngIf="project.score !== 'Not Available'"
             class="inline-block max-w-[140px] min-[400px]:max-w-none px-2 py-1 rounded-full text-[10px] min-[400px]:text-xs font-medium truncate"
             [ngClass]="getIndexCategoryClass(project.category)"
-            [matTooltip]="project.category?.description"
-            [matTooltipDisabled]="!project.category?.description"
-            matTooltipPosition="above"
-            [style.cursor]="project.category?.description ? 'help' : 'default'"
           >
-            {{ project.category.name }}
+            {{ project.category }}
           </span>
           <span *ngIf="project.category === 'Not Available'" class="text-sm text-gray-500">
-            {{ project.category.name }}
+            {{ project.category }}
           </span>
         </div>
       </div>
     </div>
 
     <!-- Action Buttons -->
-    <div class="p-4 flex flex-col sm:flex-row gap-2">
+    <div class="p-4 flex flex-wrap gap-2">
       <button
         *ngIf="isProjectDetailsEnabled$ | async"
-        class="w-full sm:flex-1 text-xkorin-blue hover:text-xkorin-blue border border-xkorin-blue hover:border-blue-800 hover:bg-blue-50 px-4 py-3 rounded-xl text-sm font-medium transition-all"
+        class="flex-1 text-xkorin-blue hover:text-xkorin-blue border border-xkorin-blue hover:border-blue-800 hover:bg-blue-50 px-4 py-3 rounded-xl text-sm font-medium transition-all"
         (click)="ViewProjectDetails(project)"
       >
         Details
       </button>
       <button
         *ngIf="project.status === 'completed' && isProjectRenewalEnabled$ | async"
-        class="w-full sm:flex-1 bg-green-500 hover:bg-green-600 text-white px-4 py-3 rounded-xl text-sm font-medium transition-all shadow-md hover:shadow-lg"
+        class="flex-1 bg-green-500 hover:bg-green-600 text-white px-4 py-3 rounded-xl text-sm font-medium transition-all shadow-md hover:shadow-lg"
       >
         Renew
       </button>

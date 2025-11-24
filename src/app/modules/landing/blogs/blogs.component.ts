@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatCardModule } from '@angular/material/card';
 import { MatChipsModule } from '@angular/material/chips';
@@ -21,36 +21,34 @@ interface BlogSection {
   posts: BlogPost[];
 }
 
-// Blog Data
+// Mock Data
 const BLOG_DATA: BlogSection = {
   title: 'Explore Blogs & Insights',
-  subtitle: 'Discover the People Behind Xkorin and Their Contributions to Trust-Based Development',
+  subtitle: 'Consult Our Articles, Document Relating To Our Application',
   posts: [
     {
       id: '1',
-      category: 'Leadership & Strategy',
-      title: 'Antoinette Nyoung: Executive Director Europe at Xkorin',
-      description:
-        "Embodies Xkorin's strategic leadership in Europe. Visionary and deeply committed to Africa–Europe cooperation, she strengthens credibility, visibility, and trust among donors, institutions, and impact-driven leaders. Based between Paris and Brussels, she leads Xkorin's international partnership strategy and positions it as Africa's leading TrustTech model. Her conviction: \"Europe and Africa share the same future — built on trust, transparency, and co-innovation.\"",
-      imageUrl: 'assets/images/persons/Antoinette.jpg',
-      date: 'November 20, 2024',
+      category: 'Software Engineer',
+      title: 'she wrote her dissertation on the confidence index',
+      description: '',
+      imageUrl: 'assets/images/persons/women-confidence2.webp',
+      date: 'September 15, 2024',
     },
     {
       id: '2',
-      category: 'Technology & AI',
-      title: 'Nicolas Méric: Co-Designer of the Imprints',
+      category: 'Digital Marketing',
+      title: 'Vulnerability fingerprint documentation',
       description:
-        "Founder of DreamQuark, pioneer in Explainable AI, and CEO of Société Générale AI. He holds a unique place in Xkorin's history as the originator of the Imprints concept. His vision: making data human, readable, and actionable to restore trust. The Imprints framework he helped establish laid the foundation for the Inclusive Trust Index, combining data science, banking strategy, and technological responsibility.",
-      imageUrl: 'assets/images/persons/nicolasmeric.jpg',
-      date: 'October 12, 2024',
+        'learn everything about the imprint which allows you to see the weaknesses of your business',
+      imageUrl: 'assets/images/persons/p2.png',
+      date: 'July 5, 2025',
     },
     {
       id: '3',
-      category: 'Engineering & Development',
-      title: 'Nkot A Zock Honoré Étienne: Lead Developer & Researcher',
-      description:
-        "Technical and intellectual pillar of Xkorin's genesis. Lead Developer who designed the first functional prototypes of the funding management and impact measurement system. His engineering thesis explored the systemic and algorithmic dimension of the Imprints, establishing the platform's technical, logical, and security foundations.",
-      imageUrl: 'assets/images/persons/Nkot.jpg',
+      category: 'Digital Marketing',
+      title: 'She did her internship on xkorin',
+      description: 'A young 21 year old student supports on xkorin',
+      imageUrl: 'assets/images/persons/women-confidence1.jpg',
       date: 'August 29, 2024',
     },
     {
@@ -81,12 +79,11 @@ const BLOG_DATA: BlogSection = {
   templateUrl: './blogs.component.html',
   styleUrls: ['./blogs.component.scss'],
 })
-export class BlogsComponent implements OnInit, OnDestroy {
+export class BlogsComponent {
   blogSection: BlogSection = BLOG_DATA;
   currentPage = 0;
   private autoScrollInterval: any;
-  private readonly SCROLL_INTERVAL = 8000; // 8 seconds - more time to read
-  isPaused = false;
+  private readonly SCROLL_INTERVAL = 5000; // 5 seconds
 
   ngOnInit(): void {
     this.startAutoScroll();
@@ -97,86 +94,29 @@ export class BlogsComponent implements OnInit, OnDestroy {
   }
 
   private startAutoScroll(): void {
-    if (this.isPaused) {
-      return;
-    }
-    this.stopAutoScroll(); // Clear any existing interval
     this.autoScrollInterval = setInterval(() => {
-      if (!this.isPaused) {
-        this.nextPage();
-      }
+      this.nextPage();
     }, this.SCROLL_INTERVAL);
   }
 
   private stopAutoScroll(): void {
     if (this.autoScrollInterval) {
       clearInterval(this.autoScrollInterval);
-      this.autoScrollInterval = null;
     }
-  }
-
-  onMouseEnter(): void {
-    this.isPaused = true;
-    this.stopAutoScroll();
-  }
-
-  onMouseLeave(): void {
-    this.isPaused = false;
-    this.startAutoScroll();
   }
 
   nextPage(): void {
     this.currentPage = (this.currentPage + 1) % this.blogSection.posts.length;
   }
 
-  onNextClick(): void {
-    this.nextPage();
-    this.restartAutoScroll();
-  }
-
   previousPage(): void {
     this.currentPage =
       this.currentPage === 0 ? this.blogSection.posts.length - 1 : this.currentPage - 1;
-    this.restartAutoScroll();
   }
 
   onDotClick(index: number): void {
     this.currentPage = index;
-    this.restartAutoScroll();
-  }
-
-  private restartAutoScroll(): void {
     this.stopAutoScroll();
-    // Restart after a short delay to allow user to read
-    setTimeout(() => {
-      if (!this.isPaused) {
-        this.startAutoScroll();
-      }
-    }, 2000);
-  }
-
-  getPageIndices(): number[] {
-    return Array.from({ length: this.blogSection.posts.length }, (_, i) => i);
-  }
-
-  getSidePosts(currentIndex: number): BlogPost[] {
-    const totalPosts = this.blogSection.posts.length;
-    const sidePosts: BlogPost[] = [];
-
-    // Get the next 2 posts (or fewer if we're near the end)
-    for (let i = 1; i <= 3 && i < totalPosts; i++) {
-      const index = (currentIndex + i) % totalPosts;
-      sidePosts.push(this.blogSection.posts[index]);
-    }
-
-    return sidePosts;
-  }
-
-  onSidePostClick(postId: string): void {
-    const index = this.blogSection.posts.findIndex((post) => post.id === postId);
-    if (index !== -1) {
-      this.currentPage = index;
-      this.restartAutoScroll();
-    }
+    this.startAutoScroll();
   }
 }
