@@ -1,21 +1,20 @@
 stages:
   - code_quality
-  - build-test
-  - build-prod
+  - build
   - deploy
 
 variables:
   NODE_VERSION: "20"
-  DOCKER_IMAGE: "xkorin-frontend-2.0.0"
-  DOCKER_REGISTRY: "nkot20"
+  BUILD_DIR: "dist/fuse"   # répertoire généré par Angular build
+  DEPLOY_TARGET_PROD: "/home/app/app/frontend/dist"
 
 cache:
   paths:
     - node_modules/
 
-# ==================================================================
-# ÉTAPE 1 : QUALITÉ DU CODE (Identique à l'ancien)
-# ==================================================================
+# =============================
+# Qualité du code
+# =============================
 code_quality:
   stage: code_quality
   image:
@@ -27,9 +26,9 @@ code_quality:
   rules:
     - if: '$CI_COMMIT_BRANCH == "Develop" || $CI_COMMIT_BRANCH == "main"'
 
-# ==================================================================
-# ÉTAPE 2 : BUILD POUR DEVELOP (Identique à l'ancien)
-# ==================================================================
+# =============================
+# Build pour Develop (Docker)
+# =============================
 build-test:
   stage: build
   image: docker:latest
@@ -37,31 +36,26 @@ build-test:
     - docker:dind
   before_script:
     - echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USER" --password-stdin
-    - echo "Cleaning Docker to free up space..."
-    - docker system prune -a --volumes -f || true
   script:
     - echo "Building Docker image for Develop"
     - docker build -t $DOCKER_REGISTRY/$DOCKER_IMAGE:$CI_COMMIT_REF_NAME .
-    - echo "Pushing Docker image"
     - docker push $DOCKER_REGISTRY/$DOCKER_IMAGE:$CI_COMMIT_REF_NAME
   rules:
     - if: '$CI_COMMIT_BRANCH == "Develop"'
 
-# ==================================================================
-# ÉTAPE 2 bis : BUILD POUR MAIN (Nouveau job)
-# ==================================================================
+# =============================
+# Build pour Main (Angular prod)
+# =============================
 build-prod:
-  stage: build-prod
-  image: docker:stable
-  services:
-    - docker:dind
+  stage: build
+  image: node:20
   before_script:
-    - echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USER" --password-stdin
+    - npm ci --legacy-peer-deps
   script:
-  - echo "Building Docker image for main with tag:latest"
-  - docker build -t $DOCKER_REGISTRY/$DOCKER_IMAGE:latest .
-  - echo "Pushing Docker image"
-  - docker push $DOCKER_REGISTRY/$DOCKER_IMAGE:latest
+    - npm run build -- --configuration production
+  artifacts:
+    paths:
+      - $BUILD_DIR
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
 
@@ -78,21 +72,18 @@ deploy-test:
   before_script:
     - apk add --no-cache sshpass openssh
   script: |
-    # Script de déploiement pour Develop, identique à l'ancien
     sshpass -p "$DEPLOY_PASSWORD" ssh -o StrictHostKeyChecking=no -p "$DEPLOY_PORT" "$DEPLOY_USER@$DEPLOY_HOST" "
-      echo 'Deploying Docker container';
-      echo $DOCKER_PASSWORD | docker login -u $DOCKER_USER --password-stdin;
       docker pull $DOCKER_REGISTRY/$DOCKER_IMAGE:$CI_COMMIT_REF_NAME;
       docker rm -f xkorin-frontend || true;
       docker run -d -p 4200:4200 --name xkorin-frontend $DOCKER_REGISTRY/$DOCKER_IMAGE:$CI_COMMIT_REF_NAME;
-      echo 'Cleaning up server...';
       docker image prune -a -f;
-      docker container prune -f;
-      docker volume prune -f;
     "
   rules:
     - if: '$CI_COMMIT_BRANCH == "Develop"'
 
+# =============================
+# Déploiement Prod (copie fichiers + Nginx)
+# =============================
 deploy-prod:
   stage: deploy
   image: alpine:latest
@@ -103,16 +94,13 @@ deploy-prod:
   before_script:
     - apk add --no-cache sshpass openssh
   script: |
-    # Nouveau script de déploiement pour main
     sshpass -p "$DEPLOY_PASSWORD_PROD" ssh -o StrictHostKeyChecking=no -p "$DEPLOY_PORT_PROD" "$DEPLOY_USER_PROD@$DEPLOY_HOST_PROD" "
-      echo '🚀 Deploying Docker container for production...';
-      echo $DOCKER_PASSWORD | docker login -u $DOCKER_USER --password-stdin;
-      docker pull $DOCKER_REGISTRY/$DOCKER_IMAGE:latest;
-      docker rm -f xkorin-frontend-prod || true;
-      docker run -d -p 8080:80 --name xkorin-frontend-prod $DOCKER_REGISTRY/$DOCKER_IMAGE:latest;
-      echo '🧹 Cleaning up old images...';
-      docker image prune -a -f;
+      mkdir -p $DEPLOY_TARGET_PROD;
+      rm -rf $DEPLOY_TARGET_PROD/*;
+    "
+    sshpass -p "$DEPLOY_PASSWORD_PROD" scp -P $DEPLOY_PORT_PROD -r $BUILD_DIR/* "$DEPLOY_USER_PROD@$DEPLOY_HOST_PROD:$DEPLOY_TARGET_PROD/"
+    sshpass -p "$DEPLOY_PASSWORD_PROD" ssh -o StrictHostKeyChecking=no -p "$DEPLOY_PORT_PROD" "$DEPLOY_USER_PROD@$DEPLOY_HOST_PROD" "
+      docker restart xkorin-nginx
     "
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
-      when: manual
