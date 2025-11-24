@@ -51,6 +51,24 @@ const BLOG_DATA: BlogSection = {
       imageUrl: 'assets/images/persons/women-confidence1.jpg',
       date: 'August 29, 2024',
     },
+    {
+      id: '4',
+      category: 'Leadership & Vision',
+      title: 'Mathias Mondo: Founder & Creator of Xkorin',
+      description:
+        'Founder and creator of Xkorin, an innovative platform for funding management, matchmaking, and impact measurement designed to restore trust between donors, project leaders, and public institutions. At the intersection of applied research, digital governance, and inclusive development, he structured Xkorin around the Inclusive Trust Index and performance Imprints. A pragmatic visionary, he promotes an African innovation model based on transparency, ethical data, and accountability. His conviction: "Trust is the first resource to restore in order to rebuild development."',
+      imageUrl: 'assets/images/persons/mondo3.jpg',
+      date: 'July 5, 2024',
+    },
+    {
+      id: '5',
+      category: 'Impact & Inclusion',
+      title: 'Cécile Thiakane: Towards Equity Without Compromising Our Values',
+      description:
+        "Cécile Thiakane's article, which explores gender inequalities in Senegal, highlights the challenge of **gender equity in project funding while respecting core values**. Xkorin leverages this analysis to turn this socio-cultural challenge into measurable and auditable impact indicators ('Gender & Leave No One Behind'). Our platform provides traceability and visualization tools to ensure that inclusion is not just a statement, but a tangible outcome for donors and project implementers.",
+      imageUrl: 'assets/images/persons/cecile.jpg',
+      date: 'November 13, 2025',
+    },
   ],
 };
 

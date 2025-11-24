@@ -174,7 +174,7 @@
           <mat-label>Profile *</mat-label>
           <mat-select formControlName="profil">
             <mat-option *ngIf="profilsLoading" [disabled]="true">Loading profiles...</mat-option>
-            <mat-option *ngFor="let profil of profils" [value]="profil.profil._id">
+            <mat-option *ngFor="let profil of filteredProfils" [value]="getProfilId(profil)">
               {{ profil.translation }}
             </mat-option>
           </mat-select>

@@ -1,24 +1,20 @@
-# Étape 1 : Build Angular app
-FROM node:20 AS build
+# Étape 1 : Utiliser l'image Node.js pour construire et servir l'application
+FROM node:20 AS development
 
+# Définir le répertoire de travail dans le conteneur
 WORKDIR /app
+
+# Copier les fichiers package.json et package-lock.json
 COPY package*.json ./
-RUN npm ci --legacy-peer-deps
 
+# Installer les dépendances
+RUN npm install --legacy-peer-deps
+
+# Copier le reste des fichiers dans le conteneur
 COPY . .
-RUN npm run build -- --configuration production
 
-# Étape 2 : Nginx pour servir les fichiers statiques
-FROM nginx:stable-alpine
+# Exposer le port sur lequel Angular sera servi
+EXPOSE 4200
 
-# Supprimer la config par défaut de Nginx
-RUN rm -rf /usr/share/nginx/html/*
-
-# Copier le build Angular vers le dossier web de Nginx
-COPY --from=build /app/dist/ /usr/share/nginx/html
-
-# Exposer le port HTTP
-EXPOSE 80
-
-# Démarrer Nginx
-CMD ["nginx", "-g", "daemon off;"]
+# Commande pour lancer l'application en mode développement
+CMD ["npm", "run", "start", "--", "--host=0.0.0.0", "--port=4200"]

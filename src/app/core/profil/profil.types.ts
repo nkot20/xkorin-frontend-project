@@ -8,7 +8,19 @@ export interface Profil {
   fr: string;
 }
 
+export interface ProfilSubcategory {
+  _id: string;
+  categoryId: string;
+  createdAt: string;
+  updatedAt: string;
+  __v: number;
+  en: string;
+  fr: string;
+  role: number[];
+}
+
 export interface ProfilResponse {
-  profil: Profil;
+  profil?: Profil;
+  subcategory?: ProfilSubcategory;
   translation: string;
 }
