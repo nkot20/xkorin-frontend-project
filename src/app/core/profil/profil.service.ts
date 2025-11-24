@@ -8,7 +8,7 @@ import { environment } from '../../../environments/environment';
   providedIn: 'root',
 })
 export class ProfilService {
-  pathProfil = '/profil';
+  pathProfil = '/sub-category';
 
   private _profils: ReplaySubject<ProfilResponse[]> = new ReplaySubject<ProfilResponse[]>();
 
