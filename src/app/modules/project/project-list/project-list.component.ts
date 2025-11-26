@@ -27,6 +27,9 @@ import {
 import { ProfileCompletionGuardService } from 'app/core/guards/profile-completion-guard.service';
 import { MatDialog } from '@angular/material/dialog';
 import { ProfileCompletionRequiredModalComponent } from 'app/modules/shared/profile-completion-required-modal/profile-completion-required-modal.component';
+import { ConfirmDeleteDialogComponent } from 'app/modules/shared/confirm-delete-dialog/confirm-delete-dialog.component';
+import { CreateProjectComponent } from 'app/modules/project/create-project/create-project.component';
+import { finalize } from 'rxjs/operators';
 
 export interface Assessment {
   id: string;
@@ -130,6 +133,8 @@ export class ProjectListComponent implements OnInit, OnDestroy {
   error: string | null = null; // Error message if any
   private loadingPrograms: { [key: string]: boolean } = {}; // Loading state for each project's programs
   private programErrors: { [key: string]: string } = {}; // Error state for each project's programs
+  deletingProjectId: string | null = null;
+  editingProjectId: string | null = null;
   isEmpty: boolean = false;
 
   // Search and filter properties
@@ -772,5 +777,115 @@ export class ProjectListComponent implements OnInit, OnDestroy {
     this.paginationData.itemsPerPage = event.itemsPerPage!;
     this.paginationData.currentPage = 1;
     this.updatePagination();
+  }
+
+  // *************** EDIT & DELETE PROJECTS ***************
+
+  onEditProject(project: Project): void {
+    if (!project?._id) {
+      return;
+    }
+
+    this.editingProjectId = project._id;
+
+    const editSub = this.projetService
+      .getProjectById(project._id)
+      .pipe(finalize(() => (this.editingProjectId = null)))
+      .subscribe({
+        next: (projectDetails) => {
+          this.openProjectEditDialog(projectDetails);
+        },
+        error: (error) => {
+          const processedError = this._errorHandlingService.processError(error);
+          this.snackBar.open(processedError.message, 'Close', {
+            duration: 4000,
+            horizontalPosition: 'center',
+            verticalPosition: 'top',
+          });
+        },
+      });
+
+    this.subscriptions.push(editSub);
+  }
+
+  confirmDeleteProject(project: Project): void {
+    if (!project?._id) {
+      return;
+    }
+
+    const dialogRef = this.dialog.open(ConfirmDeleteDialogComponent, {
+      width: '420px',
+      data: {
+        title: 'Delete project',
+        message: `Are you sure you want to delete <strong>${project.title}</strong>? This action cannot be undone.`,
+        confirmText: 'Delete',
+        cancelText: 'Cancel',
+      },
+    });
+
+    const dialogSub = dialogRef.afterClosed().subscribe((confirmed) => {
+      if (confirmed) {
+        this.deleteProject(project._id);
+      }
+    });
+
+    this.subscriptions.push(dialogSub);
+  }
+
+  isProjectDeleting(projectId: string): boolean {
+    return this.deletingProjectId === projectId;
+  }
+
+  isProjectEditing(projectId: string): boolean {
+    return this.editingProjectId === projectId;
+  }
+
+  private deleteProject(projectId: string): void {
+    this.deletingProjectId = projectId;
+
+    const deleteSub = this.projetService
+      .deleteProject(projectId)
+      .pipe(finalize(() => (this.deletingProjectId = null)))
+      .subscribe({
+        next: () => {
+          this.snackBar.open('Project deleted successfully', 'Close', {
+            duration: 4000,
+            horizontalPosition: 'center',
+            verticalPosition: 'top',
+          });
+          this.loadProjects();
+        },
+        error: (error) => {
+          const processedError = this._errorHandlingService.processError(error);
+          this.snackBar.open(processedError.message, 'Close', {
+            duration: 4000,
+            horizontalPosition: 'center',
+            verticalPosition: 'top',
+          });
+        },
+      });
+
+    this.subscriptions.push(deleteSub);
+  }
+
+  private openProjectEditDialog(projectData: any): void {
+    const dialogRef = this.dialog.open(CreateProjectComponent, {
+      width: '100%',
+      maxWidth: '800px',
+      disableClose: true,
+      panelClass: 'projet-creation-dialog',
+      data: {
+        mode: 'edit',
+        project: projectData,
+      },
+    });
+
+    const dialogSub = dialogRef.afterClosed().subscribe((result) => {
+      if (result) {
+        this.loadProjects();
+      }
+    });
+
+    this.subscriptions.push(dialogSub);
   }
 }

@@ -30,7 +30,7 @@ import { QuizService } from '../../../../../core/quiz/quiz.service';
 import { ProfileCompletionGuardService } from '../../../../../core/guards/profile-completion-guard.service';
 import { catchError, Subject, take, takeUntil, finalize, timeout } from 'rxjs';
 import { User } from '../../../../../core/user/user.types';
-import { Profil, ProfilResponse } from '../../../../../core/profil/profil.types';
+import { Profil, ProfilResponse, ProfilSubcategory } from '../../../../../core/profil/profil.types';
 import { ToastrService } from 'ngx-toastr';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatDialog } from '@angular/material/dialog';
@@ -42,6 +42,8 @@ interface UserData {
   user: User;
   organization?: any;
   userOrganisation?: any;
+  profil?: Profil | null;
+  subCategory?: ProfilSubcategory | null;
 }
 
 interface AccountFormData {
@@ -455,9 +457,12 @@ export class SettingsAccountComponent implements OnInit, OnDestroy {
     this.avatarFile = null;
 
     const profilId =
-      (this.userData.user as any).profil_id && (this.userData.user as any).profil_id.length > 0
+      this.userData.subCategory?._id ||
+      this.userData.subCategory?.categoryId ||
+      this.userData.profil?._id ||
+      ((this.userData.user as any).profil_id && (this.userData.user as any).profil_id.length > 0
         ? (this.userData.user as any).profil_id[0]._id
-        : '';
+        : '');
     // Populate user section
     this.accountForm.patchValue({
       user: {
@@ -532,13 +537,18 @@ export class SettingsAccountComponent implements OnInit, OnDestroy {
    * Build update payload based on user role
    */
   private buildUpdatePayload(formValue: any): any {
+    const selectedProfilId = formValue.user.profil;
+    const subCategoryId = selectedProfilId
+      ? this.resolveSubCategoryIdFromProfil(selectedProfilId)
+      : undefined;
+
     const payload: any = {
       // User basic information
       name: formValue.user.name,
       email: formValue.user.email,
       gender: formValue.user.gender,
       mobile_no: formValue.user.mobile_no,
-      profil_id: formValue.user.profil ? [formValue.user.profil] : [],
+      ...(subCategoryId && { subCategoryId }),
       // Note: country_code is not accepted by the backend API
 
       // Avatar
@@ -860,9 +870,19 @@ export class SettingsAccountComponent implements OnInit, OnDestroy {
    */
   getProfilDisplayName(profilId: string): string {
     const profil = this.profils.find(
-      (p) => p.subcategory?._id === profilId || p.profil?._id === profilId
+      (p) =>
+        p.subcategory?._id === profilId ||
+        p.profil?._id === profilId ||
+        p.subcategory?.categoryId === profilId
     );
-    return profil ? profil.translation : 'Unknown Profile';
+    return (
+      profil?.profil?.label ||
+      profil?.subcategory?.label ||
+      profil?.translation ||
+      profil?.profil?.en ||
+      profil?.profil?.fr ||
+      'Unknown Profile'
+    );
   }
 
   /**
@@ -883,19 +903,29 @@ export class SettingsAccountComponent implements OnInit, OnDestroy {
    * Resolve profil ID independent of payload shape
    */
   getProfilId(profil: ProfilResponse): string | undefined {
-    return profil.subcategory?._id || profil.profil?._id;
+    return profil.subcategory?._id || profil.profil?._id || profil.subcategory?.categoryId;
   }
 
   /**
    * Get current user's profile in English
    */
   getCurrentProfilInEnglish(): string {
-    if (
-      this.userData?.user &&
-      (this.userData.user as any).profil_id &&
-      (this.userData.user as any).profil_id.length > 0
-    ) {
-      return (this.userData.user as any).profil_id[0].en || 'Unknown Profile';
+    if (this.userData?.subCategory) {
+      return (
+        this.userData.subCategory.label ||
+        this.userData.subCategory.en ||
+        this.userData.subCategory.fr ||
+        this.userData.subCategory.profil?.label ||
+        'Unknown Profile'
+      );
+    }
+    if (this.userData?.profil) {
+      return (
+        this.userData.profil.label ||
+        this.userData.profil.en ||
+        this.userData.profil.fr ||
+        'Unknown Profile'
+      );
     }
     return 'No Profile Selected';
   }
@@ -965,5 +995,27 @@ export class SettingsAccountComponent implements OnInit, OnDestroy {
     const organizationNotCustomized = !orgName || orgName === userName;
 
     return firstLogin && isPME && organizationNotCustomized;
+  }
+
+  /**
+   * Resolve subcategory id from selected profil/category id
+   */
+  private resolveSubCategoryIdFromProfil(selectedId: string): string | undefined {
+    if (!selectedId) {
+      return this.userData?.subCategory?._id;
+    }
+
+    const profil = this.profils.find(
+      (p) =>
+        p.subcategory?._id === selectedId ||
+        p.profil?._id === selectedId ||
+        p.subcategory?.categoryId === selectedId
+    );
+
+    if (!profil) {
+      return this.userData?.subCategory?._id || selectedId;
+    }
+
+    return profil.subcategory?._id || this.userData?.subCategory?._id || selectedId;
   }
 }
