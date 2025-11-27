@@ -6,6 +6,8 @@ import {
   OnInit,
   OnDestroy,
   forwardRef,
+  OnChanges,
+  SimpleChanges,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {
@@ -61,9 +63,10 @@ import { Subject, takeUntil } from 'rxjs';
   templateUrl: './project-form.component.html',
   styleUrls: ['./project-form.component.scss'],
 })
-export class ProjectFormComponent implements OnInit, OnDestroy, ControlValueAccessor {
+export class ProjectFormComponent implements OnInit, OnDestroy, OnChanges, ControlValueAccessor {
   @Input() showCurrencySelector: boolean = true;
   @Input() compact: boolean = false; // For embedded use in application form
+  @Input() initialValue: any | null = null;
   @Output() formValidityChange = new EventEmitter<boolean>();
 
   projectForm: FormGroup;
@@ -128,6 +131,12 @@ export class ProjectFormComponent implements OnInit, OnDestroy, ControlValueAcce
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['initialValue'] && changes['initialValue'].currentValue) {
+      this.applyInitialValue(changes['initialValue'].currentValue);
+    }
   }
 
   // ControlValueAccessor implementation
@@ -220,15 +229,20 @@ export class ProjectFormComponent implements OnInit, OnDestroy, ControlValueAcce
         this.currenciesError = null;
         this.projectForm.get('currency')?.enable();
 
-        // Set default currency to EUR if available
-        const eurCurrency = currencies.find((c) => c.isoCode === 'EUR');
-        if (eurCurrency) {
-          this.selectedCurrency = eurCurrency._id;
-          this.projectForm.get('currency')?.setValue(eurCurrency._id);
-        } else if (currencies.length > 0) {
-          // Fallback to first available currency
-          this.selectedCurrency = currencies[0]._id;
-          this.projectForm.get('currency')?.setValue(currencies[0]._id);
+        const currentValue = this.projectForm.get('currency')?.value;
+        if (!currentValue) {
+          // Set default currency to EUR if available
+          const eurCurrency = currencies.find((c) => c.isoCode === 'EUR');
+          if (eurCurrency) {
+            this.selectedCurrency = eurCurrency._id;
+            this.projectForm.get('currency')?.setValue(eurCurrency._id);
+          } else if (currencies.length > 0) {
+            // Fallback to first available currency
+            this.selectedCurrency = currencies[0]._id;
+            this.projectForm.get('currency')?.setValue(currencies[0]._id);
+          }
+        } else {
+          this.selectedCurrency = currentValue;
         }
 
         // Setup dynamic validation for currency and amount
@@ -512,5 +526,70 @@ export class ProjectFormComponent implements OnInit, OnDestroy, ControlValueAcce
   // Public method to check form validity
   isValid(): boolean {
     return this.projectForm.valid;
+  }
+
+  private applyInitialValue(project: any): void {
+    if (!project) {
+      return;
+    }
+
+    const location = project.location || {};
+    this.setFormArrayValues(this.cities, location.city || location.cities || []);
+    this.setFormArrayValues(this.departments, location.department || location.departments || []);
+    this.setFormArrayValues(this.regions, location.region || location.regions || []);
+    this.setFormArrayValues(this.countries, location.country || location.countries || []);
+    this.setFormArrayValues(
+      this.installationSites,
+      location.installationSites || location.installationSite || []
+    );
+
+    const marketAvailability = {
+      local: project.marketAvailability?.local ?? false,
+      departmental: project.marketAvailability?.departmental ?? false,
+      regional: project.marketAvailability?.regional ?? false,
+      national: project.marketAvailability?.national ?? false,
+      international: project.marketAvailability?.international ?? false,
+    };
+
+    const currencyValue =
+      project.currency?._id || project.currency?.id || project.currency || this.selectedCurrency;
+
+    const activitySectorValue =
+      project.activitySector?._id || project.activitySector?.id || project.activitySector || '';
+
+    this.projectForm.patchValue(
+      {
+        title: project.title || '',
+        description: project.description || '',
+        activitySector: activitySectorValue,
+        marketAvailability,
+        hasBusinessPlan: project.hasBusinessPlan ?? false,
+        financingNeeds: project.financingNeeds ?? null,
+        currency: currencyValue || '',
+      },
+      { emitEvent: false }
+    );
+
+    if (currencyValue) {
+      this.selectedCurrency = currencyValue;
+    }
+
+    this.projectForm.updateValueAndValidity({ emitEvent: false });
+    this.formValidityChange.emit(this.projectForm.valid);
+  }
+
+  private setFormArrayValues(formArray: FormArray, values: string[] | string): void {
+    formArray.clear();
+    const normalizedValues = Array.isArray(values)
+      ? values
+      : typeof values === 'string' && values
+        ? [values]
+        : [];
+
+    if (normalizedValues.length > 0) {
+      normalizedValues.forEach((value) => formArray.push(this.fb.control(value)));
+    } else {
+      formArray.push(this.createLocationField());
+    }
   }
 }

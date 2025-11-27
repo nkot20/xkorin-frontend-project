@@ -279,23 +279,11 @@
               </span>
             </td>
             <td class="px-4 py-8">
-              <div class="flex gap-2">
-                <button
-                  *ngIf="isProjectDetailsEnabled$ | async"
-                  class="text-xkorin-blue hover:text-xkorin-blue border border-xkorin-blue hover:border-blue-800 hover:bg-blue-50 px-4 py-2 rounded-lg text-sm font-medium transition-all"
-                  (click)="ViewProjectDetails(project)"
-                >
-                  View details
-                </button>
-                <button
-                  *ngIf="project.status === 'completed' && isProjectRenewalEnabled$ | async"
-                  class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition-all shadow-md hover:shadow-lg"
-                >
-                  Renew
-                </button>
+              <div class="flex items-center justify-end gap-2">
+                <!-- Primary Action: Start / Continue / Renew -->
                 <button
                   *ngIf="project.status === 'todo' && isProjectAssessmentEnabled$ | async"
-                  class="bg-xkorin-green hover:bg-green-800 text-white px-4 py-2 rounded-lg text-sm font-medium transition-all shadow-md hover:shadow-lg"
+                  class="bg-xkorin-green hover:bg-green-800 text-white px-4 py-2 rounded-lg text-sm font-medium transition-all shadow-md hover:shadow-lg whitespace-nowrap"
                   (click)="startAssessment(project._id)"
                 >
                   Start assessment
@@ -306,10 +294,45 @@
                       !isAssessmentCompleted(project) &&
                       isProjectContinueEnabled$ | async
                   "
-                  class="bg-xkorin-blue hover:bg-blue-800 text-white px-4 py-2 rounded-lg text-sm font-medium transition-all shadow-md hover:shadow-lg"
+                  class="bg-xkorin-blue hover:bg-blue-800 text-white px-4 py-2 rounded-lg text-sm font-medium transition-all shadow-md hover:shadow-lg whitespace-nowrap"
                   (click)="continueAssessment(project.exam._id)"
                 >
                   Continue assessment
+                </button>
+                <button
+                  *ngIf="project.status === 'completed' && isProjectRenewalEnabled$ | async"
+                  class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-all shadow-md hover:shadow-lg whitespace-nowrap"
+                >
+                  Renew
+                </button>
+
+                <!-- Secondary Actions: Icons only -->
+                <button
+                  *ngIf="isProjectDetailsEnabled$ | async"
+                  class="flex items-center justify-center w-10 h-10 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-600 border border-blue-200 hover:border-blue-300 transition-all shadow-sm hover:shadow-md"
+                  (click)="ViewProjectDetails(project)"
+                  matTooltip="View details"
+                  aria-label="View details"
+                >
+                  <mat-icon class="text-xl leading-none">visibility</mat-icon>
+                </button>
+                <button
+                  class="flex items-center justify-center w-10 h-10 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 hover:border-amber-300 transition-all shadow-sm hover:shadow-md disabled:opacity-60"
+                  (click)="onEditProject(project)"
+                  [disabled]="isProjectEditing(project._id)"
+                  matTooltip="Edit project"
+                  aria-label="Edit project"
+                >
+                  <mat-icon class="text-xl leading-none">edit</mat-icon>
+                </button>
+                <button
+                  class="flex items-center justify-center w-10 h-10 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 hover:border-red-300 transition-all shadow-sm hover:shadow-md disabled:opacity-60"
+                  (click)="confirmDeleteProject(project)"
+                  [disabled]="isProjectDeleting(project._id)"
+                  matTooltip="Delete project"
+                  aria-label="Delete project"
+                >
+                  <mat-icon class="text-xl leading-none">delete_outline</mat-icon>
                 </button>
               </div>
             </td>
@@ -459,23 +482,11 @@
     </div>
 
     <!-- Action Buttons -->
-    <div class="p-4 flex flex-col sm:flex-row gap-2">
-      <button
-        *ngIf="isProjectDetailsEnabled$ | async"
-        class="w-full sm:flex-1 text-xkorin-blue hover:text-xkorin-blue border border-xkorin-blue hover:border-blue-800 hover:bg-blue-50 px-4 py-3 rounded-xl text-sm font-medium transition-all"
-        (click)="ViewProjectDetails(project)"
-      >
-        Details
-      </button>
-      <button
-        *ngIf="project.status === 'completed' && isProjectRenewalEnabled$ | async"
-        class="w-full sm:flex-1 bg-green-500 hover:bg-green-600 text-white px-4 py-3 rounded-xl text-sm font-medium transition-all shadow-md hover:shadow-lg"
-      >
-        Renew
-      </button>
+    <div class="p-4 flex flex-col gap-2">
+      <!-- Primary Action: Start / Continue / Renew (Full width) -->
       <button
         *ngIf="project.status === 'todo' && isProjectAssessmentEnabled$ | async"
-        class="flex-1 bg-xkorin-green hover:bg-green-800 text-white px-4 py-3 rounded-xl text-sm font-medium transition-all shadow-md hover:shadow-lg"
+        class="w-full bg-xkorin-green hover:bg-green-800 text-white px-4 py-3 rounded-xl text-sm font-medium transition-all shadow-md hover:shadow-lg"
         (click)="startAssessment(project._id)"
       >
         Start assessment
@@ -486,11 +497,45 @@
             !isAssessmentCompleted(project) &&
             isProjectContinueEnabled$ | async
         "
-        class="flex-1 bg-xkorin-blue hover:bg-blue-800 text-white px-4 py-3 rounded-xl text-sm font-medium transition-all shadow-md hover:shadow-lg"
+        class="w-full bg-xkorin-blue hover:bg-blue-800 text-white px-4 py-3 rounded-xl text-sm font-medium transition-all shadow-md hover:shadow-lg"
         (click)="continueAssessment(project.exam._id)"
       >
         Continue assessment
       </button>
+      <button
+        *ngIf="project.status === 'completed' && isProjectRenewalEnabled$ | async"
+        class="w-full bg-purple-600 hover:bg-purple-700 text-white px-4 py-3 rounded-xl text-sm font-medium transition-all shadow-md hover:shadow-lg"
+      >
+        Renew
+      </button>
+
+      <!-- Secondary Actions: Icons only (Grid layout) -->
+      <div class="grid grid-cols-3 gap-2">
+        <button
+          *ngIf="isProjectDetailsEnabled$ | async"
+          class="flex items-center justify-center h-12 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-600 border border-blue-200 hover:border-blue-300 transition-all shadow-sm hover:shadow-md"
+          (click)="ViewProjectDetails(project)"
+          aria-label="View details"
+        >
+          <mat-icon class="text-2xl leading-none">visibility</mat-icon>
+        </button>
+        <button
+          class="flex items-center justify-center h-12 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 hover:border-amber-300 transition-all shadow-sm hover:shadow-md disabled:opacity-60"
+          (click)="onEditProject(project)"
+          [disabled]="isProjectEditing(project._id)"
+          aria-label="Edit project"
+        >
+          <mat-icon class="text-2xl leading-none">edit</mat-icon>
+        </button>
+        <button
+          class="flex items-center justify-center h-12 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 hover:border-red-300 transition-all shadow-sm hover:shadow-md disabled:opacity-60"
+          (click)="confirmDeleteProject(project)"
+          [disabled]="isProjectDeleting(project._id)"
+          aria-label="Delete project"
+        >
+          <mat-icon class="text-2xl leading-none">delete_outline</mat-icon>
+        </button>
+      </div>
     </div>
 
     <!-- Expandable Programs Section -->

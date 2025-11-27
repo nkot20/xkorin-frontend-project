@@ -4,8 +4,8 @@ export interface Profil {
   createdAt: string;
   updatedAt: string;
   __v: number;
-  en: string;
-  fr: string;
+  en?: string;
+  fr?: string;
 }
 
 export interface ProfilSubcategory {
@@ -14,9 +14,11 @@ export interface ProfilSubcategory {
   createdAt: string;
   updatedAt: string;
   __v: number;
-  en: string;
-  fr: string;
-  role: number[];
+  en?: string;
+  fr?: string;
+  label?: string;
+  role?: number[];
+  profil?: Profil;
 }
 
 export interface ProfilResponse {

@@ -8,7 +8,7 @@
   >
     <!-- header -->
     <div class="header bg-xkorin-blue text-white px-6 py-4 flex justify-between items-center">
-      <h1 class="text-xl font-semibold">Project information</h1>
+      <h1 class="text-xl font-semibold">{{ headerTitle }}</h1>
       <button mat-icon-button class="text-red hover:text-gray-800 bg-white" (click)="onCancel()">
         <mat-icon class="text-red">close</mat-icon>
       </button>
@@ -21,7 +21,7 @@
         class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-6"
         role="alert"
       >
-        <strong class="font-bold">Project creation failed!</strong>
+        <strong class="font-bold">{{ errorTitle }}</strong>
         <br />
         <p class="block sm:inline">{{ creationError?.message }}</p>
         <div class="mt-4 flex space-x-2">
@@ -53,6 +53,7 @@
           (formValidityChange)="onFormValidityChange($event)"
           [showCurrencySelector]="true"
           [compact]="false"
+          [initialValue]="isEditMode ? editProjectData : null"
         ></app-project-form>
 
         <!-- Buttons -->
@@ -75,7 +76,11 @@
               [diameter]="24"
               class="mr-2"
             ></mat-spinner>
-            {{ creationState === ProjectCreationState.LOADING ? 'Creating...' : 'Create Project' }}
+            {{
+              creationState === ProjectCreationState.LOADING
+                ? submitButtonLoadingLabel
+                : submitButtonLabel
+            }}
           </button>
         </div>
       </div>
@@ -85,7 +90,7 @@
 
 <!-- Success Modal -->
 <div
-  *ngIf="creationState === ProjectCreationState.SUCCESS"
+  *ngIf="creationState === ProjectCreationState.SUCCESS && !isEditMode"
   class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50"
 >
   <div class="bg-white rounded-lg shadow-xl w-full max-w-md p-6 relative">

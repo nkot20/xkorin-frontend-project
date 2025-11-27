@@ -1,4 +1,4 @@
-import { Component, Inject, ViewChild } from '@angular/core';
+import { Component, Inject, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { MatDialogRef, MatDialogModule, MAT_DIALOG_DATA } from '@angular/material/dialog';
@@ -30,6 +30,12 @@ interface ProjectCreationError {
   details?: string;
 }
 
+interface ProjectDialogData {
+  moduleId?: string;
+  mode?: 'create' | 'edit';
+  project?: any;
+}
+
 @Component({
   selector: 'app-create-project',
   standalone: true,
@@ -47,7 +53,7 @@ interface ProjectCreationError {
   templateUrl: './create-project.component.html',
   styleUrls: ['./create-project.component.scss'],
 })
-export class CreateProjectComponent {
+export class CreateProjectComponent implements OnInit {
   @ViewChild(ProjectFormComponent)
   projectFormComponent!: ProjectFormComponent;
 
@@ -61,6 +67,8 @@ export class CreateProjectComponent {
 
   // Form validation state
   isFormValid: boolean = false;
+  isEditMode: boolean = false;
+  editProjectData: any = null;
 
   // getter usagerId
   get currentUsagerId(): string {
@@ -78,10 +86,33 @@ export class CreateProjectComponent {
     private examService: ExamService,
     private snackBar: MatSnackBar,
     private authService: AuthService,
-    @Inject(MAT_DIALOG_DATA) private data: { moduleId: string },
+    @Inject(MAT_DIALOG_DATA) private data: ProjectDialogData | null,
     private router: Router,
     private readonly _errorHandlingService: ErrorHandlingService
   ) {}
+
+  ngOnInit(): void {
+    this.isEditMode = !!this.data?.project && this.data?.mode === 'edit';
+    if (this.isEditMode) {
+      this.editProjectData = this.data?.project;
+    }
+  }
+
+  get headerTitle(): string {
+    return this.isEditMode ? 'Edit project' : 'Project information';
+  }
+
+  get submitButtonLabel(): string {
+    return this.isEditMode ? 'Save changes' : 'Create Project';
+  }
+
+  get submitButtonLoadingLabel(): string {
+    return this.isEditMode ? 'Saving...' : 'Creating...';
+  }
+
+  get errorTitle(): string {
+    return this.isEditMode ? 'Project update failed!' : 'Project creation failed!';
+  }
 
   // Handle form validity changes
   onFormValidityChange(isValid: boolean): void {
@@ -107,6 +138,11 @@ export class CreateProjectComponent {
 
     // Get project data from the form component
     const projectData = this.projectFormComponent.getFormData();
+
+    if (this.isEditMode && this.editProjectData?._id) {
+      this.updateExistingProject(projectData);
+      return;
+    }
 
     // Submit project
     this.projectService
@@ -217,5 +253,35 @@ export class CreateProjectComponent {
   // clear localStorage
   private clearLocalStorage(): void {
     localStorage.removeItem('currentExam');
+  }
+
+  private updateExistingProject(projectData: any): void {
+    this.creationState = ProjectCreationState.LOADING;
+    this.projectService
+      .updateProject(this.editProjectData._id, this.currentUserOrganisationId, projectData)
+      .pipe(finalize(() => {}))
+      .subscribe({
+        next: (response) => {
+          const updatedProject = response?.project || response;
+          this.snackBar.open('Project updated successfully', 'Close', {
+            duration: 4000,
+            horizontalPosition: 'center',
+            verticalPosition: 'top',
+          });
+          this.dialogRef.close(updatedProject);
+        },
+        error: (error) => {
+          const processedError = this._errorHandlingService.processError(error);
+          this.creationState = ProjectCreationState.ERROR;
+          this.creationError = {
+            message: processedError.message,
+          };
+          this.snackBar.open(processedError.message, 'Close', {
+            duration: 4000,
+            horizontalPosition: 'center',
+            verticalPosition: 'top',
+          });
+        },
+      });
   }
 }

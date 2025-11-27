@@ -240,6 +240,26 @@ export class ProjetsService {
     return this.http.post(url, projectData);
   }
 
+  /**
+   * Update an existing project
+   * @param projectId Project identifier
+   * @param userOrganisationId User organisation identifier
+   * @param projectData Payload to update
+   */
+  updateProject(projectId: string, userOrganisationId: string, projectData: any): Observable<any> {
+    const url = `${this.apiUrl}project/${projectId}/userOrganisation/${userOrganisationId}`;
+    return this.http.put(url, projectData);
+  }
+
+  /**
+   * Delete a project
+   * @param projectId Project identifier
+   */
+  deleteProject(projectId: string): Observable<any> {
+    const url = `${this.apiUrl}project/${projectId}`;
+    return this.http.delete(url);
+  }
+
   // utils for CREATEPROJECT----------------------------------
   // Create a standard project form
   createProjectFormGroup(fb: FormBuilder): FormGroup {
