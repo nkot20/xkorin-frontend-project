@@ -29,6 +29,9 @@
               [svgIcon]="hideOldPassword ? 'heroicons_solid:eye-slash' : 'heroicons_solid:eye'"
             ></mat-icon>
           </button>
+          <mat-error *ngIf="securityForm.get('oldPassword')?.hasError('required')">
+            Current password is required
+          </mat-error>
         </mat-form-field>
       </div>
       <!-- New password -->
@@ -53,9 +56,12 @@
               [svgIcon]="hideNewPassword ? 'heroicons_solid:eye-slash' : 'heroicons_solid:eye'"
             ></mat-icon>
           </button>
+          <mat-error *ngIf="hasPasswordError()">
+            {{ getPasswordErrorMessage() }}
+          </mat-error>
         </mat-form-field>
         <div class="mt-1 text-md text-hint">
-          Minimum 8 characters. Must include numbers, letters and special characters.
+          Minimum 8 characters. Must include uppercase, lowercase, numbers and special characters.
         </div>
       </div>
     </div>
@@ -69,10 +75,9 @@
       <button
         class="ml-4"
         mat-flat-button
-        type="button"
+        type="submit"
         [color]="'primary'"
         [disabled]="securityForm.invalid"
-        type="submit"
       >
         Save
       </button>

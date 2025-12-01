@@ -91,12 +91,13 @@ export class ProjectFormComponent implements OnInit, OnDestroy, OnChanges, Contr
 
   /** Computed minimal positive amount and step for the selected currency (ISO rules) */
   public get financingMinAmount(): number {
+    // Min forced to 0 for all currencies
+    return 0;
+  }
+  public get financingStep(): number {
     const code = this.getSelectedCurrencyCode();
     const fraction = this.getCurrencyFractionDigits(code);
     return Math.pow(10, -fraction);
-  }
-  public get financingStep(): number {
-    return this.financingMinAmount;
   }
 
   private destroy$ = new Subject<void>();
@@ -269,11 +270,9 @@ export class ProjectFormComponent implements OnInit, OnDestroy, OnChanges, Contr
     if (!currencyCtrl || !amountCtrl) return;
 
     const applyValidators = () => {
-      const min = this.financingMinAmount;
-      amountCtrl.setValidators([Validators.required, Validators.min(min)]);
+      // Min forced to 0
+      amountCtrl.setValidators([Validators.required, Validators.min(0)]);
       amountCtrl.updateValueAndValidity({ emitEvent: false });
-
-      // Currency is always required (like in step1)
       currencyCtrl.setValidators([Validators.required]);
       currencyCtrl.updateValueAndValidity({ emitEvent: false });
     };
@@ -350,7 +349,7 @@ export class ProjectFormComponent implements OnInit, OnDestroy, OnChanges, Contr
     this.projectForm.get('financingNeeds')?.setValue(null, { emitEvent: false });
   }
 
-  /** Live-format amount input with grouping while keeping numeric control value */
+  /** Enforce minimum of 0 and disable negative values even on paste */
   onFinancingNeedsKeyInput(event: Event): void {
     const input = event.target as HTMLInputElement;
     // Do nothing until a currency is selected
@@ -362,8 +361,10 @@ export class ProjectFormComponent implements OnInit, OnDestroy, OnChanges, Contr
     const code = this.getSelectedCurrencyCode();
     const fraction = this.getCurrencyFractionDigits(code);
 
-    // Keep only digits and separators, normalize to '.' as decimal
+    // Disallow negative values at input
     let raw = (input.value || '').replace(/[^\d.,]/g, '');
+    // Safety: remove any minus possibly pasted
+    raw = raw.replace(/-/g, '');
     const lastDot = raw.lastIndexOf('.');
     const lastComma = raw.lastIndexOf(',');
     const decSep = lastDot > lastComma ? '.' : lastComma !== -1 ? ',' : null;
@@ -385,15 +386,16 @@ export class ProjectFormComponent implements OnInit, OnDestroy, OnChanges, Contr
 
     let value = Number(numericString || '');
     if (!isFinite(value)) value = 0;
+    // Defensive check
+    if (value < 0) value = 0;
 
-    // Update the form control without reformatting loop
+    // Update the form control without formatting recursion
     this.projectForm.get('financingNeeds')?.setValue(value, { emitEvent: false });
-
     // Display formatted text with grouping (no currency symbol)
     input.value = this.formatNumberForDisplay(value, code);
   }
 
-  /** Enforce min and final formatting on blur */
+  /** Enforce min=0 and final formatting on blur */
   onFinancingNeedsBlur(event: Event): void {
     const input = event.target as HTMLInputElement;
     if (!this.projectForm?.get('currency')?.value) {
@@ -403,22 +405,31 @@ export class ProjectFormComponent implements OnInit, OnDestroy, OnChanges, Contr
     }
     const code = this.getSelectedCurrencyCode();
     const fraction = this.getCurrencyFractionDigits(code);
-    const min = this.financingMinAmount;
+    // Min is always 0
+    const min = 0;
     let value = Number(this.projectForm.get('financingNeeds')?.value || 0);
     if (!isFinite(value) || value < min) value = min;
     const factor = Math.pow(10, fraction);
     value = Math.round(value * factor) / factor;
+    // Defensive check
+    if (value < 0) value = 0;
     this.projectForm.get('financingNeeds')?.setValue(value, { emitEvent: true });
     input.value = this.formatNumberForDisplay(value, code);
   }
 
-  private formatNumberForDisplay(value: number, code: string): string {
-    const fraction = this.getCurrencyFractionDigits(code);
+  /** Number formatting: NO decimal, grouping ON, for all currencies (XAF-style for all) */
+  private formatNumberForDisplay(value: number, _code: string): string {
+    // fraction fixed to 0 for all currencies
     return new Intl.NumberFormat(undefined, {
       useGrouping: true,
-      minimumFractionDigits: fraction,
-      maximumFractionDigits: fraction,
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0,
     }).format(value || 0);
+  }
+
+  /** Always return 0 fraction digits for all currencies (for input step, tooltips, etc.) */
+  private getCurrencyFractionDigits(_code: string): number {
+    return 0;
   }
 
   /** Tooltip content for the financing needs input */
@@ -428,7 +439,8 @@ export class ProjectFormComponent implements OnInit, OnDestroy, OnChanges, Contr
       return 'Select a currency to enable the amount field.';
     }
     const code = this.getSelectedCurrencyCode();
-    const min = this.financingMinAmount;
+    // Min is always 0
+    const min = 0;
     const fraction = this.getCurrencyFractionDigits(code);
     const decimalsText =
       fraction === 0 ? 'no decimals' : `up to ${fraction} decimal${fraction > 1 ? 's' : ''}`;
@@ -454,23 +466,6 @@ export class ProjectFormComponent implements OnInit, OnDestroy, OnChanges, Contr
     const id = this.projectForm?.get('currency')?.value;
     const found = this.currencies?.find((c) => c._id === id);
     return found?.isoCode || '';
-  }
-
-  /** Fraction digits per currency (basic set) */
-  private getCurrencyFractionDigits(code: string): number {
-    try {
-      const nf = new Intl.NumberFormat(undefined, {
-        style: 'currency',
-        currency: code,
-      });
-      const opts = (nf as any).resolvedOptions?.();
-      if (opts && typeof opts.minimumFractionDigits === 'number') {
-        return opts.minimumFractionDigits;
-      }
-    } catch {}
-    // Fallbacks for common zero-decimal currencies
-    const zeroFraction = new Set(['XOF', 'XAF', 'JPY', 'KRW', 'CLP', 'VND']);
-    return zeroFraction.has(code) ? 0 : 2;
   }
 
   markAllFieldsTouched(): void {
@@ -583,8 +578,8 @@ export class ProjectFormComponent implements OnInit, OnDestroy, OnChanges, Contr
     const normalizedValues = Array.isArray(values)
       ? values
       : typeof values === 'string' && values
-        ? [values]
-        : [];
+      ? [values]
+      : [];
 
     if (normalizedValues.length > 0) {
       normalizedValues.forEach((value) => formArray.push(this.fb.control(value)));

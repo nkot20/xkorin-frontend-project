@@ -26,6 +26,9 @@ import { Subject, takeUntil } from 'rxjs';
 import { User } from 'app/core/user/user.types';
 import { ToastrService } from 'ngx-toastr';
 
+import { CommonModule } from '@angular/common';
+import { strongPasswordValidator } from 'app/core/strong-pwd/strong-pwd.validators';
+
 @Component({
   selector: 'settings-security',
   templateUrl: './security.component.html',
@@ -33,6 +36,7 @@ import { ToastrService } from 'ngx-toastr';
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
   imports: [
+    CommonModule,
     FormsModule,
     ReactiveFormsModule,
     MatFormFieldModule,
@@ -69,7 +73,7 @@ export class SettingsSecurityComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.securityForm = this._formBuilder.group({
       oldPassword: ['', Validators.required],
-      newPassword: ['', Validators.required],
+      newPassword: ['', [Validators.required, Validators.minLength(8), strongPasswordValidator()]], // strong password validator
       twoStep: [true],
       askPasswordChange: [false],
     });
@@ -114,11 +118,47 @@ export class SettingsSecurityComponent implements OnInit, OnDestroy {
   // -----------------------------------------------------------------------------------------------------
 
   /**
+   * Get password error message
+   */
+  getPasswordErrorMessage(): string {
+    const newPasswordControl = this.securityForm.get('newPassword');
+
+    if (newPasswordControl?.hasError('required')) {
+      return 'Password is required';
+    }
+
+    if (newPasswordControl?.hasError('minlength')) {
+      return 'Password must be at least 8 characters';
+    }
+
+    if (newPasswordControl?.hasError('strongPassword')) {
+      return 'Password must include uppercase, lowercase, numbers, and special characters';
+    }
+
+    return '';
+  }
+
+  /**
+   * Check if password field has error
+   */
+  hasPasswordError(): boolean {
+    const newPasswordControl = this.securityForm.get('newPassword');
+    return (
+      newPasswordControl?.invalid && (newPasswordControl?.dirty || newPasswordControl?.touched)
+    );
+  }
+
+  /**
    * reset-password
    */
   resetPassword(): void {
     if (this.securityForm.invalid) {
-      this.toastr.warning('Please fill in all required fields.');
+      // Mark all fields as touched to show validation errors
+      Object.keys(this.securityForm.controls).forEach((key) => {
+        this.securityForm.get(key)?.markAsTouched();
+      });
+      this.toastr.warning('Please fill in all required fields correctly.');
+      this._changeDetectorRef.markForCheck();
       return;
     }
 
