@@ -33,7 +33,7 @@ import { finalize } from 'rxjs/operators';
 
 export interface Assessment {
   id: string;
-  date: string;
+  date: string; 
   objective: string;
   institution: string;
   program: string;
@@ -53,7 +53,10 @@ interface Project {
   description: string; // Project description
   status: 'Completed' | 'In Progress' | 'completed' | 'in progress' | 'todo'; // Project status
   score: number | string; // Project score
-  category: string; // Project category
+ category: {
+    name: string;
+    description?: string;
+  }
   hasPrograms?: boolean; // Flag indicating if project has associated programs
   relatedPrograms?: RelatedProgram[]; // List of programs associated with the project
   exam?: {
@@ -568,7 +571,7 @@ export class ProjectListComponent implements OnInit, OnDestroy {
         (project) =>
           project.title.toLowerCase().includes(searchLower) ||
           project.description.toLowerCase().includes(searchLower) ||
-          project.category.toLowerCase().includes(searchLower)
+         project.category?.name?.toLowerCase().includes(searchLower)
       );
     }
 
