@@ -85,7 +85,7 @@ export class QuizService {
 
     this.userService.getMe(this.currentUserId).subscribe({
       next: (response) => {
-        this.profileId = response.profil._id;
+        this.profileId = response.profil?._id;
         this.profileIdReady$.next(this.profileId);
       },
     });
@@ -102,7 +102,7 @@ export class QuizService {
 
     this.userService.getMe(this.currentUserId).subscribe({
       next: (response) => {
-        this.profileId = response.profil_id;
+        this.profileId = response.profil?._id;
         this.profileIdReady$.next(this.profileId);
       },
     });
