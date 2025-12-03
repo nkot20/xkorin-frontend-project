@@ -502,4 +502,35 @@ export class ApplicationDetailsComponent implements OnInit, OnDestroy {
       year: 'numeric',
     });
   }
+
+  /**
+   * Get admin name from stakeholders data
+   */
+  getAdminName(): string {
+    // Try to get from stakeholders with admin role
+    const admin = this.candidatureDetail?.program?.stakeholders?.find(
+      (stakeholder: any) => stakeholder.role === 'admin'
+    );
+
+    if (admin?.user?.name) {
+      return admin.user.name;
+    }
+
+    return 'Not defined';
+  }
+
+  /**
+   * Get coordinator name from stakeholders data
+   */
+  getCoordinatorName(): string {
+    // Try to get from stakeholders with coordinator role
+    const coordinator = this.candidatureDetail?.program?.stakeholders?.find(
+      (stakeholder: any) => stakeholder.role === 'coordinator'
+    );
+    if (coordinator?.user?.name) {
+      return coordinator.user.name;
+    }
+
+    return 'Not defined';
+  }
 }

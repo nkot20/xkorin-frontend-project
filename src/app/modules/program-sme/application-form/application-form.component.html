@@ -169,10 +169,10 @@
               <!-- Text input field -->
               <mat-form-field
                 *ngIf="getCriterionFieldType(criterion) === 'TEXT'"
-                appearance="fill"
+                appearance="outline"
                 class="w-full"
               >
-                <mat-label>{{ getCriterionDisplayName(criterion) }}</mat-label>
+                <mat-label>{{ getCriterionDescription(criterion) }}</mat-label>
                 <input
                   matInput
                   [formControlName]="getCriterionFieldName(criterion)"
@@ -226,10 +226,10 @@
               <!-- Date input field -->
               <mat-form-field
                 *ngIf="getCriterionFieldType(criterion) === 'DATE'"
-                appearance="fill"
+                appearance="outline"
                 class="w-full"
               >
-                <mat-label>{{ getCriterionDisplayName(criterion) }}</mat-label>
+                <mat-label>{{ getCriterionDescription(criterion) }}</mat-label>
                 <input
                   matInput
                   [formControlName]="getCriterionFieldName(criterion)"
@@ -266,10 +266,10 @@
               <!-- Select field -->
               <mat-form-field
                 *ngIf="getCriterionFieldType(criterion) === 'SELECT'"
-                appearance="fill"
+                appearance="outline"
                 class="w-full"
               >
-                <mat-label>{{ getCriterionDisplayName(criterion) }}</mat-label>
+                <mat-label>{{ getCriterionFieldName(criterion) }}</mat-label>
                 <mat-select [formControlName]="getCriterionFieldName(criterion)" class="bg-white">
                   <mat-option
                     *ngFor="let option of getCriterionOptions(criterion)"
@@ -311,10 +311,10 @@
                   getCriterionFieldType(criterion) !== 'DATE' &&
                   getCriterionFieldType(criterion) !== 'SELECT'
                 "
-                appearance="fill"
+                appearance="outline"
                 class="w-full"
               >
-                <mat-label>{{ getCriterionDisplayName(criterion) }}</mat-label>
+                <mat-label>{{ getCriterionDescription(criterion) }}</mat-label>
                 <input
                   matInput
                   [formControlName]="getCriterionFieldName(criterion)"
