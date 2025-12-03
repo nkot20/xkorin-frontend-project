@@ -3,6 +3,7 @@ import { EligibilityCriteria } from '../eligibility-criteria/eligibility-criteri
 import { Institution } from '../institution/institution.type';
 import { Phase } from '../phase/phase.types';
 import { Step } from '../step/step.types';
+import { User } from '../user/user.types';
 // ****************************************** Program *****************************************************
 export interface Program {
   _id: string;
@@ -28,6 +29,16 @@ export interface Program {
   code: string;
   __v: number;
   activitySector?: string;
+  stakeholders?: Stakeholder[];
+}
+
+export interface Stakeholder {
+  _id: string;
+  role: string;
+  user: User;
+  status: string;
+  isActive: boolean;
+  displayName: string;
 }
 
 // program details
