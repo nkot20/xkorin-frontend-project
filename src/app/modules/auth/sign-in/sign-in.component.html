@@ -117,6 +117,16 @@
         {{ successMessage }}
       </fuse-alert>
 
+      <fuse-alert
+        class="mt-6 sm:mt-8"
+        *ngIf="isExpired"
+        [appearance]="'outline'"
+        [showIcon]="true"
+        [type]="'warning'"
+      >
+        Your session has expired. Please sign in again to continue.
+      </fuse-alert>
+
       <!-- Form -->
       <form class="mt-6 sm:mt-8" [formGroup]="signInForm" #signInNgForm="ngForm">
         <!-- Email -->

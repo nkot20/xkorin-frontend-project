@@ -63,6 +63,8 @@ export class AuthSignInComponent implements OnInit {
   // Flag definituion for the template
   isOtherAuthOption = this.featureFlagsService.isEnabled(FEATURE_FLAGS.OTHER_AUTH_OPTION);
 
+  isExpired: boolean = false;
+
   /**
    * Constructor
    */
@@ -92,6 +94,7 @@ export class AuthSignInComponent implements OnInit {
     // Check if the user has just accepted a jury invitation
     this.route.queryParams.subscribe((params) => {
       this.isNewJury = params['newJury'] === 'true';
+      this.isExpired = params['expired'] === 'true';
     });
   }
 

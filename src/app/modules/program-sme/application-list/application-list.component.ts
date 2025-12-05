@@ -317,7 +317,7 @@ export class ApplicationListComponent implements OnInit {
   // Format the date
   formatDate(dateString: string): string {
     const date = new Date(dateString);
-    return date.toLocaleDateString('fr-FR', {
+    return date.toLocaleDateString('en-EN', {
       day: 'numeric',
       month: 'long',
       year: 'numeric',
