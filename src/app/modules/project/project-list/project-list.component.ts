@@ -390,8 +390,8 @@ export class ProjectListComponent implements OnInit, OnDestroy {
         return 'bg-green-100 text-green-800'; // Green for completion
       case 'in progress':
         return 'bg-blue-100 text-blue-800'; // Blue for active work
-      case 'todo':
-        return 'bg-orange-100 text-orange-800'; // Gray for pending work
+      case 'to do':
+        return 'bg-gray-100 text-gray-800'; // to do because we have getActualAssessmentStatus
       default:
         // Default class for any unrecognized status
         'bg-orange-100 text-orange-800';

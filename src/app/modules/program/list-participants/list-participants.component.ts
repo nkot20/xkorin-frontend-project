@@ -404,4 +404,51 @@ export class ListParticipantsComponent implements OnInit, OnDestroy {
       },
     });
   }
+
+  /**
+   * Get the initial index score for a participant
+   * @param participant - The participant object
+   * @returns The initial index score followed by '/6080', status message, or 'N/A' if not available
+   */
+  getInitialIndex(participant: Participant): string {
+    const index = participant.programProject?.initialIndex;
+    const maxScore = 6080;
+
+    // Check if index is null or undefined
+    if (index === null || index === undefined) {
+      return 'Pending evaluation';
+    }
+
+    // Check if index is an object with a score property
+    if (typeof index === 'object' && 'score' in index) {
+      const score = (index as any).score;
+      if (typeof score === 'number') {
+        return `${score.toFixed(2)} / ${maxScore}`;
+      }
+    }
+
+    // Check if index is directly a number (legacy format)
+    if (typeof index === 'number') {
+      return `${index.toFixed(2)} / ${maxScore}`;
+    }
+
+    return 'N/A';
+  }
+
+  /**
+   * Get CSS classes for the score display based on evaluation status
+   * @param participant - The participant object
+   * @returns CSS classes for styling
+   */
+  getScoreDisplayClass(participant: Participant): string {
+    const index = participant.programProject?.initialIndex;
+
+    // If no score yet, show as pending/warning state
+    if (index === null || index === undefined) {
+      return 'text-orange-600 italic';
+    }
+
+    // If valid score, show as normal
+    return 'text-gray-700 font-bold';
+  }
 }

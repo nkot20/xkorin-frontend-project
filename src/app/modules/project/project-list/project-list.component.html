@@ -304,10 +304,13 @@
                   Continue assessment
                 </button>
                 <button
-                  *ngIf="project.status === 'completed' && isProjectRenewalEnabled$ | async"
-                  class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-all shadow-md hover:shadow-lg whitespace-nowrap"
+                  *ngIf="project.status === 'completed'"
+                  class="bg-gray-400 hover:bg-gray-500 text-gray-600 px-4 py-2 rounded-lg text-sm font-medium transition-all shadow-md hover:shadow-lg whitespace-nowrap disabled:opacity-70"
+                  [disabled]="true"
+                  matTooltip="Coming soon..."
+                  matTooltipPosition="above"
                 >
-                  Renew
+                  Renew assessment
                 </button>
 
                 <!-- Secondary Actions: Icons only -->
