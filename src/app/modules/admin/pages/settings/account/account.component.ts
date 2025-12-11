@@ -284,7 +284,7 @@ export class SettingsAccountComponent implements OnInit, OnDestroy {
           _id: [''],
           legalName: [''],
           commercialName: [''],
-          acronym: [''],
+          acronym: ['', [this.acronymDoesNotExceedCompanyName()]],
           address: this._formBuilder.group({
             street: [''],
             city: [''],
@@ -756,6 +756,8 @@ export class SettingsAccountComponent implements OnInit, OnDestroy {
           if (response && response.data) {
             this.userData = response.data;
             this.populateForm();
+            this.accountForm.markAsPristine();
+            this.avatarFile = null;
 
             // Update UserService with the new user data
             this._userService.user = response.data.user;

@@ -172,13 +172,13 @@
       <!-- Header with logo and title -->
       <div class="flex gap-4 items-start min-h-[56px] mb-2">
         <div
-          class="w-12 h-12 border border-gray-200 rounded-lg p-2 flex items-center justify-center bg-white"
+          class="w-12 h-12 border border-gray-200 rounded-lg flex items-center justify-center bg-white overflow-hidden"
         >
           <img
             *ngIf="program.logoProgram"
             [src]="program.logoProgram"
             alt="Program Logo"
-            class="w-full h-full object-contain"
+            class="w-full h-full object-cover"
           />
           <div
             *ngIf="!program.logoProgram"

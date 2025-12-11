@@ -329,7 +329,7 @@
           <mat-label>Acronym</mat-label>
           <input formControlName="acronym" matInput />
           <mat-error *ngIf="accountForm.get('organization.acronym')?.hasError('acronymTooLong')">
-            Acronym cannot be longer than the company name or tradong name
+            Acronym cannot be longer than the company name or commercial name
           </mat-error>
         </mat-form-field>
       </div>
@@ -476,7 +476,10 @@
           <span class="sm:hidden">Unsaved changes</span>
         </div>
         <div
-          *ngIf="!accountForm.dirty && !hasAvatarChanged() && !isSaving"
+          *ngIf="
+            (!accountForm.dirty && !hasAvatarChanged() && !isSaving) ||
+            ((accountForm.dirty || hasAvatarChanged()) && isSaving)
+          "
           class="flex items-center gap-1 sm:gap-2 text-gray-500"
         >
           <mat-icon class="text-base sm:text-lg">check_circle</mat-icon>

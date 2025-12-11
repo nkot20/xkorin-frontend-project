@@ -34,10 +34,13 @@
   </div>
 
   <!-- Main Content - When we have participants -->
-  <div *ngIf="!state.isLoading && !state.error && hasAnyParticipants()" class="flex-1">
+  <div
+    *ngIf="!state.isLoading && !state.error && hasAnyParticipants()"
+    class="flex-1 px-2 sm:px-3 lg:px-4"
+  >
     <!-- Section Title -->
-    <div class="mb-6">
-      <h2 class="text-xl font-semibold text-gray-900">
+    <div class="mb-4 sm:mb-6">
+      <h2 class="text-lg sm:text-xl font-semibold text-gray-900">
         Participants list :
         <span class="font-semibold text-xkorin-blue">{{ getSelectedPhaseName() }}</span> -
         <span class="font-semibold text-xkorin-green">{{ getSelectedStepName() }}</span>
@@ -45,79 +48,91 @@
     </div>
 
     <!-- Compact Filters Bar -->
-    <div class="bg-white rounded-lg shadow-sm border p-4 mb-6">
-      <div class="flex items-center justify-between gap-4">
+    <div class="bg-white rounded-lg shadow-sm border p-3 sm:p-4 mb-4 sm:mb-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
         <!-- Search Bar (always visible) -->
-        <div class="flex-1 max-w-md">
+        <div class="flex-1 sm:max-w-md">
           <div class="relative">
             <input
               type="text"
               placeholder="Search participant"
               [(ngModel)]="searchTerm"
               (input)="onSearchChange($event)"
-              class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              class="w-full pl-10 pr-4 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             />
-            <mat-icon class="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"
+            <mat-icon
+              class="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-base sm:text-xl"
               >search</mat-icon
             >
           </div>
         </div>
 
-        <!-- Active Filters Display -->
-        <div class="flex items-center gap-2">
-          <!-- Current Phase Filter -->
-          <span
-            *ngIf="getSelectedPhaseName() !== 'Unknown Phase'"
-            class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm font-medium"
-          >
-            {{ getSelectedPhaseName() }}
-          </span>
+        <!-- Active Filters Display & Toggle Button -->
+        <div class="flex items-center justify-between sm:justify-end gap-2">
+          <!-- Active Filters Display -->
+          <div class="flex items-center gap-2 flex-wrap">
+            <!-- Current Phase Filter -->
+            <span
+              *ngIf="getSelectedPhaseName() !== 'Unknown Phase'"
+              class="px-2 sm:px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-xs sm:text-sm font-medium"
+            >
+              {{ getSelectedPhaseName() }}
+            </span>
 
-          <!-- Current Step Filter -->
-          <span
-            *ngIf="getSelectedStepName() !== 'Unknown Step'"
-            class="px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm font-medium"
-          >
-            {{ getSelectedStepName() }}
-          </span>
+            <!-- Current Step Filter -->
+            <span
+              *ngIf="getSelectedStepName() !== 'Unknown Step'"
+              class="px-2 sm:px-3 py-1 bg-green-100 text-green-800 rounded-full text-xs sm:text-sm font-medium"
+            >
+              {{ getSelectedStepName() }}
+            </span>
 
-          <!-- Status Filter -->
-          <span
-            *ngIf="statusFilter"
-            class="px-3 py-1 bg-gray-100 text-gray-800 rounded-full text-sm font-medium"
+            <!-- Status Filter -->
+            <span
+              *ngIf="statusFilter"
+              class="px-2 sm:px-3 py-1 bg-gray-100 text-gray-800 rounded-full text-xs sm:text-sm font-medium"
+            >
+              Status: {{ getStatusText(statusFilter) }}
+            </span>
+          </div>
+
+          <!-- Toggle Filters Button -->
+          <button
+            (click)="toggleFiltersVisibility()"
+            class="px-3 sm:px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors flex items-center gap-1 sm:gap-2 font-medium text-sm whitespace-nowrap"
           >
-            Status: {{ getStatusText(statusFilter) }}
-          </span>
+            <mat-icon class="text-base sm:text-xl">{{
+              showFilters ? 'expand_less' : 'expand_more'
+            }}</mat-icon>
+            <span class="hidden sm:inline">{{
+              showFilters ? 'Hide filters' : 'Show filters'
+            }}</span>
+            <span class="sm:hidden">Filters</span>
+          </button>
         </div>
-
-        <!-- Toggle Filters Button -->
-        <button
-          (click)="toggleFiltersVisibility()"
-          class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors flex items-center gap-2 font-medium"
-        >
-          <mat-icon>{{ showFilters ? 'expand_less' : 'expand_more' }}</mat-icon>
-          {{ showFilters ? 'Hide filters' : 'Show filters' }}
-        </button>
       </div>
     </div>
 
     <!-- Expandable Filters Section -->
-    <div *ngIf="showFilters" class="mb-6 bg-blue-50 p-4 rounded-lg space-y-4">
+    <div
+      *ngIf="showFilters"
+      class="mb-4 sm:mb-6 bg-blue-50 p-3 sm:p-4 rounded-lg space-y-3 sm:space-y-4"
+    >
       <!-- Phase Navigation -->
       <div class="bg-white rounded-lg shadow-sm border" *ngIf="hasPhases()">
-        <div class="p-4 border-b border-gray-200">
-          <h3 class="text-lg font-semibold text-gray-900">Phase filter</h3>
-          <p class="text-sm text-gray-600 mt-1">
+        <div class="p-3 sm:p-4 border-b border-gray-200">
+          <h3 class="text-base sm:text-lg font-semibold text-gray-900">Phase filter</h3>
+          <p class="text-xs sm:text-sm text-gray-600 mt-1">
             Selected phase:
             <span class="font-medium text-blue-600">{{ getSelectedPhaseName() }}</span>
           </p>
         </div>
-        <div class="p-4">
-          <div class="flex flex-wrap gap-3">
+        <div class="p-3 sm:p-4">
+          <div class="flex flex-col sm:flex-row sm:flex-wrap gap-2 sm:gap-3">
             <button
               *ngFor="let phase of state.phases; let i = index"
               (click)="onPhaseChange(phase._id)"
-              class="px-6 py-3 rounded-lg text-left transition-colors font-medium"
+              class="px-4 sm:px-6 py-2 sm:py-3 rounded-lg text-left transition-colors font-medium text-sm sm:text-base"
               [ngClass]="getPhaseStatusClass(phase)"
             >
               <div>
@@ -135,19 +150,19 @@
 
       <!-- Step Navigation -->
       <div class="bg-white rounded-lg shadow-sm border" *ngIf="state.currentPhase && hasSteps()">
-        <div class="p-4 border-b border-gray-200">
-          <h3 class="text-lg font-semibold text-gray-900">Step filter</h3>
-          <p class="text-sm text-gray-600 mt-1">
+        <div class="p-3 sm:p-4 border-b border-gray-200">
+          <h3 class="text-base sm:text-lg font-semibold text-gray-900">Step filter</h3>
+          <p class="text-xs sm:text-sm text-gray-600 mt-1">
             Selected step:
             <span class="font-medium text-green-600">{{ getSelectedStepName() }}</span>
           </p>
         </div>
-        <div class="p-4">
-          <div class="flex flex-wrap gap-3">
+        <div class="p-3 sm:p-4">
+          <div class="flex flex-col sm:flex-row sm:flex-wrap gap-2 sm:gap-3">
             <button
               *ngFor="let step of getCurrentPhaseSteps(); let i = index"
               (click)="onStepChange(step._id)"
-              class="px-6 py-2 rounded-lg transition-colors font-medium"
+              class="px-4 sm:px-6 py-2 rounded-lg transition-colors font-medium text-sm sm:text-base"
               [ngClass]="getStepStatusClass(step)"
             >
               <div>
@@ -164,15 +179,17 @@
       </div>
 
       <!-- Additional Filters -->
-      <div class="bg-white rounded-lg shadow-sm border p-4">
-        <h3 class="text-lg font-semibold text-gray-900 mb-4">Additional filters</h3>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="bg-white rounded-lg shadow-sm border p-3 sm:p-4">
+        <h3 class="text-base sm:text-lg font-semibold text-gray-900 mb-3 sm:mb-4">
+          Additional filters
+        </h3>
+        <div class="grid grid-cols-1 gap-3 sm:gap-4">
           <div>
-            <label class="block text-sm font-medium text-gray-700 mb-2">Status</label>
+            <label class="block text-xs sm:text-sm font-medium text-gray-700 mb-2">Status</label>
             <select
               [(ngModel)]="statusFilter"
               (change)="onStatusChange($event)"
-              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              class="w-full px-3 sm:px-4 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             >
               <option value="">All status</option>
               <option value="pending">Pending</option>
@@ -186,27 +203,29 @@
 
     <!-- Eligibility Threshold - Only visible during "Candidature" step -->
     <div
-      class="bg-white rounded-lg shadow-sm border p-6 mb-6"
+      class="bg-white rounded-lg shadow-sm border p-4 sm:p-6 mb-4 sm:mb-6"
       *ngIf="isEligibilityThresholdVisible()"
     >
       <div class="flex items-center justify-between">
         <div class="flex-1">
-          <div class="flex items-center gap-3 mb-2">
-            <label class="block text-sm font-medium text-gray-700">Eligibility threshold:</label>
+          <div class="flex items-center gap-2 sm:gap-3 mb-2">
+            <label class="block text-xs sm:text-sm font-medium text-gray-700"
+              >Eligibility threshold:</label
+            >
             <button
               type="button"
               (click)="showEligibilityInfo = !showEligibilityInfo"
-              class="flex items-center justify-center w-6 h-6 bg-blue-100 hover:bg-blue-200 text-blue-600 hover:text-blue-700 rounded-full transition-all duration-200 hover:scale-110"
+              class="flex items-center justify-center w-5 h-5 sm:w-6 sm:h-6 bg-blue-100 hover:bg-blue-200 text-blue-600 hover:text-blue-700 rounded-full transition-all duration-200 hover:scale-110"
               title="Click for more information"
             >
-              <mat-icon class="text-base">info</mat-icon>
+              <mat-icon class="text-sm sm:text-base">info</mat-icon>
             </button>
           </div>
 
           <!-- Info tooltip -->
           <div
             *ngIf="showEligibilityInfo"
-            class="mb-3 p-3 bg-blue-50 border border-blue-200 rounded-lg text-sm text-blue-800"
+            class="mb-3 p-3 bg-blue-50 border border-blue-200 rounded-lg text-xs sm:text-sm text-blue-800"
           >
             <p class="font-medium mb-1">How eligibility threshold works:</p>
             <p class="mb-2">
@@ -222,7 +241,7 @@
             </p>
           </div>
 
-          <div class="flex items-center space-x-4">
+          <div class="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
             <!-- Custom styled range slider with progress track -->
             <div class="flex-1 relative">
               <!-- Background track with full color gradient (faded) -->
@@ -247,12 +266,12 @@
                 class="absolute top-0 w-full eligibility-slider"
               />
               <div class="flex justify-between text-xs text-gray-500 mt-2">
-                <span class="text-red-500 font-medium">0% (Low)</span>
-                <span class="text-yellow-500 font-medium">50% (Medium)</span>
-                <span class="text-green-500 font-medium">100% (High)</span>
+                <span class="text-red-500 font-medium">0%</span>
+                <span class="text-yellow-500 font-medium hidden sm:inline">50%</span>
+                <span class="text-green-500 font-medium">100%</span>
               </div>
             </div>
-            <div class="text-right">
+            <div class="text-center sm:text-right">
               <div class="text-sm font-bold text-gray-900">{{ state.eligibilityThreshold }}%</div>
               <div class="text-xs text-gray-600">{{ getEligibleCandidatesCount() }} Candidates</div>
             </div>
@@ -262,26 +281,20 @@
     </div>
 
     <!-- Action Buttons -->
-    <div class="flex justify-end gap-4 mb-6">
+    <div class="flex justify-end gap-3 sm:gap-4 mb-4 sm:mb-6">
       <button
         *ngIf="isDistributeResultVisible()"
         (click)="openDistributeResultModal()"
-        class="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium"
+        class="px-4 sm:px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium text-sm sm:text-base"
       >
         Distribute result
       </button>
-      <!-- <button
-        class="px-6 py-2 bg-white text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors flex items-center gap-2 font-medium"
-      >
-        <mat-icon>download</mat-icon>
-        Export list
-      </button> -->
     </div>
 
-    <!-- Participants Table or Empty State -->
+    <!-- Participants Table (Desktop) or Cards (Mobile) -->
     <div class="bg-white rounded-lg shadow-sm border overflow-hidden">
-      <!-- Table with participants -->
-      <div *ngIf="hasFilteredParticipants()">
+      <!-- Desktop Table View - Hidden when table doesn't fit -->
+      <div *ngIf="hasFilteredParticipants()" class="hidden md:block">
         <div class="overflow-x-auto">
           <table class="min-w-full divide-y divide-gray-200">
             <thead class="bg-gray-50">
@@ -291,20 +304,30 @@
                 >
                   NAME
                 </th>
-                <th
+                <!-- <th
                   class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                 >
                   COMPANY
-                </th>
+                </th> -->
                 <th
                   class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                 >
                   PROJECT
                 </th>
+                <!-- Show ELIGIBILITY only during Candidature step -->
                 <th
+                  *ngIf="isEligibilityThresholdVisible()"
                   class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
                 >
                   ELIGIBILITY
+                </th>
+
+                <!-- Show SCORE when NOT in Candidature step -->
+                <th
+                  *ngIf="!isEligibilityThresholdVisible()"
+                  class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
+                >
+                  INDEX SCORE
                 </th>
                 <th
                   class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider"
@@ -325,17 +348,40 @@
                     {{ participant.promoterName || 'N/A' }}
                   </div>
                 </td>
-                <td class="px-6 py-4 whitespace-nowrap">
+                <!-- <td class="px-6 py-4 whitespace-nowrap">
                   <div class="text-sm text-gray-900">{{ participant.companyName || 'N/A' }}</div>
-                </td>
+                </td> -->
                 <td class="px-6 py-4 whitespace-nowrap">
                   <div class="text-sm text-gray-900">{{ participant.project.title }}</div>
                 </td>
-                <td class="px-6 py-4 whitespace-nowrap">
+                <!-- Show eligibility percentage during Candidature step -->
+                <td *ngIf="isEligibilityThresholdVisible()" class="px-6 py-4 whitespace-nowrap">
                   <div class="text-sm font-bold text-gray-900">
                     {{ participant.eligibilityPercentage }}%
                   </div>
                 </td>
+
+                <!-- Show initial index score when NOT in Candidature step -->
+                <td *ngIf="!isEligibilityThresholdVisible()" class="px-6 py-4 whitespace-nowrap">
+                  <div class="flex items-center gap-2">
+                    <div class="text-sm" [ngClass]="getScoreDisplayClass(participant)">
+                      {{ getInitialIndex(participant) }}
+                    </div>
+                    <!-- Warning icon if evaluation is pending -->
+                    <mat-icon
+                      *ngIf="
+                        participant.programProject?.initialIndex === null ||
+                        participant.programProject?.initialIndex === undefined
+                      "
+                      class="text-orange-500 text-base"
+                      matTooltip="This participant has not completed their evaluation yet"
+                      matTooltipPosition="above"
+                    >
+                      schedule
+                    </mat-icon>
+                  </div>
+                </td>
+                <!-- status -->
                 <td class="px-6 py-4 whitespace-nowrap">
                   <span
                     class="px-3 py-1 text-xs font-semibold rounded-full"
@@ -355,6 +401,86 @@
         </div>
       </div>
 
+      <!-- Mobile Cards View - Visible when table doesn't fit -->
+      <div *ngIf="hasFilteredParticipants()" class="md:hidden">
+        <div
+          *ngFor="let participant of state.filteredParticipants"
+          class="p-4 border-b border-gray-100 last:border-b-0 active:bg-gray-50 transition-colors cursor-pointer"
+        >
+          <!-- Card Header - Name and Status -->
+          <div class="flex items-start justify-between gap-3 mb-3">
+            <div class="flex-1 min-w-0">
+              <h3 class="text-base font-semibold text-gray-900 mb-0.5 truncate">
+                {{ participant.promoterName || 'N/A' }}
+              </h3>
+              <p class="text-sm text-gray-600 truncate">{{ participant.companyName || 'N/A' }}</p>
+            </div>
+            <span
+              class="px-2.5 py-1 text-xs font-semibold rounded-full whitespace-nowrap flex-shrink-0"
+              [ngClass]="getStatusClass(participant.status)"
+            >
+              {{ getStatusText(participant.status) }}
+            </span>
+          </div>
+
+          <!-- Project Title -->
+          <div class="bg-gray-50 rounded-lg px-3 py-2.5 mb-3">
+            <p class="text-xs font-medium text-gray-500 mb-1">PROJECT</p>
+            <p class="text-sm text-gray-900 font-medium leading-snug">
+              {{ participant.project.title }}
+            </p>
+          </div>
+
+          <!-- Score/Eligibility Section -->
+          <div class="flex items-center justify-between">
+            <!-- Show eligibility during Candidature step -->
+            <div *ngIf="isEligibilityThresholdVisible()" class="flex-1">
+              <div class="inline-flex items-center gap-2 bg-blue-50 rounded-lg px-3 py-2">
+                <div>
+                  <p class="text-xs font-medium text-blue-600 mb-0.5">ELIGIBILITY</p>
+                  <p class="text-lg font-bold text-blue-700">
+                    {{ participant.eligibilityPercentage }}%
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Show score when NOT in Candidature step -->
+            <div *ngIf="!isEligibilityThresholdVisible()" class="flex-1">
+              <div class="inline-flex items-center gap-2 bg-gray-50 rounded-lg px-3 py-2">
+                <div>
+                  <p class="text-xs font-medium text-gray-500 mb-0.5">INDEX SCORE</p>
+                  <div class="flex items-center gap-2">
+                    <p class="text-md font-semibold" [ngClass]="getScoreDisplayClass(participant)">
+                      {{ getInitialIndex(participant) }}
+                    </p>
+                    <!-- Warning icon if evaluation is pending -->
+                    <mat-icon
+                      *ngIf="
+                        participant.programProject?.initialIndex === null ||
+                        participant.programProject?.initialIndex === undefined
+                      "
+                      class="text-orange-500 text-lg"
+                      matTooltip="This participant has not completed their evaluation yet"
+                      matTooltipPosition="above"
+                    >
+                      schedule
+                    </mat-icon>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Action Button -->
+            <button
+              class="flex-shrink-0 ml-3 flex items-center justify-center w-10 h-10 bg-gray-100 hover:bg-gray-200 active:bg-gray-300 text-gray-700 rounded-full transition-colors"
+            >
+              <mat-icon class="text-xl">chevron_right</mat-icon>
+            </button>
+          </div>
+        </div>
+      </div>
+
       <!-- Empty State when no filtered participants -->
       <div *ngIf="!hasFilteredParticipants()" class="">
         <app-empty-state
@@ -369,33 +495,41 @@
 </div>
 
 <!-- Distribute Result Confirmation Modal -->
-<div *ngIf="showDistributeResultModal" class="modal-overlay flex items-center justify-center">
-  <div class="modal-content bg-white rounded-lg shadow-xl max-w-md w-full mx-4">
+<div *ngIf="showDistributeResultModal" class="modal-overlay flex items-center justify-center p-4">
+  <div class="modal-content bg-white rounded-lg shadow-xl max-w-md w-full">
     <!-- Modal Header -->
-    <div class="px-6 py-4 border-b border-gray-200">
-      <h3 class="text-lg font-semibold text-gray-900">Distribute results</h3>
+    <div class="px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-200">
+      <h3 class="text-base sm:text-lg font-semibold text-gray-900">Distribute results</h3>
     </div>
 
     <!-- Modal Body -->
-    <div class="px-6 py-4">
-      <div class="mb-4">
+    <div class="px-4 sm:px-6 py-3 sm:py-4">
+      <div class="mb-3 sm:mb-4">
         <div class="flex items-center mb-3">
-          <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mr-3">
-            <mat-icon class="text-blue-600">email</mat-icon>
+          <div
+            class="w-8 h-8 sm:w-10 sm:h-10 bg-blue-100 rounded-full flex items-center justify-center mr-3"
+          >
+            <mat-icon class="text-blue-600 text-base sm:text-xl">email</mat-icon>
           </div>
           <div>
-            <h4 class="font-medium text-gray-900">Email notification</h4>
-            <p class="text-sm text-gray-600">Candidates will receive email notifications</p>
+            <h4 class="font-medium text-gray-900 text-sm sm:text-base">Email notification</h4>
+            <p class="text-xs sm:text-sm text-gray-600">
+              Candidates will receive email notifications
+            </p>
           </div>
         </div>
       </div>
 
-      <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-4">
+      <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-3 sm:p-4 mb-3 sm:mb-4">
         <div class="flex">
-          <mat-icon class="text-yellow-600 mr-2">warning</mat-icon>
+          <mat-icon class="text-yellow-600 mr-2 text-base sm:text-xl flex-shrink-0"
+            >warning</mat-icon
+          >
           <div>
-            <h4 class="font-medium text-yellow-800 mb-1">Important information</h4>
-            <p class="text-sm text-yellow-700">
+            <h4 class="font-medium text-yellow-800 mb-1 text-xs sm:text-sm">
+              Important information
+            </h4>
+            <p class="text-xs sm:text-sm text-yellow-700">
               Results will be distributed to all candidates in this program. Only candidates with
               eligibility ≥
               <span class="font-semibold">{{ currentState?.eligibilityThreshold }}%</span>
@@ -405,15 +539,17 @@
         </div>
       </div>
 
-      <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+      <div class="bg-blue-50 border border-blue-200 rounded-lg p-3 sm:p-4">
         <div class="flex items-center justify-between">
           <div>
-            <p class="text-sm font-medium text-blue-900">Eligible candidates</p>
-            <p class="text-2xl font-bold text-blue-600">{{ getEligibleCandidatesCount() }}</p>
+            <p class="text-xs sm:text-sm font-medium text-blue-900">Eligible candidates</p>
+            <p class="text-xl sm:text-2xl font-bold text-blue-600">
+              {{ getEligibleCandidatesCount() }}
+            </p>
           </div>
           <div class="text-right">
-            <p class="text-sm font-medium text-blue-900">Threshold</p>
-            <p class="text-2xl font-bold text-blue-600">
+            <p class="text-xs sm:text-sm font-medium text-blue-900">Threshold</p>
+            <p class="text-xl sm:text-2xl font-bold text-blue-600">
               {{ currentState?.eligibilityThreshold }}%
             </p>
           </div>
@@ -422,17 +558,19 @@
     </div>
 
     <!-- Modal Footer -->
-    <div class="px-6 py-4 bg-gray-50 rounded-b-lg flex justify-end gap-3">
+    <div
+      class="px-4 sm:px-6 py-3 sm:py-4 bg-gray-50 rounded-b-lg flex flex-col-reverse sm:flex-row justify-end gap-2 sm:gap-3"
+    >
       <button
         (click)="closeDistributeResultModal()"
-        class="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors font-medium"
+        class="w-full sm:w-auto px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors font-medium text-sm"
       >
         Cancel
       </button>
       <button
         (click)="confirmDistributeResult()"
         [disabled]="currentState?.isDistributing"
-        class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+        class="w-full sm:w-auto px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 text-sm"
       >
         <mat-spinner
           *ngIf="currentState?.isDistributing"
