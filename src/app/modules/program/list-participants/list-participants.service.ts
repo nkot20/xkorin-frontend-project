@@ -132,6 +132,7 @@ export interface ParticipantsState {
   eligibilityThreshold: number;
   programId: string | null;
   isDistributing: boolean;
+  isUploading: boolean;
 }
 
 @Injectable({
@@ -155,6 +156,7 @@ export class ListParticipantsService {
     eligibilityThreshold: 100,
     programId: null,
     isDistributing: false,
+    isUploading: false,
   });
 
   public readonly state$ = this._state.asObservable();
@@ -459,5 +461,29 @@ export class ListParticipantsService {
 
   private _updateState(patch: Partial<ParticipantsState>): void {
     this._state.next({ ...this._state.getValue(), ...patch });
+  }
+
+  // *********************************** Upload participants list ***********************************
+  bulkImport(programId: string, file: File): Observable<any> {
+    this._updateState({ isUploading: true, error: null });
+
+    const formData = new FormData();
+    formData.append('file', file); // The backend usually expects the key 'file'
+
+    const url = `${environment.api}participant/bulk-import/${programId}`;
+
+    return this._httpClient.post(url, formData).pipe(
+      tap(() => {
+        this._updateState({ isUploading: false });
+      }),
+      catchError((error) => {
+        const processedError = this._errorHandlingService.processError(error);
+        this._updateState({
+          isUploading: false,
+          error: processedError.message,
+        });
+        return throwError(() => processedError);
+      })
+    );
   }
 }

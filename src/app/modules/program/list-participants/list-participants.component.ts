@@ -10,7 +10,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { Observable, Subject, takeUntil } from 'rxjs';
+import { debounceTime, distinctUntilChanged, Observable, Subject, takeUntil } from 'rxjs';
 import {
   ListParticipantsService,
   ParticipantsState,
@@ -42,6 +42,7 @@ import { EmptyStateComponent } from 'app/modules/shared/empty-state/empty-state.
 export class ListParticipantsComponent implements OnInit, OnDestroy {
   public state$: Observable<ParticipantsState>;
   private _unsubscribeAll: Subject<any> = new Subject<any>();
+  private searchSubject$ = new Subject<string>();
   private programId: string | null = null;
   private currentState: ParticipantsState | null = null;
 
@@ -71,6 +72,17 @@ export class ListParticipantsComponent implements OnInit, OnDestroy {
         this._listParticipantsService.loadParticipants(this.programId);
       }
     });
+
+    // Setup debounced search
+    this.searchSubject$
+      .pipe(
+        debounceTime(300), // Wait 300ms after user stops typing
+        distinctUntilChanged(), // Only emit if value changed
+        takeUntil(this._unsubscribeAll)
+      )
+      .subscribe((searchTerm: string) => {
+        this._listParticipantsService.setSearchTerm(searchTerm);
+      });
   }
 
   ngOnDestroy(): void {
@@ -84,11 +96,41 @@ export class ListParticipantsComponent implements OnInit, OnDestroy {
     }
   }
 
+  // ============================================================================
+  // SEARCH IMPLEMENTATION
+  // ============================================================================
+  searchTerm: string = '';
+
+  onSearchChange(event: Event): void {
+    const target = event.target as HTMLInputElement;
+    this.searchTerm = target.value;
+    this.searchSubject$.next(target.value);
+  }
+
+  highlightSearchTerm(text: string): string {
+    if (!this.searchTerm || !text) {
+      return text;
+    }
+
+    const regex = new RegExp(`(${this.searchTerm})`, 'gi');
+    return text.replace(regex, '<mark class="bg-yellow-200">$1</mark>');
+  }
+
   onSearch(event: Event): void {
     const target = event.target as HTMLInputElement;
+    this.searchTerm = target.value;
     this._listParticipantsService.setSearchTerm(target.value);
   }
 
+  resetFilters(): void {
+    this.searchTerm = '';
+    this._listParticipantsService.setSearchTerm('');
+    this._listParticipantsService.setStatusFilter('');
+    this._listParticipantsService.setPhaseFilter('');
+    this._listParticipantsService.setStepFilter('');
+    this._listParticipantsService.setEligibilityThreshold(100);
+  }
+  // ****************************************************************************
   onStatusChange(event: Event): void {
     const target = event.target as HTMLSelectElement;
     this._listParticipantsService.setStatusFilter(target.value);
@@ -450,5 +492,53 @@ export class ListParticipantsComponent implements OnInit, OnDestroy {
 
     // If valid score, show as normal
     return 'text-gray-700 font-bold';
+  }
+
+  // *********************************** Upload participants list ***********************************
+  /**
+   * Triggered when a file is selected for bulk import
+   */
+  onFileSelected(event: any): void {
+    const file: File = event.target.files[0];
+
+    if (!file) return;
+
+    // Optional: basic extension check
+    const allowedExtensions = ['.csv', '.xlsx', '.xls'];
+    const fileName = file.name.toLowerCase();
+    const isValid = allowedExtensions.some((ext) => fileName.endsWith(ext));
+
+    if (!isValid) {
+      this._snackBar.open('Invalid file format. Please upload CSV or Excel.', 'Close', {
+        duration: 3000,
+        panelClass: ['error-snackbar'],
+      });
+      return;
+    }
+
+    if (this.programId) {
+      this._listParticipantsService.bulkImport(this.programId, file).subscribe({
+        next: (response) => {
+          this._snackBar.open('Participants imported successfully!', 'Close', {
+            duration: 5000,
+            panelClass: ['success-snackbar'],
+            horizontalPosition: 'right',
+            verticalPosition: 'top',
+          });
+          // Reload the list to show new participants
+          this._listParticipantsService.loadParticipants(this.programId);
+
+          // Reset the input so the same file can be uploaded again if needed
+          event.target.value = '';
+        },
+        error: (err) => {
+          this._snackBar.open(err.message || 'Error during import', 'Close', {
+            duration: 5000,
+            panelClass: ['error-snackbar'],
+          });
+          event.target.value = '';
+        },
+      });
+    }
   }
 }
