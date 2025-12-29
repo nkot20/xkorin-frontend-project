@@ -15,7 +15,7 @@ import { ProjetsService } from 'app/core/projects/project.service';
 import { Criterion } from 'app/core/eligibility-criteria/eligibility-criteria.types';
 import { Program, ProgramDetails } from 'app/core/program-sme/program-sme.types';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { ApplicationPayload } from 'app/core/program-application/program-application.types';
+import { ApplicationPayload, CandidatureDetail } from 'app/core/program-application/program-application.types';
 import { AuthService } from 'app/core/auth/auth.service';
 import { UserService } from 'app/core/user/user.service';
 import { ProjectFormComponent } from 'app/modules/shared/project-form/project-form.component';
@@ -119,7 +119,12 @@ export class ApplicationFormComponent implements OnInit, OnDestroy {
     private userService: UserService,
     private errorHandlingService: ErrorHandlingService,
     @Inject(MAT_DIALOG_DATA)
-    public data: { program: Program; programDetails: ProgramDetails | null }
+    public data: {
+      program: Program;
+      programDetails: ProgramDetails | null;
+      viewMode?: boolean;
+      candidatureDetail?: CandidatureDetail;
+    }
   ) {
     this.criteriaForm = this.fb.group({});
     this.initProjectSelectionForm();
