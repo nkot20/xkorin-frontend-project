@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, EventEmitter, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
@@ -18,6 +18,7 @@ import {
 } from './list-participants.service';
 import { PageErrorComponent } from 'app/modules/shared/page-error/page-error.component';
 import { EmptyStateComponent } from 'app/modules/shared/empty-state/empty-state.component';
+type ParticipantSection = 'project' | 'evaluation' | 'team';
 
 @Component({
   selector: 'app-list-participants',
@@ -45,6 +46,12 @@ export class ListParticipantsComponent implements OnInit, OnDestroy {
   private searchSubject$ = new Subject<string>();
   private programId: string | null = null;
   private currentState: ParticipantsState | null = null;
+
+  // participant/project detail
+  selectedParticipant: Participant | null = null;
+  isDrawerOpen: boolean = false;
+  activeSection: ParticipantSection = 'project';
+  @Output() onViewParticipant = new EventEmitter<any>();
 
   constructor(
     private _listParticipantsService: ListParticipantsService,
@@ -159,7 +166,7 @@ export class ListParticipantsComponent implements OnInit, OnDestroy {
   }
 
   viewParticipant(participant: Participant): void {
-    // Implementation for viewing participant details
+    this.onViewParticipant.emit(participant);
   }
 
   editParticipant(participant: Participant): void {

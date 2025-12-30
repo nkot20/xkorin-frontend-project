@@ -64,6 +64,7 @@ import { StakeholdersComponent } from './stakeholders/stakeholders.component';
 import { CriteriaTabComponent } from 'app/modules/shared/criteria-tab/criteria-tab.component';
 import { ProgramStatisticsComponent } from '../program-statistics/program-statistics.component';
 import { ListParticipantsComponent } from '../list-participants/list-participants.component';
+import { ParticipantDetailDrawerComponent } from '../participant-detail-drawer/participant-detail-drawer.component';
 
 interface KeyInfo {
   openingDate: string;
@@ -180,6 +181,7 @@ interface ParticipantsEligibilityResponse {
     CriteriaTabComponent,
     ProgramStatisticsComponent,
     ListParticipantsComponent,
+    ParticipantDetailDrawerComponent,
   ],
   templateUrl: './details-program.component.html',
   styleUrls: ['./details-program.component.scss'],
@@ -263,33 +265,6 @@ export class DetailsProgramComponent implements OnInit {
   criteriaData: any = null;
   phasesData: any = null;
 
-  // Participants data
-  displayedColumns: string[] = [
-    'select',
-    'name',
-    'email',
-    'code',
-    'company',
-    'sector',
-    'status',
-    'action',
-  ];
-
-  // Key information
-  keyInfo: KeyInfo = {
-    openingDate: 'March 12, 2025',
-    closingDate: 'April 30, 2025',
-    totalAmount: '3 000 000 000 CFA',
-    participantsSought: 200,
-    programDuration: '11 Months',
-  };
-
-  // Program managers
-  programManagers: ProgramManager = {
-    coordinator: 'M. MBIMO André',
-    projectManager: 'Ing NGUESSONG',
-  };
-
   // Key indicators
   keyIndicators = {
     applications: 0,
@@ -297,57 +272,10 @@ export class DetailsProgramComponent implements OnInit {
     budgetUsed: '0 %',
   };
 
-  sdgData: SDGData[] = [
-    {
-      label: 'SDG 1: No Poverty',
-      value: 32,
-      percentage: 16,
-      color: '#F59E0B',
-    },
-    {
-      label: 'SDG 3: Good Health and Well Being',
-      value: 14,
-      percentage: 7,
-      color: '#10B981',
-    },
-    {
-      label: 'SDG 8: Decent Work and Economic Growth',
-      value: 72,
-      percentage: 36,
-      color: '#DC2626',
-    },
-    {
-      label: 'SDG 12: No Poverty',
-      value: 72,
-      percentage: 36,
-      color: '#D97706',
-    },
-    {
-      label: 'Other SDG',
-      value: 10,
-      percentage: 5,
-      color: '#D1D5DB',
-    },
-  ];
-
-  localProgramPhases: LocalProgramPhase[] = [
-    {
-      id: 1,
-      title: 'Identification Of Beneficiaries',
-      totalCandidates: 1243,
-      admitted: 200,
-      rejected: 100,
-      leaveNoOneBehind: 800,
-    },
-    {
-      id: 2,
-      title: 'Prefinancing',
-      totalCandidates: 200,
-      admitted: 150,
-      rejected: 10,
-      leaveNoOneBehind: 40,
-    },
-  ];
+  //open participant detail view
+  isParticipantDrawerOpen = false;
+  selectedParticipantForDrawer: any = null;
+  activeParticipantSection: 'project' | 'evaluation' | 'team' = 'project';
 
   constructor(
     private _participantService: ParticipantService,
@@ -1255,5 +1183,23 @@ export class DetailsProgramComponent implements OnInit {
     }
 
     return 'Undefined';
+  }
+
+  // ******************* Method to manage participant detail view ******************
+  openParticipantDrawer(participant: any): void {
+    this.selectedParticipantForDrawer = participant;
+    this.isParticipantDrawerOpen = true;
+    this.activeParticipantSection = 'project';
+  }
+
+  closeParticipantDrawer(): void {
+    this.isParticipantDrawerOpen = false;
+    setTimeout(() => {
+      this.selectedParticipantForDrawer = null;
+    }, 300);
+  }
+
+  switchParticipantSection(section: 'project' | 'evaluation' | 'team'): void {
+    this.activeParticipantSection = section;
   }
 }

@@ -661,13 +661,16 @@
                 <!-- Participants -->
                 <mat-tab>
                   <ng-template mat-tab-label>
-                    <span class="cursor-pointer">
-                      {{ 'ProgramDetails.tabs.participants' | transloco }}
-                    </span>
+                    <span class="cursor-pointer"> Participants/Projects </span>
                   </ng-template>
                   <div class="p-0">
                     <!--  Participants Component -->
-                    <app-list-participants></app-list-participants>
+                    <!-- listen to the event that sends the participant detail information to the parent (from participant list to program detail) -->
+                    <app-list-participants
+                      [programId]="programId"
+                      (onViewParticipant)="openParticipantDrawer($event)"
+                    >
+                    </app-list-participants>
                   </div>
                 </mat-tab>
 
@@ -917,3 +920,11 @@
     </div>
   </ng-container>
 </div>
+
+<!-- Participant detail -->
+<app-participant-detail-drawer
+  [isOpen]="isParticipantDrawerOpen"
+  [participant]="selectedParticipantForDrawer"
+  (close)="closeParticipantDrawer()"
+>
+</app-participant-detail-drawer>

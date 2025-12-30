@@ -28,6 +28,10 @@ export class ProjetsService {
   private readonly _projectAssessment = new BehaviorSubject<any>(null);
   private readonly _assessmentLoading = new BehaviorSubject<boolean>(false);
   private readonly _assessmentError = new BehaviorSubject<string | null>(null);
+  // team members state
+  private readonly _projectTeam = new BehaviorSubject<any[]>([]);
+  private readonly _teamLoading = new BehaviorSubject<boolean>(false);
+  private readonly _teamError = new BehaviorSubject<string | null>(null);
 
   // Data versioning to track changes
   private dataVersion: string = '';
@@ -83,6 +87,19 @@ export class ProjetsService {
 
   get error$(): Observable<string | null> {
     return this._error.asObservable();
+  }
+
+  // getters for project team
+  get projectTeam$(): Observable<any[]> {
+    return this._projectTeam.asObservable();
+  }
+
+  get teamLoading$(): Observable<boolean> {
+    return this._teamLoading.asObservable();
+  }
+
+  get teamError$(): Observable<string | null> {
+    return this._teamError.asObservable();
   }
 
   /**
@@ -378,13 +395,42 @@ export class ProjetsService {
     );
   }
 
+  /**
+   * Retrieves the list of team members for a project
+   * @param projectId The ID of the project
+   */
+  getProjectTeam(projectId: string): Observable<any> {
+    this._teamLoading.next(true);
+    this._teamError.next(null);
+
+    const url = `${this.apiUrl}project/${projectId}/team`;
+
+    return this.http.get<any>(url).pipe(
+      tap((response) => {
+        if (response.success && response.data) {
+          // We push the members array from the response data
+          this._projectTeam.next(response.data.members || []);
+        }
+        this._teamLoading.next(false);
+      }),
+      catchError((error) => {
+        this._teamLoading.next(false);
+        this._teamError.next('Failed to load team members');
+        return throwError(() => error);
+      })
+    );
+  }
+
   // clear project details
   clearProjectDetails(): void {
     this._projectDetails.next(null);
     this._projectPrograms.next([]);
     this._projectAssessment.next(null);
+    this._projectTeam.next([]);
+
     this._projectError.next(null);
     this._programsError.next(null);
     this._assessmentError.next(null);
+    this._teamError.next(null);
   }
 }
