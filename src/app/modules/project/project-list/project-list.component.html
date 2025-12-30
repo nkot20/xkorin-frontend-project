@@ -5,9 +5,11 @@
 <!-- Search and Filters Section - Only shown when data is loaded and not empty -->
 <div
   *ngIf="!loading && projects.length > 0"
-  class="flex flex-col lg:flex-row lg:justify-between lg:items-center gap-4 p-4 lg:p-8"
+  class="flex flex-col lg:flex-row lg:justify-between lg:items-start gap-4 p-4 lg:p-8"
 >
-  <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 lg:gap-4 flex-1">
+  <div
+    class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 lg:gap-4 w-full lg:flex-1"
+  >
     <!-- Search Input -->
     <div
       class="relative flex-1 sm:flex-none rounded-lg border border-gray-200 h-[48px] overflow-hidden"
@@ -65,12 +67,14 @@
     </div>
 
     <!-- Clear Filters Button -->
+
     <button
       *ngIf="getActiveFiltersCount() > 0"
-      class="text-gray-600 hover:text-gray-800 px-4 py-3 text-sm border border-gray-300 rounded-xl hover:bg-gray-50 transition-all whitespace-nowrap"
+      class="text-gray-600 hover:text-gray-800 px-4 py-3 text-sm border border-gray-300 rounded-xl hover:bg-gray-50 transition-all w-full sm:w-auto"
       (click)="clearFilters()"
     >
-      Clear filters ({{ getActiveFiltersCount() }})
+      <span class="hidden sm:inline">Clear filters ({{ getActiveFiltersCount() }})</span>
+      <span class="sm:hidden">Clear ({{ getActiveFiltersCount() }})</span>
     </button>
   </div>
 
@@ -300,10 +304,13 @@
                   Continue assessment
                 </button>
                 <button
-                  *ngIf="project.status === 'completed' && isProjectRenewalEnabled$ | async"
-                  class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-all shadow-md hover:shadow-lg whitespace-nowrap"
+                  *ngIf="project.status === 'completed'"
+                  class="bg-gray-400 hover:bg-gray-500 text-gray-600 px-4 py-2 rounded-lg text-sm font-medium transition-all shadow-md hover:shadow-lg whitespace-nowrap disabled:opacity-70"
+                  [disabled]="true"
+                  matTooltip="Coming soon..."
+                  matTooltipPosition="above"
                 >
-                  Renew
+                  Renew assessment
                 </button>
 
                 <!-- Secondary Actions: Icons only -->

@@ -53,7 +53,10 @@ interface Project {
   description: string; // Project description
   status: 'Completed' | 'In Progress' | 'completed' | 'in progress' | 'todo'; // Project status
   score: number | string; // Project score
-  category: string; // Project category
+  category: {
+    name: string;
+    description?: string;
+  };
   hasPrograms?: boolean; // Flag indicating if project has associated programs
   relatedPrograms?: RelatedProgram[]; // List of programs associated with the project
   exam?: {
@@ -378,11 +381,21 @@ export class ProjectListComponent implements OnInit, OnDestroy {
 
   /**
    * Get CSS classes for project status
-   * @param status The project status
+   * @param status The project status (completed, in progress, todo)
    * @returns CSS classes for styling
    */
   getStatusClass(status: string): string {
-    return status === 'Completed' ? 'bg-green-100 text-green-800' : 'bg-orange-100 text-orange-800';
+    switch (status.toLowerCase()) {
+      case 'completed':
+        return 'bg-green-100 text-green-800'; // Green for completion
+      case 'in progress':
+        return 'bg-blue-100 text-blue-800'; // Blue for active work
+      case 'to do':
+        return 'bg-gray-100 text-gray-800'; // to do because we have getActualAssessmentStatus
+      default:
+        // Default class for any unrecognized status
+        'bg-orange-100 text-orange-800';
+    }
   }
 
   /**
@@ -467,7 +480,7 @@ export class ProjectListComponent implements OnInit, OnDestroy {
    */
   isAssessmentCompleted(project: Project): boolean {
     // If project status is 'Completed', it's definitely completed
-    if (project.status === 'Completed') {
+    if (project.status === 'completed') {
       return true;
     }
 
@@ -497,7 +510,7 @@ export class ProjectListComponent implements OnInit, OnDestroy {
    * This handles cases where the backend doesn't update the project status correctly
    */
   getActualAssessmentStatus(project: Project): string {
-    if (project.status === 'Completed') {
+    if (project.status === 'completed') {
       return 'Completed';
     }
     // Format status for display
@@ -568,7 +581,7 @@ export class ProjectListComponent implements OnInit, OnDestroy {
         (project) =>
           project.title.toLowerCase().includes(searchLower) ||
           project.description.toLowerCase().includes(searchLower) ||
-          project.category.toLowerCase().includes(searchLower)
+          project.category?.name?.toLowerCase().includes(searchLower)
       );
     }
 

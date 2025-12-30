@@ -8,10 +8,13 @@ import {
   OnDestroy,
 } from '@angular/core';
 import {
+  AbstractControl,
   FormsModule,
   ReactiveFormsModule,
   UntypedFormBuilder,
   UntypedFormGroup,
+  ValidationErrors,
+  ValidatorFn,
   Validators,
 } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -44,47 +47,6 @@ interface UserData {
   userOrganisation?: any;
   profil?: Profil | null;
   subCategory?: ProfilSubcategory | null;
-}
-
-interface AccountFormData {
-  user: {
-    name: string;
-    email: string;
-    avatar: string;
-    status: string;
-    gender: string;
-    mobile_no: string;
-    country_code: string;
-    profil: string;
-  };
-  organization: {
-    _id: string;
-    legalName: string;
-    commercialName: string;
-    acronym: string;
-    address: {
-      street: string;
-      city: string;
-      state: string;
-      country: string;
-      postalCode: string;
-    };
-    email: string;
-    phone: string;
-    websiteUrl: string;
-    description: string;
-    registrationNumber: string;
-    taxId: string;
-    foundingDate: Date | null;
-    status: string;
-    self_organization: boolean;
-  };
-  userOrganization: {
-    _id: string;
-    function: string;
-    role: string;
-    status: string;
-  };
 }
 
 @Component({
@@ -134,6 +96,9 @@ export class SettingsAccountComponent implements OnInit, OnDestroy {
 
   // Error handling
   errorInfo: ErrorInfo | null = null;
+
+  // Max date for founding date
+  maxDate: Date = new Date();
 
   // Unsubscribe subject
   private readonly _unsubscribeAll: Subject<any> = new Subject<any>();
@@ -306,36 +271,41 @@ export class SettingsAccountComponent implements OnInit, OnDestroy {
     this.accountForm = this._formBuilder.group({
       user: this._formBuilder.group({
         name: ['', [Validators.required]],
-        email: ['', [Validators.required, Validators.email]],
+        email: ['', [Validators.required, this.emailValidator()]],
         avatar: [''],
         status: [''],
         gender: [''],
-        mobile_no: [''],
+        mobile_no: ['', [this.phoneValidator()]],
         country_code: [''],
         profil: [''],
       }),
-      organization: this._formBuilder.group({
-        _id: [''],
-        legalName: [''],
-        commercialName: [''],
-        acronym: [''],
-        address: this._formBuilder.group({
-          street: [''],
-          city: [''],
-          state: [''],
-          country: [''],
-          postalCode: [''],
-        }),
-        email: [''],
-        phone: [''],
-        websiteUrl: [''],
-        description: [''],
-        registrationNumber: [''],
-        taxId: [''],
-        foundingDate: [null],
-        status: [''],
-        self_organization: [false],
-      }),
+      organization: this._formBuilder.group(
+        {
+          _id: [''],
+          legalName: [''],
+          commercialName: [''],
+          acronym: ['', [this.acronymDoesNotExceedCompanyName()]],
+          address: this._formBuilder.group({
+            street: [''],
+            city: [''],
+            state: [''],
+            country: [''],
+            postalCode: [''],
+          }),
+          email: ['', [Validators.required, this.emailValidator()]],
+          phone: ['', [this.phoneValidator()]],
+          websiteUrl: ['', [this.urlValidator()]],
+          description: [''],
+          registrationNumber: [''],
+          taxId: [''],
+          foundingDate: [null, [this.foundingDateValidator()]],
+          status: [''],
+          self_organization: [false],
+        },
+        {
+          validators: [this.acronymDoesNotExceedCompanyName()],
+        }
+      ),
       userOrganization: this._formBuilder.group({
         _id: [''],
         function: [''],
@@ -343,6 +313,164 @@ export class SettingsAccountComponent implements OnInit, OnDestroy {
         status: [''],
       }),
     });
+  }
+  /**
+   * Custom email validator that requires domain extension
+   */
+  private emailValidator(): ValidatorFn {
+    return (control: AbstractControl): ValidationErrors | null => {
+      if (!control.value) {
+        return null; // Do not validate if empty (let 'required' handle it)
+      }
+
+      // More strict regex that requires a domain extension
+      const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+
+      const valid = emailRegex.test(control.value);
+      return valid ? null : { invalidEmail: true };
+    };
+  }
+  /**
+   * Strict universal international phone validator
+   * - Starts with optional + followed by digits
+   * - Only allows +, -, spaces, (), . between digits (not at start/end)
+   * - No letters allowed anywhere
+   * - 8-15 digits total (E.164 standard)
+   */
+  private phoneValidator(): ValidatorFn {
+    return (control: AbstractControl): ValidationErrors | null => {
+      if (!control.value) {
+        return null;
+      }
+
+      const value = control.value.trim();
+
+      // 1. Check that there are no letters
+      if (/[a-zA-Z]/.test(value)) {
+        return { invalidPhone: true };
+      }
+
+      // 2. Check the global format:
+      // - Optional "+" at the beginning followed by a digit
+      // - Contains only digits and authorized separators
+      // - Ends with a digit
+      const validFormatRegex = /^\+?[0-9][\d\s\-\(\)\.]*[0-9]$/;
+
+      // Special cases: single number with no formatting
+      const singleNumberRegex = /^[0-9]+$/;
+      const startsWithPlusRegex = /^\+[0-9]+$/;
+
+      const hasValidFormat =
+        validFormatRegex.test(value) ||
+        singleNumberRegex.test(value) ||
+        startsWithPlusRegex.test(value);
+
+      if (!hasValidFormat) {
+        return { invalidPhone: true };
+      }
+
+      // 3. Extract digits only to check the length
+      const digitsOnly = value.replace(/\D/g, '');
+
+      // 4. Check the length according to E.164 (8–15 digits)
+      const hasValidLength = digitsOnly.length >= 8 && digitsOnly.length <= 15;
+
+      if (!hasValidLength) {
+        return { invalidPhone: true };
+      }
+
+      // 5. Check that there are no consecutive special characters
+      if (/[\s\-\(\)\.]{2,}/.test(value)) {
+        return { invalidPhone: true };
+      }
+
+      // 6. Check that parentheses are properly closed
+      const openParens = (value.match(/\(/g) || []).length;
+      const closeParens = (value.match(/\)/g) || []).length;
+      if (openParens !== closeParens) {
+        return { invalidPhone: true };
+      }
+
+      return null;
+    };
+  }
+
+  private acronymDoesNotExceedCompanyName(): ValidatorFn {
+    return (group: AbstractControl): ValidationErrors | null => {
+      if (!group) return null;
+
+      const legalName = group.get('legalName')?.value || '';
+      const commercialName = group.get('commercialName')?.value || '';
+      const acronym = group.get('acronym')?.value || '';
+
+      const referenceName = commercialName || legalName;
+
+      if (!referenceName || !acronym) return null;
+
+      if (acronym.length > referenceName.length) {
+        group.get('acronym')?.setErrors({ acronymTooLong: true });
+        return { acronymTooLong: true };
+      }
+
+      if (group.get('acronym')?.hasError('acronymTooLong')) {
+        group.get('acronym')?.setErrors(null);
+      }
+
+      return null;
+    };
+  }
+  /**
+   * Website URL validator
+   * Validates proper URL format with protocol and domain
+   */
+  private urlValidator(): ValidatorFn {
+    return (control: AbstractControl): ValidationErrors | null => {
+      if (!control.value) {
+        return null; // Ne valide pas si vide
+      }
+
+      const value = control.value.trim();
+
+      const urlRegex =
+        /^https?:\/\/(www\.)?[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{2,}\b([-a-zA-Z0-9()@:%_\+.~#?&//=]*)$/;
+
+      const valid = urlRegex.test(value);
+      return valid ? null : { invalidUrl: true };
+    };
+  }
+
+  /**
+   * Founding date validator for manual input
+   * Ensures manually typed dates are valid and not in the future
+   */
+  private foundingDateValidator(): ValidatorFn {
+    return (control: AbstractControl): ValidationErrors | null => {
+      if (!control.value) {
+        return null;
+      }
+
+      let dateValue: Date;
+
+      if (control.value instanceof Date) {
+        dateValue = control.value;
+      } else {
+        dateValue = new Date(control.value);
+      }
+
+      if (isNaN(dateValue.getTime())) {
+        return { invalidDate: true };
+      }
+
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      dateValue.setHours(0, 0, 0, 0);
+
+      if (dateValue > today) {
+        return { futureDate: true };
+      }
+
+      return null;
+    };
   }
 
   /**
@@ -560,6 +688,7 @@ export class SettingsAccountComponent implements OnInit, OnDestroy {
 
       // Organization information (flat structure as expected by backend)
       // Address will be sent as nested object: { address: { city: "...", country: "...", rue: "...", state: "...", postcode: "..." } }
+      organizationEmail: formValue.organization?.email,
       legalName: formValue.organization?.legalName,
       commercialName: formValue.organization?.commercialName,
       ...(formValue.organization?.acronym &&
@@ -627,6 +756,8 @@ export class SettingsAccountComponent implements OnInit, OnDestroy {
           if (response && response.data) {
             this.userData = response.data;
             this.populateForm();
+            this.accountForm.markAsPristine();
+            this.avatarFile = null;
 
             // Update UserService with the new user data
             this._userService.user = response.data.user;

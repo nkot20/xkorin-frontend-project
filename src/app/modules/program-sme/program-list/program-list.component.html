@@ -266,18 +266,19 @@
       ></app-pagination>
 
       <!-- No result (when no filters applied) -->
-      <div
+      <app-empty-state
         *ngIf="
           !(programState$ | async)?.loading &&
           !(programState$ | async)?.error &&
           filteredPrograms.length === 0 &&
           !applyFilter
         "
-        class="text-center p-8"
-      >
-        <mat-icon class="text-gray-400 text-5xl">search_off</mat-icon>
-        <p class="text-gray-600 mt-4">No programs found</p>
-      </div>
+        [title]="'No open programs at the moment'"
+        [description]="
+          'There are currently no open programs you can apply to. Please check back later.'
+        "
+        [showIllustration]="true"
+      ></app-empty-state>
     </div>
 
     <!-- Content for My Candidatures tab -->

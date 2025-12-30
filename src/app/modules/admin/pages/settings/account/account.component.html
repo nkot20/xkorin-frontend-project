@@ -119,7 +119,7 @@
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4" formGroupName="user">
         <mat-form-field appearance="outline" class="w-full">
           <mat-label>Full Name</mat-label>
-          <input formControlName="name" placeholder="Your full name" matInput />
+          <input formControlName="name" placeholder="Your full name" type="text" matInput />
           <mat-error *ngIf="accountForm.get('user.name')?.hasError('required')">
             Name is required
           </mat-error>
@@ -127,12 +127,14 @@
 
         <mat-form-field appearance="outline" class="w-full">
           <mat-label>Email</mat-label>
-          <input formControlName="email" placeholder="your@email.com" matInput />
-          <mat-error *ngIf="accountForm.get('user.email')?.hasError('required')">
-            Email is required
-          </mat-error>
-          <mat-error *ngIf="accountForm.get('user.email')?.hasError('email')">
-            Please enter a valid email
+          <input formControlName="email" placeholder="your@email.com" type="email" matInput />
+          <mat-error>
+            <ng-container *ngIf="accountForm.get('user.email')?.hasError('required')">
+              Email is required
+            </ng-container>
+            <ng-container *ngIf="accountForm.get('user.email')?.hasError('invalidEmail')">
+              Please enter a valid email address with a domain extension
+            </ng-container>
           </mat-error>
         </mat-form-field>
       </div>
@@ -148,15 +150,19 @@
         </mat-form-field>
         <mat-form-field appearance="outline" class="w-full">
           <mat-label>Mobile number</mat-label>
-          <input formControlName="mobile_no" placeholder="+237 6XX XXX XXX" matInput />
+          <input formControlName="mobile_no" placeholder="example : +237 6XX XXX XXX" matInput />
+          <mat-error *ngIf="accountForm.get('user.mobile_no')?.hasError('invalidPhone')">
+            Please enter a valid phone number. Must be 8-15 digits, start and end with a digit, no
+            letters.
+          </mat-error>
         </mat-form-field>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4" formGroupName="user">
-        <mat-form-field appearance="outline" class="w-full">
+        <!-- <mat-form-field appearance="outline" class="w-full">
           <mat-label>Country code</mat-label>
-          <input formControlName="country_code" placeholder="+237" matInput />
-        </mat-form-field>
+          <input formControlName="country_code" placeholder="+237" type="tel" matInput />
+        </mat-form-field> -->
         <mat-form-field appearance="outline" class="w-full">
           <mat-label>Profile *</mat-label>
           <mat-select formControlName="profil">
@@ -282,7 +288,7 @@
               >*</span
             >
           </mat-label>
-          <input formControlName="legalName" matInput />
+          <input formControlName="legalName" type="text" matInput />
           <mat-hint *ngIf="isInstitutionFirstLogin()" class="text-amber-600 font-medium">
             ⚠️ Change from "<span class="font-semibold text-amber-800">{{
               userData?.user?.name
@@ -314,7 +320,7 @@
             {{ isInstitutionUser ? 'Commercial name' : 'Trading name' }}
             <span *ngIf="isFirstTimeUser()" class="text-red-500">*</span>
           </mat-label>
-          <input formControlName="commercialName" matInput />
+          <input formControlName="commercialName" type="text" matInput />
           <mat-hint *ngIf="isFirstTimeUser()" class="text-blue-600">
             Please complete this field
           </mat-hint>
@@ -322,18 +328,37 @@
         <mat-form-field appearance="outline" class="w-full">
           <mat-label>Acronym</mat-label>
           <input formControlName="acronym" matInput />
+          <mat-error *ngIf="accountForm.get('organization.acronym')?.hasError('acronymTooLong')">
+            Acronym cannot be longer than the company name or commercial name
+          </mat-error>
         </mat-form-field>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4" formGroupName="organization">
         <mat-form-field appearance="outline" class="w-full">
           <mat-label>Email</mat-label>
-          <input formControlName="email" placeholder="contact@organization.com" matInput />
+          <input
+            formControlName="email"
+            placeholder="contact@organization.com"
+            type="email"
+            matInput
+          />
+          <mat-error>
+            <ng-container *ngIf="accountForm.get('organization.email')?.hasError('required')">
+              Email is required
+            </ng-container>
+            <ng-container *ngIf="accountForm.get('organization.email')?.hasError('invalidEmail')">
+              Please enter a valid email address with a domain extension
+            </ng-container>
+          </mat-error>
         </mat-form-field>
 
         <mat-form-field appearance="outline" class="w-full">
           <mat-label>Phone</mat-label>
-          <input formControlName="phone" placeholder="+237 6XX XXX XXX" matInput />
+          <input formControlName="phone" placeholder="+237 6XX XXX XXX" type="tel" matInput />
+          <mat-error *ngIf="accountForm.get('organization.phone')?.hasError('invalidPhone')">
+            Please enter a valid phone number
+          </mat-error>
         </mat-form-field>
       </div>
 
@@ -341,6 +366,9 @@
         <mat-form-field appearance="outline" class="w-full">
           <mat-label>Website</mat-label>
           <input formControlName="websiteUrl" placeholder="https://organization.com" matInput />
+          <mat-error *ngIf="accountForm.get('organization.websiteUrl')?.hasError('invalidUrl')">
+            Please enter a valid URL (e.g., https://organization.com)
+          </mat-error>
         </mat-form-field>
 
         <mat-form-field appearance="outline" class="w-full">
@@ -357,9 +385,31 @@
 
         <mat-form-field appearance="outline" class="w-full">
           <mat-label>Founding date</mat-label>
-          <input matInput [matDatepicker]="picker" formControlName="foundingDate" />
+          <input
+            matInput
+            [matDatepicker]="picker"
+            formControlName="foundingDate"
+            placeholder="mm/dd/aaaa"
+            [max]="maxDate"
+          />
           <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
           <mat-datepicker #picker></mat-datepicker>
+          <mat-error
+            *ngIf="accountForm.get('organization.foundingDate')?.hasError('matDatepickerParse')"
+          >
+            Invalid date format (e.g, mm/dd/aaaa)
+          </mat-error>
+          <mat-error *ngIf="accountForm.get('organization.foundingDate')?.hasError('invalidDate')">
+            Please enter a valid date
+          </mat-error>
+          <mat-error *ngIf="accountForm.get('organization.foundingDate')?.hasError('futureDate')">
+            Founding date cannot be in the future
+          </mat-error>
+          <mat-error
+            *ngIf="accountForm.get('organization.foundingDate')?.hasError('matDatepickerMax')"
+          >
+            Founding date cannot be in the future
+          </mat-error>
         </mat-form-field>
       </div>
 
@@ -426,7 +476,10 @@
           <span class="sm:hidden">Unsaved changes</span>
         </div>
         <div
-          *ngIf="!accountForm.dirty && !hasAvatarChanged() && !isSaving"
+          *ngIf="
+            (!accountForm.dirty && !hasAvatarChanged() && !isSaving) ||
+            ((accountForm.dirty || hasAvatarChanged()) && isSaving)
+          "
           class="flex items-center gap-1 sm:gap-2 text-gray-500"
         >
           <mat-icon class="text-base sm:text-lg">check_circle</mat-icon>

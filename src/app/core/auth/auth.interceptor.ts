@@ -1,5 +1,6 @@
 import { HttpErrorResponse, HttpEvent, HttpHandlerFn, HttpRequest } from '@angular/common/http';
 import { inject } from '@angular/core';
+import { Router } from '@angular/router';
 import { AuthService } from 'app/core/auth/auth.service';
 import { catchError, Observable, throwError, switchMap } from 'rxjs';
 
@@ -11,6 +12,7 @@ export const authInterceptor = (
   next: HttpHandlerFn
 ): Observable<HttpEvent<unknown>> => {
   const authService = inject(AuthService);
+  const router = inject(Router);
 
   // This is the initial, correct request clone. We will reuse it.
   const newReq = req.clone({
@@ -40,7 +42,9 @@ export const authInterceptor = (
               isRefreshing = false;
               authService.signOut().subscribe(() => {
                 // Redirect cleanly to the sign-in page.
-                window.location.href = '/sign-in';
+                router.navigate(['/sign-in'], {
+                  queryParams: { expired: 'true' },
+                });
               });
               return throwError(() => refreshError);
             })

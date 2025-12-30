@@ -215,14 +215,27 @@ export class CreateProgramComponent implements OnInit, OnDestroy {
     return this.formatNumberForDisplay(Number(amount), code);
   }
 
-  /** Computed minimal positive amount and step for the selected currency (ISO rules) */
+  /** Integer, grouped formatting (XAF-style) for all currencies */
+  private formatNumberForDisplay(value: number, _code: string): string {
+    // Always 0 decimal places
+    return new Intl.NumberFormat(undefined, {
+      useGrouping: true,
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0,
+    }).format(value || 0);
+  }
+
+  /** Always return 0 fraction digits for all currencies (XAF style) */
+  private getCurrencyFractionDigits(_code: string): number {
+    return 0;
+  }
+
+  /** Always use min = 0 (integer only, grouping ON) */
   public get allocatedMinAmount(): number {
-    const code = this.getSelectedCurrencyCode();
-    const fraction = this.getCurrencyFractionDigits(code);
-    return Math.pow(10, -fraction);
+    return 0;
   }
   public get allocatedStep(): number {
-    return this.allocatedMinAmount;
+    return 1;
   }
 
   /** Ensure non-negative numeric input for participant count */
@@ -248,7 +261,7 @@ export class CreateProgramComponent implements OnInit, OnDestroy {
     this.step1Form.get('totalAmountAllocated')?.setValue(value, { emitEvent: true });
   }
 
-  /** Live-format amount input with grouping while keeping numeric control value */
+  /** Live-format amount input (blocking negative and enforcing integer for ALL currencies) */
   onAllocatedAmountKeyInput(event: Event): void {
     const input = event.target as HTMLInputElement;
     // Do nothing until a currency is selected
@@ -257,68 +270,40 @@ export class CreateProgramComponent implements OnInit, OnDestroy {
       this.step1Form.get('totalAmountAllocated')?.setValue(null, { emitEvent: false });
       return;
     }
-    const code = this.getSelectedCurrencyCode();
-    const fraction = this.getCurrencyFractionDigits(code);
 
-    // Keep only digits and separators, normalize to '.' as decimal
+    // Remove everything except numbers, grouping separators
     let raw = (input.value || '').replace(/[^\d.,]/g, '');
-    const lastDot = raw.lastIndexOf('.');
-    const lastComma = raw.lastIndexOf(',');
-    const decSep = lastDot > lastComma ? '.' : lastComma !== -1 ? ',' : null;
+    // Remove negative sign if pasted
+    raw = raw.replace(/-/g, '');
 
-    let numericString = '';
-    if (decSep) {
-      const parts = raw.split(decSep);
-      const intDigits = (parts[0] || '').replace(/\D/g, '');
-      let fracDigits = (parts[1] || '').replace(/\D/g, '');
-      if (fraction === 0) {
-        fracDigits = '';
-      } else {
-        fracDigits = fracDigits.slice(0, fraction);
-      }
-      numericString = intDigits + (fracDigits ? '.' + fracDigits : '');
-    } else {
-      numericString = raw.replace(/\D/g, '');
-    }
-
-    let value = Number(numericString || '');
+    // Only keep integer part, ignore anything after separator
+    let intPart = (raw.split(/[.,]/)[0] || '').replace(/\D/g, '');
+    let value = Number(intPart || '');
     if (!isFinite(value)) value = 0;
+    // Ensure value is not negative
+    if (value < 0) value = 0;
 
-    // Update the form control without reformatting loop
+    // Set control, display formatted
     this.step1Form.get('totalAmountAllocated')?.setValue(value, { emitEvent: false });
-
-    // Display formatted text with grouping (no currency symbol)
-    input.value = this.formatNumberForDisplay(value, code);
+    input.value = this.formatNumberForDisplay(value, 'XAF');
   }
 
-  /** Enforce min and final formatting on blur */
+  /** On blur: enforce min=0, integer only, block negative/decimal for ALL currencies */
   onAllocatedAmountBlur(event: Event): void {
     const input = event.target as HTMLInputElement;
     if (!this.step1Form?.get('currency')?.value) {
       input.value = '';
       return;
     }
-    const code = this.getSelectedCurrencyCode();
-    const fraction = this.getCurrencyFractionDigits(code);
-    const min = this.allocatedMinAmount;
+    // Force integer, min=0
     let value = Number(this.step1Form.get('totalAmountAllocated')?.value || 0);
-    if (!isFinite(value) || value < min) value = min;
-    const factor = Math.pow(10, fraction);
-    value = Math.round(value * factor) / factor;
+    if (!isFinite(value) || value < 0) value = 0;
+    value = Math.floor(value);
     this.step1Form.get('totalAmountAllocated')?.setValue(value, { emitEvent: true });
-    input.value = this.formatNumberForDisplay(value, code);
+    input.value = this.formatNumberForDisplay(value, 'XAF');
   }
 
-  private formatNumberForDisplay(value: number, code: string): string {
-    const fraction = this.getCurrencyFractionDigits(code);
-    return new Intl.NumberFormat(undefined, {
-      useGrouping: true,
-      minimumFractionDigits: fraction,
-      maximumFractionDigits: fraction,
-    }).format(value || 0);
-  }
-
-  /** Tooltip content for the allocated amount input */
+  /** Tooltip: always XAF-style (no decimals) for all currencies */
   public getAmountTooltip(): string {
     const hasCurrency = !!this.step1Form?.get('currency')?.value;
     if (!hasCurrency) {
@@ -326,10 +311,7 @@ export class CreateProgramComponent implements OnInit, OnDestroy {
     }
     const code = this.getSelectedCurrencyCode();
     const min = this.allocatedMinAmount;
-    const fraction = this.getCurrencyFractionDigits(code);
-    const decimalsText =
-      fraction === 0 ? 'no decimals' : `up to ${fraction} decimal${fraction > 1 ? 's' : ''}`;
-    return `Currency ${code} • Minimum ${this.formatNumberForDisplay(min, code)} • ${decimalsText}`;
+    return `Currency ${code} • Minimum ${this.formatNumberForDisplay(min, code)} • no decimals`;
   }
 
   /** Show tooltip programmatically on touch/click when currency is not selected */
@@ -351,23 +333,6 @@ export class CreateProgramComponent implements OnInit, OnDestroy {
     const id = this.step1Form?.get('currency')?.value;
     const found = this.currencies?.find((c) => c._id === id);
     return found?.isoCode || '';
-  }
-
-  /** Fraction digits per currency (basic set) */
-  private getCurrencyFractionDigits(code: string): number {
-    try {
-      const nf = new Intl.NumberFormat(undefined, {
-        style: 'currency',
-        currency: code,
-      });
-      const opts = (nf as any).resolvedOptions?.();
-      if (opts && typeof opts.minimumFractionDigits === 'number') {
-        return opts.minimumFractionDigits;
-      }
-    } catch {}
-    // Fallbacks for common zero-decimal currencies
-    const zeroFraction = new Set(['XOF', 'XAF', 'JPY', 'KRW', 'CLP', 'VND']);
-    return zeroFraction.has(code) ? 0 : 2;
   }
 
   /** Set dynamic validators for allocated amount when currency changes */

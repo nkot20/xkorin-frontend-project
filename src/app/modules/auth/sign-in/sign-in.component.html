@@ -80,7 +80,9 @@
     <div class="w-full max-w-sm mx-auto">
       <!-- Logo -->
       <div class="w-16">
-        <img src="assets/images/logo/logo-bg-white.jpg" alt="logo" />
+        <a [routerLink]="['/home']">
+          <img src="assets/images/logo/logo-bg-white.jpg" alt="logo" />
+        </a>
       </div>
 
       <!-- Title -->
@@ -113,6 +115,16 @@
         [type]="'success'"
       >
         {{ successMessage }}
+      </fuse-alert>
+
+      <fuse-alert
+        class="mt-6 sm:mt-8"
+        *ngIf="isExpired"
+        [appearance]="'outline'"
+        [showIcon]="true"
+        [type]="'warning'"
+      >
+        Your session has expired. Please sign in again to continue.
       </fuse-alert>
 
       <!-- Form -->
@@ -216,6 +228,9 @@
       <div class="flex items-center justify-center mt-6 sm:mt-8 text-center text-sm font-medium">
         <div>Don't have an account?</div>
         <a class="ml-1 text-green-800 hover:underline" [routerLink]="['/sign-up']">Sign up</a>
+      </div>
+      <div class="flex items-center justify-center mt-2 text-center text-xs font-medium">
+        <a class="text-blue-800 hover:underline" [routerLink]="['/home']">Back to home</a>
       </div>
     </div>
   </div>

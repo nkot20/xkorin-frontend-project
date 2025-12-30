@@ -85,13 +85,8 @@ export class QuizService {
 
     this.userService.getMe(this.currentUserId).subscribe({
       next: (response) => {
-        const profils = response.profil._id;
-        if (Array.isArray(profils) && profils.length > 0) {
-          this.profileId = profils[0]._id;
-          this.profileIdReady$.next(this.profileId);
-        } else {
-          this.profileIdReady$.next(profils);
-        }
+        this.profileId = response.profil?._id;
+        this.profileIdReady$.next(this.profileId);
       },
     });
   }
@@ -107,13 +102,8 @@ export class QuizService {
 
     this.userService.getMe(this.currentUserId).subscribe({
       next: (response) => {
-        const profils = response.user.profil_id;
-        if (Array.isArray(profils) && profils.length > 0) {
-          this.profileId = profils[0]._id;
-          this.profileIdReady$.next(this.profileId);
-        } else {
-          this.profileIdReady$.next(profils);
-        }
+        this.profileId = response.profil?._id;
+        this.profileIdReady$.next(this.profileId);
       },
     });
   }

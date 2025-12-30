@@ -1224,7 +1224,7 @@ export class DetailsProgramComponent implements OnInit {
       return coordinator.userOrganisation.user.name;
     }
 
-    return 'No defini*ed ';
+    return 'Undefined';
   }
 
   /**
@@ -1242,7 +1242,7 @@ export class DetailsProgramComponent implements OnInit {
       return projectManager.userOrganisation.user.name;
     }
 
-    return 'Non défini';
+    return 'Undefined';
   }
 
   /**
@@ -1254,6 +1254,6 @@ export class DetailsProgramComponent implements OnInit {
       return admin.userOrganisation.user.name;
     }
 
-    return 'Non défini';
+    return 'Undefined';
   }
 }
