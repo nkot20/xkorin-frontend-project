@@ -46,7 +46,7 @@
       <button
         *ngFor="let tab of ['project', 'evaluation', 'team']"
         (click)="switchSection(tab)"
-        class="relative py-3 sm:py-4 px-3 sm:px-4 text-xs sm:text-sm font-medium transition-all duration-200 capitalize whitespace-nowrap"
+        class="relative py-3 sm:py-4 px-3 sm:px-4 text-sm sm:text-sm font-medium transition-all duration-200 capitalize whitespace-nowrap"
         [class.text-xkorin-blue]="activeSection === tab"
         [class.font-bold]="activeSection === tab"
         [class.text-gray-800]="activeSection !== tab"
@@ -55,7 +55,7 @@
         {{ tab }}
         <div
           *ngIf="activeSection === tab"
-          class="absolute bottom-0 left-0 w-full h-0.5 bg-gradient-to-r from-xkorin-blue to-blue-600 rounded-t-full transition-all duration-300"
+          class="absolute bottom-0 left-0 w-full h-0.5 bg-gradient-to-r from-xkorin-blue to-xkorin-blue rounded-t-full transition-all duration-300"
         ></div>
       </button>
     </div>
@@ -64,49 +64,53 @@
     <div
       class="flex-1 overflow-y-auto p-4 sm:p-6 bg-gradient-to-b from-slate-50/30 to-slate-50/80 custom-scrollbar"
     >
-      <!-- Project section with improved cards -->
-      <div *ngIf="activeSection === 'project'" class="space-y-6 animate-fade-in">
-        <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
+      <!-- Project section -->
+      <div *ngIf="activeSection === 'project'" class="space-y-4 animate-fade-in">
+        <!-- Description -->
+        <div class="bg-white p-4 sm:p-5 rounded-lg border border-gray-200 shadow-sm">
           <div class="flex items-center gap-2 mb-3 text-xkorin-blue">
-            <mat-icon class="text-xl">description</mat-icon>
-            <span class="text-sm font-bold">Project description</span>
+            <mat-icon class="text-lg sm:text-xl">description</mat-icon>
+            <span class="text-sm sm:text-base font-semibold">Project description</span>
           </div>
-          <p class="text-sm text-gray-600 leading-relaxed">
+          <p class="text-sm text-gray-600 leading-relaxed break-words">
             {{ participant.project.description || 'No description provided.' }}
           </p>
         </div>
 
-        <div class="grid grid-cols-2 gap-4">
-          <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
+        <!-- Financing & Business plan -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="bg-white p-4 sm:p-5 rounded-lg border border-gray-200 shadow-sm">
             <div class="flex items-center gap-2 mb-3 text-xkorin-blue">
-              <mat-icon class="text-xl">payments</mat-icon>
-              <span class="text-sm font-bold">Financing needs</span>
+              <mat-icon class="text-lg sm:text-xl">payments</mat-icon>
+              <span class="text-sm sm:text-base font-semibold">Financing needs</span>
             </div>
-            <div class="flex items-baseline gap-1">
-              <span class="text-xl font-black text-gray-900">
+            <div class="flex flex-wrap items-baseline gap-1.5">
+              <span class="text-xl sm:text-2xl font-bold text-gray-900 break-all">
                 {{ participant.project.financingNeeds | number }}
               </span>
-              <span class="text-xs font-medium text-gray-400">
+              <span class="text-sm font-medium text-gray-500">
                 {{ participant.project.currency === '6908a750bf2d93df5adb906b' ? 'XAF' : 'USD' }}
               </span>
             </div>
           </div>
 
-          <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
+          <div class="bg-white p-4 sm:p-5 rounded-lg border border-gray-200 shadow-sm">
             <div class="flex items-center gap-2 mb-3 text-xkorin-blue">
-              <mat-icon class="text-xl">assignment</mat-icon>
-              <span class="text-sm font-bold">Business plan</span>
+              <mat-icon class="text-lg sm:text-xl">assignment</mat-icon>
+              <span class="text-sm sm:text-base font-semibold">Business plan</span>
             </div>
             <div class="flex items-center gap-2">
               <mat-icon
-                [class]="participant.project.hasBusinessPlan ? 'text-xkorin-green' : 'text-red-400'"
                 class="text-lg"
+                [class.text-green-600]="participant.project.hasBusinessPlan"
+                [class.text-red-400]="!participant.project.hasBusinessPlan"
               >
                 {{ participant.project.hasBusinessPlan ? 'check_circle' : 'cancel' }}
               </mat-icon>
               <span
-                class="text-sm font-bold"
-                [class.text-xkorin-green]="participant.project.hasBusinessPlan"
+                class="text-sm sm:text-base font-semibold"
+                [class.text-green-600]="participant.project.hasBusinessPlan"
+                [class.text-red-400]="!participant.project.hasBusinessPlan"
               >
                 {{ participant.project.hasBusinessPlan ? 'Available' : 'Missing' }}
               </span>
@@ -114,321 +118,81 @@
           </div>
         </div>
 
-        <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
+        <!-- Market availability -->
+        <div class="bg-white p-4 sm:p-5 rounded-lg border border-gray-200 shadow-sm">
           <div class="flex items-center gap-2 mb-4 text-xkorin-blue">
-            <mat-icon class="text-xl">public</mat-icon>
-            <span class="text-sm font-bold">Market availability</span>
+            <mat-icon class="text-lg sm:text-xl">public</mat-icon>
+            <span class="text-sm sm:text-base font-semibold">Market availability</span>
           </div>
+
           <div class="flex flex-wrap gap-2">
             <div
               *ngFor="
                 let market of ['local', 'departmental', 'regional', 'national', 'international']
               "
-              [class]="
+              class="px-3 py-1.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5"
+              [ngClass]="
                 participant.project.marketAvailability[market]
-                  ? 'bg-green-50 text-xkorin-green border-xkorin-green/20'
-                  : 'bg-gray-50 text-gray-400 border-gray-100 opacity-60'
+                  ? 'bg-green-50 text-green-700 border-green-200'
+                  : 'bg-gray-50 text-gray-400 border-gray-200 opacity-60'
               "
-              class="px-3 py-1.5 rounded-xl border text-[11px] font-bold flex items-center gap-1 transition-all"
             >
-              <mat-icon class="text-xs" style="width: 16px; height: 16px; font-size: 16px">
-                {{ participant.project.marketAvailability[market] ? 'check' : 'close' }}
+              <mat-icon class="text-xs">
+                {{ participant.project.marketAvailability[market] ? 'check_circle' : 'cancel' }}
               </mat-icon>
-              <span class="first-letter:uppercase">{{ market }}</span>
+              <span class="capitalize">{{ market }}</span>
             </div>
           </div>
         </div>
 
-        <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
+        <!-- Location -->
+        <div class="bg-white p-4 sm:p-5 rounded-lg border border-gray-200 shadow-sm">
           <div class="flex items-center gap-2 mb-4 text-xkorin-blue">
-            <mat-icon class="text-xl">place</mat-icon>
-            <span class="text-sm font-bold">Project location</span>
+            <mat-icon class="text-lg sm:text-xl">place</mat-icon>
+            <span class="text-sm sm:text-base font-semibold">Project location</span>
           </div>
-          <div class="grid grid-cols-2 gap-4 border-t border-gray-50 pt-4">
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <p class="text-[10px] text-gray-400 font-medium mb-1">Country / Region</p>
-              <p class="text-sm font-bold text-gray-700">
+              <p class="text-xs text-gray-500 font-medium mb-1">Country / Region</p>
+              <p class="text-sm font-semibold text-gray-900 break-words">
                 {{ participant.project.location.country[0] || 'Not specified' }}
               </p>
             </div>
+
             <div>
-              <p class="text-[10px] text-gray-400 font-medium mb-1">Installation sites</p>
-              <p class="text-sm font-bold text-xkorin-blue">
+              <p class="text-xs text-gray-500 font-medium mb-1">Installation sites</p>
+              <p class="text-sm font-semibold text-xkorin-blue">
                 {{ participant.project.location.installationSites?.length || 0 }} sites
               </p>
             </div>
           </div>
         </div>
 
+        <!-- Meta -->
         <div
-          class="bg-slate-50 p-4 rounded-2xl border border-dashed border-gray-200 flex justify-between items-center"
+          class="bg-gray-50 p-4 rounded-lg border border-gray-200 flex flex-col sm:flex-row gap-4 sm:justify-between"
         >
           <div>
-            <p class="text-[10px] text-gray-400 font-medium">Activity sector ID</p>
-            <p class="text-xs font-bold text-gray-600">{{ participant.project.activitySector }}</p>
+            <p class="text-xs text-gray-500 font-medium mb-1">Activity sector ID</p>
+            <p class="text-sm font-semibold text-gray-700 break-all">
+              {{ participant.project.activitySector }}
+            </p>
           </div>
-          <div class="text-right">
-            <p class="text-[10px] text-gray-400 font-medium">Last update</p>
-            <p class="text-xs font-bold text-gray-600">
+
+          <div class="sm:text-right">
+            <p class="text-xs text-gray-500 font-medium mb-1">Last update</p>
+            <p class="text-sm font-semibold text-gray-700">
               {{ participant.project.updatedAt | date : 'mediumDate' }}
             </p>
           </div>
         </div>
       </div>
 
-      <!-- Evaluation section with enhanced score card -->
-      <div *ngIf="activeSection === 'evaluation'" class="space-y-6 animate-fade-in">
-        <div *ngIf="loadingAssessment$ | async" class="flex flex-col items-center py-12">
-          <div
-            class="w-8 h-8 border-4 border-xkorin-blue/20 border-t-xkorin-blue rounded-full animate-spin"
-          ></div>
-          <p class="text-[10px] text-gray-400 font-bold mt-4 uppercase tracking-widest">
-            Fetching Analytics...
-          </p>
-        </div>
-
-        <ng-container *ngIf="assessment$ | async as data">
-          <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
-            <div class="grid grid-cols-2 gap-4">
-              <div>
-                <p class="text-[10px] text-gray-400 font-bold uppercase tracking-wider mb-1">
-                  Global Index
-                </p>
-                <p
-                  class="text-2xl font-black"
-                  [ngClass]="
-                    data.examStatus === 'completed' ? 'text-xkorin-blue' : 'text-slate-300'
-                  "
-                >
-                  {{
-                    data.examStatus === 'completed'
-                      ? (data.score | number : '1.0-2')
-                      : 'Not available'
-                  }}
-                </p>
-              </div>
-              <div>
-                <p class="text-[10px] text-gray-400 font-bold uppercase tracking-wider mb-1">
-                  Assessment Status
-                </p>
-                <div class="flex items-center gap-2">
-                  <div
-                    class="w-2 h-2 rounded-full"
-                    [ngClass]="{
-                      'bg-green-500': data.examStatus === 'completed',
-                      'bg-amber-500':
-                        data.examStatus === 'pending' || data.examStatus === 'in_progress',
-                      'bg-red-500': data.examStatus === 'expired'
-                    }"
-                  ></div>
-                  <span
-                    class="text-xs font-black uppercase"
-                    [ngClass]="{
-                      'text-green-600': data.examStatus === 'completed',
-                      'text-amber-600':
-                        data.examStatus === 'pending' || data.examStatus === 'in_progress'
-                    }"
-                  >
-                    {{ data.examStatus }}
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div [ngSwitch]="data.examStatus">
-            <div *ngSwitchCase="'completed'" class="space-y-6">
-              <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm">
-                <div class="flex items-center gap-2 mb-6 text-xkorin-blue">
-                  <mat-icon class="text-xl">insights</mat-icon>
-                  <span class="text-sm font-bold">Imprint Performance Breakdown</span>
-                </div>
-
-                <div class="space-y-5">
-                  <div *ngFor="let imprint of data.index?.imprintIndexes" class="space-y-2">
-                    <div class="flex justify-between items-end">
-                      <span class="text-xs font-bold text-gray-600">{{
-                        imprint.imprintName.en
-                      }}</span>
-                      <div class="flex items-center gap-2">
-                        <span class="text-sm font-black text-gray-900">{{
-                          imprint.indexValue | number : '1.0-0'
-                        }}</span>
-                        <span
-                          class="text-[9px] px-1.5 py-0.5 bg-slate-100 text-gray-400 rounded-md font-black uppercase"
-                        >
-                          {{ imprint.category }}
-                        </span>
-                      </div>
-                    </div>
-                    <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
-                      <div
-                        class="h-full bg-xkorin-blue rounded-full"
-                        [style.width.%]="(imprint.indexValue / 1200) * 100"
-                      ></div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="p-4 bg-blue-50/50 rounded-2xl border border-blue-100">
-                <p class="text-[11px] text-blue-800 leading-relaxed font-medium">
-                  <mat-icon class="text-sm align-middle mr-1">info</mat-icon>
-                  <strong>Category: {{ data.index?.category?.name }}</strong> -
-                  {{ data.index?.category?.description }}
-                </p>
-              </div>
-            </div>
-
-            <div
-              *ngSwitchCase="'pending'"
-              class="py-16 flex flex-col items-center justify-center bg-slate-50 rounded-3xl border border-dashed border-slate-200"
-            >
-              <mat-icon class="text-4xl text-slate-300 mb-4">history_toggle_off</mat-icon>
-              <h4 class="text-sm font-bold text-gray-900 mb-1">Assessment Not Started</h4>
-              <p class="text-[11px] text-gray-400 text-center max-w-[280px] px-4">
-                The participant(s) has not yet initiated the examination process for this project.
-              </p>
-            </div>
-
-            <div
-              *ngSwitchCase="'in_progress'"
-              class="py-16 flex flex-col items-center justify-center bg-blue-50/20 rounded-3xl border border-dashed border-blue-100"
-            >
-              <mat-icon class="text-4xl text-xkorin-blue animate-pulse mb-4"
-                >pending_actions</mat-icon
-              >
-              <h4 class="text-sm font-bold text-gray-900 mb-1">Audit in Progress</h4>
-              <p class="text-[11px] text-gray-400 text-center">
-                Project evaluation is currently in progress.
-              </p>
-            </div>
-          </div>
-
-          <div
-            class="pt-4 flex justify-between items-center text-[9px] text-gray-400 font-bold uppercase tracking-widest"
-          >
-            <span>Exam Date: {{ data.examDate | date : 'medium' }}</span>
-          </div>
-        </ng-container>
-
-        <div
-          *ngIf="errorAssessment$ | async as error"
-          class="p-8 text-center bg-red-50 rounded-2xl"
-        >
-          <mat-icon class="text-red-400 mb-2">error_outline</mat-icon>
-          <p class="text-xs text-red-600 font-medium">{{ error }}</p>
-        </div>
-      </div>
-
       <!-- Team section with improved member cards -->
-      <div *ngIf="activeSection === 'team'" class="space-y-6 animate-fade-in">
-        <div *ngIf="teamLoading$ | async" class="flex flex-col items-center py-12">
-          <div
-            class="w-8 h-8 border-4 border-xkorin-blue/20 border-t-xkorin-blue rounded-full animate-spin"
-          ></div>
-          <p class="text-[10px] text-gray-400 font-bold mt-4 uppercase tracking-widest">
-            Loading team roster...
-          </p>
-        </div>
-
-        <ng-container *ngIf="!(teamLoading$ | async)">
-          <div
-            *ngIf="(projectTeam$ | async)?.length"
-            class="flex justify-between items-center px-2"
-          >
-            <h3 class="text-xs font-black uppercase tracking-wider text-gray-500">
-              Project Members ({{ (projectTeam$ | async)?.length }})
-            </h3>
-          </div>
-
-          <div class="space-y-3">
-            <div
-              *ngFor="let member of projectTeam$ | async"
-              class="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm hover:border-blue-100 transition-colors group"
-            >
-              <div class="flex items-start gap-4">
-                <div
-                  class="w-10 h-10 rounded-xl bg-slate-50 flex items-center justify-center text-slate-400 font-bold border border-slate-100 shrink-0"
-                >
-                  {{ member.name?.charAt(0) || 'U' }}
-                </div>
-
-                <div class="flex-1 min-w-0">
-                  <div class="flex items-center justify-between mb-0.5">
-                    <h4 class="text-sm font-bold text-gray-900 truncate pr-2">{{ member.name }}</h4>
-
-                    <span
-                      *ngIf="member.isOwner"
-                      class="text-[9px] px-2 py-0.5 bg-amber-50 text-amber-600 rounded-md font-black uppercase border border-amber-100"
-                    >
-                      Owner
-                    </span>
-                  </div>
-
-                  <p class="text-[11px] text-gray-400 truncate mb-2">{{ member.email }}</p>
-
-                  <div class="flex flex-wrap gap-2">
-                    <div
-                      class="flex items-center gap-1.5 px-2 py-1 bg-slate-50 rounded-lg border border-slate-100"
-                    >
-                      <mat-icon class="text-[14px] w-[14px] h-[14px] text-slate-400"
-                        >work_outline</mat-icon
-                      >
-                      <span class="text-[10px] font-bold text-gray-600 capitalize">{{
-                        member.function || 'N/A'
-                      }}</span>
-                    </div>
-
-                    <div
-                      class="flex items-center gap-1.5 px-2 py-1 bg-slate-50 rounded-lg border border-slate-100"
-                    >
-                      <mat-icon class="text-[14px] w-[14px] h-[14px] text-slate-400"
-                        >badge</mat-icon
-                      >
-                      <span class="text-[10px] font-bold text-gray-600 capitalize">{{
-                        member.role
-                      }}</span>
-                    </div>
-
-                    <div class="flex items-center gap-1.5 ml-auto">
-                      <div
-                        class="w-1.5 h-1.5 rounded-full"
-                        [ngClass]="member.status === 'active' ? 'bg-green-500' : 'bg-slate-300'"
-                      ></div>
-                      <span class="text-[10px] font-bold uppercase text-gray-500">{{
-                        member.status
-                      }}</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="mt-3 pt-3 border-t border-slate-50 flex items-center justify-between">
-                <span class="text-[10px] text-gray-400 font-medium">Organization</span>
-                <span class="text-[10px] font-bold text-xkorin-blue">{{
-                  member.organizationName || 'Not specified'
-                }}</span>
-              </div>
-            </div>
-          </div>
-
-          <div
-            *ngIf="!(teamLoading$ | async) && (projectTeam$ | async)?.length === 0"
-            class="py-16 flex flex-col items-center justify-center bg-slate-50 rounded-3xl border border-dashed border-slate-200"
-          >
-            <mat-icon class="text-4xl text-slate-300 mb-4">group_off</mat-icon>
-            <h4 class="text-sm font-bold text-gray-900 mb-1">No Team Members</h4>
-            <p class="text-[11px] text-gray-400 text-center">
-              There are no additional members assigned to this project.
-            </p>
-          </div>
-        </ng-container>
-
-        <div *ngIf="teamError$ | async as error" class="p-8 text-center bg-red-50 rounded-2xl">
-          <mat-icon class="text-red-400 mb-2">error_outline</mat-icon>
-          <p class="text-xs text-red-600 font-medium">Failed to retrieve team details.</p>
-        </div>
+      <div *ngIf="activeSection === 'team'" class="animate-fade-in">
+        <app-project-team-list [projectId]="participant?.project?._id" [layout]="'drawer'">
+        </app-project-team-list>
       </div>
     </div>
 
@@ -437,66 +201,18 @@
       class="p-4 sm:p-6 border-t border-gray-100 bg-white shrink-0 flex flex-col sm:flex-row gap-3"
     >
       <button
-        class="flex-1 py-3 sm:py-4 bg-gradient-to-r from-xkorin-green to-green-600 text-white rounded-2xl font-bold hover:opacity-90 hover:shadow-lg hover:shadow-green-200 transition-all active:scale-[0.98] uppercase text-[10px] sm:text-xs tracking-widest flex items-center justify-center gap-2"
+        class="flex-1 py-3 sm:py-4 bg-gradient-to-r from-xkorin-green to-green-600 text-white rounded-2xl font-bold hover:opacity-90 hover:shadow-lg hover:shadow-green-200 transition-all active:scale-[0.98] text-[10px] sm:text-md tracking-widest flex items-center justify-center gap-2"
       >
-        <mat-icon class="text-base">download</mat-icon>
+        <mat-icon class="text-base text-white">download</mat-icon>
         <span class="hidden sm:inline">Download project certificate</span>
         <span class="sm:hidden">Download certificate</span>
       </button>
       <button
         (click)="closeDrawer()"
-        class="sm:flex-none px-6 sm:px-8 py-3 sm:py-4 bg-slate-50 text-gray-500 rounded-2xl font-bold hover:bg-slate-100 transition-all uppercase text-[10px] sm:text-xs tracking-widest active:scale-[0.98]"
+        class="sm:flex-none px-6 sm:px-8 py-3 sm:py-4 bg-slate-50 text-gray-500 rounded-2xl font-bold hover:bg-slate-100 transition-all text-[10px] sm:text-xs tracking-widest active:scale-[0.98]"
       >
         Close
       </button>
     </div>
   </ng-container>
 </div>
-
-<!-- Add this CSS to your component's styles or global styles -->
-<style>
-  .animate-fade-in {
-    animation: fadeIn 0.4s ease-out;
-  }
-
-  @keyframes fadeIn {
-    from {
-      opacity: 0;
-      transform: translateY(10px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  .custom-scrollbar::-webkit-scrollbar {
-    width: 6px;
-  }
-
-  .custom-scrollbar::-webkit-scrollbar-track {
-    background: transparent;
-  }
-
-  .custom-scrollbar::-webkit-scrollbar-thumb {
-    background: #cbd5e1;
-    border-radius: 10px;
-  }
-
-  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: #94a3b8;
-  }
-
-  .hide-scrollbar::-webkit-scrollbar {
-    display: none;
-  }
-
-  .hide-scrollbar {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
-
-  .capitalize-first::first-letter {
-    text-transform: uppercase;
-  }
-</style>

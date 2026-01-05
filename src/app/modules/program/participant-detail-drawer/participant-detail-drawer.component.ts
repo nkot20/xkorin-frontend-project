@@ -4,11 +4,18 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ProjetsService } from 'app/core/projects/project.service';
+import { ProjectTeamListComponent } from 'app/modules/shared/project-team-list/project-team-list.component';
 
 @Component({
   selector: 'app-participant-detail-drawer',
   standalone: true,
-  imports: [CommonModule, MatIconModule, MatButtonModule, MatTooltipModule],
+  imports: [
+    CommonModule,
+    MatIconModule,
+    MatButtonModule,
+    MatTooltipModule,
+    ProjectTeamListComponent,
+  ],
   templateUrl: './participant-detail-drawer.component.html',
   styleUrls: ['./participant-detail-drawer.component.scss'],
 })
