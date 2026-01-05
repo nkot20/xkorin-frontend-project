@@ -174,9 +174,9 @@
           class="bg-gray-50 p-4 rounded-lg border border-gray-200 flex flex-col sm:flex-row gap-4 sm:justify-between"
         >
           <div>
-            <p class="text-xs text-gray-500 font-medium mb-1">Activity sector ID</p>
+            <p class="text-xs text-gray-500 font-medium mb-1">Activity sector</p>
             <p class="text-sm font-semibold text-gray-700 break-all">
-              {{ participant.project.activitySector }}
+              {{ participant.project.activitySector?.name || undifined }}
             </p>
           </div>
 
@@ -186,6 +186,172 @@
               {{ participant.project.updatedAt | date : 'mediumDate' }}
             </p>
           </div>
+        </div>
+      </div>
+
+      <!-- Evaluation section -->
+      <div *ngIf="activeSection === 'evaluation'" class="space-y-4 animate-fade-in">
+        <!-- Loading -->
+        <div *ngIf="loadingAssessment$ | async" class="flex flex-col items-center py-12">
+          <div
+            class="w-8 h-8 border-4 border-xkorin-blue/20 border-t-xkorin-blue rounded-full animate-spin"
+          ></div>
+          <p class="text-xs text-gray-500 font-semibold mt-4 uppercase tracking-wider">
+            Fetching Analytics...
+          </p>
+        </div>
+
+        <ng-container *ngIf="assessment$ | async as data">
+          <!-- GLOBAL INDEX CARD -->
+          <div class="bg-white p-4 sm:p-5 rounded-lg border border-gray-200 shadow-sm">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <!-- Index -->
+              <div>
+                <p class="text-sm font-semibold mb-2">Global Index</p>
+                <p
+                  class="text-xl sm:text-2xl font-bold"
+                  [ngClass]="data.examStatus === 'completed' ? 'text-xkorin-blue' : 'text-gray-300'"
+                >
+                  {{
+                    data.examStatus === 'completed'
+                      ? (data.score | number : '1.0-2')
+                      : 'Not available'
+                  }}
+                </p>
+              </div>
+
+              <!-- Category -->
+              <div>
+                <p class="text-sm text-gray-500 font-medium mb-2">Index category</p>
+                <p class="text-sm sm:text-base text-xkorin-blue font-bold break-words">
+                  {{ data.index?.category?.name }}
+                </p>
+              </div>
+
+              <!-- Status -->
+              <div>
+                <p class="text-xs text-gray-500 font-medium mb-2">Assessment status</p>
+                <div class="flex items-center gap-2">
+                  <div
+                    class="w-2 h-2 rounded-full"
+                    [ngClass]="{
+                      'bg-green-500': data.examStatus === 'completed',
+                      'bg-orange-500':
+                        data.examStatus === 'pending' || data.examStatus === 'in_progress',
+                      'bg-red-500': data.examStatus === 'expired'
+                    }"
+                  ></div>
+                  <span
+                    class="text-xs font-semibold uppercase"
+                    [ngClass]="{
+                      'text-green-600': data.examStatus === 'completed',
+                      'text-orange-600':
+                        data.examStatus === 'pending' || data.examStatus === 'in_progress',
+                      'text-red-600': data.examStatus === 'expired'
+                    }"
+                  >
+                    {{ data.examStatus }}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- STATUS SWITCH -->
+          <div [ngSwitch]="data.examStatus">
+            <!-- COMPLETED -->
+            <div *ngSwitchCase="'completed'" class="space-y-4">
+              <!-- PERFORMANCE BREAKDOWN -->
+              <div class="bg-white p-4 sm:p-5 rounded-lg border border-gray-200 shadow-sm">
+                <div class="flex items-center gap-2 mb-4 text-xkorin-blue">
+                  <mat-icon class="text-lg sm:text-xl">insights</mat-icon>
+                  <span class="text-sm sm:text-base font-semibold">
+                    Imprint performance breakdown
+                  </span>
+                </div>
+
+                <div class="space-y-4">
+                  <div *ngFor="let imprint of data.index?.imprintIndexes" class="space-y-2">
+                    <div class="flex flex-col xs:flex-row xs:justify-between gap-2">
+                      <span class="text-sm font-medium text-gray-700 break-words">
+                        {{ imprint.imprintName.en }}
+                      </span>
+
+                      <div class="flex items-center gap-2">
+                        <span class="text-sm sm:text-base font-bold text-gray-900">
+                          {{ imprint.indexValue | number : '1.0-0' }}
+                        </span>
+                        <span
+                          class="text-[10px] px-2 py-1 bg-gray-100 text-gray-600 rounded-md font-semibold uppercase"
+                        >
+                          {{ imprint.category }}
+                        </span>
+                      </div>
+                    </div>
+
+                    <!-- Progress bar -->
+                    <div class="w-full bg-gray-200 h-2 rounded-full overflow-hidden">
+                      <div
+                        class="h-full bg-xkorin-blue rounded-full transition-all"
+                        [style.width.%]="(imprint.indexValue / 1200) * 100"
+                      ></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- CATEGORY INFO -->
+              <div class="p-4 bg-blue-50 rounded-lg border border-blue-200">
+                <p class="text-sm text-blue-800 leading-relaxed font-medium">
+                  <mat-icon class="text-base align-middle mr-1">info</mat-icon>
+                  <strong>Category: {{ data.index?.category?.name }}</strong> –
+                  {{ data.index?.category?.description }}
+                </p>
+              </div>
+            </div>
+
+            <!-- PENDING -->
+            <div
+              *ngSwitchCase="'pending'"
+              class="py-16 flex flex-col items-center justify-center bg-gray-50 rounded-lg border border-gray-200"
+            >
+              <mat-icon class="text-4xl text-gray-300 mb-4">history_toggle_off</mat-icon>
+              <h4 class="text-base font-semibold text-gray-900 mb-2">Assessment not started</h4>
+              <p class="text-sm text-gray-600 text-center max-w-xs px-4">
+                The participant has not yet initiated the examination process.
+              </p>
+            </div>
+
+            <!-- IN PROGRESS -->
+            <div
+              *ngSwitchCase="'in_progress'"
+              class="py-16 flex flex-col items-center justify-center bg-blue-50 rounded-lg border border-blue-200"
+            >
+              <mat-icon class="text-4xl text-xkorin-blue animate-pulse mb-4">
+                pending_actions
+              </mat-icon>
+              <h4 class="text-base font-semibold text-gray-900 mb-2">Evaluation in progress</h4>
+              <p class="text-sm text-gray-600 text-center">
+                Project evaluation is currently in progress.
+              </p>
+            </div>
+          </div>
+
+          <!-- Exam date -->
+          <div class="pt-2 text-sm text-gray-700">
+            Exam date:
+            <span class="font-semibold">
+              {{ data.examDate | date : 'medium' }}
+            </span>
+          </div>
+        </ng-container>
+
+        <!-- Error -->
+        <div *ngIf="errorAssessment$ | async as error" class="p-6 text-center bg-red-50 rounded-lg">
+          <mat-icon class="text-red-400 mb-2">error_outline</mat-icon>
+          <p class="text-sm text-red-600 font-medium break-words">
+            {{ error }}
+          </p>
         </div>
       </div>
 
