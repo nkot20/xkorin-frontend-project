@@ -738,6 +738,14 @@
             </div>
           </div>
         </mat-tab>
+
+        <!-- Tab 4 : Team member -->
+        <mat-tab label="Team">
+          <div class="px-6 py-3 w-full">
+            <app-project-team-list *ngIf="projectId" [projectId]="projectId" [layout]="'page'">
+            </app-project-team-list>
+          </div>
+        </mat-tab>
       </mat-tab-group>
     </div>
   </ng-container>

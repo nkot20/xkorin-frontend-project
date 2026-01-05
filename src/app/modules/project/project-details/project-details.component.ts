@@ -18,11 +18,19 @@ import {
 } from 'rxjs';
 import { AuthService } from 'app/core/auth/auth.service';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { ProjectTeamListComponent } from 'app/modules/shared/project-team-list/project-team-list.component';
 
 @Component({
   selector: 'app-project-details',
   standalone: true,
-  imports: [CommonModule, MatIconModule, MatTabsModule, RouterModule, MatTooltipModule],
+  imports: [
+    CommonModule,
+    MatIconModule,
+    MatTabsModule,
+    RouterModule,
+    MatTooltipModule,
+    ProjectTeamListComponent,
+  ],
   templateUrl: './project-details.component.html',
   styleUrls: ['./project-details.component.scss'],
 })
