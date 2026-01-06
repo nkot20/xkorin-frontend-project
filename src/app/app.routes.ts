@@ -465,15 +465,6 @@ export const appRoutes: Route[] = [
 
         children: [
           {
-            path: 'assessments',
-
-            loadChildren: () => import('app/modules/admin/pages/exam/exam.routes'),
-          },
-          {
-            path: 'companies',
-            loadChildren: () => import('app/modules/admin/pages/companies/companies.routes'),
-          },
-          {
             path: 'programs',
             loadChildren: () => import('app/modules/admin/pages/programs/programs.routes'),
           },

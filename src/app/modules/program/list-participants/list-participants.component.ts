@@ -10,7 +10,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { debounceTime, distinctUntilChanged, Observable, Subject, takeUntil } from 'rxjs';
+import { debounceTime, distinctUntilChanged, finalize, Observable, Subject, takeUntil } from 'rxjs';
 import {
   ListParticipantsService,
   ParticipantsState,
@@ -18,6 +18,8 @@ import {
 } from './list-participants.service';
 import { PageErrorComponent } from 'app/modules/shared/page-error/page-error.component';
 import { EmptyStateComponent } from 'app/modules/shared/empty-state/empty-state.component';
+import { ImprintService } from 'app/core/imprint/imprint.service';
+import { ErrorHandlingService } from 'app/core/error/error-handling.service';
 type ParticipantSection = 'project' | 'evaluation' | 'team';
 
 @Component({
@@ -53,10 +55,16 @@ export class ListParticipantsComponent implements OnInit, OnDestroy {
   activeSection: ParticipantSection = 'project';
   @Output() onViewParticipant = new EventEmitter<any>();
 
+  // Manage download certificate state
+  isDownloadingBulk = false;
+  downloadingProjectIds = new Set<string>(); // Stores the IDs of projects currently being downloaded
+
   constructor(
     private _listParticipantsService: ListParticipantsService,
     private _route: ActivatedRoute,
-    private _snackBar: MatSnackBar
+    private _snackBar: MatSnackBar,
+    private _imprintService: ImprintService,
+    private _errorHandlingService: ErrorHandlingService
   ) {
     this.state$ = this._listParticipantsService.state$;
 
@@ -547,5 +555,62 @@ export class ListParticipantsComponent implements OnInit, OnDestroy {
         },
       });
     }
+  }
+
+  // Dowload all the certifcate of the program
+  /**
+   * Bulk Download Action (Header)
+   */
+  downloadAllCertificates(): void {
+    if (!this.programId) return;
+
+    this.isDownloadingBulk = true;
+
+    this._imprintService
+      .downloadAllProgramCertificates(this.programId)
+      .pipe(finalize(() => (this.isDownloadingBulk = false)))
+      .subscribe({
+        next: (blob) => {
+          this._imprintService.saveFile(blob, `All_Certificates_${this.programId}.zip`);
+          this._snackBar.open('ZIP generated successfully', 'Close', { duration: 3000 });
+        },
+        error: async (error) => {
+          // We use 'await' to wait for the Blob to be read and converted to JSON
+          const processedError = await this._errorHandlingService.asyncProcessBlobError(error);
+
+          this._snackBar.open(processedError.message, 'Close', {
+            duration: 5000,
+            panelClass: ['error-snackbar'],
+          });
+        },
+      });
+  }
+
+  /**
+   * Individual Download Action (Table Row)
+   */
+  downloadProjectCertificate(projectId: string, title: string): void {
+    if (!this.programId || this.downloadingProjectIds.has(projectId)) return;
+
+    this.downloadingProjectIds.add(projectId);
+
+    this._imprintService
+      .downloadProjectCertificate(this.programId, projectId)
+      .pipe(finalize(() => this.downloadingProjectIds.delete(projectId)))
+      .subscribe({
+        next: (blob) => {
+          this._imprintService.saveFile(blob, `Certificate_${title}.pdf`);
+        },
+
+        error: async (error) => {
+          // We use 'await' to wait for the Blob to be read and converted to JSON
+          const processedError = await this._errorHandlingService.asyncProcessBlobError(error);
+
+          this._snackBar.open(processedError.message, 'Close', {
+            duration: 5000,
+            panelClass: ['error-snackbar'],
+          });
+        },
+      });
   }
 }
