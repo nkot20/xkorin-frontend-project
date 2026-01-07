@@ -357,7 +357,11 @@
 
       <!-- Team section with improved member cards -->
       <div *ngIf="activeSection === 'team'" class="animate-fade-in">
-        <app-project-team-list [projectId]="participant?.project?._id" [layout]="'drawer'">
+        <app-project-team-list
+          [projectId]="participant?.project?._id"
+          [programId]="participant?.programProject?.programId"
+          [layout]="'drawer'"
+        >
         </app-project-team-list>
       </div>
     </div>
@@ -367,11 +371,22 @@
       class="p-4 sm:p-6 border-t border-gray-100 bg-white shrink-0 flex flex-col sm:flex-row gap-3"
     >
       <button
-        class="flex-1 py-3 sm:py-4 bg-gradient-to-r from-xkorin-green to-green-600 text-white rounded-2xl font-bold hover:opacity-90 hover:shadow-lg hover:shadow-green-200 transition-all active:scale-[0.98] text-[10px] sm:text-md tracking-widest flex items-center justify-center gap-2"
+        (click)="downloadCertificate()"
+        [disabled]="isDownloading"
+        class="flex-1 py-3 sm:py-4 bg-gradient-to-r from-xkorin-green to-green-600 text-white rounded-2xl font-bold hover:opacity-90 hover:shadow-lg transition-all active:scale-[0.98] disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2"
       >
-        <mat-icon class="text-base text-white">download</mat-icon>
-        <span class="hidden sm:inline">Download project certificate</span>
-        <span class="sm:hidden">Download certificate</span>
+        <mat-progress-spinner
+          *ngIf="isDownloading"
+          diameter="20"
+          mode="indeterminate"
+          class="button-spinner"
+        ></mat-progress-spinner>
+
+        <mat-icon *ngIf="!isDownloading" class="text-base text-white">download</mat-icon>
+
+        <span class="text-xs sm:text-sm tracking-widest uppercase">
+          {{ isDownloading ? 'Generating PDF...' : 'Download project certificate' }}
+        </span>
       </button>
       <button
         (click)="closeDrawer()"

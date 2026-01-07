@@ -234,93 +234,53 @@ export class ImprintService {
     return this._httpClient.get<any>(url).pipe(tap((response) => {}));
   }
 
-  // ***********************************************************************************************
-  getRemainingVariablesForImprints(profilId, subcategoryId, isoCode, examId) {
-    return this._httpClient
-      .get<any[]>(
-        environment.api +
-          this.imprintPath +
-          '/remaining-variables/' +
-          profilId +
-          '/' +
-          subcategoryId +
-          '/' +
-          isoCode +
-          '/' +
-          examId
-      )
-      .pipe(
-        tap((response: any) => {
-          this._stateService.setData(response);
-          this._imprints.next(response);
-        })
-      );
-  }
-  getImprintsByExam(examId): Observable<any[]> {
-    return this._httpClient
-      .get<any[]>(environment.api + this.imprintPath + '/dashboard/' + examId)
-      .pipe(
-        tap((response: any[]) => {
-          response = response.sort((a, b) => {
-            if (a.imprint.number > b.imprint.number) return 1;
-            else return -1;
-          });
+  // ****************************************** Program certificates *****************************************************
 
-          this._imprints.next(response);
-        })
-      );
-  }
-
-  getExamIndex(examId): Observable<any> {
-    return this._httpClient.get<any>(environment.api + this.imprintPath + '/cii/' + examId).pipe(
-      tap((response) => {
-        this._indexScore.next(response.score);
-      })
+  /**
+   * Download all certificates for all projects in a program (ZIP)
+   */
+  downloadAllProgramCertificates(programId: string): Observable<Blob> {
+    return this._httpClient.get(
+      `${environment.api}/imprint/program/${programId}/certificates/all`,
+      {
+        responseType: 'blob',
+      }
     );
   }
 
-  getStatistics(): Observable<any> {
-    return this._httpClient.get<any>(environment.api + this.imprintPath + '/statistics').pipe(
-      tap((response) => {
-        this._imprintStatistics.next(response);
-      })
+  /**
+   * Download certificate for one project
+   */
+  downloadProjectCertificate(programId: string, projectId: string): Observable<Blob> {
+    return this._httpClient.get(
+      `${environment.api}/imprint/program/${programId}/project/${projectId}/certificate`,
+      {
+        responseType: 'blob',
+      }
     );
   }
 
-  getImprintsValues(examId): Observable<any> {
-    return this._httpClient
-      .get<any>(environment.api + this.imprintPath + '/imprints-values/' + examId)
-      .pipe(
-        tap((response) => {
-          this._imprintsValues.next(response);
-        })
-      );
+  /**
+   * Download certificates for all team members of a project (ZIP)
+   */
+  downloadTeamCertificates(programId: string, projectId: string): Observable<Blob> {
+    return this._httpClient.get(
+      `${environment.api}/imprint/program/${programId}/project/${projectId}/team-certificates`,
+      {
+        responseType: 'blob',
+      }
+    );
   }
 
-  getImprintsValuesDetailsCompanies(institutionId, personId): Observable<any> {
-    return this._httpClient
-      .get<any>(environment.api + this.imprintPath + '/' + institutionId + '/evolution/' + personId)
-      .pipe(
-        tap((response) => {
-          this._imprintsValues.next(response.imprintValue);
-          this._imprints.next(response.variableTree);
-          this._infosImprintDetailsCompanyAssessment.next(response.evolution);
-          this._examDetails.next(response.examDetails);
-          this._companyService.companies.next(response.company);
-        })
-      );
-  }
-
-  getImprintsValuesEvolutionOfPerson(personId): Observable<any> {
-    return this._httpClient
-      .get<any>(environment.api + this.imprintPath + '/evolution/' + personId)
-      .pipe(
-        tap((response) => {
-          this._imprintsValues.next(response.imprintValue);
-          this._imprints.next(response.variableTree);
-          this._infosImprintDetailsCompanyAssessment.next(response.evolution);
-          this._examDetails.next(response.examDetails);
-        })
-      );
+  /**
+   * Helper to handle the file saving
+   */
+  saveFile(blob: Blob, filename: string): void {
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    link.click();
+    window.URL.revokeObjectURL(url);
   }
 }

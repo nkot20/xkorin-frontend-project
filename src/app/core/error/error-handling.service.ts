@@ -169,4 +169,24 @@ export class ErrorHandlingService {
         this.isOnline.set(status);
       });
   }
+
+  /**
+   * Extract error message from a Blob (used for responseType: 'blob') (only for dowload when we user BLOB)
+   */
+  async asyncProcessBlobError(error: any): Promise<ErrorInfo> {
+    if (error.error instanceof Blob) {
+      try {
+        // Convert Blob in text
+        const text = await error.error.text();
+        // Parse text in JSON
+        const parsed = JSON.parse(text);
+
+        // Reuse logic of handleBackendError with parsed object
+        return this.handleBackendError({ ...error, error: parsed });
+      } catch (e) {
+        return this.processError(error);
+      }
+    }
+    return this.processError(error);
+  }
 }

@@ -6,6 +6,24 @@
     <h3 class="text-base sm:text-lg font-medium">
       Project members ({{ (team$ | async)?.length }})
     </h3>
+
+    <button
+      (click)="downloadAllCertificates()"
+      [disabled]="isDownloadingAll"
+      class="flex items-center justify-center gap-2 px-4 py-2 bg-xkorin-blue text-white rounded-xl hover:bg-blue-900 transition-all text-sm font-semibold shadow-sm disabled:opacity-60"
+    >
+      <mat-icon *ngIf="!isDownloadingAll" class="text-sm text-white">library_books</mat-icon>
+      <mat-progress-spinner
+        *ngIf="isDownloadingAll"
+        diameter="16"
+        mode="indeterminate"
+        class="white-spinner"
+      ></mat-progress-spinner>
+
+      <span>{{
+        isDownloadingAll ? 'Generating ZIP...' : 'Download all member Index Certificates'
+      }}</span>
+    </button>
   </div>
 
   <ng-container *ngIf="!(loading$ | async); else loadingTemplate">

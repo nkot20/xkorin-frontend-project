@@ -2,7 +2,8 @@
 export interface PhaseAction {
   label: string; // e.g., "Apply", "Start Evaluation", "Manage Participants"
   action: () => void; // The function to execute on click
-  color: 'primary' | 'accent' | 'warn'; // Material button color
+  // Material color tokens + custom Xkorin brand tokens
+  color: 'primary' | 'accent' | 'warn' | 'xkorin-blue' | 'xkorin-green';
   disabled: boolean;
   // Institution-specific properties
   requiresInstitutionRole?: boolean; // Only show for institution users
