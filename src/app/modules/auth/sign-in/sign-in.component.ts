@@ -142,12 +142,15 @@ export class AuthSignInComponent implements OnInit {
         // Priority 2: First login for PME and Institution users (redirect to dashboard with empty state)
         if (
           firstLogin &&
-          (roleArray.includes(3) || roleArray.includes(4) || roleArray.includes(5))
+          (roleArray.includes(3) ||
+            roleArray.includes(4) ||
+            roleArray.includes(5) ||
+            roleArray.includes(9))
         ) {
           // Redirect to appropriate dashboard based on role
           if (roleArray.includes(3) || roleArray.includes(4)) {
             this._router.navigate(['/dashboard']);
-          } else if (roleArray.includes(5)) {
+          } else if (roleArray.includes(5) || roleArray.includes(9)) {
             this._router.navigate(['/dashboards/institution']);
           }
           return;
@@ -156,7 +159,7 @@ export class AuthSignInComponent implements OnInit {
         // Priority 3: Normal redirection based on role
         if (roleArray.includes(3) || roleArray.includes(4)) {
           this._router.navigate(['/dashboard']);
-        } else if (roleArray.includes(5)) {
+        } else if (roleArray.includes(5) || roleArray.includes(9)) {
           this._router.navigate(['/dashboards/institution']);
         } else if (roleArray.includes(8)) {
           this._router.navigate(['/jury/home']);
