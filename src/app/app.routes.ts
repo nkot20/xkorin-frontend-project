@@ -326,7 +326,7 @@ export const appRoutes: Route[] = [
     component: LayoutComponent,
     // institution role
     data: {
-      roles: [UserRoles.INSTITUTION_ADMIN],
+      roles: [UserRoles.INSTITUTION_ADMIN, UserRoles.STACKEHOLDER],
     },
     resolve: {
       initialData: initialDataResolver,
@@ -468,10 +468,7 @@ export const appRoutes: Route[] = [
             path: 'programs',
             loadChildren: () => import('app/modules/admin/pages/programs/programs.routes'),
           },
-          {
-            path: 'probes',
-            loadChildren: () => import('app/modules/admin/pages/probes/probes.routes'),
-          },
+
           {
             path: 'tasks',
             loadChildren: () => import('app/modules/admin/apps/tasks/tasks.routes'),
