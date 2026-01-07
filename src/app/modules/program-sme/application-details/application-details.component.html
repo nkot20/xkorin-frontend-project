@@ -443,7 +443,10 @@
             <span class="text-xs sm:text-sm md:text-base">Program phases</span>
           </ng-template>
           <div class="p-2 sm:p-4 md:p-6 w-full">
-            <app-phases-tab [data]="phasesData"></app-phases-tab>
+            <app-phases-tab
+              [data]="phasesData"
+              (phaseAction)="onPhaseAction($event)"
+            ></app-phases-tab>
           </div>
         </mat-tab>
 

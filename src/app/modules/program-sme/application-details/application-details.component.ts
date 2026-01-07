@@ -19,11 +19,20 @@ import {
   PhaseView,
 } from 'app/modules/shared/phases-tab/phases-tab.types';
 import { PhasesTabComponent } from 'app/modules/shared/phases-tab/phases-tab.component';
-import { ApplicationFormComponent } from '../application-form/application-form.component';
 import { MatDialog } from '@angular/material/dialog';
 import { ErrorHandlingService } from 'app/core/error/error-handling.service';
 import { PageErrorComponent } from 'app/modules/shared/page-error/page-error.component';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { SubmissionDetailsModalComponent } from '../app-submission-details-modal/app-submission-details-modal.component';
+
+// Action type constants matching backend enum
+const ACTION_TYPES = {
+  OPEN_VIEW_SUBMISSION_MODAL: 'OPEN_VIEW_SUBMISSION_MODAL',
+  GOTO_EVALUATION_FORM: 'GOTO_EVALUATION_FORM',
+  GOTO_EVALUATION_RESULTS: 'GOTO_EVALUATION_RESULTS',
+  GOTO_NEEDS_FORM: 'GOTO_NEEDS_FORM',
+  GOTO_VIEW_NEEDS: 'GOTO_VIEW_NEEDS',
+} as const;
 
 @Component({
   selector: 'app-application-details',
@@ -66,7 +75,6 @@ export class ApplicationDetailsComponent implements OnInit, OnDestroy {
     private route: ActivatedRoute,
     private router: Router,
     private programSmeService: ProgramSmeService,
-
     private tabService: TabService,
     public dialog: MatDialog,
     private readonly _errorHandlingService: ErrorHandlingService
@@ -82,16 +90,11 @@ export class ApplicationDetailsComponent implements OnInit, OnDestroy {
         // All data processing happens here when new data arrives
         this.criteriaData = this.transformCriteriaData();
 
-        // Check if we have the new phase structure (from candidatureDetail.phases)
-        // or the old structure (from candidatureDetail.programDetail.programSteps)
+        // Transform phases data
         if (this.candidatureDetail.phases && this.candidatureDetail.phases.length > 0) {
-          // New structure: transform from candidatureDetail.phases
           this.phasesData = this.transformCandidatureDetailPhasesToPhaseView(
             this.candidatureDetail
           );
-        } else if (this.candidatureDetail.programDetail?.programSteps?.phasesWithSteps) {
-          // Old structure: transform from programDetail.programSteps
-          this.phasesData = this.transformApplicationDataToPhaseView(this.candidatureDetail);
         } else {
           this.phasesData = { phases: [] };
         }
@@ -106,8 +109,6 @@ export class ApplicationDetailsComponent implements OnInit, OnDestroy {
     const routeSub = this.route.params.subscribe((params) => {
       this.programId = params['id'];
       if (this.programId) {
-        // This call is VOID. It just triggers the fetch in the service.
-        // The result will be delivered via the candidatureState$ subscription above.
         this.programSmeService.getCandidatureDetails(this.programId);
       } else {
         this.error = 'Candidature ID not found.';
@@ -133,15 +134,13 @@ export class ApplicationDetailsComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Transform the new candidatureDetail.phases structure to PhaseView format
-   * This handles the structure with isCurrentPhase, isCurrentStep, and userStatus
+   * Transform candidatureDetail.phases structure to PhaseView format
    */
   private transformCandidatureDetailPhasesToPhaseView(apiData: CandidatureDetail): PhasesTabData {
     if (!apiData?.phases || apiData.phases.length === 0) {
       return { phases: [] };
     }
 
-    // Get current phase and step from the API response
     const currentPhaseId = apiData.currentPhase?._id;
     const currentStepId = apiData.currentStep?._id;
 
@@ -149,28 +148,187 @@ export class ApplicationDetailsComponent implements OnInit, OnDestroy {
       id: phase._id,
       title: phase.name,
       description: `Phase ${phase.number} - ${phase.steps?.length || 0} step(s)`,
-      // Use currentPhaseId to determine if this phase should be highlighted
       isCurrent: phase._id === currentPhaseId,
-      steps: (phase.steps || []).map((step) => ({
-        id: step._id,
-        title: step.name,
-        description: `Duration: ${this.calculateDurationInDays(step.startDate, step.endDate)} days`,
-        startDate: step.startDate,
-        endDate: step.endDate,
-        // Map the step status based on isCurrentStep and phase userStatus
-        status: this.mapCandidatureStepStatus(step, phase, currentStepId),
-        actions: this.getActionsForCandidatureStep(step, phase, apiData.program, currentStepId),
-        // Add special property to mark current step
-        isCurrentStep: step._id === currentStepId || step.isCurrentStep === true,
-      })),
+      steps: (phase.steps || []).map((step) => {
+        const isCurrentStep = step._id === currentStepId || step.isCurrentStep === true;
+
+        return {
+          id: step._id,
+          title: step.name,
+          description: `Duration: ${this.calculateDurationInDays(
+            step.startDate,
+            step.endDate
+          )} days`,
+          startDate: step.startDate,
+          endDate: step.endDate,
+          status: this.mapCandidatureStepStatus(step, phase, currentStepId),
+          // Use actions from currentStep if this is the current step
+          actions:
+            isCurrentStep && apiData.currentStep?.actions
+              ? this.transformBackendActionsToPhaseActions(
+                  apiData.currentStep.actions,
+                  apiData.program
+                )
+              : [],
+          isCurrentStep: isCurrentStep,
+        };
+      }),
     }));
 
     return { phases: transformedPhases };
   }
 
+  // *****************************Managing actions*****************************
   /**
-   * Map step status for the new candidatureDetail.phases structure
-   * Takes into account isCurrentStep, phase userStatus, and step status
+   * Transform backend actions to PhaseAction format
+   */
+  private transformBackendActionsToPhaseActions(
+    backendActions: any[],
+    program: any
+  ): PhaseAction[] {
+    if (!backendActions || backendActions.length === 0) {
+      return [];
+    }
+
+    return backendActions
+      .filter((action) => action.status === 'enabled')
+      .map((action) => ({
+        label: action.label,
+        action: () => this.handleActionByType(action.type, program, action),
+        color: this.getActionColor(action.type),
+        disabled: false,
+        actionState: action.actionState,
+      }));
+  }
+
+  /**
+   * Handle action based on type
+   */
+  private handleActionByType(actionType: string, program: any, actionData: any): void {
+    switch (actionType) {
+      case ACTION_TYPES.OPEN_VIEW_SUBMISSION_MODAL:
+        this.openViewSubmissionModal(program);
+        break;
+
+      case ACTION_TYPES.GOTO_EVALUATION_FORM:
+        this.navigateToEvaluationForm(program._id);
+        break;
+
+      case ACTION_TYPES.GOTO_EVALUATION_RESULTS:
+        this.navigateToEvaluationResults(program._id);
+        break;
+
+      case ACTION_TYPES.GOTO_NEEDS_FORM:
+        this.navigateToNeedsForm(program._id);
+        break;
+
+      case ACTION_TYPES.GOTO_VIEW_NEEDS:
+        this.navigateToViewNeeds(program._id);
+        break;
+
+      default:
+        console.warn(`Unknown action type: ${actionType}`);
+    }
+  }
+
+  /**
+   * Get appropriate color for action button based on type
+   * Uses explicit Xkorin brand tokens that are styled via Tailwind:
+   * - 'xkorin-blue'  → #324894
+   * - 'xkorin-green' → #009c58
+   */
+  private getActionColor(actionType: string): 'xkorin-blue' | 'xkorin-green' {
+    switch (actionType) {
+      // View/navigation actions → Xkorin blue
+      case ACTION_TYPES.OPEN_VIEW_SUBMISSION_MODAL:
+      case ACTION_TYPES.GOTO_EVALUATION_RESULTS:
+      case ACTION_TYPES.GOTO_VIEW_NEEDS:
+        return 'xkorin-blue';
+
+      // Form / submit actions → Xkorin green
+      case ACTION_TYPES.GOTO_EVALUATION_FORM:
+      case ACTION_TYPES.GOTO_NEEDS_FORM:
+        return 'xkorin-green';
+
+      default:
+        return 'xkorin-blue';
+    }
+  }
+
+  /**
+   * Handles actions coming from the phases-tab component
+   */
+  onPhaseAction(event: { action: string; phaseId: string; stepId?: string }): void {
+    if (!this.phasesData || !event.action) return;
+
+    // 1. Find the corresponding phase
+    const phase = this.phasesData.phases.find((p) => p.id === event.phaseId);
+    if (!phase) return;
+
+    let actionToExecute: PhaseAction | undefined;
+
+    // 2. Search for the action within the step (if stepId is present)
+    if (event.stepId) {
+      const step = phase.steps.find((s) => s.id === event.stepId);
+      actionToExecute = step?.actions?.find((a) => a.label === event.action);
+    }
+
+    // 3. Execute the action function if it exists
+    if (actionToExecute && typeof actionToExecute.action === 'function') {
+      actionToExecute.action();
+    }
+  }
+
+  /**
+   * Open modal to view submission details
+   */
+  private openViewSubmissionModal(program: Program): void {
+    if (!this.candidatureDetail) return;
+
+    const dialogRef = this.dialog.open(SubmissionDetailsModalComponent, {
+      width: '700px',
+      maxWidth: '95vw',
+      maxHeight: '90vh',
+      data: {
+        candidature: this.candidatureDetail.candidature,
+        project: this.candidatureDetail.project,
+        programName: program.name || 'Program',
+      },
+    });
+  }
+
+  /**
+   * Navigate to evaluation form
+   */
+  private navigateToEvaluationForm(programId: string): void {
+    this.router.navigate(['/application/evaluation', programId]);
+  }
+
+  /**
+   * Navigate to evaluation results
+   */
+  private navigateToEvaluationResults(programId: string): void {
+    this.router.navigate(['/application/evaluation-results', programId]);
+  }
+
+  /**
+   * Navigate to needs form
+   */
+  private navigateToNeedsForm(programId: string): void {
+    this.router.navigate(['/application/needs', programId]);
+  }
+
+  /**
+   * Navigate to view submitted needs
+   */
+  private navigateToViewNeeds(programId: string): void {
+    this.router.navigate(['/application/needs-view', programId]);
+  }
+
+  // *********************************************** Enf of managing actions ***************************************************
+
+  /**
+   * Map step status based on phase userStatus and step data
    */
   private mapCandidatureStepStatus(
     step: any,
@@ -217,63 +375,6 @@ export class ApplicationDetailsComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Get actions for steps in the new candidatureDetail.phases structure
-   * Only show actions if the user has access (not locked) and it's the current step
-   */
-  private getActionsForCandidatureStep(
-    step: any,
-    phase: any,
-    program: any,
-    currentStepId?: string
-  ): PhaseAction[] {
-    const actions: PhaseAction[] = [];
-
-    // Don't show actions if the phase is locked for the user
-    if (phase.userStatus === 'locked') {
-      return actions;
-    }
-
-    // Only show actions for the current step
-    const isCurrentStep = step._id === currentStepId || step.isCurrentStep === true;
-
-    if (!isCurrentStep) {
-      return actions;
-    }
-
-    // Define actions based on step name
-    if (step.name === 'Candidature') {
-      actions.push({
-        label: 'Apply',
-        action: () => this.openCandidatureModal(program),
-        color: 'primary',
-        disabled: false,
-      });
-    }
-
-    if (step.name === 'Pre-selected') {
-      actions.push({
-        label: 'Start evaluation',
-        action: () => {},
-        color: 'primary',
-        disabled: false,
-      });
-    }
-
-    if (step.name === 'Selected') {
-      actions.push({
-        label: 'Fill in my needs',
-        action: () => {
-          this.router.navigate(['/application/needs', program._id]);
-        },
-        color: 'primary',
-        disabled: false,
-      });
-    }
-
-    return actions;
-  }
-
-  /**
    * Calculate duration in days between two dates
    */
   private calculateDurationInDays(startDate: string, endDate: string): number {
@@ -287,129 +388,12 @@ export class ApplicationDetailsComponent implements OnInit, OnDestroy {
     return diffDays;
   }
 
-  /**
-   * OLD TRANSFORMATION METHOD - kept for backward compatibility
-   * Transform the old programDetail.programSteps structure to PhaseView format
-   * This is used when the API returns the old structure
-   */
-  private transformApplicationDataToPhaseView(apiData: CandidatureDetail): PhasesTabData {
-    if (!apiData?.programDetail?.programSteps?.phasesWithSteps) {
-      return { phases: [] };
-    }
-
-    const transformedPhases: PhaseView[] = apiData.programDetail.programSteps.phasesWithSteps.map(
-      (phaseWithSteps) => ({
-        id: phaseWithSteps.phase._id,
-        title: phaseWithSteps.phase.name,
-        description: `Phase with ${phaseWithSteps.totalSteps} step(s)`,
-        isCurrent: phaseWithSteps.steps.some((step) => step.status === 'current'),
-        steps: phaseWithSteps.steps.map((programStep) => ({
-          id: programStep._id,
-          title: programStep.step.name,
-          description: `Duration: ${programStep.durationInDays} days`,
-          startDate: programStep.startDate,
-          endDate: programStep.endDate,
-          status: this.mapStepStatus(programStep.status),
-          actions: this.getActionsForStep(programStep),
-        })),
-      })
-    );
-
-    return { phases: transformedPhases };
-  }
-
-  /**
-   * OLD STATUS MAPPING - kept for backward compatibility with old structure
-   */
-  private mapStepStatus(status: string): 'pending' | 'in_progress' | 'completed' | 'locked' {
-    switch (status?.toLowerCase()) {
-      case 'current':
-        return 'in_progress';
-      case 'completed':
-        return 'completed';
-      case 'locked':
-        return 'locked';
-      default:
-        return 'pending';
-    }
-  }
-
-  /**
-   * OLD ACTIONS METHOD - kept for backward compatibility with old structure
-   * Determines which actions (buttons) should be available for a given step.
-   * @param programStep The program step object from the API.
-   * @returns An array of PhaseAction objects.
-   */
-  private getActionsForStep(programStep: any): PhaseAction[] {
-    const actions: PhaseAction[] = [];
-
-    // Actions are only available for the current step
-    if (programStep.status !== 'current') {
-      return actions;
-    }
-
-    if (programStep.step.name === 'Candidature') {
-      actions.push({
-        label: 'Apply',
-        action: () => this.openCandidatureModal(this.candidatureDetail.program),
-        color: 'primary',
-        disabled: false,
-      });
-    }
-
-    // Define actions based on the step name
-    if (programStep.step.name === 'Pre-selected') {
-      actions.push({
-        label: 'Start evaluation',
-        action: () => {},
-        color: 'primary',
-        disabled: false,
-      });
-    }
-
-    if (programStep.step.name === 'Selected') {
-      actions.push({
-        label: 'Fill in my needs',
-        action: () => {
-          this.router.navigate(['/application/needs', this.candidatureDetail.program._id]);
-        },
-        color: 'primary',
-        disabled: false,
-      });
-    }
-
-    return actions;
-  }
-
-  openCandidatureModal(program: Program): void {
-    if (!this.candidatureDetail?.programDetail) return;
-
-    const dialogRef = this.dialog.open(ApplicationFormComponent, {
-      width: '800px',
-      maxHeight: '90vh',
-      data: {
-        program: program,
-        programDetails: this.candidatureDetail.programDetail,
-      },
-    });
-
-    dialogRef.afterClosed().subscribe((result) => {
-      if (result === 'success' && this.applicationId) {
-        this.programSmeService.getCandidatureDetails(this.applicationId);
-      }
-    });
-  }
-
   goBack(): void {
     // Indicate that you want to return to the "My Applications" tab
     this.tabService.setActiveTab('my-candidatures');
     this.tabService.showTabIndicator();
     this.router.navigate(['program/list']);
   }
-
-  viewApplication(id: string): void {}
-
-  viewProjectdetail() {}
 
   // Setup criteria data for the shared component
   private transformCriteriaData(): CriteriaTabData {
@@ -434,15 +418,13 @@ export class ApplicationDetailsComponent implements OnInit, OnDestroy {
       criteriaEligibility.filter((criteria) => criteria.entity === 'project') || [];
 
     // Return the data mapped to the expected structure
-    const result = {
+    return {
       eligibilityCriteria: {
         applicantCriteria: applicantCriteria,
         projectCriteria: projectCriteria,
       },
       assessmentCriteria: criteriaAssessment,
     };
-
-    return result;
   }
 
   // Helper method to get document status display
@@ -507,7 +489,6 @@ export class ApplicationDetailsComponent implements OnInit, OnDestroy {
    * Get admin name from stakeholders data
    */
   getAdminName(): string {
-    // Try to get from stakeholders with admin role
     const admin = this.candidatureDetail?.program?.stakeholders?.find(
       (stakeholder: any) => stakeholder.role === 'admin'
     );
@@ -523,10 +504,10 @@ export class ApplicationDetailsComponent implements OnInit, OnDestroy {
    * Get coordinator name from stakeholders data
    */
   getCoordinatorName(): string {
-    // Try to get from stakeholders with coordinator role
     const coordinator = this.candidatureDetail?.program?.stakeholders?.find(
       (stakeholder: any) => stakeholder.role === 'coordinator'
     );
+
     if (coordinator?.user?.name) {
       return coordinator.user.name;
     }

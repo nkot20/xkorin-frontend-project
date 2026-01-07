@@ -5,10 +5,16 @@
       <button
         *ngFor="let action of data.globalActions"
         mat-flat-button
-        [color]="action.color"
+        [color]="
+          action.color === 'xkorin-blue' || action.color === 'xkorin-green' ? null : action.color
+        "
         [disabled]="action.disabled"
         (click)="onPhaseAction(action, 'global')"
         class="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm"
+        [ngClass]="{
+          'bg-xkorin-blue text-white hover:bg-xkorin-blue/90': action.color === 'xkorin-blue',
+          'bg-xkorin-green text-white hover:bg-xkorin-green/90': action.color === 'xkorin-green'
+        }"
       >
         <mat-icon class="text-base sm:text-xl" *ngIf="action.icon">{{ action.icon }}</mat-icon>
         <span class="hidden xs:inline sm:inline">{{ action.label }}</span>
@@ -252,15 +258,25 @@
               <button
                 *ngFor="let action of step.actions"
                 mat-flat-button
-                [color]="action.color"
+                [color]="
+                  action.color === 'xkorin-blue' || action.color === 'xkorin-green'
+                    ? null
+                    : action.color
+                "
                 [disabled]="action.disabled"
                 (click)="onStepAction(action, phase.id, step.id)"
                 class="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm"
+                [ngClass]="{
+                  'bg-xkorin-blue text-white hover:bg-xkorin-blue/90':
+                    action.color === 'xkorin-blue',
+                  'bg-xkorin-green text-white hover:bg-xkorin-green/90':
+                    action.color === 'xkorin-green'
+                }"
               >
                 <mat-icon class="text-base sm:text-xl" *ngIf="action.icon">{{
                   action.icon
                 }}</mat-icon>
-                <span class="hidden xs:inline">{{ action.label }}</span>
+                <span class="hidden xs:inline text-white">{{ action.label }}</span>
               </button>
             </div>
           </div>

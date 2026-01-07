@@ -5,6 +5,10 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ProjetsService } from 'app/core/projects/project.service';
 import { ProjectTeamListComponent } from 'app/modules/shared/project-team-list/project-team-list.component';
+import { ImprintService } from 'app/core/imprint/imprint.service';
+import { ErrorHandlingService } from 'app/core/error/error-handling.service';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { finalize } from 'rxjs';
 
 @Component({
   selector: 'app-participant-detail-drawer',
@@ -26,6 +30,14 @@ export class ParticipantDetailDrawerComponent {
   @Output() close = new EventEmitter<void>();
 
   private _participant: any = null;
+
+  // Local state for the download button
+  isDownloading = false;
+  constructor(
+    private _imprintService: ImprintService,
+    private _errorHandlingService: ErrorHandlingService,
+    private _snackBar: MatSnackBar
+  ) {}
 
   /**
    * We use a setter for the participant input.
@@ -61,9 +73,39 @@ export class ParticipantDetailDrawerComponent {
 
   closeDrawer() {
     this.close.emit();
+    this.isDownloading = false;
   }
 
   switchSection(section: 'project' | 'evaluation' | 'team') {
     this.activeSection = section;
+  }
+  /**
+   * Download project certificate in a program
+   */
+  async downloadCertificate(): Promise<void> {
+    const projectId = this.participant?.project?._id;
+    const projectTitle = this.participant?.project?.title || 'Project';
+    const programId = this.participant?.programProject?.programId;
+
+    if (!projectId || !programId || this.isDownloading) return;
+
+    this.isDownloading = true;
+
+    this._imprintService
+      .downloadProjectCertificate(programId, projectId)
+      .pipe(finalize(() => (this.isDownloading = false)))
+      .subscribe({
+        next: (blob) => {
+          this._imprintService.saveFile(blob, `Certificate_${projectTitle}.pdf`);
+          this._snackBar.open('Certificate downloaded successfully', 'Close', { duration: 3000 });
+        },
+        error: async (error) => {
+          const processedError = await this._errorHandlingService.asyncProcessBlobError(error);
+          this._snackBar.open(processedError.message, 'Close', {
+            duration: 5000,
+            panelClass: ['error-snackbar'],
+          });
+        },
+      });
   }
 }
