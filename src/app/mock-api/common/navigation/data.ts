@@ -116,6 +116,35 @@ export const defaultNavigation: FuseNavigationItem[] = [
     role: UserRoles.INSTITUTION_ADMIN,
   },
 
+  /*****************  INSTITUTION:STAKEHOLDER, role : 9 **************/
+
+  //  Institution's Dasboard
+  {
+    id: 'dashboard',
+    title: 'Dashboard',
+    type: 'basic',
+    icon: 'heroicons_outline:clipboard-document-check',
+    link: '/dashboards/institution',
+    classes: {
+      wrapper: 'text-white hover:bg-white/10 nav-item-active:bg-white ',
+    },
+    role: UserRoles.STACKEHOLDER,
+  },
+
+  // Institution's program list
+  {
+    id: 'program institution',
+    title: 'Programs',
+    type: 'basic',
+    icon: 'heroicons_outline:document',
+    link: '/programs',
+    classes: {
+      wrapper: 'text-white hover:bg-white/10 nav-item-active:bg-white ',
+    },
+
+    role: UserRoles.STACKEHOLDER,
+  },
+
   /*****************  JURY:, role : 8 **************/
 
   //  Jury home

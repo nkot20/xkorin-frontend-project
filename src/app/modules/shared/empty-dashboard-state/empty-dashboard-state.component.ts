@@ -88,6 +88,11 @@ export class EmptyDashboardStateComponent implements OnInit, OnDestroy {
       return 'Complete your profile to access evaluation tools and participate in program assessments.';
     }
 
+    // Role 9:  stakeholder (we can consider that the profile of stackeholder is completed)
+    if (roles.includes(9)) {
+      return 'Following your invitation, your coordinator workspace is now fully activated. You are all set to track program progress and manage participant certificates.';
+    }
+
     // Default fallback
     return 'Complete your profile to unlock personalized insights and start exploring your dashboard.';
   }

@@ -298,32 +298,6 @@ export class Group1DashboardComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Check empty state based on user data only (immediate check)
-   * This prevents loading dashboard data if we can already determine empty state
-   */
-  private checkEmptyStateFromUserData(): void {
-    if (!this.user) {
-      this.shouldShowEmptyState$.next(false);
-      return;
-    }
-
-    // Check if organization info is default (same as user)
-    const orgName = this.user.organization?.name || '';
-    const orgEmail = this.user.organization?.email || '';
-    const userName = this.user.name || '';
-    const userEmail = this.user.email || '';
-
-    const organizationNotCustomized = orgName === userName && orgEmail === userEmail;
-
-    // If organization is customized, we know we won't show empty state
-    if (!organizationNotCustomized) {
-      this.shouldShowEmptyState$.next(false);
-      // Note: loadAllDashboardData() is now called in ngOnInit() when not first login
-    }
-    // If organization is not customized, we need to wait for profile completion data
-  }
-
-  /**
    * Update empty state content based on firstLogin and profile completion
    */
   private updateEmptyStateContent(): void {
@@ -356,7 +330,7 @@ export class Group1DashboardComponent implements OnInit, OnDestroy {
       this.emptyStateDescription$.next(
         'Create your first program to start managing beneficiaries, tracking funding, and measuring the impact of your initiatives.'
       );
-      this.emptyStatePrimaryButtonText$.next('Create my first program');
+      this.emptyStatePrimaryButtonText$.next('Manage my first program');
     }
 
     // Force change detection
