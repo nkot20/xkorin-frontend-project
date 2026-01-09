@@ -3,8 +3,8 @@ import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { FormsModule } from '@angular/forms';
 import { ProjetsService } from 'app/core/projects/project.service';
-import { Subscription } from 'rxjs';
-import { Router } from '@angular/router';
+import { Subject, Subscription } from 'rxjs';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Exam } from 'app/core/exam/exam.types';
 import { FeatureFlagsService } from 'app/core/feature-flags/feature-flags.service';
 import { FEATURE_FLAGS } from 'app/core/feature-flags/feature-flags.config';
@@ -29,7 +29,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { ProfileCompletionRequiredModalComponent } from 'app/modules/shared/profile-completion-required-modal/profile-completion-required-modal.component';
 import { ConfirmDeleteDialogComponent } from 'app/modules/shared/confirm-delete-dialog/confirm-delete-dialog.component';
 import { CreateProjectComponent } from 'app/modules/project/create-project/create-project.component';
-import { finalize } from 'rxjs/operators';
+import { finalize, takeUntil } from 'rxjs/operators';
 
 export interface Assessment {
   id: string;
@@ -47,7 +47,7 @@ export interface Assessment {
  * Interface representing a project in the system
  */
 interface Project {
-  _id: string; // Unique identifier for the project
+  _id: string;
   date: string; // Project creation date
   title: string; // Project name
   description: string; // Project description
@@ -59,15 +59,26 @@ interface Project {
   };
   hasPrograms?: boolean; // Flag indicating if project has associated programs
   relatedPrograms?: RelatedProgram[]; // List of programs associated with the project
+  corporateProject: {
+    _id: string; // Corporate project ID
+    projectId: string[]; // Array of project IDs
+    isOwner: boolean; // Ownership flag
+  };
   exam?: {
     _id: string;
+    parentExamId: string;
     corporateProjectId: string;
     createdAt: string;
     status: string;
     completionRate: number;
     type: string;
     audited: boolean;
-  };
+  } | null;
+  individualExam?: {
+    _id: string; // Individual exam ID
+    status?: string;
+    completionRate?: number;
+  } | null;
 }
 
 /**
@@ -193,6 +204,8 @@ export class ProjectListComponent implements OnInit, OnDestroy {
     } as EmptyStateButton,
   };
 
+  private _unsubscribeAll: Subject<void> = new Subject<void>();
+
   constructor(
     private projetService: ProjetsService,
     private router: Router,
@@ -202,11 +215,16 @@ export class ProjectListComponent implements OnInit, OnDestroy {
     private snackBar: MatSnackBar,
     private readonly _errorHandlingService: ErrorHandlingService,
     private profileGuardService: ProfileCompletionGuardService,
-    private dialog: MatDialog
+    private dialog: MatDialog,
+    private route: ActivatedRoute
   ) {
     // Initialize applyFilter to false by default
     this.applyFilter = false;
   }
+  // Program context for assessment
+  private assessmentContext: { programId?: string; projectId?: string; context?: string } | null =
+    null;
+  highlightedProjectId: string | null = null;
 
   /**
    * Initialize the component by loading projects
@@ -214,6 +232,21 @@ export class ProjectListComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     // Verify if the flag of the functionality is active
     this.isProjectListEnabled = this.featureFlagsService.isEnabled('PROJECT_LIST');
+
+    // Check for assessment context from localStorage
+    const storedContext = localStorage.getItem('assessmentContext');
+    if (storedContext) {
+      this.assessmentContext = JSON.parse(storedContext);
+    }
+
+    // Check for project to highlight from query params
+    this.route.queryParams.pipe(takeUntil(this._unsubscribeAll)).subscribe((params) => {
+      if (params['highlightProject']) {
+        this.highlightedProjectId = params['highlightProject'];
+        // Auto-scroll to highlighted project after data loads
+        setTimeout(() => this.scrollToProject(this.highlightedProjectId), 500);
+      }
+    });
 
     // only load projects if the flag of the functionality is active and the user is authenticated
     if (this.isProjectListEnabled && this.currentUsagerId) {
@@ -525,26 +558,102 @@ export class ProjectListComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * start project assessment
-   * @param exam exam to do
+   * Scroll to and highlight a specific project
    */
-  startAssessment(projectId: string) {
-    // Always create a new exam for each assessment to ensure each project has its own unique exam
-    // This avoids the backend issue where getProjectAssessment returns the same exam ID for all projects
-    this.createNewExam(projectId);
+  private scrollToProject(projectId: string): void {
+    // Find the project in filtered list
+    const project = this.filteredProjects.find((p) => p._id === projectId);
+    if (project) {
+      // Apply search filter to show only this project (optional)
+      this.searchTerm = project.title;
+      this.onSearchChange();
+    }
   }
 
-  private createNewExam(projectId: string): void {
+  /**
+   * Start project assessment with context awareness
+   * Checks if an individual exam exists for the project
+   * If exists, navigate to the exam with appropriate context
+   * If not, create a new individual exam first
+   * @param project The project object containing exam information
+   */
+  startAssessment(project: Project) {
+    // Check for program context
+    const isProgramContext =
+      this.assessmentContext?.context === 'program' &&
+      this.assessmentContext?.projectId === project._id;
+
+    // Check if project has an individualExam already
+    if (project.individualExam && project.individualExam._id) {
+      // Individual exam exists, use it directly
+      this.clearLocalStorage();
+      localStorage.setItem('currentExam', JSON.stringify(project.individualExam._id));
+
+      // Navigate with context if in program flow
+      if (isProgramContext) {
+        this.router.navigate(['project/details/assessment/quiz', project.individualExam._id], {
+          queryParams: {
+            context: 'program',
+            programId: this.assessmentContext.programId,
+          },
+        });
+        // Clear the context after use
+        localStorage.removeItem('assessmentContext');
+      } else {
+        this.router.navigate(['project/details/assessment/quiz', project.individualExam._id]);
+      }
+    } else {
+      // No individual exam exists, create one
+      if (!project.exam || !project.exam._id) {
+        // If no parent exam exists, show error
+        this.snackBar.open('Cannot start assessment: Missing exam configuration', 'Close', {
+          duration: 4000,
+          horizontalPosition: 'center',
+          verticalPosition: 'top',
+        });
+        return;
+      }
+
+      // Create individual exam with context
+      this.createIndividualExam(
+        project.corporateProject._id,
+        project.exam._id,
+        isProgramContext ? this.assessmentContext.programId : null
+      );
+    }
+  }
+
+  /**
+   * Create individual exam with optional program context
+   */
+  private createIndividualExam(
+    corporateProjectId: string,
+    parentExamId: string,
+    programId?: string | null
+  ): void {
     this.examService
-      .createExam({
-        projectId: projectId,
-        userOrganisationId: this.currentUserOrganisationId,
+      .createIndividualExam({
+        corporateProjectId: corporateProjectId,
+        parentExamId: parentExamId,
       })
       .subscribe({
         next: (examResponse: any) => {
           this.clearLocalStorage();
           localStorage.setItem('currentExam', JSON.stringify(examResponse.exam._id));
-          this.router.navigate(['project/details/assessment/quiz', examResponse.exam._id]);
+
+          // Navigate with context if programId is provided
+          if (programId) {
+            this.router.navigate(['project/details/assessment/quiz', examResponse.exam._id], {
+              queryParams: {
+                context: 'program',
+                programId: programId,
+              },
+            });
+            // Clear the context after use
+            localStorage.removeItem('assessmentContext');
+          } else {
+            this.router.navigate(['project/details/assessment/quiz', examResponse.exam._id]);
+          }
         },
         error: (error) => {
           const processedError = this._errorHandlingService.processError(error);
@@ -558,13 +667,26 @@ export class ProjectListComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Continue project assessment
-   * @param exam The assessment to continue
+   * Continue project assessment with context awareness
    */
-  continueAssessment(exam: string) {
-    localStorage.setItem('currentExam', JSON.stringify(exam));
+  continueAssessment(examId: string) {
+    localStorage.setItem('currentExam', JSON.stringify(examId));
 
-    this.router.navigate(['project/details/assessment/quiz', exam]);
+    // Check for program context
+    const isProgramContext = this.assessmentContext?.context === 'program';
+
+    if (isProgramContext && this.assessmentContext?.programId) {
+      this.router.navigate(['project/details/assessment/quiz', examId], {
+        queryParams: {
+          context: 'program',
+          programId: this.assessmentContext.programId,
+        },
+      });
+      // Clear the context after use
+      localStorage.removeItem('assessmentContext');
+    } else {
+      this.router.navigate(['project/details/assessment/quiz', examId]);
+    }
   }
 
   // ********************************************** FILTER AND PAGINATION ********************************************************************************

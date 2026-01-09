@@ -71,6 +71,10 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
   currentProject: Project | null = null;
   errorInfo: ErrorInfo | null = null;
 
+  // Context management
+  evaluationContext: 'standalone' | 'program' = 'standalone';
+  programId: string | null = null;
+
   /**
    * Get current date for assessment display
    * @returns Current date
@@ -117,6 +121,17 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
     this.isLoading = true;
     this.errorInfo = null;
     this.loadingStartedAtMs = performance.now();
+    // Check for context in query parameters
+    this.route.queryParams.pipe(takeUntil(this._unsubscribeAll)).subscribe((queryParams) => {
+      if (queryParams['context'] === 'program' && queryParams['programId']) {
+        this.evaluationContext = 'program';
+        this.programId = queryParams['programId'];
+
+        // Pass context to quiz service
+        this._quizService.setEvaluationContext('program', this.programId);
+      }
+    });
+
     this.route.params.pipe(takeUntil(this._unsubscribeAll)).subscribe((params) => {
       const examId = params['id'];
       if (examId) {

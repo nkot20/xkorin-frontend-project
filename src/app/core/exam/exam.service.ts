@@ -49,11 +49,31 @@ export class ExamService {
   }
 
   /**
-   * Create a new exam
+   * Create a new exam for a project
    * @param examData - Data for creating new exam
    * @returns Observable<Exam>
    */
-  createExam(examData: { userOrganisationId?: string; projectId?: string }): Observable<Exam> {
+  createProjectExam(examData: {
+    userOrganisationId?: string;
+    projectId?: string;
+  }): Observable<Exam> {
+    return this._httpClient.post<Exam>(`${environment.api}${this.pathExam}/create`, examData).pipe(
+      tap((exam) => {
+        this._exam.next(exam);
+        localStorage.setItem('currentExam', JSON.stringify(exam));
+      })
+    );
+  }
+
+  /**
+   * Create a new exam for a project
+   * @param examData - Data for creating new exam
+   * @returns Observable<Exam>
+   */
+  createIndividualExam(examData: {
+    parentExamId?: string;
+    corporateProjectId?: string;
+  }): Observable<Exam> {
     return this._httpClient.post<Exam>(`${environment.api}${this.pathExam}/create`, examData).pipe(
       tap((exam) => {
         this._exam.next(exam);

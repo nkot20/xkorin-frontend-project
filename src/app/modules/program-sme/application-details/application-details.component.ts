@@ -192,13 +192,21 @@ export class ApplicationDetailsComponent implements OnInit, OnDestroy {
 
     return backendActions
       .filter((action) => action.status === 'enabled')
-      .map((action) => ({
-        label: action.label,
-        action: () => this.handleActionByType(action.type, program, action),
-        color: this.getActionColor(action.type),
-        disabled: false,
-        actionState: action.actionState,
-      }));
+      .map((action) => {
+        // 1. Check if this is the evaluation action
+        const isEvaluation = action.type === ACTION_TYPES.GOTO_EVALUATION_FORM;
+
+        return {
+          // 2. Override label and icon if it's the evaluation
+          label: isEvaluation ? 'Go to Project List to evaluate your project' : action.label,
+          icon: isEvaluation ? 'list_alt' : action.icon,
+
+          action: () => this.handleActionByType(action.type, program, action),
+          color: this.getActionColor(action.type),
+          disabled: false,
+          actionState: action.actionState,
+        };
+      });
   }
 
   /**
@@ -298,10 +306,32 @@ export class ApplicationDetailsComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Navigate to evaluation form
+   * Navigate to evaluation form - redirects to project list with program context
    */
   private navigateToEvaluationForm(programId: string): void {
-    this.router.navigate(['/application/evaluation', programId]);
+    // Navigate to project list with program context stored in localStorage
+    // This will be picked up by the project list to filter/highlight the project
+    // and pass the context when starting the assessment
+
+    if (!this.candidatureDetail?.project?._id) {
+      return;
+    }
+
+    // Store program context in localStorage for the assessment flow
+    const programContext = {
+      programId: programId,
+      projectId: this.candidatureDetail.project._id,
+      context: 'program',
+    };
+
+    localStorage.setItem('assessmentContext', JSON.stringify(programContext));
+
+    // Navigate to project list
+    this.router.navigate(['/project/list'], {
+      queryParams: {
+        highlightProject: this.candidatureDetail.project._id,
+      },
+    });
   }
 
   /**

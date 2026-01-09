@@ -195,23 +195,6 @@ export const appRoutes: Route[] = [
       },
 
       // Assessment
-      {
-        path: 'assessment/initiate',
-        data: { breadcrumb: 'Initiate Assessment' },
-        loadChildren: () =>
-          import('app/modules/assessment/initiate-assessment/initiate-assessment.routes'),
-      },
-      {
-        path: 'assessment/empty',
-        data: { breadcrumb: 'Empty Assessment' },
-        loadChildren: () =>
-          import('app/modules/assessment/empty-assessment/empty-assessment.routes'),
-      },
-      {
-        path: 'assessment/list',
-        data: { breadcrumb: 'Assessment List' },
-        loadChildren: () => import('app/modules/assessment/assessment-list/assessment-list.routes'),
-      },
 
       // Project
       {

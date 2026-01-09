@@ -288,7 +288,7 @@
                 <button
                   *ngIf="project.status === 'todo' && isProjectAssessmentEnabled$ | async"
                   class="bg-xkorin-green hover:bg-green-800 text-white px-4 py-2 rounded-lg text-sm font-medium transition-all shadow-md hover:shadow-lg whitespace-nowrap"
-                  (click)="startAssessment(project._id)"
+                  (click)="startAssessment(project)"
                 >
                   Start assessment
                 </button>
@@ -299,7 +299,7 @@
                       isProjectContinueEnabled$ | async
                   "
                   class="bg-xkorin-blue hover:bg-blue-800 text-white px-4 py-2 rounded-lg text-sm font-medium transition-all shadow-md hover:shadow-lg whitespace-nowrap"
-                  (click)="continueAssessment(project.exam._id)"
+                  (click)="continueAssessment(project.individualExam._id)"
                 >
                   Continue assessment
                 </button>
@@ -494,7 +494,7 @@
       <button
         *ngIf="project.status === 'todo' && isProjectAssessmentEnabled$ | async"
         class="w-full bg-xkorin-green hover:bg-green-800 text-white px-4 py-3 rounded-xl text-sm font-medium transition-all shadow-md hover:shadow-lg"
-        (click)="startAssessment(project._id)"
+        (click)="startAssessment(project)"
       >
         Start assessment
       </button>
@@ -505,7 +505,7 @@
             isProjectContinueEnabled$ | async
         "
         class="w-full bg-xkorin-blue hover:bg-blue-800 text-white px-4 py-3 rounded-xl text-sm font-medium transition-all shadow-md hover:shadow-lg"
-        (click)="continueAssessment(project.exam._id)"
+        (click)="continueAssessment(project.individualExam._id)"
       >
         Continue assessment
       </button>
