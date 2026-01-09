@@ -1050,7 +1050,10 @@
           </div>
 
           <!-- Recent Programs Section -->
-          <div *ngIf="!state.error" class="bg-white rounded-lg shadow-sm border p-4 sm:p-6 mb-4">
+          <div
+            *ngIf="!state.error"
+            class="bg-white rounded-lg shadow-sm border p-4 sm:p-6 mb-6 mt-6"
+          >
             <div class="mb-4">
               <!-- Title skeleton while loading -->
               <div *ngIf="state.isLoading" class="mb-4">
@@ -1194,7 +1197,7 @@
                         <div class="text-gray-500 font-medium mb-1">Budget</div>
                         <div class="text-gray-900 font-medium">
                           {{ program.budget?.total || 0 }}
-                          {{ program.budget?.currency }}
+                          {{ program.budget?.currency?.isoCode }}
                         </div>
                       </div>
 
@@ -1298,7 +1301,7 @@
                         <td class="px-2 sm:px-4 py-2 sm:py-4">
                           <div class="text-xs sm:text-sm font-medium text-gray-900">
                             {{ program.budget?.total || 0 }}
-                            {{ program.budget?.currency }}
+                            {{ program.budget?.currency?.isoCode }}
                           </div>
                         </td>
 
