@@ -118,6 +118,7 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
    * Sets up subscriptions and initializes the quiz
    */
   ngOnInit(): void {
+    // *******************************************************
     this.isLoading = true;
     this.errorInfo = null;
     this.loadingStartedAtMs = performance.now();

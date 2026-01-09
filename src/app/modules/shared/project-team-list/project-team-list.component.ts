@@ -1,29 +1,43 @@
-import { Component, Input, OnInit, inject } from '@angular/core';
+import { Component, Input, OnChanges, OnInit, SimpleChanges, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { ProjetsService } from 'app/core/projects/project.service';
 import { ImprintService } from 'app/core/imprint/imprint.service';
-import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { finalize } from 'rxjs';
 import { ErrorHandlingService } from 'app/core/error/error-handling.service';
+import { animate, style, transition, trigger } from '@angular/animations';
 
 @Component({
   selector: 'app-project-team-list',
   standalone: true,
-  imports: [CommonModule, MatIconModule, MatProgressSpinnerModule],
+  imports: [CommonModule, MatIconModule, MatProgressSpinnerModule, MatSnackBarModule],
   templateUrl: './project-team-list.component.html',
   host: {
     class: 'block w-full',
   },
   styleUrls: ['./project-team-list.component.scss'],
+  animations: [
+    trigger('expandCollapse', [
+      transition(':enter', [
+        style({ height: '0', opacity: 0, overflow: 'hidden' }),
+        animate('300ms ease-out', style({ height: '*', opacity: 1 })),
+      ]),
+      transition(':leave', [
+        animate('200ms ease-in', style({ height: '0', opacity: 0, overflow: 'hidden' })),
+      ]),
+    ]),
+  ],
 })
-export class ProjectTeamListComponent implements OnInit {
+export class ProjectTeamListComponent implements OnInit, OnChanges {
   private _projetsService = inject(ProjetsService);
   currentUserId: string | null = null;
 
   // Downlad state
   isDownloadingAll = false;
+
+  expandedMembers = new Set<string>();
 
   constructor(
     private _imprintService: ImprintService,
@@ -49,6 +63,12 @@ export class ProjectTeamListComponent implements OnInit {
   ngOnInit(): void {
     this.currentUserId = localStorage.getItem('userId');
     if (this.projectId) {
+      this.fetchTeam();
+    }
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['projectId'] && this.projectId) {
       this.fetchTeam();
     }
   }
@@ -84,5 +104,23 @@ export class ProjectTeamListComponent implements OnInit {
           });
         },
       });
+  }
+
+  /**
+   * toggle member exam detail
+   */
+  toggleMemberDetails(memberId: string): void {
+    if (this.expandedMembers.has(memberId)) {
+      this.expandedMembers.delete(memberId);
+    } else {
+      this.expandedMembers.add(memberId);
+    }
+  }
+
+  /**
+   * Verify if extend
+   */
+  isExpanded(memberId: string): boolean {
+    return this.expandedMembers.has(memberId);
   }
 }

@@ -69,14 +69,14 @@ interface Project {
     parentExamId: string;
     corporateProjectId: string;
     createdAt: string;
-    status: string;
+    status: 'Completed' | 'In Progress' | 'completed' | 'in progress' | 'todo';
     completionRate: number;
     type: string;
     audited: boolean;
   } | null;
   individualExam?: {
     _id: string; // Individual exam ID
-    status?: string;
+    status?: 'Completed' | 'In Progress' | 'completed' | 'in progress' | 'todo';
     completionRate?: number;
   } | null;
 }
@@ -543,18 +543,18 @@ export class ProjectListComponent implements OnInit, OnDestroy {
    * This handles cases where the backend doesn't update the project status correctly
    */
   getActualAssessmentStatus(project: Project): string {
-    if (project.status === 'completed') {
+    if (project.individualExam.status === 'completed') {
       return 'Completed';
     }
     // Format status for display
-    if (project.status === 'todo') {
+    if (project.individualExam.status === 'todo') {
       return 'To do';
     }
-    if (project.status === 'in progress') {
+    if (project.individualExam.status === 'in progress') {
       return 'In progress';
     }
     //result
-    return project.status;
+    return project.individualExam.status;
   }
 
   /**
@@ -709,7 +709,9 @@ export class ProjectListComponent implements OnInit, OnDestroy {
 
     // Apply status filter
     if (this.selectedStatus !== 'all') {
-      filtered = filtered.filter((project) => project.status === this.selectedStatus);
+      filtered = filtered.filter(
+        (project) => project.individualExam.status === this.selectedStatus
+      );
     }
 
     // Apply date filter
