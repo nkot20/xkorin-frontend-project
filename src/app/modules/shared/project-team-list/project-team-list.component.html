@@ -8,11 +8,13 @@
     </h3>
 
     <button
+      *ngIf="layout === 'drawer'"
       (click)="downloadAllCertificates()"
       [disabled]="isDownloadingAll"
       class="flex items-center justify-center gap-2 px-4 py-2 bg-xkorin-blue text-white rounded-xl hover:bg-blue-900 transition-all text-sm font-semibold shadow-sm disabled:opacity-60"
     >
       <mat-icon *ngIf="!isDownloadingAll" class="text-sm text-white">library_books</mat-icon>
+
       <mat-progress-spinner
         *ngIf="isDownloadingAll"
         diameter="16"
@@ -30,101 +32,200 @@
     <div class="w-full space-y-3">
       <div
         *ngFor="let member of team$ | async"
-        class="bg-white border border-gray-200 rounded-lg p-3 sm:p-4 w-full max-w-full"
+        class="bg-white border border-gray-200 rounded-lg overflow-hidden transition-all duration-300 w-full max-w-full"
+        [class.border-xkorin-blue]="isExpanded(member.userId)"
+        [class.shadow-md]="isExpanded(member.userId)"
       >
-        <!-- GRID CONTAINER -->
-        <div
-          class="grid w-full gap-3 grid-cols-1 sm:grid-cols-[1fr_auto] lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]"
-        >
-          <!-- LEFT -->
-          <div class="flex gap-3 min-w-0">
-            <div
-              class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-blue-100 flex items-center justify-center text-xkorin-blue font-semibold uppercase shrink-0"
-            >
-              {{ member.name?.charAt(0) }}
-            </div>
-
-            <div class="min-w-0">
-              <div class="flex flex-wrap items-center gap-1">
-                <p class="font-semibold text-sm sm:text-base truncate max-w-full">
-                  {{ member.name }}
-                </p>
-
-                <span
-                  *ngIf="layout === 'page' && currentUserId === member.userId"
-                  class="text-[10px] px-1.5 py-0.5 bg-green-200 text-green-700 rounded"
+        <div class="p-3 sm:p-4">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex flex-col sm:flex-row gap-3 sm:gap-4 flex-1 min-w-0">
+              <div class="flex items-center gap-3 flex-1 min-w-0">
+                <div
+                  class="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-white font-semibold uppercase shrink-0 transition-colors"
+                  [ngClass]="{
+                    'bg-xkorin-green': member.isOwner,
+                    'bg-xkorin-blue': !member.isOwner
+                  }"
                 >
-                  It's you
-                </span>
+                  {{ member.name?.charAt(0) || 'U' }}
+                </div>
 
-                <span
-                  *ngIf="member.isOwner"
-                  class="text-[10px] px-1.5 py-0.5 bg-amber-100 text-amber-700 rounded uppercase"
-                >
-                  Project leader
-                </span>
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <p class="font-semibold text-sm sm:text-base truncate">
+                      {{ member.name }}
+                    </p>
+
+                    <span
+                      *ngIf="layout === 'page' && currentUserId === member.userId"
+                      class="text-[10px] px-1.5 py-0.5 bg-green-200 text-green-700 rounded font-medium"
+                    >
+                      It's you
+                    </span>
+
+                    <span
+                      *ngIf="member.isOwner"
+                      class="text-[10px] px-1.5 py-0.5 bg-amber-100 text-amber-700 rounded uppercase font-bold"
+                    >
+                      Project leader
+                    </span>
+                  </div>
+                  <p class="text-xs sm:text-sm text-gray-500 truncate">
+                    {{ member.email }}
+                  </p>
+                </div>
               </div>
 
-              <p class="text-xs sm:text-sm text-gray-500 break-all leading-tight">
-                {{ member.email }}
-              </p>
-            </div>
-          </div>
+              <div
+                class="flex flex-col xs:flex-row sm:flex-col lg:flex-row gap-3 sm:gap-4 text-xs sm:text-sm min-w-fit"
+              >
+                <div class="min-w-0">
+                  <p class="text-gray-500 text-[10px] sm:text-xs">Role</p>
+                  <p class="font-medium capitalize break-all">
+                    {{ member.role }}
+                  </p>
+                </div>
 
-          <!-- RIGHT -->
-          <div
-            class="flex flex-col xs:flex-row sm:flex-col lg:flex-row gap-3 sm:gap-4 text-xs sm:text-sm"
-          >
-            <div class="min-w-0">
-              <p class="text-gray-500 text-[10px] sm:text-xs">Role</p>
-              <p class="font-medium capitalize break-all">
-                {{ member.role }}
-              </p>
+                <div class="min-w-0">
+                  <p class="text-gray-500 text-[10px] sm:text-xs">Function</p>
+                  <p class="font-medium text-xkorin-blue capitalize break-all">
+                    {{ member.function || 'Member' }}
+                  </p>
+                </div>
+              </div>
             </div>
 
-            <div class="min-w-0">
-              <p class="text-gray-500 text-[10px] sm:text-xs">Function</p>
-              <p class="font-medium text-xkorin-blue capitalize break-all">
-                {{ member.function || 'Member' }}
-              </p>
-            </div>
+            <button
+              mat-icon-button
+              (click)="toggleMemberDetails(member.userId)"
+              class="text-gray-400 hover:text-xkorin-blue transition-colors -mr-2 sm:mr-0 self-center sm:self-start"
+              matTooltip="View Index Details"
+            >
+              <mat-icon
+                class="transition-transform duration-300"
+                [class.rotate-180]="isExpanded(member.userId)"
+              >
+                expand_more
+              </mat-icon>
+            </button>
           </div>
+        </div>
+
+        <!-- exam infos -->
+        <div
+          *ngIf="isExpanded(member.userId)"
+          [@expandCollapse]
+          class="bg-gray-100 border-t border-gray-100 p-4"
+        >
+          <ng-container *ngIf="member.evaluation; else noData">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div
+                class="bg-white p-4 rounded-lg shadow-sm border border-gray-100 flex flex-col justify-between"
+              >
+                <div>
+                  <h5 class="text-xs font-bold uppercase text-gray-400 tracking-wider mb-2">
+                    Global Index
+                  </h5>
+                  <div class="flex items-baseline gap-1">
+                    <span class="text-3xl font-bold text-xkorin-green">
+                      {{ member.evaluation.exam?.score || 0 }}
+                    </span>
+                    <span class="text-sm text-gray-400 font-medium">/ 6080</span>
+                  </div>
+                </div>
+
+                <div class="mt-4 space-y-2 border-t border-gray-50 pt-3">
+                  <div class="flex justify-between text-sm">
+                    <span class="text-gray-500">Index category</span>
+                    <span class="font-medium text-gray-900">
+                      {{ member.evaluation.exam?.category?.name || '-' }}
+                    </span>
+                  </div>
+                  <div class="flex justify-between text-sm">
+                    <span class="text-gray-500">Status</span>
+                    <span
+                      class="font-medium capitalize"
+                      [ngClass]="{
+                        'text-orange-500': member.evaluation.exam?.status === 'in progress',
+                        'text-green-600': member.evaluation.exam?.status === 'completed',
+                        'text-gray-400': member.evaluation.exam?.status === 'todo'
+                      }"
+                    >
+                      {{ member.evaluation.exam?.status || 'Unknown' }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Imprint infos -->
+              <div class="md:col-span-2">
+                <h5 class="text-xs font-bold uppercase text-gray-400 tracking-wider mb-3">
+                  Imprint Details
+                </h5>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div
+                    *ngFor="let imprint of member.evaluation.imprints"
+                    class="flex items-center justify-between p-3 bg-white rounded-lg border border-gray-100 hover:border-blue-100 transition-colors"
+                  >
+                    <div class="flex flex-col">
+                      <span class="font-medium text-sm text-gray-800">
+                        {{ imprint.imprintName?.en || imprint.imprintName?.fr || 'Unknown' }}
+                      </span>
+                      <span class="text-[10px] text-gray-400 uppercase tracking-wide">
+                        {{ imprint.category }}
+                      </span>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                      <span class="font-bold text-gray-900">{{ imprint.score }}</span>
+                      <div
+                        class="w-2.5 h-2.5 rounded-full shadow-sm"
+                        [ngClass]="{
+                          'bg-red-400': imprint.score < 365,
+                          'bg-orange-400': imprint.score >= 365 && imprint.score < 851,
+                          'bg-green-500': imprint.score >= 851
+                        }"
+                      ></div>
+                      -
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </ng-container>
+
+          <ng-template #noData>
+            <div class="text-center py-6">
+              <mat-icon class="text-gray-300 text-4xl mb-2">assessment</mat-icon>
+              <p class="text-gray-500 text-sm">No evaluation data available for this member yet.</p>
+            </div>
+          </ng-template>
         </div>
       </div>
     </div>
 
-    <!-- Empty -->
-    <div *ngIf="!(team$ | async)?.length" class="text-center py-8 text-gray-500">
-      No team members found
+    <div *ngIf="!(team$ | async)?.length" class="text-center py-12">
+      <div class="bg-gray-50 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-3">
+        <mat-icon class="text-gray-400 text-2xl">group_off</mat-icon>
+      </div>
+      <p class="text-gray-500 font-medium">No team members found</p>
     </div>
   </ng-container>
 
-  <!-- Loading -->
   <ng-template #loadingTemplate>
     <div class="space-y-3">
       <div
         *ngFor="let i of [1, 2, 3]"
-        class="bg-white border border-gray-200 rounded-lg p-3 sm:p-4 animate-pulse"
+        class="bg-white border border-gray-200 rounded-lg p-4 animate-pulse"
       >
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="flex gap-3">
-            <div class="w-9 h-9 rounded-full bg-gray-200"></div>
-            <div class="space-y-2 flex-1">
-              <div class="h-3 bg-gray-200 rounded w-32"></div>
-              <div class="h-3 bg-gray-200 rounded w-full"></div>
-            </div>
+        <div class="flex gap-4 items-center">
+          <div class="w-10 h-10 rounded-full bg-gray-200 shrink-0"></div>
+          <div class="flex-1 space-y-2">
+            <div class="h-4 bg-gray-200 rounded w-1/3"></div>
+            <div class="h-3 bg-gray-200 rounded w-1/2"></div>
           </div>
-
-          <div class="flex gap-4">
-            <div class="space-y-1">
-              <div class="h-2 bg-gray-200 rounded w-10"></div>
-              <div class="h-3 bg-gray-200 rounded w-14"></div>
-            </div>
-            <div class="space-y-1">
-              <div class="h-2 bg-gray-200 rounded w-14"></div>
-              <div class="h-3 bg-gray-200 rounded w-20"></div>
-            </div>
-          </div>
+          <div class="hidden sm:block w-20 h-8 bg-gray-200 rounded"></div>
         </div>
       </div>
     </div>
