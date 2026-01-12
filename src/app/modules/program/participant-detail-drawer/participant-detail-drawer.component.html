@@ -203,18 +203,25 @@
 
         <ng-container *ngIf="assessment$ | async as data">
           <!-- GLOBAL INDEX CARD -->
-          <div class="bg-white p-4 sm:p-5 rounded-lg border border-gray-200 shadow-sm">
+          <div
+            class="bg-white p-4 sm:p-5 rounded-lg border border-gray-200 shadow-sm"
+            *ngIf="data.groupEvaluation?.examStatus != 'todo'"
+          >
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <!-- Index -->
               <div>
                 <p class="text-sm font-semibold mb-2">Global Index</p>
                 <p
                   class="text-xl sm:text-2xl font-bold"
-                  [ngClass]="data.examStatus === 'completed' ? 'text-xkorin-blue' : 'text-gray-300'"
+                  [ngClass]="
+                    data.groupEvaluation?.examStatus === 'completed'
+                      ? 'text-xkorin-blue'
+                      : 'text-gray-300'
+                  "
                 >
                   {{
-                    data.examStatus === 'completed'
-                      ? (data.score | number : '1.0-2')
+                    data.groupEvaluation?.examStatus === 'completed'
+                      ? (data.groupEvaluation?.score | number : '1.0-2')
                       : 'Not available'
                   }}
                 </p>
@@ -224,7 +231,7 @@
               <div>
                 <p class="text-sm text-gray-500 font-medium mb-2">Index category</p>
                 <p class="text-sm sm:text-base text-xkorin-blue font-bold break-words">
-                  {{ data.index?.category?.name }}
+                  {{ data.groupEvaluation?.index?.category?.name }}
                 </p>
               </div>
 
@@ -235,22 +242,24 @@
                   <div
                     class="w-2 h-2 rounded-full"
                     [ngClass]="{
-                      'bg-green-500': data.examStatus === 'completed',
+                      'bg-green-500': data.groupEvaluation?.examStatus === 'completed',
                       'bg-orange-500':
-                        data.examStatus === 'pending' || data.examStatus === 'in_progress',
-                      'bg-red-500': data.examStatus === 'expired'
+                        data.groupEvaluation?.examStatus === 'todo' ||
+                        data.groupEvaluation?.examStatus === 'in progress',
+                      'bg-red-500': data.groupEvaluation?.examStatus === 'expired'
                     }"
                   ></div>
                   <span
                     class="text-xs font-semibold uppercase"
                     [ngClass]="{
-                      'text-green-600': data.examStatus === 'completed',
+                      'text-green-600': data.groupEvaluation?.examStatus === 'completed',
                       'text-orange-600':
-                        data.examStatus === 'pending' || data.examStatus === 'in_progress',
-                      'text-red-600': data.examStatus === 'expired'
+                        data.groupEvaluation?.examStatus === 'todo' ||
+                        data.groupEvaluation?.examStatus === 'in progress',
+                      'text-red-600': data.groupEvaluation?.examStatus === 'expired'
                     }"
                   >
-                    {{ data.examStatus }}
+                    {{ data.groupEvaluation?.examStatus }}
                   </span>
                 </div>
               </div>
@@ -258,7 +267,7 @@
           </div>
 
           <!-- STATUS SWITCH -->
-          <div [ngSwitch]="data.examStatus">
+          <div [ngSwitch]="data.groupEvaluation?.examStatus">
             <!-- COMPLETED -->
             <div *ngSwitchCase="'completed'" class="space-y-4">
               <!-- PERFORMANCE BREAKDOWN -->
@@ -271,7 +280,10 @@
                 </div>
 
                 <div class="space-y-4">
-                  <div *ngFor="let imprint of data.index?.imprintIndexes" class="space-y-2">
+                  <div
+                    *ngFor="let imprint of data.groupEvaluation?.index?.imprintIndexes"
+                    class="space-y-2"
+                  >
                     <div class="flex flex-col xs:flex-row xs:justify-between gap-2">
                       <span class="text-sm font-medium text-gray-700 break-words">
                         {{ imprint.imprintName.en }}
@@ -304,15 +316,15 @@
               <div class="p-4 bg-blue-50 rounded-lg border border-blue-200">
                 <p class="text-sm text-blue-800 leading-relaxed font-medium">
                   <mat-icon class="text-base align-middle mr-1">info</mat-icon>
-                  <strong>Category: {{ data.index?.category?.name }}</strong> –
-                  {{ data.index?.category?.description }}
+                  <strong>Category: {{ data.groupEvaluation?.index?.category?.name }}</strong> –
+                  {{ data.groupEvaluation?.index?.category?.description }}
                 </p>
               </div>
             </div>
 
             <!-- PENDING -->
             <div
-              *ngSwitchCase="'pending'"
+              *ngSwitchCase="'todo'"
               class="py-16 flex flex-col items-center justify-center bg-gray-50 rounded-lg border border-gray-200"
             >
               <mat-icon class="text-4xl text-gray-300 mb-4">history_toggle_off</mat-icon>
@@ -324,7 +336,7 @@
 
             <!-- IN PROGRESS -->
             <div
-              *ngSwitchCase="'in_progress'"
+              *ngSwitchCase="'in progress'"
               class="py-16 flex flex-col items-center justify-center bg-blue-50 rounded-lg border border-blue-200"
             >
               <mat-icon class="text-4xl text-xkorin-blue animate-pulse mb-4">
@@ -338,10 +350,13 @@
           </div>
 
           <!-- Exam date -->
-          <div class="pt-2 text-sm text-gray-700">
+          <div
+            class="pt-2 text-sm text-gray-700"
+            *ngIf="data.groupEvaluation?.examStatus != 'todo'"
+          >
             Exam date:
             <span class="font-semibold">
-              {{ data.examDate | date : 'medium' }}
+              {{ data.groupEvaluation?.examDate | date : 'medium' }}
             </span>
           </div>
         </ng-container>
