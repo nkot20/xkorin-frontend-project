@@ -111,10 +111,11 @@
           </div>
         </div>
 
+        <!-- exam infos -->
         <div
           *ngIf="isExpanded(member.userId)"
           [@expandCollapse]
-          class="bg-gray-50 border-t border-gray-100 p-4"
+          class="bg-gray-100 border-t border-gray-100 p-4"
         >
           <ng-container *ngIf="member.evaluation; else noData">
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -156,6 +157,7 @@
                 </div>
               </div>
 
+              <!-- Imprint infos -->
               <div class="md:col-span-2">
                 <h5 class="text-xs font-bold uppercase text-gray-400 tracking-wider mb-3">
                   Imprint Details
@@ -180,11 +182,12 @@
                       <div
                         class="w-2.5 h-2.5 rounded-full shadow-sm"
                         [ngClass]="{
-                          'bg-red-400': imprint.score < 30,
-                          'bg-orange-400': imprint.score >= 30 && imprint.score < 70,
-                          'bg-green-500': imprint.score >= 70
+                          'bg-red-400': imprint.score < 365,
+                          'bg-orange-400': imprint.score >= 365 && imprint.score < 851,
+                          'bg-green-500': imprint.score >= 851
                         }"
                       ></div>
+                      -
                     </div>
                   </div>
                 </div>
