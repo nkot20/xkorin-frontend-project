@@ -36,6 +36,27 @@ interface ProjectDialogData {
   project?: any;
 }
 
+// Interface for project creation response
+interface ProjectCreationResponse {
+  success: boolean;
+  project: any;
+  corporateProject: {
+    _id: string;
+    userOrganisationId: string[];
+    projectId: string[];
+    isOwner: boolean;
+  };
+  parentExam: {
+    _id: string;
+    userOrganisationId: string;
+    projectId: string;
+    parentExamId: string | null;
+    audited: boolean;
+    status: string;
+  };
+  userOrganisation: any;
+}
+
 @Component({
   selector: 'app-create-project',
   standalone: true,
@@ -64,6 +85,7 @@ export class CreateProjectComponent implements OnInit {
   // Project and error tracking
   createdProject: any = null;
   creationError: ProjectCreationError | null = null;
+  creationResponse: ProjectCreationResponse | null = null;
 
   // Form validation state
   isFormValid: boolean = false;
@@ -135,6 +157,7 @@ export class CreateProjectComponent implements OnInit {
     this.creationState = ProjectCreationState.LOADING;
     this.createdProject = null;
     this.creationError = null;
+    this.creationResponse = null;
 
     // Get project data from the form component
     const projectData = this.projectFormComponent.getFormData();
@@ -149,11 +172,21 @@ export class CreateProjectComponent implements OnInit {
       .createProject(projectData, this.currentUserOrganisationId)
       .pipe(finalize(() => {}))
       .subscribe({
-        next: (response) => {
+        next: (response: ProjectCreationResponse) => {
+          // Store the complete response for later use
+          this.creationResponse = response;
           this.createdProject = response.project;
 
-          // create exam for project
-          this.createExamForProject(this.createdProject._id);
+          // Clear localStorage
+          this.clearLocalStorage();
+
+          // Save project data in localStorage
+          localStorage.setItem('currentProject', JSON.stringify(this.createdProject));
+
+          // Set success state - backend already created the parent exam
+          setTimeout(() => {
+            this.creationState = ProjectCreationState.SUCCESS;
+          }, 500);
         },
         error: (error) => {
           const processedError = this._errorHandlingService.processError(error);
@@ -170,26 +203,49 @@ export class CreateProjectComponent implements OnInit {
       });
   }
 
-  // Create exam for project
-  private createExamForProject(projectId: string): void {
+  // Handle post-creation actions
+  handlePostCreationAction(action: 'evaluate_now' | 'evaluate_later') {
+    if (action === 'evaluate_now') {
+      // User wants to evaluate immediately - create individual exam
+      this.createIndividualExamAndNavigate();
+    } else {
+      // User wants to evaluate later - just close the dialog
+      this.creationState = ProjectCreationState.INITIAL;
+      this.dialogRef.close(this.createdProject);
+    }
+  }
+
+  /**
+   * Create individual exam and navigate to assessment
+   */
+  private createIndividualExamAndNavigate(): void {
+    if (!this.creationResponse) {
+      this.snackBar.open('Missing project data. Please try again.', 'Close', {
+        duration: 4000,
+        horizontalPosition: 'center',
+        verticalPosition: 'top',
+      });
+      return;
+    }
+
+    const corporateProjectId = this.creationResponse.corporateProject._id;
+    const parentExamId = this.creationResponse.parentExam._id;
+
     this.examService
-      .createExam({
-        projectId: projectId,
-        userOrganisationId: this.currentUserOrganisationId,
+      .createIndividualExam({
+        corporateProjectId: corporateProjectId,
+        parentExamId: parentExamId,
       })
       .subscribe({
-        next: (response: any) => {
-          // clean localStorage
-          this.clearLocalStorage();
+        next: (examResponse: any) => {
+          // Save the individual exam ID in localStorage
+          localStorage.setItem('currentExam', JSON.stringify(examResponse.exam._id));
 
-          // save project and exam on the local storage
-          localStorage.setItem('currentProject', JSON.stringify(this.createdProject));
-          localStorage.setItem('currentExam', JSON.stringify(response.exam._id));
+          // Close the dialog
+          this.dialogRef.close(this.createdProject);
 
-          // Set success state after exam creation
-          setTimeout(() => {
-            this.creationState = ProjectCreationState.SUCCESS;
-          }, 500);
+          // Navigate to assessment page
+          this.router.navigate(['project/details/assessment/quiz', examResponse.exam._id]);
         },
         error: (error) => {
           const processedError = this._errorHandlingService.processError(error);
@@ -198,50 +254,11 @@ export class CreateProjectComponent implements OnInit {
             horizontalPosition: 'center',
             verticalPosition: 'top',
           });
+
+          // Close the dialog even on error so user can retry from project list
+          this.dialogRef.close(this.createdProject);
         },
       });
-  }
-
-  // Handle post-creation actions
-  handlePostCreationAction(action: 'evaluate_now' | 'evaluate_later') {
-    this.creationState = ProjectCreationState.INITIAL;
-
-    if (action === 'evaluate_now') {
-      // Close the dialog
-      this.dialogRef.close(this.createdProject);
-
-      // The exam already exists, retrieve it from localStorage or via a service
-      const currentExam = JSON.parse(localStorage.getItem('currentExam') || '{}');
-
-      if (currentExam) {
-        // Navigate to project evaluation page with the existing exam
-        this.router.navigate(['project/details/assessment/quiz', currentExam]);
-      } else {
-        // Fallback: fetch the exam for the project
-        this.findAndStartExam(this.createdProject._id);
-      }
-    } else {
-      // Close the dialog and return the created project
-      this.dialogRef.close(this.createdProject);
-    }
-  }
-
-  // Find and start the exam based on the project ID
-  private findAndStartExam(projectId: string): void {
-    this.projectService.getProjectAssessment(projectId).subscribe({
-      next: (response: any) => {
-        localStorage.setItem('currentExam', JSON.stringify(response.exam._id));
-        this.router.navigate(['project/details/assessment/quiz', response.exam._id]);
-      },
-      error: (error) => {
-        const processedError = this._errorHandlingService.processError(error);
-        this.snackBar.open(processedError.message, 'Close', {
-          duration: 4000,
-          horizontalPosition: 'center',
-          verticalPosition: 'top',
-        });
-      },
-    });
   }
 
   // Retry project creation
@@ -250,11 +267,15 @@ export class CreateProjectComponent implements OnInit {
     this.creationError = null;
   }
 
-  // clear localStorage
+  // Clear localStorage
   private clearLocalStorage(): void {
     localStorage.removeItem('currentExam');
+    localStorage.removeItem('currentProject');
   }
 
+  /**
+   * Update existing project
+   */
   private updateExistingProject(projectData: any): void {
     this.creationState = ProjectCreationState.LOADING;
     this.projectService

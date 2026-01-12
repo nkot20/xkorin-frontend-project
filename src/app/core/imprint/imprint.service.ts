@@ -141,11 +141,27 @@ export class ImprintService {
   }
 
   /**
+   * Fetch imprint score in the context of a PROGRAM/PROJECT
+   */
+  getImprintProgramScore(imprintId: string, examId: string, projectId: string): Observable<any> {
+    const url = `${environment.api}imprint/imprint-program-score/${imprintId}/${examId}/${projectId}`;
+    return this._httpClient.get<any>(url);
+  }
+
+  /**
    * fetch exam score (inclusive index) relative to the global population of xkorin
    */
   getExamScore(examId: string): Observable<any> {
     const url = `${environment.api}/${this.imprintPath}/global-population-index/${examId}`;
     return this._httpClient.get<any>(url).pipe(tap((response) => {}));
+  }
+
+  /**
+   * Calculate/Fetch exam index in the context of a PROGRAM/PROJECT
+   */
+  getProgramIndexScore(examId: string, projectId: string, programId: string): Observable<any> {
+    const url = `${environment.api}imprint/calculate-initial-indices/${examId}/${projectId}`;
+    return this._httpClient.post<any>(url, { programId });
   }
 
   /**

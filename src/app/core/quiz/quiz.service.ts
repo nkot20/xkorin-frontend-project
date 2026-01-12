@@ -91,6 +91,28 @@ export class QuizService {
     });
   }
 
+  // Context properties
+  private evaluationContext: 'standalone' | 'program' = 'standalone';
+  private programId: string | null = null;
+
+  /**
+   * Set evaluation context for score calculations
+   */
+  setEvaluationContext(context: 'standalone' | 'program', programId?: string): void {
+    this.evaluationContext = context;
+    this.programId = programId || null;
+  }
+
+  /**
+   * Get current evaluation context
+   */
+  getEvaluationContext(): { context: 'standalone' | 'program'; programId: string | null } {
+    return {
+      context: this.evaluationContext,
+      programId: this.programId,
+    };
+  }
+
   /**
    * Reload profile ID from current user data
    * This method should be called when user profile is updated

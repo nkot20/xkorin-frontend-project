@@ -56,6 +56,10 @@ export class AssessmentJourneyModalComponent implements OnInit, OnDestroy {
   downloadingImprintCertificates: Map<string, boolean> = new Map(); // Map to track download state for each imprint
   private _unsubscribeAll: Subject<void> = new Subject<void>();
 
+  // properties to track assessment context
+  programId: string | null = null;
+  projectId: string | null = null;
+
   constructor(
     private readonly imprintService: ImprintService,
     private readonly quizService: QuizService,
@@ -83,6 +87,11 @@ export class AssessmentJourneyModalComponent implements OnInit, OnDestroy {
     if (storedExam) {
       const examData = JSON.parse(storedExam);
       this.examId = examData._id;
+
+      // Attempt to load program context from the exam object or localStorage
+      // Adjust keys ('programId', 'projectId') if your localStorage uses different names
+      this.programId = examData.program || localStorage.getItem('programId');
+      this.projectId = examData.project || localStorage.getItem('projectId');
       // Load the initial score
       // if (this.examId) {
       //     this.fetchIndexScore(this.examId);
@@ -133,7 +142,7 @@ export class AssessmentJourneyModalComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * fetch Imprint score - only fetch if not already cached
+   * fetch Imprint score - Handles both Standard and Program contexts
    */
   fetchImprintScore(imprintId: string, examId: string, forceFetch: boolean = false) {
     if (!imprintId || !examId) {
@@ -145,37 +154,51 @@ export class AssessmentJourneyModalComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.imprintService.getImprintScore(imprintId, examId).subscribe(
+    // Determine which service method to call based on context
+    let request$: any;
+
+    if (this.programId && this.projectId) {
+      // Program Context
+      request$ = this.imprintService.getImprintProgramScore(imprintId, examId, this.projectId);
+    } else {
+      // Standard Context
+      request$ = this.imprintService.getImprintScore(imprintId, examId);
+    }
+
+    request$.subscribe(
       (response) => {
         // Handle different response formats - ensure we get a number
         let score = null;
         if (response !== null && response !== undefined) {
-          score = response.data.imprintValue;
-          this.scoreImprint = response.data.imprintValue;
-          this.categoryImprint = response.data.category;
-        }
-        // Only store if we have a valid number (including 0)
-        if (score !== undefined) {
-          // Store score in the map by imprintId
-          this.imprintScores.set(imprintId, score);
-          // Store category in the map by imprintId
-          if (response.data.category) {
-            this.imprintCategories.set(imprintId, response.data.category);
-          }
-          // If this is the active imprint, also update scoreImprint
+          // Note: Verify if the program endpoint returns data.imprintValue or just response.imprintValue
+          // Assuming structure is similar to standard: data.imprintValue
+          score = response.data?.imprintValue ?? response.imprintValue;
+
           if (this.activeImprint && this.activeImprint._id === imprintId) {
             this.scoreImprint = score;
-            this.categoryImprint = response.data.category;
+            this.categoryImprint = response.data?.category ?? response.category;
           }
-          this.cd.detectChanges(); // Force the update of the display
+        }
+
+        // Only store if we have a valid number (including 0)
+        if (score !== undefined && score !== null) {
+          this.imprintScores.set(imprintId, score);
+
+          const category = response.data?.category ?? response.category;
+          if (category) {
+            this.imprintCategories.set(imprintId, category);
+          }
+
+          this.cd.detectChanges();
         }
       },
-      // Handle errors using the centralized error handling service for consistent UX
       (error) => {
+        // Error handling logic remains the same
         if (this.activeImprint && this.activeImprint._id === imprintId) {
           this.scoreImprint = null;
         }
         const processedError = this._errorHandlingService.processError(error);
+        // Optional: Suppress snackbar for background fetches if needed, otherwise keep it
         this._snackBar.open(processedError.message, 'Close', {
           duration: 4000,
           horizontalPosition: 'center',
@@ -187,24 +210,40 @@ export class AssessmentJourneyModalComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * fetch Index score relative of all xkorin population
+   * fetch Index score - Handles both Standard and Program contexts
    */
   fetchIndexScore(examId: string) {
     if (!examId) {
       return;
     }
-    this.imprintService.getExamScore(examId).subscribe(
+
+    // Determine which service method to call based on context
+    let request$: any;
+
+    if (this.programId && this.projectId) {
+      // Program Context
+      request$ = this.imprintService.getProgramIndexScore(examId, this.projectId, this.programId);
+    } else {
+      // Standard Context
+      request$ = this.imprintService.getExamScore(examId);
+    }
+
+    request$.subscribe(
       (data) => {
-        if (data && typeof data.globalIndex === 'number') {
-          this.scoreIndex = data.globalIndex;
-          this.categoryIndex = data.category;
+        // The structure might differ slightly between endpoints, handle both safely
+        // Standard: data.globalIndex | Program: data.globalIndex (usually)
+        const indexValue = data?.data?.globalIndex ?? data?.globalIndex;
+        const categoryValue = data?.data?.category ?? data?.category;
+
+        if (typeof indexValue === 'number') {
+          this.scoreIndex = indexValue;
+          this.categoryIndex = categoryValue;
           this.cd.detectChanges();
         } else {
           this.scoreIndex = 0;
           this.cd.detectChanges();
         }
       },
-      // Handle errors using the centralized error handling service for consistent UX
       (error) => {
         this.scoreIndex = 0;
         const processedError = this._errorHandlingService.processError(error);

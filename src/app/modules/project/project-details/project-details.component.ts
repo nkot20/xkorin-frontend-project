@@ -19,6 +19,7 @@ import {
 import { AuthService } from 'app/core/auth/auth.service';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ProjectTeamListComponent } from 'app/modules/shared/project-team-list/project-team-list.component';
+import { MatSnackBarModule } from '@angular/material/snack-bar';
 
 @Component({
   selector: 'app-project-details',
@@ -30,6 +31,7 @@ import { ProjectTeamListComponent } from 'app/modules/shared/project-team-list/p
     RouterModule,
     MatTooltipModule,
     ProjectTeamListComponent,
+    MatSnackBarModule,
   ],
   templateUrl: './project-details.component.html',
   styleUrls: ['./project-details.component.scss'],
@@ -68,6 +70,9 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
   get curentUserOrganisationId(): string {
     return this.authService.userOrganisationId;
   }
+
+  // store program id
+  currentProgramId: string | null = null;
 
   constructor(
     private route: ActivatedRoute,
@@ -137,6 +142,9 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
       case 2: // Affiliated Programs
         this.loadProjectPrograms();
         break;
+      case 3: // Team
+        this.loadProjectTeam();
+        break;
       default:
         break;
     }
@@ -181,6 +189,13 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
     this.subscriptions.push(programsSub);
   }
 
+  /**
+   * Load project team data (for Tab 4)
+   */
+  loadProjectTeam(): void {
+    this.projectService.getProjectTeam(this.projectId).subscribe();
+  }
+
   // Navigation methods
   goBack(): void {
     this.router.navigate(['/project/list']);
@@ -204,8 +219,31 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
    * start project assessment
    * @param exam exam to do
    */
-  startAssessment(examId: string) {
-    this.router.navigate(['project/details/assessment/quiz', examId]);
+
+  startAssessment(examId: string): void {
+    // Retrieving the program context (from localStorage or the project object)
+
+    // Assume you retrieved the program ID as before.
+
+    const contextStr = localStorage.getItem('assessmentContext');
+    let programId = null;
+
+    if (contextStr) {
+      const context = JSON.parse(contextStr);
+      if (context.projectId === this.projectId) {
+        programId = context.programId;
+      }
+    }
+
+    // Navigation to the QUIZ with the setting
+    const queryParams: any = {};
+    if (programId) {
+      queryParams['programId'] = programId;
+    }
+
+    this.router.navigate(['project/details/assessment/quiz', examId], {
+      queryParams: queryParams,
+    });
   }
 
   /**
