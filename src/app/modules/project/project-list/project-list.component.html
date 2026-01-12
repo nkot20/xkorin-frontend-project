@@ -494,7 +494,7 @@
     <div class="p-4 flex flex-col gap-2">
       <!-- Primary Action: Start / Continue / Renew (Full width) -->
       <button
-        *ngIf="project.individualExam.status === 'todo' && isProjectAssessmentEnabled$ | async"
+        *ngIf="project.individualExam?.status === 'todo' && isProjectAssessmentEnabled$ | async"
         class="w-full bg-xkorin-green hover:bg-green-800 text-white px-4 py-3 rounded-xl text-sm font-medium transition-all shadow-md hover:shadow-lg"
         (click)="startAssessment(project)"
       >
@@ -502,17 +502,17 @@
       </button>
       <button
         *ngIf="
-          project.individualExam.status === 'in progress' &&
+          project.individualExam?.status === 'in progress' &&
             !isAssessmentCompleted(project) &&
             isProjectContinueEnabled$ | async
         "
         class="w-full bg-xkorin-blue hover:bg-blue-800 text-white px-4 py-3 rounded-xl text-sm font-medium transition-all shadow-md hover:shadow-lg"
-        (click)="continueAssessment(project.individualExam._id)"
+        (click)="continueAssessment(project.individualExam?._id)"
       >
         Continue assessment
       </button>
       <button
-        *ngIf="project.individualExam.status === 'completed' && isProjectRenewalEnabled$ | async"
+        *ngIf="project.individualExam?.status === 'completed' && isProjectRenewalEnabled$ | async"
         class="w-full bg-purple-600 hover:bg-purple-700 text-white px-4 py-3 rounded-xl text-sm font-medium transition-all shadow-md hover:shadow-lg"
       >
         Renew

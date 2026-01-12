@@ -34,7 +34,7 @@
               [ngClass]="getStatusClass(assessment.examStatus)"
             >
               <span class="h-2 w-2 mr-1 rounded-full bg-current"></span>
-              {{ assessment.examStatus | titlecase }}
+              {{ assessment.individualEvaluation?.examStatus | titlecase }}
             </span>
 
             <!-- Loading state for status -->
@@ -56,7 +56,7 @@
               class="text-xs sm:text-sm text-gray-500 truncate"
               *ngIf="!(assessmentLoading$ | async) && (projectAssessment$ | async) as assessment"
             >
-              Last assessment: {{ formatDate(assessment.examDate) }}
+              Your last assessment: {{ formatDate(assessment.individualEvaluation?.examDate) }}
             </span>
           </div>
 
@@ -66,11 +66,11 @@
             *ngIf="!(assessmentLoading$ | async) && (projectAssessment$ | async) as assessment"
           >
             <!--  conditionnels Boutons -->
-            <ng-container [ngSwitch]="assessment.examStatus">
+            <ng-container [ngSwitch]="assessment.individualEvaluation?.examStatus">
               <!-- Status: todo -->
               <button
                 *ngSwitchCase="'todo'"
-                (click)="startAssessment(assessment.examId)"
+                (click)="startAssessment(assessment.individualEvaluation?.examId)"
                 class="px-3 sm:px-4 py-2 bg-green-500 text-white rounded-md hover:bg-green-600 text-sm sm:text-base font-medium transition-colors"
               >
                 Start assessment
@@ -79,7 +79,7 @@
               <!-- Status: in progress -->
               <button
                 *ngSwitchCase="'in progress'"
-                (click)="continueAssessment(assessment.examId)"
+                (click)="continueAssessment(assessment.individualEvaluation?.examId)"
                 class="px-3 sm:px-4 py-2 bg-orange-500 text-white rounded-md hover:bg-orange-600 text-sm sm:text-base font-medium transition-colors"
               >
                 Continue assessment
@@ -266,346 +266,230 @@
                 else assessmentLoading
               "
             >
-              <!-- Reference Index Card -->
-              <!-- when exam status = in progress -->
-              <div
-                class="bg-orange-50 px-3 py-5 sm:p-6 rounded-lg mb-6 sm:mb-8 w-full"
-                *ngIf="assessment.examStatus == 'in progress'"
-              >
-                <div class="flex flex-col md:flex-row items-center w-full">
-                  <div>
-                    <p class="text-orange-500 mb-2">
-                      You have started the evaluation for this project, but it is not yet completed.
-                      Please complete it !
-                    </p>
-                  </div>
+              <div class="mb-8 border-b border-gray-200 pb-8">
+                <h3 class="text-lg font-medium text-gray-800 mb-4 flex items-center gap-2">
+                  <mat-icon class="text-xkorin-blue">person</mat-icon>
+                  My contribution
+                </h3>
 
-                  <!-- <button
-                    (click)="continueAssessment(assessment.index.examId)"
-                    class="mt-4 md:mt-0 px-4 py-2 bg-green-500 text-white rounded-md hover:bg-green-600"
-                  >
-                    Continue assessment
-                  </button> -->
-                </div>
-              </div>
-              <!-- when exam status = completed  and we infom the user that he can renew -->
-              <div
-                class="bg-green-50 px-3 py-5 sm:p-6 rounded-lg mb-6 sm:mb-8 w-full"
-                *ngIf="assessment.examStatus == 'completed'"
-              >
-                <div class="flex flex-col md:flex-row items-center w-full">
-                  <div>
-                    <p class="text-green-500 mb-2">
-                      You have already completed the evaluation for this project. You will be able
-                      to take it again to try and improve your performance when reassessment will be
-                      available.
-                    </p>
-                  </div>
-
-                  <!-- <button
-                    (click)="continueAssessment(assessment.index.examId)"
-                    class="mt-4 md:mt-0 px-4 py-2 bg-green-500 text-white rounded-md hover:bg-green-600"
-                  >
-                    Continue assessment
-                  </button> -->
-                </div>
-              </div>
-              <!-- when exam status = completed or in progress -->
-              <div
-                class="bg-gray-50 px-3 py-4 sm:p-6 rounded-lg mb-6 sm:mb-8 w-full"
-                *ngIf="assessment.examStatus != 'todo'"
-              >
                 <div
-                  class="flex flex-col lg:flex-row items-start lg:items-center justify-between w-full gap-3 lg:gap-6"
+                  class="bg-orange-50 border border-orange-100 px-4 py-5 rounded-xl w-full"
+                  *ngIf="assessment.individualEvaluation?.examStatus == 'in progress'"
                 >
-                  <!-- Index Value Section -->
-                  <div class="w-full lg:w-auto">
-                    <p class="text-gray-500 mb-1 text-sm sm:text-base">Your reference index</p>
-                    <div class="flex items-baseline flex-wrap gap-1.5">
-                      <span class="text-2xl sm:text-4xl font-bold text-green-500">{{
-                        assessment.index?.globalIndex
-                      }}</span>
-                      <span
-                        class="text-[10px] sm:text-sm bg-green-100 text-green-800 px-1.5 py-0.5 sm:px-2 sm:py-1 rounded flex items-center"
-                        *ngIf="
-                          assessment.evolution?.current?.user !==
-                          assessment.evolution?.current?.initial
-                        "
-                      >
-                        <mat-icon class="text-[10px] sm:text-sm mr-0.5 sm:mr-1"
-                          >arrow_upward</mat-icon
-                        >
-                        0
-                      </span>
-                    </div>
-                  </div>
-
-                  <!-- Info Grid Section -->
-                  <div class="w-full lg:w-auto">
-                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-6 lg:gap-8 w-full">
-                      <div class="text-left">
-                        <p class="text-[10px] sm:text-sm text-gray-500 mb-1 sm:mb-3">
-                          Index category
-                        </p>
-                        <span
-                          class="inline-block px-2 py-0.5 sm:px-3 sm:py-1 rounded text-[10px] sm:text-sm"
-                          [ngClass]="getIndexCategoryClass(assessment.index?.category?.name)"
-                        >
-                          {{ assessment.index?.category?.name || 'Not defined' }}
-                        </span>
-                      </div>
-                      <div class="text-left">
-                        <p class="text-[10px] sm:text-sm text-gray-500 mb-1 sm:mb-3">
-                          Last assessment
-                        </p>
-                        <p class="text-[10px] sm:text-sm">
-                          {{ formatDate(assessment.examDate) }}
-                        </p>
-                      </div>
-                      <div class="text-left">
-                        <p class="text-[10px] sm:text-sm text-gray-500 mb-1 sm:mb-3">
-                          Assessment status
-                        </p>
-                        <p class="text-[10px] sm:text-sm text-green-600">
-                          {{ assessment.examStatus | titlecase }}
+                  <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+                    <div class="flex items-start gap-3">
+                      <mat-icon class="text-orange-500 mt-1">warning</mat-icon>
+                      <div>
+                        <h4 class="font-bold text-orange-800">Evaluation in progress</h4>
+                        <p class="text-orange-600 text-sm">
+                          You have started your individual evaluation for this project, but it is
+                          not yet completed. Your input is needed to calculate the project's global
+                          score.
                         </p>
                       </div>
                     </div>
-                  </div>
-                  <!-- <button
-                    (click)="renewIndex()"
-                    class="mt-4 md:mt-0 px-4 py-2 bg-green-500 text-white rounded-md hover:bg-green-600"
-                  >
-                    Renew the index
-                  </button> -->
-                </div>
-              </div>
-              <!-- when exam status = todo -->
-              <div
-                class="bg-gray-50 p-6 rounded-lg mb-8 w-full"
-                *ngIf="assessment.examStatus == 'todo'"
-              >
-                <div
-                  class="flex flex-col md:flex-row items-start md:items-center justify-between w-full"
-                >
-                  <div>
-                    <p class="text-gray-500 mb-2">
-                      The evaluation information is not yet available because this project has not
-                      been evaluated.
-                    </p>
-                  </div>
-
-                  <button
-                    (click)="startAssessment(assessment.examId)"
-                    class="mt-4 md:mt-0 px-4 py-2 bg-green-500 text-white rounded-md hover:bg-green-600"
-                  >
-                    Start assessment
-                  </button>
-                </div>
-              </div>
-
-              <!-- Two columns layout for mobile and desktop -->
-              <div
-                class="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full"
-                *ngIf="assessment.examStatus != 'todo'"
-              >
-                <!-- Imprints Score Card -->
-                <div class="bg-white border border-gray-100 rounded-lg px-3 py-4 sm:p-6 w-full">
-                  <h3 class="text-base sm:text-lg font-medium mb-4 sm:mb-6">Your imprints score</h3>
-                  <div class="space-y-4 sm:space-y-6 w-full">
-                    <div *ngFor="let imprint of assessment.index.imprintIndexes" class="w-full">
-                      <div class="flex items-center justify-between mb-1.5 w-full">
-                        <span class="text-sm sm:text-base"
-                          >{{ imprint.imprintName.en }} imprint</span
-                        >
-                        <div class="flex items-center gap-1.5 sm:gap-2">
-                          <span class="font-bold text-sm sm:text-base">{{
-                            imprint.indexValue
-                          }}</span>
-                          <span
-                            class="px-1.5 py-0.5 sm:px-2 sm:py-1 text-[10px] sm:text-xs rounded"
-                            [ngClass]="getIndexCategoryClass(imprint.category)"
-                          >
-                            {{ imprint.category }}
-                          </span>
-                        </div>
-                      </div>
-                      <div class="w-full bg-gray-200 rounded-full h-1.5 sm:h-2">
-                        <div
-                          class="bg-blue-500 h-1.5 sm:h-2 rounded-full"
-                          [style.width]="getProgressWidth(imprint.indexValue)"
-                        ></div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Index Evolution Chart -->
-                <div
-                  *ngIf="
-                    assessment.examStatus === 'complete' && chartData?.length > 1;
-                    else evolutionFallback
-                  "
-                  class="bg-white border border-gray-100 rounded-lg px-3 py-4 sm:p-6 w-full"
-                >
-                  <div class="flex justify-between items-center mb-6 w-full">
-                    <h3 class="text-lg font-medium">Your index evolution</h3>
-                    <button>
-                      <mat-icon>more_vert</mat-icon>
+                    <button
+                      (click)="continueAssessment(assessment.individualEvaluation?.examId)"
+                      class="whitespace-nowrap px-6 py-2.5 bg-orange-500 text-white rounded-lg font-medium hover:bg-orange-600 transition-colors shadow-sm"
+                    >
+                      Continue evaluation
                     </button>
                   </div>
-                  <div class="h-64 w-full bg-white border border-gray-100 rounded p-4">
-                    <div class="w-full h-full relative">
-                      <!-- Chart header -->
-                      <div
-                        class="flex flex-col min-[400px]:flex-row justify-between mb-2 gap-2 min-[400px]:gap-0"
-                      >
-                        <h3 class="text-sm font-medium text-gray-700"></h3>
-                        <div
-                          class="flex flex-wrap items-center gap-1.5 text-[10px] min-[400px]:gap-2 min-[400px]:text-xs min-[400px]:space-x-4"
+                </div>
+
+                <div
+                  class="bg-green-50 border border-green-100 px-4 py-5 rounded-xl w-full"
+                  *ngIf="assessment.individualEvaluation?.examStatus == 'completed'"
+                >
+                  <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+                    <div class="flex items-start gap-3">
+                      <mat-icon class="text-green-500 mt-1">check_circle</mat-icon>
+                      <div>
+                        <h4 class="font-bold text-green-800">Evaluation completed</h4>
+                        <p class="text-xkorin-green text-sm">
+                          Thank you! You have completed your evaluation.
+                          <span *ngIf="assessment.individualEvaluation?.score">
+                            Your personal score contribution is
+                            <strong>{{ assessment.individualEvaluation.score }}/6080</strong>.
+                          </span>
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div
+                  class="bg-blue-50 border border-blue-100 px-4 py-5 rounded-xl w-full"
+                  *ngIf="assessment.individualEvaluation?.examStatus == 'todo'"
+                >
+                  <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+                    <div class="flex items-start gap-3">
+                      <mat-icon class="text-blue-500 mt-1">info</mat-icon>
+                      <div>
+                        <h4 class="font-bold text-blue-800">Action required</h4>
+                        <p class="text-blue-600 text-sm">
+                          You haven't evaluated this project yet. Please start the assessment to
+                          contribute to the project's global index.
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      (click)="startAssessment(assessment.individualEvaluation?.examId)"
+                      class="whitespace-nowrap px-6 py-2.5 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors shadow-sm"
+                    >
+                      Start assessment
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <h3 class="text-lg font-medium text-gray-800 mb-4 flex items-center gap-2">
+                  <mat-icon class="text-xkorin-blue">groups</mat-icon>
+                  Project global performance
+                </h3>
+
+                <div
+                  class="text-center py-12 bg-gray-50 border border-dashed border-gray-300 rounded-xl"
+                  *ngIf="assessment.groupEvaluation?.examStatus == 'todo'"
+                >
+                  <mat-icon class="text-4xl text-gray-300 mb-2">assessment</mat-icon>
+                  <p class="text-gray-500 font-medium">Global results not yet available</p>
+                  <p class="text-sm text-gray-400 max-w-md mx-auto mt-1">
+                    The project index is calculated once members have completed their evaluations.
+                  </p>
+                </div>
+
+                <div *ngIf="assessment.groupEvaluation?.examStatus != 'todo'">
+                  <div class="bg-white border border-gray-200 rounded-xl p-6 mb-6 shadow-sm">
+                    <div
+                      class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6"
+                    >
+                      <div>
+                        <p
+                          class="text-gray-500 text-sm uppercase tracking-wider font-semibold mb-1"
                         >
-                          <!-- Legend -->
-                          <div class="flex items-center">
-                            <span
-                              class="inline-block w-2.5 h-0.5 min-[400px]:w-3 min-[400px]:h-1 bg-red-500 mr-0.5 min-[400px]:mr-1"
-                            ></span>
-                            <span class="text-gray-600">Min</span>
-                          </div>
-                          <div class="flex items-center">
-                            <span
-                              class="inline-block w-2.5 h-0.5 min-[400px]:w-3 min-[400px]:h-1 bg-green-500 mr-0.5 min-[400px]:mr-1"
-                            ></span>
-                            <span class="text-gray-600">Max</span>
-                          </div>
-                          <div class="flex items-center">
-                            <span
-                              class="inline-block w-2.5 h-0.5 min-[400px]:w-3 min-[400px]:h-1 border-b border-dotted border-black mr-0.5 min-[400px]:mr-1"
-                            ></span>
-                            <span class="text-gray-600">Avg</span>
-                          </div>
-                          <div class="flex items-center">
-                            <span
-                              class="inline-block w-2.5 h-0.5 min-[400px]:w-3 min-[400px]:h-1 bg-purple-500 mr-0.5 min-[400px]:mr-1"
-                            ></span>
-                            <span class="text-gray-600">User</span>
-                          </div>
+                          Global project Index
+                        </p>
+                        <div class="flex items-baseline gap-2">
+                          <span class="text-5xl font-extrabold text-xkorin-green">
+                            {{ assessment.groupEvaluation?.index?.globalIndex || 0 }}
+                          </span>
+                          <span class="text-gray-400 font-medium">/ 6080</span>
                         </div>
                       </div>
 
-                      <!-- Chart container -->
-                      <div class="relative h-52 w-full">
-                        <!-- Y-axis scale (vertical axis) -->
-                        <div class="absolute top-0 left-0 h-full flex flex-col justify-between">
-                          <div
-                            *ngFor="let tick of generateYAxisTicks().reverse()"
-                            class="flex items-center h-0"
-                          >
-                            <span class="text-xs text-gray-500 mr-2 -translate-y-1/2">{{
-                              tick
-                            }}</span>
+                      <div class="flex-1 w-full lg:w-auto">
+                        <div
+                          class="grid grid-cols-2 sm:grid-cols-3 gap-6 bg-gray-50 p-4 rounded-lg"
+                        >
+                          <div>
+                            <p class="text-xs text-gray-500 mb-1">Category</p>
+                            <span
+                              class="inline-block px-2.5 py-1 rounded text-xs font-bold uppercase tracking-wide"
+                              [ngClass]="
+                                getIndexCategoryClass(
+                                  assessment.groupEvaluation?.index?.category?.name
+                                )
+                              "
+                            >
+                              {{ assessment.groupEvaluation?.index?.category?.name || 'N/A' }}
+                            </span>
+                          </div>
+                          <div>
+                            <p class="text-xs text-gray-500 mb-1">Last update</p>
+                            <p class="text-sm font-medium text-gray-900">
+                              {{ formatDate(assessment.groupEvaluation?.examDate) }}
+                            </p>
+                          </div>
+                          <div>
+                            <p class="text-xs text-gray-500 mb-1">Status</p>
+                            <p
+                              class="text-sm font-medium capitalize"
+                              [class.text-green-600]="
+                                assessment.groupEvaluation?.examStatus === 'completed'
+                              "
+                            >
+                              {{ assessment.groupEvaluation?.examStatus }}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full">
+                    <div class="bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
+                      <h4 class="font-bold text-gray-800 mb-6">Imprints breakdown</h4>
+
+                      <div class="space-y-5">
+                        <div
+                          *ngFor="let imprint of assessment.groupEvaluation?.index?.imprintIndexes"
+                          class="w-full"
+                        >
+                          <div class="flex items-center justify-between mb-2">
+                            <span class="text-sm font-medium text-gray-700">
+                              {{ imprint.imprintName.en }}
+                            </span>
+                            <div class="flex items-center gap-2">
+                              <span class="font-bold text-gray-900">{{ imprint.indexValue }}</span>
+                              <span class="text-xs text-gray-400">pts</span>
+                            </div>
+                          </div>
+                          <div class="w-full bg-gray-100 rounded-full h-2 overflow-hidden">
                             <div
-                              class="w-full border-t border-gray-200 absolute left-0"
-                              style="width: calc(100% + 500px)"
+                              class="h-full rounded-full transition-all duration-500"
+                              [ngClass]="{
+                                'bg-red-400': imprint.indexValue < 30,
+                                'bg-orange-400':
+                                  imprint.indexValue >= 30 && imprint.indexValue < 70,
+                                'bg-blue-500': imprint.indexValue >= 70
+                              }"
+                              [style.width]="getProgressWidth(imprint.indexValue)"
                             ></div>
                           </div>
                         </div>
+                      </div>
+                    </div>
 
-                        <!-- SVG for chart lines -->
-                        <svg
-                          *ngIf="chartData.length > 0"
-                          class="absolute top-0 left-8 min-[400px]:left-10 h-full w-[calc(100%-32px)] min-[400px]:w-[calc(100%-40px)]"
-                          preserveAspectRatio="none"
-                          viewBox="0 0 100 100"
-                        >
-                          <!-- Smoothed curve paths using bezier curves instead of polylines -->
-                          <path
-                            [attr.d]="getSmoothedPath('min')"
-                            fill="none"
-                            stroke="rgb(239, 68, 68)"
-                            stroke-width="1.5"
-                            vector-effect="non-scaling-stroke"
-                          />
-
-                          <path
-                            [attr.d]="getSmoothedPath('max')"
-                            fill="none"
-                            stroke="rgb(34, 197, 94)"
-                            stroke-width="1.5"
-                            vector-effect="non-scaling-stroke"
-                          />
-
-                          <path
-                            [attr.d]="getSmoothedPath('avg')"
-                            fill="none"
-                            stroke="black"
-                            stroke-width="1"
-                            stroke-dasharray="2,2"
-                            vector-effect="non-scaling-stroke"
-                          />
-
-                          <path
-                            [attr.d]="getSmoothedPath('user')"
-                            fill="none"
-                            stroke="rgb(147, 51, 234)"
-                            stroke-width="2"
-                            vector-effect="non-scaling-stroke"
-                          />
-
-                          <!-- Data points for user line -->
-                          <g *ngFor="let point of getDataPoints(); let i = index">
-                            <circle
-                              [attr.cx]="point.x"
-                              [attr.cy]="point.y"
-                              r="2"
-                              fill="rgb(147, 51, 234)"
-                              stroke="white"
-                              stroke-width="1"
-                            />
-                          </g>
-                        </svg>
-
-                        <!-- X-axis (months) -->
-                        <div
-                          class="absolute bottom-0 left-8 min-[400px]:left-10 right-0 flex justify-between"
-                        >
-                          <div
-                            *ngFor="let item of getFilteredMonths()"
-                            class="text-[8px] min-[400px]:text-xs text-gray-500 truncate whitespace-nowrap"
-                            style="transform: rotate(-45deg); transform-origin: center"
-                          >
-                            {{ item.month }}
-                          </div>
-                        </div>
+                    <div
+                      class="bg-white border border-gray-200 rounded-xl p-6 shadow-sm flex flex-col"
+                    >
+                      <div class="flex justify-between items-center mb-6">
+                        <h4 class="font-bold text-gray-800">Evolution history</h4>
                       </div>
 
-                      <!-- Placeholder for empty data -->
-                      <div
-                        *ngIf="chartData.length === 0"
-                        class="h-full w-full flex items-center justify-center"
-                      >
-                        <p class="text-gray-500">No data available</p>
+                      <div class="flex-1 min-h-[250px] w-full relative">
+                        <ng-container *ngIf="chartData?.length > 1; else emptyChart">
+                          <div
+                            class="absolute inset-0 flex items-center justify-center text-gray-400 text-sm"
+                          ></div>
+                        </ng-container>
+
+                        <ng-template #emptyChart>
+                          <div
+                            class="h-full flex flex-col items-center justify-center text-center p-6 bg-gray-50 rounded-lg border border-dashed border-gray-200"
+                          >
+                            <mat-icon class="text-gray-300 text-4xl mb-2">trending_up</mat-icon>
+                            <p class="text-gray-500 font-medium text-sm">Not enough data yet</p>
+                            <p class="text-xs text-gray-400 mt-1">
+                              History will appear after multiple project evaluations.
+                            </p>
+                          </div>
+                        </ng-template>
                       </div>
                     </div>
                   </div>
                 </div>
-
-                <!-- Fallback when evolution is not meaningful in V1 -->
-                <ng-template #evolutionFallback>
-                  <div class="bg-white border border-gray-100 rounded-lg px-1 py-4 sm:p-6 w-full">
-                    <h3 class="text-lg font-medium mb-2">Your index evolution</h3>
-                    <p class="text-sm text-gray-600">
-                      Evolution will be available when multiple assessments exist.
-                    </p>
-                    <button
-                      class="mt-3 px-3 py-1.5 text-xs rounded bg-gray-100 text-gray-400 cursor-not-allowed"
-                      disabled
-                    >
-                      Reassessment coming soon
-                    </button>
-                  </div>
-                </ng-template>
               </div>
             </ng-container>
+
+            <ng-template #assessmentLoading>
+              <div class="animate-pulse space-y-4">
+                <div class="h-32 bg-gray-200 rounded-xl w-full"></div>
+                <div class="h-64 bg-gray-200 rounded-xl w-full"></div>
+              </div>
+            </ng-template>
           </div>
         </mat-tab>
 
