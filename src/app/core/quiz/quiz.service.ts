@@ -91,27 +91,68 @@ export class QuizService {
     });
   }
 
+  // Manage evauation context****************************************************************
   // Context properties
   private evaluationContext: 'standalone' | 'program' = 'standalone';
   private programId: string | null = null;
+  private projectId: string | null = null;
 
   /**
    * Set evaluation context for score calculations
    */
-  setEvaluationContext(context: 'standalone' | 'program', programId?: string): void {
+  setEvaluationContext(
+    context: 'standalone' | 'program',
+    programId?: string,
+    projectId?: string
+  ): void {
     this.evaluationContext = context;
     this.programId = programId || null;
+    this.projectId = projectId || null;
+
+    console.log('QuizService - Context set:', {
+      context: this.evaluationContext,
+      programId: this.programId,
+      projectId: this.projectId,
+    });
   }
 
   /**
    * Get current evaluation context
    */
-  getEvaluationContext(): { context: 'standalone' | 'program'; programId: string | null } {
+  getEvaluationContext(): {
+    context: 'standalone' | 'program';
+    programId: string | null;
+    projectId: string | null;
+  } {
     return {
       context: this.evaluationContext,
       programId: this.programId,
+      projectId: this.projectId,
     };
   }
+
+  /**
+   * Check if current evaluation is in program context
+   */
+  isInProgramContext(): boolean {
+    return this.evaluationContext === 'program' && this.programId !== null;
+  }
+
+  /**
+   * Get program ID if in program context
+   */
+  getProgramId(): string | null {
+    return this.programId;
+  }
+
+  /**
+   * Get project ID
+   */
+  getProjectId(): string | null {
+    return this.projectId;
+  }
+
+  // ***********************************************
 
   /**
    * Reload profile ID from current user data

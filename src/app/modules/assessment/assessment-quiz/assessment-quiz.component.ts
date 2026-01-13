@@ -74,6 +74,7 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
   // Context management
   evaluationContext: 'standalone' | 'program' = 'standalone';
   programId: string | null = null;
+  projectId: string | null = null;
 
   /**
    * Get current date for assessment display
@@ -122,16 +123,41 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
     this.isLoading = true;
     this.errorInfo = null;
     this.loadingStartedAtMs = performance.now();
+
     // Check for context in query parameters
     this.route.queryParams.pipe(takeUntil(this._unsubscribeAll)).subscribe((queryParams) => {
       if (queryParams['context'] === 'program' && queryParams['programId']) {
         this.evaluationContext = 'program';
         this.programId = queryParams['programId'];
+        this.projectId = queryParams['projectId'] || null;
 
-        // Pass context to quiz service
-        this._quizService.setEvaluationContext('program', this.programId);
+        // Pass context to quiz service with projectId
+        this._quizService.setEvaluationContext('program', this.programId, this.projectId);
+
+        console.log('Program context set:', {
+          context: this.evaluationContext,
+          programId: this.programId,
+          projectId: this.projectId,
+        });
+      } else {
+        // Ensure standalone context is set
+        this._quizService.setEvaluationContext('standalone');
       }
     });
+
+    //  Fallback to localStorage if projectId not in query params
+    const storedExam = localStorage.getItem('currentExam');
+    if (storedExam) {
+      try {
+        const examData = JSON.parse(storedExam);
+        if (examData.projectId && !this.projectId) {
+          this.projectId = examData.projectId;
+          console.log('Project ID retrieved from localStorage:', this.projectId);
+        }
+      } catch (e) {
+        console.warn('Failed to parse currentExam from localStorage', e);
+      }
+    }
 
     this.route.params.pipe(takeUntil(this._unsubscribeAll)).subscribe((params) => {
       const examId = params['id'];
@@ -141,6 +167,7 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
         this.loadExamData('');
       }
     });
+
     this._quizService.quiz$.pipe(takeUntil(this._unsubscribeAll)).subscribe({
       next: (quiz) => {
         // Don't process quiz data if there's an error

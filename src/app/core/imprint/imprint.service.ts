@@ -143,8 +143,8 @@ export class ImprintService {
   /**
    * Fetch imprint score in the context of a PROGRAM/PROJECT
    */
-  getImprintProgramScore(imprintId: string, examId: string, projectId: string): Observable<any> {
-    const url = `${environment.api}imprint/imprint-program-score/${imprintId}/${examId}/${projectId}`;
+  getImprintProgramScore(examId: string, imprintId: string, programId: string): Observable<any> {
+    const url = `${environment.api}imprint/imprint-program-score/${examId}/${imprintId}/${programId}`;
     return this._httpClient.get<any>(url);
   }
 
