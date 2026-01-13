@@ -87,16 +87,12 @@ export class AssessmentJourneyModalComponent implements OnInit, OnDestroy {
     if (storedExam) {
       const examData = JSON.parse(storedExam);
       this.examId = examData._id;
-
-      // Attempt to load program context from the exam object or localStorage
-      // Adjust keys ('programId', 'projectId') if your localStorage uses different names
-      this.programId = examData.program || localStorage.getItem('programId');
-      this.projectId = examData.project || localStorage.getItem('projectId');
-      // Load the initial score
-      // if (this.examId) {
-      //     this.fetchIndexScore(this.examId);
-      // }
     }
+
+    // Get context from QuizService instead of localStorage
+    const context = this.quizService.getEvaluationContext();
+    this.programId = context.programId;
+    this.projectId = context.projectId; // Will be set if needed from exam data
 
     // Combine the quiz and imprint loading to ensure both are available
     combineLatest([
@@ -154,12 +150,16 @@ export class AssessmentJourneyModalComponent implements OnInit, OnDestroy {
       return;
     }
 
+    // Get context from QuizService
+    const context = this.quizService.getEvaluationContext();
+    const isInProgramContext = context.context === 'program' && context.programId;
+
     // Determine which service method to call based on context
     let request$: any;
 
     if (this.programId && this.projectId) {
       // Program Context
-      request$ = this.imprintService.getImprintProgramScore(imprintId, examId, this.projectId);
+      request$ = this.imprintService.getImprintProgramScore(examId, imprintId, this.programId);
     } else {
       // Standard Context
       request$ = this.imprintService.getImprintScore(imprintId, examId);
@@ -217,12 +217,20 @@ export class AssessmentJourneyModalComponent implements OnInit, OnDestroy {
       return;
     }
 
+    // Get context from QuizService
+    const context = this.quizService.getEvaluationContext();
+    const isInProgramContext = context.context === 'program' && context.programId;
+
     // Determine which service method to call based on context
     let request$: any;
 
-    if (this.programId && this.projectId) {
+    if (isInProgramContext && this.projectId && context.programId) {
       // Program Context
-      request$ = this.imprintService.getProgramIndexScore(examId, this.projectId, this.programId);
+      request$ = this.imprintService.getProgramIndexScore(
+        examId,
+        this.projectId,
+        context.programId
+      );
     } else {
       // Standard Context
       request$ = this.imprintService.getExamScore(examId);
@@ -230,8 +238,6 @@ export class AssessmentJourneyModalComponent implements OnInit, OnDestroy {
 
     request$.subscribe(
       (data) => {
-        // The structure might differ slightly between endpoints, handle both safely
-        // Standard: data.globalIndex | Program: data.globalIndex (usually)
         const indexValue = data?.data?.globalIndex ?? data?.globalIndex;
         const categoryValue = data?.data?.category ?? data?.category;
 
@@ -651,5 +657,13 @@ export class AssessmentJourneyModalComponent implements OnInit, OnDestroy {
     }
 
     return description;
+  }
+
+  /**
+   * Check if current evaluation is in program context
+   */
+  isInProgramContext(): boolean {
+    const context = this.quizService.getEvaluationContext();
+    return context.context === 'program' && !!context.programId;
   }
 }

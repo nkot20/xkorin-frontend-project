@@ -74,6 +74,13 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
   // store program id
   currentProgramId: string | null = null;
 
+  // Store assessment context from localStorage
+  private assessmentContext: { programId?: string; projectId?: string; context?: string } | null =
+    null;
+
+  // Cache for related programs to avoid multiple API calls
+  private relatedPrograms: any[] | null = null;
+
   constructor(
     private route: ActivatedRoute,
     private router: Router,
@@ -97,6 +104,12 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
     // Clear any previous project data
     this.projectService.clearProjectDetails();
 
+    // Check for assessment context from localStorage
+    const storedContext = localStorage.getItem('assessmentContext');
+    if (storedContext) {
+      this.assessmentContext = JSON.parse(storedContext);
+    }
+
     // Get project ID from route params
     const routeSub = this.route.params.subscribe((params) => {
       this.projectId = params['id'];
@@ -105,6 +118,8 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
         this.loadTabData(0);
         // load header data
         this.loadHeaderData();
+        // Preload related programs for context detection
+        this.loadRelatedProgramsForContext();
       }
     });
 
@@ -183,7 +198,34 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
     const programsSub = this.projectService
       .getProjectPrograms(this.curentUserOrganisationId, this.projectId)
       .subscribe({
+        next: (programs) => {
+          // Cache programs for context detection
+          this.relatedPrograms = programs;
+        },
         error: (error) => {},
+      });
+
+    this.subscriptions.push(programsSub);
+  }
+
+  /**
+   * Load related programs silently in background for context detection
+   * This ensures we have program context available when starting/continuing assessments
+   */
+  private loadRelatedProgramsForContext(): void {
+    if (this.relatedPrograms) {
+      return; // Already loaded
+    }
+
+    const programsSub = this.projectService
+      .getProjectPrograms(this.curentUserOrganisationId, this.projectId)
+      .subscribe({
+        next: (programs) => {
+          this.relatedPrograms = programs;
+        },
+        error: (error) => {
+          // Silent fail - assessment will work in standalone mode
+        },
       });
 
     this.subscriptions.push(programsSub);
@@ -216,49 +258,149 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
     // Implement index renewal logic
   }
   /**
-   * start project assessment
-   * @param exam exam to do
+   * Start project assessment with automatic program context detection
+   * @param examId - The exam ID to start
    */
-
   startAssessment(examId: string): void {
-    // Retrieving the program context (from localStorage or the project object)
-
-    // Assume you retrieved the program ID as before.
-
-    const contextStr = localStorage.getItem('assessmentContext');
-    let programId = null;
-
-    if (contextStr) {
-      const context = JSON.parse(contextStr);
-      if (context.projectId === this.projectId) {
-        programId = context.programId;
-      }
+    // If related programs are already loaded, proceed immediately
+    if (this.relatedPrograms !== null) {
+      this.proceedWithAssessmentStart(examId);
+    } else {
+      // Load programs first, then start assessment
+      this.projectService
+        .getProjectPrograms(this.curentUserOrganisationId, this.projectId)
+        .subscribe({
+          next: (programs) => {
+            this.relatedPrograms = programs;
+            this.proceedWithAssessmentStart(examId);
+          },
+          error: (error) => {
+            // Even if program loading fails, allow assessment to continue in standalone mode
+            this.proceedWithAssessmentStart(examId);
+          },
+        });
     }
-
-    // Navigation to the QUIZ with the setting
-    const queryParams: any = {};
-    if (programId) {
-      queryParams['programId'] = programId;
-    }
-
-    this.router.navigate(['project/details/assessment/quiz', examId], {
-      queryParams: queryParams,
-    });
   }
 
   /**
-   * Continue project assessment
-   * @param exam The assessment to continue
+   * Proceed with assessment start after ensuring related programs are loaded
+   * @param examId - The exam ID to start
    */
-  continueAssessment(examId: string) {
-    localStorage.setItem(
-      'currentExam',
-      JSON.stringify({
-        _id: examId,
-      })
-    );
+  private proceedWithAssessmentStart(examId: string): void {
+    // Determine program context from multiple sources:
+    // 1. From localStorage (coming from application detail flow)
+    // 2. From related programs (automatic detection)
+    let programId: string | null = null;
+    let isProgramContext = false;
 
-    this.router.navigate(['project/details/assessment/quiz', examId]);
+    // Check if context exists from localStorage (application detail flow)
+    if (
+      this.assessmentContext?.context === 'program' &&
+      this.assessmentContext?.projectId === this.projectId
+    ) {
+      isProgramContext = true;
+      programId = this.assessmentContext.programId;
+    }
+    // Otherwise, check if project has related programs
+    else if (this.relatedPrograms && this.relatedPrograms.length > 0) {
+      // Automatically apply program context if project belongs to a program
+      isProgramContext = true;
+      // Take the first program (currently only one program per project)
+      programId = this.relatedPrograms[0].program._id;
+    }
+
+    // Store exam with project ID for context
+    const examData = {
+      _id: examId,
+      projectId: this.projectId,
+    };
+    localStorage.setItem('currentExam', JSON.stringify(examData));
+
+    // Navigate with context if in program flow
+    if (isProgramContext && programId) {
+      this.router.navigate(['project/details/assessment/quiz', examId], {
+        queryParams: {
+          context: 'program',
+          programId: programId,
+          projectId: this.projectId,
+        },
+      });
+      // Clear the context after use
+      localStorage.removeItem('assessmentContext');
+    } else {
+      this.router.navigate(['project/details/assessment/quiz', examId]);
+    }
+  }
+
+  /**
+   * Continue project assessment with automatic program context detection
+   * @param examId - The exam ID to continue
+   */
+  continueAssessment(examId: string): void {
+    // If related programs are already loaded, proceed immediately
+    if (this.relatedPrograms !== null) {
+      this.proceedWithAssessmentContinuation(examId);
+    } else {
+      // Load programs first, then continue assessment
+      this.projectService
+        .getProjectPrograms(this.curentUserOrganisationId, this.projectId)
+        .subscribe({
+          next: (programs) => {
+            this.relatedPrograms = programs;
+            this.proceedWithAssessmentContinuation(examId);
+          },
+          error: (error) => {
+            // Even if program loading fails, allow assessment to continue in standalone mode
+            this.proceedWithAssessmentContinuation(examId);
+          },
+        });
+    }
+  }
+
+  /**
+   * Proceed with assessment continuation after ensuring related programs are loaded
+   * @param examId - The exam ID to continue
+   */
+  private proceedWithAssessmentContinuation(examId: string): void {
+    // Determine program context from multiple sources:
+    // 1. From localStorage (coming from application detail flow)
+    // 2. From related programs (automatic detection)
+    let programId: string | null = null;
+    let isProgramContext = false;
+
+    // Check if context exists from localStorage (application detail flow)
+    if (this.assessmentContext?.context === 'program') {
+      isProgramContext = true;
+      programId = this.assessmentContext.programId;
+    }
+    // Otherwise, check if project has related programs
+    else if (this.relatedPrograms && this.relatedPrograms.length > 0) {
+      // Automatically apply program context if project belongs to a program
+      isProgramContext = true;
+      // Take the first program (currently only one program per project)
+      programId = this.relatedPrograms[0].program._id;
+    }
+
+    // Store exam with project ID
+    const examData = {
+      _id: examId,
+      projectId: this.projectId,
+    };
+    localStorage.setItem('currentExam', JSON.stringify(examData));
+
+    if (isProgramContext && programId && this.projectId) {
+      this.router.navigate(['project/details/assessment/quiz', examId], {
+        queryParams: {
+          context: 'program',
+          programId: programId,
+          projectId: this.projectId,
+        },
+      });
+      // Clear the context after use
+      localStorage.removeItem('assessmentContext');
+    } else {
+      this.router.navigate(['project/details/assessment/quiz', examId]);
+    }
   }
 
   getIndexCategoryClass(category: string): string {
@@ -549,7 +691,10 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
 
     this.projectAssessment$.subscribe((assessment) => {
       if (assessment) {
-        switch (assessment.examStatus) {
+        // If examStatus is undefined/null or if assessment doesn't have exam info, treat as 'todo'
+        const status = assessment.examStatus || 'todo';
+
+        switch (status) {
           case 'todo':
             buttons.push({
               label: 'Make an assessment',
@@ -573,10 +718,10 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
             break;
         }
       } else {
-        // dafault
+        // If no assessment data, default to 'Start assessment'
         buttons.push({
-          label: 'Renew index',
-          action: 'renew',
+          label: 'Make an assessment',
+          action: 'start',
           type: 'primary',
         });
       }
