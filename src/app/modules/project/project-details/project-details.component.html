@@ -31,10 +31,10 @@
             <span
               class="inline-flex items-center px-3 py-1 rounded-full text-xs sm:text-sm font-medium"
               *ngIf="!(assessmentLoading$ | async) && (projectAssessment$ | async) as assessment"
-              [ngClass]="getStatusClass(assessment.examStatus)"
+              [ngClass]="getStatusClass(assessment.individualEvaluation?.examStatus || 'todo')"
             >
               <span class="h-2 w-2 mr-1 rounded-full bg-current"></span>
-              {{ assessment.individualEvaluation?.examStatus | titlecase }}
+              {{ assessment.individualEvaluation?.examStatus || 'todo' | titlecase }}
             </span>
 
             <!-- Loading state for status -->
@@ -66,11 +66,15 @@
             *ngIf="!(assessmentLoading$ | async) && (projectAssessment$ | async) as assessment"
           >
             <!--  conditionnels Boutons -->
-            <ng-container [ngSwitch]="assessment.individualEvaluation?.examStatus">
-              <!-- Status: todo -->
+            <ng-container [ngSwitch]="assessment.individualEvaluation?.examStatus || 'todo'">
+              <!-- Status: todo (including when individualEvaluation is null) -->
               <button
                 *ngSwitchCase="'todo'"
-                (click)="startAssessment(assessment.individualEvaluation?.examId)"
+                (click)="
+                  startAssessment(
+                    assessment.individualEvaluation?.examId || assessment.index?.examId
+                  )
+                "
                 class="px-3 sm:px-4 py-2 bg-green-500 text-white rounded-md hover:bg-green-600 text-sm sm:text-base font-medium transition-colors"
               >
                 Start assessment
@@ -269,7 +273,7 @@
               <div class="mb-8 border-b border-gray-200 pb-8">
                 <h3 class="text-lg font-medium text-gray-800 mb-4 flex items-center gap-2">
                   <mat-icon class="text-xkorin-blue">person</mat-icon>
-                  My contribution
+                  Your contribution
                 </h3>
 
                 <div
@@ -290,7 +294,7 @@
                     </div>
                     <button
                       (click)="continueAssessment(assessment.individualEvaluation?.examId)"
-                      class="whitespace-nowrap px-6 py-2.5 bg-orange-500 text-white rounded-lg font-medium hover:bg-orange-600 transition-colors shadow-sm"
+                      class="whitespace-nowrap px-6 py-2.5 bg-xkorin-bluetext-white rounded-lg font-medium hover:bg-blue-900 transition-colors shadow-sm"
                     >
                       Continue evaluation
                     </button>
@@ -320,7 +324,10 @@
 
                 <div
                   class="bg-blue-50 border border-blue-100 px-4 py-5 rounded-xl w-full"
-                  *ngIf="assessment.individualEvaluation?.examStatus == 'todo'"
+                  *ngIf="
+                    !assessment.individualEvaluation ||
+                    assessment.individualEvaluation?.examStatus == 'todo'
+                  "
                 >
                   <div class="flex flex-col md:flex-row items-center justify-between gap-4">
                     <div class="flex items-start gap-3">
@@ -334,8 +341,12 @@
                       </div>
                     </div>
                     <button
-                      (click)="startAssessment(assessment.individualEvaluation?.examId)"
-                      class="whitespace-nowrap px-6 py-2.5 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors shadow-sm"
+                      (click)="
+                        startAssessment(
+                          assessment.individualEvaluation?.examId || assessment.index?.examId
+                        )
+                      "
+                      class="whitespace-nowrap px-6 py-2.5 bg-xkorin-green text-white rounded-lg font-medium hover:bg-green-900 transition-colors shadow-sm"
                     >
                       Start assessment
                     </button>
