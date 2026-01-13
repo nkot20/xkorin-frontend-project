@@ -225,7 +225,6 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
         },
         error: (error) => {
           // Silent fail - assessment will work in standalone mode
-          console.warn('Failed to load related programs for context detection:', error);
         },
       });
 
@@ -277,7 +276,6 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
           },
           error: (error) => {
             // Even if program loading fails, allow assessment to continue in standalone mode
-            console.warn('Failed to load related programs, continuing in standalone mode:', error);
             this.proceedWithAssessmentStart(examId);
           },
         });
@@ -309,7 +307,6 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
       isProgramContext = true;
       // Take the first program (currently only one program per project)
       programId = this.relatedPrograms[0].program._id;
-      console.log('Auto-detected program context in project details:', programId);
     }
 
     // Store exam with project ID for context
@@ -354,7 +351,6 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
           },
           error: (error) => {
             // Even if program loading fails, allow assessment to continue in standalone mode
-            console.warn('Failed to load related programs, continuing in standalone mode:', error);
             this.proceedWithAssessmentContinuation(examId);
           },
         });
@@ -383,7 +379,6 @@ export class ProjectDetailsComponent implements OnInit, OnDestroy {
       isProgramContext = true;
       // Take the first program (currently only one program per project)
       programId = this.relatedPrograms[0].program._id;
-      console.log('Auto-detected program context for continuation in project details:', programId);
     }
 
     // Store exam with project ID

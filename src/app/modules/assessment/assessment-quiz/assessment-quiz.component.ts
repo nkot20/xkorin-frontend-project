@@ -133,12 +133,6 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
 
         // Pass context to quiz service with projectId
         this._quizService.setEvaluationContext('program', this.programId, this.projectId);
-
-        console.log('Program context set:', {
-          context: this.evaluationContext,
-          programId: this.programId,
-          projectId: this.projectId,
-        });
       } else {
         // Ensure standalone context is set
         this._quizService.setEvaluationContext('standalone');
@@ -152,10 +146,9 @@ export class AssessmentQuizComponent implements OnInit, OnDestroy {
         const examData = JSON.parse(storedExam);
         if (examData.projectId && !this.projectId) {
           this.projectId = examData.projectId;
-          console.log('Project ID retrieved from localStorage:', this.projectId);
         }
       } catch (e) {
-        console.warn('Failed to parse currentExam from localStorage', e);
+        // Failed to parse currentExam from localStorage
       }
     }
 

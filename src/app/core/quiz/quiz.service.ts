@@ -108,12 +108,6 @@ export class QuizService {
     this.evaluationContext = context;
     this.programId = programId || null;
     this.projectId = projectId || null;
-
-    console.log('QuizService - Context set:', {
-      context: this.evaluationContext,
-      programId: this.programId,
-      projectId: this.projectId,
-    });
   }
 
   /**

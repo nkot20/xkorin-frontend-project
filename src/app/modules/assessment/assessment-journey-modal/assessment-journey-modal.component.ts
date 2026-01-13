@@ -94,8 +94,6 @@ export class AssessmentJourneyModalComponent implements OnInit, OnDestroy {
     this.programId = context.programId;
     this.projectId = context.projectId; // Will be set if needed from exam data
 
-    console.log('Journey Modal - Context retrieved:', context);
-
     // Combine the quiz and imprint loading to ensure both are available
     combineLatest([
       this.quizService.quiz$,
@@ -155,11 +153,6 @@ export class AssessmentJourneyModalComponent implements OnInit, OnDestroy {
     // Get context from QuizService
     const context = this.quizService.getEvaluationContext();
     const isInProgramContext = context.context === 'program' && context.programId;
-
-    console.log('Fetching imprint score with context:', {
-      isInProgramContext,
-      programId: context.programId,
-    });
 
     // Determine which service method to call based on context
     let request$: any;
@@ -228,17 +221,11 @@ export class AssessmentJourneyModalComponent implements OnInit, OnDestroy {
     const context = this.quizService.getEvaluationContext();
     const isInProgramContext = context.context === 'program' && context.programId;
 
-    console.log('Fetching index score with context:', {
-      isInProgramContext,
-      programId: context.programId,
-    });
-
     // Determine which service method to call based on context
     let request$: any;
 
     if (isInProgramContext && this.projectId && context.programId) {
       // Program Context
-      console.log('Using program route for index score');
       request$ = this.imprintService.getProgramIndexScore(
         examId,
         this.projectId,
@@ -246,7 +233,6 @@ export class AssessmentJourneyModalComponent implements OnInit, OnDestroy {
       );
     } else {
       // Standard Context
-      console.log('Using standard route for index score');
       request$ = this.imprintService.getExamScore(examId);
     }
 
