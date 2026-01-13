@@ -754,7 +754,6 @@ export class ProjectListComponent implements OnInit, OnDestroy {
     const project = this.projects.find((p) => p.individualExam?._id === examId);
 
     if (!project) {
-      console.error('Project not found for exam:', examId);
       this.router.navigate(['project/details/assessment/quiz', examId]);
       return;
     }
